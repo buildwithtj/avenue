@@ -1,5 +1,9 @@
 # Changelog
 
+## 29 Nov 2026: staging 1.16.3.0 deployed (phone stat row)
+- Phone stat row (My bookings: Next / Waiting / This month; Schedule: Free now / Bookings today / Busiest) no longer runs off screen: three shrinkable columns without the desktop gap (1.16.2), and the phone page head block is held to its row width (1.16.3; Schedule's row had made it 536 px wide on a 381 px row after the per-page wordmark was removed).
+- Deployed as TDDAdmin on the developer's OK: AppCatalogVersion 1.16.3.0, bundle `avenue-portal-web-part_975be3bc4ae59776b78e.js`. Checked on the staging page at 405 px: both rows end at 393 px.
+
 ## 29 Nov 2026: staging 1.16.1.0 deployed (client modules, UI pass); server live-readiness in code only
 - Developer rules for this round: staging only, nothing on the client's live portal or staff app, no e-mail to anyone. Stripe: developer reports the client approved live charges (no written confirmation on file); the developer places the live key himself.
 - Member portal: client check-in / food-safety checklist (70 arrival + 35 leaving items, session information, critical items, attestation), event arrival/departure checklists, required documents per the client's list (Section A / mobile-only Section B, no CIVICS item), HACCP questionnaire (EN/ES). Staging uses the bundled client checklist while `AvenueChecklistQuestions` holds only "Sample:" rows (`useBundledChecklist`).

@@ -991,3 +991,5 @@ $ico-sh: 0 10px 20px rgba(8, 24, 30, .28), 0 2px 4px rgba(8, 24, 30, .2), inset 
 .workspace-switch, .help-card { border-radius: 14px; }
 .nav-item, .icon-button { border-radius: 12px; }
 .nav-count { border-radius: 999px; }
+/* 1.16.3 phone: the page head block never grows wider than its row (Schedule's stat row made it 536 px on a 381 px row). */
+[data-size='phone'] .head-copy { flex: 0 1 auto; width: 100%; max-width: 100%; min-width: 0; }

@@ -3240,3 +3240,10 @@ $fb-ink: #0f4c5c; $fb-gold: #c9a24d; $fb-edge: #c9d4d9;
 // 1.16.1: the 1.16 pill rule for `.bkModes button` also caught the Book mode cards (they are cards, not chips).
 .site .bkModes.modeRow { border-radius: 0 !important; }
 .site .bkModes button.modeCard { border-radius: 20px !important; }
+
+// 1.16.2 phone stat row (Next / Waiting / This month): three columns that share the width; the 28px desktop gap and
+// unshrinkable columns pushed the third one off screen.
+.site[data-size='phone'] .factRow { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .8fr) minmax(0, 1fr); gap: 0; width: 100%; box-sizing: border-box; }
+.site[data-size='phone'] .factRow > div { min-width: 0; padding: 0 10px; }
+.site[data-size='phone'] .factRow > div:first-child { padding-left: 0; }
+.site[data-size='phone'] .factRow dt, .site[data-size='phone'] .factRow dd { overflow-wrap: anywhere; }
