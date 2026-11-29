@@ -6,7 +6,7 @@
 // filter and the fail-closed row mapping below are scoping and defence in depth
 // against misconfigured or malformed rows. They are not authorization.
 
-import { type EventPackage, EVENT_PACKAGES, type IMyEventRequest, type IMyStorageRequest, type IMySupportMessage, type ITeamMember, type StorageItem, STORAGE_ITEMS, SUPPORT_CATEGORIES, BOOKING_STATUSES, type BookingStatus, type FlagReason, FLAG_REASONS, type IMyFlag, type CheckInKind, CHECKIN_KINDS, type HostRequestKind, type IMyHostRequest, type IPlan, type PayMethod, DOC_TYPES, type DocType, type IBookingRequestInput, type ICalendarEntry, type IChecklistQuestion, type EquipmentCategory, EQUIPMENT_CATEGORIES, type IDiningTable, type IFacility,
+import { type EventPackage, EVENT_PACKAGES, type IMyEventRequest, type IMyStorageRequest, type IMySupportMessage, type ITeamMember, type StorageItem, STORAGE_ITEMS, SUPPORT_CATEGORIES, BOOKING_STATUSES, type BookingStatus, type FlagReason, FLAG_REASONS, type IMyFlag, type CheckInKind, CHECKIN_KINDS, type EventChecklistKind, EVENT_CHECKLIST_KINDS, type IMyEventChecklist, type HostRequestKind, type IMyHostRequest, type IPlan, type PayMethod, DOC_TYPES, type DocType, type IBookingRequestInput, type ICalendarEntry, type IChecklistQuestion, type EquipmentCategory, EQUIPMENT_CATEGORIES, type IDiningTable, type IFacility,
   type IIntakeWriter, type IMyCheckIn, type IMyDocumentSubmission, type IMyExtension, type IMyMembership, type IMyRequest, type INotice, type IResource, NOTICE_CATEGORIES, type NoticeCategory, SPACES, type Space } from './contracts';
 import { toCancelItem, toExtendItem, toIntakeItem, validateExtension, validateRequest } from './booking';
 import { type ICheckInInput, toCheckInItem, validateCheckIn } from './checkin';
@@ -553,6 +553,29 @@ export class AvenueReadSource {
     if (errors.length > 0) {
       throw new Error(errors.join(' '));
     }
+    await writer.add(LISTS.checkInSubmissions, toCheckInItem(input, questions, submissionId));
+  }
+
+  /** [PROPOSED] The member's own event arrival and departure checklists (same intake list; BookingId holds the event request id). */
+  public async listMyEventChecklists(): Promise<IMyEventChecklist[]> {
+    const rows: Row[] = await this._items(LISTS.checkInSubmissions, 'FacilityId,SubmissionId,BookingId,Kind,Outcome,Created', '');
+    return rows.map(r => {
+      const submissionId: string | undefined = text(r, 'SubmissionId');
+      const eventRequestId: string | undefined = text(r, 'BookingId');
+      const kind: string | undefined = text(r, 'Kind');
+      return submissionId && eventRequestId && EVENT_CHECKLIST_KINDS.indexOf(kind as EventChecklistKind) >= 0
+        ? { submissionId, eventRequestId, kind: kind as EventChecklistKind, outcome: text(r, 'Outcome'), createdUtc: instant(r, 'Created') }
+        : undefined;
+    }).filter(defined);
+  }
+
+  /** [PROPOSED] Sends an event arrival or departure checklist. The questions are the bundled event document (eventChecklist.ts). */
+  public async submitEventChecklist(input: ICheckInInput, questions: IChecklistQuestion[], submissionId: string): Promise<void> {
+    const writer: IIntakeWriter = this._requireWriter();
+    if (input.facilityId !== this.facilityId) { throw new Error('Avenue: checklist is for a different facility.'); }
+    if (input.kind !== 'EventArrival' && input.kind !== 'EventDeparture') { throw new Error('Avenue: not an event checklist.'); }
+    const errors: string[] = validateCheckIn(input, questions);
+    if (errors.length > 0) { throw new Error(errors.join(' ')); }
     await writer.add(LISTS.checkInSubmissions, toCheckInItem(input, questions, submissionId));
   }
 

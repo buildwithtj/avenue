@@ -1,0 +1,635 @@
+FLAVORS CULINARY HUB
+Kitchen Operations Specialist (KOS) — Daily Operations Checklist
+Avenue Platform by B Street HQ  |  Flavors-Owned Facility Procedures  |  Completed Once Per KOS Shift
+ABOUT THIS CHECKLIST — KOS RESPONSIBILITY VS. MEMBER RESPONSIBILITY
+This checklist covers facility-level procedures that belong to Flavors — not individual food service operators. These tasks are the responsibility of the Kitchen Operations Specialist and must be completed independently of any member's Entry/Exit Checklist or Food Compliance Checklist.
+Because Flavors operates 24/7, the KOS shift does not necessarily coincide with the last active member. When the KOS completes their shift and departs, operational responsibility reverts to the active member(s) on-site per their Entry/Exit Checklist procedures. The KOS Departure section of this document must document the handoff.
+⚠  If the KOS is the last person on-site at end of their shift, they must also complete the full facility lockdown per this document before departing.
+KOS SHIFT INFORMATION
+KOS Name:
+_________________________________
+Date:
+_________________________________
+Shift Start Time:
+_________________________________
+Active Members On-Site at Shift Start:
+_________________________________
+Avenue Facility Status:
+☐ Normal Operations  ☐ Restricted  ☐ Maintenance Mode
+Any Open Issues from Prior Shift:
+☐ None  ☐ Yes — see Incident Log
+Avenue Incident Log Reviewed:
+☐ Yes  ☐ No
+SECTION 1 — OPENING: FACILITY READINESS CHECK
+Completed at the start of the KOS shift — before any new operators begin their sessions. These are facility-level checks only. Member-level cleaning and equipment checks are covered in their Entry Checklist.
+1A
+FACILITY ACCESS & SECURITY
+✓
+Task
+Time
+Initials
+Notes
+☐
+1.  All facility entry points are secure and functioning — doors, locks, and keypads are operational.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+2.  Surveillance/camera system is online and recording.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+3.  Avenue access control system is active and showing correct operator access levels for the day.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+●  4.  No unauthorized individuals are present in the facility at shift start.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+1B
+FACILITY-WIDE EQUIPMENT STATUS
+✓
+Task
+Time
+Initials
+Notes
+☐
+5.  HVAC / ventilation system is operational — facility is at appropriate temperature and airflow.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+●  6.  Hood ventilation systems over all cooking stations are fully functional and not obstructed.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+7.  All overhead and facility lighting is functional — burned-out bulbs are logged for replacement.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+●  8.  Fire suppression system panel shows no fault or alarm indicators.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+9.  Emergency exits are unobstructed, clearly marked, and exit lighting is functional.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+10.  First aid kit is fully stocked and accessible.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+●  11.  Fire extinguishers are present, charged, and inspection tags are current.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+●  12.  All shared kitchen equipment (ovens, ranges, grills, mixers) is visually inspected — no visible damage, gas leaks, or electrical hazards.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+13.  Wok station is clean, oil pan is in place, and pilot remains lit safely (not near open flame risk).
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+14.  No equipment is showing fault codes, unusual sounds, or performance issues.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+SECTION 2 — SHARED COLD & FROZEN STORAGE — KOS TEMPERATURE LOG
+The KOS logs temperatures for all shared Flavors-owned cold and frozen storage units at three intervals: Opening, Midday, and Closing. This is separate from individual operator temperature logs required by the Food Compliance Checklist — this is the facility-level record.
+⚠  Any reading out of range must be logged as an incident immediately in Avenue and the affected unit must be flagged. Members storing product in an out-of-range unit must be notified.
+Storage Unit
+Required
+Opening
+Midday
+Closing
+Status
+Reach-In Refrigerator #1 (Shared)
+41°F or below
+___°F
+___°F
+___°F
+☐ Pass  ☐ Fail
+☐ Action Taken
+Reach-In Refrigerator #2 (Shared)
+41°F or below
+___°F
+___°F
+___°F
+☐ Pass  ☐ Fail
+☐ Action Taken
+Walk-In Cooler (if applicable)
+41°F or below
+___°F
+___°F
+___°F
+☐ Pass  ☐ Fail
+☐ Action Taken
+Dry Storage Member Units — Ambient Temp
+70°F or below
+___°F
+___°F
+___°F
+☐ Pass  ☐ Fail
+☐ Action Taken
+Freezer / Frozen Storage Unit #1
+0°F or below
+___°F
+___°F
+___°F
+☐ Pass  ☐ Fail
+☐ Action Taken
+Freezer / Frozen Storage Unit #2 (if applicable)
+0°F or below
+___°F
+___°F
+___°F
+☐ Pass  ☐ Fail
+☐ Action Taken
+Out-of-Range Units Logged in Avenue:
+☐ None  ☐ Yes — Unit(s): _______________________
+Affected Members Notified:
+☐ N/A  ☐ Yes — Names: _______________________
+SECTION 3 — SHARED SUPPLY INVENTORY & RESTOCKING
+The KOS is responsible for ensuring all shared Flavors-provided supplies are stocked and available for member use throughout the shift. Par levels below are minimums — reorder when at or below par.
+⚠  Members should never run out of trash bags, gloves, paper towels, or sanitizer during their session. If stock runs low mid-shift, the KOS restocks immediately.
+Supply Item
+Par Level
+Qty on Hand
+OK
+Reorder
+Trash bags — kitchen (large, 55-gallon)
+2 boxes
+____________
+☐ OK
+☐ Reorder
+Trash bags — small (13-gallon, restroom)
+1 box
+____________
+☐ OK
+☐ Reorder
+Single-use gloves — S/M/L/XL (per size)
+1 box each
+____________
+☐ OK
+☐ Reorder
+Paper towels (rolls)
+4 rolls accessible
+____________
+☐ OK
+☐ Reorder
+Chlorine sanitizer / quaternary ammonium concentrate
+1 full bottle
+____________
+☐ OK
+☐ Reorder
+Dish soap (3-compartment sink)
+1 full bottle
+____________
+☐ OK
+☐ Reorder
+Hand soap (all handwash sinks)
+Filled in all sinks
+____________
+☐ OK
+☐ Reorder
+Sanitizer test strips (chlorine or quat)
+1 booklet
+____________
+☐ OK
+☐ Reorder
+Green scouring pads
+4 minimum
+____________
+☐ OK
+☐ Reorder
+Wiping cloths / rags (clean)
+8 minimum
+____________
+☐ OK
+☐ Reorder
+Aluminum foil (drip pan replacement)
+1 roll
+____________
+☐ OK
+☐ Reorder
+Restroom supplies — toilet paper, paper towels, soap
+Fully stocked all stalls
+____________
+☐ OK
+☐ Reorder
+First aid kit supplies
+Fully stocked
+____________
+☐ OK
+☐ Reorder
+Reorder Items Logged in Avenue:
+☐ None needed  ☐ Yes — items noted above
+Restocked Mid-Shift:
+☐ No  ☐ Yes — Item(s): _______________________
+SECTION 4 — OPERATOR COMPLIANCE MONITORING
+The KOS verifies — not completes — that active members have fulfilled their required checklists before beginning food prep. This is a facility oversight function, not a duplication of member responsibilities.
+⚠  If a member is found operating without completing their Entry or Food Compliance Checklist, the KOS must flag them in Avenue immediately and notify them to stop food activity until compliant.
+4A
+ACTIVE MEMBER COMPLIANCE VERIFICATION
+✓
+Task
+Time
+Initials
+Notes
+☐
+15.  All active members on-site have completed and submitted their Entry Checklist in Avenue before beginning their session.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+16.  All active members on-site have completed and submitted their Pre-Operation Food Compliance Checklist before touching any food or food-contact surface.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+17.  All active members' Avenue compliance status is verified: Good Standing. Any At Risk or Restricted members are flagged and unable to proceed.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+18.  All active members' Food Service Manager certifications are current and on file in Avenue — no expired FSM certs are active.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+19.  All active members' permits and required documentation (COI, Worker's Comp, Good Standing) are current in Avenue.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+4B
+MID-SHIFT COMPLIANCE SPOT CHECKS
+The KOS performs at least two unannounced walkthroughs of the kitchen during the shift to verify ongoing food safety compliance. Document time and findings below.
+Walkthrough #1 Time:
+_________________________________
+Findings:
+☐ All compliant  ☐ Issues noted — see Incident Log
+Walkthrough #2 Time:
+_________________________________
+Findings:
+☐ All compliant  ☐ Issues noted — see Incident Log
+Additional Walkthrough Time (if needed):
+_________________________________
+Findings:
+☐ All compliant  ☐ Issues noted — see Incident Log
+4C
+ACTIVE MEMBER LOG — KOS SHIFT
+Member / Business Name
+Check-In Time
+Check-Out Time
+Entry CL ✓
+Food CL ✓
+________________________________
+__________
+__________
+☐ Yes  ☐ No
+☐ Yes  ☐ No
+________________________________
+__________
+__________
+☐ Yes  ☐ No
+☐ Yes  ☐ No
+________________________________
+__________
+__________
+☐ Yes  ☐ No
+☐ Yes  ☐ No
+________________________________
+__________
+__________
+☐ Yes  ☐ No
+☐ Yes  ☐ No
+________________________________
+__________
+__________
+☐ Yes  ☐ No
+☐ Yes  ☐ No
+________________________________
+__________
+__________
+☐ Yes  ☐ No
+☐ Yes  ☐ No
+SECTION 5 — PEST CONTROL & FACILITY INTEGRITY
+These are facility-level inspections conducted by the KOS — not operator-level checks. The KOS inspects areas that members typically do not access: utility areas, receiving dock, exterior perimeter, storage rooms, and mechanical spaces.
+⚠  Any evidence of pest activity must be logged immediately in Avenue and escalated to Flavors management. Do not wait until end of shift.
+✓
+Task
+Time
+Initials
+Notes
+☐
+20.  Receiving/loading dock area is clear, clean, and free of standing water, food debris, or waste that could attract pests.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+21.  All exterior doors, windows, and utility penetrations are sealed — no gaps, cracks, or open access points observed.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+22.  Mop sink closet and utility areas are clean, dry, and free of pest evidence (droppings, gnaw marks, nesting).
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+23.  Dry storage and back-of-house storage areas show no evidence of rodent or insect activity.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+24.  Dumpster area (Carolina Kitchen dumpster — Code [withheld]) is secure, lids are closed, and area is free of overflow or pooling.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+25.  Pest control vendor last service date is current and service log is on file.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+26.  Any pest activity or structural integrity concerns are logged in Avenue and escalated to Flavors management immediately.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+SECTION 6 — INCIDENT, EQUIPMENT & MAINTENANCE LOG
+Log all incidents, equipment failures, maintenance needs, member compliance issues, and safety concerns here. Every item must also be reported in Avenue before end of KOS shift.
+⚠  No incident — no matter how minor — should go unreported. Unreported issues that later become problems are a compliance and liability risk for Flavors.
+#
+Description
+Location
+Time
+Type
+Logged in Avenue
+1
+Description:
+___________________
+Location:
+___________________
+Time:
+___________________
+Type:
+☐ Equipment
+☐ Safety
+☐ Pest
+☐ Compliance
+☐ Member
+Reported to Avenue:
+☐ Yes  ☐ No
+2
+Description:
+___________________
+Location:
+___________________
+Time:
+___________________
+Type:
+☐ Equipment
+☐ Safety
+☐ Pest
+☐ Compliance
+☐ Member
+Reported to Avenue:
+☐ Yes  ☐ No
+3
+Description:
+___________________
+Location:
+___________________
+Time:
+___________________
+Type:
+☐ Equipment
+☐ Safety
+☐ Pest
+☐ Compliance
+☐ Member
+Reported to Avenue:
+☐ Yes  ☐ No
+4
+Description:
+___________________
+Location:
+___________________
+Time:
+___________________
+Type:
+☐ Equipment
+☐ Safety
+☐ Pest
+☐ Compliance
+☐ Member
+Reported to Avenue:
+☐ Yes  ☐ No
+5
+Description:
+___________________
+Location:
+___________________
+Time:
+___________________
+Type:
+☐ Equipment
+☐ Safety
+☐ Pest
+☐ Compliance
+☐ Member
+Reported to Avenue:
+☐ Yes  ☐ No
+Total Incidents This Shift:
+_________________________________
+All Logged in Avenue:
+☐ Yes — all incidents reported  ☐ None to report
+SECTION 7 — KOS DEPARTURE & FACILITY HANDOFF
+24/7 FACILITY HANDOFF POLICY
+Because Flavors operates 24 hours a day, 7 days a week, the KOS shift does not always coincide with the last active member. When the KOS departs:
+If active members remain on-site: Responsibility transfers to those members. They are accountable for facility shutdown per their own Entry/Exit Checklist. The KOS must confirm at least one member is aware of the handoff before departing.
+If the KOS is the last person on-site: The KOS must complete the full facility shutdown items in Section 7B below before departing — no exceptions.
+⚠  The KOS must NEVER leave the facility unoccupied without completing either a confirmed member handoff or a full facility shutdown.
+7A
+PRE-DEPARTURE — ALL KOS DEPARTURES
+✓
+Task
+Time
+Initials
+Notes
+☐
+27.  All open incidents from this shift have been logged in Avenue.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+28.  Temperature logs for all three intervals (Opening, Midday, Closing) are complete and submitted to Avenue.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+29.  Supply inventory is updated in Avenue and reorder requests have been submitted for any items at or below par.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+30.  Active member compliance log (Section 4C) is complete with all member check-in and check-out times recorded.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+31.  Any At Risk or Restricted member flags raised during the shift are documented and submitted in Avenue.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+☐
+32.  KOS shift summary has been submitted in Avenue before departure.
+Time:
+________
+Initials:
+________
+Notes:
+__________
+7B
+HANDOFF DETERMINATION — COMPLETE ONE
+☐  PATH A — MEMBER(S) REMAINING ON-SITE
+Active member name(s) confirmed on-site:
+__________________________________
+Member(s) verbally informed of KOS departure:
+☐ Yes  ☐ Could not reach — logged in Avenue
+Member(s) reminded of Entry/Exit Checklist shutdown responsibility:
+☐ Yes
+KOS Departure Time: _______________
+☐  PATH B — KOS IS LAST PERSON ON-SITE
+Complete ALL items before departing:
+All cooking equipment OFF — stove pilots lit, grill knobs vertical.
+Hood fans OFF.
+Oven, oven fan, and oven light OFF.
+Hot box/warmer OFF — no food left inside.
+All lights OFF (except emergency lighting).
+Back door lock engaged.
+Front entry secured.
+Surveillance/camera system confirmed recording.
+Avenue facility status updated to Unoccupied / After-Hours.
+KOS Departure Time: _______________
+KOS SHIFT SIGN-OFF
+By signing below, the KOS certifies that all sections of this checklist have been completed, all incidents have been logged in Avenue, all temperature records are accurate, and the facility handoff has been executed per Flavors policy.
+KOS Name:
+_________________________________
+Shift Date:
+_________________________________
+KOS Signature:
+_________________________________
+Shift End Time:
+_________________________________
+Total Incidents Logged:
+____________
+Avenue Shift Summary Submitted:
+☐ Yes  ☐ No — Reason: ___________________
+This completed checklist is a Flavors facility record. It must be submitted in Avenue and retained. It does not replace member Entry/Exit or Food Compliance Checklists.
+Flavors Culinary Hub  |  Avenue Platform by B Street HQ  |  Prince George's County, MD  |  24/7 Operations

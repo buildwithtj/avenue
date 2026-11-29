@@ -50,7 +50,9 @@ export function validateDocument(input: IDocumentInput): string[] {
   if (!input.file) {
     errors.push('Attach the document.');
   } else {
-    if (ALLOWED_EXTENSIONS.indexOf(extensionOf(input.file.name)) < 0) {
+    // [PROPOSED] the HACCP questionnaire is a generated text file (haccp.ts); every other type stays PDF, JPEG or PNG.
+    const allowed: string[] = input.docType === 'HACCP questionnaire' ? ALLOWED_EXTENSIONS.concat('txt') : ALLOWED_EXTENSIONS;
+    if (allowed.indexOf(extensionOf(input.file.name)) < 0) {
       errors.push('Attach a PDF, JPEG or PNG file.');
     }
     if (input.file.size <= 0 || input.file.size > MAX_FILE_BYTES) {

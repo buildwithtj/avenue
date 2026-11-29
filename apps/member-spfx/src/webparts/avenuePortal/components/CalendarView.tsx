@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { RefIcon, SiteEyebrow } from './RefUi';
+import { RefIcon } from './RefUi';
 import s from './Site.module.scss';
 import rf from './Ref.module.scss';
 import { DINING_KEY, buildBusyMap, cookingUnits, dayTimeline, type IDayTimeline } from '../../../avenue/availability';
@@ -60,7 +60,6 @@ export default function CalendarView(props: ICalendarViewProps): React.ReactElem
       <div className={s.pageHead}>
         <div className={`${s.container} ${s.headRow}`}>
           <div className={rf['head-copy']}>
-            <SiteEyebrow title={props.facility.title} />
             <h1 className={s.srOnly}>{view === 'week' ? 'The week at a glance' : 'Schedule'}</h1>
             <dl className={s.factRow}>
               <div><dt>{day === today ? 'Free now' : 'Free all day'}</dt><dd>{cal.ready ? `${cookingFree} of ${cookingAll}` : '…'}</dd></div>

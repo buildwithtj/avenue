@@ -1,7 +1,7 @@
-// Creates two payment-method settings on the connected account (test mode only): "Avenue bank only" (ACH) and "Avenue card only" (card, Apple Pay, Google Pay).
+// Creates two payment-method settings on the connected account (test or live per the key): "Avenue bank only" (ACH) and "Avenue card only" (card, Apple Pay, Google Pay).
 // Stripe no longer accepts payment_method_types on Checkout, so the join flow passes one of these ids instead. Dry run unless --apply; re-runnable.
 import { pathToFileURL } from 'node:url';
-import { createStripeClient } from './stripeClient.mjs';
+import { stripeFromEnv, stripeMode, modeLine } from './mode.mjs';
 
 export const SETS = { Bank: { name: 'Avenue bank only', on: ['us_bank_account'] }, Card: { name: 'Avenue card only', on: ['card', 'apple_pay', 'google_pay'] } };
 
@@ -28,5 +28,6 @@ export async function ensureConfigs(stripe, account, apply, log = console.log) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const env = process.env;
   const account = env.STRIPE_ACCOUNT || (env.ALLOWED_ACCOUNTS || '').split(',')[0];
-  await ensureConfigs(createStripeClient({ secretKey: env.STRIPE_SECRET_KEY, fetch }), account, process.argv.includes('--apply'));
+  console.log(modeLine(stripeMode(env)));
+  await ensureConfigs(stripeFromEnv(env), account, process.argv.includes('--apply'));
 }

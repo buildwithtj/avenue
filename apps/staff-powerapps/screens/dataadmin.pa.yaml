@@ -283,7 +283,7 @@
         - daSet:
             Control: Classic/DropDown
             Properties:
-              Items: =["Applicants", "Members", "Plans", "Equipment", "Dining tables", "Required documents", "Checklist questions", "Support topics", "Sensors", "Bookings", "Booking requests", "Hours ledger", "Check-ins", "Invoices", "Member documents", "Document submissions", "Compliance cases", "Compliance overrides", "Support cases", "Event cases", "Storage cases", "Notices", "Staff access", "Calendar (read only)", "Host requests (read only)"]
+              Items: =["Applicants", "Members", "Plans", "Equipment", "Dining tables", "Required documents", "Checklist questions", "Support topics", "Sensors", "Bookings", "Booking requests", "Hours ledger", "Check-ins", "Invoices", "Member documents", "Document submissions", "Compliance cases", "Compliance overrides", "Support cases", "Event cases", "Storage cases", "Notices", "Staff access", "Staff checklist runs", "Staff checklist answers", "Event checklists", "HACCP answers", "Calendar (read only)", "Host requests (read only)"]
               Default: ="Applicants"
               X: =20
               Y: =44
@@ -3825,6 +3825,426 @@
               Color: =RGBA(91,99,112,1)
               Size: =11
               Visible: =Coalesce(daSet.Selected.Value, "Applicants") = "Staff access"
+        - daGalStaffchecklistruns:
+            Control: Gallery@2.15.0
+            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+            Properties:
+              Items: |-
+                =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueStaffChecklistRuns, FacilityId = "flavors-hyattsville"), Filter(AvenueStaffChecklistRuns, FacilityId = "flavors-hyattsville", StartsWith(RunId, s))), "ID", SortOrder.Descending))
+              X: =20
+              Y: =90
+              Width: =640
+              Height: =560
+              TemplateSize: =58
+              Fill: =RGBA(0,0,0,0)
+              BorderThickness: =0
+              TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
+              Visible: =Coalesce(daSet.Selected.Value, "Applicants") = "Staff checklist runs"
+            Children:
+              - daGalStaffchecklistrunsKey:
+                  Control: Label
+                  Properties:
+                    Text: =Coalesce(ThisItem.RunId, ThisItem.Title, "(no id)")
+                    X: =8
+                    Y: =4
+                    Width: =600
+                    Height: =26
+                    Color: =RGBA(31,31,31,1)
+                    FontWeight: =FontWeight.Semibold
+              - daGalStaffchecklistrunsMeta:
+                  Control: Label
+                  Properties:
+                    Text: =ThisItem.ChecklistKey.Value & " · " & ThisItem.RunDay & " · " & ThisItem.Status.Value
+                    X: =8
+                    Y: =30
+                    Width: =600
+                    Height: =22
+                    Color: =RGBA(91,99,112,1)
+                    Size: =11
+              - daGalStaffchecklistrunsSep:
+                  Control: Label
+                  Properties:
+                    Text: =""
+                    X: =8
+                    Y: =57
+                    Width: =608
+                    Height: =1
+                    Fill: =RGBA(225,228,233,1)
+        - daInfoStaffchecklistruns:
+            Control: Label
+            Properties:
+              Text: |-
+                =If(IsBlank(daGalStaffchecklistruns.Selected), "Select a row", Coalesce(daGalStaffchecklistruns.Selected.RunId, daGalStaffchecklistruns.Selected.Title) & Char(10) & With({r: daGalStaffchecklistruns.Selected}, "Created " & Text(r.Created, "d mmm yyyy h:mm AM/PM") & " · modified " & Text(r.Modified, "d mmm yyyy h:mm AM/PM")))
+              X: =690
+              Y: =90
+              Width: =640
+              Height: =60
+              Color: =RGBA(31,31,31,1)
+              Visible: =Coalesce(daSet.Selected.Value, "Applicants") = "Staff checklist runs"
+        - daWhereStaffchecklistruns:
+            Control: Label
+            Properties:
+              Text: |-
+                ="Edit on its own screen; here: read, and delete test rows."
+              X: =690
+              Y: =156
+              Width: =640
+              Height: =40
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+              Visible: =Coalesce(daSet.Selected.Value, "Applicants") = "Staff checklist runs"
+        - daDelStaffchecklistruns:
+            Control: Classic/Button
+            Properties:
+              Text: ="Delete selected"
+              X: =1150
+              Y: =540
+              Width: =180
+              Height: =38
+              OnSelect: |-
+                =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueStaffChecklistRuns, LookUp(AvenueStaffChecklistRuns, ID = daGalStaffchecklistruns.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
+              Fill: =RGBA(155,44,44,1)
+              Color: =RGBA(255,255,255,1)
+              HoverFill: =RGBA(179,141,60,1)
+              HoverColor: =RGBA(31,31,31,1)
+              PressedFill: =RGBA(179,141,60,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =0
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =8
+              RadiusTopRight: =8
+              RadiusBottomLeft: =8
+              RadiusBottomRight: =8
+              Visible: =Coalesce(daSet.Selected.Value, "Applicants") = "Staff checklist runs" && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true))
+              DisplayMode: =If(!IsBlank(daGalStaffchecklistruns.Selected) && !varDaNew && (StartsWith(Lower(Coalesce(daGalStaffchecklistruns.Selected.RunId, "")), "gaptest-") || StartsWith(Lower(Coalesce(daGalStaffchecklistruns.Selected.RunId, "")), "demo-") || StartsWith(Lower(Coalesce(daGalStaffchecklistruns.Selected.Title, "")), "gaptest-") || StartsWith(Lower(Coalesce(daGalStaffchecklistruns.Selected.Title, "")), "demo-")) && Lower(Trim(daConfirm.Text)) = "delete", DisplayMode.Edit, DisplayMode.Disabled)
+        - daDelRuleStaffchecklistruns:
+            Control: Label
+            Properties:
+              Text: ="Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen."
+              X: =690
+              Y: =586
+              Width: =640
+              Height: =22
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+              Visible: =Coalesce(daSet.Selected.Value, "Applicants") = "Staff checklist runs"
+        - daGalStaffchecklistanswers:
+            Control: Gallery@2.15.0
+            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+            Properties:
+              Items: |-
+                =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueStaffChecklistAnswers, FacilityId = "flavors-hyattsville"), Filter(AvenueStaffChecklistAnswers, FacilityId = "flavors-hyattsville", StartsWith(RunId, s))), "ID", SortOrder.Descending))
+              X: =20
+              Y: =90
+              Width: =640
+              Height: =560
+              TemplateSize: =58
+              Fill: =RGBA(0,0,0,0)
+              BorderThickness: =0
+              TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
+              Visible: =Coalesce(daSet.Selected.Value, "Applicants") = "Staff checklist answers"
+            Children:
+              - daGalStaffchecklistanswersKey:
+                  Control: Label
+                  Properties:
+                    Text: =Coalesce(ThisItem.RunId, ThisItem.Title, "(no id)")
+                    X: =8
+                    Y: =4
+                    Width: =600
+                    Height: =26
+                    Color: =RGBA(31,31,31,1)
+                    FontWeight: =FontWeight.Semibold
+              - daGalStaffchecklistanswersMeta:
+                  Control: Label
+                  Properties:
+                    Text: =ThisItem.ItemKey & " · " & Coalesce(ThisItem.Answer, "")
+                    X: =8
+                    Y: =30
+                    Width: =600
+                    Height: =22
+                    Color: =RGBA(91,99,112,1)
+                    Size: =11
+              - daGalStaffchecklistanswersSep:
+                  Control: Label
+                  Properties:
+                    Text: =""
+                    X: =8
+                    Y: =57
+                    Width: =608
+                    Height: =1
+                    Fill: =RGBA(225,228,233,1)
+        - daInfoStaffchecklistanswers:
+            Control: Label
+            Properties:
+              Text: |-
+                =If(IsBlank(daGalStaffchecklistanswers.Selected), "Select a row", Coalesce(daGalStaffchecklistanswers.Selected.RunId, daGalStaffchecklistanswers.Selected.Title) & Char(10) & With({r: daGalStaffchecklistanswers.Selected}, "Created " & Text(r.Created, "d mmm yyyy h:mm AM/PM") & " · modified " & Text(r.Modified, "d mmm yyyy h:mm AM/PM")))
+              X: =690
+              Y: =90
+              Width: =640
+              Height: =60
+              Color: =RGBA(31,31,31,1)
+              Visible: =Coalesce(daSet.Selected.Value, "Applicants") = "Staff checklist answers"
+        - daWhereStaffchecklistanswers:
+            Control: Label
+            Properties:
+              Text: |-
+                ="Edit on its own screen; here: read, and delete test rows."
+              X: =690
+              Y: =156
+              Width: =640
+              Height: =40
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+              Visible: =Coalesce(daSet.Selected.Value, "Applicants") = "Staff checklist answers"
+        - daDelStaffchecklistanswers:
+            Control: Classic/Button
+            Properties:
+              Text: ="Delete selected"
+              X: =1150
+              Y: =540
+              Width: =180
+              Height: =38
+              OnSelect: |-
+                =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueStaffChecklistAnswers, LookUp(AvenueStaffChecklistAnswers, ID = daGalStaffchecklistanswers.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
+              Fill: =RGBA(155,44,44,1)
+              Color: =RGBA(255,255,255,1)
+              HoverFill: =RGBA(179,141,60,1)
+              HoverColor: =RGBA(31,31,31,1)
+              PressedFill: =RGBA(179,141,60,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =0
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =8
+              RadiusTopRight: =8
+              RadiusBottomLeft: =8
+              RadiusBottomRight: =8
+              Visible: =Coalesce(daSet.Selected.Value, "Applicants") = "Staff checklist answers" && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true))
+              DisplayMode: =If(!IsBlank(daGalStaffchecklistanswers.Selected) && !varDaNew && (StartsWith(Lower(Coalesce(daGalStaffchecklistanswers.Selected.RunId, "")), "gaptest-") || StartsWith(Lower(Coalesce(daGalStaffchecklistanswers.Selected.RunId, "")), "demo-") || StartsWith(Lower(Coalesce(daGalStaffchecklistanswers.Selected.Title, "")), "gaptest-") || StartsWith(Lower(Coalesce(daGalStaffchecklistanswers.Selected.Title, "")), "demo-")) && Lower(Trim(daConfirm.Text)) = "delete", DisplayMode.Edit, DisplayMode.Disabled)
+        - daDelRuleStaffchecklistanswers:
+            Control: Label
+            Properties:
+              Text: ="Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen."
+              X: =690
+              Y: =586
+              Width: =640
+              Height: =22
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+              Visible: =Coalesce(daSet.Selected.Value, "Applicants") = "Staff checklist answers"
+        - daGalEventchecklists:
+            Control: Gallery@2.15.0
+            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+            Properties:
+              Items: |-
+                =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueEventChecklists, FacilityId = "flavors-hyattsville"), Filter(AvenueEventChecklists, FacilityId = "flavors-hyattsville", StartsWith(CaseId, s))), "ID", SortOrder.Descending))
+              X: =20
+              Y: =90
+              Width: =640
+              Height: =560
+              TemplateSize: =58
+              Fill: =RGBA(0,0,0,0)
+              BorderThickness: =0
+              TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
+              Visible: =Coalesce(daSet.Selected.Value, "Applicants") = "Event checklists"
+            Children:
+              - daGalEventchecklistsKey:
+                  Control: Label
+                  Properties:
+                    Text: =Coalesce(ThisItem.CaseId, ThisItem.Title, "(no id)")
+                    X: =8
+                    Y: =4
+                    Width: =600
+                    Height: =26
+                    Color: =RGBA(31,31,31,1)
+                    FontWeight: =FontWeight.Semibold
+              - daGalEventchecklistsMeta:
+                  Control: Label
+                  Properties:
+                    Text: =ThisItem.Phase.Value & " · " & ThisItem.MemberId
+                    X: =8
+                    Y: =30
+                    Width: =600
+                    Height: =22
+                    Color: =RGBA(91,99,112,1)
+                    Size: =11
+              - daGalEventchecklistsSep:
+                  Control: Label
+                  Properties:
+                    Text: =""
+                    X: =8
+                    Y: =57
+                    Width: =608
+                    Height: =1
+                    Fill: =RGBA(225,228,233,1)
+        - daInfoEventchecklists:
+            Control: Label
+            Properties:
+              Text: |-
+                =If(IsBlank(daGalEventchecklists.Selected), "Select a row", Coalesce(daGalEventchecklists.Selected.CaseId, daGalEventchecklists.Selected.Title) & Char(10) & With({r: daGalEventchecklists.Selected}, "Created " & Text(r.Created, "d mmm yyyy h:mm AM/PM") & " · modified " & Text(r.Modified, "d mmm yyyy h:mm AM/PM")))
+              X: =690
+              Y: =90
+              Width: =640
+              Height: =60
+              Color: =RGBA(31,31,31,1)
+              Visible: =Coalesce(daSet.Selected.Value, "Applicants") = "Event checklists"
+        - daWhereEventchecklists:
+            Control: Label
+            Properties:
+              Text: |-
+                ="Edit on its own screen; here: read, and delete test rows."
+              X: =690
+              Y: =156
+              Width: =640
+              Height: =40
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+              Visible: =Coalesce(daSet.Selected.Value, "Applicants") = "Event checklists"
+        - daDelEventchecklists:
+            Control: Classic/Button
+            Properties:
+              Text: ="Delete selected"
+              X: =1150
+              Y: =540
+              Width: =180
+              Height: =38
+              OnSelect: |-
+                =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueEventChecklists, LookUp(AvenueEventChecklists, ID = daGalEventchecklists.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
+              Fill: =RGBA(155,44,44,1)
+              Color: =RGBA(255,255,255,1)
+              HoverFill: =RGBA(179,141,60,1)
+              HoverColor: =RGBA(31,31,31,1)
+              PressedFill: =RGBA(179,141,60,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =0
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =8
+              RadiusTopRight: =8
+              RadiusBottomLeft: =8
+              RadiusBottomRight: =8
+              Visible: =Coalesce(daSet.Selected.Value, "Applicants") = "Event checklists" && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true))
+              DisplayMode: =If(!IsBlank(daGalEventchecklists.Selected) && !varDaNew && (StartsWith(Lower(Coalesce(daGalEventchecklists.Selected.CaseId, "")), "gaptest-") || StartsWith(Lower(Coalesce(daGalEventchecklists.Selected.CaseId, "")), "demo-") || StartsWith(Lower(Coalesce(daGalEventchecklists.Selected.Title, "")), "gaptest-") || StartsWith(Lower(Coalesce(daGalEventchecklists.Selected.Title, "")), "demo-")) && Lower(Trim(daConfirm.Text)) = "delete", DisplayMode.Edit, DisplayMode.Disabled)
+        - daDelRuleEventchecklists:
+            Control: Label
+            Properties:
+              Text: ="Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen."
+              X: =690
+              Y: =586
+              Width: =640
+              Height: =22
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+              Visible: =Coalesce(daSet.Selected.Value, "Applicants") = "Event checklists"
+        - daGalHACCPanswers:
+            Control: Gallery@2.15.0
+            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+            Properties:
+              Items: |-
+                =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueHaccpAnswers, FacilityId = "flavors-hyattsville"), Filter(AvenueHaccpAnswers, FacilityId = "flavors-hyattsville", StartsWith(MemberId, s))), "ID", SortOrder.Descending))
+              X: =20
+              Y: =90
+              Width: =640
+              Height: =560
+              TemplateSize: =58
+              Fill: =RGBA(0,0,0,0)
+              BorderThickness: =0
+              TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
+              Visible: =Coalesce(daSet.Selected.Value, "Applicants") = "HACCP answers"
+            Children:
+              - daGalHACCPanswersKey:
+                  Control: Label
+                  Properties:
+                    Text: =Coalesce(ThisItem.MemberId, ThisItem.Title, "(no id)")
+                    X: =8
+                    Y: =4
+                    Width: =600
+                    Height: =26
+                    Color: =RGBA(31,31,31,1)
+                    FontWeight: =FontWeight.Semibold
+              - daGalHACCPanswersMeta:
+                  Control: Label
+                  Properties:
+                    Text: =Coalesce(ThisItem.ReviewStatus.Value, "Submitted")
+                    X: =8
+                    Y: =30
+                    Width: =600
+                    Height: =22
+                    Color: =RGBA(91,99,112,1)
+                    Size: =11
+              - daGalHACCPanswersSep:
+                  Control: Label
+                  Properties:
+                    Text: =""
+                    X: =8
+                    Y: =57
+                    Width: =608
+                    Height: =1
+                    Fill: =RGBA(225,228,233,1)
+        - daInfoHACCPanswers:
+            Control: Label
+            Properties:
+              Text: |-
+                =If(IsBlank(daGalHACCPanswers.Selected), "Select a row", Coalesce(daGalHACCPanswers.Selected.MemberId, daGalHACCPanswers.Selected.Title) & Char(10) & With({r: daGalHACCPanswers.Selected}, "Created " & Text(r.Created, "d mmm yyyy h:mm AM/PM") & " · modified " & Text(r.Modified, "d mmm yyyy h:mm AM/PM")))
+              X: =690
+              Y: =90
+              Width: =640
+              Height: =60
+              Color: =RGBA(31,31,31,1)
+              Visible: =Coalesce(daSet.Selected.Value, "Applicants") = "HACCP answers"
+        - daWhereHACCPanswers:
+            Control: Label
+            Properties:
+              Text: |-
+                ="Edit on its own screen; here: read, and delete test rows."
+              X: =690
+              Y: =156
+              Width: =640
+              Height: =40
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+              Visible: =Coalesce(daSet.Selected.Value, "Applicants") = "HACCP answers"
+        - daDelHACCPanswers:
+            Control: Classic/Button
+            Properties:
+              Text: ="Delete selected"
+              X: =1150
+              Y: =540
+              Width: =180
+              Height: =38
+              OnSelect: |-
+                =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueHaccpAnswers, LookUp(AvenueHaccpAnswers, ID = daGalHACCPanswers.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
+              Fill: =RGBA(155,44,44,1)
+              Color: =RGBA(255,255,255,1)
+              HoverFill: =RGBA(179,141,60,1)
+              HoverColor: =RGBA(31,31,31,1)
+              PressedFill: =RGBA(179,141,60,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =0
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =8
+              RadiusTopRight: =8
+              RadiusBottomLeft: =8
+              RadiusBottomRight: =8
+              Visible: =Coalesce(daSet.Selected.Value, "Applicants") = "HACCP answers" && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true))
+              DisplayMode: =If(!IsBlank(daGalHACCPanswers.Selected) && !varDaNew && (StartsWith(Lower(Coalesce(daGalHACCPanswers.Selected.MemberId, "")), "gaptest-") || StartsWith(Lower(Coalesce(daGalHACCPanswers.Selected.MemberId, "")), "demo-") || StartsWith(Lower(Coalesce(daGalHACCPanswers.Selected.Title, "")), "gaptest-") || StartsWith(Lower(Coalesce(daGalHACCPanswers.Selected.Title, "")), "demo-")) && Lower(Trim(daConfirm.Text)) = "delete", DisplayMode.Edit, DisplayMode.Disabled)
+        - daDelRuleHACCPanswers:
+            Control: Label
+            Properties:
+              Text: ="Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen."
+              X: =690
+              Y: =586
+              Width: =640
+              Height: =22
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+              Visible: =Coalesce(daSet.Selected.Value, "Applicants") = "HACCP answers"
         - daGalCalendarreadonly:
             Control: Gallery@2.15.0
             Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0

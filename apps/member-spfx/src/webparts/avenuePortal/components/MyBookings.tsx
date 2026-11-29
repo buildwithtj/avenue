@@ -19,7 +19,7 @@ import { useSize } from './motion';
 import { eligibleBookings } from '../../../avenue/checklist';
 import { agendaGroups, buildIcs, icsFileName, monthStrip, phaseView } from '../../../avenue/ui-view';
 import { EquipmentArt } from './EquipmentArt';
-import { BookingProgress, RefIcon, SiteEyebrow } from './RefUi';
+import { BookingProgress, RefIcon } from './RefUi';
 import { Sheet } from './Sheet';
 import { formatWhen, useLoad } from './ui';
 
@@ -55,7 +55,7 @@ function EquipmentRows(props: { items: IEqItem[] }): React.ReactElement {
         {shown.map((i, n) => (
           <li key={i.key} className={n >= EQ_LIMIT ? s.mbdEqNew : undefined}>
             <span className={s.mbdEqText}><b>{i.title}</b>{i.sub && <em>{i.sub}</em>}</span>
-            <EquipmentArt unit={i.unit} hint={i.hint} size="md" />
+            <EquipmentArt unit={i.unit} hint={i.hint} bleed />
           </li>
         ))}
       </ul>
@@ -270,7 +270,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
     <section aria-label="My bookings" className={s.mb}>
       <div className={s.pageHead}>
         <div className={`${s.container} ${s.headRow}`}>
-          <div className={rf['head-copy']}><SiteEyebrow title={props.facility.title} /><h1 className={s.srOnly}>My bookings</h1>
+          <div className={rf['head-copy']}><h1 className={s.srOnly}>My bookings</h1>
             <dl className={s.factRow}>
               <div><dt>{liveNow ? 'Now' : 'Next'}</dt><dd>{liveNow ? `In the kitchen until ${localTime(liveNow.endUtc, tz)}` : nextUp ? `${facilityDayLabel(localDay(nextUp.startUtc, tz), todayYmd)}, ${localTime(nextUp.startUtc, tz)}` : 'Nothing booked'}</dd></div>
               <div><dt>Waiting</dt><dd>{waitingCount}</dd></div>
@@ -337,17 +337,17 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
                     const units: IResource[] = (r.equipmentIds || []).map(artOf).filter((u): u is IResource => !!u && u.category !== 'Prep table');
                     const chips: string[] = equipmentChips(r.space, r.equipmentIds, resources);
                     return (
-                      <li key={r.requestId} data-booking={r.requestId} className={`${live ? s.mbLive : ''} ${view === 'past' || r.status === 'Cancelled' || r.status === 'Declined' ? s.mbPast : ''}`}>
+                      <li key={r.requestId} data-booking={r.requestId} className={`${size !== 'phone' && units.length > 0 ? s.mbHasPhoto : ''} ${live ? s.mbLive : ''} ${view === 'past' || r.status === 'Cancelled' || r.status === 'Declined' ? s.mbPast : ''}`}>
                         <button type="button" className={s.mbTicket} onClick={() => setOpenId(r.requestId)} aria-label={`${dateParts(r.startUtc, r.endUtc, tz).time}, ${statusText(r)}. Open details`}>
                           <span className={s.mbTime}><b>{localTime(r.startUtc, tz)}</b><b>{localTime(r.endUtc, tz)}</b><em>{lengthOf(r)}</em></span>
                           <span className={s.mbBody}>
                             {live && <span className={s.mbNow}><i aria-hidden="true" />In the kitchen until {localTime(r.endUtc, tz)}</span>}
-                            <span className={s.mbKit} aria-hidden="true">{units.slice(0, 4).map(u => <EquipmentArt key={u.resourceId} unit={u} size="xs" />)}{units.length === 0 && <EquipmentArt hint={r.space === 'Kitchen' ? 'prep' : 'dining'} size="xs" />}{units.length > 4 && <i>+{units.length - 4}</i>}</span>
                             <strong className={s.kitChips}>{chips.slice(0, 2).map(c => <i key={c}>{c}</i>)}{chips.length > 2 && <i>+{chips.length - 2}</i>}</strong>
                             {r.note && <em className={s.mbNote}>{r.note}</em>}
                           </span>
                           {(r.status === 'Cancelled' || r.status === 'Declined') && <span className={`${s.mbStamp} ${STAMP[r.status || 'Pending']}`}>{stampText(r)}</span>}
                         </button>
+                        {size !== 'phone' && units.length > 0 && <EquipmentArt unit={units[0]} bleed badge={units.length > 1 ? `+${units.length - 1}` : undefined} />}
                         {r.status !== 'Cancelled' && r.status !== 'Declined' && <BookingProgress status={r.status} live={live} past={view === 'past'} />}
                       </li>
                     );

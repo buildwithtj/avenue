@@ -1,0 +1,617 @@
+- hcBg:
+    Control: Image
+    Properties:
+      Image: ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' viewBox='0 0 1600 1000' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#E3ECEF'/><stop offset='1' stop-color='#F6F7F9'/></linearGradient><filter id='b' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='90'/></filter></defs><rect width='1600' height='1000' fill='url(#g)'/><circle cx='240' cy='200' r='270' fill='#0F4C5C' fill-opacity='0.26' filter='url(#b)'/><circle cx='1400' cy='240' r='230' fill='#C9A24D' fill-opacity='0.30' filter='url(#b)'/><circle cx='880' cy='920' r='310' fill='#0F4C5C' fill-opacity='0.15' filter='url(#b)'/></svg>")
+      X: =0
+      Y: =0
+      Width: =App.Width
+      Height: =App.Height
+      ImagePosition: =ImagePosition.Fill
+- hcBar:
+    Control: Label
+    Properties:
+      Text: =""
+      X: =0
+      Y: =0
+      Width: =App.Width
+      Height: =48
+      Color: =RGBA(31,31,31,1)
+      Fill: =RGBA(11,58,71,0.93)
+- hcBarEdge:
+    Control: Label
+    Properties:
+      Text: =""
+      X: =0
+      Y: =47
+      Width: =App.Width
+      Height: =1
+      Color: =RGBA(31,31,31,1)
+      Fill: =RGBA(255,255,255,0.14)
+- hcDot:
+    Control: Label
+    Properties:
+      Text: ="◆"
+      X: =20
+      Y: =0
+      Width: =20
+      Height: =48
+      Color: =RGBA(201,162,77,1)
+      Size: =14
+      VerticalAlign: =VerticalAlign.Middle
+- hcBrand:
+    Control: Label
+    Properties:
+      Text: ="Avenue · Flavors"
+      X: =40
+      Y: =0
+      Width: =200
+      Height: =48
+      Color: =RGBA(244,245,247,1)
+      Size: =16
+      FontWeight: =FontWeight.Bold
+      VerticalAlign: =VerticalAlign.Middle
+- hcTitle:
+    Control: Label
+    Properties:
+      Text: ="HACCP answers"
+      X: =232
+      Y: =0
+      Width: =380
+      Height: =48
+      Color: =RGBA(255,255,255,0.62)
+      Size: =13
+      VerticalAlign: =VerticalAlign.Middle
+- hcNavDashboard:
+    Control: Classic/Button
+    Properties:
+      Text: ="Dashboard"
+      X: =App.Width - 668
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen3)
+      Fill: =RGBA(0,0,0,0)
+      Color: =RGBA(255,255,255,0.72)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Normal
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- hcNavBookings:
+    Control: Classic/Button
+    Properties:
+      Text: ="Bookings"
+      X: =App.Width - 560
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen1)
+      Fill: =RGBA(0,0,0,0)
+      Color: =RGBA(255,255,255,0.72)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Normal
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- hcNavMembers:
+    Control: Classic/Button
+    Properties:
+      Text: ="Members"
+      X: =App.Width - 452
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen8)
+      Fill: =RGBA(0,0,0,0)
+      Color: =RGBA(255,255,255,0.72)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Normal
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- hcNavNotices:
+    Control: Classic/Button
+    Properties:
+      Text: ="Notices"
+      X: =App.Width - 344
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen6)
+      Fill: =RGBA(0,0,0,0)
+      Color: =RGBA(255,255,255,0.72)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Normal
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- hcNavSetup:
+    Control: Classic/Button
+    Properties:
+      Text: ="Setup"
+      X: =App.Width - 236
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen11)
+      Fill: =RGBA(0,0,0,0)
+      Color: =RGBA(255,255,255,0.72)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Normal
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- hcNavMore:
+    Control: Classic/Button
+    Properties:
+      Text: ="More"
+      X: =App.Width - 128
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen12)
+      Fill: =RGBA(255,255,255,0.20)
+      Color: =RGBA(255,255,255,1)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Bold
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- hcNavLine:
+    Control: Label
+    Properties:
+      Text: =""
+      X: =App.Width - 98
+      Y: =43
+      Width: =44
+      Height: =3
+      Color: =RGBA(31,31,31,1)
+      Fill: =RGBA(201,162,77,1)
+- tm_haccp:
+    Control: Timer
+    Properties:
+      Duration: =420
+      AutoStart: =true
+      Repeat: =false
+      Visible: =false
+      X: =0
+      Y: =4
+      Width: =10
+      Height: =10
+- sc_haccp:
+    Control: GroupContainer@1.3.0
+    Variant: AutoLayout
+    Properties:
+      X: =0
+      Y: =64
+      Width: =App.Width
+      Height: =App.Height - 64
+      Fill: =RGBA(0, 0, 0, 0)
+      PaddingTop: =Round((1 - Min(1, tm_haccp.Value / 420)) * 22, 0)
+      LayoutAlignItems: =LayoutAlignItems.Center
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutOverflowY: =LayoutOverflow.Scroll
+      DropShadow: =DropShadow.None
+    Children:
+    - pg_haccp:
+        Control: GroupContainer@1.3.0
+        Variant: ManualLayout
+        Properties:
+          Height: =716
+          Width: =1366
+          AlignInContainer: =AlignInContainer.Center
+          FillPortions: =0
+          Fill: =RGBA(0, 0, 0, 0)
+          DropShadow: =DropShadow.None
+        Children:
+        - hcBack:
+            Control: Classic/Button
+            Properties:
+              Text: ="Back to More"
+              X: =20
+              Y: =0
+              Width: =140
+              Height: =34
+              OnSelect: =Navigate(Screen12)
+              Fill: =RGBA(201,162,77,1)
+              Color: =RGBA(31,31,31,1)
+              HoverFill: =RGBA(179,141,60,1)
+              HoverColor: =RGBA(31,31,31,1)
+              PressedFill: =RGBA(179,141,60,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =0
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =8
+              RadiusTopRight: =8
+              RadiusBottomLeft: =8
+              RadiusBottomRight: =8
+        - hcHead:
+            Control: Label
+            Properties:
+              Text: ="HACCP questionnaire answers"
+              X: =180
+              Y: =0
+              Width: =600
+              Height: =34
+              Color: =RGBA(15,76,92,1)
+              Size: =20
+              FontWeight: =FontWeight.Bold
+        - hcRefresh:
+            Control: Classic/Button
+            Properties:
+              Text: ="Refresh"
+              X: =1190
+              Y: =0
+              Width: =140
+              Height: =34
+              OnSelect: =Refresh(AvenueHaccpAnswers); Refresh(AvenueMembers)
+              Fill: =RGBA(255,255,255,1)
+              Color: =RGBA(15,76,92,1)
+              HoverFill: =RGBA(244,245,247,1)
+              HoverColor: =RGBA(15,76,92,1)
+              PressedFill: =RGBA(229,231,235,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =1
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =8
+              RadiusTopRight: =8
+              RadiusBottomLeft: =8
+              RadiusBottomRight: =8
+              BorderColor: =RGBA(15,76,92,1)
+              HoverBorderColor: =RGBA(15,76,92,1)
+              PressedBorderColor: =RGBA(15,76,92,1)
+              DisabledBorderColor: =RGBA(225,228,233,1)
+        - hcList:
+            Control: Gallery@2.15.0
+            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+            Properties:
+              Items: =SortByColumns(Filter(AvenueHaccpAnswers, FacilityId = "flavors-hyattsville"), "SubmittedAt", SortOrder.Descending)
+              X: =20
+              Y: =44
+              Width: =400
+              Height: =640
+              TemplateSize: =62
+              Fill: =RGBA(0,0,0,0)
+              BorderThickness: =0
+              TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
+            Children:
+              - hcT:
+                  Control: Label
+                  Properties:
+                    Text: =Coalesce(LookUp(AvenueMembers, MemberId = ThisItem.MemberId).BusinessName, ThisItem.MemberId)
+                    X: =8
+                    Y: =4
+                    Width: =380
+                    Height: =26
+                    Color: =RGBA(31,31,31,1)
+                    FontWeight: =FontWeight.Semibold
+              - hcM:
+                  Control: Label
+                  Properties:
+                    Text: |-
+                      =With({t: ThisItem.SubmittedAt}, If(IsBlank(t), "Time unavailable", With({u: DateAdd(t, TimeZoneOffset(t), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, Text(DateAdd(u, -If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5), TimeUnit.Hours), "d mmm yyyy"))))) & " · " & Coalesce(ThisItem.ReviewStatus.Value, "Submitted")
+                    X: =8
+                    Y: =32
+                    Width: =380
+                    Height: =22
+                    Color: =RGBA(91,99,112,1)
+                    Size: =11
+              - hcListSep:
+                  Control: Label
+                  Properties:
+                    Text: =""
+                    X: =8
+                    Y: =61
+                    Width: =368
+                    Height: =1
+                    Fill: =RGBA(225,228,233,1)
+        - hcNone:
+            Control: Label
+            Properties:
+              Text: ="No HACCP questionnaires submitted yet."
+              X: =28
+              Y: =54
+              Width: =380
+              Height: =24
+              Color: =RGBA(91,99,112,1)
+              Size: =12
+              Visible: =CountRows(Filter(AvenueHaccpAnswers, FacilityId = "flavors-hyattsville")) = 0
+        - hcSelHead:
+            Control: Label
+            Properties:
+              Text: =If(IsBlank(hcList.Selected), "Select a questionnaire", Coalesce(LookUp(AvenueMembers, MemberId = hcList.Selected.MemberId).BusinessName, hcList.Selected.MemberId) & " · " & Coalesce(hcList.Selected.ReviewStatus.Value, "Submitted"))
+              X: =440
+              Y: =44
+              Width: =890
+              Height: =28
+              Color: =RGBA(31,31,31,1)
+              FontWeight: =FontWeight.Semibold
+        - hcQ0:
+            Control: Label
+            Properties:
+              Text: ="1. Full menu (copy)"
+              X: =440
+              Y: =80
+              Width: =890
+              Height: =20
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+              FontWeight: =FontWeight.Bold
+        - hcA0:
+            Control: Label
+            Properties:
+              Text: =If(IsBlank(hcList.Selected), "", Coalesce(hcList.Selected.MenuText, "(no answer)"))
+              X: =440
+              Y: =100
+              Width: =890
+              Height: =44
+              Color: =RGBA(31,31,31,1)
+              Size: =12
+              Fill: =RGBA(255,255,255,1)
+              VerticalAlign: =VerticalAlign.Top
+        - hcQ1:
+            Control: Label
+            Properties:
+              Text: |-
+                ="1a. Process 1: no-cook items and their raw ingredients"
+              X: =440
+              Y: =146
+              Width: =890
+              Height: =20
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+              FontWeight: =FontWeight.Bold
+        - hcA1:
+            Control: Label
+            Properties:
+              Text: =If(IsBlank(hcList.Selected), "", Coalesce(hcList.Selected.RawP1, "(no answer)"))
+              X: =440
+              Y: =166
+              Width: =890
+              Height: =44
+              Color: =RGBA(31,31,31,1)
+              Size: =12
+              Fill: =RGBA(255,255,255,1)
+              VerticalAlign: =VerticalAlign.Top
+        - hcQ2:
+            Control: Label
+            Properties:
+              Text: |-
+                ="1a. Process 2: cook and serve items and their raw ingredients"
+              X: =440
+              Y: =212
+              Width: =890
+              Height: =20
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+              FontWeight: =FontWeight.Bold
+        - hcA2:
+            Control: Label
+            Properties:
+              Text: =If(IsBlank(hcList.Selected), "", Coalesce(hcList.Selected.RawP2, "(no answer)"))
+              X: =440
+              Y: =232
+              Width: =890
+              Height: =44
+              Color: =RGBA(31,31,31,1)
+              Size: =12
+              Fill: =RGBA(255,255,255,1)
+              VerticalAlign: =VerticalAlign.Top
+        - hcQ3:
+            Control: Label
+            Properties:
+              Text: |-
+                ="1a. Process 3: cook, cool and reheat items and their raw ingredients"
+              X: =440
+              Y: =278
+              Width: =890
+              Height: =20
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+              FontWeight: =FontWeight.Bold
+        - hcA3:
+            Control: Label
+            Properties:
+              Text: =If(IsBlank(hcList.Selected), "", Coalesce(hcList.Selected.RawP3, "(no answer)"))
+              X: =440
+              Y: =298
+              Width: =890
+              Height: =44
+              Color: =RGBA(31,31,31,1)
+              Size: =12
+              Fill: =RGBA(255,255,255,1)
+              VerticalAlign: =VerticalAlign.Top
+        - hcQ4:
+            Control: Label
+            Properties:
+              Text: ="2. Packaging materials and where they are bought"
+              X: =440
+              Y: =344
+              Width: =890
+              Height: =20
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+              FontWeight: =FontWeight.Bold
+        - hcA4:
+            Control: Label
+            Properties:
+              Text: =If(IsBlank(hcList.Selected), "", Coalesce(hcList.Selected.Packaging, "(no answer)"))
+              X: =440
+              Y: =364
+              Width: =890
+              Height: =44
+              Color: =RGBA(31,31,31,1)
+              Size: =12
+              Fill: =RGBA(255,255,255,1)
+              VerticalAlign: =VerticalAlign.Top
+        - hcQ5:
+            Control: Label
+            Properties:
+              Text: ="3. Shelf life of finished products"
+              X: =440
+              Y: =410
+              Width: =890
+              Height: =20
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+              FontWeight: =FontWeight.Bold
+        - hcA5:
+            Control: Label
+            Properties:
+              Text: =If(IsBlank(hcList.Selected), "", Coalesce(hcList.Selected.ShelfLife, "(no answer)"))
+              X: =440
+              Y: =430
+              Width: =890
+              Height: =44
+              Color: =RGBA(31,31,31,1)
+              Size: =12
+              Fill: =RGBA(255,255,255,1)
+              VerticalAlign: =VerticalAlign.Top
+        - hcQ6:
+            Control: Label
+            Properties:
+              Text: ="4. Storage of raw and finished items (chilled, frozen, room temperature)"
+              X: =440
+              Y: =476
+              Width: =890
+              Height: =20
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+              FontWeight: =FontWeight.Bold
+        - hcA6:
+            Control: Label
+            Properties:
+              Text: =If(IsBlank(hcList.Selected), "", Coalesce(hcList.Selected.Storage, "(no answer)"))
+              X: =440
+              Y: =496
+              Width: =890
+              Height: =44
+              Color: =RGBA(31,31,31,1)
+              Size: =12
+              Fill: =RGBA(255,255,255,1)
+              VerticalAlign: =VerticalAlign.Top
+        - hcNote:
+            Control: Classic/TextInput
+            Properties:
+              Default: =""
+              HintText: ="Review note (what is missing, if returning it)"
+              Mode: =TextMode.MultiLine
+              X: =440
+              Y: =548
+              Width: =890
+              Height: =52
+              BorderColor: =RGBA(225,228,233,1)
+              BorderThickness: =1
+              Color: =RGBA(31,31,31,1)
+              Fill: =RGBA(255,255,255,1)
+        - hcAccept:
+            Control: Classic/Button
+            Properties:
+              Text: ="Accept"
+              X: =440
+              Y: =608
+              Width: =160
+              Height: =38
+              OnSelect: |-
+                =IfError(Patch(AvenueHaccpAnswers, LookUp(AvenueHaccpAnswers, ID = hcList.Selected.ID), {ReviewStatus: {Value: "Accepted"}, ReviewedBy: User().Email, ReviewedAt: Now(), ReviewNote: Trim(hcNote.Text)}); Notify("Accepted.", NotificationType.Success), Notify("Could not save.", NotificationType.Error))
+              Fill: =RGBA(201,162,77,1)
+              Color: =RGBA(31,31,31,1)
+              HoverFill: =RGBA(179,141,60,1)
+              HoverColor: =RGBA(31,31,31,1)
+              PressedFill: =RGBA(179,141,60,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =0
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =8
+              RadiusTopRight: =8
+              RadiusBottomLeft: =8
+              RadiusBottomRight: =8
+              DisplayMode: =If(!IsBlank(hcList.Selected) && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
+        - hcReturn:
+            Control: Classic/Button
+            Properties:
+              Text: ="Return (needs a note)"
+              X: =610
+              Y: =608
+              Width: =220
+              Height: =38
+              OnSelect: |-
+                =IfError(Patch(AvenueHaccpAnswers, LookUp(AvenueHaccpAnswers, ID = hcList.Selected.ID), {ReviewStatus: {Value: "Returned"}, ReviewedBy: User().Email, ReviewedAt: Now(), ReviewNote: Trim(hcNote.Text)}); Notify("Marked returned. The member is not e-mailed from here.", NotificationType.Success), Notify("Could not save.", NotificationType.Error))
+              Fill: =RGBA(255,255,255,1)
+              Color: =RGBA(15,76,92,1)
+              HoverFill: =RGBA(244,245,247,1)
+              HoverColor: =RGBA(15,76,92,1)
+              PressedFill: =RGBA(229,231,235,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =1
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =8
+              RadiusTopRight: =8
+              RadiusBottomLeft: =8
+              RadiusBottomRight: =8
+              BorderColor: =RGBA(15,76,92,1)
+              HoverBorderColor: =RGBA(15,76,92,1)
+              PressedBorderColor: =RGBA(15,76,92,1)
+              DisabledBorderColor: =RGBA(225,228,233,1)
+              DisplayMode: =If(!IsBlank(hcList.Selected) && !IsBlank(Trim(hcNote.Text)) && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
+        - hcRev:
+            Control: Label
+            Properties:
+              Text: |-
+                =If(!IsBlank(hcList.Selected) && !IsBlank(hcList.Selected.ReviewedAt), "Last review by " & hcList.Selected.ReviewedBy & ": " & Coalesce(hcList.Selected.ReviewNote, "no note"), "")
+              X: =840
+              Y: =616
+              Width: =490
+              Height: =24
+              Color: =RGBA(91,99,112,1)
+              Size: =11

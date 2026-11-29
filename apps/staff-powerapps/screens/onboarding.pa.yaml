@@ -1,0 +1,510 @@
+- obBg:
+    Control: Image
+    Properties:
+      Image: ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' viewBox='0 0 1600 1000' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#E3ECEF'/><stop offset='1' stop-color='#F6F7F9'/></linearGradient><filter id='b' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='90'/></filter></defs><rect width='1600' height='1000' fill='url(#g)'/><circle cx='240' cy='200' r='270' fill='#0F4C5C' fill-opacity='0.26' filter='url(#b)'/><circle cx='1400' cy='240' r='230' fill='#C9A24D' fill-opacity='0.30' filter='url(#b)'/><circle cx='880' cy='920' r='310' fill='#0F4C5C' fill-opacity='0.15' filter='url(#b)'/></svg>")
+      X: =0
+      Y: =0
+      Width: =App.Width
+      Height: =App.Height
+      ImagePosition: =ImagePosition.Fill
+- obBar:
+    Control: Label
+    Properties:
+      Text: =""
+      X: =0
+      Y: =0
+      Width: =App.Width
+      Height: =48
+      Color: =RGBA(31,31,31,1)
+      Fill: =RGBA(11,58,71,0.93)
+- obBarEdge:
+    Control: Label
+    Properties:
+      Text: =""
+      X: =0
+      Y: =47
+      Width: =App.Width
+      Height: =1
+      Color: =RGBA(31,31,31,1)
+      Fill: =RGBA(255,255,255,0.14)
+- obDot:
+    Control: Label
+    Properties:
+      Text: ="◆"
+      X: =20
+      Y: =0
+      Width: =20
+      Height: =48
+      Color: =RGBA(201,162,77,1)
+      Size: =14
+      VerticalAlign: =VerticalAlign.Middle
+- obBrand:
+    Control: Label
+    Properties:
+      Text: ="Avenue · Flavors"
+      X: =40
+      Y: =0
+      Width: =200
+      Height: =48
+      Color: =RGBA(244,245,247,1)
+      Size: =16
+      FontWeight: =FontWeight.Bold
+      VerticalAlign: =VerticalAlign.Middle
+- obTitle:
+    Control: Label
+    Properties:
+      Text: ="Onboarding documents"
+      X: =232
+      Y: =0
+      Width: =380
+      Height: =48
+      Color: =RGBA(255,255,255,0.62)
+      Size: =13
+      VerticalAlign: =VerticalAlign.Middle
+- obNavDashboard:
+    Control: Classic/Button
+    Properties:
+      Text: ="Dashboard"
+      X: =App.Width - 668
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen3)
+      Fill: =RGBA(0,0,0,0)
+      Color: =RGBA(255,255,255,0.72)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Normal
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- obNavBookings:
+    Control: Classic/Button
+    Properties:
+      Text: ="Bookings"
+      X: =App.Width - 560
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen1)
+      Fill: =RGBA(0,0,0,0)
+      Color: =RGBA(255,255,255,0.72)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Normal
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- obNavMembers:
+    Control: Classic/Button
+    Properties:
+      Text: ="Members"
+      X: =App.Width - 452
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen8)
+      Fill: =RGBA(0,0,0,0)
+      Color: =RGBA(255,255,255,0.72)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Normal
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- obNavNotices:
+    Control: Classic/Button
+    Properties:
+      Text: ="Notices"
+      X: =App.Width - 344
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen6)
+      Fill: =RGBA(0,0,0,0)
+      Color: =RGBA(255,255,255,0.72)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Normal
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- obNavSetup:
+    Control: Classic/Button
+    Properties:
+      Text: ="Setup"
+      X: =App.Width - 236
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen11)
+      Fill: =RGBA(0,0,0,0)
+      Color: =RGBA(255,255,255,0.72)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Normal
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- obNavMore:
+    Control: Classic/Button
+    Properties:
+      Text: ="More"
+      X: =App.Width - 128
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen12)
+      Fill: =RGBA(255,255,255,0.20)
+      Color: =RGBA(255,255,255,1)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Bold
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- obNavLine:
+    Control: Label
+    Properties:
+      Text: =""
+      X: =App.Width - 98
+      Y: =43
+      Width: =44
+      Height: =3
+      Color: =RGBA(31,31,31,1)
+      Fill: =RGBA(201,162,77,1)
+- tm_onboarding:
+    Control: Timer
+    Properties:
+      Duration: =420
+      AutoStart: =true
+      Repeat: =false
+      Visible: =false
+      X: =0
+      Y: =4
+      Width: =10
+      Height: =10
+- sc_onboarding:
+    Control: GroupContainer@1.3.0
+    Variant: AutoLayout
+    Properties:
+      X: =0
+      Y: =64
+      Width: =App.Width
+      Height: =App.Height - 64
+      Fill: =RGBA(0, 0, 0, 0)
+      PaddingTop: =Round((1 - Min(1, tm_onboarding.Value / 420)) * 22, 0)
+      LayoutAlignItems: =LayoutAlignItems.Center
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutOverflowY: =LayoutOverflow.Scroll
+      DropShadow: =DropShadow.None
+    Children:
+    - pg_onboarding:
+        Control: GroupContainer@1.3.0
+        Variant: ManualLayout
+        Properties:
+          Height: =716
+          Width: =1366
+          AlignInContainer: =AlignInContainer.Center
+          FillPortions: =0
+          Fill: =RGBA(0, 0, 0, 0)
+          DropShadow: =DropShadow.None
+        Children:
+        - obBack:
+            Control: Classic/Button
+            Properties:
+              Text: ="Back to More"
+              X: =20
+              Y: =0
+              Width: =140
+              Height: =34
+              OnSelect: =Navigate(Screen12)
+              Fill: =RGBA(201,162,77,1)
+              Color: =RGBA(31,31,31,1)
+              HoverFill: =RGBA(179,141,60,1)
+              HoverColor: =RGBA(31,31,31,1)
+              PressedFill: =RGBA(179,141,60,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =0
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =8
+              RadiusTopRight: =8
+              RadiusBottomLeft: =8
+              RadiusBottomRight: =8
+        - obHead:
+            Control: Label
+            Properties:
+              Text: ="Onboarding documents per member"
+              X: =180
+              Y: =0
+              Width: =600
+              Height: =34
+              Color: =RGBA(15,76,92,1)
+              Size: =20
+              FontWeight: =FontWeight.Bold
+        - obRefresh:
+            Control: Classic/Button
+            Properties:
+              Text: ="Refresh"
+              X: =1190
+              Y: =0
+              Width: =140
+              Height: =34
+              OnSelect: =Refresh(AvenueMemberDocuments); Refresh(AvenueMembers); Refresh(AvenuePlans)
+              Fill: =RGBA(255,255,255,1)
+              Color: =RGBA(15,76,92,1)
+              HoverFill: =RGBA(244,245,247,1)
+              HoverColor: =RGBA(15,76,92,1)
+              PressedFill: =RGBA(229,231,235,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =1
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =8
+              RadiusTopRight: =8
+              RadiusBottomLeft: =8
+              RadiusBottomRight: =8
+              BorderColor: =RGBA(15,76,92,1)
+              HoverBorderColor: =RGBA(15,76,92,1)
+              PressedBorderColor: =RGBA(15,76,92,1)
+              DisabledBorderColor: =RGBA(225,228,233,1)
+        - obMem:
+            Control: Gallery@2.15.0
+            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+            Properties:
+              Items: =SortByColumns(Filter(AvenueMembers, FacilityId = "flavors-hyattsville", Status.Value <> "Inactive"), "BusinessName", SortOrder.Ascending)
+              X: =20
+              Y: =44
+              Width: =400
+              Height: =640
+              TemplateSize: =60
+              Fill: =RGBA(0,0,0,0)
+              BorderThickness: =0
+              TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
+            Children:
+              - obMemT:
+                  Control: Label
+                  Properties:
+                    Text: =ThisItem.BusinessName
+                    X: =8
+                    Y: =4
+                    Width: =380
+                    Height: =26
+                    Color: =RGBA(31,31,31,1)
+                    FontWeight: =FontWeight.Semibold
+              - obMemM:
+                  Control: Label
+                  Properties:
+                    Text: =ThisItem.Status.Value & " · " & Coalesce(LookUp(AvenuePlans, PlanId = ThisItem.PlanId).PlanGroup.Value, "plan not set")
+                    X: =8
+                    Y: =30
+                    Width: =380
+                    Height: =22
+                    Color: =RGBA(91,99,112,1)
+                    Size: =11
+              - obMemSep:
+                  Control: Label
+                  Properties:
+                    Text: =""
+                    X: =8
+                    Y: =59
+                    Width: =368
+                    Height: =1
+                    Fill: =RGBA(225,228,233,1)
+        - obSelHead:
+            Control: Label
+            Properties:
+              Text: =If(IsBlank(obMem.Selected), "Select a member", obMem.Selected.BusinessName & " · " & obMem.Selected.MemberId)
+              X: =440
+              Y: =44
+              Width: =890
+              Height: =28
+              Color: =RGBA(31,31,31,1)
+              FontWeight: =FontWeight.Semibold
+        - obSum:
+            Control: Label
+            Properties:
+              Text: =If(IsBlank(obMem.Selected), "", Text(CountRows(Filter(obRows.AllItems, St = "Verified"))) & " of " & Text(CountRows(obRows.AllItems)) & " required documents verified. " & If(CountRows(Filter(obRows.AllItems, St <> "Verified")) = 0, "Document list complete (activation is decided on Applicants).", "Not complete."))
+              X: =440
+              Y: =74
+              Width: =890
+              Height: =24
+              Color: =RGBA(31,31,31,1)
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+        - obMob:
+            Control: Label
+            Properties:
+              Text: |-
+                =If(IsBlank(obMem.Selected), "", If(LookUp(AvenuePlans, PlanId = obMem.Selected.PlanId).PlanGroup.Value = "Mobile Kitchen", "Mobile kitchen member: Section B (M-1 to M-3) applies.", "Section B (mobile kitchen only) does not apply to this member."))
+              X: =440
+              Y: =98
+              Width: =890
+              Height: =20
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+        - obRows:
+            Control: Gallery@2.15.0
+            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+            Properties:
+              Items: |-
+                =If(IsBlank(obMem.Selected), Blank(), With({mob: (LookUp(AvenuePlans, PlanId = LookUp(AvenueMembers, MemberId = obMem.Selected.MemberId).PlanId).PlanGroup.Value = "Mobile Kitchen")}, AddColumns(AddColumns(Filter(Table({Sec: "A", DT: "Government photo ID", Lbl: "A1 Government photo ID (driver licence front and back)", Hint: "Both sides are required."}, {Sec: "A", DT: "Workers comp or waiver", Lbl: "A2 Workers compensation: exclusion certificate OR certificate of compliance", Hint: "One of the two options."}, {Sec: "A", DT: "Food safety manager", Lbl: "A3 Food Service Manager certificate", Hint: "Certificate and card are two separate uploads."}, {Sec: "A", DT: "Food manager card", Lbl: "A3 Food Service Manager card", Hint: "Issued by the local health department."}, {Sec: "A", DT: "MD good standing", Lbl: "A4 Good standing screenshot (MD Business Express)", Hint: "Business name, entity ID and Good Standing visible."}, {Sec: "A", DT: "Liability insurance", Lbl: "A5 Certificate of insurance, Flavors LLC additional insured", Hint: "Minimums: $2M occurrence, personal and advertising, aggregate, products; $300k fire; $10k medical."}, {Sec: "A", DT: "HACCP questionnaire", Lbl: "A6 Completed HACCP intake questionnaire", Hint: "Answers are on the HACCP screen."}, {Sec: "A", DT: "Business logo", Lbl: "A7 Business logo", Hint: ""}, {Sec: "A", DT: "Menu", Lbl: "A8 Copy of menu", Hint: ""}, {Sec: "B", DT: "Vehicle registration", Lbl: "M-1 Food truck or trailer vehicle registration", Hint: "Current and matching the vehicle."}, {Sec: "B", DT: "License plate number", Lbl: "M-2 License plate number", Hint: "Typed on the profile or inside the registration document."}, {Sec: "B", DT: "Floor plan", Lbl: "M-3 Labeled floor plan of the truck or trailer", Hint: "Equipment, workstations and storage labelled."}), Sec = "A" || mob), Doc, LookUp(AvenueMemberDocuments, MemberId = obMem.Selected.MemberId && DocType.Value = DT && IsBlank(SupersededBy))), St, If(IsBlank(Doc), "Missing", If(Doc.Verified, "Verified", If(!IsBlank(Doc.RejectedAt), "Rejected", If(Doc.DocStatus.Value = "Expired", "Expired", "To verify")))))))
+              X: =440
+              Y: =124
+              Width: =890
+              Height: =430
+              TemplateSize: =70
+              Fill: =RGBA(0,0,0,0)
+              BorderThickness: =0
+              TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
+            Children:
+              - obRL:
+                  Control: Label
+                  Properties:
+                    Text: =ThisItem.Lbl
+                    X: =8
+                    Y: =4
+                    Width: =560
+                    Height: =24
+                    Color: =RGBA(31,31,31,1)
+                    Size: =12
+                    FontWeight: =FontWeight.Semibold
+              - obRH:
+                  Control: Label
+                  Properties:
+                    Text: |-
+                      =If(ThisItem.St = "Rejected", "Rejected: " & Coalesce(ThisItem.Doc.RejectedReason, "") , If(IsBlank(ThisItem.Doc), ThisItem.Hint, "Uploaded by " & Coalesce(ThisItem.Doc.UploadedBy, "-") & If(IsBlank(ThisItem.Doc.ExpiryDate), "", " · expires " & Text(ThisItem.Doc.ExpiryDate, "d mmm yyyy"))))
+                    X: =8
+                    Y: =30
+                    Width: =560
+                    Height: =36
+                    Color: =RGBA(91,99,112,1)
+                    Size: =10
+              - obRS:
+                  Control: Classic/Button
+                  Properties:
+                    Text: =ThisItem.St
+                    X: =580
+                    Y: =22
+                    Width: =96
+                    Height: =24
+                    DisplayMode: =DisplayMode.Disabled
+                    Fill: =Switch(ThisItem.St, "Verified", RGBA(220,232,235,1), "To verify", RGBA(244,235,211,1), "Missing", RGBA(229,231,235,1), RGBA(243,227,227,1))
+                    DisabledFill: =Switch(ThisItem.St, "Verified", RGBA(220,232,235,1), "To verify", RGBA(244,235,211,1), "Missing", RGBA(229,231,235,1), RGBA(243,227,227,1))
+                    DisabledColor: =Switch(ThisItem.St, "Verified", RGBA(15,76,92,1), "To verify", RGBA(107,79,16,1), "Missing", RGBA(91,99,112,1), RGBA(155,44,44,1))
+                    Color: =Switch(ThisItem.St, "Verified", RGBA(15,76,92,1), "To verify", RGBA(107,79,16,1), "Missing", RGBA(91,99,112,1), RGBA(155,44,44,1))
+                    BorderThickness: =0
+                    Size: =10
+                    FontWeight: =FontWeight.Bold
+                    RadiusTopLeft: =12
+                    RadiusTopRight: =12
+                    RadiusBottomLeft: =12
+                    RadiusBottomRight: =12
+              - obRV:
+                  Control: Classic/Button
+                  Properties:
+                    Text: ="Verify"
+                    X: =690
+                    Y: =18
+                    Width: =90
+                    Height: =34
+                    Size: =11
+                    RadiusTopLeft: =8
+                    RadiusTopRight: =8
+                    RadiusBottomLeft: =8
+                    RadiusBottomRight: =8
+                    DisplayMode: =If(!IsBlank(ThisItem.Doc) && ThisItem.St <> "Verified" && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
+                    OnSelect: |-
+                      =IfError(Patch(AvenueMemberDocuments, LookUp(AvenueMemberDocuments, ID = ThisItem.Doc.ID), {Verified: true, VerifiedBy: User().Email, VerifiedAt: Now(), RejectedAt: Blank(), RejectedBy: "", RejectedReason: ""}); Notify("Verified.", NotificationType.Success), Notify("Could not save.", NotificationType.Error))
+              - obRR:
+                  Control: Classic/Button
+                  Properties:
+                    Text: ="Reject"
+                    X: =788
+                    Y: =18
+                    Width: =90
+                    Height: =34
+                    Size: =11
+                    RadiusTopLeft: =8
+                    RadiusTopRight: =8
+                    RadiusBottomLeft: =8
+                    RadiusBottomRight: =8
+                    Fill: =RGBA(255,255,255,1)
+                    Color: =RGBA(155,44,44,1)
+                    BorderColor: =RGBA(155,44,44,1)
+                    BorderThickness: =1
+                    DisplayMode: =If(!IsBlank(ThisItem.Doc) && ThisItem.St <> "Rejected" && !IsBlank(Trim(obReason.Text)) && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
+                    OnSelect: |-
+                      =IfError(Patch(AvenueMemberDocuments, LookUp(AvenueMemberDocuments, ID = ThisItem.Doc.ID), {Verified: false, RejectedAt: Now(), RejectedBy: User().Email, RejectedReason: Trim(obReason.Text)}); Reset(obReason); Notify("Rejected with your reason.", NotificationType.Success), Notify("Could not save.", NotificationType.Error))
+              - obRowsSep:
+                  Control: Label
+                  Properties:
+                    Text: =""
+                    X: =8
+                    Y: =69
+                    Width: =858
+                    Height: =1
+                    Fill: =RGBA(225,228,233,1)
+        - obReason:
+            Control: Classic/TextInput
+            Properties:
+              Default: =""
+              HintText: ="Reason for rejecting (required, then press Reject on the document row)"
+              Mode: =TextMode.MultiLine
+              X: =440
+              Y: =566
+              Width: =890
+              Height: =52
+              BorderColor: =RGBA(225,228,233,1)
+              BorderThickness: =1
+              Color: =RGBA(31,31,31,1)
+              Fill: =RGBA(255,255,255,1)
+        - obNote:
+            Control: Label
+            Properties:
+              Text: ="A missing row means the member has not uploaded it yet. Files open from Member admin > Documents. Rejecting does not e-mail the member (no mail is sent from this screen)."
+              X: =440
+              Y: =626
+              Width: =890
+              Height: =36
+              Color: =RGBA(91,99,112,1)
+              Size: =11

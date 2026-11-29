@@ -10,6 +10,7 @@ WorkingDirectory=/opt/avenue/apps/integration-host
 EnvironmentFile=/etc/avenue/host.env
 ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning server.mjs
 Restart=always
+RestartPreventExitStatus=78
 RestartSec=3
 NoNewPrivileges=true
 ProtectSystem=strict

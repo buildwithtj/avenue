@@ -170,11 +170,16 @@ export interface IMyHostRequest {
 /** Wellness: one per team member, answered by the lead (Q-M6 default). */
 export type CheckInKind = 'Entry' | 'Exit' | 'Wellness';
 export const CHECKIN_KINDS: CheckInKind[] = ['Entry', 'Exit', 'Wellness'];
+/** [PROPOSED] Checklists for a private event (client document "Event Arrival and Departure Checklist", 29 Nov 2026). Sent to the same intake list; BookingId carries the event request id. The Kind choice and the flow must learn these two values. */
+export type EventChecklistKind = 'EventArrival' | 'EventDeparture';
+export const EVENT_CHECKLIST_KINDS: EventChecklistKind[] = ['EventArrival', 'EventDeparture'];
+export type AnyCheckInKind = CheckInKind | EventChecklistKind;
+export interface IMyEventChecklist { submissionId: string; eventRequestId: string; kind: EventChecklistKind; outcome?: string; createdUtc?: string }
 
 /** A checklist question configured by Flavors in AvenueChecklistQuestions (the question set itself is Q-10). */
 export interface IChecklistQuestion {
   id: number;
-  kind: CheckInKind;
+  kind: AnyCheckInKind;
   text: string;
   order: number;
 }
@@ -192,10 +197,13 @@ export interface IMyCheckIn {
 
 /** Document types named in the scope (permit, licence, insurance, certification). */
 export type DocType = 'Permit' | 'Licence' | 'Insurance' | 'Certification'
-  | 'County food permit' | 'MD good standing' | 'Liability insurance' | 'Workers comp or waiver' | 'Food safety manager' | 'Food manager card' | 'Food handler card';
+  | 'County food permit' | 'MD good standing' | 'Liability insurance' | 'Workers comp or waiver' | 'Food safety manager' | 'Food manager card' | 'Food handler card'
+  // [PROPOSED] client onboarding list of 29 Nov 2026 (the AvenueDocumentSubmissions.DocType choice must learn these).
+  | 'Driver licence front' | 'Driver licence back' | 'Business logo' | 'Menu' | 'HACCP questionnaire' | 'Vehicle registration' | 'Floor plan';
 /** The first four are the original generic types (kept for existing rows); the rest are the client's seven (sheet "Compliance Documents"). */
 export const DOC_TYPES: DocType[] = ['Permit', 'Licence', 'Insurance', 'Certification',
-  'County food permit', 'MD good standing', 'Liability insurance', 'Workers comp or waiver', 'Food safety manager', 'Food manager card', 'Food handler card'];
+  'County food permit', 'MD good standing', 'Liability insurance', 'Workers comp or waiver', 'Food safety manager', 'Food manager card', 'Food handler card',
+  'Driver licence front', 'Driver licence back', 'Business logo', 'Menu', 'HACCP questionnaire', 'Vehicle registration', 'Floor plan'];
 
 export interface IMyDocumentSubmission {
   submissionId: string;

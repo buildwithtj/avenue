@@ -1,0 +1,15 @@
+[Unit]
+Description=Avenue host database backup
+
+[Service]
+Type=oneshot
+User=avenue
+Group=avenue
+WorkingDirectory=/opt/avenue/apps/integration-host
+EnvironmentFile=/etc/avenue/host.env
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning backup.mjs
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/avenue

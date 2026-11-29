@@ -1,0 +1,64 @@
+// Required documents for a new member: the client's "New Member Onboarding: Required Documents Checklist" (29 Nov 2026).
+// Section A is for every member, Section B only for food truck, trailer and mobile food service members. Left out on purpose
+// (developer decision): item 6, the CIVICS account and login (no logins are collected in Avenue).
+// The two duplicate lines in the document (items 8 and 9 repeat the FSM certificate and card) are shown once each.
+
+import type { DocType, IMyMembership } from './contracts';
+
+export type OnbSection = 'A' | 'B';
+
+export interface IOnbDoc {
+  key: string;
+  type: DocType;
+  section: OnbSection;
+  label: string;
+  /** Plain words for the member: what to send. */
+  help: string;
+  /** No expiry date on this kind of file: the upload form does not ask for dates (see NO_EXPIRY). */
+  noExpiry?: boolean;
+  /** Opens the HACCP form instead of a file upload. */
+  haccp?: boolean;
+  /** The minimum coverage table (COI). */
+  coverage?: boolean;
+}
+
+/** [PROPOSED] AvenueDocumentSubmissions requires issue and expiry dates; a file with no expiry is sent as issued today, expiring on this date. */
+export const NO_EXPIRY: string = '2099-12-31';
+
+export const COI_COVERAGE: { type: string; limit: string }[] = [
+  { type: 'Each occurrence: bodily injury and property damage', limit: '$2,000,000' },
+  { type: 'Personal and advertising injury', limit: '$2,000,000' },
+  { type: 'General aggregate', limit: '$2,000,000' },
+  { type: 'Products and completed operations aggregate', limit: '$2,000,000' },
+  { type: 'Fire damage legal liability', limit: '$300,000' },
+  { type: 'Medical payments (any one person)', limit: '$10,000' }
+];
+
+export const ONB_DOCS: IOnbDoc[] = [
+  { key: 'dl-front', type: 'Driver licence front', section: 'A', label: 'Driver\'s licence, front', help: 'A clear photo or scan of the FRONT of your driver\'s licence or government-issued photo ID. Both front and back are required; partial submissions are not accepted.' },
+  { key: 'dl-back', type: 'Driver licence back', section: 'A', label: 'Driver\'s licence, back', help: 'A clear photo or scan of the BACK of the same ID.' },
+  { key: 'wc', type: 'Workers comp or waiver', section: 'A', label: 'Worker\'s compensation', help: 'Send ONE of two. Option A (sole proprietors and exempt operators): the Certificate of Exemption or Exclusion from the Maryland Workers\' Compensation Commission portal. Option B (active policy): the Certificate of Compliance from your insurance carrier. Activation does not proceed until this is verified.' },
+  { key: 'fsm-cert', type: 'Food safety manager', section: 'A', label: 'Food Service Manager (FSM) certificate', help: 'Your FSM certificate. The certificate and the card are two separate uploads and both are required. If you do not have one yet, tell the Flavors Admin Team before you apply.' },
+  { key: 'fsm-card', type: 'Food manager card', section: 'A', label: 'Food Service Manager (FSM) card', help: 'The FSM card issued by the local health department. If you have finished your course but have no card yet, tell the Flavors Admin Team.' },
+  { key: 'good-standing', type: 'MD good standing', section: 'A', label: 'Good standing screenshot (MD Business Express)', help: 'Search for your registered business, then send a clear screenshot showing the business name, the entity ID and "Good Standing". Your business must be in Good Standing with the State of Maryland.' },
+  { key: 'coi', type: 'Liability insurance', section: 'A', coverage: true, label: 'Certificate of insurance (COI)', help: 'Flavors, LLC must be listed as Additional Insured. A COI without that, or below the minimum coverage, is rejected.' },
+  { key: 'haccp', type: 'HACCP questionnaire', section: 'A', haccp: true, noExpiry: true, label: 'HACCP questionnaire', help: 'Fill it in here. It is saved and sent to Flavors for you.' },
+  { key: 'logo', type: 'Business logo', section: 'A', noExpiry: true, label: 'Business logo', help: 'Your logo as an image or PDF.' },
+  { key: 'menu', type: 'Menu', section: 'A', noExpiry: true, label: 'Copy of your menu', help: 'Your full menu as a PDF or image.' },
+  { key: 'vehicle', type: 'Vehicle registration', section: 'B', label: 'Vehicle registration (food truck or trailer)', help: 'Current registration that matches the vehicle you use. Expired registrations are not accepted. Your licence plate number can be part of this document.' },
+  { key: 'floor', type: 'Floor plan', section: 'B', noExpiry: true, label: 'Labeled floor plan', help: 'Shows all major equipment, workstations and storage areas. PDF, PNG or JPG. The health department needs it for permitting; unlabeled or unreadable plans are returned.' }
+];
+
+export const docsFor = (section: OnbSection): IOnbDoc[] => ONB_DOCS.filter(d => d.section === section);
+export const onbByType = (t: string | undefined): IOnbDoc | undefined => ONB_DOCS.filter(d => d.type === t)[0];
+
+const MOBILE: RegExp = /mobile|truck|trailer/i;
+
+/**
+ * Mobile-only documents apply to food trucks, trailers and mobile operators. Derived from the membership's plan (id or name);
+ * undefined when the plan is not known, so the page shows Section B closed and does not count it.
+ */
+export function isMobileMember(m: IMyMembership | undefined): boolean | undefined {
+  const plan: string = m ? `${m.planId || ''} ${m.planName || ''}`.trim() : '';
+  return !plan ? undefined : MOBILE.test(plan);
+}

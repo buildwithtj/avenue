@@ -1,6 +1,10 @@
 import * as React from 'react';
 import s from './Site.module.scss';
-import { EVENT_PACKAGES, type EventPackage, type IMyEventRequest } from '../../../avenue/contracts';
+import { EVENT_PACKAGES, type EventChecklistKind, type EventPackage, type IMyEventChecklist, type IMyEventRequest } from '../../../avenue/contracts';
+import { EVENT_QUESTIONS, eventChecklistsOpen, sentEventChecklist } from '../../../avenue/eventChecklist';
+import type { IStructuredState } from '../../../avenue/checklistModel';
+import SectionChecklist from './SectionChecklist';
+import { Sheet } from './Sheet';
 import { formatCents, formatPrice } from '../../../avenue/billing';
 import { localDay } from '../../../avenue/calendar';
 import { DINING_SEATS, EXTRA_HOUR_CENTS, DEPOSIT_CENTS, PACKAGES, eventQuote, validateEvent } from '../../../avenue/events';
@@ -18,6 +22,19 @@ export default function EventsView(props: IEventsViewProps): React.ReactElement 
   const { source, facilityId, timeZone } = props;
   const today: string = localDay(new Date(), timeZone);
   const mine = useLoad<IMyEventRequest[]>(() => source.listMyEventRequests(), [source]);
+  // [PROPOSED] arrival and departure checklists for an approved event (client document, 29 Nov 2026).
+  const checklists = useLoad<IMyEventChecklist[]>(() => (typeof source.listMyEventChecklists === 'function' ? source.listMyEventChecklists().catch((): IMyEventChecklist[] => []) : Promise.resolve<IMyEventChecklist[]>([])), [source]);
+  const [cl, setCl] = React.useState<{ req: IMyEventRequest; kind: EventChecklistKind } | undefined>();
+  const [clBusy, setClBusy] = React.useState<boolean>(false);
+  const [clError, setClError] = React.useState<string | undefined>();
+  const sendChecklist = (st: IStructuredState): void => {
+    if (!cl || clBusy) { return; }
+    setClBusy(true); setClError(undefined);
+    source.submitEventChecklist({ facilityId, bookingId: cl.req.requestId, kind: cl.kind, answers: st.answers, notes: st.notes, values: st.values, session: st.session }, EVENT_QUESTIONS, newSubmissionId('evc'))
+      .then(() => { celebrate('Checklist sent'); setCl(undefined); checklists.reload(); })
+      .catch((err: Error) => setClError(`${err.message.replace(/^Avenue: /, '')} Your answers are kept; you can send it again.`))
+      .then(() => setClBusy(false), () => setClBusy(false));
+  };
   const [pkg, setPkg] = React.useState<EventPackage | ''>('');
   const [date, setDate] = React.useState<string>('');
   const [guests, setGuests] = React.useState<string>('');
@@ -82,10 +99,25 @@ export default function EventsView(props: IEventsViewProps): React.ReactElement 
           <li key={r.id} className={s.nmItem}>
             <strong>{r.pkg} · {formatDate(r.eventDate)}</strong><small>{r.guests} guests{r.notes ? ` · ${r.notes}` : ''}</small>
             <RequestStatus outcome={r.outcome} reply={r.reply} />
+            {eventChecklistsOpen(r.outcome) && (
+              <div className={s.cwActions} style={{ justifyContent: 'flex-start', gap: 8, flexWrap: 'wrap' }}>
+                {(['EventArrival', 'EventDeparture'] as EventChecklistKind[]).map(k => {
+                  const sent: boolean = sentEventChecklist(checklists.data || [], r.requestId, k);
+                  return <button key={k} type="button" className={rx['secondary-button']} disabled={sent} onClick={() => { setClError(undefined); setCl({ req: r, kind: k }); }}>{sent ? `${k === 'EventArrival' ? 'Arrival' : 'Departure'} checklist sent` : `${k === 'EventArrival' ? 'Arrival' : 'Departure'} checklist`}</button>;
+                })}
+              </div>
+            )}
           </li>
         ))}
       </ul>
       </ModuleCard>
+      {cl && (
+        <Sheet title={`${cl.kind === 'EventArrival' ? 'Arrival' : 'Departure'} checklist`} onClose={() => setCl(undefined)}>
+          <p className={rx['module-lede']}>{cl.req.pkg} · {formatDate(cl.req.eventDate)} · {cl.req.guests} guests{cl.req.notes ? ` · ${cl.req.notes}` : ''}</p>
+          <SectionChecklist key={`${cl.req.requestId}-${cl.kind}`} kind={cl.kind} questions={EVENT_QUESTIONS.filter(q => q.kind === cl.kind)} onSend={sendChecklist} sending={clBusy} canSend />
+          {clError && <p role="alert" className={s.cwErr}>{clError}</p>}
+        </Sheet>
+      )}
     </section>
   );
 }

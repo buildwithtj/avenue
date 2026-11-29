@@ -26,6 +26,13 @@ export function Sheet(props: { title: string; onClose: () => void; children: Rea
     setClosing(true);
     window.setTimeout(parentClose, 200);
   }, [reduced, parentClose]);
+  // Modal: the page behind does not scroll while a sheet is open.
+  React.useEffect(() => {
+    const h: HTMLElement = document.documentElement; const b: HTMLElement = document.body;
+    const ph: string = h.style.overflow; const pb: string = b.style.overflow;
+    h.style.overflow = 'hidden'; b.style.overflow = 'hidden';
+    return () => { h.style.overflow = ph; b.style.overflow = pb; };
+  }, []);
   React.useEffect(() => {
     const opener: Element | null = document.activeElement;
     const el: HTMLDivElement | null = panel.current;

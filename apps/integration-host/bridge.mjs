@@ -182,6 +182,7 @@ const KINDS = {
   },
 
   async EventInvoice(r, deps) {
+    if (deps.invoiceEmailsOk === false) return { outcome: 'Refused: customer e-mail is off and the Stripe invoice e-mail settings are not confirmed off (see the go-live runbook).' };   // a send_invoice invoice can be e-mailed by Stripe
     const p = parse(r.payload);
     const email = String(p.memberEmail || '').trim().toLowerCase();
     const pkg = EVENT_PACKAGES.find(x => x.name === p.packageName);

@@ -19,6 +19,7 @@ export async function processEvent({ rawBody, headers }, deps) {
     event = JSON.parse(rawBody);
     if (!event?.id || typeof event.type !== 'string') throw new Error('malformed');
     if (!event.account || !deps.allowedAccounts.includes(event.account)) throw new Error('unknown account');
+    if (Boolean(event.livemode) !== Boolean(deps.live)) throw new Error('mode mismatch');   // a test event never acts in live mode and a live event never acts in test mode
   } catch { return { status: 400, body: { error: 'rejected' } }; }
   const done = (r) => r && r.outcome !== 'pending';
   if (done(await deps.store.get(event.id))) return { status: 200, body: { status: 'duplicate' } };
@@ -47,7 +48,10 @@ async function apply(event, deps) {
     if (b && st) await setPaymentStatus(b, `StripeCustomerId eq ${q(o.customer)}`, st);
     return 'processed';
   }
-  if (event.type === 'invoice.upcoming') { await billOverage(o, deps); return 'processed'; }
+  if (event.type === 'invoice.upcoming') {
+    if (deps.overageBilling === false) return 'ignored';   // live default: off until OVERAGE_BILLING=1 (Q-06 cut-offs are still open)
+    await billOverage(o, deps); return 'processed';
+  }
   if (!event.type.startsWith('invoice.') || !o.id) return 'ignored';
 
   // Ordering: older than the last applied event for this invoice, or anything after paid, changes nothing.

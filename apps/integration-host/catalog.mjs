@@ -1,15 +1,29 @@
-// Creates the Stripe prices for every plan on the connected account (test mode only). Dry run unless --apply. Re-runnable: existing lookup keys are skipped.
+// Creates the Stripe prices for every plan on the connected account (test or live per the key; see mode.mjs). Dry run unless --apply. Re-runnable: existing lookup keys are skipped.
 // Run on the server as root with the host env loaded (see README), e.g. `node catalog.mjs --apply`.
 import { pathToFileURL } from 'node:url';
-import { PLANS, lookupKey } from './plans.mjs';
-import { createStripeClient } from './stripeClient.mjs';
+import { readFileSync } from 'node:fs';
+import { PLANS, lookupKey, resolvePlan, parseAmountCents, fixedPriceKey } from './plans.mjs';
+import { stripeFromEnv, stripeMode, modeLine } from './mode.mjs';
+import { parseCsv } from './import-members.mjs';
+
+/** Fixed-amount prices for members whose sheet amount differs from the plan's list price (legacy members, odd Emerging-10/20 amounts). `rows` = the members CSV
+ *  (columns planId, amount); behind config: only used when LEGACY_PRICES_CSV names a file. One price per plan and amount, any pay method. */
+export function fixedPrices(rows = []) {
+  const out = new Map();
+  for (const r of rows) {
+    const plan = resolvePlan(r.planId), cents = parseAmountCents(r.amount);
+    if (!plan || !cents || cents === plan.priceCents || out.has(`${plan.planId}|${cents}`)) continue;
+    out.set(`${plan.planId}|${cents}`, { lookup_key: fixedPriceKey(plan.planId, cents), nickname: `${plan.name} (fixed $${(cents / 100).toFixed(2)}, all methods)`, unit_amount: cents, planId: plan.planId, name: plan.name });
+  }
+  return [...out.values()];
+}
 
 /** The prices that should exist: [{lookup_key, nickname, unit_amount, planId, name}]. */
-export const wanted = () => PLANS.flatMap(p => (p.group === 'Legacy' ? [['Bank', p.priceCents]] : [['Bank', p.priceCents], ['Card', p.cardPriceCents]])
-  .map(([m, cents]) => ({ lookup_key: lookupKey(p.planId, m), nickname: `${p.name} (${m === 'Card' ? 'card' : p.group === 'Legacy' ? 'all methods' : 'bank'})`, unit_amount: cents, planId: p.planId, name: p.name })));
+export const wanted = (rows = []) => [...PLANS.flatMap(p => (p.group === 'Legacy' ? [['Bank', p.priceCents]] : [['Bank', p.priceCents], ['Card', p.cardPriceCents]])
+  .map(([m, cents]) => ({ lookup_key: lookupKey(p.planId, m), nickname: `${p.name} (${m === 'Card' ? 'card' : p.group === 'Legacy' ? 'all methods' : 'bank'})`, unit_amount: cents, planId: p.planId, name: p.name }))), ...fixedPrices(rows)];
 
-export async function syncCatalog(stripe, account, apply, log = console.log) {
-  const all = wanted();
+export async function syncCatalog(stripe, account, apply, log = console.log, rows = []) {
+  const all = wanted(rows);
   const have = new Set();
   for (let i = 0; i < all.length; i += 10) for (const p of await stripe.pricesByLookupKeys(account, all.slice(i, i + 10).map(w => w.lookup_key))) have.add(p.lookup_key);
   const missing = all.filter(w => !have.has(w.lookup_key));
@@ -25,5 +39,6 @@ export async function syncCatalog(stripe, account, apply, log = console.log) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const env = process.env;
   const account = env.STRIPE_ACCOUNT || (env.ALLOWED_ACCOUNTS || '').split(',')[0];
-  await syncCatalog(createStripeClient({ secretKey: env.STRIPE_SECRET_KEY, fetch }), account, process.argv.includes('--apply'));
+  console.log(modeLine(stripeMode(env)));   // refuses a live key without STRIPE_LIVE_APPROVED=1; --apply on a live key creates LIVE prices
+  await syncCatalog(stripeFromEnv(env), account, process.argv.includes('--apply'), console.log, env.LEGACY_PRICES_CSV ? parseCsv(readFileSync(env.LEGACY_PRICES_CSV, 'utf8')) : []);
 }

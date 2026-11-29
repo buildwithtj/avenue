@@ -1,0 +1,773 @@
+- kosBg:
+    Control: Image
+    Properties:
+      Image: ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' viewBox='0 0 1600 1000' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#E3ECEF'/><stop offset='1' stop-color='#F6F7F9'/></linearGradient><filter id='b' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='90'/></filter></defs><rect width='1600' height='1000' fill='url(#g)'/><circle cx='240' cy='200' r='270' fill='#0F4C5C' fill-opacity='0.26' filter='url(#b)'/><circle cx='1400' cy='240' r='230' fill='#C9A24D' fill-opacity='0.30' filter='url(#b)'/><circle cx='880' cy='920' r='310' fill='#0F4C5C' fill-opacity='0.15' filter='url(#b)'/></svg>")
+      X: =0
+      Y: =0
+      Width: =App.Width
+      Height: =App.Height
+      ImagePosition: =ImagePosition.Fill
+- kosBar:
+    Control: Label
+    Properties:
+      Text: =""
+      X: =0
+      Y: =0
+      Width: =App.Width
+      Height: =48
+      Color: =RGBA(31,31,31,1)
+      Fill: =RGBA(11,58,71,0.93)
+- kosBarEdge:
+    Control: Label
+    Properties:
+      Text: =""
+      X: =0
+      Y: =47
+      Width: =App.Width
+      Height: =1
+      Color: =RGBA(31,31,31,1)
+      Fill: =RGBA(255,255,255,0.14)
+- kosDot:
+    Control: Label
+    Properties:
+      Text: ="◆"
+      X: =20
+      Y: =0
+      Width: =20
+      Height: =48
+      Color: =RGBA(201,162,77,1)
+      Size: =14
+      VerticalAlign: =VerticalAlign.Middle
+- kosBrand:
+    Control: Label
+    Properties:
+      Text: ="Avenue · Flavors"
+      X: =40
+      Y: =0
+      Width: =200
+      Height: =48
+      Color: =RGBA(244,245,247,1)
+      Size: =16
+      FontWeight: =FontWeight.Bold
+      VerticalAlign: =VerticalAlign.Middle
+- kosTitle:
+    Control: Label
+    Properties:
+      Text: ="KOS daily operations"
+      X: =232
+      Y: =0
+      Width: =380
+      Height: =48
+      Color: =RGBA(255,255,255,0.62)
+      Size: =13
+      VerticalAlign: =VerticalAlign.Middle
+- kosNavDashboard:
+    Control: Classic/Button
+    Properties:
+      Text: ="Dashboard"
+      X: =App.Width - 668
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen3)
+      Fill: =RGBA(0,0,0,0)
+      Color: =RGBA(255,255,255,0.72)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Normal
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- kosNavBookings:
+    Control: Classic/Button
+    Properties:
+      Text: ="Bookings"
+      X: =App.Width - 560
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen1)
+      Fill: =RGBA(0,0,0,0)
+      Color: =RGBA(255,255,255,0.72)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Normal
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- kosNavMembers:
+    Control: Classic/Button
+    Properties:
+      Text: ="Members"
+      X: =App.Width - 452
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen8)
+      Fill: =RGBA(0,0,0,0)
+      Color: =RGBA(255,255,255,0.72)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Normal
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- kosNavNotices:
+    Control: Classic/Button
+    Properties:
+      Text: ="Notices"
+      X: =App.Width - 344
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen6)
+      Fill: =RGBA(0,0,0,0)
+      Color: =RGBA(255,255,255,0.72)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Normal
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- kosNavSetup:
+    Control: Classic/Button
+    Properties:
+      Text: ="Setup"
+      X: =App.Width - 236
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen11)
+      Fill: =RGBA(0,0,0,0)
+      Color: =RGBA(255,255,255,0.72)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Normal
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- kosNavMore:
+    Control: Classic/Button
+    Properties:
+      Text: ="More"
+      X: =App.Width - 128
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen12)
+      Fill: =RGBA(255,255,255,0.20)
+      Color: =RGBA(255,255,255,1)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Bold
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- kosNavLine:
+    Control: Label
+    Properties:
+      Text: =""
+      X: =App.Width - 98
+      Y: =43
+      Width: =44
+      Height: =3
+      Color: =RGBA(31,31,31,1)
+      Fill: =RGBA(201,162,77,1)
+- tm_kosrun:
+    Control: Timer
+    Properties:
+      Duration: =420
+      AutoStart: =true
+      Repeat: =false
+      Visible: =false
+      X: =0
+      Y: =4
+      Width: =10
+      Height: =10
+- sc_kosrun:
+    Control: GroupContainer@1.3.0
+    Variant: AutoLayout
+    Properties:
+      X: =0
+      Y: =64
+      Width: =App.Width
+      Height: =App.Height - 64
+      Fill: =RGBA(0, 0, 0, 0)
+      PaddingTop: =Round((1 - Min(1, tm_kosrun.Value / 420)) * 22, 0)
+      LayoutAlignItems: =LayoutAlignItems.Center
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutOverflowY: =LayoutOverflow.Scroll
+      DropShadow: =DropShadow.None
+    Children:
+    - pg_kosrun:
+        Control: GroupContainer@1.3.0
+        Variant: ManualLayout
+        Properties:
+          Height: =752
+          Width: =1366
+          AlignInContainer: =AlignInContainer.Center
+          FillPortions: =0
+          Fill: =RGBA(0, 0, 0, 0)
+          DropShadow: =DropShadow.None
+        Children:
+        - kosBack:
+            Control: Classic/Button
+            Properties:
+              Text: ="Back to More"
+              X: =20
+              Y: =0
+              Width: =140
+              Height: =34
+              OnSelect: =Navigate(Screen12)
+              Fill: =RGBA(201,162,77,1)
+              Color: =RGBA(31,31,31,1)
+              HoverFill: =RGBA(179,141,60,1)
+              HoverColor: =RGBA(31,31,31,1)
+              PressedFill: =RGBA(179,141,60,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =0
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =8
+              RadiusTopRight: =8
+              RadiusBottomLeft: =8
+              RadiusBottomRight: =8
+        - kosHead:
+            Control: Label
+            Properties:
+              Text: ="KOS daily operations"
+              X: =180
+              Y: =0
+              Width: =600
+              Height: =34
+              Color: =RGBA(15,76,92,1)
+              Size: =20
+              FontWeight: =FontWeight.Bold
+        - kosRefresh:
+            Control: Classic/Button
+            Properties:
+              Text: ="Refresh"
+              X: =1190
+              Y: =0
+              Width: =140
+              Height: =34
+              OnSelect: =Refresh(AvenueStaffChecklistRuns); Refresh(AvenueStaffChecklistAnswers); Refresh(AvenueStaffChecklistItems)
+              Fill: =RGBA(255,255,255,1)
+              Color: =RGBA(15,76,92,1)
+              HoverFill: =RGBA(244,245,247,1)
+              HoverColor: =RGBA(15,76,92,1)
+              PressedFill: =RGBA(229,231,235,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =1
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =8
+              RadiusTopRight: =8
+              RadiusBottomLeft: =8
+              RadiusBottomRight: =8
+              BorderColor: =RGBA(15,76,92,1)
+              HoverBorderColor: =RGBA(15,76,92,1)
+              PressedBorderColor: =RGBA(15,76,92,1)
+              DisabledBorderColor: =RGBA(225,228,233,1)
+        - kosStartPanel:
+            Control: Classic/Button
+            Properties:
+              Text: =""
+              X: =20
+              Y: =44
+              Width: =1310
+              Height: =92
+              DisplayMode: =DisplayMode.Disabled
+              Fill: =RGBA(255,255,255,0.64)
+              DisabledFill: =RGBA(255,255,255,0.64)
+              DisabledColor: =RGBA(255,255,255,0.64)
+              BorderColor: =RGBA(15,76,92,0.10)
+              DisabledBorderColor: =RGBA(15,76,92,0.10)
+              BorderThickness: =1
+              RadiusTopLeft: =14
+              RadiusTopRight: =14
+              RadiusBottomLeft: =14
+              RadiusBottomRight: =14
+        - kosWho:
+            Control: Label
+            Properties:
+              Text: ="Signed in as " & User().Email & ". Runs are written to staff-only lists."
+              X: =36
+              Y: =50
+              Width: =700
+              Height: =20
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+        - kosFs:
+            Control: Classic/DropDown
+            Properties:
+              Items: =["Normal Operations", "Restricted", "Maintenance Mode"]
+              X: =36
+              Y: =78
+              Width: =200
+              Height: =36
+              BorderColor: =RGBA(225,228,233,1)
+              BorderThickness: =1
+              Color: =RGBA(31,31,31,1)
+              Fill: =RGBA(255,255,255,1)
+        - kosOn:
+            Control: Classic/TextInput
+            Properties:
+              Default: =""
+              HintText: ="Active members on site at shift start"
+              X: =246
+              Y: =78
+              Width: =300
+              Height: =36
+              BorderColor: =RGBA(225,228,233,1)
+              BorderThickness: =1
+              Color: =RGBA(31,31,31,1)
+              Fill: =RGBA(255,255,255,1)
+        - kosPriorCap:
+            Control: Label
+            Properties:
+              Text: ="Open issues from prior shift"
+              X: =556
+              Y: =70
+              Width: =150
+              Height: =14
+              Color: =RGBA(91,99,112,1)
+              Size: =10
+        - kosPrior:
+            Control: Classic/Toggle
+            Properties:
+              Default: =false
+              X: =556
+              Y: =86
+              Width: =100
+              Height: =28
+        - kosIncCap:
+            Control: Label
+            Properties:
+              Text: ="Incident log reviewed"
+              X: =666
+              Y: =70
+              Width: =150
+              Height: =14
+              Color: =RGBA(91,99,112,1)
+              Size: =10
+        - kosInc:
+            Control: Classic/Toggle
+            Properties:
+              Default: =false
+              X: =666
+              Y: =86
+              Width: =100
+              Height: =28
+        - kosStart:
+            Control: Classic/Button
+            Properties:
+              Text: ="Start today's run"
+              X: =1060
+              Y: =78
+              Width: =250
+              Height: =38
+              OnSelect: |-
+                =With({rid: "kos-" & Text(GUID())}, IfError(Set(varkosSel, Patch(AvenueStaffChecklistRuns, Defaults(AvenueStaffChecklistRuns), {Title: rid, FacilityId: "flavors-hyattsville", RunId: rid, ChecklistKey: {Value: "KOS"}, RunDay: With({t: Now()}, If(IsBlank(t), "Time unavailable", With({u: DateAdd(t, TimeZoneOffset(t), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, Text(DateAdd(u, -If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5), TimeUnit.Hours), "yyyy-mm-dd"))))), StaffEmail: User().Email, Status: {Value: "Open"}, FacilityStatus: kosFs.Selected.Value, MembersOnSite: Trim(kosOn.Text), PriorOpenIssues: kosPrior.Value, IncidentLogReviewed: kosInc.Value})); Refresh(AvenueStaffChecklistRuns); Notify("Run started. Pick it in the list and answer by section.", NotificationType.Success), Notify("Could not start the run.", NotificationType.Error)))
+              Fill: =RGBA(201,162,77,1)
+              Color: =RGBA(31,31,31,1)
+              HoverFill: =RGBA(179,141,60,1)
+              HoverColor: =RGBA(31,31,31,1)
+              PressedFill: =RGBA(179,141,60,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =0
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =8
+              RadiusTopRight: =8
+              RadiusBottomLeft: =8
+              RadiusBottomRight: =8
+              DisplayMode: |-
+                =If(!!IsBlank(LookUp(AvenueStaffChecklistRuns, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "KOS", RunDay = With({t: Now()}, If(IsBlank(t), "Time unavailable", With({u: DateAdd(t, TimeZoneOffset(t), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, Text(DateAdd(u, -If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5), TimeUnit.Hours), "yyyy-mm-dd"))))), Status.Value = "Open")) && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
+        - kosHistHead:
+            Control: Label
+            Properties:
+              Text: ="Runs (newest first)"
+              X: =20
+              Y: =146
+              Width: =400
+              Height: =30
+              Color: =RGBA(15,76,92,1)
+              Size: =16
+              FontWeight: =FontWeight.Bold
+        - kosRuns:
+            Control: Gallery@2.15.0
+            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+            Properties:
+              Items: =SortByColumns(Filter(AvenueStaffChecklistRuns, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "KOS"), "RunDay", SortOrder.Descending, "Created", SortOrder.Descending)
+              X: =20
+              Y: =180
+              Width: =640
+              Height: =500
+              TemplateSize: =72
+              Fill: =RGBA(0,0,0,0)
+              BorderThickness: =0
+              TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
+            Children:
+              - kosRunT:
+                  Control: Label
+                  Properties:
+                    Text: =ThisItem.RunDay & " · " & Coalesce(ThisItem.StaffEmail, "-")
+                    X: =8
+                    Y: =4
+                    Width: =480
+                    Height: =28
+                    Color: =RGBA(31,31,31,1)
+                    FontWeight: =FontWeight.Semibold
+              - kosRunM:
+                  Control: Label
+                  Properties:
+                    Text: ="By " & ThisItem.StaffEmail & " · " & Text(CountRows(Filter(AvenueStaffChecklistAnswers, RunId = ThisItem.RunId))) & " of " & Text(CountRows(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "KOS", Active = true))) & " answered · " & Text(CountRows(Filter(AvenueStaffChecklistAnswers, RunId = ThisItem.RunId, Answer = "No" || Answer = "Fail" || Answer = "NC"))) & " finding(s)"
+                    X: =8
+                    Y: =34
+                    Width: =620
+                    Height: =22
+                    Color: =RGBA(91,99,112,1)
+                    Size: =11
+              - kosRunP:
+                  Control: Classic/Button
+                  Properties:
+                    Text: =ThisItem.Status.Value
+                    X: =496
+                    Y: =4
+                    Width: =128
+                    Height: =24
+                    DisplayMode: =DisplayMode.Disabled
+                    Fill: =Switch(ThisItem.Status.Value, "Open", RGBA(244,235,211,1), "Signed off", RGBA(220,232,235,1), RGBA(229,231,235,1))
+                    DisabledFill: =Switch(ThisItem.Status.Value, "Open", RGBA(244,235,211,1), "Signed off", RGBA(220,232,235,1), RGBA(229,231,235,1))
+                    DisabledColor: =Switch(ThisItem.Status.Value, "Open", RGBA(107,79,16,1), "Signed off", RGBA(15,76,92,1), RGBA(91,99,112,1))
+                    Color: =Switch(ThisItem.Status.Value, "Open", RGBA(107,79,16,1), "Signed off", RGBA(15,76,92,1), RGBA(91,99,112,1))
+                    BorderThickness: =0
+                    Size: =10
+                    FontWeight: =FontWeight.Bold
+                    RadiusTopLeft: =12
+                    RadiusTopRight: =12
+                    RadiusBottomLeft: =12
+                    RadiusBottomRight: =12
+              - kosRunsSep:
+                  Control: Label
+                  Properties:
+                    Text: =""
+                    X: =8
+                    Y: =71
+                    Width: =608
+                    Height: =1
+                    Fill: =RGBA(225,228,233,1)
+        - kosNoRuns:
+            Control: Label
+            Properties:
+              Text: ="No runs yet. Start one above."
+              X: =28
+              Y: =190
+              Width: =600
+              Height: =24
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+              Visible: =CountRows(Filter(AvenueStaffChecklistRuns, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "KOS")) = 0
+        - kosSelHead:
+            Control: Label
+            Properties:
+              Text: =If(IsBlank(kosRuns.Selected), "Select a run", kosRuns.Selected.RunDay & " · " & kosRuns.Selected.StaffEmail & " · " & kosRuns.Selected.Status.Value & If(IsBlank(kosRuns.Selected.OperatorName), "", " · " & kosRuns.Selected.OperatorName))
+              X: =690
+              Y: =146
+              Width: =640
+              Height: =28
+              Color: =RGBA(31,31,31,1)
+              FontWeight: =FontWeight.Semibold
+        - kosShiftInfo:
+            Control: Label
+            Properties:
+              Text: |-
+                =If(IsBlank(kosRuns.Selected), "", "Facility status: " & Coalesce(kosRuns.Selected.FacilityStatus, "-") & " · members on site: " & Coalesce(kosRuns.Selected.MembersOnSite, "-") & " · prior open issues: " & If(kosRuns.Selected.PriorOpenIssues, "yes", "no") & " · incident log reviewed: " & If(kosRuns.Selected.IncidentLogReviewed, "yes", "no"))
+              X: =690
+              Y: =174
+              Width: =640
+              Height: =20
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+        - kosSec:
+            Control: Classic/DropDown
+            Properties:
+              Items: =Distinct(SortByColumns(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "KOS", Active = true), "SortOrder", SortOrder.Ascending), Section)
+              X: =690
+              Y: =198
+              Width: =430
+              Height: =34
+              Visible: =!IsBlank(kosRuns.Selected)
+              BorderColor: =RGBA(225,228,233,1)
+              BorderThickness: =1
+              Color: =RGBA(31,31,31,1)
+              Fill: =RGBA(255,255,255,1)
+        - kosSecProg:
+            Control: Label
+            Properties:
+              Text: =If(IsBlank(kosRuns.Selected), "", Text(CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Section = kosSec.Selected.Result))) & " of " & Text(CountRows(Filter(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "KOS", Active = true), Section = kosSec.Selected.Result))) & " answered here")
+              X: =1130
+              Y: =202
+              Width: =200
+              Height: =26
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+        - kosItems:
+            Control: Gallery@2.15.0
+            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+            Properties:
+              Items: =If(IsBlank(kosRuns.Selected), Blank(), SortByColumns(Filter(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "KOS", Active = true), Section = kosSec.Selected.Result), "SortOrder", SortOrder.Ascending))
+              X: =690
+              Y: =238
+              Width: =640
+              Height: =320
+              TemplateSize: =96
+              Fill: =RGBA(0,0,0,0)
+              BorderThickness: =0
+              TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
+            Children:
+              - kosIQ:
+                  Control: Label
+                  Properties:
+                    Text: =If(ThisItem.Critical, "● CRITICAL  ", "") & ThisItem.ItemNo & "  " & ThisItem.Prompt
+                    X: =8
+                    Y: =4
+                    Width: =620
+                    Height: =44
+                    Color: =If(ThisItem.Critical, RGBA(155,44,44,1), RGBA(31,31,31,1))
+                    Size: =11
+                    FontWeight: =If(ThisItem.Critical, FontWeight.Bold, FontWeight.Normal)
+              - kosO1:
+                  Control: Classic/Button
+                  Properties:
+                    Text: =Switch(ThisItem.Response.Value, "CNC", "C", "PassFail", "Pass", "Temp", "Pass", "YesNo", "Yes", "")
+                    Visible: =!IsBlank(Self.Text)
+                    X: =8
+                    Y: =52
+                    Width: =78
+                    Height: =32
+                    Size: =11
+                    RadiusTopLeft: =8
+                    RadiusTopRight: =8
+                    RadiusBottomLeft: =8
+                    RadiusBottomRight: =8
+                    Fill: =If(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "") = Self.Text, RGBA(220,232,235,1), RGBA(255,255,255,1))
+                    Color: =RGBA(31,31,31,1)
+                    BorderColor: =RGBA(225,228,233,1)
+                    BorderThickness: =1
+                    HoverFill: =RGBA(244,245,247,1)
+                    DisabledFill: =RGBA(225,228,233,1)
+                    DisplayMode: =If((!IsBlank(kosRuns.Selected) && kosRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
+                    OnSelect: |-
+                      =With({r: kosRuns.Selected, ex: LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey)}, IfError(Patch(AvenueStaffChecklistAnswers, If(IsBlank(ex), Defaults(AvenueStaffChecklistAnswers), ex), {Title: r.RunId & "|" & ThisItem.ItemKey, FacilityId: "flavors-hyattsville", RunId: r.RunId, ItemKey: ThisItem.ItemKey, Section: ThisItem.Section, Critical: ThisItem.Critical, Answer: Self.Text, Value: Trim(kosIVal.Text), AnsweredBy: User().Email, AnsweredAt: Now()}), Notify("Could not save this answer.", NotificationType.Error)))
+              - kosO2:
+                  Control: Classic/Button
+                  Properties:
+                    Text: =Switch(ThisItem.Response.Value, "CNC", "NC", "PassFail", "Fail", "Temp", "Fail", "YesNo", "No", "")
+                    Visible: =!IsBlank(Self.Text)
+                    X: =92
+                    Y: =52
+                    Width: =78
+                    Height: =32
+                    Size: =11
+                    RadiusTopLeft: =8
+                    RadiusTopRight: =8
+                    RadiusBottomLeft: =8
+                    RadiusBottomRight: =8
+                    Fill: =If(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "") = Self.Text, RGBA(243,227,227,1), RGBA(255,255,255,1))
+                    Color: =RGBA(31,31,31,1)
+                    BorderColor: =RGBA(225,228,233,1)
+                    BorderThickness: =1
+                    HoverFill: =RGBA(244,245,247,1)
+                    DisabledFill: =RGBA(225,228,233,1)
+                    DisplayMode: =If((!IsBlank(kosRuns.Selected) && kosRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
+                    OnSelect: |-
+                      =With({r: kosRuns.Selected, ex: LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey)}, IfError(Patch(AvenueStaffChecklistAnswers, If(IsBlank(ex), Defaults(AvenueStaffChecklistAnswers), ex), {Title: r.RunId & "|" & ThisItem.ItemKey, FacilityId: "flavors-hyattsville", RunId: r.RunId, ItemKey: ThisItem.ItemKey, Section: ThisItem.Section, Critical: ThisItem.Critical, Answer: Self.Text, Value: Trim(kosIVal.Text), AnsweredBy: User().Email, AnsweredAt: Now()}), Notify("Could not save this answer.", NotificationType.Error)))
+              - kosO3:
+                  Control: Classic/Button
+                  Properties:
+                    Text: =If(ThisItem.Response.Value = "Text", "", If(ThisItem.Response.Value = "CNC", "COS", "N/A"))
+                    Visible: =!IsBlank(Self.Text)
+                    X: =176
+                    Y: =52
+                    Width: =78
+                    Height: =32
+                    Size: =11
+                    RadiusTopLeft: =8
+                    RadiusTopRight: =8
+                    RadiusBottomLeft: =8
+                    RadiusBottomRight: =8
+                    Fill: =If(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "") = Self.Text, RGBA(244,235,211,1), RGBA(255,255,255,1))
+                    Color: =RGBA(31,31,31,1)
+                    BorderColor: =RGBA(225,228,233,1)
+                    BorderThickness: =1
+                    HoverFill: =RGBA(244,245,247,1)
+                    DisabledFill: =RGBA(225,228,233,1)
+                    DisplayMode: =If((!IsBlank(kosRuns.Selected) && kosRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
+                    OnSelect: |-
+                      =With({r: kosRuns.Selected, ex: LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey)}, IfError(Patch(AvenueStaffChecklistAnswers, If(IsBlank(ex), Defaults(AvenueStaffChecklistAnswers), ex), {Title: r.RunId & "|" & ThisItem.ItemKey, FacilityId: "flavors-hyattsville", RunId: r.RunId, ItemKey: ThisItem.ItemKey, Section: ThisItem.Section, Critical: ThisItem.Critical, Answer: Self.Text, Value: Trim(kosIVal.Text), AnsweredBy: User().Email, AnsweredAt: Now()}), Notify("Could not save this answer.", NotificationType.Error)))
+              - kosO4:
+                  Control: Classic/Button
+                  Properties:
+                    Text: =If(ThisItem.Response.Value = "CNC", "NA", "")
+                    Visible: =!IsBlank(Self.Text)
+                    X: =260
+                    Y: =52
+                    Width: =78
+                    Height: =32
+                    Size: =11
+                    RadiusTopLeft: =8
+                    RadiusTopRight: =8
+                    RadiusBottomLeft: =8
+                    RadiusBottomRight: =8
+                    Fill: =If(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "") = Self.Text, RGBA(229,231,235,1), RGBA(255,255,255,1))
+                    Color: =RGBA(31,31,31,1)
+                    BorderColor: =RGBA(225,228,233,1)
+                    BorderThickness: =1
+                    HoverFill: =RGBA(244,245,247,1)
+                    DisabledFill: =RGBA(225,228,233,1)
+                    DisplayMode: =If((!IsBlank(kosRuns.Selected) && kosRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
+                    OnSelect: |-
+                      =With({r: kosRuns.Selected, ex: LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey)}, IfError(Patch(AvenueStaffChecklistAnswers, If(IsBlank(ex), Defaults(AvenueStaffChecklistAnswers), ex), {Title: r.RunId & "|" & ThisItem.ItemKey, FacilityId: "flavors-hyattsville", RunId: r.RunId, ItemKey: ThisItem.ItemKey, Section: ThisItem.Section, Critical: ThisItem.Critical, Answer: Self.Text, Value: Trim(kosIVal.Text), AnsweredBy: User().Email, AnsweredAt: Now()}), Notify("Could not save this answer.", NotificationType.Error)))
+              - kosIVal:
+                  Control: Classic/TextInput
+                  Properties:
+                    Default: =Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Value, "")
+                    HintText: =If(ThisItem.Response.Value = "Temp", "Temperature °F", "Note")
+                    X: =350
+                    Y: =52
+                    Width: =220
+                    Height: =32
+                    Size: =11
+                    DisplayMode: =If((!IsBlank(kosRuns.Selected) && kosRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
+                    BorderColor: =RGBA(225,228,233,1)
+                    BorderThickness: =1
+                    Color: =RGBA(31,31,31,1)
+                    Fill: =RGBA(255,255,255,1)
+              - kosISave:
+                  Control: Classic/Button
+                  Properties:
+                    Text: ="Save"
+                    X: =578
+                    Y: =52
+                    Width: =58
+                    Height: =32
+                    Size: =11
+                    RadiusTopLeft: =8
+                    RadiusTopRight: =8
+                    RadiusBottomLeft: =8
+                    RadiusBottomRight: =8
+                    DisplayMode: =If((!IsBlank(kosRuns.Selected) && kosRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)) && (!IsBlank(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "")) || ThisItem.Response.Value = "Text"), DisplayMode.Edit, DisplayMode.Disabled)
+                    OnSelect: |-
+                      =With({r: kosRuns.Selected, ex: LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey)}, IfError(Patch(AvenueStaffChecklistAnswers, If(IsBlank(ex), Defaults(AvenueStaffChecklistAnswers), ex), {Title: r.RunId & "|" & ThisItem.ItemKey, FacilityId: "flavors-hyattsville", RunId: r.RunId, ItemKey: ThisItem.ItemKey, Section: ThisItem.Section, Critical: ThisItem.Critical, Answer: Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "Done"), Value: Trim(kosIVal.Text), AnsweredBy: User().Email, AnsweredAt: Now()}), Notify("Could not save this answer.", NotificationType.Error)))
+              - kosItemsSep:
+                  Control: Label
+                  Properties:
+                    Text: =""
+                    X: =8
+                    Y: =95
+                    Width: =608
+                    Height: =1
+                    Fill: =RGBA(225,228,233,1)
+        - kosProg:
+            Control: Label
+            Properties:
+              Text: =If(IsBlank(kosRuns.Selected), "", Text(CountRows(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId))) & " of " & Text(CountRows(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "KOS", Active = true))) & " answered · " & Text(CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC"))) & " finding(s), " & Text(CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Critical = true, Answer = "NC" || Answer = "No" || Answer = "Fail"))) & " critical")
+              X: =690
+              Y: =566
+              Width: =640
+              Height: =24
+              Color: =If(IsBlank(kosRuns.Selected), RGBA(31,31,31,1), If(CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Critical = true, Answer = "NC" || Answer = "No" || Answer = "Fail")) > 0, RGBA(155,44,44,1), RGBA(31,31,31,1)))
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+        - kosNotes:
+            Control: Classic/TextInput
+            Properties:
+              Default: =Coalesce(kosRuns.Selected.Notes, "")
+              HintText: ="Notes and handoff to the members on site (needed when there are findings)"
+              Mode: =TextMode.MultiLine
+              X: =690
+              Y: =594
+              Width: =640
+              Height: =52
+              DisplayMode: =If((!IsBlank(kosRuns.Selected) && kosRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
+              BorderColor: =RGBA(225,228,233,1)
+              BorderThickness: =1
+              Color: =RGBA(31,31,31,1)
+              Fill: =RGBA(255,255,255,1)
+        - kosSign:
+            Control: Classic/Button
+            Properties:
+              Text: ="Sign off with my account"
+              X: =690
+              Y: =652
+              Width: =330
+              Height: =38
+              OnSelect: |-
+                =IfError(Patch(AvenueStaffChecklistRuns, LookUp(AvenueStaffChecklistRuns, RunId = kosRuns.Selected.RunId), {Status: {Value: "Signed off"}, Notes: Trim(kosNotes.Text), IssueCount: CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC")), CriticalCount: CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Critical = true, Answer = "NC" || Answer = "No" || Answer = "Fail")), SignedOffBy: User().Email, SignedOffAt: Now()}); Refresh(AvenueStaffChecklistRuns); Notify("Signed off as " & User().Email & ".", NotificationType.Success), Notify("Could not sign off.", NotificationType.Error))
+              Fill: =RGBA(201,162,77,1)
+              Color: =RGBA(31,31,31,1)
+              HoverFill: =RGBA(179,141,60,1)
+              HoverColor: =RGBA(31,31,31,1)
+              PressedFill: =RGBA(179,141,60,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =0
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =8
+              RadiusTopRight: =8
+              RadiusBottomLeft: =8
+              RadiusBottomRight: =8
+              DisplayMode: =If((!IsBlank(kosRuns.Selected) && kosRuns.Selected.Status.Value = "Open") && CountRows(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId)) = CountRows(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "KOS", Active = true)) && CountRows(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "KOS", Active = true)) > 0 && (CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC")) = 0 || !IsBlank(Trim(kosNotes.Text))) && true && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
+        - kosSigned:
+            Control: Label
+            Properties:
+              Text: |-
+                =If(IsBlank(kosRuns.Selected) || kosRuns.Selected.Status.Value <> "Signed off", "Sign-off needs every item answered, and notes when there are findings.", "Signed off by " & kosRuns.Selected.SignedOffBy & " on " & With({t: kosRuns.Selected.SignedOffAt}, If(IsBlank(t), "Time unavailable", With({u: DateAdd(t, TimeZoneOffset(t), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, Text(DateAdd(u, -If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5), TimeUnit.Hours), "d mmm yyyy h:mm AM/PM"))))))
+              X: =690
+              Y: =696
+              Width: =640
+              Height: =24
+              Color: =RGBA(91,99,112,1)
+              Size: =11

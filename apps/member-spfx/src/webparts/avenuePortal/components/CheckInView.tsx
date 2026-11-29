@@ -4,6 +4,9 @@ import styles from './AvenuePortal.module.scss';
 import type { Answer } from '../../../avenue/checkin';
 import { checkInCountdown, defaultBooking, eligibleBookings, progress, recordState, sentChecklistLabel, sentFor, suggestKind } from '../../../avenue/checklist';
 import ChecklistStepper from './ChecklistStepper';
+import SectionChecklist from './SectionChecklist';
+import { withFallback } from '../../../avenue/checklistFallback';
+import { isStructured, structuredKind, type IStructuredState } from '../../../avenue/checklistModel';
 import WellnessCheck from './WellnessCheck';
 import { wellnessNames } from '../../../avenue/team';
 import s from './Site.module.scss';
@@ -99,7 +102,9 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
   const eligible: IMyRequest[] = eligibleBookings(data.data.bookings, now);
   const byId: Map<string, IMyRequest> = new Map(data.data.bookings.map(b => [b.requestId, b]));
   const activeKind: CheckInKind = kind || 'Entry';
-  const questions: IChecklistQuestion[] = data.data.questions.filter(q => q.kind === activeKind).sort((a, b) => a.order - b.order);
+  // Entry and Exit: the list's questions, else the bundled client document (checklistFallback.ts) until the list is loaded.
+  const questions: IChecklistQuestion[] = withFallback(data.data.questions, activeKind);
+  const structured: boolean = activeKind !== 'Wellness' && isStructured(questions);
   const prog = progress(questions, answers);
   const chosen: IMyRequest | undefined = byId.get(bookingId);
   const closesIn: number | undefined = chosen && activeKind !== 'Exit' ? checkInCountdown(chosen.startUtc, now, facility.earlyEntryMinutes ?? 30) : undefined;
@@ -120,13 +125,13 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
     setError(undefined);
   };
 
-  const send = (): void => {
-    if (inFlight.current || sending || !bookingId || !prog.complete) { return; }
+  const send = (st?: IStructuredState): void => {
+    if (inFlight.current || sending || !bookingId || (!st && !prog.complete)) { return; }
     inFlight.current = true;
     setSending(true);
     setError(undefined);
     const id: string = newSubmissionId('chk');
-    source.submitCheckIn({ facilityId: facility.facilityId, bookingId, kind: activeKind, answers }, data.data!.questions, id)
+    source.submitCheckIn(st ? { facilityId: facility.facilityId, bookingId, kind: activeKind, answers: st.answers, notes: st.notes, values: st.values, session: st.session } : { facilityId: facility.facilityId, bookingId, kind: activeKind, answers }, st ? questions : data.data!.questions, id)
       .then(() => { setSentId(id); setJustSent(prev => prev.concat({ submissionId: id, bookingId, kind: activeKind, createdUtc: new Date().toISOString() })); setAnswers({}); celebrate('Checklist sent'); })
       .catch((err: Error) => setError(`${err.message} Your answers are kept; you can send it again.`))
       .then(() => { inFlight.current = false; setSending(false); }, () => { inFlight.current = false; setSending(false); });
@@ -184,7 +189,9 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
           ) : (
             <>
               {refusedNow && <p className={rx['module-lede']} role="status">{recordState(refusedNow).text.replace(/[.\s]*$/, '')}. Please send it again.</p>}
-              <ChecklistStepper key={`${bookingId}-${activeKind}`} questions={questions} answers={answers} onAnswer={(id, a) => setAnswers(prev => ({ ...prev, [id]: a }))} onSend={send} sending={sending} canSend={!!bookingId && prog.complete} />
+              {structured && structuredKind(activeKind)
+                ? <SectionChecklist key={`${bookingId}-${activeKind}`} kind={activeKind} questions={questions} onSend={send} sending={sending} canSend={!!bookingId} />
+                : <ChecklistStepper key={`${bookingId}-${activeKind}`} questions={questions} answers={answers} onAnswer={(id, a) => setAnswers(prev => ({ ...prev, [id]: a }))} onSend={() => send()} sending={sending} canSend={!!bookingId && prog.complete} />}
             </>
           )}
 

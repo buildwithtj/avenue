@@ -15,7 +15,7 @@ const lit = (s) => String(s).replace(/'/g, "''");
 
 export function createSensorJob({ swift, bridge, store, nowSec, budget = 100000, log = () => {} }) {
   let cache = null, running = false, idMap = {};   // idMap: {code: {id, unit}} of the units found in the last treemap (backfill asks Swift for those numeric ids)
-  const status = { lastSyncAt: null, reporting: 0, calls: null, unmatched: [] };
+  const status = { lastSyncAt: null, reporting: 0, calls: null, unmatched: [], offline: 0, stale: 0, newestReadingAt: null }, seen = { sig: '' };
 
   /** Active units and their ranges from AvenueSensors (the owner edits them), cached for 1 h. Units without a numeric range are ignored. */
   async function sensors(now) {
@@ -122,10 +122,11 @@ export function createSensorJob({ swift, bridge, store, nowSec, budget = 100000,
       if (!c) { unknown++; continue; }   // mapped by Swift id only, never by name
       if (await ingest(r.sensorId, r, c, now)) stored++;
     }
-    let reporting = 0;
+    let reporting = 0, offline = 0, stale = 0, newest = 0;
     for (const [sid, c] of byId) {
       const sk = `sstate:${sid}`, st = (await store.get(sk)) || { id: sk, atSec: 0 }, state = stateOf(st, c, now);
-      if (state === 'Normal' || state === 'OutOfRange') reporting++;
+      if (state === 'Normal' || state === 'OutOfRange') reporting++; else if (state === 'Offline') offline++; else stale++;
+      newest = Math.max(newest, st.atSec || 0);
       if (st.sig === `${st.atSec}|${state}`) continue;   // nothing changed: no SharePoint write
       await bridge.upsert('AvenueSensorLatest', 'SensorId', sid, { FacilityId: FACILITY, SensorId: sid, ReadAt: st.atSec ? iso(st.atSec) : null,
         ValueF: st.atSec ? r1(st.valueF) : null, State: state, Battery: st.battery ?? null, Signal: st.signal ?? null, UpdatedAt: iso(now) });
@@ -133,13 +134,21 @@ export function createSensorJob({ swift, bridge, store, nowSec, budget = 100000,
     }
     await summarize(byId, now);
     await store.put({ id: 'sjob:last', atSec: now });
-    status.lastSyncAt = iso(now); status.reporting = reporting;
+    status.lastSyncAt = iso(now); status.reporting = reporting; status.offline = offline; status.stale = stale; status.newestReadingAt = newest ? iso(newest) : null;
+    // One log line when the picture changes (not every poll): Swift answers but its newest reading is old, or units are missing. Status only, never a message to anyone (SEN-03).
+    const sig = `${reporting}|${stale}|${offline}|${status.unmatched.join(',')}`;
+    if (sig !== seen.sig) { seen.sig = sig; if (stale || offline || status.unmatched.length) log(`sensors: ${reporting} reporting, ${stale} stale, ${offline} offline of ${byId.size}; newest Swift reading ${status.newestReadingAt ?? 'never'}${status.unmatched.length ? `; not in the Swift tree: ${status.unmatched.join(',')}` : ''}`); }
     return { received: readings.length, stored, unknown, reporting };
   }
 
   return {
     /** One poll. A second call while one is running returns {skipped:'running'}. */
-    async run() { if (running) return { skipped: 'running' }; running = true; try { return await runOnce(); } finally { running = false; } },
-    status: () => ({ lastSyncAt: status.lastSyncAt, reporting: status.reporting, callsThisMonth: status.calls, unmatched: status.unmatched }),
+    async run() {
+      if (running) return { skipped: 'running' }; running = true;
+      try { const r = await runOnce(); if (!r.skipped) status.lastError = null; return r; }
+      catch (e) { status.lastError = /^(swift|bridge): [^\n]{1,160}$/.test(String(e?.message)) ? e.message : 'error'; throw e; }   // status and Swift error code only
+      finally { running = false; }
+    },
+    status: () => ({ lastSyncAt: status.lastSyncAt, reporting: status.reporting, callsThisMonth: status.calls, unmatched: status.unmatched, offline: status.offline, stale: status.stale, newestReadingAt: status.newestReadingAt, lastError: status.lastError ?? null }),
   };
 }

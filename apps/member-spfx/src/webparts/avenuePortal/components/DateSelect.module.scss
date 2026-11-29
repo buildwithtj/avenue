@@ -19,7 +19,7 @@ $edge: rgba(15, 76, 92, .14);
 // disabled (past) day: greyed, flat, not clickable
 .off { opacity: .38; box-shadow: none; cursor: default; color: #5b6370; }
 .off.sel { background: #fff; border-color: $edge; box-shadow: none; color: #5b6370; .wd { color: #5b6370; } }
-.today::after { content: ''; position: absolute; bottom: 4px; left: 50%; margin-left: -3px; width: 6px; height: 6px; border-radius: 50%; background: $gold; }
+.today::after { content: ''; position: absolute; top: 5px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: $gold; }
 
 // booked-day states (My bookings)
 .ok, .mixed { background: $ink; border-color: $ink; color: #fff; .wd { color: #d7e6ea; } }

@@ -108,7 +108,7 @@ function Drawing(props: { k: ArtKey; on: boolean }): React.ReactElement {
 }
 
 /** Equipment artwork on a tinted tile. A non-empty https PhotoUrl (already sanitised by the read layer) replaces it. */
-export function EquipmentArt(props: { unit?: Pick<IResource, 'resourceId' | 'title' | 'category' | 'photoUrl'>; hint?: string; size?: 'xs' | 'sm' | 'md' | 'lg'; label?: string }): React.ReactElement {
+export function EquipmentArt(props: { unit?: Pick<IResource, 'resourceId' | 'title' | 'category' | 'photoUrl'>; hint?: string; size?: 'xs' | 'sm' | 'md' | 'lg'; label?: string; /** Photo only, no tile: fills the box its parent gives it (object-fit cover). Nothing when there is no photo. */ bleed?: boolean; badge?: string }): React.ReactElement | null {
   const reduced: boolean = useReducedMotion();
   const { unit } = props;
   const [failed, setFailed] = React.useState<boolean>(false);
@@ -116,6 +116,9 @@ export function EquipmentArt(props: { unit?: Pick<IResource, 'resourceId' | 'tit
   const size: string = s[`art_${props.size || 'sm'}` as 'art_sm'];
   // A unit's own PhotoUrl wins; otherwise the bundled photo for its kind (AI-generated, see docs/EQUIPMENT_IMAGES.md); else the drawing.
   const photo: string | undefined = (unit && unit.photoUrl && !failed) ? unit.photoUrl : artPhoto(k);
+  if (props.bleed) {
+    return photo ? <><img className={s.bleedImg} src={photo} alt="" aria-hidden="true" loading="lazy" decoding="async" onError={() => setFailed(true)} />{props.badge && <span className={s.bleedBadge}>{props.badge}</span>}</> : null;
+  }
   if (photo) {
     const alt: string = props.label || (unit ? unit.title : '');
     return <span className={`${s.artTile} ${s.artTilePhoto} ${size}`} data-art={k}><img className={s.artPhoto} src={photo} alt={alt} aria-hidden={alt ? undefined : true} loading="lazy" decoding="async" onError={() => setFailed(true)} /></span>;

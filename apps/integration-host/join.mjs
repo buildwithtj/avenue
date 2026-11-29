@@ -23,7 +23,7 @@ button:hover{background:#0B3A47}.err{background:#FDECEA;border:1px solid #F5C2BD
 const page = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${CSS}</style></head>
 <body><header><b aria-hidden="true">◆</b><span>Avenue · Flavors Culinary Hub</span></header><main>${body}</main></body></html>`;
 
-export function joinForm(values = {}, errors = [], plans = PLANS) {
+export function joinForm(values = {}, errors = [], plans = PLANS, live = false) {
   const v = (k) => esc(values[k]);
   const group = (g) => plans.filter(p => p.openToNew && p.group === g).map(p => `<label class="plan"><input type="radio" name="planId" value="${esc(p.planId)}"${values.planId === p.planId ? ' checked' : ''} required>
 <strong>${esc(p.name)}</strong><span>${usd(p.priceCents)}/mo by bank</span><br><span class="muted">${usd(p.cardPriceCents)} by card · ${p.hours} h/month · extra $${p.extraRate}/h</span></label>`).join('');
@@ -42,7 +42,7 @@ ${errors.length ? `<div class="err" role="alert"><strong>Please check:</strong><
 <h2>3. Payment</h2><label class="f" for="d">Monthly payment day</label><select id="d" name="collectionDay">${days}</select>
 <div class="method" role="radiogroup" aria-label="Payment method"><label><input type="radio" name="payMethod" value="Bank"${values.payMethod !== 'Card' ? ' checked' : ''}> Bank account (ACH), plan price</label>
 <label><input type="radio" name="payMethod" value="Card"${values.payMethod === 'Card' ? ' checked' : ''}> Card, Apple Pay or Google Pay (+3% card fee)</label></div>
-<p class="note">Today you pay a prorated amount up to your payment day; then the plan price on that day each month. Test mode: no real money moves.</p>
+<p class="note">Today you pay a prorated amount up to your payment day; then the plan price on that day each month.${live ? '' : ' Test mode: no real money moves.'}</p>
 <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 <button type="submit">Continue to secure payment</button></form>`);
 }
@@ -69,5 +69,5 @@ export async function joinPost(rawBody, ip, deps) {
   try { r = await startJoin({ email: f.email, input: { ...f, teamSize: Number(f.teamSize || 1), collectionDay: Number(f.collectionDay) }, source: 'Public' }, deps); }
   catch (e) { deps.log?.(`join failed: ${e.message}`); return { status: 503, html: page('Try again later', '<h1>Sorry, something went wrong</h1><p>Nothing was charged. Please try again later.</p>') }; }
   if (r.link) return { status: 303, location: r.link };
-  return { status: 400, html: joinForm(f, r.errors || [r.outcome.replace(/^Refused: /, '')], deps.plans ? await deps.plans() : undefined) };
+  return { status: 400, html: joinForm(f, r.errors || [r.outcome.replace(/^Refused: /, '')], deps.plans ? await deps.plans() : undefined, deps.live) };
 }

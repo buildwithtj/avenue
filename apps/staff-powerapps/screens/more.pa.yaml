@@ -239,7 +239,7 @@
         Control: GroupContainer@1.3.0
         Variant: ManualLayout
         Properties:
-          Height: =704
+          Height: =788
           Width: =1366
           AlignInContainer: =AlignInContainer.Center
           FillPortions: =0
@@ -788,3 +788,292 @@
               Color: =RGBA(91,99,112,1)
               Size: =11
               OnSelect: =Navigate(Screen24)
+        - morBtn11:
+            Control: Classic/Button
+            Properties:
+              Text: =""
+              X: =896
+              Y: =412
+              Width: =420
+              Height: =104
+              OnSelect: =Navigate(Screen25)
+              Fill: =RGBA(255,255,255,1)
+              Color: =RGBA(31,31,31,1)
+              HoverFill: =RGBA(244,245,247,1)
+              HoverColor: =RGBA(31,31,31,1)
+              PressedFill: =RGBA(229,231,235,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =1
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =12
+              RadiusTopRight: =12
+              RadiusBottomLeft: =12
+              RadiusBottomRight: =12
+              BorderColor: =RGBA(225,228,233,1)
+              HoverBorderColor: =RGBA(15,76,92,1)
+        - morTitle11:
+            Control: Label
+            Properties:
+              Text: ="KOS daily operations (Screen25)"
+              X: =916
+              Y: =426
+              Width: =380
+              Height: =28
+              Color: =RGBA(15,76,92,1)
+              Size: =15
+              FontWeight: =FontWeight.Bold
+              OnSelect: =Navigate(Screen25)
+        - morDesc11:
+            Control: Label
+            Properties:
+              Text: ="Start today's KOS run, answer by section, sign off."
+              X: =916
+              Y: =458
+              Width: =380
+              Height: =48
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+              OnSelect: =Navigate(Screen25)
+        - morBtn12:
+            Control: Classic/Button
+            Properties:
+              Text: =""
+              X: =24
+              Y: =532
+              Width: =420
+              Height: =104
+              OnSelect: =Navigate(Screen26)
+              Fill: =RGBA(255,255,255,1)
+              Color: =RGBA(31,31,31,1)
+              HoverFill: =RGBA(244,245,247,1)
+              HoverColor: =RGBA(31,31,31,1)
+              PressedFill: =RGBA(229,231,235,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =1
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =12
+              RadiusTopRight: =12
+              RadiusBottomLeft: =12
+              RadiusBottomRight: =12
+              BorderColor: =RGBA(225,228,233,1)
+              HoverBorderColor: =RGBA(15,76,92,1)
+        - morTitle12:
+            Control: Label
+            Properties:
+              Text: ="Food compliance (Screen26)"
+              X: =44
+              Y: =546
+              Width: =380
+              Height: =28
+              Color: =RGBA(15,76,92,1)
+              Size: =15
+              FontWeight: =FontWeight.Bold
+              OnSelect: =Navigate(Screen26)
+        - morDesc12:
+            Control: Label
+            Properties:
+              Text: ="Pre-operation food compliance run per operator, sign off."
+              X: =44
+              Y: =578
+              Width: =380
+              Height: =48
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+              OnSelect: =Navigate(Screen26)
+        - morBtn13:
+            Control: Classic/Button
+            Properties:
+              Text: =""
+              X: =460
+              Y: =532
+              Width: =420
+              Height: =104
+              OnSelect: =Navigate(Screen27)
+              Fill: =RGBA(255,255,255,1)
+              Color: =RGBA(31,31,31,1)
+              HoverFill: =RGBA(244,245,247,1)
+              HoverColor: =RGBA(31,31,31,1)
+              PressedFill: =RGBA(229,231,235,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =1
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =12
+              RadiusTopRight: =12
+              RadiusBottomLeft: =12
+              RadiusBottomRight: =12
+              BorderColor: =RGBA(225,228,233,1)
+              HoverBorderColor: =RGBA(15,76,92,1)
+        - morTitle13:
+            Control: Label
+            Properties:
+              Text: ="Member sessions (Screen27)"
+              X: =480
+              Y: =546
+              Width: =380
+              Height: =28
+              Color: =RGBA(15,76,92,1)
+              Size: =15
+              FontWeight: =FontWeight.Bold
+              OnSelect: =Navigate(Screen27)
+        - morDesc13:
+            Control: Label
+            Properties:
+              Text: ="Review member check-in and food-safety answers; critical findings first."
+              X: =480
+              Y: =578
+              Width: =380
+              Height: =48
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+              OnSelect: =Navigate(Screen27)
+        - morBtn14:
+            Control: Classic/Button
+            Properties:
+              Text: =""
+              X: =896
+              Y: =532
+              Width: =420
+              Height: =104
+              OnSelect: =Navigate(Screen28)
+              Fill: =RGBA(255,255,255,1)
+              Color: =RGBA(31,31,31,1)
+              HoverFill: =RGBA(244,245,247,1)
+              HoverColor: =RGBA(31,31,31,1)
+              PressedFill: =RGBA(229,231,235,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =1
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =12
+              RadiusTopRight: =12
+              RadiusBottomLeft: =12
+              RadiusBottomRight: =12
+              BorderColor: =RGBA(225,228,233,1)
+              HoverBorderColor: =RGBA(15,76,92,1)
+        - morTitle14:
+            Control: Label
+            Properties:
+              Text: ="Event checklists (Screen28)"
+              X: =916
+              Y: =546
+              Width: =380
+              Height: =28
+              Color: =RGBA(15,76,92,1)
+              Size: =15
+              FontWeight: =FontWeight.Bold
+              OnSelect: =Navigate(Screen28)
+        - morDesc14:
+            Control: Label
+            Properties:
+              Text: ="Review event arrival and departure checklists."
+              X: =916
+              Y: =578
+              Width: =380
+              Height: =48
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+              OnSelect: =Navigate(Screen28)
+        - morBtn15:
+            Control: Classic/Button
+            Properties:
+              Text: =""
+              X: =24
+              Y: =652
+              Width: =420
+              Height: =104
+              OnSelect: =Navigate(Screen29)
+              Fill: =RGBA(255,255,255,1)
+              Color: =RGBA(31,31,31,1)
+              HoverFill: =RGBA(244,245,247,1)
+              HoverColor: =RGBA(31,31,31,1)
+              PressedFill: =RGBA(229,231,235,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =1
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =12
+              RadiusTopRight: =12
+              RadiusBottomLeft: =12
+              RadiusBottomRight: =12
+              BorderColor: =RGBA(225,228,233,1)
+              HoverBorderColor: =RGBA(15,76,92,1)
+        - morTitle15:
+            Control: Label
+            Properties:
+              Text: ="Onboarding documents (Screen29)"
+              X: =44
+              Y: =666
+              Width: =380
+              Height: =28
+              Color: =RGBA(15,76,92,1)
+              Size: =15
+              FontWeight: =FontWeight.Bold
+              OnSelect: =Navigate(Screen29)
+        - morDesc15:
+            Control: Label
+            Properties:
+              Text: |-
+                ="Required documents per member: verify or reject with a reason."
+              X: =44
+              Y: =698
+              Width: =380
+              Height: =48
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+              OnSelect: =Navigate(Screen29)
+        - morBtn16:
+            Control: Classic/Button
+            Properties:
+              Text: =""
+              X: =460
+              Y: =652
+              Width: =420
+              Height: =104
+              OnSelect: =Navigate(Screen30)
+              Fill: =RGBA(255,255,255,1)
+              Color: =RGBA(31,31,31,1)
+              HoverFill: =RGBA(244,245,247,1)
+              HoverColor: =RGBA(31,31,31,1)
+              PressedFill: =RGBA(229,231,235,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =1
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =12
+              RadiusTopRight: =12
+              RadiusBottomLeft: =12
+              RadiusBottomRight: =12
+              BorderColor: =RGBA(225,228,233,1)
+              HoverBorderColor: =RGBA(15,76,92,1)
+        - morTitle16:
+            Control: Label
+            Properties:
+              Text: ="HACCP answers (Screen30)"
+              X: =480
+              Y: =666
+              Width: =380
+              Height: =28
+              Color: =RGBA(15,76,92,1)
+              Size: =15
+              FontWeight: =FontWeight.Bold
+              OnSelect: =Navigate(Screen30)
+        - morDesc16:
+            Control: Label
+            Properties:
+              Text: ="Read the HACCP questionnaire answers members submitted."
+              X: =480
+              Y: =698
+              Width: =380
+              Height: =48
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+              OnSelect: =Navigate(Screen30)

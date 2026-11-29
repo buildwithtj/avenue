@@ -60,16 +60,17 @@ ALLOWED_DATA_SOURCES = {
     "AvenueApplicants", "AvenueInvoices", "AvenueHostRequests",
     "AvenueSensors", "AvenueSensorLatest", "AvenueSensorHourly", "AvenueTempExcursions",
     "AvenueSupportCases", "AvenueEventCases", "AvenueStorageCases", "AvenueStaffCapabilities",
+    "AvenueStaffChecklistItems", "AvenueStaffChecklistRuns", "AvenueStaffChecklistAnswers", "AvenueEventChecklists", "AvenueHaccpAnswers",
     "AvenueSupportCategories", "AvenueSupportFiles", "AvenueSupportMessages", "AvenueDocumentSubmissions", "AvenueDiningTables", "AvenueTeamMembers", "AvenueComplianceFlags"
 }
 
-ALLOWED_NAV_TARGETS = {f"Screen{i}" for i in range(1, 25)}
+ALLOWED_NAV_TARGETS = {f"Screen{i}" for i in range(1, 31)}
 SKIP_NAV_FILES = {"approved-extensions.pa.yaml"}
 
 ALLOWED_POWER_FX_FUNCTIONS = {
     "AddColumns", "Blank", "Char", "ClearCollect", "Coalesce", "Collect", "Sequence", "Min", "Max", "FirstN", "EncodeUrl",
     "Concat", "CountRows", "Date", "DateAdd", "DateDiff", "DateValue",
-    "Day", "Defaults", "Filter", "First", "ForAll", "GUID", "GroupBy", "If", "IfError",
+    "Day", "Defaults", "Distinct", "Filter", "First", "ForAll", "GUID", "GroupBy", "If", "IfError",
     "IsBlank", "IsMatch", "IsNumeric", "Launch", "Left", "Len", "LookUp",
     "Lower", "Mod", "Month", "Navigate", "Notify", "Now", "ParseJSON", "Patch",
     "RGBA", "Refresh", "Remove", "RemoveIf", "Reset", "Right", "Round", "RoundDown",
@@ -176,7 +177,7 @@ def check_screens(screens_dir):
                 errors.append(f"[{filename}] Navigate({clean_target}) points to a screen that is not in this release.")
             if clean_target not in ALLOWED_NAV_TARGETS:
                 errors.append(
-                    f"[{filename}] Invalid Navigate target '{clean_target}'. Must be Screen1..Screen24."
+                    f"[{filename}] Invalid Navigate target '{clean_target}'. Must be Screen1..Screen30."
                 )
 
         # 4. Check Avenue<Something> data sources

@@ -1,0 +1,180 @@
+// Structured checklists (client documents of 29 Nov 2026): parts and sections, YES/NO or Pass/Fail/N/A per item, a notes field
+// per item, CRITICAL items, a reading (temperature, ppm) on some items, and session header fields.
+//
+// [PROPOSED] question encoding. AvenueChecklistQuestions has only Kind, Question, SortOrder, so each structured question keeps
+// its metadata inside the Question text, five fields separated by "|":
+//     part | section | type | c or - | text
+//   e.g. `Part 1|1A Sign-in and Avenue check-in|yn|c|Avenue compliance status confirmed: Good Standing.`
+//   type: yn = Yes/No, pf = Pass/Fail/N/A, tf = Pass/Fail (no N/A); add "+unit" for a reading, e.g. tf+°F, pf+ppm.
+//   c = critical, - = not critical. Text may itself contain "|" (only the first four separators count).
+// A question without this form is a plain Yes/No question with no section (the old behaviour).
+
+import type { Answer } from './checkin';
+import type { IChecklistQuestion } from './contracts';
+
+export type ItemType = 'yn' | 'pf' | 'tf';
+
+export interface IParsedQuestion {
+  id: number;
+  /** Display text, without the metadata. */
+  text: string;
+  part: string;
+  section: string;
+  type: ItemType;
+  /** Reading unit (°F, ppm); empty when the item takes no reading. */
+  unit: string;
+  critical: boolean;
+  allowNA: boolean;
+  /** True when the question carried metadata (it belongs to a section). */
+  structured: boolean;
+}
+
+const META: RegExp = /^([^|]{1,40})\|([^|]{1,80})\|(yn|pf|tf)(?:\+([^|]{1,6}))?\|(c|-)\|([\s\S]+)$/;
+
+export function parseQuestion(q: { id: number; text: string }): IParsedQuestion {
+  const m: RegExpExecArray | null = META.exec(q.text);
+  if (!m) { return { id: q.id, text: q.text, part: '', section: '', type: 'yn', unit: '', critical: false, allowNA: false, structured: false }; }
+  const type: ItemType = m[3] as ItemType;
+  return { id: q.id, text: m[6].trim(), part: m[1].trim(), section: m[2].trim(), type, unit: m[4] || '', critical: m[5] === 'c', allowNA: type === 'pf', structured: true };
+}
+
+/** Question text for storing in the record: the readable text only. */
+export function plainText(text: string): string { return parseQuestion({ id: 0, text }).text; }
+
+export const isStructured = (questions: IChecklistQuestion[]): boolean => questions.some(q => parseQuestion(q).structured);
+
+/** Button label and stored value for each answer of an item type. */
+export function choices(type: ItemType): { label: string; value: Answer }[] {
+  return type === 'yn' ? [{ label: 'Yes', value: 'Yes' }, { label: 'No', value: 'No' }]
+    : type === 'pf' ? [{ label: 'Pass', value: 'Yes' }, { label: 'Fail', value: 'No' }, { label: 'N/A', value: 'N/A' }]
+    : [{ label: 'Pass', value: 'Yes' }, { label: 'Fail', value: 'No' }];
+}
+
+export interface ISection { key: string; part: string; title: string; items: IParsedQuestion[] }
+
+/** Sections in question order (the list is sorted by SortOrder before this). */
+export function sectionsOf(questions: IChecklistQuestion[]): ISection[] {
+  const out: ISection[] = [];
+  questions.map(parseQuestion).forEach(p => {
+    const key: string = `${p.part}|${p.section}`;
+    const last: ISection | undefined = out[out.length - 1];
+    if (last && last.key === key) { last.items.push(p); } else { out.push({ key, part: p.part, title: p.section, items: [p] }); }
+  });
+  return out;
+}
+
+// ---- Header and sign-off fields -------------------------------------------------------------------------------------
+
+export interface ISessionField { key: string; label: string; kind: 'text' | 'long' | 'select'; required: boolean; options?: string[]; max?: number; hint?: string }
+export interface IStructuredConfig { head: ISessionField[]; foot: ISessionField[]; attest?: string[] }
+
+const SIGN: ISessionField = { key: 'signedName', label: 'Type your full name as your signature', kind: 'text', required: true, max: 80 };
+
+export const STRUCTURED: Record<'Entry' | 'Exit' | 'EventArrival' | 'EventDeparture', IStructuredConfig> = {
+  Entry: {
+    head: [
+      { key: 'fsmName', label: 'Food Service Manager on duty', kind: 'text', required: true, max: 80 },
+      { key: 'fsmCert', label: 'FSM certificate number', kind: 'text', required: true, max: 40 },
+      { key: 'permitNo', label: 'Permit or licence number', kind: 'text', required: true, max: 40 },
+      { key: 'products', label: 'Menu or products being prepared today', kind: 'long', required: true, max: 300 },
+      { key: 'haccp', label: 'HACCP plan required?', kind: 'select', required: true, options: ['Yes, on file in Avenue', 'No', 'N/A'] }
+    ],
+    foot: []
+  },
+  Exit: {
+    head: [],
+    foot: [SIGN, { key: 'fsmSignedName', label: 'FSM name as signature, if different from yours', kind: 'text', required: false, max: 80 }],
+    attest: [
+      'I have completed every item on this checklist truthfully and to the best of my ability.',
+      'I have left the kitchen in a clean and sanitary condition, following the Flavors standard operating procedures.',
+      'I have reported accurate check-in and check-out times in Avenue.',
+      'All food safety protocols were followed during my session, with no critical violation left unresolved.',
+      'I understand that inaccurate reporting, skipped items, or failure to maintain the facility may affect my membership standing and compliance record.'
+    ]
+  },
+  EventArrival: {
+    head: [
+      { key: 'attendant', label: 'Kitchen Event Attendant name', kind: 'text', required: true, max: 80 },
+      { key: 'contact1', label: 'Additional contact 1, name and phone', kind: 'text', required: false, max: 120 },
+      { key: 'contact2', label: 'Additional contact 2, name and phone', kind: 'text', required: false, max: 120 },
+      { key: 'alcohol', label: 'Alcohol at this event', kind: 'select', required: true, options: ['No alcohol at this event', 'Alcohol present, all three approvals on file with Flavors'] }
+    ],
+    foot: [SIGN]
+  },
+  EventDeparture: { head: [], foot: [SIGN] }
+};
+
+export type StructuredKind = keyof typeof STRUCTURED;
+export const structuredKind = (k: string): k is StructuredKind => Object.prototype.hasOwnProperty.call(STRUCTURED, k);
+
+export interface IStructuredState {
+  answers: Record<number, Answer>;
+  notes: Record<number, string>;
+  values: Record<number, string>;
+  session: Record<string, string>;
+}
+
+const MAX_NOTE: number = 500;
+const MAX_VALUE: number = 8;
+
+/** True when the item is answered (and, if it takes a reading, the reading is a number unless N/A). */
+export function itemDone(p: IParsedQuestion, st: IStructuredState): boolean {
+  const a: Answer | undefined = st.answers[p.id];
+  if (a !== 'Yes' && a !== 'No' && !(a === 'N/A' && p.allowNA)) { return false; }
+  if (p.unit && a !== 'N/A') { return /^-?\d{1,4}(\.\d{1,2})?$/.test((st.values[p.id] || '').trim()); }
+  return true;
+}
+
+/** A critical item answered No needs a note saying what was found. */
+export const criticalNeedsNote = (p: IParsedQuestion, st: IStructuredState): boolean => p.critical && st.answers[p.id] === 'No' && (st.notes[p.id] || '').trim().length === 0;
+export const criticalFailed = (p: IParsedQuestion, st: IStructuredState): boolean => p.critical && st.answers[p.id] === 'No';
+
+export interface ISectionProgress { answered: number; total: number; blocked: number; complete: boolean }
+
+export function sectionProgress(sec: ISection, st: IStructuredState): ISectionProgress {
+  const answered: number = sec.items.filter(p => itemDone(p, st)).length;
+  const blocked: number = sec.items.filter(p => criticalNeedsNote(p, st)).length;
+  return { answered, total: sec.items.length, blocked, complete: answered === sec.items.length && blocked === 0 };
+}
+
+export function fieldErrors(fields: ISessionField[], session: Record<string, string>): string[] {
+  const e: string[] = [];
+  fields.forEach(f => {
+    const v: string = (session[f.key] || '').trim();
+    if (f.required && !v) { e.push(`Fill in: ${f.label}.`); }
+    if (v.length > (f.max || 200)) { e.push(`${f.label} is too long.`); }
+    if (f.options && v && f.options.indexOf(v) < 0) { e.push(`Choose one of the options for: ${f.label}.`); }
+  });
+  return e;
+}
+
+/** Fail-closed validation of a structured submission (the flow checks again). */
+export function validateStructured(kind: StructuredKind, questions: IChecklistQuestion[], st: IStructuredState): string[] {
+  const cfg: IStructuredConfig = STRUCTURED[kind];
+  const errors: string[] = [];
+  const parsed: IParsedQuestion[] = questions.filter(q => q.kind === kind).map(parseQuestion);
+  if (parsed.length === 0) { return ['This checklist is not set up yet.']; }
+  if (parsed.some(p => !itemDone(p, st))) { errors.push('Answer every item, with a reading where one is asked.'); }
+  if (parsed.some(p => criticalNeedsNote(p, st))) { errors.push('Add a note to every critical item answered No.'); }
+  if (parsed.some(p => (st.notes[p.id] || '').length > MAX_NOTE || (st.values[p.id] || '').length > MAX_VALUE)) { errors.push('A note or reading is too long.'); }
+  errors.push(...fieldErrors(cfg.head.concat(cfg.foot), st.session));
+  if (cfg.attest && st.session.attested !== 'yes') { errors.push('Confirm the statements at the end.'); }
+  return errors;
+}
+
+/** The answers array stored in the intake item. Plain entries keep the old shape {q, a}; extras are n (note), v (reading), c (critical), s (section). */
+export function toAnswerEntries(kind: StructuredKind, questions: IChecklistQuestion[], st: IStructuredState): Record<string, unknown>[] {
+  const cfg: IStructuredConfig = STRUCTURED[kind];
+  const rows: Record<string, unknown>[] = questions.filter(q => q.kind === kind).sort((a, b) => a.order - b.order).map(parseQuestion).map(p => {
+    const a: Answer = st.answers[p.id];
+    const note: string = (st.notes[p.id] || '').trim();
+    const val: string = (st.values[p.id] || '').trim();
+    return { q: p.text, a, ...(note ? { n: note } : {}), ...(p.unit && a !== 'N/A' && val ? { v: `${val} ${p.unit}` } : {}), ...(p.critical ? { c: 1 } : {}), s: p.section };
+  });
+  // [PROPOSED] header and sign-off values travel as Info entries (a = "Info") so the Answers column keeps one shape.
+  const info: Record<string, unknown>[] = cfg.head.concat(cfg.foot).concat(cfg.attest ? [{ key: 'attested', label: 'Attestation confirmed', kind: 'text' as const, required: true }] : [])
+    .filter(f => (st.session[f.key] || '').trim()).map(f => ({ q: f.label, a: 'Info', v: (st.session[f.key] || '').trim() }));
+  return info.filter(x => cfg.head.some(f => f.label === x.q)).concat(rows, info.filter(x => !cfg.head.some(f => f.label === x.q)));
+}
+
+export const emptyState = (): IStructuredState => ({ answers: {}, notes: {}, values: {}, session: {} });

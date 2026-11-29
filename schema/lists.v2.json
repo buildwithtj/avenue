@@ -365,8 +365,17 @@
             "Cancelled",
             "OwnerOverride"
           ]
+        },
+        {
+          "name": "Mobile",
+          "type": "Boolean"
+        },
+        {
+          "name": "CompanyType",
+          "type": "Text"
         }
-      ]
+      ],
+      "description": "[PROPOSED 30 Nov 2026, not on the live site] Mobile (food truck, trailer, mobile) decides whether Section B documents apply; CompanyType is the sheet's company type, free text. See docs/MEMBER_IMPORT_PLAN.md."
     },
     {
       "title": "AvenueBookings",
@@ -682,7 +691,15 @@
             "Workers comp or waiver",
             "Food safety manager",
             "Food manager card",
-            "Food handler card"
+            "Food handler card",
+            "Government ID front",
+            "Government ID back",
+            "HACCP questionnaire",
+            "Business logo",
+            "Menu",
+            "Vehicle registration",
+            "License plate number",
+            "Floor plan"
           ]
         },
         {
@@ -779,7 +796,15 @@
             "Workers comp or waiver",
             "Food safety manager",
             "Food manager card",
-            "Food handler card"
+            "Food handler card",
+            "Government ID front",
+            "Government ID back",
+            "HACCP questionnaire",
+            "Business logo",
+            "Menu",
+            "Vehicle registration",
+            "License plate number",
+            "Floor plan"
           ]
         },
         {
@@ -930,7 +955,11 @@
           "choices": [
             "Entry",
             "Exit",
-            "Wellness"
+            "Wellness",
+            "Arrival",
+            "Departure",
+            "Preop",
+            "Shift"
           ]
         },
         {
@@ -944,8 +973,79 @@
         {
           "name": "Active",
           "type": "Boolean"
+        },
+        {
+          "name": "QuestionKey",
+          "type": "Text",
+          "indexed": true,
+          "unique": true
+        },
+        {
+          "name": "ChecklistId",
+          "type": "Choice",
+          "choices": [
+            "member-session",
+            "event",
+            "food-compliance",
+            "kos-daily"
+          ]
+        },
+        {
+          "name": "Audience",
+          "type": "Choice",
+          "choices": [
+            "Member",
+            "Staff",
+            "Both"
+          ]
+        },
+        {
+          "name": "Part",
+          "type": "Text"
+        },
+        {
+          "name": "Section",
+          "type": "Text"
+        },
+        {
+          "name": "ItemNo",
+          "type": "Text"
+        },
+        {
+          "name": "AnswerType",
+          "type": "Choice",
+          "choices": [
+            "YesNo",
+            "PassFailNA",
+            "Temperature",
+            "Acknowledge",
+            "Choice",
+            "Text",
+            "CNcNaCos",
+            "Task",
+            "TemperatureLog",
+            "Supply",
+            "TimeAndChoice"
+          ]
+        },
+        {
+          "name": "Critical",
+          "type": "Boolean"
+        },
+        {
+          "name": "Options",
+          "type": "Note"
+        },
+        {
+          "name": "Extra",
+          "type": "Note"
+        },
+        {
+          "name": "AppliesWhen",
+          "type": "Text"
         }
-      ]
+      ],
+      "description": "[PROPOSED 30 Nov 2026, not on the live site] Client checklists of 29 Nov (schema/checklist.v2.seed.mjs). Four sets told apart by ChecklistId; upsert key QuestionKey. Kind gains Arrival, Departure, Preop, Shift (the live portal reads only Entry, Exit, Wellness). Seed rows are loaded Active = false and switched on in one deliberate step. Options = JSON array of choices; Extra = JSON {unit, required, reading, namedItem}."
     },
     {
       "title": "AvenueNotices",
@@ -1034,7 +1134,15 @@
             "Workers comp or waiver",
             "Food safety manager",
             "Food manager card",
-            "Food handler card"
+            "Food handler card",
+            "Government ID front",
+            "Government ID back",
+            "HACCP questionnaire",
+            "Business logo",
+            "Menu",
+            "Vehicle registration",
+            "License plate number",
+            "Floor plan"
           ]
         },
         {
@@ -1155,7 +1263,7 @@
     {
       "title": "AvenueRequiredDocTypes",
       "access": "catalog",
-      "description": "Document types every active member must hold (CMP-01). Left empty until Flavors answers Q-11; the staff Compliance screen lists members missing any active type.",
+      "description": "Document types every active member must hold (CMP-01). Left empty until Flavors answers Q-11; the staff Compliance screen lists members missing any active type. [PROPOSED 30 Nov 2026, not on the live site] Client catalogue of 29 Nov (schema/doctypes.seed.mjs): Section A for all members, Section B for mobile kitchens only (AppliesTo), HelpText carries the coverage minimums. DocType gains 8 values (also on the other DocType fields). New rows are loaded Active = false until the portal and the staff Compliance screen honour AppliesTo.",
       "fields": [
         {
           "name": "FacilityId",
@@ -1176,12 +1284,56 @@
             "Workers comp or waiver",
             "Food safety manager",
             "Food manager card",
-            "Food handler card"
+            "Food handler card",
+            "Government ID front",
+            "Government ID back",
+            "HACCP questionnaire",
+            "Business logo",
+            "Menu",
+            "Vehicle registration",
+            "License plate number",
+            "Floor plan"
           ]
         },
         {
           "name": "Active",
           "type": "Boolean"
+        },
+        {
+          "name": "Section",
+          "type": "Choice",
+          "choices": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "name": "AppliesTo",
+          "type": "Choice",
+          "choices": [
+            "All members",
+            "Mobile kitchen only"
+          ]
+        },
+        {
+          "name": "Label",
+          "type": "Text"
+        },
+        {
+          "name": "HelpText",
+          "type": "Note"
+        },
+        {
+          "name": "InputKind",
+          "type": "Choice",
+          "choices": [
+            "File",
+            "Text"
+          ]
+        },
+        {
+          "name": "SortOrder",
+          "type": "Number"
         }
       ]
     },
@@ -1215,7 +1367,15 @@
             "Workers comp or waiver",
             "Food safety manager",
             "Food manager card",
-            "Food handler card"
+            "Food handler card",
+            "Government ID front",
+            "Government ID back",
+            "HACCP questionnaire",
+            "Business logo",
+            "Menu",
+            "Vehicle registration",
+            "License plate number",
+            "Floor plan"
           ]
         },
         {
@@ -1269,7 +1429,15 @@
             "Workers comp or waiver",
             "Food safety manager",
             "Food manager card",
-            "Food handler card"
+            "Food handler card",
+            "Government ID front",
+            "Government ID back",
+            "HACCP questionnaire",
+            "Business logo",
+            "Menu",
+            "Vehicle registration",
+            "License plate number",
+            "Floor plan"
           ]
         },
         {

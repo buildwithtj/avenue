@@ -17,6 +17,7 @@ import MyBookings from './MyBookings';
 import NoticesView from './NoticesView';
 import ProfileDrawer from './ProfileDrawer';
 import MoreSheet from './MoreSheet';
+import { Sheet } from './Sheet';
 import { useFullBleed, useScrollFx } from './mobileFx';
 import BookFlow from './BookFlow';
 import BillingView from './BillingView';
@@ -36,7 +37,7 @@ import { ErrorBoundary, useAlerts, useLoad, useReadIds } from './ui';
 import { SizeContext, anim, revealSelector, useContainerLayout, useReducedMotion, useRevealFallback, type PortalSize } from './motion';
 import { initials } from '../../../avenue/ui-view';
 import r from './Ref.module.scss';
-import { PageHead, RefIcon } from './RefUi';
+import { PageHead, RefIcon, SiteEyebrow } from './RefUi';
 import { acquireImmersive, releaseImmersive } from '../immersive';
 
 export interface IAvenuePortalProps {
@@ -227,6 +228,8 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   const [deep, setDeep] = React.useState<{ bookingId: string; action?: string } | undefined>(link);
   const [menu, setMenu] = React.useState<boolean>(false);
   const [more, setMore] = React.useState<boolean>(false);
+  const [footMore, setFootMore] = React.useState<boolean>(false);
+  React.useEffect(() => { setFootMore(false); }, [tab]);
   // Sections stay mounted once visited (no reload on return); `dir` tells the page which side to enter from.
   const [visited, setVisited] = React.useState<TabKey[]>([link && tabOn('bookings') ? 'bookings' : 'home']);
   const [dir, setDir] = React.useState<'left' | 'right' | 'none'>('none');
@@ -242,6 +245,12 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   const [checkInFor, setCheckInFor] = React.useState<string | undefined>();
   const setTab = (t: TabKey): void => { if (t !== 'checkin') { setCheckInFor(undefined); } if (tabOn(t, isDemo)) { go(t); setMenu(false); setViaMore(false); if (t !== 'bookings') { setDeep(undefined); } } };
   const goFromMore = (t: TabKey): void => { setTab(t); setViaMore(true); };
+  const footLinks: { key: string; label: string; icon: string; go: () => void }[] = [
+    ...(tabOn('events') ? [{ key: 'events', label: 'Events', icon: 'sparkles', go: () => setTab('events') }] : []),
+    ...(tabOn('storage') ? [{ key: 'storage', label: 'Storage', icon: 'archive', go: () => setTab('storage') }] : []),
+    ...(tabOn('support') ? [{ key: 'support', label: 'Message Flavors', icon: 'message-square', go: () => setTab('support') }] : []),
+    ...POLICY_SECTIONS.map(x => ({ key: `policy-${x.id}`, label: x.title, icon: 'shield-check', go: () => { setTab('policies'); window.setTimeout(() => { const el: HTMLElement | null = document.getElementById(`policy-${x.id}`); if (el) { scrollMainTo(el, false); } }, 60); } }))
+  ];
   const [prefs, setPrefs] = React.useState<IFeedbackPrefs>(readPrefs);
   const setPref = (k: keyof IFeedbackPrefs, v: boolean): void => { const n: IFeedbackPrefs = { ...prefs, [k]: v }; setPrefs(n); writePrefs(n); if (v && k === 'sound') { chime('info'); } if (v && k === 'haptics') { buzz('success'); } };
   const [preMode, setPreMode] = React.useState<'equipment' | 'whole-kitchen' | 'dining' | 'private-event' | undefined>();
@@ -263,6 +272,14 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   }, [source]);
   const [readIds, markRead] = useReadIds(source);
   const [bell, setBell] = React.useState<boolean>(false);
+  const bellRef: React.RefObject<HTMLDivElement> = React.useRef<HTMLDivElement>(null);
+  const bellBtn: React.RefObject<HTMLButtonElement> = React.useRef<HTMLButtonElement>(null);
+  // Phone: the panel is fixed, so place it from the bell's own box (8px below it, notch under its centre).
+  const [bellBox, setBellBox] = React.useState<{ top: number; mid: number } | undefined>(undefined);
+  React.useLayoutEffect(() => {
+    const b: HTMLButtonElement | null = bellBtn.current;
+    if (bell && b) { const rc: DOMRect = b.getBoundingClientRect(); setBellBox({ top: rc.bottom, mid: rc.left + rc.width / 2 }); }
+  }, [bell, size]);
   // The dropdown stays mounted for its closing animation (0.24 s), then leaves the page; Escape closes it.
   const [bellMounted, setBellMounted] = React.useState<boolean>(false);
   React.useEffect(() => {
@@ -274,8 +291,11 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   React.useEffect(() => {
     if (!bell) { return undefined; }
     const onKey = (e: KeyboardEvent): void => { if (e.key === 'Escape') { setBell(false); } };
+    // Page scroll closes the panel; scrolling inside the panel does not.
+    const onScroll = (e: Event): void => { const m: HTMLElement | null = bellRef.current; if (!(m && e.target instanceof Node && m.contains(e.target))) { setBell(false); } };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    window.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    return () => { document.removeEventListener('keydown', onKey); window.removeEventListener('scroll', onScroll, true); };
   }, [bell]);
   const unreadList: INotice[] = (notices.data || []).filter(n => readIds.indexOf(n.id) < 0);
   // Bell: unread notices first, then an "Earlier" section of the most recent read ones; five notices at most.
@@ -535,14 +555,15 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
             <div className={wide ? r['top-actions'] : s.actions}>
             {(tabOn('notices') || tabOn('bookings')) && portal.data && (
               <div className={`${s.bellWrap} ${wide ? r['notification-wrap'] : ''}`}>
-                <button type="button" className={wide ? r['icon-button'] : s.bell} aria-label={`Notifications, ${unread} unread`} aria-haspopup="menu" aria-expanded={bell} onClick={() => { setBell(!bell); setMenu(false); }}>
+                <button type="button" ref={bellBtn} className={wide ? r['icon-button'] : s.bell} aria-label={`Notifications, ${unread} unread`} aria-haspopup="menu" aria-expanded={bell} onClick={() => { setBell(!bell); setMenu(false); }}>
                   <RefIcon name="bell" size={wide ? 17 : 20} />
                   {wide ? (unread > 0 && <i className={r['notification-dot']} />) : (unread > 0 && <b>{unread > 9 ? '9+' : unread}</b>)}
                 </button>
                 {(bell || bellMounted) && (
                   <>
                     <div className={s.bellBackdrop} data-state={bell ? 'open' : 'closing'} onClick={() => setBell(false)} />
-                    <div className={s.bellMenu} data-state={bell ? 'open' : 'closing'} role="menu" aria-label="Notifications" aria-hidden={!bell}>
+                    <span className={s.bellNotch} data-state={bell ? 'open' : 'closing'} aria-hidden="true" style={size === 'phone' && bellBox ? { position: 'fixed', top: bellBox.top + 3, left: bellBox.mid - 5, right: 'auto' } : undefined} />
+                    <div ref={bellRef} className={s.bellMenu} data-state={bell ? 'open' : 'closing'} style={size === 'phone' && bellBox ? { top: bellBox.top + 8 } : undefined} role="menu" aria-label="Notifications" aria-hidden={!bell}>
                       <div className={s.bellHead}><strong>Notifications</strong>{unread > 0 && <button type="button" className={s.linkBtn} onClick={() => { markRead(unreadList.map(n => n.id)); markSeen(alerts.map(a => a.key)); }}>Mark all as read</button>}</div>
                       {unread === 0 && <p className={s.bellEmpty}><span aria-hidden="true">✓</span>You are all caught up.</p>}
                       {(unread > 0 || bellEarlier.length > 0) && (
@@ -589,6 +610,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
         )}
         {source && portal.data && !showJoin && (
           <main className={`${s.main} ${r.content}`} data-dir={dir}>
+            {tab !== 'home' && <div className={s.shellMark} data-testid="shell-wordmark"><SiteEyebrow title={portal.data.facility.title} /></div>}
             {visited.map(k => (
               <div key={k === 'home' || k === 'bookings' || k === 'calendar' ? `${k}-${fresh}` : k} hidden={k !== tab} className={k === tab ? `${s.page} ${anim(reduced, s.pageEnter)}` : s.page} data-section={k}>
                 {renderTab(k)}
@@ -602,15 +624,14 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
             <div className={`${s.container} ${s.footRow}`}>
               <img className={s.footLogo} src={brandLogoOnLight} alt="Avenue" />
               <span className={s.footLine}>Booking and membership for {portal.data.facility.title} · open 24 hours</span>
-              <details className={s.footMore}>
-                <summary>More links</summary>
-                <nav aria-label="More links">
-                  {tabOn('events') && <button type="button" onClick={() => setTab('events')}>Events</button>}
-                  {tabOn('storage') && <button type="button" onClick={() => setTab('storage')}>Storage</button>}
-                  {tabOn('support') && <button type="button" onClick={() => setTab('support')}>Message Flavors</button>}
-                  {POLICY_SECTIONS.map(x => <button key={x.id} type="button" onClick={() => { setTab('policies'); window.setTimeout(() => { const el: HTMLElement | null = document.getElementById(`policy-${x.id}`); if (el) { scrollMainTo(el, false); } }, 60); }}>{x.title}</button>)}
-                </nav>
-              </details>
+              <button type="button" className={s.footMoreBtn} aria-haspopup="dialog" onClick={() => setFootMore(true)}>More links</button>
+              {footMore && (
+                <Sheet title="More links" peek side={size === 'phone' ? 'auto' : 'center'} onClose={() => setFootMore(false)}>
+                  <nav aria-label="More links" className={s.moreRows}>
+                    {footLinks.map(l => <button key={l.key} type="button" className={s.moreRow} onClick={() => { setFootMore(false); l.go(); }}><RefIcon name={l.icon} size={18} /><span>{l.label}</span><RefIcon name="chevron-right" size={16} /></button>)}
+                  </nav>
+                </Sheet>
+              )}
             </div>
             <div className={`${s.container} ${s.footBase}`}><span>© {new Date().getFullYear()} B Street HQ. Powered by Avenue™.</span><button type="button" className={s.footLink} onClick={() => setTab('policies')}>All policies and help</button></div>
           </footer>

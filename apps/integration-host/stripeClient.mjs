@@ -1,4 +1,5 @@
-// Minimal Stripe REST client, TEST MODE ONLY until the client approves the demonstrated flow (STR-06): a live key is refused at construction.
+// Minimal Stripe REST client. A live key is refused at construction unless the caller passes allowLive: true, which only mode.mjs does,
+// after STRIPE_LIVE_APPROVED=1 and the live-readiness checks (docs/GO_LIVE_RUNBOOK_29NOV.md). Test keys always work.
 // `fetch` is injected. Direct charges: member objects live ON the connected account (Stripe-Account header).
 
 /** {a:{b:[{c:1}]}} -> {'a[b][0][c]': '1'}; undefined/null dropped. */
@@ -11,20 +12,26 @@ export function flat(obj, prefix = '', out = {}) {
   return out;
 }
 
-export function createStripeClient({ secretKey, fetch }) {
-  if (!/^(sk|rk)_test_[A-Za-z0-9]+$/.test(String(secretKey || ''))) throw new Error('stripe: only test-mode keys are accepted');
+/** Removes anything that looks like a Stripe key, webhook secret, bearer token or a 13-19 digit run (card number) from a log line or error text. */
+export const redact = (s) => String(s)
+  .replace(/\b(?:sk|rk|pk)_(?:test|live)_[A-Za-z0-9]+/g, '[key]').replace(/\bwhsec_[A-Za-z0-9]+/g, '[whsec]')
+  .replace(/Bearer\s+[A-Za-z0-9._~+\/=-]+/gi, 'Bearer [token]').replace(/\b(?:\d[ -]?){13,19}\b/g, '[digits]');
+
+export function createStripeClient({ secretKey, fetch, allowLive = false, apiVersion }) {
+  const k = String(secretKey || '');
+  if (!/^(sk|rk)_test_[A-Za-z0-9]+$/.test(k) && !(allowLive === true && /^(sk|rk)_live_[A-Za-z0-9]+$/.test(k))) throw new Error('stripe: only test-mode keys are accepted');
   async function call(method, path, params, account, idempotencyKey) {
     const qs = new URLSearchParams(flat(params)).toString();
     const res = await fetch(`https://api.stripe.com/v1${path}${method === 'GET' && qs ? `?${qs}` : ''}`, {
       method,
       headers: {
         authorization: `Bearer ${secretKey}`, 'content-type': 'application/x-www-form-urlencoded',
-        ...(account ? { 'stripe-account': account } : {}), ...(idempotencyKey ? { 'idempotency-key': idempotencyKey } : {})
+        ...(apiVersion ? { 'stripe-version': apiVersion } : {}), ...(account ? { 'stripe-account': account } : {}), ...(idempotencyKey ? { 'idempotency-key': idempotencyKey } : {})
       },
       ...(method === 'GET' ? {} : { body: qs })
     });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(`stripe: ${path} returned ${res.status}${body?.error?.code ? ` (${body.error.code})` : ''}${body?.error?.message ? `: ${String(body.error.message).replace(/\b[a-z]{2}_(test|live)_[A-Za-z0-9]+/gi, '[redacted]').slice(0, 200)}` : ''}`);   // never echo the key or full body
+    if (!res.ok) throw new Error(`stripe: ${path} returned ${res.status}${body?.error?.code ? ` (${body.error.code})` : ''}${body?.error?.message ? `: ${redact(body.error.message).slice(0, 200)}` : ''}`);   // never echo the key or full body
     return body;
   }
   const post = (path, params, account, key) => call('POST', path, params, account, key);

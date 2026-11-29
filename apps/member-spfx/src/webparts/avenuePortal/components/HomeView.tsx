@@ -16,7 +16,8 @@ import { categoryGroups, phaseView } from '../../../avenue/ui-view';
 import { buildBusyMap, dayTimeline } from '../../../avenue/availability';
 import { unitStatus } from './UnitCards';
 import type { IPortalData, TabKey } from './AvenuePortal';
-import { EquipmentArt } from './EquipmentArt';
+import { EquipmentArt, equipmentArt } from './EquipmentArt';
+import { artPhoto } from '../assets';
 import { ordinal, useLoad, useReadIds } from './ui';
 import r from './Ref.module.scss';
 import { HomeHero, QuickShortcuts, RefIcon } from './RefUi';
@@ -67,7 +68,6 @@ const mins = (ms: number): string => durationText(ms);
 function Live(props: { next?: INextBooking; data: IPortalData; now: number; onNavigate: (t: TabKey) => void; onOpen: (id: string, action?: 'extend') => void }): React.ReactElement {
   const { next, data, now } = props;
   const tz: string = data.facility.timeZone;
-  const kitMax: number = useSize() === 'phone' ? 3 : 5; // one row of icons on a phone
   if (!next) {
     return (
       <div className={`${s.lp} ${s.lpEmpty}`} aria-label="Next booking">
@@ -98,7 +98,7 @@ function Live(props: { next?: INextBooking; data: IPortalData; now: number; onNa
         <span className={s.lpLabel}><i aria-hidden="true" />{ph.headline.toLowerCase().indexOf(ph.label.toLowerCase()) === 0 ? (inside ? 'Now' : 'Next') : ph.label}</span>
         <h2 className={s.lpHead} data-testid="live-headline">{ph.headline}</h2>
         <p className={s.lpMeta}>{facilityDayLabel(localDay(r.startUtc, tz), facilityToday(now, tz))}, {localTime(r.startUtc, tz)} - {localTime(r.endUtc, tz)}</p>
-        {kit.length > 0 && <ul className={s.lpKit} aria-label="Equipment">{kit.slice(0, kitMax).map(u => <li key={u.resourceId} title={u.title}><EquipmentArt unit={u} size="xs" /></li>)}{kit.length > kitMax && <li className={s.lpMore}>+{kit.length - kitMax}</li>}</ul>}
+        {kit.length > 0 && <p className={s.kitChips} aria-label="Equipment">{((ch: string[]) => ch.slice(0, 3).map(c => <i key={c}>{c}</i>).concat(ch.length > 3 ? [<i key="more">+{ch.length - 3}</i>] : []))(equipmentChips(r.space, r.equipmentIds || [], data.resources))}</p>}
       </div>
       <div className={s.lpAct}>
         {ph.extend && <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={() => props.onOpen(r.requestId, 'extend')}>Extend</button>}
@@ -384,12 +384,15 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
           </div>
           <ul ref={kbRef} className={`${s.kbList} ${s.kbSlider}`}>
             {groupsFree.map(({ g, free }) => (
-              <li key={g.category} className={free > 0 ? s.kbFree : s.kbBusy}>
-                <button type="button" onClick={() => goBook('equipment')} aria-label={`${g.title}: ${free} of ${g.units.length} free now. Book`}>
-                  <EquipmentArt hint={g.category} size="md" />
-                  <strong>{g.title}</strong>
-                  <b className={s.kbCount}>{free}<small>/{g.units.length} free</small></b>
-                  <span className={s.kbBars} aria-hidden="true">{g.units.map(u => <i key={u.resourceId} className={isFree(u.resourceId) ? s.kbOn : ''} />)}</span>
+              <li key={g.category} className={`${free > 0 ? s.kbFree : s.kbBusy} ${s.kbCard}`}>
+                <button type="button" className={s.kbBtn} onClick={() => goBook('equipment')} aria-label={`${g.title}: ${free} of ${g.units.length} free now. Book`}>
+                  {(() => { const photo: string | undefined = artPhoto(equipmentArt(g.category)); return photo ? <img className={s.kbImg} src={photo} alt="" aria-hidden="true" loading="lazy" decoding="async" /> : null; })()}
+                  {free === 0 && <span className={s.kbFull}>Full</span>}
+                  <span className={s.kbText}>
+                    <span className={s.kbName}>{g.title}</span>
+                    <span className={s.kbFreeTxt}>{free} of {g.units.length} free</span>
+                    <span className={s.kbBars} aria-hidden="true">{g.units.map(u => <i key={u.resourceId} className={isFree(u.resourceId) ? s.kbOn : ''} />)}</span>
+                  </span>
                 </button>
               </li>
             ))}

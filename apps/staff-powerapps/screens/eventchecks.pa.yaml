@@ -1,0 +1,517 @@
+- ecBg:
+    Control: Image
+    Properties:
+      Image: ="data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' viewBox='0 0 1600 1000' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#E3ECEF'/><stop offset='1' stop-color='#F6F7F9'/></linearGradient><filter id='b' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='90'/></filter></defs><rect width='1600' height='1000' fill='url(#g)'/><circle cx='240' cy='200' r='270' fill='#0F4C5C' fill-opacity='0.26' filter='url(#b)'/><circle cx='1400' cy='240' r='230' fill='#C9A24D' fill-opacity='0.30' filter='url(#b)'/><circle cx='880' cy='920' r='310' fill='#0F4C5C' fill-opacity='0.15' filter='url(#b)'/></svg>")
+      X: =0
+      Y: =0
+      Width: =App.Width
+      Height: =App.Height
+      ImagePosition: =ImagePosition.Fill
+- ecBar:
+    Control: Label
+    Properties:
+      Text: =""
+      X: =0
+      Y: =0
+      Width: =App.Width
+      Height: =48
+      Color: =RGBA(31,31,31,1)
+      Fill: =RGBA(11,58,71,0.93)
+- ecBarEdge:
+    Control: Label
+    Properties:
+      Text: =""
+      X: =0
+      Y: =47
+      Width: =App.Width
+      Height: =1
+      Color: =RGBA(31,31,31,1)
+      Fill: =RGBA(255,255,255,0.14)
+- ecDot:
+    Control: Label
+    Properties:
+      Text: ="◆"
+      X: =20
+      Y: =0
+      Width: =20
+      Height: =48
+      Color: =RGBA(201,162,77,1)
+      Size: =14
+      VerticalAlign: =VerticalAlign.Middle
+- ecBrand:
+    Control: Label
+    Properties:
+      Text: ="Avenue · Flavors"
+      X: =40
+      Y: =0
+      Width: =200
+      Height: =48
+      Color: =RGBA(244,245,247,1)
+      Size: =16
+      FontWeight: =FontWeight.Bold
+      VerticalAlign: =VerticalAlign.Middle
+- ecTitle:
+    Control: Label
+    Properties:
+      Text: ="Event checklists"
+      X: =232
+      Y: =0
+      Width: =380
+      Height: =48
+      Color: =RGBA(255,255,255,0.62)
+      Size: =13
+      VerticalAlign: =VerticalAlign.Middle
+- ecNavDashboard:
+    Control: Classic/Button
+    Properties:
+      Text: ="Dashboard"
+      X: =App.Width - 668
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen3)
+      Fill: =RGBA(0,0,0,0)
+      Color: =RGBA(255,255,255,0.72)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Normal
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- ecNavBookings:
+    Control: Classic/Button
+    Properties:
+      Text: ="Bookings"
+      X: =App.Width - 560
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen1)
+      Fill: =RGBA(0,0,0,0)
+      Color: =RGBA(255,255,255,0.72)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Normal
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- ecNavMembers:
+    Control: Classic/Button
+    Properties:
+      Text: ="Members"
+      X: =App.Width - 452
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen8)
+      Fill: =RGBA(0,0,0,0)
+      Color: =RGBA(255,255,255,0.72)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Normal
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- ecNavNotices:
+    Control: Classic/Button
+    Properties:
+      Text: ="Notices"
+      X: =App.Width - 344
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen6)
+      Fill: =RGBA(0,0,0,0)
+      Color: =RGBA(255,255,255,0.72)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Normal
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- ecNavSetup:
+    Control: Classic/Button
+    Properties:
+      Text: ="Setup"
+      X: =App.Width - 236
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen11)
+      Fill: =RGBA(0,0,0,0)
+      Color: =RGBA(255,255,255,0.72)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Normal
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- ecNavMore:
+    Control: Classic/Button
+    Properties:
+      Text: ="More"
+      X: =App.Width - 128
+      Y: =8
+      Width: =104
+      Height: =32
+      OnSelect: =Navigate(Screen12)
+      Fill: =RGBA(255,255,255,0.20)
+      Color: =RGBA(255,255,255,1)
+      HoverFill: =RGBA(255,255,255,0.14)
+      HoverColor: =RGBA(255,255,255,1)
+      PressedFill: =RGBA(255,255,255,0.26)
+      DisabledFill: =RGBA(225,228,233,1)
+      DisabledColor: =RGBA(91,99,112,1)
+      BorderThickness: =0
+      Size: =12
+      FontWeight: =FontWeight.Bold
+      RadiusTopLeft: =16
+      RadiusTopRight: =16
+      RadiusBottomLeft: =16
+      RadiusBottomRight: =16
+- ecNavLine:
+    Control: Label
+    Properties:
+      Text: =""
+      X: =App.Width - 98
+      Y: =43
+      Width: =44
+      Height: =3
+      Color: =RGBA(31,31,31,1)
+      Fill: =RGBA(201,162,77,1)
+- tm_eventchecks:
+    Control: Timer
+    Properties:
+      Duration: =420
+      AutoStart: =true
+      Repeat: =false
+      Visible: =false
+      X: =0
+      Y: =4
+      Width: =10
+      Height: =10
+- sc_eventchecks:
+    Control: GroupContainer@1.3.0
+    Variant: AutoLayout
+    Properties:
+      X: =0
+      Y: =64
+      Width: =App.Width
+      Height: =App.Height - 64
+      Fill: =RGBA(0, 0, 0, 0)
+      PaddingTop: =Round((1 - Min(1, tm_eventchecks.Value / 420)) * 22, 0)
+      LayoutAlignItems: =LayoutAlignItems.Center
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutOverflowY: =LayoutOverflow.Scroll
+      DropShadow: =DropShadow.None
+    Children:
+    - pg_eventchecks:
+        Control: GroupContainer@1.3.0
+        Variant: ManualLayout
+        Properties:
+          Height: =708
+          Width: =1366
+          AlignInContainer: =AlignInContainer.Center
+          FillPortions: =0
+          Fill: =RGBA(0, 0, 0, 0)
+          DropShadow: =DropShadow.None
+        Children:
+        - ecBack:
+            Control: Classic/Button
+            Properties:
+              Text: ="Back to More"
+              X: =20
+              Y: =0
+              Width: =140
+              Height: =34
+              OnSelect: =Navigate(Screen12)
+              Fill: =RGBA(201,162,77,1)
+              Color: =RGBA(31,31,31,1)
+              HoverFill: =RGBA(179,141,60,1)
+              HoverColor: =RGBA(31,31,31,1)
+              PressedFill: =RGBA(179,141,60,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =0
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =8
+              RadiusTopRight: =8
+              RadiusBottomLeft: =8
+              RadiusBottomRight: =8
+        - ecHead:
+            Control: Label
+            Properties:
+              Text: ="Event arrival and departure checklists"
+              X: =180
+              Y: =0
+              Width: =600
+              Height: =34
+              Color: =RGBA(15,76,92,1)
+              Size: =20
+              FontWeight: =FontWeight.Bold
+        - ecRefresh:
+            Control: Classic/Button
+            Properties:
+              Text: ="Refresh"
+              X: =1190
+              Y: =0
+              Width: =140
+              Height: =34
+              OnSelect: =Refresh(AvenueEventChecklists); Refresh(AvenueEventCases)
+              Fill: =RGBA(255,255,255,1)
+              Color: =RGBA(15,76,92,1)
+              HoverFill: =RGBA(244,245,247,1)
+              HoverColor: =RGBA(15,76,92,1)
+              PressedFill: =RGBA(229,231,235,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =1
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =8
+              RadiusTopRight: =8
+              RadiusBottomLeft: =8
+              RadiusBottomRight: =8
+              BorderColor: =RGBA(15,76,92,1)
+              HoverBorderColor: =RGBA(15,76,92,1)
+              PressedBorderColor: =RGBA(15,76,92,1)
+              DisabledBorderColor: =RGBA(225,228,233,1)
+        - ecShow:
+            Control: Classic/DropDown
+            Properties:
+              Items: =["All", "Arrival", "Departure", "Not reviewed"]
+              X: =20
+              Y: =44
+              Width: =240
+              Height: =34
+              BorderColor: =RGBA(225,228,233,1)
+              BorderThickness: =1
+              Color: =RGBA(31,31,31,1)
+              Fill: =RGBA(255,255,255,1)
+        - ecList:
+            Control: Gallery@2.15.0
+            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+            Properties:
+              Items: |-
+                =With({f: Coalesce(ecShow.Selected.Value, "All")}, SortByColumns(Filter(AvenueEventChecklists, FacilityId = "flavors-hyattsville", If(f = "All", true, f = "Not reviewed", IsBlank(ReviewedAt), Phase.Value = f)), "SubmittedAt", SortOrder.Descending))
+              X: =20
+              Y: =86
+              Width: =640
+              Height: =590
+              TemplateSize: =66
+              Fill: =RGBA(0,0,0,0)
+              BorderThickness: =0
+              TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
+            Children:
+              - ecT:
+                  Control: Label
+                  Properties:
+                    Text: =ThisItem.Phase.Value & " · " & Coalesce(LookUp(AvenueMembers, MemberId = ThisItem.MemberId).BusinessName, ThisItem.MemberId)
+                    X: =8
+                    Y: =4
+                    Width: =480
+                    Height: =28
+                    Color: =RGBA(31,31,31,1)
+                    FontWeight: =FontWeight.Semibold
+              - ecM:
+                  Control: Label
+                  Properties:
+                    Text: |-
+                      =With({t: ThisItem.SubmittedAt}, If(IsBlank(t), "Time unavailable", With({u: DateAdd(t, TimeZoneOffset(t), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, Text(DateAdd(u, -If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5), TimeUnit.Hours), "ddd d mmm, h:mm AM/PM"))))) & " · " & Coalesce(ThisItem.PersonName, "-")
+                    X: =8
+                    Y: =34
+                    Width: =480
+                    Height: =22
+                    Color: =RGBA(91,99,112,1)
+                    Size: =11
+              - ecP:
+                  Control: Classic/Button
+                  Properties:
+                    Text: =If(IsBlank(ThisItem.ReviewedAt), "To review", "Reviewed")
+                    X: =496
+                    Y: =20
+                    Width: =128
+                    Height: =24
+                    DisplayMode: =DisplayMode.Disabled
+                    Fill: =If(IsBlank(ThisItem.ReviewedAt), RGBA(244,235,211,1), RGBA(220,232,235,1))
+                    DisabledFill: =If(IsBlank(ThisItem.ReviewedAt), RGBA(244,235,211,1), RGBA(220,232,235,1))
+                    DisabledColor: =If(IsBlank(ThisItem.ReviewedAt), RGBA(107,79,16,1), RGBA(15,76,92,1))
+                    Color: =If(IsBlank(ThisItem.ReviewedAt), RGBA(107,79,16,1), RGBA(15,76,92,1))
+                    BorderThickness: =0
+                    Size: =10
+                    FontWeight: =FontWeight.Bold
+                    RadiusTopLeft: =12
+                    RadiusTopRight: =12
+                    RadiusBottomLeft: =12
+                    RadiusBottomRight: =12
+              - ecListSep:
+                  Control: Label
+                  Properties:
+                    Text: =""
+                    X: =8
+                    Y: =65
+                    Width: =608
+                    Height: =1
+                    Fill: =RGBA(225,228,233,1)
+        - ecSelHead:
+            Control: Label
+            Properties:
+              Text: |-
+                =If(IsBlank(ecList.Selected), "Select a checklist", ecList.Selected.Phase.Value & " · " & Coalesce(LookUp(AvenueMembers, MemberId = ecList.Selected.MemberId).BusinessName, ecList.Selected.MemberId) & " · attendant/renter: " & Coalesce(ecList.Selected.PersonName, "-"))
+              X: =690
+              Y: =44
+              Width: =640
+              Height: =28
+              Color: =RGBA(31,31,31,1)
+              FontWeight: =FontWeight.Semibold
+        - ecSum:
+            Control: Label
+            Properties:
+              Text: =Text(CountRows(Filter(ecAns.AllItems, Bad && Crit))) & " critical finding(s), " & Text(CountRows(Filter(ecAns.AllItems, Bad && !Crit))) & " other, " & Text(CountRows(ecAns.AllItems)) & " answers. Critical findings are listed first."
+              X: =690
+              Y: =76
+              Width: =640
+              Height: =24
+              Color: =If(CountRows(Filter(ecAns.AllItems, Bad && Crit)) > 0, RGBA(155,44,44,1), RGBA(31,31,31,1))
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+        - ecAns:
+            Control: Gallery@2.15.0
+            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+            Properties:
+              Items: |-
+                =If(IsBlank(ecList.Selected.Answers), Blank(), IfError(SortByColumns(ForAll(Table(ParseJSON(ecList.Selected.Answers)), With({q: Text(ThisRecord.Value.q), a: Text(ThisRecord.Value.a), n: Text(ThisRecord.Value.n), t: Text(ThisRecord.Value.t), c: Text(ThisRecord.Value.c)}, With({crit: c = "true" || "CRITICAL" in q, bad: Lower(a) in ["no", "fail", "nc", "false"] || IsBlank(a)}, {Q: q, A: a, N: n, T: t, Crit: crit, Bad: bad, Rank: If(bad && crit, 0, If(bad, 1, 2))}))), "Rank", SortOrder.Ascending), Blank()))
+              X: =690
+              Y: =104
+              Width: =640
+              Height: =380
+              TemplateSize: =64
+              Fill: =RGBA(0,0,0,0)
+              BorderThickness: =0
+              TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
+            Children:
+              - ecAQ:
+                  Control: Label
+                  Properties:
+                    Text: =If(ThisItem.Crit, "● ", "") & ThisItem.Q
+                    X: =8
+                    Y: =4
+                    Width: =510
+                    Height: =40
+                    Color: =If(ThisItem.Bad, RGBA(155,44,44,1), RGBA(31,31,31,1))
+                    Size: =11
+                    FontWeight: =If(ThisItem.Bad && ThisItem.Crit, FontWeight.Bold, FontWeight.Normal)
+              - ecAA:
+                  Control: Label
+                  Properties:
+                    Text: =Coalesce(ThisItem.A, "-")
+                    X: =528
+                    Y: =4
+                    Width: =100
+                    Height: =26
+                    Color: =If(ThisItem.Bad, RGBA(155,44,44,1), RGBA(15,76,92,1))
+                    Align: =Align.Right
+                    FontWeight: =FontWeight.Semibold
+              - ecAN:
+                  Control: Label
+                  Properties:
+                    Text: |-
+                      =If(IsBlank(ThisItem.T), "", "Temp " & ThisItem.T & " · ") & If(IsBlank(ThisItem.N), "", "Note: " & ThisItem.N)
+                    X: =8
+                    Y: =44
+                    Width: =620
+                    Height: =18
+                    Color: =RGBA(91,99,112,1)
+                    Size: =10
+              - ecAnsSep:
+                  Control: Label
+                  Properties:
+                    Text: =""
+                    X: =8
+                    Y: =63
+                    Width: =608
+                    Height: =1
+                    Fill: =RGBA(225,228,233,1)
+        - ecNote:
+            Control: Classic/TextInput
+            Properties:
+              Default: =""
+              HintText: ="Review note (damage, missing items, deposit)"
+              Mode: =TextMode.MultiLine
+              X: =690
+              Y: =496
+              Width: =640
+              Height: =56
+              Visible: =!IsBlank(ecList.Selected) && IsBlank(ecList.Selected.ReviewedAt)
+              BorderColor: =RGBA(225,228,233,1)
+              BorderThickness: =1
+              Color: =RGBA(31,31,31,1)
+              Fill: =RGBA(255,255,255,1)
+        - ecReview:
+            Control: Classic/Button
+            Properties:
+              Text: ="Mark reviewed"
+              X: =690
+              Y: =560
+              Width: =220
+              Height: =36
+              OnSelect: |-
+                =IfError(Patch(AvenueEventChecklists, LookUp(AvenueEventChecklists, ID = ecList.Selected.ID), {ReviewedAt: Now(), ReviewedBy: User().Email, ReviewNote: Trim(ecNote.Text)}); Reset(ecNote); Notify("Marked reviewed.", NotificationType.Success), Notify("Could not save.", NotificationType.Error))
+              Fill: =RGBA(201,162,77,1)
+              Color: =RGBA(31,31,31,1)
+              HoverFill: =RGBA(179,141,60,1)
+              HoverColor: =RGBA(31,31,31,1)
+              PressedFill: =RGBA(179,141,60,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =0
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =8
+              RadiusTopRight: =8
+              RadiusBottomLeft: =8
+              RadiusBottomRight: =8
+              DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
+              Visible: =!IsBlank(ecList.Selected) && IsBlank(ecList.Selected.ReviewedAt)
+        - ecDone:
+            Control: Label
+            Properties:
+              Text: |-
+                =If(!IsBlank(ecList.Selected) && !IsBlank(ecList.Selected.ReviewedAt), "Reviewed by " & ecList.Selected.ReviewedBy & ": " & Coalesce(ecList.Selected.ReviewNote, "no note"), "")
+              X: =690
+              Y: =496
+              Width: =640
+              Height: =60
+              Color: =RGBA(91,99,112,1)
+              Size: =11

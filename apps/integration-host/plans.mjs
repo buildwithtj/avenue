@@ -17,6 +17,27 @@ export const PLANS = [
 ];
 export const planById = (id, plans = PLANS) => plans.find(p => p.planId === String(id || '').trim().toLowerCase());
 
+const norm = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+/** Finds a plan from a member-sheet label, ignoring case, spaces and punctuation: "Legacy: Launch" and "Legacy-Launch", "Legacy- Mobile Kitchen- 10A" and
+ *  "Legacy-Mobile Kitchen -10A" are the same plan. Undefined when nothing matches (never guessed). */
+export const resolvePlan = (label, plans = PLANS) => planById(label, plans) || (norm(label) ? plans.find(p => norm(p.planId) === norm(label) || norm(p.name) === norm(label)) : undefined);
+
+/** Monthly amount from the member sheet ("$742", "742.50") in cents; undefined when empty, NaN when not a positive amount. */
+export function parseAmountCents(v) {
+  const t = String(v ?? '').replace(/[$,\s]/g, '');
+  if (!t) return undefined;
+  const n = Number(t);
+  return Number.isFinite(n) && n > 0 && n < 100000 ? Math.round(n * 100) : NaN;
+}
+/** [PROPOSED] A member whose agreed monthly amount differs from the plan's list price (the sheet has "Emerging-10" and "Emerging-20" members at other amounts)
+ *  gets a fixed-amount price keyed by plan and amount, used for every pay method (assumed to include any card fee; UNKNOWN until the client confirms, Q-M1). */
+export const fixedPriceKey = (planId, cents) => `avenue-${slug(planId)}-fixed-${cents}`;
+/** The price lookup key for one member: the list price (bank|card) or, when `amountCents` differs from the plan's bank price, the fixed-amount price. */
+export function memberLookupKey(planId, method, amountCents, plans = PLANS) {
+  const plan = planById(planId, plans);
+  return plan && amountCents && amountCents !== plan.priceCents ? fixedPriceKey(plan.planId, amountCents) : lookupKey(planId, method, plans);
+}
+
 /** [PROPOSED] Plans from SharePoint AvenuePlans (staff edit them in Setup > Plans) in the same shape as PLANS. Rows without a plan id, a price
  *  or hours are skipped. Legacy plans have one price and are never open to new members. Card price defaults to bank + CARD_FEE. */
 export function plansFromRows(rows = []) {

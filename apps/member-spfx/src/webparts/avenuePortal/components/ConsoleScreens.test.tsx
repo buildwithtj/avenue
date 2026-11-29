@@ -291,6 +291,70 @@ describe('home live status', () => {
   });
 });
 
+describe('home kitchen cards', () => {
+  const src = { listMyRequests: async () => [], listMyDocuments: async () => [], listMyFlags: async () => [], listRequiredDocTypes: async () => [], listCalendar: async () => [], listNotices: async () => [], getMyMembership: async () => ({ monthlyHours: 10 }), listMyInvoices: async () => [] } as never;
+  const mountHome = async (): Promise<void> => { await act(async () => { root.render(<HomeView source={src} data={{ facility, resources, tables: [] }} userEmail="a@b.co" userName="Ana Cook" isDemo={false} onNavigate={() => undefined} />); }); await flush(); };
+  it('is one photo card per category with the name and "n of m free" over it, no inner art tile', async () => {
+    mockArtPhoto.mockImplementation(() => 'data:image/jpeg;base64,AAAA');
+    await mountHome();
+    const card = document.querySelector('ul[class*="kbSlider"] > li') as HTMLElement;
+    expect(card.querySelector('img')?.getAttribute('src')).toBe('data:image/jpeg;base64,AAAA');
+    expect(card.querySelector('[class*="artTile"]')).toBeNull();
+    expect(card.textContent).toMatch(/Stoves?\s*\d+ of \d+ free/);
+    mockArtPhoto.mockImplementation(() => undefined);
+    await mountHome();
+    expect(document.querySelector('ul[class*="kbSlider"] > li img')).toBeNull();
+    expect(document.querySelector('ul[class*="kbSlider"] > li')?.textContent).toMatch(/\d+ of \d+ free/);
+  });
+});
+
+describe('bell panel', () => {
+  it('opens below the bell with a notch, and Escape closes it', async () => {
+    const source = { getFacility: async () => facility, listResources: async () => resources, listDiningTables: async () => [], listNotices: async () => [], listMyRequests: async () => [], listMyDocuments: async () => [], listMyFlags: async () => [], listRequiredDocTypes: async () => [], listCalendar: async () => [], getMyMembership: async () => ({ status: 'Active' }), listMyInvoices: async () => [] } as never;
+    await act(async () => { root.render(<AvenuePortal source={source} isDemo={false} userDisplayName="Ana Cook" userEmail="a@b.co" />); });
+    await flush();
+    await click(document.querySelector('button[aria-label^="Notifications"]') as HTMLElement);
+    expect(document.querySelector('[role="menu"][aria-label="Notifications"]')).not.toBeNull();
+    expect(document.querySelector('[class*="bellNotch"]')).not.toBeNull();
+    await act(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await new Promise(resolve => setTimeout(resolve, 300)); });
+    expect(document.querySelector('[role="menu"][aria-label="Notifications"]')).toBeNull();
+  });
+});
+
+describe('shell wordmark', () => {
+  it('renders once on Book, Schedule and My bookings, and not on Home', async () => {
+    const source = { getFacility: async () => facility, listResources: async () => resources, listDiningTables: async () => [], listNotices: async () => [], listMyRequests: async () => [], listMyDocuments: async () => [], listMyFlags: async () => [], listRequiredDocTypes: async () => [], listCalendar: async () => [], getMyMembership: async () => ({ status: 'Active' }), listMyInvoices: async () => [] } as never;
+    await act(async () => { root.render(<AvenuePortal source={source} isDemo={false} userDisplayName="Ana Cook" userEmail="a@b.co" />); });
+    await flush();
+    const marks = (): number => document.querySelectorAll('[data-testid="shell-wordmark"]').length;
+    expect(marks()).toBe(0);
+    for (const name of [/^Book$/, /^Schedule$/, /^(My bookings|Bookings)$/]) {
+      const b = Array.from(document.querySelectorAll('nav button, nav a')).filter(x => name.test((x.textContent || '').trim()))[0] as HTMLElement;
+      expect(b).toBeDefined();
+      await click(b); await flush();
+      expect(marks()).toBe(1);
+    }
+  });
+});
+
+describe('footer More links', () => {
+  it('opens a sheet titled More links with the policy rows, and a row closes it', async () => {
+    const source = { getFacility: async () => facility, listResources: async () => resources, listDiningTables: async () => [], listNotices: async () => [], listMyRequests: async () => [], listMyEventRequests: async () => [], listMyEventChecklists: async () => [], listMyStorage: async () => [], listMyDocuments: async () => [], listMyFlags: async () => [], listRequiredDocTypes: async () => [], listCalendar: async () => [], getMyMembership: async () => ({ status: 'Active' }), listMyInvoices: async () => [] } as never;
+    await act(async () => { root.render(<AvenuePortal source={source} isDemo={false} userDisplayName="Ana Cook" userEmail="a@b.co" />); });
+    await flush();
+    expect(document.querySelector('details')).toBeNull();
+    const open = Array.from(document.querySelectorAll('button')).filter(b => b.textContent === 'More links')[0] as HTMLButtonElement;
+    await click(open);
+    const dlg = document.querySelector('[role="dialog"][aria-label="More links"]') as HTMLElement;
+    expect(dlg).not.toBeNull();
+    const rows = dlg.querySelectorAll('nav[aria-label="More links"] button');
+    expect(rows.length).toBeGreaterThan(0);
+    await click(rows[0] as HTMLElement);
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 300)); });
+    expect(document.querySelector('[role="dialog"][aria-label="More links"]')).toBeNull();
+  });
+});
+
 describe('schedule', () => {
   const today = localDay(new Date(), TZ);
   const e: ICalendarEntry = { bookingId: 'b', resourceId: '', space: 'Kitchen', equipmentIds: ['stove-1'], memberName: 'Sample Bakery', startUtc: zonedToUtc(today, '12:00', TZ), endUtc: zonedToUtc(today, '14:00', TZ) };
@@ -398,6 +462,16 @@ describe('equipment artwork', () => {
     expect(img.getAttribute('alt')).toBe('Stove #1');
     expect(host.querySelector('svg')).toBeNull();
     mockArtPhoto.mockImplementation(() => undefined);
+  });
+  it('bleed variant renders a bare img (no tile classes) and nothing without a photo', async () => {
+    mockArtPhoto.mockImplementation(() => 'data:image/jpeg;base64,AAAA');
+    await act(async () => { root.render(<EquipmentArt unit={resources[0]} bleed badge="+2" />); });
+    expect(host.querySelector('img')?.className).toMatch(/bleedImg/);
+    expect(host.querySelector('[class*="artTile"]')).toBeNull();
+    expect(host.textContent).toBe('+2');
+    mockArtPhoto.mockImplementation(() => undefined);
+    await act(async () => { root.render(<EquipmentArt unit={resources[0]} bleed />); });
+    expect(host.innerHTML).toBe('');
   });
   it('bundles a photo for every equipment kind the client has', () => {
     const real = jest.requireActual('../assets') as { artPhoto: (k: string) => string | undefined };

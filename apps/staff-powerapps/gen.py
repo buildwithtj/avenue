@@ -1153,7 +1153,13 @@ hub_cards = [
     ('Events (Screen21)', 'Navigate(Screen21)', 'Private-event and dining requests: approve, quote and request the invoices.'),
     ('Storage (Screen22)', 'Navigate(Screen22)', 'Fridge, freezer and dry-storage requests from members.'),
     ('Member admin (Screen23)', 'Navigate(Screen23)', 'Edit members, hours ledger, documents on a member\'s behalf, team list.'),
-    ('Data admin (Screen24)', 'Navigate(Screen24)', 'Read, create, edit and delete rows of every workflow list (plans, equipment, onboarding, payments...).')
+    ('Data admin (Screen24)', 'Navigate(Screen24)', 'Read, create, edit and delete rows of every workflow list (plans, equipment, onboarding, payments...).'),
+    ('KOS daily operations (Screen25)', 'Navigate(Screen25)', 'Start today\'s KOS run, answer by section, sign off.'),
+    ('Food compliance (Screen26)', 'Navigate(Screen26)', 'Pre-operation food compliance run per operator, sign off.'),
+    ('Member sessions (Screen27)', 'Navigate(Screen27)', 'Review member check-in and food-safety answers; critical findings first.'),
+    ('Event checklists (Screen28)', 'Navigate(Screen28)', 'Review event arrival and departure checklists.'),
+    ('Onboarding documents (Screen29)', 'Navigate(Screen29)', 'Required documents per member: verify or reject with a reason.'),
+    ('HACCP answers (Screen30)', 'Navigate(Screen30)', 'Read the HACCP questionnaire answers members submitted.')
 ]
 hub_cards = [c for c in hub_cards if on(HUB_MODULE[re.search(r'Screen\d+', c[1]).group()])]
 for i, (title, target, desc) in enumerate(hub_cards):
@@ -1965,6 +1971,10 @@ DA = [  # (label, list, key text field, line-2 formula, delete mode, form?, Acti
     ('Storage cases', 'AvenueStorageCases', 'CaseId', 'ThisItem.MemberId & " · " & ThisItem.Status.Value & " · " & ThisItem.Item.Value', 'test', True, False, 'ManageMembers'),
     ('Notices', 'AvenueNotices', 'Title', 'Text(ThisItem.Created, "d mmm yyyy")', 'hard', True, False, 'PostNotices'),
     ('Staff access', 'AvenueStaffCapabilities', 'StaffEmail', 'Coalesce(ThisItem.Note, "")', 'hard', True, False, None),
+    ('Staff checklist runs', 'AvenueStaffChecklistRuns', 'RunId', 'ThisItem.ChecklistKey.Value & " · " & ThisItem.RunDay & " · " & ThisItem.Status.Value', 'test', False, False, 'ManageDocuments'),
+    ('Staff checklist answers', 'AvenueStaffChecklistAnswers', 'RunId', 'ThisItem.ItemKey & " · " & Coalesce(ThisItem.Answer, "")', 'test', False, False, 'ManageDocuments'),
+    ('Event checklists', 'AvenueEventChecklists', 'CaseId', 'ThisItem.Phase.Value & " · " & ThisItem.MemberId', 'test', False, False, 'ManageDocuments'),
+    ('HACCP answers', 'AvenueHaccpAnswers', 'MemberId', 'Coalesce(ThisItem.ReviewStatus.Value, "Submitted")', 'test', False, False, 'ManageDocuments'),
     ('Calendar (read only)', 'AvenueCalendar', 'BookingId', 'Coalesce(ThisItem.MemberDisplayName, "") & " · " & Text(ThisItem.StartUtc, "d mmm yyyy h:mm AM/PM")', 'none', False, False, 'ApproveBookings'),
     ('Host requests (read only)', 'AvenueHostRequests', 'RequestId', 'ThisItem.Kind.Value & " · " & Coalesce(ThisItem.Outcome, "waiting for the host")', 'none', False, False, 'ViewPayments'),
 ]
@@ -2024,5 +2034,6 @@ for lbl, L, key, line2, mode, form, act, cap in DA:
             else 'Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen.') + '"', 690, Y0 + 586, 640, 22, Visible=on_))
 parts.append(ctl('daConfirm', 'Classic/TextInput', {'Default': '""', 'HintText': '"Type delete to confirm a delete"', 'X': 690, 'Y': Y0 + 540, 'Width': 450, 'Height': 38}))
 write('dataadmin.pa.yaml', parts)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen_modules.py'), encoding='utf-8').read())
 
 print('ok')
