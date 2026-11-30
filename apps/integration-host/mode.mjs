@@ -29,7 +29,8 @@ export function stripeMode(env = {}) {
   if (!env.BRIDGE_KEY) p.push('BRIDGE_KEY is not set');
   if (!httpsOrigin(env.PUBLIC_BASE_URL)) p.push('PUBLIC_BASE_URL must be an https URL on a real client-owned domain (not sslip.io, nip.io, an IP or localhost)');
   if (!httpsOrigin(env.PORTAL_URL)) p.push('PORTAL_URL must be an https URL on a real domain');
-  if (env.PAYMENTS_REQUIRED === '0') p.push('PAYMENTS_REQUIRED=0 must not be present with a live key');
+  // The staff switches (PaymentsRequired, StripeBillingOn) are the authority and are read through this flow; PAYMENTS_REQUIRED is then ignored. A live host without it would have no staff off-switch.
+  if (!env.SP_BRIDGE_FACILITIES) p.push('SP_BRIDGE_FACILITIES (the read-only flow for the staff PaymentsRequired / StripeBillingOn switches) is not set');
   if (p.length) throw new Error(`live Stripe mode refused: ${p.join('; ')}`);
   return { mode: 'live', live: true, ...base, invoiceEmailsOk: sendEmails || emailSettingsVerified, overageBilling: env.OVERAGE_BILLING === '1' };
 }

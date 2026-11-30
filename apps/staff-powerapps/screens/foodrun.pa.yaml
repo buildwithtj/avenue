@@ -31,7 +31,7 @@
     Control: Label
     Properties:
       Text: ="◆"
-      X: =20
+      X: =If(App.Width < 1024, 12, 20)
       Y: =0
       Width: =20
       Height: =48
@@ -42,43 +42,55 @@
     Control: Label
     Properties:
       Text: ="Avenue · Flavors"
-      X: =40
+      X: =If(App.Width < 1024, 28, 40)
       Y: =0
-      Width: =200
+      Width: =If(App.Width < 1024, 130, 200)
       Height: =48
       Color: =RGBA(244,245,247,1)
-      Size: =16
+      Size: =If(App.Width < 1024, 14, 16)
       FontWeight: =FontWeight.Bold
       VerticalAlign: =VerticalAlign.Middle
 - fcTitle:
     Control: Label
     Properties:
       Text: ="Food compliance checklist"
-      X: =232
+      X: =If(App.Width < 1024, 168, 232)
       Y: =0
-      Width: =380
+      Width: =If(App.Width < 1024, App.Width - 180, 380)
       Height: =48
       Color: =RGBA(255,255,255,0.62)
-      Size: =13
+      Size: =If(App.Width < 1024, 11, 13)
       VerticalAlign: =VerticalAlign.Middle
+      Align: =If(App.Width < 1024, Align.Right, Align.Left)
+- fcBotBar:
+    Control: Label
+    Properties:
+      Text: =""
+      X: =0
+      Y: =If(App.Width < 1024, App.Height - 56, App.Height)
+      Width: =App.Width
+      Height: =56
+      Color: =RGBA(31,31,31,1)
+      Fill: =RGBA(11,58,71,0.93)
+      Visible: =App.Width < 1024
 - fcNavDashboard:
     Control: Classic/Button
     Properties:
       Text: ="Dashboard"
-      X: =App.Width - 668
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 0 / 6, 0) + 2, App.Width - 668)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen3)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -88,20 +100,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Bookings"
-      X: =App.Width - 560
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 1 / 6, 0) + 2, App.Width - 560)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen1)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -111,20 +123,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Members"
-      X: =App.Width - 452
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 2 / 6, 0) + 2, App.Width - 452)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen8)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -134,20 +146,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Notices"
-      X: =App.Width - 344
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 3 / 6, 0) + 2, App.Width - 344)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen6)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -157,20 +169,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Setup"
-      X: =App.Width - 236
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 4 / 6, 0) + 2, App.Width - 236)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen11)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -180,12 +192,12 @@
     Control: Classic/Button
     Properties:
       Text: ="More"
-      X: =App.Width - 128
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 5 / 6, 0) + 2, App.Width - 128)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen12)
-      Fill: =RGBA(255,255,255,0.20)
+      Fill: =If(App.Width < 1024, RGBA(60,104,116,1), RGBA(255,255,255,0.20))
       Color: =RGBA(255,255,255,1)
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
@@ -193,7 +205,7 @@
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Bold
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -203,9 +215,9 @@
     Control: Label
     Properties:
       Text: =""
-      X: =App.Width - 98
-      Y: =43
-      Width: =44
+      X: =If(App.Width < 1024, Round(App.Width * 5 / 6, 0) + Round(App.Width / 6 * 0.3, 0), App.Width - 98)
+      Y: =If(App.Width < 1024, App.Height - 8, 43)
+      Width: =If(App.Width < 1024, Round(App.Width / 6 * 0.4, 0), 44)
       Height: =3
       Color: =RGBA(31,31,31,1)
       Fill: =RGBA(201,162,77,1)
@@ -225,9 +237,9 @@
     Variant: AutoLayout
     Properties:
       X: =0
-      Y: =64
+      Y: =If(App.Width < 1024, 48, 64)
       Width: =App.Width
-      Height: =App.Height - 64
+      Height: =If(App.Width < 1024, App.Height - 48 - 56, App.Height - 64)
       Fill: =RGBA(0, 0, 0, 0)
       PaddingTop: =Round((1 - Min(1, tm_foodrun.Value / 420)) * 22, 0)
       LayoutAlignItems: =LayoutAlignItems.Center
@@ -239,8 +251,8 @@
         Control: GroupContainer@1.3.0
         Variant: ManualLayout
         Properties:
-          Height: =752
-          Width: =1366
+          Height: =If(App.Width < 600, Max(App.Height - 48 - 56, 1601), App.Width < 1024, Max(App.Height - 48 - 56, 886), App.Width < 1280, Max(App.Height - 64, 766), Max(App.Height - 64, 742))
+          Width: =Min(App.Width, 1500)
           AlignInContainer: =AlignInContainer.Center
           FillPortions: =0
           Fill: =RGBA(0, 0, 0, 0)
@@ -250,10 +262,10 @@
             Control: Classic/Button
             Properties:
               Text: ="Back to More"
-              X: =20
-              Y: =0
-              Width: =140
-              Height: =34
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
+              Y: =If(App.Width < 1024, 8, 0)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.0873, 0) + 73, App.Width < 1024, Round(Parent.Width * 0.0803, 0) + 65, 140)
+              Height: =If(App.Width < 1024, 44, 34)
               OnSelect: =Navigate(Screen12)
               Fill: =RGBA(201,162,77,1)
               Color: =RGBA(31,31,31,1)
@@ -273,10 +285,10 @@
             Control: Label
             Properties:
               Text: ="Food compliance checklist"
-              X: =180
-              Y: =0
-              Width: =600
-              Height: =34
+              X: =If(App.Width < 600, Round(Parent.Width * 0.0873, 0) + 93, App.Width < 1024, Round(Parent.Width * 0.0803, 0) + 89, 180)
+              Y: =If(App.Width < 1024, 8, 0)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.9127, 0) - 105, App.Width < 1024, Round(Parent.Width * 0.8394, 0) - 179, 600)
+              Height: =If(App.Width < 600, 66, 34)
               Color: =RGBA(15,76,92,1)
               Size: =20
               FontWeight: =FontWeight.Bold
@@ -284,10 +296,10 @@
             Control: Classic/Button
             Properties:
               Text: ="Refresh"
-              X: =1190
-              Y: =0
-              Width: =140
-              Height: =34
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.9197, 0) - 81, Parent.Width - 160)
+              Y: =If(App.Width < 600, 84, App.Width < 1024, 8, 0)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.0803, 0) + 65, 140)
+              Height: =If(App.Width < 1024, 44, 34)
               OnSelect: =Refresh(AvenueStaffChecklistRuns); Refresh(AvenueStaffChecklistAnswers); Refresh(AvenueStaffChecklistItems)
               Fill: =RGBA(255,255,255,1)
               Color: =RGBA(15,76,92,1)
@@ -311,10 +323,10 @@
             Control: Classic/Button
             Properties:
               Text: =""
-              X: =20
-              Y: =44
-              Width: =1310
-              Height: =92
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
+              Y: =If(App.Width < 600, 138, App.Width < 1024, 62, 44)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Parent.Width - 32, Round(Parent.Width * 0.9879, 0) - 40)
+              Height: =If(App.Width < 600, 169, App.Width < 1024, 96, App.Width < 1280, 101, 92)
               DisplayMode: =DisplayMode.Disabled
               Fill: =RGBA(255,255,255,0.64)
               DisabledFill: =RGBA(255,255,255,0.64)
@@ -330,20 +342,20 @@
             Control: Label
             Properties:
               Text: ="Signed in as " & User().Email & ". Runs are written to staff-only lists."
-              X: =36
-              Y: =50
-              Width: =700
-              Height: =20
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 36)
+              Y: =If(App.Width < 600, 150, App.Width < 1024, 74, 52)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Parent.Width - 56, Round(Parent.Width * 0.5411, 0) - 39)
+              Height: =If(App.Width < 600, 39, App.Width < 1024, 20, App.Width < 1280, 39, 20)
               Color: =RGBA(91,99,112,1)
               Size: =11
         - fcOp:
             Control: Classic/DropDown
             Properties:
               Items: =SortByColumns(Filter(AvenueMembers, FacilityId = "flavors-hyattsville", Status.Value = "Active"), "BusinessName", SortOrder.Ascending)
-              X: =36
-              Y: =78
-              Width: =380
-              Height: =36
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 36)
+              Y: =If(App.Width < 600, 197, App.Width < 1024, 102, App.Width < 1280, 99, 80)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.3364, 0) + 3, App.Width < 1280, Round(Parent.Width * 0.4693, 0) - 169, 380)
+              Height: =If(App.Width < 1024, 44, 36)
               BorderColor: =RGBA(225,228,233,1)
               BorderThickness: =1
               Color: =RGBA(31,31,31,1)
@@ -352,20 +364,20 @@
             Control: Label
             Properties:
               Text: ="Operator / business for this shift (pick the member)"
-              X: =426
-              Y: =84
-              Width: =420
-              Height: =24
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.3364, 0) + 39, App.Width < 1280, Round(Parent.Width * 0.4693, 0) - 123, 426)
+              Y: =If(App.Width < 600, 251, App.Width < 1024, 102, App.Width < 1280, 99, 80)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.6452, 0) - 48, App.Width < 1024, Round(Parent.Width * 0.4281, 0) - 60, App.Width < 1280, Round(Parent.Width * 0.5187, 0) - 187, 420)
+              Height: =If(App.Width < 1024, 39, 24)
               Color: =RGBA(91,99,112,1)
               Size: =11
         - fcStart:
             Control: Classic/Button
             Properties:
               Text: ="Start today's run"
-              X: =1060
-              Y: =78
-              Width: =250
-              Height: =38
+              X: =If(App.Width < 600, Round(Parent.Width * 0.6452, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.7645, 0) - 14, Round(Parent.Width * 0.9879, 0) - 286)
+              Y: =If(App.Width < 600, 251, App.Width < 1024, 102, App.Width < 1280, 99, 80)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.3548, 0) - 8, App.Width < 1024, Round(Parent.Width * 0.2355, 0) - 14, 250)
+              Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =With({rid: "fc-" & Text(GUID())}, IfError(Set(varfcSel, Patch(AvenueStaffChecklistRuns, Defaults(AvenueStaffChecklistRuns), {Title: rid, FacilityId: "flavors-hyattsville", RunId: rid, ChecklistKey: {Value: "FoodCompliance"}, RunDay: With({t: Now()}, If(IsBlank(t), "Time unavailable", With({u: DateAdd(t, TimeZoneOffset(t), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, Text(DateAdd(u, -If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5), TimeUnit.Hours), "yyyy-mm-dd"))))), StaffEmail: User().Email, Status: {Value: "Open"}, OperatorMemberId: fcOp.Selected.MemberId, OperatorName: fcOp.Selected.BusinessName})); Refresh(AvenueStaffChecklistRuns); Notify("Run started. Pick it in the list and answer by section.", NotificationType.Success), Notify("Could not start the run.", NotificationType.Error)))
               Fill: =RGBA(201,162,77,1)
@@ -383,15 +395,15 @@
               RadiusBottomLeft: =8
               RadiusBottomRight: =8
               DisplayMode: |-
-                =If(!IsBlank(fcOp.Selected) && !!IsBlank(LookUp(AvenueStaffChecklistRuns, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "FoodCompliance", RunDay = With({t: Now()}, If(IsBlank(t), "Time unavailable", With({u: DateAdd(t, TimeZoneOffset(t), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, Text(DateAdd(u, -If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5), TimeUnit.Hours), "yyyy-mm-dd"))))), OperatorMemberId = fcOp.Selected.MemberId, Status.Value = "Open")) && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
+                =If(!IsBlank(fcOp.Selected) && !!IsBlank(LookUp(AvenueStaffChecklistRuns, FacilityId = "flavors-hyattsville" && ChecklistKey.Value = "FoodCompliance" && RunDay = With({t: Now()}, If(IsBlank(t), "Time unavailable", With({u: DateAdd(t, TimeZoneOffset(t), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, Text(DateAdd(u, -If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5), TimeUnit.Hours), "yyyy-mm-dd"))))) && OperatorMemberId = fcOp.Selected.MemberId && Status.Value = "Open")) && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
         - fcHistHead:
             Control: Label
             Properties:
               Text: ="Runs (newest first)"
-              X: =20
-              Y: =146
-              Width: =400
-              Height: =30
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
+              Y: =If(App.Width < 600, 317, App.Width < 1024, 168, App.Width < 1280, 155, 146)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.3421, 0) + 33, App.Width < 1024, Round(Parent.Width * 0.3421, 0) + 31, App.Width < 1280, Round(Parent.Width * 0.3846, 0) - 25, 400)
+              Height: =If(App.Width < 600, 54, 30)
               Color: =RGBA(15,76,92,1)
               Size: =16
               FontWeight: =FontWeight.Bold
@@ -400,11 +412,11 @@
             Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
             Properties:
               Items: =SortByColumns(Filter(AvenueStaffChecklistRuns, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "FoodCompliance"), "RunDay", SortOrder.Descending, "Created", SortOrder.Descending)
-              X: =20
-              Y: =180
-              Width: =640
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
+              Y: =If(App.Width < 600, 404, App.Width < 1024, 214, App.Width < 1280, 189, 180)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =500
-              TemplateSize: =72
+              TemplateSize: =If(App.Width < 1024, 127, App.Width < 1280, 87, 72)
               Fill: =RGBA(0,0,0,0)
               BorderThickness: =0
               TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
@@ -414,27 +426,27 @@
                   Properties:
                     Text: =ThisItem.RunDay & " · " & Coalesce(ThisItem.OperatorName, "operator not set")
                     X: =8
-                    Y: =4
-                    Width: =480
-                    Height: =28
+                    Y: =If(App.Width < 1024, 6, 0)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, Parent.TemplateWidth - 144)
+                    Height: =If(App.Width < 1280, 42, 28)
                     Color: =RGBA(31,31,31,1)
                     FontWeight: =FontWeight.Semibold
               - fcRunM:
                   Control: Label
                   Properties:
                     Text: ="By " & ThisItem.StaffEmail & " · " & Text(CountRows(Filter(AvenueStaffChecklistAnswers, RunId = ThisItem.RunId))) & " of " & Text(CountRows(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "FoodCompliance", Active = true))) & " answered · " & Text(CountRows(Filter(AvenueStaffChecklistAnswers, RunId = ThisItem.RunId, Answer = "No" || Answer = "Fail" || Answer = "NC"))) & " finding(s)"
-                    X: =8
-                    Y: =34
-                    Width: =620
-                    Height: =22
+                    X: =If(App.Width < 1024, 8, Round(Parent.TemplateWidth * 0.0125, 0))
+                    Y: =If(App.Width < 1024, 82, App.Width < 1280, 44, 30)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, Round(Parent.TemplateWidth * 0.9688, 0))
+                    Height: =If(App.Width < 1280, 39, 22)
                     Color: =RGBA(91,99,112,1)
                     Size: =11
               - fcRunP:
                   Control: Classic/Button
                   Properties:
                     Text: =ThisItem.Status.Value
-                    X: =496
-                    Y: =4
+                    X: =If(App.Width < 1024, 8, Parent.TemplateWidth - 128)
+                    Y: =If(App.Width < 1024, 58, 0)
                     Width: =128
                     Height: =24
                     DisplayMode: =DisplayMode.Disabled
@@ -454,17 +466,17 @@
                   Properties:
                     Text: =""
                     X: =8
-                    Y: =71
-                    Width: =608
+                    Y: =Parent.TemplateHeight - 1
+                    Width: =Parent.TemplateWidth - 32
                     Height: =1
                     Fill: =RGBA(225,228,233,1)
         - fcNoRuns:
             Control: Label
             Properties:
               Text: ="No runs yet. Start one above."
-              X: =28
-              Y: =190
-              Width: =600
+              X: =If(App.Width < 600, Round(Parent.Width * 0.0125, 0) + 12, App.Width < 1024, Round(Parent.Width * 0.0063, 0) + 16, Round(Parent.Width * 0.0063, 0) + 20)
+              Y: =If(App.Width < 600, 414, App.Width < 1024, 224, App.Width < 1280, 199, 190)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.9375, 0) - 22, App.Width < 1024, Round(Parent.Width * 0.4688, 0) - 19, Round(Parent.Width * 0.4688, 0) - 30)
               Height: =24
               Color: =RGBA(91,99,112,1)
               Size: =11
@@ -473,20 +485,20 @@
             Control: Label
             Properties:
               Text: =If(IsBlank(fcRuns.Selected), "Select a run", fcRuns.Selected.RunDay & " · " & fcRuns.Selected.StaffEmail & " · " & fcRuns.Selected.Status.Value & If(IsBlank(fcRuns.Selected.OperatorName), "", " · " & fcRuns.Selected.OperatorName))
-              X: =690
-              Y: =146
-              Width: =640
-              Height: =28
+              X: =If(App.Width < 600, Round(Parent.Width * 0.3421, 0) + 53, App.Width < 1024, Round(Parent.Width * 0.3421, 0) + 55, App.Width < 1280, Round(Parent.Width * 0.3846, 0) + 19, Parent.Width - 660)
+              Y: =If(App.Width < 600, 317, App.Width < 1024, 168, App.Width < 1280, 155, 146)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.6579, 0) - 65, App.Width < 1024, Round(Parent.Width * 0.6579, 0) - 71, App.Width < 1280, Round(Parent.Width * 0.6154, 0) - 39, 640)
+              Height: =If(App.Width < 600, 83, App.Width < 1024, 42, 28)
               Color: =RGBA(31,31,31,1)
               FontWeight: =FontWeight.Semibold
         - fcSec:
             Control: Classic/DropDown
             Properties:
               Items: =Distinct(SortByColumns(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "FoodCompliance", Active = true), "SortOrder", SortOrder.Ascending), Section)
-              X: =690
-              Y: =198
-              Width: =430
-              Height: =34
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
+              Y: =If(App.Width < 600, 914, App.Width < 1024, 214, App.Width < 1280, 189, 180)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.3413, 0) - 29)
+              Height: =If(App.Width < 1024, 44, 34)
               Visible: =!IsBlank(fcRuns.Selected)
               BorderColor: =RGBA(225,228,233,1)
               BorderThickness: =1
@@ -495,23 +507,23 @@
         - fcSecProg:
             Control: Label
             Properties:
-              Text: =If(IsBlank(fcRuns.Selected), "", Text(CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Section = fcSec.Selected.Result))) & " of " & Text(CountRows(Filter(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "FoodCompliance", Active = true), Section = fcSec.Selected.Result))) & " answered here")
-              X: =1130
-              Y: =202
-              Width: =200
-              Height: =26
+              Text: =If(IsBlank(fcRuns.Selected), "", Text(CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Section = fcSec.Selected.Value))) & " of " & Text(CountRows(Filter(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "FoodCompliance", Active = true), Section = fcSec.Selected.Value))) & " answered here")
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.8413, 0) - 7)
+              Y: =If(App.Width < 600, 968, App.Width < 1024, 268, App.Width < 1280, 189, 180)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.1587, 0) - 13)
+              Height: =If(App.Width < 1024, 26, App.Width < 1280, 39, 26)
               Color: =RGBA(91,99,112,1)
               Size: =11
         - fcItems:
             Control: Gallery@2.15.0
             Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
             Properties:
-              Items: =If(IsBlank(fcRuns.Selected), Blank(), SortByColumns(Filter(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "FoodCompliance", Active = true), Section = fcSec.Selected.Result), "SortOrder", SortOrder.Ascending))
-              X: =690
-              Y: =238
-              Width: =640
+              Items: =If(IsBlank(fcRuns.Selected), Blank(), SortByColumns(Filter(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "FoodCompliance", Active = true), Section = fcSec.Selected.Value), "SortOrder", SortOrder.Ascending))
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
+              Y: =If(App.Width < 600, 1000, App.Width < 1024, 300, App.Width < 1280, 234, 220)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =320
-              TemplateSize: =96
+              TemplateSize: =If(App.Width < 1024, 245, App.Width < 1280, 140, 96)
               Fill: =RGBA(0,0,0,0)
               BorderThickness: =0
               TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
@@ -520,10 +532,10 @@
                   Control: Label
                   Properties:
                     Text: =If(ThisItem.Critical, "● CRITICAL  ", "") & ThisItem.ItemNo & "  " & ThisItem.Prompt
-                    X: =8
-                    Y: =4
-                    Width: =620
-                    Height: =44
+                    X: =If(App.Width < 1024, 8, Round(Parent.TemplateWidth * 0.0125, 0))
+                    Y: =If(App.Width < 1024, 6, 0)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, Round(Parent.TemplateWidth * 0.9688, 0))
+                    Height: =If(App.Width < 1024, 77, App.Width < 1280, 58, 44)
                     Color: =If(ThisItem.Critical, RGBA(155,44,44,1), RGBA(31,31,31,1))
                     Size: =11
                     FontWeight: =If(ThisItem.Critical, FontWeight.Bold, FontWeight.Normal)
@@ -533,9 +545,9 @@
                     Text: =Switch(ThisItem.Response.Value, "CNC", "C", "PassFail", "Pass", "Temp", "Pass", "YesNo", "Yes", "")
                     Visible: =!IsBlank(Self.Text)
                     X: =8
-                    Y: =52
-                    Width: =78
-                    Height: =32
+                    Y: =If(App.Width < 1024, 87, App.Width < 1280, 62, 48)
+                    Width: =If(App.Width < 1024, Round(Parent.TemplateWidth * 0.3333, 0) - 11, 78)
+                    Height: =If(App.Width < 1024, 44, 32)
                     Size: =11
                     RadiusTopLeft: =8
                     RadiusTopRight: =8
@@ -549,16 +561,16 @@
                     DisabledFill: =RGBA(225,228,233,1)
                     DisplayMode: =If((!IsBlank(fcRuns.Selected) && fcRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
                     OnSelect: |-
-                      =With({r: fcRuns.Selected, ex: LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey)}, IfError(Patch(AvenueStaffChecklistAnswers, If(IsBlank(ex), Defaults(AvenueStaffChecklistAnswers), ex), {Title: r.RunId & "|" & ThisItem.ItemKey, FacilityId: "flavors-hyattsville", RunId: r.RunId, ItemKey: ThisItem.ItemKey, Section: ThisItem.Section, Critical: ThisItem.Critical, Answer: Self.Text, Value: Trim(fcIVal.Text), AnsweredBy: User().Email, AnsweredAt: Now()}), Notify("Could not save this answer.", NotificationType.Error)))
+                      =With({r: fcRuns.Selected, ex: LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey)}, IfError(Patch(AvenueStaffChecklistAnswers, If(IsBlank(ex), Defaults(AvenueStaffChecklistAnswers), ex), {Title: r.RunId & "|" & ThisItem.ItemKey, FacilityId: "flavors-hyattsville", RunId: r.RunId, ItemKey: ThisItem.ItemKey, Section: ThisItem.Section, Critical: ThisItem.Critical, Answer: Self.Text, Value: Trim(fcIVal.Text), AnsweredBy: User().Email, AnsweredAt: Now()}); true, Notify("Could not save this answer.", NotificationType.Error)))
               - fcO2:
                   Control: Classic/Button
                   Properties:
                     Text: =Switch(ThisItem.Response.Value, "CNC", "NC", "PassFail", "Fail", "Temp", "Fail", "YesNo", "No", "")
                     Visible: =!IsBlank(Self.Text)
-                    X: =92
-                    Y: =52
-                    Width: =78
-                    Height: =32
+                    X: =If(App.Width < 1024, Round(Parent.TemplateWidth * 0.3333, 0) + 5, 92)
+                    Y: =If(App.Width < 1024, 87, App.Width < 1280, 62, 48)
+                    Width: =If(App.Width < 1024, Round(Parent.TemplateWidth * 0.3333, 0) - 11, 78)
+                    Height: =If(App.Width < 1024, 44, 32)
                     Size: =11
                     RadiusTopLeft: =8
                     RadiusTopRight: =8
@@ -572,16 +584,16 @@
                     DisabledFill: =RGBA(225,228,233,1)
                     DisplayMode: =If((!IsBlank(fcRuns.Selected) && fcRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
                     OnSelect: |-
-                      =With({r: fcRuns.Selected, ex: LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey)}, IfError(Patch(AvenueStaffChecklistAnswers, If(IsBlank(ex), Defaults(AvenueStaffChecklistAnswers), ex), {Title: r.RunId & "|" & ThisItem.ItemKey, FacilityId: "flavors-hyattsville", RunId: r.RunId, ItemKey: ThisItem.ItemKey, Section: ThisItem.Section, Critical: ThisItem.Critical, Answer: Self.Text, Value: Trim(fcIVal.Text), AnsweredBy: User().Email, AnsweredAt: Now()}), Notify("Could not save this answer.", NotificationType.Error)))
+                      =With({r: fcRuns.Selected, ex: LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey)}, IfError(Patch(AvenueStaffChecklistAnswers, If(IsBlank(ex), Defaults(AvenueStaffChecklistAnswers), ex), {Title: r.RunId & "|" & ThisItem.ItemKey, FacilityId: "flavors-hyattsville", RunId: r.RunId, ItemKey: ThisItem.ItemKey, Section: ThisItem.Section, Critical: ThisItem.Critical, Answer: Self.Text, Value: Trim(fcIVal.Text), AnsweredBy: User().Email, AnsweredAt: Now()}); true, Notify("Could not save this answer.", NotificationType.Error)))
               - fcO3:
                   Control: Classic/Button
                   Properties:
                     Text: =If(ThisItem.Response.Value = "Text", "", If(ThisItem.Response.Value = "CNC", "COS", "N/A"))
                     Visible: =!IsBlank(Self.Text)
-                    X: =176
-                    Y: =52
-                    Width: =78
-                    Height: =32
+                    X: =If(App.Width < 1024, Round(Parent.TemplateWidth * 0.6667, 0) + 3, 176)
+                    Y: =If(App.Width < 1024, 87, App.Width < 1280, 62, 48)
+                    Width: =If(App.Width < 1024, Round(Parent.TemplateWidth * 0.3333, 0) - 11, 78)
+                    Height: =If(App.Width < 1024, 44, 32)
                     Size: =11
                     RadiusTopLeft: =8
                     RadiusTopRight: =8
@@ -595,16 +607,16 @@
                     DisabledFill: =RGBA(225,228,233,1)
                     DisplayMode: =If((!IsBlank(fcRuns.Selected) && fcRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
                     OnSelect: |-
-                      =With({r: fcRuns.Selected, ex: LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey)}, IfError(Patch(AvenueStaffChecklistAnswers, If(IsBlank(ex), Defaults(AvenueStaffChecklistAnswers), ex), {Title: r.RunId & "|" & ThisItem.ItemKey, FacilityId: "flavors-hyattsville", RunId: r.RunId, ItemKey: ThisItem.ItemKey, Section: ThisItem.Section, Critical: ThisItem.Critical, Answer: Self.Text, Value: Trim(fcIVal.Text), AnsweredBy: User().Email, AnsweredAt: Now()}), Notify("Could not save this answer.", NotificationType.Error)))
+                      =With({r: fcRuns.Selected, ex: LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey)}, IfError(Patch(AvenueStaffChecklistAnswers, If(IsBlank(ex), Defaults(AvenueStaffChecklistAnswers), ex), {Title: r.RunId & "|" & ThisItem.ItemKey, FacilityId: "flavors-hyattsville", RunId: r.RunId, ItemKey: ThisItem.ItemKey, Section: ThisItem.Section, Critical: ThisItem.Critical, Answer: Self.Text, Value: Trim(fcIVal.Text), AnsweredBy: User().Email, AnsweredAt: Now()}); true, Notify("Could not save this answer.", NotificationType.Error)))
               - fcO4:
                   Control: Classic/Button
                   Properties:
                     Text: =If(ThisItem.Response.Value = "CNC", "NA", "")
                     Visible: =!IsBlank(Self.Text)
-                    X: =260
-                    Y: =52
+                    X: =If(App.Width < 1024, 8, 260)
+                    Y: =If(App.Width < 1024, 141, App.Width < 1280, 62, 48)
                     Width: =78
-                    Height: =32
+                    Height: =If(App.Width < 1024, 44, 32)
                     Size: =11
                     RadiusTopLeft: =8
                     RadiusTopRight: =8
@@ -618,16 +630,16 @@
                     DisabledFill: =RGBA(225,228,233,1)
                     DisplayMode: =If((!IsBlank(fcRuns.Selected) && fcRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
                     OnSelect: |-
-                      =With({r: fcRuns.Selected, ex: LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey)}, IfError(Patch(AvenueStaffChecklistAnswers, If(IsBlank(ex), Defaults(AvenueStaffChecklistAnswers), ex), {Title: r.RunId & "|" & ThisItem.ItemKey, FacilityId: "flavors-hyattsville", RunId: r.RunId, ItemKey: ThisItem.ItemKey, Section: ThisItem.Section, Critical: ThisItem.Critical, Answer: Self.Text, Value: Trim(fcIVal.Text), AnsweredBy: User().Email, AnsweredAt: Now()}), Notify("Could not save this answer.", NotificationType.Error)))
+                      =With({r: fcRuns.Selected, ex: LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey)}, IfError(Patch(AvenueStaffChecklistAnswers, If(IsBlank(ex), Defaults(AvenueStaffChecklistAnswers), ex), {Title: r.RunId & "|" & ThisItem.ItemKey, FacilityId: "flavors-hyattsville", RunId: r.RunId, ItemKey: ThisItem.ItemKey, Section: ThisItem.Section, Critical: ThisItem.Critical, Answer: Self.Text, Value: Trim(fcIVal.Text), AnsweredBy: User().Email, AnsweredAt: Now()}); true, Notify("Could not save this answer.", NotificationType.Error)))
               - fcIVal:
                   Control: Classic/TextInput
                   Properties:
                     Default: =Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Value, "")
                     HintText: =If(ThisItem.Response.Value = "Temp", "Temperature °F", "Note")
-                    X: =350
-                    Y: =52
-                    Width: =220
-                    Height: =32
+                    X: =If(App.Width < 1024, 94, App.Width < 1280, 0, 350)
+                    Y: =If(App.Width < 1024, 141, App.Width < 1280, 104, 48)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 102, App.Width < 1280, Parent.TemplateWidth - 66, Parent.TemplateWidth - 416)
+                    Height: =If(App.Width < 1024, 44, 32)
                     Size: =11
                     DisplayMode: =If((!IsBlank(fcRuns.Selected) && fcRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
                     BorderColor: =RGBA(225,228,233,1)
@@ -638,10 +650,10 @@
                   Control: Classic/Button
                   Properties:
                     Text: ="Save"
-                    X: =578
-                    Y: =52
+                    X: =If(App.Width < 1024, 8, Parent.TemplateWidth - 58)
+                    Y: =If(App.Width < 1024, 195, App.Width < 1280, 104, 48)
                     Width: =58
-                    Height: =32
+                    Height: =If(App.Width < 1024, 44, 32)
                     Size: =11
                     RadiusTopLeft: =8
                     RadiusTopRight: =8
@@ -649,24 +661,24 @@
                     RadiusBottomRight: =8
                     DisplayMode: =If((!IsBlank(fcRuns.Selected) && fcRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)) && (!IsBlank(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "")) || ThisItem.Response.Value = "Text"), DisplayMode.Edit, DisplayMode.Disabled)
                     OnSelect: |-
-                      =With({r: fcRuns.Selected, ex: LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey)}, IfError(Patch(AvenueStaffChecklistAnswers, If(IsBlank(ex), Defaults(AvenueStaffChecklistAnswers), ex), {Title: r.RunId & "|" & ThisItem.ItemKey, FacilityId: "flavors-hyattsville", RunId: r.RunId, ItemKey: ThisItem.ItemKey, Section: ThisItem.Section, Critical: ThisItem.Critical, Answer: Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "Done"), Value: Trim(fcIVal.Text), AnsweredBy: User().Email, AnsweredAt: Now()}), Notify("Could not save this answer.", NotificationType.Error)))
+                      =With({r: fcRuns.Selected, ex: LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey)}, IfError(Patch(AvenueStaffChecklistAnswers, If(IsBlank(ex), Defaults(AvenueStaffChecklistAnswers), ex), {Title: r.RunId & "|" & ThisItem.ItemKey, FacilityId: "flavors-hyattsville", RunId: r.RunId, ItemKey: ThisItem.ItemKey, Section: ThisItem.Section, Critical: ThisItem.Critical, Answer: Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "Done"), Value: Trim(fcIVal.Text), AnsweredBy: User().Email, AnsweredAt: Now()}); true, Notify("Could not save this answer.", NotificationType.Error)))
               - fcItemsSep:
                   Control: Label
                   Properties:
                     Text: =""
                     X: =8
-                    Y: =95
-                    Width: =608
+                    Y: =Parent.TemplateHeight - 1
+                    Width: =Parent.TemplateWidth - 32
                     Height: =1
                     Fill: =RGBA(225,228,233,1)
         - fcProg:
             Control: Label
             Properties:
               Text: =If(IsBlank(fcRuns.Selected), "", Text(CountRows(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId))) & " of " & Text(CountRows(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "FoodCompliance", Active = true))) & " answered · " & Text(CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC"))) & " finding(s), " & Text(CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Critical = true, Answer = "NC" || Answer = "No" || Answer = "Fail"))) & " critical")
-              X: =690
-              Y: =566
-              Width: =640
-              Height: =24
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
+              Y: =If(App.Width < 600, 1328, App.Width < 1024, 628, App.Width < 1280, 562, 548)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
+              Height: =If(App.Width < 1024, 42, 24)
               Color: =If(IsBlank(fcRuns.Selected), RGBA(31,31,31,1), If(CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Critical = true, Answer = "NC" || Answer = "No" || Answer = "Fail")) > 0, RGBA(155,44,44,1), RGBA(31,31,31,1)))
               Size: =12
               FontWeight: =FontWeight.Semibold
@@ -676,9 +688,9 @@
               Default: =Coalesce(fcRuns.Selected.Notes, "")
               HintText: ="Notes (needed when there are findings)"
               Mode: =TextMode.MultiLine
-              X: =690
-              Y: =594
-              Width: =640
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
+              Y: =If(App.Width < 600, 1374, App.Width < 1024, 674, App.Width < 1280, 590, 576)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =52
               DisplayMode: =If((!IsBlank(fcRuns.Selected) && fcRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
               BorderColor: =RGBA(225,228,233,1)
@@ -689,10 +701,10 @@
             Control: Classic/DropDown
             Properties:
               Items: =["Cleared to operate", "Cleared with conditions", "Not cleared - do not operate"]
-              X: =690
-              Y: =652
-              Width: =300
-              Height: =34
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
+              Y: =If(App.Width < 600, 1432, App.Width < 1024, 732, App.Width < 1280, 648, 634)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.2381, 0) - 20)
+              Height: =If(App.Width < 1024, 44, 34)
               DisplayMode: =If((!IsBlank(fcRuns.Selected) && fcRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
               BorderColor: =RGBA(225,228,233,1)
               BorderThickness: =1
@@ -702,9 +714,9 @@
             Control: Label
             Properties:
               Text: ="A critical finding cannot be Cleared to operate."
-              X: =1000
-              Y: =658
-              Width: =330
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.7381, 0) + 2)
+              Y: =If(App.Width < 600, 1492, App.Width < 1024, 792, App.Width < 1280, 654, 640)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.2619, 0) - 22)
               Height: =24
               Color: =RGBA(91,99,112,1)
               Size: =11
@@ -712,9 +724,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Sign off with my account"
-              X: =1000
-              Y: =652
-              Width: =330
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.7381, 0) + 2)
+              Y: =If(App.Width < 600, 1486, App.Width < 1024, 786, App.Width < 1280, 648, 634)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.2619, 0) - 22)
               Height: =38
               OnSelect: |-
                 =IfError(Patch(AvenueStaffChecklistRuns, LookUp(AvenueStaffChecklistRuns, RunId = fcRuns.Selected.RunId), {Status: {Value: "Signed off"}, Result: {Value: fcRes.Selected.Value}, Notes: Trim(fcNotes.Text), IssueCount: CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC")), CriticalCount: CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Critical = true, Answer = "NC" || Answer = "No" || Answer = "Fail")), SignedOffBy: User().Email, SignedOffAt: Now()}); Refresh(AvenueStaffChecklistRuns); Notify("Signed off as " & User().Email & ".", NotificationType.Success), Notify("Could not sign off.", NotificationType.Error))
@@ -738,9 +750,9 @@
             Properties:
               Text: |-
                 =If(IsBlank(fcRuns.Selected) || fcRuns.Selected.Status.Value <> "Signed off", "Sign-off needs every item answered, and notes when there are findings.", "Signed off by " & fcRuns.Selected.SignedOffBy & " on " & With({t: fcRuns.Selected.SignedOffAt}, If(IsBlank(t), "Time unavailable", With({u: DateAdd(t, TimeZoneOffset(t), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, Text(DateAdd(u, -If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5), TimeUnit.Hours), "d mmm yyyy h:mm AM/PM"))))))
-              X: =690
-              Y: =696
-              Width: =640
-              Height: =24
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, Round(Parent.Width * 0.5053, 0))
+              Y: =If(App.Width < 600, 1530, App.Width < 1024, 830, App.Width < 1280, 695, 686)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Parent.Width - 32, Round(Parent.Width * 0.4827, 0) - 19)
+              Height: =If(App.Width < 600, 39, App.Width < 1024, 24, App.Width < 1280, 39, 24)
               Color: =RGBA(91,99,112,1)
               Size: =11

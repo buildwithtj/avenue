@@ -36,7 +36,7 @@ def run_screen(p, scr, key, title, fname, operator):
         parts.append(ctl(f'{p}Op', 'Classic/DropDown', {'Items': f'SortByColumns(Filter(AvenueMembers, FacilityId = {FAC}, Status.Value = "Active"), "BusinessName", SortOrder.Ascending)',
                                                        'X': 36, 'Y': 138, 'Width': 380, 'Height': 36}))
         parts.append(hint(f'{p}OpHint', '"Operator / business for this shift (pick the member)"', 426, 144, 420))
-        mine = f'!IsBlank(LookUp({RUN_LISTS}, FacilityId = {FAC}, ChecklistKey.Value = "{key}", RunDay = {TODAY}, OperatorMemberId = {p}Op.Selected.MemberId, Status.Value = "Open"))'
+        mine = f'!IsBlank(LookUp({RUN_LISTS}, FacilityId = {FAC} && ChecklistKey.Value = "{key}" && RunDay = {TODAY} && OperatorMemberId = {p}Op.Selected.MemberId && Status.Value = "Open"))'
         ok_start = f'!IsBlank({p}Op.Selected) && !{mine}'
         extra = f'OperatorMemberId: {p}Op.Selected.MemberId, OperatorName: {p}Op.Selected.BusinessName'
     else:
@@ -46,7 +46,7 @@ def run_screen(p, scr, key, title, fname, operator):
         parts.append(ctl(f'{p}Prior', 'Classic/Toggle', {'Default': 'false', 'X': 556, 'Y': 146, 'Width': 100, 'Height': 28}))
         parts.append(label(f'{p}IncCap', '"Incident log reviewed"', 666, 130, 150, 14, Size=10, Color=SUBTLE))
         parts.append(ctl(f'{p}Inc', 'Classic/Toggle', {'Default': 'false', 'X': 666, 'Y': 146, 'Width': 100, 'Height': 28}))
-        mine = f'!IsBlank(LookUp({RUN_LISTS}, FacilityId = {FAC}, ChecklistKey.Value = "{key}", RunDay = {TODAY}, Status.Value = "Open"))'
+        mine = f'!IsBlank(LookUp({RUN_LISTS}, FacilityId = {FAC} && ChecklistKey.Value = "{key}" && RunDay = {TODAY} && Status.Value = "Open"))'
         ok_start = f'!{mine}'
         extra = f'FacilityStatus: {p}Fs.Selected.Value, MembersOnSite: Trim({p}On.Text), PriorOpenIssues: {p}Prior.Value, IncidentLogReviewed: {p}Inc.Value'
     parts.append(button(f'{p}Start', "Start today's run", 1060, 138, 250, 38,
@@ -67,9 +67,9 @@ def run_screen(p, scr, key, title, fname, operator):
         parts.append(hint(f'{p}ShiftInfo', f'If(IsBlank({RUN}), "", "Facility status: " & Coalesce({RUN}.FacilityStatus, "-") & " · members on site: " & Coalesce({RUN}.MembersOnSite, "-") & " · prior open issues: " & If({RUN}.PriorOpenIssues, "yes", "no") & " · incident log reviewed: " & If({RUN}.IncidentLogReviewed, "yes", "no"))', 690, 234, 640, 20))
     parts.append(ctl(f'{p}Sec', 'Classic/DropDown', {'Items': f'Distinct(SortByColumns({ITEMS}, "SortOrder", SortOrder.Ascending), Section)', 'X': 690, 'Y': 258, 'Width': 430, 'Height': 34, 'Visible': f'!IsBlank({RUN})'}))
     SECF = f'{ITEMS}'
-    parts.append(label(f'{p}SecProg', f'If(IsBlank({RUN}), "", Text(CountRows(Filter({ANS_ALL}, Section = {p}Sec.Selected.Result))) & " of " & Text(CountRows(Filter({ITEMS}, Section = {p}Sec.Selected.Result))) & " answered here")', 1130, 262, 200, 26, Size=11, Color=SUBTLE))
+    parts.append(label(f'{p}SecProg', f'If(IsBlank({RUN}), "", Text(CountRows(Filter({ANS_ALL}, Section = {p}Sec.Selected.Value))) & " of " & Text(CountRows(Filter({ITEMS}, Section = {p}Sec.Selected.Value))) & " answered here")', 1130, 262, 200, 26, Size=11, Color=SUBTLE))
     SAVE = (f'With({{r: {RUN}, ex: {A}}}, IfError(Patch(AvenueStaffChecklistAnswers, If(IsBlank(ex), Defaults(AvenueStaffChecklistAnswers), ex), {{Title: r.RunId & "|" & ThisItem.ItemKey, FacilityId: {FAC}, RunId: r.RunId, ItemKey: ThisItem.ItemKey, '
-            f'Section: ThisItem.Section, Critical: ThisItem.Critical, Answer: ANSX, Value: Trim({p}IVal.Text), AnsweredBy: User().Email, AnsweredAt: Now()}}), Notify("Could not save this answer.", NotificationType.Error)))')
+            f'Section: ThisItem.Section, Critical: ThisItem.Critical, Answer: ANSX, Value: Trim({p}IVal.Text), AnsweredBy: User().Email, AnsweredAt: Now()}}); true, Notify("Could not save this answer.", NotificationType.Error)))')
     R = 'ThisItem.Response.Value'
     ans = f'Coalesce({A}.Answer, "")'
     kids = [child(f'{p}IQ', 'If(ThisItem.Critical, "● CRITICAL  ", "") & ThisItem.ItemNo & "  " & ThisItem.Prompt', 8, 4, 620, 44, Size=11, FontWeight='If(ThisItem.Critical, FontWeight.Bold, FontWeight.Normal)',
@@ -86,7 +86,7 @@ def run_screen(p, scr, key, title, fname, operator):
     kids.append((f'{p}ISave', 'Classic/Button', {'Text': '"Save"', 'X': 578, 'Y': 52, 'Width': 58, 'Height': 32, 'Size': 11, **_RAD,
                  'DisplayMode': f'If({OPEN} && {CAP} && (!IsBlank({ans}) || {R} = "Text"), DisplayMode.Edit, DisplayMode.Disabled)',
                  'OnSelect': SAVE.replace('ANSX', f'Coalesce({A}.Answer, "Done")')}))
-    parts.append(gallery(f'{p}Items', f'If(IsBlank({RUN}), Blank(), SortByColumns(Filter({ITEMS}, Section = {p}Sec.Selected.Result), "SortOrder", SortOrder.Ascending))', 690, 298, 640, 320, 96, kids))
+    parts.append(gallery(f'{p}Items', f'If(IsBlank({RUN}), Blank(), SortByColumns(Filter({ITEMS}, Section = {p}Sec.Selected.Value), "SortOrder", SortOrder.Ascending))', 690, 298, 640, 320, 96, kids))
     # --- sign-off ---
     T = f'CountRows({ITEMS})'
     N = f'CountRows({ANS_ALL})'

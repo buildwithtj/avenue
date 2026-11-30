@@ -2,7 +2,7 @@ import * as React from 'react';
 import s from './Site.module.scss';
 import type { IMyHostRequest, IPlan, PayMethod, PlanGroup } from '../../../avenue/contracts';
 import { firstPaymentPreview, type IJoinInput, joinErrors, planPriceCents, stepErrors, toJoinPayload } from '../../../avenue/join';
-import { formatCents, formatPrice, PAYMENTS_TEST_MODE, safeLink, STRIPE_HOSTS, TEST_MODE_NOTE } from '../../../avenue/billing';
+import { formatCents, formatPrice, NO_PAYMENT_NOTE, PAYMENTS_TEST_MODE, safeLink, STRIPE_HOSTS, TEST_MODE_NOTE } from '../../../avenue/billing';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
 import { formatDate, ordinal, useLoad } from './ui';
 import { useReducedMotion } from './motion';
@@ -16,11 +16,24 @@ export interface IJoinViewProps {
   pollMs?: number;
   /** Payments are mocked (pilot preview, STR-06): the pay button calls this instead of asking for a Stripe page. */
   onMockPay?: () => void;
+  /** Facility switch PaymentsRequired (30 Nov contract). false: no payment steps, no checkout; the join request moves the applicant to Onboarding. Undefined means required (old behaviour). The portal passes the facility value. */
+  paymentsRequired?: boolean;
+  /** Called after the host accepted a join that needed no payment, so the portal re-reads the membership. */
+  onJoined?: () => void;
+  /** The host said payment IS required although the portal's switch value said no (stale): the portal re-reads the facility settings. */
+  onStaleSwitch?: () => void;
 }
 
 const STEPS: string[] = ['Plan', 'Business', 'Payment day', 'Review and pay'];
+const STEPS_FREE: string[] = ['Plan', 'Business', 'Review'];
 const GROUPS: PlanGroup[] = ['Emerging', 'Mobile Kitchen'];
-const POLL_TRIES: number = 30;
+// About 90 seconds: the request passes through a flow and the server, which usually takes 20 to 60 seconds.
+const POLL_TRIES: number = 60;
+const ALREADY: RegExp = /already being processed/i;
+/** What the member reads while the request is on its way; the wait is real, so say what is happening. */
+export function waitText(seconds: number): string {
+  return seconds < 6 ? 'Sending your details…' : seconds < 25 ? 'Flavors is setting up your account…' : 'Almost there. This step can take up to a minute.';
+}
 const DAY_MS: number = 24 * 60 * 60 * 1000;
 
 /** A payment link the member already asked for in the last 24 hours and has not been refused. */
@@ -35,7 +48,14 @@ function pendingLink(list: IMyHostRequest[], nowMs: number): string | undefined 
 export default function JoinView(props: IJoinViewProps): React.ReactElement {
   const { source, today } = props;
   const navigate = props.navigate || ((url: string) => window.location.assign(url));
-  const pollMs: number = props.pollMs ?? 2000;
+  const pollMs: number = props.pollMs ?? 1500;
+  // The mock preview (live page) keeps its old screens whatever the switch says.
+  const [forced, setForced] = React.useState<boolean>(false);
+  const required: boolean = props.paymentsRequired !== false || !!props.onMockPay || forced;
+  const [paused, setPaused] = React.useState<boolean>(false);
+  const steps: string[] = required ? STEPS : STEPS_FREE;
+  const last: number = steps.length - 1;
+  const [done, setDone] = React.useState<boolean>(false);
   const reduced: boolean = useReducedMotion();
   const plans = useLoad<IPlan[]>(() => source.listPlans(), [source]);
   const mine = useLoad<IMyHostRequest[]>(() => source.listMyHostRequests().catch((): IMyHostRequest[] => []), [source]);
@@ -46,9 +66,21 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
   const [shown, setShown] = React.useState<string[]>([]);
   const [busy, setBusy] = React.useState<boolean>(false);
   const [outcome, setOutcome] = React.useState<string | undefined>();
-  const heading = React.useRef<HTMLHeadingElement>(null);
   const live = React.useRef<boolean>(true);
   React.useEffect(() => () => { live.current = false; }, []);
+  // Seconds waited on the current request, for the progress line.
+  const [waited, setWaited] = React.useState<number>(0);
+  React.useEffect(() => {
+    if (!busy) { setWaited(0); return undefined; }
+    const t: number = window.setInterval(() => setWaited(w => w + 1), 1000);
+    return () => window.clearInterval(t);
+  }, [busy]);
+  // The account is ready: show it for a moment, then open the portal without asking for a refresh.
+  const finish = (note: string): void => {
+    setBusy(false); setDone(true); setOutcome(note);
+    if (props.onJoined) { window.setTimeout(() => { if (live.current && props.onJoined) { props.onJoined(); } }, 1200); }
+  };
+  const heading = React.useRef<HTMLHeadingElement>(null);
   const moved = React.useRef<boolean>(false);
   React.useEffect(() => { if (moved.current && heading.current) { heading.current.focus(); } moved.current = true; }, [step]);
 
@@ -60,18 +92,40 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
       const errs: string[] = stepErrors(step, input, list);
       if (errs.length > 0) { setShown(errs); return; }
     }
-    setShown([]); setOutcome(undefined); setDir(n >= step ? 1 : -1); setStep(Math.max(0, Math.min(STEPS.length - 1, n)));
+    setShown([]); setOutcome(undefined); setDir(n >= step ? 1 : -1); setStep(Math.max(0, Math.min(last, n)));
   };
 
   const send = (): void => {
     if (busy) { return; }
-    const e = joinErrors(input, list);
+    const e = joinErrors(input, list, required);
     const msgs: string[] = Object.keys(e).map(k => e[k as keyof IJoinInput] as string);
     if (msgs.length > 0) { setShown(msgs); return; }
     if (props.onMockPay) { props.onMockPay(); return; }
     const id: string = newSubmissionId('join');
     setBusy(true); setOutcome(undefined);
     let tries: number = 0;
+    // No payment needed: the host answers with an outcome and no checkout link; the member then lands in onboarding.
+    const pollFree = (): void => {
+      tries += 1;
+      source.listMyHostRequests().then(rs => {
+        if (!live.current) { return; }
+        const r: IMyHostRequest | undefined = rs.filter(x => x.requestId === id)[0];
+        if (r && r.outcome) {
+          if (!ALREADY.test(r.outcome)) { setBusy(false); }
+          if (/^Refused: Payment day/i.test(r.outcome)) {
+            // Stale switch: payment is required after all. Show the payment steps and re-read the settings.
+            setForced(true); setStep(2); setOutcome('Payment is required now. Please choose your payment day and method.');
+            if (props.onStaleSwitch) { props.onStaleSwitch(); }
+          } else if (/^Refused: payment is required but Stripe billing is switched off/i.test(r.outcome)) { setPaused(true); setOutcome('Joining is paused. Please contact Flavors.'); }
+          else if (ALREADY.test(r.outcome)) { finish('Your earlier request is already being set up. Opening your account…'); }
+          else if (r.outcome.indexOf('Refused') === 0) { setOutcome(r.outcome); }
+          else if (r.outcome.indexOf('Try again') === 0) { setOutcome('Please try again in a minute.'); }
+          else { finish(NO_PAYMENT_NOTE); }
+          return;
+        }
+        if (tries < POLL_TRIES) { window.setTimeout(pollFree, pollMs); } else { setBusy(false); setOutcome('Your request is still being processed. Press "Send my request" again in a minute.'); }
+      }).catch(() => { if (live.current && tries < POLL_TRIES) { window.setTimeout(pollFree, pollMs); } });
+    };
     const poll = (): void => {
       tries += 1;
       source.listMyHostRequests().then(rs => {
@@ -79,12 +133,19 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
         const r: IMyHostRequest | undefined = rs.filter(x => x.requestId === id)[0];
         const url: string | undefined = r ? safeLink(r.link, STRIPE_HOSTS.checkout) : undefined;
         if (url) { navigate(url); return; }
-        if (r && (r.outcome || r.link)) { setBusy(false); setOutcome(r.outcome || 'The payment page could not be opened. Please try again.'); return; }
+        if (r && (r.outcome || r.link)) {
+          const o: string = r.outcome || '';
+          // No checkout link and no refusal: the server finished the join without a payment page (test mode, or payment switched off).
+          if (ALREADY.test(o)) { finish('Your earlier request is already being set up. Opening your account…'); }
+          else if (o && !r.link && o.indexOf('Refused') !== 0 && o.indexOf('Try again') !== 0) { finish(/^Test mode/i.test(o) ? 'Test mode: nothing was charged. Opening your account…' : 'You are in. Opening your account…'); }
+          else { setBusy(false); setOutcome(o.indexOf('Try again') === 0 ? 'Please try again in a minute.' : o || 'The payment page could not be opened. Please try again.'); }
+          return;
+        }
         if (tries < POLL_TRIES) { window.setTimeout(poll, pollMs); } else { setBusy(false); setOutcome('Your payment page is still being prepared. Press "Continue to secure payment" again in a minute.'); }
       }).catch(() => { if (live.current && tries < POLL_TRIES) { window.setTimeout(poll, pollMs); } });
     };
-    source.submitHostRequest('Join', toJoinPayload(input), id)
-      .then(() => { if (live.current) { window.setTimeout(poll, pollMs); } })
+    source.submitHostRequest('Join', toJoinPayload(input, required), id)
+      .then(() => { if (live.current) { window.setTimeout(required ? poll : pollFree, pollMs); } })
       .catch((err: Error) => { setBusy(false); setOutcome(err.message); });
   };
 
@@ -98,14 +159,14 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
       <header className={s.cwHead}>
         <div>
           <h2>Become a member</h2>
-          <p>Step {step + 1} of {STEPS.length}: {STEPS[step]}</p>
+          <p>Step {step + 1} of {steps.length}: {steps[step]}</p>
         </div>
         <ol className={s.jnRail} aria-hidden="true">
-          {STEPS.map((t, k) => <li key={t} data-state={k < step ? 'done' : k === step ? 'on' : 'todo'}><i>{k < step ? '✓' : k + 1}</i><span>{t}</span></li>)}
+          {steps.map((t, k) => <li key={t} data-state={k < step ? 'done' : k === step ? 'on' : 'todo'}><i>{k < step ? '✓' : k + 1}</i><span>{t}</span></li>)}
         </ol>
       </header>
 
-      {resume && step === 0 && !props.onMockPay && (
+      {required && resume && step === 0 && !props.onMockPay && (
         <div className={s.jnResume} role="status">
           <span>You already started joining. Your secure payment page is ready.</span>
           <button type="button" className={s.cwYes} onClick={() => navigate(resume)}>Continue to payment</button>
@@ -153,7 +214,7 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
               <p className={s.cwHelp}>We use your sign-in e-mail.</p>
             </>
           )}
-          {step === 2 && (
+          {required && step === 2 && (
             <>
               <span className={s.cwEyebrow}>Monthly payment day</span>
               <h3 ref={heading} tabIndex={-1}>Which day of the month should we collect?</h3>
@@ -165,7 +226,20 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
               {preview && <p className={s.jnDates}>Next charges: {preview.charges.map(formatDate).join(' · ')}</p>}
             </>
           )}
-          {step === 3 && (
+          {!required && step === last && (
+            <>
+              <span className={s.cwEyebrow}>Review</span>
+              <h3 ref={heading} tabIndex={-1}>Check your details</h3>
+              {plan && (
+                <dl className={s.jnSum}>
+                  <div><dt>Plan</dt><dd>{plan.name}{plan.monthlyHours !== undefined ? ` · ${plan.monthlyHours} h a month` : ''}</dd></div>
+                  <div><dt>Business</dt><dd>{input.businessName.trim()}</dd></div>
+                </dl>
+              )}
+              <p className={s.jnNote} role="status">{NO_PAYMENT_NOTE} Send your request and Flavors takes you to onboarding.</p>
+            </>
+          )}
+          {required && step === 3 && (
             <>
               <span className={s.cwEyebrow}>Review and pay</span>
               <h3 ref={heading} tabIndex={-1}>How would you like to pay?</h3>
@@ -199,15 +273,20 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
           )}
 
           {shown.length > 0 && <ul className={s.cwErr} role="alert">{shown.map(m => <li key={m}>{m}</li>)}</ul>}
+          {busy && !props.onMockPay && <div className={s.jnWait} role="status" aria-live="polite"><i aria-hidden="true" /><span>{waitText(waited)}</span></div>}
           {outcome && <p className={(outcome.indexOf('Refused') === 0 ? s.cwErr : s.jnNote)} role="status">{outcome}</p>}
         </div>
       </div>
 
       <footer className={s.cwNav}>
-        <button type="button" className={s.cwSkip} disabled={step === 0 || busy} onClick={() => go(step - 1)}>Back</button>
-        {step < STEPS.length - 1
+        <button type="button" className={s.cwSkip} disabled={step === 0 || busy || done} onClick={() => go(step - 1)}>Back</button>
+        {done
+          ? <button type="button" className={s.cwYes} onClick={props.onJoined}>Continue to onboarding</button>
+          : step < last
           ? <button type="button" className={s.cwYes} onClick={() => go(step + 1)}>Next</button>
-          : <button type="button" className={s.cwYes} disabled={busy} onClick={send}>{props.onMockPay ? 'Pay and continue to Avenue' : busy ? 'Preparing secure payment…' : 'Continue to secure payment'}</button>}
+          : !required
+          ? <button type="button" className={s.cwYes} disabled={busy || paused} onClick={send}>{busy ? 'Working…' : outcome && outcome.indexOf('Please try again') === 0 ? 'Retry' : 'Send my request'}</button>
+          : <button type="button" className={s.cwYes} disabled={busy} onClick={send}>{props.onMockPay ? 'Pay and continue to Avenue' : busy ? 'Working…' : 'Continue to secure payment'}</button>}
       </footer>
     </section>
   );

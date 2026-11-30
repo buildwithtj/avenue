@@ -31,7 +31,7 @@
     Control: Label
     Properties:
       Text: ="◆"
-      X: =20
+      X: =If(App.Width < 1024, 12, 20)
       Y: =0
       Width: =20
       Height: =48
@@ -42,43 +42,55 @@
     Control: Label
     Properties:
       Text: ="Avenue · Flavors"
-      X: =40
+      X: =If(App.Width < 1024, 28, 40)
       Y: =0
-      Width: =200
+      Width: =If(App.Width < 1024, 130, 200)
       Height: =48
       Color: =RGBA(244,245,247,1)
-      Size: =16
+      Size: =If(App.Width < 1024, 14, 16)
       FontWeight: =FontWeight.Bold
       VerticalAlign: =VerticalAlign.Middle
 - payTitle:
     Control: Label
     Properties:
       Text: ="Payments"
-      X: =232
+      X: =If(App.Width < 1024, 168, 232)
       Y: =0
-      Width: =380
+      Width: =If(App.Width < 1024, App.Width - 180, 380)
       Height: =48
       Color: =RGBA(255,255,255,0.62)
-      Size: =13
+      Size: =If(App.Width < 1024, 11, 13)
       VerticalAlign: =VerticalAlign.Middle
+      Align: =If(App.Width < 1024, Align.Right, Align.Left)
+- payBotBar:
+    Control: Label
+    Properties:
+      Text: =""
+      X: =0
+      Y: =If(App.Width < 1024, App.Height - 56, App.Height)
+      Width: =App.Width
+      Height: =56
+      Color: =RGBA(31,31,31,1)
+      Fill: =RGBA(11,58,71,0.93)
+      Visible: =App.Width < 1024
 - payNavDashboard:
     Control: Classic/Button
     Properties:
       Text: ="Dashboard"
-      X: =App.Width - 668
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 0 / 6, 0) + 2, App.Width - 668)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen3)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -88,20 +100,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Bookings"
-      X: =App.Width - 560
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 1 / 6, 0) + 2, App.Width - 560)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen1)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -111,20 +123,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Members"
-      X: =App.Width - 452
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 2 / 6, 0) + 2, App.Width - 452)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen8)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -134,20 +146,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Notices"
-      X: =App.Width - 344
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 3 / 6, 0) + 2, App.Width - 344)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen6)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -157,20 +169,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Setup"
-      X: =App.Width - 236
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 4 / 6, 0) + 2, App.Width - 236)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen11)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -180,12 +192,12 @@
     Control: Classic/Button
     Properties:
       Text: ="More"
-      X: =App.Width - 128
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 5 / 6, 0) + 2, App.Width - 128)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen12)
-      Fill: =RGBA(255,255,255,0.20)
+      Fill: =If(App.Width < 1024, RGBA(60,104,116,1), RGBA(255,255,255,0.20))
       Color: =RGBA(255,255,255,1)
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
@@ -193,7 +205,7 @@
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Bold
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -203,9 +215,9 @@
     Control: Label
     Properties:
       Text: =""
-      X: =App.Width - 98
-      Y: =43
-      Width: =44
+      X: =If(App.Width < 1024, Round(App.Width * 5 / 6, 0) + Round(App.Width / 6 * 0.3, 0), App.Width - 98)
+      Y: =If(App.Width < 1024, App.Height - 8, 43)
+      Width: =If(App.Width < 1024, Round(App.Width / 6 * 0.4, 0), 44)
       Height: =3
       Color: =RGBA(31,31,31,1)
       Fill: =RGBA(201,162,77,1)
@@ -225,9 +237,9 @@
     Variant: AutoLayout
     Properties:
       X: =0
-      Y: =64
+      Y: =If(App.Width < 1024, 48, 64)
       Width: =App.Width
-      Height: =App.Height - 64
+      Height: =If(App.Width < 1024, App.Height - 48 - 56, App.Height - 64)
       Fill: =RGBA(0, 0, 0, 0)
       PaddingTop: =Round((1 - Min(1, tm_payments.Value / 420)) * 22, 0)
       LayoutAlignItems: =LayoutAlignItems.Center
@@ -239,8 +251,8 @@
         Control: GroupContainer@1.3.0
         Variant: ManualLayout
         Properties:
-          Height: =738
-          Width: =1366
+          Height: =If(App.Width < 600, Max(App.Height - 48 - 56, 1980), App.Width < 1024, Max(App.Height - 48 - 56, 1105), App.Width < 1280, Max(App.Height - 64, 846), Max(App.Height - 64, 716))
+          Width: =Min(App.Width, 1500)
           AlignInContainer: =AlignInContainer.Center
           FillPortions: =0
           Fill: =RGBA(0, 0, 0, 0)
@@ -250,10 +262,10 @@
             Control: Classic/Button
             Properties:
               Text: ="Back to More"
-              X: =20
-              Y: =0
-              Width: =140
-              Height: =34
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
+              Y: =If(App.Width < 1024, 8, 0)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.234, 0) + 44, App.Width < 1024, Round(Parent.Width * 0.1325, 0) + 51, 140)
+              Height: =If(App.Width < 1024, 44, 34)
               OnSelect: =Navigate(Screen12)
               Fill: =RGBA(201,162,77,1)
               Color: =RGBA(31,31,31,1)
@@ -273,10 +285,10 @@
             Control: Classic/Button
             Properties:
               Text: ="Invoices (Stripe, test mode)"
-              X: =180
-              Y: =0
-              Width: =240
-              Height: =34
+              X: =If(App.Width < 600, Round(Parent.Width * 0.234, 0) + 64, App.Width < 1024, Round(Parent.Width * 0.1325, 0) + 75, 180)
+              Y: =If(App.Width < 1024, 8, 0)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.766, 0) - 76, App.Width < 1024, Round(Parent.Width * 0.4337, 0) - 50, 240)
+              Height: =If(App.Width < 1024, 44, 34)
               OnSelect: =Set(varPayTab, "inv")
               Fill: =If(Coalesce(varPayTab, "inv") = "inv", RGBA(15,76,92,1), RGBA(255,255,255,1))
               Color: =If(Coalesce(varPayTab, "inv") = "inv", RGBA(244,245,247,1), RGBA(15,76,92,1))
@@ -297,10 +309,10 @@
             Control: Classic/Button
             Properties:
               Text: ="Expected this month"
-              X: =428
-              Y: =0
-              Width: =240
-              Height: =34
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5663, 0) + 34, 428)
+              Y: =If(App.Width < 600, 62, App.Width < 1024, 8, 0)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.4337, 0) - 50, 240)
+              Height: =If(App.Width < 1024, 44, 34)
               OnSelect: =Set(varPayTab, "exp")
               Fill: =If(Coalesce(varPayTab, "inv") = "exp", RGBA(15,76,92,1), RGBA(255,255,255,1))
               Color: =If(Coalesce(varPayTab, "inv") = "exp", RGBA(244,245,247,1), RGBA(15,76,92,1))
@@ -322,10 +334,10 @@
             Properties:
               Text: |-
                 ="Invoices on the Flavors Stripe account, copied here by the Avenue server (Stripe TEST MODE: no real money until the client approves, STR-06). Members pay from their own Billing page."
-              X: =20
-              Y: =38
-              Width: =1310
-              Height: =40
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
+              Y: =If(App.Width < 600, 118, App.Width < 1024, 64, 46)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Parent.Width - 32, Round(Parent.Width * 0.9879, 0) - 40)
+              Height: =If(App.Width < 600, 134, App.Width < 1024, 77, App.Width < 1280, 58, 40)
               Color: =RGBA(91,99,112,1)
               Size: =11
               Visible: =Coalesce(varPayTab, "inv") = "inv"
@@ -333,10 +345,10 @@
             Control: Classic/Button
             Properties:
               Text: =""
-              X: =24
-              Y: =90
-              Width: =316
-              Height: =96
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 24)
+              Y: =If(App.Width < 600, 262, App.Width < 1024, 151, App.Width < 1280, 116, 98)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.25, 0) - 23)
+              Height: =If(App.Width < 1024, 106, App.Width < 1280, 151, 102)
               DisplayMode: =DisplayMode.Disabled
               Fill: =RGBA(255,255,255,0.64)
               DisabledFill: =RGBA(255,255,255,0.64)
@@ -353,9 +365,9 @@
             Control: Label
             Properties:
               Text: ="Paid this month"
-              X: =44
-              Y: =100
-              Width: =276
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 44)
+              Y: =If(App.Width < 600, 274, App.Width < 1024, 163, App.Width < 1280, 126, 108)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
               Height: =22
               Color: =RGBA(91,99,112,1)
               Size: =12
@@ -365,10 +377,10 @@
             Control: Label
             Properties:
               Text: ="$" & Text(Sum(Filter(Filter(AvenueInvoices, FacilityId = "flavors-hyattsville"), Status.Value = "paid", DueDate >= Date(Year(Today()), Month(Today()), 1), DueDate < DateAdd(Date(Year(Today()), Month(Today()), 1), 1, TimeUnit.Months)), AmountPaidCents) / 100, "#,##0.00")
-              X: =44
-              Y: =122
-              Width: =276
-              Height: =40
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 44)
+              Y: =If(App.Width < 600, 296, App.Width < 1024, 185, App.Width < 1280, 148, 130)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
+              Height: =If(App.Width < 1024, 40, App.Width < 1280, 89, 40)
               Color: =RGBA(15,76,92,1)
               Size: =28
               FontWeight: =FontWeight.Bold
@@ -377,9 +389,9 @@
             Control: Label
             Properties:
               Text: ="invoices due this month, paid"
-              X: =44
-              Y: =162
-              Width: =276
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 44)
+              Y: =If(App.Width < 600, 336, App.Width < 1024, 225, App.Width < 1280, 237, 170)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
               Height: =20
               Color: =RGBA(91,99,112,1)
               Size: =11
@@ -388,10 +400,10 @@
             Control: Classic/Button
             Properties:
               Text: =""
-              X: =356
-              Y: =90
-              Width: =316
-              Height: =96
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.25, 0) + 17)
+              Y: =If(App.Width < 600, 378, App.Width < 1024, 151, App.Width < 1280, 116, 98)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.25, 0) - 23)
+              Height: =If(App.Width < 1024, 106, App.Width < 1280, 151, 102)
               DisplayMode: =DisplayMode.Disabled
               Fill: =RGBA(255,255,255,0.64)
               DisabledFill: =RGBA(255,255,255,0.64)
@@ -408,9 +420,9 @@
             Control: Label
             Properties:
               Text: ="Open this month"
-              X: =376
-              Y: =100
-              Width: =276
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 16, Round(Parent.Width * 0.25, 0) + 37)
+              Y: =If(App.Width < 600, 390, App.Width < 1024, 163, App.Width < 1280, 126, 108)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
               Height: =22
               Color: =RGBA(91,99,112,1)
               Size: =12
@@ -420,10 +432,10 @@
             Control: Label
             Properties:
               Text: ="$" & Text(Sum(Filter(Filter(AvenueInvoices, FacilityId = "flavors-hyattsville"), Status.Value = "open", DueDate >= Date(Year(Today()), Month(Today()), 1), DueDate < DateAdd(Date(Year(Today()), Month(Today()), 1), 1, TimeUnit.Months)), AmountDueCents) / 100, "#,##0.00")
-              X: =376
-              Y: =122
-              Width: =276
-              Height: =40
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 16, Round(Parent.Width * 0.25, 0) + 37)
+              Y: =If(App.Width < 600, 412, App.Width < 1024, 185, App.Width < 1280, 148, 130)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
+              Height: =If(App.Width < 1024, 40, App.Width < 1280, 89, 40)
               Color: =RGBA(15,76,92,1)
               Size: =28
               FontWeight: =FontWeight.Bold
@@ -432,9 +444,9 @@
             Control: Label
             Properties:
               Text: ="due this month, not paid yet"
-              X: =376
-              Y: =162
-              Width: =276
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 16, Round(Parent.Width * 0.25, 0) + 37)
+              Y: =If(App.Width < 600, 452, App.Width < 1024, 225, App.Width < 1280, 237, 170)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
               Height: =20
               Color: =RGBA(91,99,112,1)
               Size: =11
@@ -443,10 +455,10 @@
             Control: Classic/Button
             Properties:
               Text: =""
-              X: =688
-              Y: =90
-              Width: =316
-              Height: =96
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, Round(Parent.Width * 0.5, 0) + 10)
+              Y: =If(App.Width < 600, 494, App.Width < 1024, 267, App.Width < 1280, 116, 98)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.25, 0) - 23)
+              Height: =If(App.Width < 1024, 106, App.Width < 1280, 170, 102)
               DisplayMode: =DisplayMode.Disabled
               Fill: =RGBA(255,255,255,0.64)
               DisabledFill: =RGBA(255,255,255,0.64)
@@ -463,9 +475,9 @@
             Control: Label
             Properties:
               Text: ="Overdue"
-              X: =708
-              Y: =100
-              Width: =276
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, Round(Parent.Width * 0.5, 0) + 30)
+              Y: =If(App.Width < 600, 506, App.Width < 1024, 279, App.Width < 1280, 126, 108)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
               Height: =22
               Color: =RGBA(91,99,112,1)
               Size: =12
@@ -475,10 +487,10 @@
             Control: Label
             Properties:
               Text: ="$" & Text(Sum(Filter(Filter(AvenueInvoices, FacilityId = "flavors-hyattsville"), Status.Value = "open" && !IsBlank(DueDate) && DueDate < Today()), AmountDueCents) / 100, "#,##0.00")
-              X: =708
-              Y: =122
-              Width: =276
-              Height: =40
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, Round(Parent.Width * 0.5, 0) + 30)
+              Y: =If(App.Width < 600, 528, App.Width < 1024, 301, App.Width < 1280, 148, 130)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
+              Height: =If(App.Width < 1024, 40, App.Width < 1280, 89, 40)
               Color: =RGBA(15,76,92,1)
               Size: =28
               FontWeight: =FontWeight.Bold
@@ -487,10 +499,10 @@
             Control: Label
             Properties:
               Text: ="open and past the due date (any month)"
-              X: =708
-              Y: =162
-              Width: =276
-              Height: =20
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, Round(Parent.Width * 0.5, 0) + 30)
+              Y: =If(App.Width < 600, 568, App.Width < 1024, 341, App.Width < 1280, 237, 170)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
+              Height: =If(App.Width < 1024, 20, App.Width < 1280, 39, 20)
               Color: =RGBA(91,99,112,1)
               Size: =11
               Visible: =Coalesce(varPayTab, "inv") = "inv"
@@ -498,10 +510,10 @@
             Control: Classic/Button
             Properties:
               Text: =""
-              X: =1020
-              Y: =90
-              Width: =316
-              Height: =96
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.75, 0) + 3)
+              Y: =If(App.Width < 600, 610, App.Width < 1024, 267, App.Width < 1280, 116, 98)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.25, 0) - 23)
+              Height: =If(App.Width < 1024, 106, App.Width < 1280, 151, 102)
               DisplayMode: =DisplayMode.Disabled
               Fill: =RGBA(255,255,255,0.64)
               DisabledFill: =RGBA(255,255,255,0.64)
@@ -518,9 +530,9 @@
             Control: Label
             Properties:
               Text: ="Overdue invoices"
-              X: =1040
-              Y: =100
-              Width: =276
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 16, Round(Parent.Width * 0.75, 0) + 23)
+              Y: =If(App.Width < 600, 622, App.Width < 1024, 279, App.Width < 1280, 126, 108)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
               Height: =22
               Color: =RGBA(91,99,112,1)
               Size: =12
@@ -530,10 +542,10 @@
             Control: Label
             Properties:
               Text: =Text(CountRows(Filter(Filter(AvenueInvoices, FacilityId = "flavors-hyattsville"), Status.Value = "open" && !IsBlank(DueDate) && DueDate < Today())))
-              X: =1040
-              Y: =122
-              Width: =276
-              Height: =40
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 16, Round(Parent.Width * 0.75, 0) + 23)
+              Y: =If(App.Width < 600, 644, App.Width < 1024, 301, App.Width < 1280, 148, 130)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
+              Height: =If(App.Width < 1024, 40, App.Width < 1280, 89, 40)
               Color: =RGBA(15,76,92,1)
               Size: =28
               FontWeight: =FontWeight.Bold
@@ -542,9 +554,9 @@
             Control: Label
             Properties:
               Text: ="members are refused new bookings"
-              X: =1040
-              Y: =162
-              Width: =276
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 16, Round(Parent.Width * 0.75, 0) + 23)
+              Y: =If(App.Width < 600, 684, App.Width < 1024, 341, App.Width < 1280, 237, 170)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
               Height: =20
               Color: =RGBA(91,99,112,1)
               Size: =11
@@ -553,9 +565,9 @@
             Control: Label
             Properties:
               Text: ="Invoices (newest first)"
-              X: =20
-              Y: =202
-              Width: =300
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
+              Y: =If(App.Width < 600, 726, App.Width < 1024, 383, App.Width < 1280, 298, 212)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.2857, 0) + 1, App.Width < 1280, Round(Parent.Width * 0.3, 0) - 26, 300)
               Height: =30
               Color: =RGBA(31,31,31,1)
               FontWeight: =FontWeight.Semibold
@@ -565,10 +577,10 @@
             Properties:
               Items: =["All", "Overdue", "Open", "Paid"]
               Default: ="All"
-              X: =600
-              Y: =198
-              Width: =200
-              Height: =34
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.2857, 0) + 25, App.Width < 1280, Round(Parent.Width * 0.3, 0) + 18, Round(Parent.Width * 0.9771, 0) - 719)
+              Y: =If(App.Width < 600, 766, App.Width < 1024, 383, App.Width < 1280, 298, 212)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.0714, 0) + 125, App.Width < 1280, Round(Parent.Width * 0.2, 0) - 18, 200)
+              Height: =If(App.Width < 1024, 44, 34)
               BorderColor: =RGBA(225,228,233,1)
               BorderThickness: =1
               Color: =RGBA(31,31,31,1)
@@ -579,11 +591,11 @@
             Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
             Properties:
               Items: =SortByColumns(Filter(Filter(AvenueInvoices, FacilityId = "flavors-hyattsville"), piFilter.Selected.Value = "All" || (piFilter.Selected.Value = "Overdue" && Status.Value = "open" && !IsBlank(DueDate) && DueDate < Today()) || (piFilter.Selected.Value = "Open" && Status.Value = "open") || (piFilter.Selected.Value = "Paid" && Status.Value = "paid")), "StripeCreated", SortOrder.Descending)
-              X: =20
-              Y: =236
-              Width: =780
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
+              Y: =If(App.Width < 600, 866, App.Width < 1024, 431, App.Width < 1280, 336, 250)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.6944, 0) - 137, Round(Parent.Width * 0.6094, 0) - 39)
               Height: =430
-              TemplateSize: =64
+              TemplateSize: =If(App.Width < 1024, 130, 64)
               Fill: =RGBA(0,0,0,0)
               BorderThickness: =0
               TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
@@ -594,9 +606,9 @@
                   Properties:
                     Text: =Coalesce(LookUp(AvenueMembers, MemberId = ThisItem.MemberId).BusinessName, ThisItem.MemberId) & " · " & Coalesce(ThisItem.Number, "draft")
                     X: =8
-                    Y: =4
-                    Width: =560
-                    Height: =28
+                    Y: =If(App.Width < 1024, 6, 0)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, App.Width < 1280, Parent.TemplateWidth - 152, 560)
+                    Height: =If(App.Width < 1024, 42, 28)
                     Color: =RGBA(31,31,31,1)
                     FontWeight: =FontWeight.Semibold
               - piRowMeta:
@@ -604,17 +616,17 @@
                   Properties:
                     Text: =ThisItem.Kind.Value & " · due " & If(IsBlank(ThisItem.DueDate), "not set", Text(ThisItem.DueDate, "d mmm yyyy")) & " · " & "$" & Text(If(ThisItem.Status.Value = "paid", ThisItem.AmountPaidCents, ThisItem.AmountDueCents) / 100, "#,##0.00")
                     X: =8
-                    Y: =34
-                    Width: =560
-                    Height: =24
+                    Y: =If(App.Width < 1024, 48, 30)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, App.Width < 1280, Parent.TemplateWidth - 152, 560)
+                    Height: =If(App.Width < 1024, 42, 24)
                     Color: =RGBA(91,99,112,1)
                     Size: =12
               - piRowPill:
                   Control: Classic/Button
                   Properties:
                     Text: =If(ThisItem.Status.Value = "open" && !IsBlank(ThisItem.DueDate) && ThisItem.DueDate < Today(), "Overdue", Switch(ThisItem.Status.Value, "paid", "Paid", "open", "Open", "void", "Void", "uncollectible", "Uncollectible", "Draft"))
-                    X: =640
-                    Y: =18
+                    X: =If(App.Width < 1024, 8, Parent.TemplateWidth - 120)
+                    Y: =If(App.Width < 1024, 100, 0)
                     Width: =120
                     Height: =24
                     DisplayMode: =DisplayMode.Disabled
@@ -634,18 +646,18 @@
                   Properties:
                     Text: =""
                     X: =8
-                    Y: =63
-                    Width: =748
+                    Y: =Parent.TemplateHeight - 1
+                    Width: =Parent.TemplateWidth - 32
                     Height: =1
                     Fill: =RGBA(225,228,233,1)
         - piSel:
             Control: Label
             Properties:
               Text: =If(IsBlank(piGal.Selected), "Select an invoice", "Invoice " & Coalesce(piGal.Selected.Number, "draft"))
-              X: =830
-              Y: =202
-              Width: =500
-              Height: =30
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.3571, 0) + 158, App.Width < 1280, Round(Parent.Width * 0.5, 0) + 24, Parent.Width - 520)
+              Y: =If(App.Width < 600, 820, App.Width < 1024, 383, App.Width < 1280, 298, 212)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.6429, 0) - 174, App.Width < 1280, Round(Parent.Width * 0.5, 0) - 44, 500)
+              Height: =If(App.Width < 1024, 42, 30)
               Color: =RGBA(31,31,31,1)
               FontWeight: =FontWeight.Semibold
               Visible: =Coalesce(varPayTab, "inv") = "inv"
@@ -654,10 +666,10 @@
             Properties:
               Text: |-
                 =If(IsBlank(piGal.Selected), "", "Member: " & piGal.Selected.MemberId & Char(10) & "Amount due: " & "$" & Text(piGal.Selected.AmountDueCents / 100, "#,##0.00") & " · paid: " & "$" & Text(Coalesce(piGal.Selected.AmountPaidCents, 0) / 100, "#,##0.00") & Char(10) & "Lines: " & Coalesce(piGal.Selected.Lines, "-"))
-              X: =830
-              Y: =236
-              Width: =500
-              Height: =110
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.6944, 0) - 113, Round(Parent.Width * 0.6094, 0) + 5)
+              Y: =If(App.Width < 600, 1306, App.Width < 1024, 431, App.Width < 1280, 336, 250)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.3056, 0) + 97, Round(Parent.Width * 0.3906, 0) - 25)
+              Height: =If(App.Width < 1024, 144, 110)
               Color: =RGBA(31,31,31,1)
               Size: =12
               Visible: =Coalesce(varPayTab, "inv") = "inv"
@@ -665,10 +677,10 @@
             Control: Classic/Button
             Properties:
               Text: ="Open in Stripe page"
-              X: =830
-              Y: =350
-              Width: =200
-              Height: =36
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.6944, 0) - 113, Round(Parent.Width * 0.6094, 0) + 5)
+              Y: =If(App.Width < 600, 1454, App.Width < 1024, 579, App.Width < 1280, 450, 364)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.3056, 0) + 97, 200)
+              Height: =If(App.Width < 1024, 44, 36)
               OnSelect: =Launch(piGal.Selected.HostedUrl)
               Fill: =RGBA(201,162,77,1)
               Color: =RGBA(31,31,31,1)
@@ -689,9 +701,9 @@
             Control: Label
             Properties:
               Text: ="Flavors Stripe account"
-              X: =830
-              Y: =402
-              Width: =500
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.6944, 0) - 113, Round(Parent.Width * 0.6094, 0) + 5)
+              Y: =If(App.Width < 600, 1508, App.Width < 1024, 633, App.Width < 1280, 502, 416)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.3056, 0) + 97, Round(Parent.Width * 0.3906, 0) - 25)
               Height: =28
               Color: =RGBA(15,76,92,1)
               Size: =14
@@ -701,10 +713,10 @@
             Control: Classic/Button
             Properties:
               Text: ="Connect / update Stripe account"
-              X: =830
-              Y: =430
-              Width: =260
-              Height: =36
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.6944, 0) - 113, Round(Parent.Width * 0.6094, 0) + 5)
+              Y: =If(App.Width < 600, 1536, App.Width < 1024, 661, App.Width < 1280, 530, 444)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.8723, 0) - 99, App.Width < 1024, Round(Parent.Width * 0.2665, 0) + 6, 260)
+              Height: =If(App.Width < 1024, 44, 36)
               OnSelect: |-
                 =Set(varAcctReq, "acct-" & Text(GUID())); IfError(Patch(AvenueHostRequests, Defaults(AvenueHostRequests), {Title: "AccountLink", FacilityId: "flavors-hyattsville", RequestId: varAcctReq, Kind: {Value: "AccountLink"}, Payload: "{}"}); Notify("Asked the server for a Stripe link. Press Check again in a few seconds.", NotificationType.Information), Notify("Could not send the request.", NotificationType.Error))
               Fill: =RGBA(201,162,77,1)
@@ -726,10 +738,10 @@
             Control: Classic/Button
             Properties:
               Text: ="Check again"
-              X: =1100
-              Y: =430
-              Width: =120
-              Height: =36
+              X: =If(App.Width < 600, Round(Parent.Width * 0.8723, 0) - 79, App.Width < 1024, Round(Parent.Width * 0.961, 0) - 99, App.Width < 1280, Min(Round(Parent.Width * 0.6094, 0) + 275, Parent.Width - (120) - 20), Round(Parent.Width * 0.6094, 0) + 275)
+              Y: =If(App.Width < 600, 1536, App.Width < 1024, 661, App.Width < 1280, 530, 444)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.1277, 0) + 67, App.Width < 1024, Round(Parent.Width * 0.039, 0) + 83, 120)
+              Height: =If(App.Width < 1024, 44, 36)
               OnSelect: =Refresh(AvenueHostRequests)
               Fill: =RGBA(255,255,255,1)
               Color: =RGBA(15,76,92,1)
@@ -754,10 +766,10 @@
             Control: Classic/Button
             Properties:
               Text: ="Open Stripe"
-              X: =1230
-              Y: =430
-              Width: =100
-              Height: =36
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.6944, 0) - 113, Min(Round(Parent.Width * 0.6094, 0) + 405, Parent.Width - (100) - 20))
+              Y: =If(App.Width < 600, 1590, App.Width < 1024, 715, App.Width < 1280, 530, 444)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.3056, 0) + 97, 100)
+              Height: =If(App.Width < 1024, 44, 36)
               OnSelect: =Launch(LookUp(AvenueHostRequests, RequestId = varAcctReq).Link)
               Fill: =RGBA(201,162,77,1)
               Color: =RGBA(31,31,31,1)
@@ -778,10 +790,10 @@
             Control: Label
             Properties:
               Text: =If(IsBlank(varAcctReq), "Opens Stripe's own onboarding page; Avenue never sees bank details. The link works once and expires within minutes.", Coalesce(LookUp(AvenueHostRequests, RequestId = varAcctReq).Outcome, "Waiting for the server..."))
-              X: =830
-              Y: =470
-              Width: =500
-              Height: =40
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.6944, 0) - 113, Round(Parent.Width * 0.6094, 0) + 5)
+              Y: =If(App.Width < 600, 1638, App.Width < 1024, 763, App.Width < 1280, 570, 484)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.3056, 0) + 97, Round(Parent.Width * 0.3906, 0) - 25)
+              Height: =If(App.Width < 1024, 58, 40)
               Color: =RGBA(91,99,112,1)
               Size: =11
               Visible: =Coalesce(varPayTab, "inv") = "inv"
@@ -789,9 +801,9 @@
             Control: Label
             Properties:
               Text: ="Private event invoice"
-              X: =830
-              Y: =520
-              Width: =500
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.6944, 0) - 113, Round(Parent.Width * 0.6094, 0) + 5)
+              Y: =If(App.Width < 600, 1706, App.Width < 1024, 831, App.Width < 1280, 620, 534)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.3056, 0) + 97, Round(Parent.Width * 0.3906, 0) - 25)
               Height: =28
               Color: =RGBA(15,76,92,1)
               Size: =14
@@ -802,10 +814,10 @@
             Properties:
               Default: =""
               HintText: ="Member e-mail"
-              X: =830
-              Y: =548
-              Width: =250
-              Height: =34
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.6944, 0) - 113, Round(Parent.Width * 0.6094, 0) + 5)
+              Y: =If(App.Width < 600, 1734, App.Width < 1024, 859, App.Width < 1280, 648, 562)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.3056, 0) + 97, App.Width < 1280, Round(Parent.Width * 0.3906, 0) - 175, Round(Parent.Width * 0.3906, 0) - 275)
+              Height: =If(App.Width < 1024, 44, 34)
               BorderColor: =RGBA(225,228,233,1)
               BorderThickness: =1
               Color: =RGBA(31,31,31,1)
@@ -816,10 +828,10 @@
             Properties:
               Items: =["Simplicity", "Opulence", "Elevation", "Platinum"]
               Default: ="Simplicity"
-              X: =1090
-              Y: =548
-              Width: =140
-              Height: =34
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.6944, 0) - 113, App.Width < 1280, Parent.Width - 160, Parent.Width - 260)
+              Y: =If(App.Width < 600, 1788, App.Width < 1024, 913, App.Width < 1280, 648, 562)
+              Width: =If(App.Width < 600, Parent.Width - 122, App.Width < 1024, Round(Parent.Width * 0.3056, 0) - 1, 140)
+              Height: =If(App.Width < 1024, 44, 34)
               BorderColor: =RGBA(225,228,233,1)
               BorderThickness: =1
               Color: =RGBA(31,31,31,1)
@@ -831,19 +843,19 @@
               Default: =true
               TrueText: ="Member"
               FalseText: ="Non-member"
-              X: =1240
-              Y: =548
+              X: =If(App.Width < 600, Parent.Width - 102, App.Width < 1024, Parent.Width - 106, App.Width < 1280, Round(Parent.Width * 0.6094, 0) + 5, Parent.Width - 110)
+              Y: =If(App.Width < 600, 1788, App.Width < 1024, 913, App.Width < 1280, 692, 562)
               Width: =90
-              Height: =34
+              Height: =If(App.Width < 1024, 44, 34)
               Visible: =Coalesce(varPayTab, "inv") = "inv"
         - piEvtDate:
             Control: Classic/DatePicker
             Properties:
               DefaultDate: =DateAdd(Today(), 45, TimeUnit.Days)
-              X: =830
-              Y: =590
-              Width: =250
-              Height: =34
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.6944, 0) - 113, Round(Parent.Width * 0.6094, 0) + 5)
+              Y: =If(App.Width < 600, 1840, App.Width < 1024, 965, App.Width < 1280, 734, 604)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.3846, 0) + 49, App.Width < 1024, Round(Parent.Width * 0.1175, 0) + 96, Round(Parent.Width * 0.3906, 0) - 275)
+              Height: =If(App.Width < 1024, 44, 34)
               BorderColor: =RGBA(225,228,233,1)
               BorderThickness: =1
               Color: =RGBA(31,31,31,1)
@@ -853,10 +865,10 @@
             Control: Classic/Button
             Properties:
               Text: ="Create event invoice"
-              X: =1090
-              Y: =590
-              Width: =240
-              Height: =34
+              X: =If(App.Width < 600, Round(Parent.Width * 0.3846, 0) + 69, App.Width < 1024, Round(Parent.Width * 0.812, 0) - 9, Parent.Width - 260)
+              Y: =If(App.Width < 600, 1840, App.Width < 1024, 965, App.Width < 1280, 734, 604)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.6154, 0) - 81, App.Width < 1024, Round(Parent.Width * 0.188, 0) - 7, 240)
+              Height: =If(App.Width < 1024, 44, 34)
               OnSelect: |-
                 =If(!IsMatch(Trim(piEvtWho.Text), Match.Email) || IsBlank(piEvtDate.SelectedDate) || piEvtDate.SelectedDate <= Today(), Notify("Enter the member e-mail and a future event date.", NotificationType.Warning), Set(varEvtReq, "event-" & Text(GUID())); IfError(Patch(AvenueHostRequests, Defaults(AvenueHostRequests), {Title: "EventInvoice", FacilityId: "flavors-hyattsville", RequestId: varEvtReq, Kind: {Value: "EventInvoice"}, Payload: "{""memberEmail"":""" & Lower(Trim(piEvtWho.Text)) & """,""packageName"":""" & piEvtPkg.Selected.Value & """,""eventDate"":""" & Text(piEvtDate.SelectedDate, "yyyy-mm-dd") & """,""member"":" & If(piEvtMem.Value, "true", "false") & "}"}); Notify("Sent to the server. The invoices appear in the list once Stripe confirms.", NotificationType.Information), Notify("Could not send the request.", NotificationType.Error)))
               Fill: =RGBA(201,162,77,1)
@@ -878,10 +890,10 @@
             Control: Label
             Properties:
               Text: =If(IsBlank(varEvtReq), "$500 refundable deposit due now; the package balance is due 30 days before the event (now if sooner). Refunds are done by the owner in Stripe.", Coalesce(LookUp(AvenueHostRequests, RequestId = varEvtReq).Outcome, "Waiting for the server... (press Check again)"))
-              X: =830
-              Y: =630
-              Width: =500
-              Height: =40
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.6944, 0) - 113, Round(Parent.Width * 0.6094, 0) + 5)
+              Y: =If(App.Width < 600, 1890, App.Width < 1024, 1015, App.Width < 1280, 774, 644)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.3056, 0) + 97, Round(Parent.Width * 0.3906, 0) - 25)
+              Height: =If(App.Width < 1024, 58, 40)
               Color: =RGBA(91,99,112,1)
               Size: =11
               Visible: =Coalesce(varPayTab, "inv") = "inv"
@@ -890,10 +902,10 @@
             Properties:
               Text: |-
                 ="From active members, plan prices and hours this month (facility time). Bank (ACH) pays the list price; card adds 3% (Q-M1 default); legacy plans already include the fee. Late fee $99 after the due date (Q-13: grace to the 5th is open)."
-              X: =20
-              Y: =78
-              Width: =1310
-              Height: =44
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
+              Y: =If(App.Width < 600, 118, App.Width < 1024, 64, 46)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Parent.Width - 32, Round(Parent.Width * 0.9879, 0) - 40)
+              Height: =If(App.Width < 600, 134, App.Width < 1024, 77, App.Width < 1280, 58, 44)
               Color: =RGBA(96,94,92,1)
               Size: =11
               Visible: =Coalesce(varPayTab, "inv") = "exp"
@@ -901,10 +913,10 @@
             Control: Classic/Button
             Properties:
               Text: =""
-              X: =24
-              Y: =130
-              Width: =316
-              Height: =96
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 24)
+              Y: =If(App.Width < 600, 260, App.Width < 1024, 149, App.Width < 1280, 112, 98)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.25, 0) - 23)
+              Height: =If(App.Width < 1024, 106, App.Width < 1280, 170, 102)
               DisplayMode: =DisplayMode.Disabled
               Fill: =RGBA(255,255,255,0.64)
               DisabledFill: =RGBA(255,255,255,0.64)
@@ -921,9 +933,9 @@
             Control: Label
             Properties:
               Text: ="Expected monthly membership"
-              X: =44
-              Y: =140
-              Width: =276
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 44)
+              Y: =If(App.Width < 600, 272, App.Width < 1024, 161, App.Width < 1280, 122, 108)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
               Height: =22
               Color: =RGBA(91,99,112,1)
               Size: =12
@@ -933,10 +945,10 @@
             Control: Label
             Properties:
               Text: ="$" & Text(Round(Sum(payGal.AllItems, Monthly), 2), "#,##0.00")
-              X: =44
-              Y: =162
-              Width: =276
-              Height: =40
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 44)
+              Y: =If(App.Width < 600, 294, App.Width < 1024, 183, App.Width < 1280, 144, 130)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
+              Height: =If(App.Width < 1024, 40, App.Width < 1280, 89, 40)
               Color: =RGBA(15,76,92,1)
               Size: =28
               FontWeight: =FontWeight.Bold
@@ -945,10 +957,10 @@
             Control: Label
             Properties:
               Text: ="plan price, plus 3% for card payers"
-              X: =44
-              Y: =202
-              Width: =276
-              Height: =20
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 44)
+              Y: =If(App.Width < 600, 334, App.Width < 1024, 223, App.Width < 1280, 233, 170)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
+              Height: =If(App.Width < 1024, 20, App.Width < 1280, 39, 20)
               Color: =RGBA(91,99,112,1)
               Size: =11
               Visible: =Coalesce(varPayTab, "inv") = "exp"
@@ -956,10 +968,10 @@
             Control: Classic/Button
             Properties:
               Text: =""
-              X: =356
-              Y: =130
-              Width: =316
-              Height: =96
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.25, 0) + 17)
+              Y: =If(App.Width < 600, 376, App.Width < 1024, 149, App.Width < 1280, 112, 98)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.25, 0) - 23)
+              Height: =If(App.Width < 1024, 106, App.Width < 1280, 170, 102)
               DisplayMode: =DisplayMode.Disabled
               Fill: =RGBA(255,255,255,0.64)
               DisabledFill: =RGBA(255,255,255,0.64)
@@ -976,9 +988,9 @@
             Control: Label
             Properties:
               Text: ="Extra hours so far (estimate)"
-              X: =376
-              Y: =140
-              Width: =276
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 16, Round(Parent.Width * 0.25, 0) + 37)
+              Y: =If(App.Width < 600, 388, App.Width < 1024, 161, App.Width < 1280, 122, 108)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
               Height: =22
               Color: =RGBA(91,99,112,1)
               Size: =12
@@ -988,10 +1000,10 @@
             Control: Label
             Properties:
               Text: ="$" & Text(Round(Sum(payGal.AllItems, Extra), 2), "#,##0.00")
-              X: =376
-              Y: =162
-              Width: =276
-              Height: =40
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 16, Round(Parent.Width * 0.25, 0) + 37)
+              Y: =If(App.Width < 600, 410, App.Width < 1024, 183, App.Width < 1280, 144, 130)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
+              Height: =If(App.Width < 1024, 40, App.Width < 1280, 89, 40)
               Color: =RGBA(15,76,92,1)
               Size: =28
               FontWeight: =FontWeight.Bold
@@ -1000,10 +1012,10 @@
             Control: Label
             Properties:
               Text: ="billed with the next payment; none at booking"
-              X: =376
-              Y: =202
-              Width: =276
-              Height: =20
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 16, Round(Parent.Width * 0.25, 0) + 37)
+              Y: =If(App.Width < 600, 450, App.Width < 1024, 223, App.Width < 1280, 233, 170)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
+              Height: =If(App.Width < 1024, 20, App.Width < 1280, 39, 20)
               Color: =RGBA(91,99,112,1)
               Size: =11
               Visible: =Coalesce(varPayTab, "inv") = "exp"
@@ -1011,10 +1023,10 @@
             Control: Classic/Button
             Properties:
               Text: =""
-              X: =688
-              Y: =130
-              Width: =316
-              Height: =96
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, Round(Parent.Width * 0.5, 0) + 10)
+              Y: =If(App.Width < 600, 492, App.Width < 1024, 265, App.Width < 1280, 112, 98)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.25, 0) - 23)
+              Height: =If(App.Width < 1024, 106, App.Width < 1280, 170, 102)
               DisplayMode: =DisplayMode.Disabled
               Fill: =RGBA(255,255,255,0.64)
               DisabledFill: =RGBA(255,255,255,0.64)
@@ -1031,9 +1043,9 @@
             Control: Label
             Properties:
               Text: ="Members without a known price"
-              X: =708
-              Y: =140
-              Width: =276
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, Round(Parent.Width * 0.5, 0) + 30)
+              Y: =If(App.Width < 600, 504, App.Width < 1024, 277, App.Width < 1280, 122, 108)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
               Height: =22
               Color: =RGBA(91,99,112,1)
               Size: =12
@@ -1043,10 +1055,10 @@
             Control: Label
             Properties:
               Text: =Text(CountRows(Filter(payGal.AllItems, !Priced)))
-              X: =708
-              Y: =162
-              Width: =276
-              Height: =40
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, Round(Parent.Width * 0.5, 0) + 30)
+              Y: =If(App.Width < 600, 526, App.Width < 1024, 299, App.Width < 1280, 144, 130)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
+              Height: =If(App.Width < 1024, 40, App.Width < 1280, 89, 40)
               Color: =RGBA(15,76,92,1)
               Size: =28
               FontWeight: =FontWeight.Bold
@@ -1056,10 +1068,10 @@
             Properties:
               Text: |-
                 ="plan not in the price table: confirm with Flavors"
-              X: =708
-              Y: =202
-              Width: =276
-              Height: =20
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, Round(Parent.Width * 0.5, 0) + 30)
+              Y: =If(App.Width < 600, 566, App.Width < 1024, 339, App.Width < 1280, 233, 170)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
+              Height: =If(App.Width < 1024, 20, App.Width < 1280, 39, 20)
               Color: =RGBA(91,99,112,1)
               Size: =11
               Visible: =Coalesce(varPayTab, "inv") = "exp"
@@ -1067,10 +1079,10 @@
             Control: Classic/Button
             Properties:
               Text: =""
-              X: =1020
-              Y: =130
-              Width: =316
-              Height: =96
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.75, 0) + 3)
+              Y: =If(App.Width < 600, 608, App.Width < 1024, 265, App.Width < 1280, 112, 98)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.25, 0) - 23)
+              Height: =If(App.Width < 1024, 106, App.Width < 1280, 151, 102)
               DisplayMode: =DisplayMode.Disabled
               Fill: =RGBA(255,255,255,0.64)
               DisabledFill: =RGBA(255,255,255,0.64)
@@ -1087,9 +1099,9 @@
             Control: Label
             Properties:
               Text: ="Active members"
-              X: =1040
-              Y: =140
-              Width: =276
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 16, Round(Parent.Width * 0.75, 0) + 23)
+              Y: =If(App.Width < 600, 620, App.Width < 1024, 277, App.Width < 1280, 122, 108)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
               Height: =22
               Color: =RGBA(91,99,112,1)
               Size: =12
@@ -1099,10 +1111,10 @@
             Control: Label
             Properties:
               Text: =Text(CountRows(payGal.AllItems))
-              X: =1040
-              Y: =162
-              Width: =276
-              Height: =40
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 16, Round(Parent.Width * 0.75, 0) + 23)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 299, App.Width < 1280, 144, 130)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
+              Height: =If(App.Width < 1024, 40, App.Width < 1280, 89, 40)
               Color: =RGBA(15,76,92,1)
               Size: =28
               FontWeight: =FontWeight.Bold
@@ -1111,9 +1123,9 @@
             Control: Label
             Properties:
               Text: ="with a collection day 1-15"
-              X: =1040
-              Y: =202
-              Width: =276
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 16, Round(Parent.Width * 0.75, 0) + 23)
+              Y: =If(App.Width < 600, 682, App.Width < 1024, 339, App.Width < 1280, 233, 170)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 44, Round(Parent.Width * 0.25, 0) - 63)
               Height: =20
               Color: =RGBA(91,99,112,1)
               Size: =11
@@ -1122,9 +1134,9 @@
             Control: Label
             Properties:
               Text: ="By member (this month)"
-              X: =20
-              Y: =242
-              Width: =640
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
+              Y: =If(App.Width < 600, 724, App.Width < 1024, 381, App.Width < 1280, 298, 216)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.5814, 0) - 41, App.Width < 1024, Round(Parent.Width * 0.5814, 0) - 46, App.Width < 1280, Round(Parent.Width * 0.5614, 0) - 36, 640)
               Height: =30
               Color: =RGBA(31,31,31,1)
               FontWeight: =FontWeight.Semibold
@@ -1135,11 +1147,11 @@
             Properties:
               Items: |-
                 =With({p: With({u: DateAdd(Now(), TimeZoneOffset(Now()), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, Text(DateAdd(u, -If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5), TimeUnit.Hours), "yyyy-mm")))}, ForAll(Filter(AvenueMembers, FacilityId = "flavors-hyattsville", Status.Value = "Active") As m, With({pl: LookUp(AvenuePlans, PlanId = m.PlanId), used: Coalesce(Sum(Filter(AvenueHoursLedger, MemberId = m.MemberId, Period = p), Hours), 0)}, With({pr: LookUp(Table({K: "emerging-10", P: 800, F: false}, {K: "emerging-20", P: 1400, F: false}, {K: "emerging-40", P: 2400, F: false}, {K: "emerging-80", P: 4000, F: false}, {K: "mobile kitchen-10", P: 600, F: false}, {K: "mobile kitchen-20", P: 1100, F: false}, {K: "mobile kitchen-40", P: 1600, F: false}, {K: "mobile kitchen-80", P: 2400, F: false}, {K: "legacy-launch", P: 424, F: true}, {K: "legacy: emerging-10a", P: 742, F: true}, {K: "legacy: emerging-10b", P: 515, F: true}, {K: "legacy: emerging-10c", P: 530, F: true}, {K: "legacy: emerging-10d", P: 721, F: true}, {K: "legacy: emerging-10e", P: 550, F: true}, {K: "legacy-mobile kitchen -10a", P: 550, F: true}, {K: "legacy-mobile kitchen -10b", P: 636, F: true}, {K: "legacy-mobile kitchen -10c", P: 530, F: true}, {K: "legacy-mobile kitchen -10d", P: 515, F: true}), K = Lower(Trim(Coalesce(pl.Title, ""))))}, {Biz: Coalesce(m.BusinessName, m.MemberId), Plan: Coalesce(pl.Title, "no plan"), Day: m.CollectionDay, Priced: !IsBlank(pr), Monthly: If(IsBlank(pr), 0, pr.P * If(pr.F || m.PayMethod.Value = "Bank", 1, 1.03)), FeeIn: !IsBlank(pr) && pr.F, Used: used, Allow: Coalesce(pl.MonthlyHours, 0), Over: Max(0, used - Coalesce(pl.MonthlyHours, 0)), Rate: Coalesce(pl.ExtraHourRate, 0), Extra: Max(0, used - Coalesce(pl.MonthlyHours, 0)) * Coalesce(pl.ExtraHourRate, 0) * If(m.PayMethod.Value = "Bank", 1, 1.03)})))) 
-              X: =20
-              Y: =276
-              Width: =780
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
+              Y: =If(App.Width < 600, 791, App.Width < 1024, 427, App.Width < 1280, 332, 250)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5814, 0) + 13, Round(Parent.Width * 0.6094, 0) - 39)
               Height: =430
-              TemplateSize: =64
+              TemplateSize: =If(App.Width < 600, 134, App.Width < 1024, 117, App.Width < 1280, 76, 64)
               Fill: =RGBA(0,0,0,0)
               BorderThickness: =0
               TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
@@ -1150,29 +1162,29 @@
                   Properties:
                     Text: =ThisItem.Biz & " · " & ThisItem.Plan
                     X: =8
-                    Y: =4
-                    Width: =520
-                    Height: =28
+                    Y: =If(App.Width < 1024, 6, 0)
+                    Width: =If(App.Width < 600, Parent.TemplateWidth - 16, App.Width < 1024, Round(Parent.TemplateWidth * 0.8636, 0) - 123, Round(Parent.TemplateWidth * 0.7222, 0) - 23)
+                    Height: =If(App.Width < 600, 42, App.Width < 1024, 63, 28)
                     Color: =RGBA(31,31,31,1)
                     FontWeight: =FontWeight.Semibold
               - payRowMeta:
                   Control: Label
                   Properties:
                     Text: =If(ThisItem.Priced, "$" & Text(Round(ThisItem.Monthly, 2), "#,##0.00") & If(ThisItem.FeeIn, " (fee included)", ""), "price unknown") & " · due day " & Coalesce(Text(ThisItem.Day), "not set") & " · " & Text(Round(ThisItem.Used, 1)) & " of " & Text(ThisItem.Allow) & " h used"
-                    X: =8
-                    Y: =34
-                    Width: =640
-                    Height: =24
+                    X: =If(App.Width < 1024, 8, Round(Parent.TemplateWidth * 0.0103, 0))
+                    Y: =If(App.Width < 600, 86, App.Width < 1024, 69, 30)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, Round(Parent.TemplateWidth * 0.8205, 0))
+                    Height: =If(App.Width < 1280, 42, 24)
                     Color: =If(ThisItem.Priced, RGBA(96,94,92,1), RGBA(164,38,44,1))
                     Size: =12
               - payRowExtra:
                   Control: Label
                   Properties:
                     Text: =If(ThisItem.Over > 0, "+$" & Text(Round(ThisItem.Extra, 2), "#,##0.00") & " extra (" & Text(Round(ThisItem.Over, 1)) & " h)", "")
-                    X: =560
-                    Y: =4
-                    Width: =200
-                    Height: =28
+                    X: =If(App.Width < 600, 8, App.Width < 1024, Round(Parent.TemplateWidth * 0.8636, 0) - 107, Round(Parent.TemplateWidth * 0.7222, 0) + 9)
+                    Y: =If(App.Width < 600, 58, App.Width < 1024, 6, 0)
+                    Width: =If(App.Width < 600, Parent.TemplateWidth - 16, App.Width < 1024, Round(Parent.TemplateWidth * 0.1364, 0) + 99, Round(Parent.TemplateWidth * 0.2778, 0) - 9)
+                    Height: =If(App.Width < 600, 28, App.Width < 1024, 42, 28)
                     Color: =RGBA(164,38,44,1)
                     Size: =12
                     Align: =Align.Right
@@ -1181,18 +1193,18 @@
                   Properties:
                     Text: =""
                     X: =8
-                    Y: =63
-                    Width: =748
+                    Y: =Parent.TemplateHeight - 1
+                    Width: =Parent.TemplateWidth - 32
                     Height: =1
                     Fill: =RGBA(225,228,233,1)
         - paySel:
             Control: Label
             Properties:
               Text: =If(IsBlank(payGal.Selected), "Select a member", payGal.Selected.Biz)
-              X: =830
-              Y: =242
-              Width: =500
-              Height: =30
+              X: =If(App.Width < 600, Round(Parent.Width * 0.5814, 0) - 21, App.Width < 1024, Round(Parent.Width * 0.5814, 0) - 22, App.Width < 1280, Round(Parent.Width * 0.5614, 0) + 8, Parent.Width - 520)
+              Y: =If(App.Width < 600, 724, App.Width < 1024, 381, App.Width < 1280, 298, 216)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.4186, 0) + 9, App.Width < 1024, Round(Parent.Width * 0.4186, 0) + 6, App.Width < 1280, Round(Parent.Width * 0.4386, 0) - 28, 500)
+              Height: =If(App.Width < 600, 63, App.Width < 1024, 42, 30)
               Color: =RGBA(31,31,31,1)
               FontWeight: =FontWeight.Semibold
               Visible: =Coalesce(varPayTab, "inv") = "exp"
@@ -1201,10 +1213,10 @@
             Properties:
               Text: |-
                 =If(IsBlank(payGal.Selected), "", "Plan " & payGal.Selected.Plan & Char(10) & "Monthly: " & If(payGal.Selected.Priced, "$" & Text(Round(payGal.Selected.Monthly, 2), "#,##0.00"), "price unknown") & Char(10) & "Extra hours: " & Text(Round(payGal.Selected.Over, 1)) & " h at $" & Text(payGal.Selected.Rate) & "/h = $" & Text(Round(payGal.Selected.Extra, 2), "#,##0.00") & Char(10) & "Collected on day " & Coalesce(Text(payGal.Selected.Day), "not set") & ". A $99 late fee applies after the due date.")
-              X: =830
-              Y: =276
-              Width: =500
-              Height: =160
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5814, 0) + 37, Round(Parent.Width * 0.6094, 0) + 5)
+              Y: =If(App.Width < 600, 1231, App.Width < 1024, 427, App.Width < 1280, 332, 250)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.4186, 0) - 53, Round(Parent.Width * 0.3906, 0) - 25)
+              Height: =If(App.Width < 600, 198, App.Width < 1024, 307, 160)
               Color: =RGBA(31,31,31,1)
               Size: =13
               Visible: =Coalesce(varPayTab, "inv") = "exp"

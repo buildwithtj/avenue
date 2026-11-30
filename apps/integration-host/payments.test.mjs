@@ -305,11 +305,11 @@ test('import: dry run validates; apply creates customer, subscription anchored i
   assert.deepEqual(d.bridge.lists.AvenueMembers[0], { MemberId: 'keith@plates.com', FacilityId: 'flavors-hyattsville', BusinessName: 'Keith Plates', PlanId: 'legacy-launch', CollectionDay: 5, Status: 'Active', StripeCustomerId: 'cus_new', SubscriptionId: 'sub_imp', PayMethod: 'Bank', PaymentStatus: 'Current' });
 });
 
-test('test mode: PAYMENTS_REQUIRED=0 skips Checkout, applicant and member go to Onboarding, nothing charged', async () => {
+test('PaymentsRequired off (env fallback): skips Checkout, applicant and member go to Onboarding, nothing charged', async () => {
   const d = mkDeps({ paymentsRequired: false });
   const r = await bridgeRequest(req({ requestId: 'r9', kind: 'Join', author: 'T@Biz.com', payload: JOIN }), d);
-  assert.match(r.body.outcome, /payment skipped/); assert.equal(d.stripe.calls.some(c => c[0] === 'checkout'), false);
-  assert.equal(d.bridge.lists.AvenueApplicants[0].Stage, 'Onboarding'); assert.match(d.bridge.lists.AvenueApplicants[0].Note, /No money/);
+  assert.match(r.body.outcome, /Payment not required/); assert.equal(d.stripe.calls.some(c => c[0] === 'checkout'), false);
+  assert.equal(d.bridge.lists.AvenueApplicants[0].Stage, 'Onboarding'); assert.equal(d.bridge.lists.AvenueApplicants[0].Note, 'Payment not required');
   assert.equal(d.bridge.lists.AvenueMembers[0].Status, 'Onboarding'); assert.equal(d.bridge.lists.AvenueMembers[0].MemberId, 't@biz.com');
   const pub = mkDeps({ paymentsRequired: false }); const r2 = await bridgeRequest(req({ requestId: 'r10', kind: 'Join', author: 'u@biz.com', payload: JOIN }), pub);
   assert.equal(pub.bridge.lists.AvenueApplicants[0].Stage, 'Onboarding');

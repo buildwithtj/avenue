@@ -1,5 +1,15 @@
 # Status
 
+## 30 Nov 2026 (night, later) — staging is on 1.17.2.0 (bundle 16c4fee3): pre-redesign UI with square photo corners and the My bookings empty-box fix. Its source lives only in a temporary git worktree (see CHANGELOG); the main working tree holds the undeployed flagship redesign. Nothing committed since 6d0df3a. Client live portal unchanged (2.19.0.0).
+
+## 30 Nov 2026 (night) — staging is on 1.17.1.0 (bundle cd29359b) after a rollback. Flagship redesign of Home, My bookings and the shell is in source only (built as 1.18.0.0, 514 tests, not on staging); deploy only on the developer's word. Client live portal unchanged (2.19.0.0).
+
+## 30 Nov 2026 (evening) — staging 1.17.1.0 LIVE on the staging page (bundle cd29359b): Join shows progress and opens the account by itself. Reset flow fixed (case-insensitive site-user lookup). Open: server on the staging link is the old build (refuses a no-payment join); Join answer takes 20-60 s (flow trigger). Client live portal unchanged (2.19.0.0).
+
+## 30 Nov 2026 (later) — flows R3 saved and On; staging staff app published 15:51 (0 errors); check-in v2 proven from the staging portal. Report with gaps, blockers and test rows: docs/REPORT_30NOV.md. Client live portal and live staff app unchanged.
+
+## 30 Nov 2026 — staging 1.17.0.0 LIVE on the staging page (bundle 514e811a): facility switches, no-payment join, billing-off view, glass pass. Build round paused; state and resume order: docs/RESUME_30NOV.md. Staff app and flows unchanged. Client live portal unchanged (2.19.0.0).
+
 ## 29 Nov 2026 — staging 1.16.3.0 LIVE on the staging page (bundle 975be3bc): client check-in checklist, event checklists, required documents, HACCP form, UI pass. Client live portal unchanged (2.19.0.0). NOT done: flows for the new submissions, 5 proposed lists, staff screens paste, data load, member import (no e-mails yet), server deploy / live Stripe (runbook: docs/GO_LIVE_RUNBOOK_29NOV.md). Test rows to remove by id: AvenueBookingRequests 116, AvenueBookings 107 and the declined row for gaptest-ck29-1. 
 
 ## 29 Nov 2026 (server agent) — live-readiness code and runbook written, NOT deployed, no contact with the server, Stripe or Swift. Developer reports the client approved live Stripe (recorded in DECISIONS, written confirmation missing). Host now refuses live mode without `STRIPE_LIVE_APPROVED=1` + live config; e-mail off; see [GO_LIVE_RUNBOOK_29NOV.md](GO_LIVE_RUNBOOK_29NOV.md). Blocked on the client: live Connect identity document, real domain, Q-M5/Q-06/Q-02, member sheet. Swift: 8 units matched but Offline (newest reading months old), 9th sensor pending (Q-E1); the host now reports offline/stale counts and the newest reading time in `/api/health`.

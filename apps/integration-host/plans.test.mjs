@@ -60,12 +60,12 @@ test('validateJoin and lookupKey use the given plan list', () => {
   assert.equal(lookupKey('legacy-x', 'Card', p), 'avenue-legacy-x-bank');
 });
 
-test('startJoin reads plans from deps.plans (test mode, payment skipped)', async () => {
+test('startJoin reads plans from deps.plans (payment not required)', async () => {
   const writes = [];
   const deps = { nowSec: () => 1e9, paymentsRequired: false, plans: async () => plansFromRows(ROWS),
     bridge: { query: async () => [], upsert: async (list, k, key, fields) => { writes.push([list, fields]); return { id: 1 }; } } };
   const r = await startJoin({ email: 'a@b.com', input: JOIN, source: 'Portal' }, deps);
-  assert.match(r.outcome, /Test mode/);
+  assert.match(r.outcome, /Payment not required/);
   assert.equal(writes[0][1].PlanId, 'starter-5');
 });
 

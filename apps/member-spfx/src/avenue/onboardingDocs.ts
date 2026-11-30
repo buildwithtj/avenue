@@ -35,8 +35,8 @@ export const COI_COVERAGE: { type: string; limit: string }[] = [
 ];
 
 export const ONB_DOCS: IOnbDoc[] = [
-  { key: 'dl-front', type: 'Driver licence front', section: 'A', label: 'Driver\'s licence, front', help: 'A clear photo or scan of the FRONT of your driver\'s licence or government-issued photo ID. Both front and back are required; partial submissions are not accepted.' },
-  { key: 'dl-back', type: 'Driver licence back', section: 'A', label: 'Driver\'s licence, back', help: 'A clear photo or scan of the BACK of the same ID.' },
+  { key: 'dl-front', type: 'Government ID front', section: 'A', label: 'Driver\'s licence, front', help: 'A clear photo or scan of the FRONT of your driver\'s licence or government-issued photo ID. Both front and back are required; partial submissions are not accepted.' },
+  { key: 'dl-back', type: 'Government ID back', section: 'A', label: 'Driver\'s licence, back', help: 'A clear photo or scan of the BACK of the same ID.' },
   { key: 'wc', type: 'Workers comp or waiver', section: 'A', label: 'Worker\'s compensation', help: 'Send ONE of two. Option A (sole proprietors and exempt operators): the Certificate of Exemption or Exclusion from the Maryland Workers\' Compensation Commission portal. Option B (active policy): the Certificate of Compliance from your insurance carrier. Activation does not proceed until this is verified.' },
   { key: 'fsm-cert', type: 'Food safety manager', section: 'A', label: 'Food Service Manager (FSM) certificate', help: 'Your FSM certificate. The certificate and the card are two separate uploads and both are required. If you do not have one yet, tell the Flavors Admin Team before you apply.' },
   { key: 'fsm-card', type: 'Food manager card', section: 'A', label: 'Food Service Manager (FSM) card', help: 'The FSM card issued by the local health department. If you have finished your course but have no card yet, tell the Flavors Admin Team.' },

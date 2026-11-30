@@ -31,7 +31,7 @@
     Control: Label
     Properties:
       Text: ="◆"
-      X: =20
+      X: =If(App.Width < 1024, 12, 20)
       Y: =0
       Width: =20
       Height: =48
@@ -42,43 +42,55 @@
     Control: Label
     Properties:
       Text: ="Avenue · Flavors"
-      X: =40
+      X: =If(App.Width < 1024, 28, 40)
       Y: =0
-      Width: =200
+      Width: =If(App.Width < 1024, 130, 200)
       Height: =48
       Color: =RGBA(244,245,247,1)
-      Size: =16
+      Size: =If(App.Width < 1024, 14, 16)
       FontWeight: =FontWeight.Bold
       VerticalAlign: =VerticalAlign.Middle
 - nTitle:
     Control: Label
     Properties:
       Text: ="Notices"
-      X: =232
+      X: =If(App.Width < 1024, 168, 232)
       Y: =0
-      Width: =380
+      Width: =If(App.Width < 1024, App.Width - 180, 380)
       Height: =48
       Color: =RGBA(255,255,255,0.62)
-      Size: =13
+      Size: =If(App.Width < 1024, 11, 13)
       VerticalAlign: =VerticalAlign.Middle
+      Align: =If(App.Width < 1024, Align.Right, Align.Left)
+- nBotBar:
+    Control: Label
+    Properties:
+      Text: =""
+      X: =0
+      Y: =If(App.Width < 1024, App.Height - 56, App.Height)
+      Width: =App.Width
+      Height: =56
+      Color: =RGBA(31,31,31,1)
+      Fill: =RGBA(11,58,71,0.93)
+      Visible: =App.Width < 1024
 - nNavDashboard:
     Control: Classic/Button
     Properties:
       Text: ="Dashboard"
-      X: =App.Width - 668
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 0 / 6, 0) + 2, App.Width - 668)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen3)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -88,20 +100,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Bookings"
-      X: =App.Width - 560
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 1 / 6, 0) + 2, App.Width - 560)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen1)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -111,20 +123,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Members"
-      X: =App.Width - 452
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 2 / 6, 0) + 2, App.Width - 452)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen8)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -134,12 +146,12 @@
     Control: Classic/Button
     Properties:
       Text: ="Notices"
-      X: =App.Width - 344
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 3 / 6, 0) + 2, App.Width - 344)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen6)
-      Fill: =RGBA(255,255,255,0.20)
+      Fill: =If(App.Width < 1024, RGBA(60,104,116,1), RGBA(255,255,255,0.20))
       Color: =RGBA(255,255,255,1)
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
@@ -147,7 +159,7 @@
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Bold
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -157,9 +169,9 @@
     Control: Label
     Properties:
       Text: =""
-      X: =App.Width - 314
-      Y: =43
-      Width: =44
+      X: =If(App.Width < 1024, Round(App.Width * 3 / 6, 0) + Round(App.Width / 6 * 0.3, 0), App.Width - 314)
+      Y: =If(App.Width < 1024, App.Height - 8, 43)
+      Width: =If(App.Width < 1024, Round(App.Width / 6 * 0.4, 0), 44)
       Height: =3
       Color: =RGBA(31,31,31,1)
       Fill: =RGBA(201,162,77,1)
@@ -167,20 +179,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Setup"
-      X: =App.Width - 236
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 4 / 6, 0) + 2, App.Width - 236)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen11)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -190,20 +202,20 @@
     Control: Classic/Button
     Properties:
       Text: ="More"
-      X: =App.Width - 128
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 5 / 6, 0) + 2, App.Width - 128)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen12)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -225,9 +237,9 @@
     Variant: AutoLayout
     Properties:
       X: =0
-      Y: =64
+      Y: =If(App.Width < 1024, 48, 64)
       Width: =App.Width
-      Height: =App.Height - 64
+      Height: =If(App.Width < 1024, App.Height - 48 - 56, App.Height - 64)
       Fill: =RGBA(0, 0, 0, 0)
       PaddingTop: =Round((1 - Min(1, tm_notices.Value / 420)) * 22, 0)
       LayoutAlignItems: =LayoutAlignItems.Center
@@ -239,8 +251,8 @@
         Control: GroupContainer@1.3.0
         Variant: ManualLayout
         Properties:
-          Height: =720
-          Width: =1366
+          Height: =If(App.Width < 600, Max(App.Height - 48 - 56, 1527), App.Width < 1024, Max(App.Height - 48 - 56, 852), Max(App.Height - 64, 728))
+          Width: =Min(App.Width, 1500)
           AlignInContainer: =AlignInContainer.Center
           FillPortions: =0
           Fill: =RGBA(0, 0, 0, 0)
@@ -250,10 +262,10 @@
             Control: Classic/Button
             Properties:
               Text: =""
-              X: =24
-              Y: =0
-              Width: =640
-              Height: =688
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 24)
+              Y: =If(App.Width < 1024, 8, 0)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.4852, 0) - 11, Round(Parent.Width * 0.4916, 0) - 29)
+              Height: =If(App.Width < 600, 739, App.Width < 1024, 812, 688)
               DisplayMode: =DisplayMode.Disabled
               Fill: =RGBA(255,255,255,0.64)
               DisabledFill: =RGBA(255,255,255,0.64)
@@ -270,10 +282,10 @@
             Properties:
               Text: |-
                 =If(IsBlank(varNEdit), "Write a notice", "Editing draft: " & varNEdit.Title)
-              X: =44
-              Y: =12
-              Width: =560
-              Height: =34
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 44)
+              Y: =If(App.Width < 1024, 20, 12)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.4852, 0) - 35, Round(Parent.Width * 0.4588, 0) - 65)
+              Height: =If(App.Width < 1280, 66, 34)
               Color: =RGBA(15,76,92,1)
               Size: =20
               FontWeight: =FontWeight.Bold
@@ -281,10 +293,10 @@
             Control: Label
             Properties:
               Text: ="Publishing shows it to all members in the portal. Any e-mail only says there is a new notice (COM-02). Drafts stay private to staff."
-              X: =44
-              Y: =52
-              Width: =600
-              Height: =36
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 44)
+              Y: =If(App.Width < 1024, 92, App.Width < 1280, 84, 52)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.4852, 0) - 35, Round(Parent.Width * 0.4916, 0) - 69)
+              Height: =If(App.Width < 600, 58, App.Width < 1024, 77, 36)
               Color: =RGBA(91,99,112,1)
               Size: =11
         - nNoticeTitle:
@@ -292,10 +304,10 @@
             Properties:
               Default: =If(IsBlank(varNEdit), "", varNEdit.Title)
               HintText: ="Title"
-              X: =44
-              Y: =96
-              Width: =600
-              Height: =40
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 44)
+              Y: =If(App.Width < 600, 158, App.Width < 1024, 177, App.Width < 1280, 128, 96)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.4852, 0) - 35, Round(Parent.Width * 0.4916, 0) - 69)
+              Height: =If(App.Width < 1024, 44, 40)
               Size: =14
               BorderColor: =RGBA(225,228,233,1)
               BorderThickness: =1
@@ -307,9 +319,9 @@
               Default: =If(IsBlank(varNEdit), "", varNEdit.Body)
               HintText: ="Notice text"
               Mode: =TextMode.MultiLine
-              X: =44
-              Y: =144
-              Width: =600
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 44)
+              Y: =If(App.Width < 600, 210, App.Width < 1024, 229, App.Width < 1280, 176, 144)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.4852, 0) - 35, Round(Parent.Width * 0.4916, 0) - 69)
               Height: =200
               BorderColor: =RGBA(225,228,233,1)
               BorderThickness: =1
@@ -319,9 +331,9 @@
             Control: Label
             Properties:
               Text: ="Category"
-              X: =44
-              Y: =360
-              Width: =120
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 44)
+              Y: =If(App.Width < 600, 420, App.Width < 1024, 439, App.Width < 1280, 392, 360)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 28, App.Width < 1024, Round(Parent.Width * 0.2426, 0) - 22, 120)
               Height: =24
               Color: =RGBA(91,99,112,1)
               Size: =12
@@ -331,10 +343,10 @@
             Properties:
               Items: =["General", "Maintenance", "Schedule", "Urgent"]
               Default: =If(IsBlank(varNEdit), "General", Coalesce(varNEdit.Category.Value, "General"))
-              X: =44
-              Y: =386
-              Width: =190
-              Height: =36
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 44)
+              Y: =If(App.Width < 600, 478, App.Width < 1024, 497, App.Width < 1280, 416, 384)
+              Width: =If(App.Width < 600, Parent.Width - 146, App.Width < 1024, Round(Parent.Width * 0.4852, 0) - 35, App.Width < 1280, Round(Parent.Width * 0.4916, 0) - 327, 190)
+              Height: =If(App.Width < 1024, 44, 36)
               BorderColor: =RGBA(225,228,233,1)
               BorderThickness: =1
               Color: =RGBA(31,31,31,1)
@@ -343,9 +355,9 @@
             Control: Label
             Properties:
               Text: ="Pin to top"
-              X: =260
-              Y: =360
-              Width: =120
+              X: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) + 4, App.Width < 1024, Round(Parent.Width * 0.2426, 0) + 14, App.Width < 1280, 188, 260)
+              Y: =If(App.Width < 600, 420, App.Width < 1024, 439, App.Width < 1280, 392, 360)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 28, App.Width < 1024, Round(Parent.Width * 0.2426, 0) - 22, 120)
               Height: =24
               Color: =RGBA(91,99,112,1)
               Size: =12
@@ -354,17 +366,17 @@
             Control: Classic/Toggle
             Properties:
               Default: =If(IsBlank(varNEdit), false, Coalesce(varNEdit.Pinned, false))
-              X: =260
-              Y: =388
+              X: =If(App.Width < 600, Parent.Width - 114, App.Width < 1024, 28, App.Width < 1280, Round(Parent.Width * 0.4916, 0) - 259, 260)
+              Y: =If(App.Width < 600, 478, App.Width < 1024, 551, App.Width < 1280, 416, 384)
               Width: =90
-              Height: =30
+              Height: =If(App.Width < 1024, 44, 30)
         - nExpLbl:
             Control: Label
             Properties:
               Text: ="Hide after (hours)"
-              X: =380
-              Y: =360
-              Width: =200
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, App.Width < 1280, 308, 380)
+              Y: =If(App.Width < 600, 454, App.Width < 1024, 473, App.Width < 1280, 392, 360)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.4852, 0) - 35, App.Width < 1280, Round(Parent.Width * 0.4916, 0) - 333, 200)
               Height: =24
               Color: =RGBA(91,99,112,1)
               Size: =12
@@ -375,10 +387,10 @@
               Default: =If(IsBlank(varNEdit), "24", If(IsBlank(varNEdit.ExpiresAt), "", Text(Max(1, DateDiff(varNEdit.Modified, varNEdit.ExpiresAt, TimeUnit.Hours)))))
               HintText: ="Empty = keep"
               Format: =TextFormat.Number
-              X: =380
-              Y: =386
-              Width: =120
-              Height: =36
+              X: =If(App.Width < 600, 24, App.Width < 1024, 126, App.Width < 1280, Round(Parent.Width * 0.4916, 0) - 145, 380)
+              Y: =If(App.Width < 600, 532, App.Width < 1024, 551, App.Width < 1280, 416, 384)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.4615, 0) - 26, App.Width < 1024, Round(Parent.Width * 0.4852, 0) - 133, 120)
+              Height: =If(App.Width < 1024, 44, 36)
               BorderColor: =RGBA(225,228,233,1)
               BorderThickness: =1
               Color: =RGBA(31,31,31,1)
@@ -387,9 +399,9 @@
             Control: Label
             Properties:
               Text: ="24 h by default [PROPOSED, Q-R1]; empty keeps it until withdrawn. Expired notices are hidden, not deleted."
-              X: =508
-              Y: =382
-              Width: =140
+              X: =If(App.Width < 600, Round(Parent.Width * 0.4615, 0) + 6, App.Width < 1024, 28, 44)
+              Y: =If(App.Width < 600, 532, App.Width < 1024, 605, App.Width < 1280, 462, 430)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.5385, 0) - 30, App.Width < 1024, Round(Parent.Width * 0.4852, 0) - 35, 140)
               Height: =48
               Color: =RGBA(91,99,112,1)
               Size: =9
@@ -397,9 +409,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Publish"
-              X: =44
-              Y: =452
-              Width: =200
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 44)
+              Y: =If(App.Width < 600, 590, App.Width < 1024, 663, App.Width < 1280, 532, 500)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 28, App.Width < 1024, Round(Parent.Width * 0.2426, 0) - 22, 200)
               Height: =44
               OnSelect: |-
                 =If(!(!IsBlank(Trim(nNoticeTitle.Text)) && !IsBlank(Trim(nBody.Text)) && (IsBlank(Trim(nExpHours.Text)) || (IsNumeric(nExpHours.Text) && Value(nExpHours.Text) > 0))), Notify("Enter a title and the notice text; hide-after must be empty or a number of hours above 0.", NotificationType.Warning), IfError(Patch(AvenueNotices, Defaults(AvenueNotices), {Title: Left(Trim(nNoticeTitle.Text), 255), Body: nBody.Text, FacilityId: "flavors-hyattsville", PublishedAt: Now(), Active: true, Category: {Value: nCategory.Selected.Value}, Pinned: nPinned.Value, ExpiresAt: If(IsBlank(Trim(nExpHours.Text)), Blank(), DateAdd(Now(), Value(nExpHours.Text), TimeUnit.Hours))}); If(!IsBlank(varNEdit), Remove(AvenueNoticeDrafts, LookUp(AvenueNoticeDrafts, ID = varNEdit.ID))); Set(varNEdit, Blank()); Reset(nNoticeTitle); Reset(nBody); Reset(nCategory); Reset(nPinned); Reset(nExpHours); Notify("Notice published.", NotificationType.Success), Notify("Could not publish the notice.", NotificationType.Error)))
@@ -422,9 +434,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Save as draft"
-              X: =256
-              Y: =452
-              Width: =200
+              X: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) + 4, App.Width < 1024, Round(Parent.Width * 0.2426, 0) + 14, 256)
+              Y: =If(App.Width < 600, 590, App.Width < 1024, 663, App.Width < 1280, 532, 500)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 28, App.Width < 1024, Round(Parent.Width * 0.2426, 0) - 22, 200)
               Height: =44
               OnSelect: |-
                 =If(!(!IsBlank(Trim(nNoticeTitle.Text)) && !IsBlank(Trim(nBody.Text)) && (IsBlank(Trim(nExpHours.Text)) || (IsNumeric(nExpHours.Text) && Value(nExpHours.Text) > 0))), Notify("Enter a title and the notice text; hide-after must be empty or a number of hours above 0.", NotificationType.Warning), IfError(Patch(AvenueNoticeDrafts, If(IsBlank(varNEdit), Defaults(AvenueNoticeDrafts), LookUp(AvenueNoticeDrafts, ID = varNEdit.ID)), {Title: Left(Trim(nNoticeTitle.Text), 255), Body: nBody.Text, FacilityId: "flavors-hyattsville", State: {Value: "Draft"}, Category: {Value: nCategory.Selected.Value}, Pinned: nPinned.Value, ExpiresAt: If(IsBlank(Trim(nExpHours.Text)), Blank(), DateAdd(Now(), Value(nExpHours.Text), TimeUnit.Hours))}); Set(varNEdit, Blank()); Reset(nNoticeTitle); Reset(nBody); Reset(nCategory); Reset(nPinned); Reset(nExpHours); Notify("Draft saved. Members cannot see it.", NotificationType.Success), Notify("Could not save the draft.", NotificationType.Error)))
@@ -451,9 +463,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Stop editing"
-              X: =468
-              Y: =452
-              Width: =176
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 468)
+              Y: =If(App.Width < 600, 644, App.Width < 1024, 717, App.Width < 1280, 532, 500)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.4852, 0) - 35, 176)
               Height: =44
               OnSelect: =Set(varNEdit, Blank()); Reset(nNoticeTitle); Reset(nBody); Reset(nCategory); Reset(nPinned); Reset(nExpHours)
               Fill: =RGBA(255,255,255,1)
@@ -479,10 +491,10 @@
             Control: Label
             Properties:
               Text: ="Stop editing keeps the draft as it was last saved."
-              X: =44
-              Y: =504
-              Width: =600
-              Height: =24
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 44)
+              Y: =If(App.Width < 600, 696, App.Width < 1024, 769, App.Width < 1280, 584, 552)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.4852, 0) - 35, Round(Parent.Width * 0.4916, 0) - 69)
+              Height: =If(App.Width < 1024, 39, 24)
               Color: =RGBA(91,99,112,1)
               Size: =11
               Visible: =!IsBlank(varNEdit)
@@ -490,10 +502,10 @@
             Control: Classic/Button
             Properties:
               Text: =""
-              X: =680
-              Y: =0
-              Width: =662
-              Height: =336
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.4852, 0) + 13, Round(Parent.Width * 0.4916, 0) + 11)
+              Y: =If(App.Width < 600, 757, App.Width < 1024, 8, 0)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5148, 0) - 29, Round(Parent.Width * 0.5084, 0) - 31)
+              Height: =If(App.Width < 1024, 364, 340)
               DisplayMode: =DisplayMode.Disabled
               Fill: =RGBA(255,255,255,0.64)
               DisabledFill: =RGBA(255,255,255,0.64)
@@ -509,10 +521,10 @@
             Control: Label
             Properties:
               Text: ="Published (members can read these)"
-              X: =700
-              Y: =12
-              Width: =620
-              Height: =30
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.4852, 0) + 25, Round(Parent.Width * 0.501, 0) + 18)
+              Y: =If(App.Width < 600, 769, App.Width < 1024, 20, 12)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5148, 0) - 53, Round(Parent.Width * 0.488, 0) - 45)
+              Height: =If(App.Width < 1024, 54, 30)
               Color: =RGBA(15,76,92,1)
               Size: =16
               FontWeight: =FontWeight.Bold
@@ -521,11 +533,11 @@
             Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
             Properties:
               Items: =SortByColumns(Filter(AvenueNotices, Active = true), "Pinned", SortOrder.Descending, "PublishedAt", SortOrder.Descending)
-              X: =688
-              Y: =52
-              Width: =646
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.4852, 0) + 25, Round(Parent.Width * 0.4916, 0) + 19)
+              Y: =If(App.Width < 600, 833, App.Width < 1024, 84, 52)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5148, 0) - 53, Round(Parent.Width * 0.5084, 0) - 47)
               Height: =276
-              TemplateSize: =76
+              TemplateSize: =If(App.Width < 1024, 165, App.Width < 1280, 105, 76)
               Fill: =RGBA(0,0,0,0)
               BorderThickness: =0
               TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
@@ -535,9 +547,9 @@
                   Properties:
                     Text: =ThisItem.Title
                     X: =8
-                    Y: =6
-                    Width: =400
-                    Height: =28
+                    Y: =If(App.Width < 1024, 6, 0)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, Parent.TemplateWidth - 228)
+                    Height: =If(App.Width < 1280, 45, 28)
                     Color: =RGBA(31,31,31,1)
                     FontWeight: =FontWeight.Bold
                     Size: =13
@@ -546,19 +558,19 @@
                   Properties:
                     Text: =If(ThisItem.Pinned = true, "PINNED · ", "") & Coalesce(ThisItem.Category.Value, "General") & " · " & Text(ThisItem.PublishedAt, "d mmm yyyy, h:mm AM/PM") & If(IsBlank(ThisItem.ExpiresAt), "", If(ThisItem.ExpiresAt < Now(), " · EXPIRED (hidden from members)", " · hides " & Text(ThisItem.ExpiresAt, "d mmm, h:mm AM/PM")))
                     X: =8
-                    Y: =36
-                    Width: =400
-                    Height: =34
+                    Y: =If(App.Width < 1024, 51, App.Width < 1280, 47, 30)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, Parent.TemplateWidth - 228)
+                    Height: =If(App.Width < 1280, 54, 34)
                     Color: =RGBA(91,99,112,1)
                     Size: =10
               - nEdit:
                   Control: Classic/Button
                   Properties:
                     Text: ="Edit"
-                    X: =420
-                    Y: =20
+                    X: =If(App.Width < 1024, 8, Parent.TemplateWidth - 208)
+                    Y: =If(App.Width < 1024, 115, 0)
                     Width: =80
-                    Height: =34
+                    Height: =If(App.Width < 1024, 44, 34)
                     Size: =12
                     FontWeight: =FontWeight.Semibold
                     RadiusTopLeft: =8
@@ -576,10 +588,10 @@
                   Control: Classic/Button
                   Properties:
                     Text: ="Withdraw"
-                    X: =508
-                    Y: =20
-                    Width: =120
-                    Height: =34
+                    X: =If(App.Width < 1024, 96, Parent.TemplateWidth - 120)
+                    Y: =If(App.Width < 1024, 115, 0)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 104, 120)
+                    Height: =If(App.Width < 1024, 44, 34)
                     Size: =12
                     FontWeight: =FontWeight.Semibold
                     RadiusTopLeft: =8
@@ -602,18 +614,18 @@
                   Properties:
                     Text: =""
                     X: =8
-                    Y: =75
-                    Width: =614
+                    Y: =Parent.TemplateHeight - 1
+                    Width: =Parent.TemplateWidth - 32
                     Height: =1
                     Fill: =RGBA(225,228,233,1)
         - nPanelDrafts:
             Control: Classic/Button
             Properties:
               Text: =""
-              X: =680
-              Y: =352
-              Width: =662
-              Height: =336
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.4852, 0) + 13, Round(Parent.Width * 0.4916, 0) + 11)
+              Y: =If(App.Width < 600, 1131, App.Width < 1024, 382, 356)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5148, 0) - 29, Round(Parent.Width * 0.5084, 0) - 31)
+              Height: =If(App.Width < 1024, 364, 340)
               DisplayMode: =DisplayMode.Disabled
               Fill: =RGBA(255,255,255,0.64)
               DisabledFill: =RGBA(255,255,255,0.64)
@@ -629,10 +641,10 @@
             Control: Label
             Properties:
               Text: ="Drafts and withdrawn (staff only)"
-              X: =700
-              Y: =364
-              Width: =620
-              Height: =30
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.4852, 0) + 25, Round(Parent.Width * 0.501, 0) + 18)
+              Y: =If(App.Width < 600, 1143, App.Width < 1024, 394, 368)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5148, 0) - 53, Round(Parent.Width * 0.488, 0) - 45)
+              Height: =If(App.Width < 1024, 54, 30)
               Color: =RGBA(15,76,92,1)
               Size: =16
               FontWeight: =FontWeight.Bold
@@ -641,11 +653,11 @@
             Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
             Properties:
               Items: =SortByColumns(AvenueNoticeDrafts, "Created", SortOrder.Descending)
-              X: =688
-              Y: =404
-              Width: =646
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.4852, 0) + 25, Round(Parent.Width * 0.4916, 0) + 19)
+              Y: =If(App.Width < 600, 1207, App.Width < 1024, 458, 408)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.5148, 0) - 53, Round(Parent.Width * 0.5084, 0) - 47)
               Height: =276
-              TemplateSize: =76
+              TemplateSize: =If(App.Width < 1024, 219, App.Width < 1280, 105, 76)
               Fill: =RGBA(0,0,0,0)
               BorderThickness: =0
               TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
@@ -655,9 +667,9 @@
                   Properties:
                     Text: =ThisItem.Title
                     X: =8
-                    Y: =6
-                    Width: =350
-                    Height: =28
+                    Y: =If(App.Width < 1024, 6, 0)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, Parent.TemplateWidth - 276)
+                    Height: =If(App.Width < 1280, 45, 28)
                     Color: =RGBA(31,31,31,1)
                     FontWeight: =FontWeight.Bold
                     Size: =13
@@ -666,19 +678,19 @@
                   Properties:
                     Text: =Coalesce(ThisItem.Category.Value, "General") & If(ThisItem.Pinned = true, " · pinned", "") & " · " & ThisItem.State.Value & If(ThisItem.State.Value = "Withdrawn", " · by " & ThisItem.WithdrawnBy & " " & Text(ThisItem.WithdrawnAt, "d mmm, h:mm AM/PM"), " · saved " & Text(ThisItem.Modified, "d mmm, h:mm AM/PM"))
                     X: =8
-                    Y: =36
-                    Width: =350
-                    Height: =34
+                    Y: =If(App.Width < 1024, 51, App.Width < 1280, 47, 30)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, Parent.TemplateWidth - 276)
+                    Height: =If(App.Width < 1280, 54, 34)
                     Color: =RGBA(91,99,112,1)
                     Size: =10
               - nDrEdit:
                   Control: Classic/Button
                   Properties:
                     Text: ="Edit"
-                    X: =368
-                    Y: =20
-                    Width: =72
-                    Height: =34
+                    X: =If(App.Width < 1024, 8, Parent.TemplateWidth - 258)
+                    Y: =If(App.Width < 1024, 115, 0)
+                    Width: =If(App.Width < 1024, Round(Parent.TemplateWidth * 0.4444, 0) - 11, 72)
+                    Height: =If(App.Width < 1024, 44, 34)
                     Size: =12
                     FontWeight: =FontWeight.Semibold
                     RadiusTopLeft: =8
@@ -695,10 +707,10 @@
                   Control: Classic/Button
                   Properties:
                     Text: ="Publish"
-                    X: =448
-                    Y: =20
-                    Width: =90
-                    Height: =34
+                    X: =If(App.Width < 1024, Round(Parent.TemplateWidth * 0.4444, 0) + 5, Parent.TemplateWidth - 178)
+                    Y: =If(App.Width < 1024, 115, 0)
+                    Width: =If(App.Width < 1024, Round(Parent.TemplateWidth * 0.5556, 0) - 13, 90)
+                    Height: =If(App.Width < 1024, 44, 34)
                     Size: =12
                     FontWeight: =FontWeight.Semibold
                     Fill: =RGBA(201,162,77,1)
@@ -716,10 +728,10 @@
                   Control: Classic/Button
                   Properties:
                     Text: ="Delete"
-                    X: =546
-                    Y: =20
-                    Width: =80
-                    Height: =34
+                    X: =If(App.Width < 1024, 8, Parent.TemplateWidth - 80)
+                    Y: =If(App.Width < 1024, 169, 0)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, 80)
+                    Height: =If(App.Width < 1024, 44, 34)
                     Size: =12
                     FontWeight: =FontWeight.Semibold
                     RadiusTopLeft: =8
@@ -741,7 +753,7 @@
                   Properties:
                     Text: =""
                     X: =8
-                    Y: =75
-                    Width: =614
+                    Y: =Parent.TemplateHeight - 1
+                    Width: =Parent.TemplateWidth - 32
                     Height: =1
                     Fill: =RGBA(225,228,233,1)

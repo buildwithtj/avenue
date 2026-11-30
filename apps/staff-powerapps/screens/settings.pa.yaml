@@ -31,7 +31,7 @@
     Control: Label
     Properties:
       Text: ="◆"
-      X: =20
+      X: =If(App.Width < 1024, 12, 20)
       Y: =0
       Width: =20
       Height: =48
@@ -42,43 +42,55 @@
     Control: Label
     Properties:
       Text: ="Avenue · Flavors"
-      X: =40
+      X: =If(App.Width < 1024, 28, 40)
       Y: =0
-      Width: =200
+      Width: =If(App.Width < 1024, 130, 200)
       Height: =48
       Color: =RGBA(244,245,247,1)
-      Size: =16
+      Size: =If(App.Width < 1024, 14, 16)
       FontWeight: =FontWeight.Bold
       VerticalAlign: =VerticalAlign.Middle
 - sTitle:
     Control: Label
     Properties:
       Text: ="Settings"
-      X: =232
+      X: =If(App.Width < 1024, 168, 232)
       Y: =0
-      Width: =380
+      Width: =If(App.Width < 1024, App.Width - 180, 380)
       Height: =48
       Color: =RGBA(255,255,255,0.62)
-      Size: =13
+      Size: =If(App.Width < 1024, 11, 13)
       VerticalAlign: =VerticalAlign.Middle
+      Align: =If(App.Width < 1024, Align.Right, Align.Left)
+- sBotBar:
+    Control: Label
+    Properties:
+      Text: =""
+      X: =0
+      Y: =If(App.Width < 1024, App.Height - 56, App.Height)
+      Width: =App.Width
+      Height: =56
+      Color: =RGBA(31,31,31,1)
+      Fill: =RGBA(11,58,71,0.93)
+      Visible: =App.Width < 1024
 - sNavDashboard:
     Control: Classic/Button
     Properties:
       Text: ="Dashboard"
-      X: =App.Width - 668
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 0 / 6, 0) + 2, App.Width - 668)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen3)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -88,20 +100,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Bookings"
-      X: =App.Width - 560
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 1 / 6, 0) + 2, App.Width - 560)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen1)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -111,20 +123,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Members"
-      X: =App.Width - 452
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 2 / 6, 0) + 2, App.Width - 452)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen8)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -134,20 +146,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Notices"
-      X: =App.Width - 344
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 3 / 6, 0) + 2, App.Width - 344)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen6)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -157,12 +169,12 @@
     Control: Classic/Button
     Properties:
       Text: ="Setup"
-      X: =App.Width - 236
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 4 / 6, 0) + 2, App.Width - 236)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen11)
-      Fill: =RGBA(255,255,255,0.20)
+      Fill: =If(App.Width < 1024, RGBA(60,104,116,1), RGBA(255,255,255,0.20))
       Color: =RGBA(255,255,255,1)
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
@@ -170,7 +182,7 @@
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Bold
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -180,9 +192,9 @@
     Control: Label
     Properties:
       Text: =""
-      X: =App.Width - 206
-      Y: =43
-      Width: =44
+      X: =If(App.Width < 1024, Round(App.Width * 4 / 6, 0) + Round(App.Width / 6 * 0.3, 0), App.Width - 206)
+      Y: =If(App.Width < 1024, App.Height - 8, 43)
+      Width: =If(App.Width < 1024, Round(App.Width / 6 * 0.4, 0), 44)
       Height: =3
       Color: =RGBA(31,31,31,1)
       Fill: =RGBA(201,162,77,1)
@@ -190,20 +202,20 @@
     Control: Classic/Button
     Properties:
       Text: ="More"
-      X: =App.Width - 128
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 5 / 6, 0) + 2, App.Width - 128)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen12)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -216,7 +228,7 @@
       X: =0
       Y: =48
       Width: =App.Width
-      Height: =32
+      Height: =If(App.Width < 1024, 48, 32)
       Color: =RGBA(31,31,31,1)
       Fill: =RGBA(255,255,255,0.58)
 - sTabEdge:
@@ -224,7 +236,7 @@
     Properties:
       Text: =""
       X: =0
-      Y: =80
+      Y: =If(App.Width < 1024, 95, 80)
       Width: =App.Width
       Height: =1
       Color: =RGBA(31,31,31,1)
@@ -233,10 +245,10 @@
     Control: Classic/Button
     Properties:
       Text: ="Setup"
-      X: =24
-      Y: =52
-      Width: =104
-      Height: =24
+      X: =If(App.Width < 1024, Round(App.Width * 0 / 2, 0) + 2, 24)
+      Y: =If(App.Width < 1024, 50, 52)
+      Width: =If(App.Width < 1024, Round(App.Width / 2, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 24)
       OnSelect: =Navigate(Screen11)
       Fill: =RGBA(0,0,0,0)
       Color: =RGBA(91,99,112,1)
@@ -256,10 +268,10 @@
     Control: Classic/Button
     Properties:
       Text: ="Settings"
-      X: =132
-      Y: =52
-      Width: =104
-      Height: =24
+      X: =If(App.Width < 1024, Round(App.Width * 1 / 2, 0) + 2, 132)
+      Y: =If(App.Width < 1024, 50, 52)
+      Width: =If(App.Width < 1024, Round(App.Width / 2, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 24)
       OnSelect: =Navigate(Screen10)
       Fill: =RGBA(15,76,92,0.10)
       Color: =RGBA(15,76,92,1)
@@ -291,9 +303,9 @@
     Variant: AutoLayout
     Properties:
       X: =0
-      Y: =88
+      Y: =If(App.Width < 1024, 96, 88)
       Width: =App.Width
-      Height: =App.Height - 88
+      Height: =If(App.Width < 1024, App.Height - 96 - 56, App.Height - 88)
       Fill: =RGBA(0, 0, 0, 0)
       PaddingTop: =Round((1 - Min(1, tm_settings.Value / 420)) * 22, 0)
       LayoutAlignItems: =LayoutAlignItems.Center
@@ -305,31 +317,61 @@
         Control: GroupContainer@1.3.0
         Variant: ManualLayout
         Properties:
-          Height: =680
-          Width: =1366
+          Height: =If(App.Width < 600, Max(App.Height - 96 - 56, 2194), App.Width < 1024, Max(App.Height - 96 - 56, 1586), App.Width < 1280, Max(App.Height - 88, 1454), Max(App.Height - 88, 1398))
+          Width: =Min(App.Width, 1500)
           AlignInContainer: =AlignInContainer.Center
           FillPortions: =0
           Fill: =RGBA(0, 0, 0, 0)
           DropShadow: =DropShadow.None
         Children:
+        - sPanelFac:
+            Control: Classic/Button
+            Properties:
+              Text: =""
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
+              Y: =If(App.Width < 1024, 8, 0)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Parent.Width - 32, Round(Parent.Width * 0.9879, 0) - 40)
+              Height: =If(App.Width < 600, 474, App.Width < 1024, 396, 400)
+              DisplayMode: =DisplayMode.Disabled
+              Fill: =RGBA(255,255,255,0.64)
+              DisabledFill: =RGBA(255,255,255,0.64)
+              DisabledColor: =RGBA(255,255,255,0.64)
+              BorderColor: =RGBA(15,76,92,0.10)
+              DisabledBorderColor: =RGBA(15,76,92,0.10)
+              BorderThickness: =1
+              RadiusTopLeft: =14
+              RadiusTopRight: =14
+              RadiusBottomLeft: =14
+              RadiusBottomRight: =14
+        - sFacHead:
+            Control: Label
+            Properties:
+              Text: ="Facility settings"
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 40)
+              Y: =If(App.Width < 1024, 20, 12)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Parent.Width - 56, Round(Parent.Width * 0.4667, 0) - 38)
+              Height: =30
+              Color: =RGBA(15,76,92,1)
+              Size: =16
+              FontWeight: =FontWeight.Bold
         - sHelp:
             Control: Label
             Properties:
               Text: ="Facility settings used by Avenue's automations. Defaults are proposals until Flavors confirms them (Q-10)."
-              X: =20
-              Y: =0
-              Width: =1300
-              Height: =30
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 40)
+              Y: =If(App.Width < 1024, 50, 44)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Parent.Width - 56, Round(Parent.Width * 0.9724, 0) - 78)
+              Height: =If(App.Width < 600, 63, App.Width < 1024, 42, 24)
               Color: =RGBA(96,94,92,1)
               Size: =12
         - sEntryLbl:
             Control: Label
             Properties:
               Text: ="Minutes after the start before a missing entry checklist is chased"
-              X: =20
-              Y: =40
-              Width: =640
-              Height: =24
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 40)
+              Y: =If(App.Width < 600, 121, App.Width < 1024, 100, 76)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Parent.Width - 56, Round(Parent.Width * 0.4979, 0) - 40)
+              Height: =If(App.Width < 600, 42, 24)
               Color: =RGBA(31,31,31,1)
               Size: =12
         - sEntry:
@@ -337,10 +379,10 @@
             Properties:
               Default: =Text(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").EntryGraceMinutes)
               Format: =TextFormat.Number
-              X: =20
-              Y: =65
-              Width: =160
-              Height: =36
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 40)
+              Y: =If(App.Width < 600, 163, App.Width < 1024, 124, 102)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Parent.Width - 56, 160)
+              Height: =If(App.Width < 1024, 44, 36)
               BorderColor: =RGBA(225,228,233,1)
               BorderThickness: =1
               Color: =RGBA(31,31,31,1)
@@ -349,10 +391,10 @@
             Control: Label
             Properties:
               Text: ="Minutes after the end before a missing exit checklist is chased"
-              X: =20
-              Y: =110
-              Width: =640
-              Height: =24
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 40)
+              Y: =If(App.Width < 600, 215, App.Width < 1024, 176, 146)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Parent.Width - 56, Round(Parent.Width * 0.4979, 0) - 40)
+              Height: =If(App.Width < 600, 42, 24)
               Color: =RGBA(31,31,31,1)
               Size: =12
         - sExit:
@@ -360,10 +402,10 @@
             Properties:
               Default: =Text(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").ExitGraceMinutes)
               Format: =TextFormat.Number
-              X: =20
-              Y: =135
-              Width: =160
-              Height: =36
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 40)
+              Y: =If(App.Width < 600, 257, App.Width < 1024, 200, 172)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Parent.Width - 56, 160)
+              Height: =If(App.Width < 1024, 44, 36)
               BorderColor: =RGBA(225,228,233,1)
               BorderThickness: =1
               Color: =RGBA(31,31,31,1)
@@ -372,10 +414,10 @@
             Control: Label
             Properties:
               Text: ="Staff alert e-mail (new requests, failed and overdue checklists). Empty = no staff e-mails."
-              X: =20
-              Y: =180
-              Width: =900
-              Height: =24
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 40)
+              Y: =If(App.Width < 600, 309, App.Width < 1024, 252, 216)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Parent.Width - 56, Round(Parent.Width * 0.7001, 0) - 56)
+              Height: =If(App.Width < 600, 63, App.Width < 1024, 42, 24)
               Color: =RGBA(31,31,31,1)
               Size: =12
         - sEmail:
@@ -383,10 +425,10 @@
             Properties:
               Default: =LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StaffAlertEmail
               HintText: ="management@example.com"
-              X: =20
-              Y: =205
-              Width: =640
-              Height: =36
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 40)
+              Y: =If(App.Width < 600, 372, App.Width < 1024, 294, 242)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Parent.Width - 56, Round(Parent.Width * 0.4979, 0) - 40)
+              Height: =If(App.Width < 1024, 44, 36)
               BorderColor: =RGBA(225,228,233,1)
               BorderThickness: =1
               Color: =RGBA(31,31,31,1)
@@ -395,10 +437,10 @@
             Control: Classic/Button
             Properties:
               Text: ="Save settings"
-              X: =20
-              Y: =260
-              Width: =200
-              Height: =40
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 40)
+              Y: =If(App.Width < 600, 426, App.Width < 1024, 348, 290)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Parent.Width - 56, 200)
+              Height: =If(App.Width < 1024, 44, 40)
               OnSelect: |-
                 =If(!(Value(sEntry.Text) >= 0 && Value(sEntry.Text) <= 240 && Value(sExit.Text) >= 0 && Value(sExit.Text) <= 240), Notify("Minutes must be between 0 and 240.", NotificationType.Warning), !IsBlank(Trim(sEmail.Text)) && !IsMatch(Trim(sEmail.Text), Match.Email), Notify("Enter a valid e-mail or leave it empty.", NotificationType.Warning), IfError(Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {EntryGraceMinutes: Value(sEntry.Text), ExitGraceMinutes: Value(sExit.Text), StaffAlertEmail: Lower(Trim(sEmail.Text))}); Refresh(AvenueFacilities); Notify("Settings saved.", NotificationType.Success), Notify("Could not save the settings.", NotificationType.Error)))
               Fill: =RGBA(201,162,77,1)
@@ -415,3 +457,413 @@
               RadiusTopRight: =8
               RadiusBottomLeft: =8
               RadiusBottomRight: =8
+        - sPanelSw:
+            Control: Classic/Button
+            Properties:
+              Text: =""
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
+              Y: =If(App.Width < 600, 492, App.Width < 1024, 414, 416)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Parent.Width - 32, Round(Parent.Width * 0.9879, 0) - 40)
+              Height: =If(App.Width < 600, 1065, App.Width < 1024, 614, App.Width < 1280, 488, 434)
+              DisplayMode: =DisplayMode.Disabled
+              Fill: =RGBA(255,255,255,0.64)
+              DisabledFill: =RGBA(255,255,255,0.64)
+              DisabledColor: =RGBA(255,255,255,0.64)
+              BorderColor: =RGBA(15,76,92,0.10)
+              DisabledBorderColor: =RGBA(15,76,92,0.10)
+              BorderThickness: =1
+              RadiusTopLeft: =14
+              RadiusTopRight: =14
+              RadiusBottomLeft: =14
+              RadiusBottomRight: =14
+        - sSwHead:
+            Control: Label
+            Properties:
+              Text: ="Switches"
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 40)
+              Y: =If(App.Width < 600, 504, App.Width < 1024, 426, 428)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Parent.Width - 56, Round(Parent.Width * 0.4667, 0) - 38)
+              Height: =30
+              Color: =RGBA(15,76,92,1)
+              Size: =16
+              FontWeight: =FontWeight.Bold
+        - sSwLocked:
+            Control: Label
+            Properties:
+              Text: ="You need the Manage members permission to change switches."
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 40)
+              Y: =If(App.Width < 600, 534, App.Width < 1024, 456, 460)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Parent.Width - 56, Round(Parent.Width * 0.7001, 0) - 56)
+              Height: =If(App.Width < 600, 39, 22)
+              Color: =RGBA(155,44,44,1)
+              Size: =11
+              Visible: =!(Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true))
+        - swPayLbl:
+            Control: Label
+            Properties:
+              Text: ="Payments required"
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 40)
+              Y: =If(App.Width < 600, 579, App.Width < 1024, 484, 488)
+              Width: =If(App.Width < 600, Parent.Width - 126, App.Width < 1024, Round(Parent.Width * 0.7143, 0) - 101, 300)
+              Height: =28
+              Color: =RGBA(15,76,92,1)
+              Size: =14
+              FontWeight: =FontWeight.Bold
+        - swPayState:
+            Control: Classic/Button
+            Properties:
+              Text: =If(Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").PaymentsRequired, false), "ON", "OFF")
+              X: =If(App.Width < 600, Parent.Width - 94, App.Width < 1024, Round(Parent.Width * 0.7143, 0) - 65, 350)
+              Y: =If(App.Width < 600, 579, App.Width < 1024, 484, 488)
+              Width: =70
+              Height: =26
+              DisplayMode: =DisplayMode.Disabled
+              Fill: =If(Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").PaymentsRequired, false), RGBA(220,232,235,1), RGBA(229,231,235,1))
+              DisabledFill: =If(Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").PaymentsRequired, false), RGBA(220,232,235,1), RGBA(229,231,235,1))
+              DisabledColor: =If(Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").PaymentsRequired, false), RGBA(15,76,92,1), RGBA(91,99,112,1))
+              Color: =If(Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").PaymentsRequired, false), RGBA(15,76,92,1), RGBA(91,99,112,1))
+              BorderThickness: =0
+              Size: =10
+              FontWeight: =FontWeight.Bold
+              RadiusTopLeft: =12
+              RadiusTopRight: =12
+              RadiusBottomLeft: =12
+              RadiusBottomRight: =12
+        - swPay:
+            Control: Classic/Toggle
+            Properties:
+              Default: =Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").PaymentsRequired, false)
+              OnChange: |-
+                =If(Self.Value = Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").PaymentsRequired, false), false, If(Self.Value, Set(varSwConfirm, "PaymentsRequired"), IfError(Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {PaymentsRequired: Self.Value}); Refresh(AvenueFacilities); Notify("Payments required: " & If(Self.Value, "ON", "OFF") & ".", NotificationType.Success), Notify("Could not save the switch.", NotificationType.Error); Reset(swPay))))
+              TrueText: ="ON"
+              FalseText: ="OFF"
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.7143, 0) + 13, 440)
+              Y: =If(App.Width < 600, 617, App.Width < 1024, 484, 488)
+              Width: =120
+              Height: =If(App.Width < 1024, 44, 30)
+              DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)), DisplayMode.Edit, DisplayMode.Disabled)
+        - swPayWhy:
+            Control: Label
+            Properties:
+              Text: |-
+                ="ON: a new member must complete Stripe checkout before onboarding continues. OFF: join skips payment (applicant and member go to Onboarding with the note Payment not required)."
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 40)
+              Y: =If(App.Width < 600, 661, App.Width < 1024, 528, 520)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Parent.Width - 56, Round(Parent.Width * 0.9646, 0) - 78)
+              Height: =If(App.Width < 600, 134, App.Width < 1024, 77, App.Width < 1280, 58, 40)
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+        - swBillLbl:
+            Control: Label
+            Properties:
+              Text: ="Stripe billing"
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 40)
+              Y: =If(App.Width < 600, 805, App.Width < 1024, 615, App.Width < 1280, 598, 580)
+              Width: =If(App.Width < 600, Parent.Width - 126, App.Width < 1024, Round(Parent.Width * 0.7143, 0) - 101, 300)
+              Height: =28
+              Color: =RGBA(15,76,92,1)
+              Size: =14
+              FontWeight: =FontWeight.Bold
+        - swBillState:
+            Control: Classic/Button
+            Properties:
+              Text: =If(Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StripeBillingOn, false), "ON", "OFF")
+              X: =If(App.Width < 600, Parent.Width - 94, App.Width < 1024, Round(Parent.Width * 0.7143, 0) - 65, 350)
+              Y: =If(App.Width < 600, 805, App.Width < 1024, 615, App.Width < 1280, 598, 580)
+              Width: =70
+              Height: =26
+              DisplayMode: =DisplayMode.Disabled
+              Fill: =If(Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StripeBillingOn, false), RGBA(220,232,235,1), RGBA(229,231,235,1))
+              DisabledFill: =If(Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StripeBillingOn, false), RGBA(220,232,235,1), RGBA(229,231,235,1))
+              DisabledColor: =If(Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StripeBillingOn, false), RGBA(15,76,92,1), RGBA(91,99,112,1))
+              Color: =If(Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StripeBillingOn, false), RGBA(15,76,92,1), RGBA(91,99,112,1))
+              BorderThickness: =0
+              Size: =10
+              FontWeight: =FontWeight.Bold
+              RadiusTopLeft: =12
+              RadiusTopRight: =12
+              RadiusBottomLeft: =12
+              RadiusBottomRight: =12
+        - swBill:
+            Control: Classic/Toggle
+            Properties:
+              Default: =Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StripeBillingOn, false)
+              OnChange: |-
+                =If(Self.Value = Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StripeBillingOn, false), false, If(Self.Value, Set(varSwConfirm, "StripeBillingOn"), IfError(Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {StripeBillingOn: Self.Value}); Refresh(AvenueFacilities); Notify("Stripe billing: " & If(Self.Value, "ON", "OFF") & ".", NotificationType.Success), Notify("Could not save the switch.", NotificationType.Error); Reset(swBill))))
+              TrueText: ="ON"
+              FalseText: ="OFF"
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.7143, 0) + 13, 440)
+              Y: =If(App.Width < 600, 843, App.Width < 1024, 615, App.Width < 1280, 598, 580)
+              Width: =120
+              Height: =If(App.Width < 1024, 44, 30)
+              DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)), DisplayMode.Edit, DisplayMode.Disabled)
+        - swBillWhy:
+            Control: Label
+            Properties:
+              Text: |-
+                ="ON: plans, invoices, checkout and overage billing run through Stripe (test mode until STR-06). OFF: members see plans and hours, no payment actions, and the server creates no Stripe objects."
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 40)
+              Y: =If(App.Width < 600, 887, App.Width < 1024, 659, App.Width < 1280, 630, 612)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Parent.Width - 56, Round(Parent.Width * 0.9646, 0) - 78)
+              Height: =If(App.Width < 600, 134, App.Width < 1024, 77, App.Width < 1280, 58, 40)
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+        - swTestLbl:
+            Control: Label
+            Properties:
+              Text: ="Test tools"
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 40)
+              Y: =If(App.Width < 600, 1031, App.Width < 1024, 746, App.Width < 1280, 708, 672)
+              Width: =If(App.Width < 600, Parent.Width - 126, App.Width < 1024, Round(Parent.Width * 0.7143, 0) - 101, 300)
+              Height: =28
+              Color: =RGBA(15,76,92,1)
+              Size: =14
+              FontWeight: =FontWeight.Bold
+        - swTestState:
+            Control: Classic/Button
+            Properties:
+              Text: =If(Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").TestToolsOn, false), "ON", "OFF")
+              X: =If(App.Width < 600, Parent.Width - 94, App.Width < 1024, Round(Parent.Width * 0.7143, 0) - 65, 350)
+              Y: =If(App.Width < 600, 1031, App.Width < 1024, 746, App.Width < 1280, 708, 672)
+              Width: =70
+              Height: =26
+              DisplayMode: =DisplayMode.Disabled
+              Fill: =If(Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").TestToolsOn, false), RGBA(220,232,235,1), RGBA(229,231,235,1))
+              DisabledFill: =If(Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").TestToolsOn, false), RGBA(220,232,235,1), RGBA(229,231,235,1))
+              DisabledColor: =If(Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").TestToolsOn, false), RGBA(15,76,92,1), RGBA(91,99,112,1))
+              Color: =If(Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").TestToolsOn, false), RGBA(15,76,92,1), RGBA(91,99,112,1))
+              BorderThickness: =0
+              Size: =10
+              FontWeight: =FontWeight.Bold
+              RadiusTopLeft: =12
+              RadiusTopRight: =12
+              RadiusBottomLeft: =12
+              RadiusBottomRight: =12
+        - swTest:
+            Control: Classic/Toggle
+            Properties:
+              Default: =Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").TestToolsOn, false)
+              OnChange: |-
+                =If(Self.Value = Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").TestToolsOn, false), false, (IfError(Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {TestToolsOn: Self.Value}); Refresh(AvenueFacilities); Notify("Test tools: " & If(Self.Value, "ON", "OFF") & ".", NotificationType.Success), Notify("Could not save the switch.", NotificationType.Error); Reset(swTest))))
+              TrueText: ="ON"
+              FalseText: ="OFF"
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.7143, 0) + 13, 440)
+              Y: =If(App.Width < 600, 1069, App.Width < 1024, 746, App.Width < 1280, 708, 672)
+              Width: =120
+              Height: =If(App.Width < 1024, 44, 30)
+              DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)), DisplayMode.Edit, DisplayMode.Disabled)
+        - swTestWhy:
+            Control: Label
+            Properties:
+              Text: |-
+                ="ON: shows the Reset member (testing) tab on Member admin. Leave OFF on the live site."
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 40)
+              Y: =If(App.Width < 600, 1113, App.Width < 1024, 790, App.Width < 1280, 740, 704)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Parent.Width - 56, Round(Parent.Width * 0.9646, 0) - 78)
+              Height: =If(App.Width < 600, 134, App.Width < 1024, 77, App.Width < 1280, 58, 40)
+              Color: =RGBA(91,99,112,1)
+              Size: =11
+        - sConfirmPanel:
+            Control: Classic/Button
+            Properties:
+              Text: =""
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 40)
+              Y: =If(App.Width < 600, 1257, App.Width < 1024, 877, App.Width < 1280, 824, 770)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Parent.Width - 56, Round(Parent.Width * 0.9879, 0) - 80)
+              Height: =If(App.Width < 600, 288, App.Width < 1024, 139, 68)
+              DisplayMode: =DisplayMode.Disabled
+              Fill: =RGBA(244,235,211,0.95)
+              DisabledFill: =RGBA(244,235,211,0.95)
+              DisabledColor: =RGBA(244,235,211,0.95)
+              BorderColor: =RGBA(15,76,92,0.10)
+              DisabledBorderColor: =RGBA(15,76,92,0.10)
+              BorderThickness: =1
+              RadiusTopLeft: =14
+              RadiusTopRight: =14
+              RadiusBottomLeft: =14
+              RadiusBottomRight: =14
+              Visible: =!IsBlank(varSwConfirm)
+        - sConfirmText:
+            Control: Label
+            Properties:
+              Text: =Switch(varSwConfirm, "PaymentsRequired", "Turn ON Payments required? New members must complete Stripe checkout before onboarding continues. Checkout runs in Stripe TEST mode until the client approves (STR-06).", "StripeBillingOn", "Turn ON Stripe billing? Plans, invoices, checkout and overage billing will run through Stripe (test mode until STR-06) and the server may create Stripe objects.", "")
+              X: =If(App.Width < 600, 36, App.Width < 1024, 40, 52)
+              Y: =If(App.Width < 600, 1269, App.Width < 1024, 889, App.Width < 1280, 832, 778)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.8434, 0) - 127, App.Width < 1024, Round(Parent.Width * 0.791, 0) - 199, App.Width < 1280, Round(Parent.Width * 0.9879, 0) - 478, 700)
+              Height: =If(App.Width < 600, 210, App.Width < 1024, 115, 52)
+              Color: =RGBA(107,79,16,1)
+              Size: =11
+              Visible: =!IsBlank(varSwConfirm)
+        - sConfirmYes:
+            Control: Classic/Button
+            Properties:
+              Text: ="Yes, turn on"
+              X: =If(App.Width < 600, Round(Parent.Width * 0.8434, 0) - 83, App.Width < 1024, Round(Parent.Width * 0.791, 0) - 151, App.Width < 1280, Round(Parent.Width * 0.9879, 0) - 402, 780)
+              Y: =If(App.Width < 600, 1269, App.Width < 1024, 889, App.Width < 1280, 832, 778)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.1566, 0) + 47, App.Width < 1024, Round(Parent.Width * 0.1469, 0) + 33, 200)
+              Height: =If(App.Width < 1024, 44, 40)
+              OnSelect: |-
+                =IfError(If(varSwConfirm = "PaymentsRequired", Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {PaymentsRequired: true}), Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {StripeBillingOn: true})); Refresh(AvenueFacilities); Set(varSwConfirm, ""); Notify("Switch saved: ON.", NotificationType.Success), Notify("Could not save the switch.", NotificationType.Error); Reset(swPay); Reset(swBill); Set(varSwConfirm, ""))
+              Fill: =RGBA(201,162,77,1)
+              Color: =RGBA(31,31,31,1)
+              HoverFill: =RGBA(179,141,60,1)
+              HoverColor: =RGBA(31,31,31,1)
+              PressedFill: =RGBA(179,141,60,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =0
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =8
+              RadiusTopRight: =8
+              RadiusBottomLeft: =8
+              RadiusBottomRight: =8
+              Visible: =!IsBlank(varSwConfirm)
+        - sConfirmNo:
+            Control: Classic/Button
+            Properties:
+              Text: ="Cancel"
+              X: =If(App.Width < 600, 36, App.Width < 1024, Round(Parent.Width * 0.9379, 0) - 109, App.Width < 1280, Round(Parent.Width * 0.9879, 0) - 192, 990)
+              Y: =If(App.Width < 600, 1489, App.Width < 1024, 889, App.Width < 1280, 832, 778)
+              Width: =If(App.Width < 600, Parent.Width - 72, App.Width < 1024, Round(Parent.Width * 0.0621, 0) + 69, 140)
+              Height: =If(App.Width < 1024, 44, 40)
+              OnSelect: =Reset(swPay); Reset(swBill); Set(varSwConfirm, "")
+              Fill: =RGBA(255,255,255,1)
+              Color: =RGBA(15,76,92,1)
+              HoverFill: =RGBA(244,245,247,1)
+              HoverColor: =RGBA(15,76,92,1)
+              PressedFill: =RGBA(229,231,235,1)
+              DisabledFill: =RGBA(225,228,233,1)
+              DisabledColor: =RGBA(91,99,112,1)
+              BorderThickness: =1
+              Size: =12
+              FontWeight: =FontWeight.Semibold
+              RadiusTopLeft: =8
+              RadiusTopRight: =8
+              RadiusBottomLeft: =8
+              RadiusBottomRight: =8
+              BorderColor: =RGBA(15,76,92,1)
+              HoverBorderColor: =RGBA(15,76,92,1)
+              PressedBorderColor: =RGBA(15,76,92,1)
+              DisabledBorderColor: =RGBA(225,228,233,1)
+              Visible: =!IsBlank(varSwConfirm)
+        - sPanelPlans:
+            Control: Classic/Button
+            Properties:
+              Text: =""
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
+              Y: =If(App.Width < 600, 1567, App.Width < 1024, 1038, App.Width < 1280, 920, 866)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Parent.Width - 32, Round(Parent.Width * 0.9879, 0) - 40)
+              Height: =If(App.Width < 600, 595, App.Width < 1024, 516, App.Width < 1280, 502, 500)
+              DisplayMode: =DisplayMode.Disabled
+              Fill: =RGBA(255,255,255,0.64)
+              DisabledFill: =RGBA(255,255,255,0.64)
+              DisabledColor: =RGBA(255,255,255,0.64)
+              BorderColor: =RGBA(15,76,92,0.10)
+              DisabledBorderColor: =RGBA(15,76,92,0.10)
+              BorderThickness: =1
+              RadiusTopLeft: =14
+              RadiusTopRight: =14
+              RadiusBottomLeft: =14
+              RadiusBottomRight: =14
+        - sPlHead:
+            Control: Label
+            Properties:
+              Text: ="Plans and billing"
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 40)
+              Y: =If(App.Width < 600, 1579, App.Width < 1024, 1050, App.Width < 1280, 932, 878)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Parent.Width - 56, Round(Parent.Width * 0.4667, 0) - 38)
+              Height: =30
+              Color: =RGBA(15,76,92,1)
+              Size: =16
+              FontWeight: =FontWeight.Bold
+        - sPlMode:
+            Control: Label
+            Properties:
+              Text: |-
+                =If(Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StripeBillingOn, false), "Stripe billing is ON (test mode until STR-06): plans below are the ones members can pick.", "Stripe billing is OFF: members see plans and hours but no payment actions.")
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 40)
+              Y: =If(App.Width < 600, 1613, App.Width < 1024, 1084, App.Width < 1280, 966, 912)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Parent.Width - 56, Round(Parent.Width * 0.9646, 0) - 78)
+              Height: =If(App.Width < 600, 83, App.Width < 1280, 42, 24)
+              Color: =RGBA(91,99,112,1)
+              Size: =12
+        - sPlanGal:
+            Control: Gallery@2.15.0
+            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+            Properties:
+              Items: =SortByColumns(Filter(AvenuePlans, FacilityId = "flavors-hyattsville"), "Active", SortOrder.Descending, "PlanId", SortOrder.Ascending)
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 40)
+              Y: =If(App.Width < 600, 1704, App.Width < 1024, 1134, App.Width < 1280, 1016, 944)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Parent.Width - 56, Round(Parent.Width * 0.9879, 0) - 80)
+              Height: =340
+              TemplateSize: =If(App.Width < 600, 201, App.Width < 1024, 147, 64)
+              Fill: =RGBA(0,0,0,0)
+              BorderThickness: =0
+              TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
+            Children:
+              - sPlName:
+                  Control: Label
+                  Properties:
+                    Text: =ThisItem.PlanId & " · " & Coalesce(ThisItem.PlanGroup.Value, "") & " · " & Text(Coalesce(ThisItem.MonthlyHours, 0)) & " h a month"
+                    X: =8
+                    Y: =If(App.Width < 1024, 6, 0)
+                    Width: =If(App.Width < 600, Parent.TemplateWidth - 16, App.Width < 1024, Parent.TemplateWidth - 184, App.Width < 1280, Parent.TemplateWidth - 432, 640)
+                    Height: =If(App.Width < 1024, 42, 26)
+                    Color: =RGBA(31,31,31,1)
+                    FontWeight: =FontWeight.Semibold
+              - sPlMeta:
+                  Control: Label
+                  Properties:
+                    Text: =If(IsBlank(ThisItem.PriceCents), "price not set", "$" & Text(ThisItem.PriceCents / 100, "0.00") & " a month")
+                    X: =8
+                    Y: =If(App.Width < 1024, 48, 28)
+                    Width: =If(App.Width < 600, Parent.TemplateWidth - 16, App.Width < 1024, Parent.TemplateWidth - 184, App.Width < 1280, Parent.TemplateWidth - 432, 640)
+                    Height: =If(App.Width < 1024, 39, 22)
+                    Color: =RGBA(91,99,112,1)
+                    Size: =11
+              - sPlActive:
+                  Control: Classic/Toggle
+                  Properties:
+                    Default: =Coalesce(ThisItem.Active, false)
+                    TrueText: ="Active"
+                    FalseText: ="Inactive"
+                    X: =If(App.Width < 600, 8, App.Width < 1024, Parent.TemplateWidth - 168, App.Width < 1280, Parent.TemplateWidth - 400, 700)
+                    Y: =If(App.Width < 600, 97, App.Width < 1024, 6, 0)
+                    Width: =160
+                    Height: =If(App.Width < 1024, 44, 32)
+                    DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)), DisplayMode.Edit, DisplayMode.Disabled)
+                    OnChange: |-
+                      =If(Self.Value = Coalesce(ThisItem.Active, false), false, IfError(Patch(AvenuePlans, LookUp(AvenuePlans, PlanId = ThisItem.PlanId), {Active: Self.Value}); Refresh(AvenuePlans), Notify("Could not save the plan.", NotificationType.Error)))
+              - sPlOpen:
+                  Control: Classic/Toggle
+                  Properties:
+                    Default: =Coalesce(ThisItem.OpenToNew, false)
+                    TrueText: ="Open to new members"
+                    FalseText: ="Closed to new members"
+                    X: =If(App.Width < 1024, 8, App.Width < 1280, Parent.TemplateWidth - 220, 880)
+                    Y: =If(App.Width < 600, 151, App.Width < 1024, 97, 0)
+                    Width: =220
+                    Height: =If(App.Width < 1024, 44, 32)
+                    DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)), DisplayMode.Edit, DisplayMode.Disabled)
+                    OnChange: |-
+                      =If(Self.Value = Coalesce(ThisItem.OpenToNew, false), false, IfError(Patch(AvenuePlans, LookUp(AvenuePlans, PlanId = ThisItem.PlanId), {OpenToNew: Self.Value}); Refresh(AvenuePlans), Notify("Could not save the plan.", NotificationType.Error)))
+              - sPlanGalSep:
+                  Control: Label
+                  Properties:
+                    Text: =""
+                    X: =8
+                    Y: =Parent.TemplateHeight - 1
+                    Width: =Parent.TemplateWidth - 32
+                    Height: =1
+                    Fill: =RGBA(225,228,233,1)
+        - sPlHelp:
+            Control: Label
+            Properties:
+              Text: ="Hours and prices are edited on Setup > Plans. These toggles only change whether a plan is active and open to new members. Changing a plan does not change Stripe prices or existing subscriptions (STR-06)."
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 40)
+              Y: =If(App.Width < 600, 2054, App.Width < 1024, 1484, App.Width < 1280, 1370, 1298)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Parent.Width - 56, Round(Parent.Width * 0.9646, 0) - 78)
+              Height: =If(App.Width < 600, 96, App.Width < 1024, 58, 40)
+              Color: =RGBA(91,99,112,1)
+              Size: =11

@@ -1,6 +1,6 @@
 # Staff console modules from the client documents (29 Nov 2026)
 
-Status: generated and validated (`python3 gen.py && python3 check.py`: OK, 2209 controls in 30 files). **Not pasted into Studio, not run, no data written.** Staging app only ("Avenue Staff Console (Staging)"); the client's live app is untouched. No mail, no flows, no SharePoint writes. Formulas are written offline and unverified.
+Status (30 Nov): generated and validated (`python3 gen.py && python3 check.py`: OK, 2270 controls in 30 files). See the sections at the end for the responsive layout, switches and reset. Studio paste/run status is in `apps/staff-powerapps/HANDOFF_30NOV.md` and CHANGELOG. Staging app only ("Avenue Staff Console (Staging)"); the client's live app is untouched. No mail, no flows, no SharePoint writes. Formulas are written offline and unverified.
 
 Sources: `references/client-2026-11-29/` (KOS daily operations, Food compliance, Member check-in / food-safety, Event arrival / departure, Onboarding required documents, HACCP questionnaire). Generator: `apps/staff-powerapps/gen_modules.py` (run from the end of `gen.py`). Proposed schema: `schema/staff-checklists.proposed.json` (lists.v2.json not edited).
 
@@ -33,11 +33,24 @@ Existing: `AvenueCheckIns` (Answers JSON q/a, AllPassed, ResolvedAt/By/Note, Per
 
 Assumptions: the required-document matrix is a literal table in `gen_modules.py` (`OB_TBL`) taken from the client list (items 8 and 9 merged into A3, which the client lists twice); move it to `AvenueRequiredDocTypes` plus an AppliesTo column if the client wants it editable. KOS and Food tables (temperature log, inventory, incident log, signatures) are modelled as item rows (Temp or Text), not as free-form tables. Rejecting or returning sends no e-mail; telling the member is a manual step until a flow is approved.
 
+## Responsive layout (30 Nov 2026)
+Every screen is generated from design coordinates (1366 wide) by `apps/staff-powerapps/responsive.py`; four layouts are chosen by formula so rotation and resizing work: phone `App.Width < 600`, tablet `< 1024`, laptop `< 1280`, desktop `>= 1280`. Page container width is `Min(App.Width, 1500)`; X and Width are formulas of `Parent.Width` (`Parent.TemplateWidth` inside a gallery row), Y and Height are numbers per layout. Below 1024 the six navigation buttons are a bottom bar (56 px) and the tabs are full-width; from 1024 up it is the top bar. Buttons and inputs are at least 44 px high on phone and tablet; side-by-side panes stack (list first, then detail); galleries use the full width with their row template re-flowed.
+**Set by hand in Studio (YAML paste cannot set them):** Settings > Display: Scale to fit OFF, Lock aspect ratio OFF, Lock orientation OFF. Without this the app still shows the fixed layout scaled.
+`check.py` fails on any literal `X` / `Width` above 640 in a generated screen. Limits: Schedule month cells are narrow on phone; overlapping alternatives (empty-state label over a gallery) stay overlapped by design.
+
+## Switches (Settings screen, Screen10)
+Toggles `PaymentsRequired`, `StripeBillingOn`, `TestToolsOn` on the `AvenueFacilities` row `flavors-hyattsville`; saved at once; ON for the first two asks for confirmation (`varSwConfirm`). Gate: capability Manage members (owner always); usability only, the list permission is the boundary (Q-15). "Plans and billing" lists `AvenuePlans` with Active and Open-to-new toggles.
+
+## Reset member (testing) (Member admin tab, `RESET_MEMBER_ON` in gen.py)
+Visible only when `TestToolsOn` is Yes. Types the member's e-mail, refuses owner e-mails, `AvenueStaffCapabilities` rows and your own e-mail, then writes ONE row to the staff-only list `AvenueResetRequests` (MemberId, Status "Requested", Outcome; RequestedBy = author). A flow recycles the member's rows (site recycle bin) and echoes Outcome; the screen shows it (Refresh). No Power Apps `Remove` is used (it is permanent). The flow re-checks the target. **Flag is OFF until the list and flow exist on the staging site** (then set `RESET_MEMBER_ON = True`, regenerate, repaste Screen23 `memberadmin`). While OFF, Screen23 keeps the old demo reset block (permanent RemoveIf).
+
+## Data sources to add in the staging app
+New lists: `AvenueStaffChecklistItems`, `AvenueStaffChecklistRuns`, `AvenueStaffChecklistAnswers`, `AvenueEventChecklists`, `AvenueHaccpAnswers`; `AvenueResetRequests` only when the reset flag is ON. Refresh `AvenueFacilities` (new columns), `AvenuePlans`, `AvenueMemberDocuments`, `AvenueCheckIns`, `AvenueMembers`. Staff cannot write to (UNKNOWN until tested): own-items intake lists (item-level permissions), `AvenueComplianceOverrides` (staff are Read).
+
 ## Paste order in the staging app ("Avenue Staff Console (Staging)")
-Prerequisite: the [PROPOSED] lists and columns exist on the staging site (an admin step, not done) and the data sources are added in Studio: `AvenueStaffChecklistItems`, `AvenueStaffChecklistRuns`, `AvenueStaffChecklistAnswers`, `AvenueEventChecklists`, `AvenueHaccpAnswers`; refresh `AvenueMemberDocuments`, `AvenueCheckIns`, `AvenueMembers`, `AvenuePlans`.
-1. Add blank screens in this order and set their names exactly: Screen25, Screen26, Screen27, Screen28, Screen29, Screen30.
-2. For each: click the canvas, paste the file: Screen25 `kosrun.pa.yaml`, Screen26 `foodrun.pa.yaml`, Screen27 `sessions.pa.yaml`, Screen28 `eventchecks.pa.yaml`, Screen29 `onboarding.pa.yaml`, Screen30 `haccp.pa.yaml`.
-3. Clear and repaste `more.pa.yaml` on Screen12 (new cards; Cmd+A, Delete first, control names are app-wide unique). Optionally repaste `dataadmin.pa.yaml` on Screen24 the same way.
-4. Fix formula errors Studio shows (likely: `Distinct` dropdown `.Selected.Result`, `ParseJSON` rows in the answers gallery, `Classic/Toggle` in the KOS start panel).
-5. Test on the staging site with `gaptest-` data only; remove test rows by explicit id (Data admin, "Staff checklist runs" etc.). No forms are generated here (no `Layout` paste issue).
-6. Check by hand: sign-off blocked until every item answered; critical NC blocks "Cleared to operate"; Reject disabled without a reason; Section B shows only for a Mobile Kitchen plan.
+Prerequisites: the five lists and columns exist; data sources added; Display settings above set. Paste ONE screen first, preview at phone and desktop width, then batches, running App checker after each. Clear and repaste each screen (Cmd+A, Delete; control names are app-wide unique).
+1. Screen12 `more.pa.yaml` (shell and bottom bar test). 2. Screen3 `dashboard`. 3. Screen1 `requests`. 4. Screen10 `settings`. 5. Screen23 `memberadmin`. 6. New screens, named exactly: Screen25 `kosrun`, Screen26 `foodrun`, Screen27 `sessions`, Screen28 `eventchecks`, Screen29 `onboarding`, Screen30 `haccp`. 7. The rest (Screen2, 4 to 9, 11, 13 to 22, 24).
+If a screen breaks, fix `responsive.py`, regenerate, repaste; do not hand-edit in Studio.
+
+## Test script
+Phone (about 390 wide) and desktop (1366): 1. Shell: bottom bar on phone, top bar on desktop; every tab opens. 2. Each screen: nothing clipped, list then detail stacked on phone, buttons tappable, page scrolls. 3. Settings: toggle each switch, Refresh, state chip and toggle read back; ON for Payments required / Stripe billing asks first; Cancel leaves it OFF; plan toggles read back. 4. Six module screens: create one `gaptest-` row (start a run, answer an item, sign off; document verify/reject; HACCP accept/return; session follow-up), remove by explicit id on Data admin. 5. Reset tab (only when flag ON and TestToolsOn Yes): refuses staff/owner e-mail, wrong e-mail keeps the button disabled, request row appears, Outcome echoes.

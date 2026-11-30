@@ -69,5 +69,6 @@ export async function joinPost(rawBody, ip, deps) {
   try { r = await startJoin({ email: f.email, input: { ...f, teamSize: Number(f.teamSize || 1), collectionDay: Number(f.collectionDay) }, source: 'Public' }, deps); }
   catch (e) { deps.log?.(`join failed: ${e.message}`); return { status: 503, html: page('Try again later', '<h1>Sorry, something went wrong</h1><p>Nothing was charged. Please try again later.</p>') }; }
   if (r.link) return { status: 303, location: r.link };
+  if (r.retry) return { status: 503, html: page('Try again later', '<h1>Please try again in a minute</h1><p>Nothing was charged.</p>') };
   return { status: 400, html: joinForm(f, r.errors || [r.outcome.replace(/^Refused: /, '')], deps.plans ? await deps.plans() : undefined, deps.live) };
 }

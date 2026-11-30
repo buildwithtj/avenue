@@ -1,7 +1,6 @@
+@use 'glass' as *;
+@use 'tokens' as *;
 // Date selectors: DateArc (phone arc wheel) and DateWeek (desktop week bar + month popover). Own stylesheet, fixed palette.
-$ink: #0f4c5c;
-$gold: #c9a24d;
-$text: #14262e;
 $edge: rgba(15, 76, 92, .14);
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -66,3 +65,44 @@ $edge: rgba(15, 76, 92, .14);
 @media (hover: hover) { .pill:hover, .mcell:not([aria-disabled='true']):hover, .navBtn:not(:disabled):hover, .monthBtn:hover { border-color: $ink; } }
 
 [data-motion='reduce'] .bub, [data-motion='reduce'] .pill { transition: none; }
+
+// ---- 1.17 glass pass (Book): day cells and the week bar are glass-surface; the selected phone arc bubble is small floating glass (real blur). Not on .bare. ----
+.arc:not(.bare), .flat:not(.bare), .week:not(.bare) {
+  .cell:not(.sel):not(.ok):not(.mixed):not(.wait):not(.off) { @include glass-surface(rgba(255, 255, 255, .8), #fff, false, false); }
+}
+.week:not(.bare) .pills .cell:not(.sel):not(.ok):not(.mixed):not(.wait):not(.off) { @include glass-surface(rgba(255, 255, 255, .8), #fff, false, false, !important); }
+.arc:not(.bare) .cell.sel { @include liquid-glass(rgba(15, 76, 92, .9), #0f4c5c, rgba(255, 255, 255, .24), true, false); }
+
+// ---- .bare: the Flagship look (My bookings). Flat on the page: no panel, no glass, no shadow, one 10px radius. Today = the one gold dot.
+// Booked days carry a 6px status dot (green approved, amber waiting); the picked day is the one ink fill.
+.bare {
+  .cell { border: 0; border-radius: $r-control; background: transparent; box-shadow: none; color: $text; transition: transform $t-press $ease; &:active { transform: scale(.98); } @include still; }
+  .wd, .time { font-size: $fs-label; font-weight: 400; letter-spacing: 0; text-transform: none; color: $muted; }
+  .num { font-size: $fs-head; font-weight: $w-strong; }
+  .tag { padding: 0; border-radius: 0; background: none; color: $ink; font-size: $fs-label; font-weight: $w-strong; }
+  .ok::before, .mixed::before, .wait::before { content: ''; position: absolute; top: 6px; left: 7px; width: 6px; height: 6px; border-radius: 50%; }
+  .ok::before, .mixed::before { background: $ok; box-shadow: 0 0 0 3px $ok-glow; }
+  .wait::before { background: $warn; box-shadow: 0 0 0 3px $warn-glow; }
+  .ok, .mixed, .wait { background: transparent; border: 0; color: $text; .wd { color: $muted; } }
+  .mixed { box-shadow: none; }
+  // The picked day: the one glass bubble (ink liquid glass, white text 8:1; solid ink without blur).
+  .sel, .sel.ok, .sel.mixed, .sel.wait { border: 0; outline: 0; color: #fff; .wd, .time { color: #fff; } @include liquid-glass(rgba(15, 76, 92, .88), #0f4c5c, rgba(255, 255, 255, .24), false); }
+  .off.sel { background-color: transparent; background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; color: $muted; }
+  .sel.ok::before, .sel.mixed::before, .sel.wait::before { background: #fff; }
+  .off { opacity: .38; }
+  &.arc, &.flat { border-radius: 0; }
+  .caret { border-top-color: $ink; }
+  .monthBtn, .navBtn { border: 0; border-radius: $r-control; background: transparent; box-shadow: none; font-size: $fs-body; font-weight: $w-strong; }
+  .pill { border-radius: $r-control; }
+  .pop { border-radius: $r-row; border-color: $hair; box-shadow: $shadow-float; }
+  .mcell { border-radius: $r-control; background: transparent; }
+  .mcell.ok, .mcell.mixed, .mcell.wait { background: transparent; color: $text; font-weight: $w-strong; }
+  .mcell.sel { background: $ink; color: #fff; }
+  // Month line: month, prev/next beside it, the page's action (Today) at the right edge. 36px drawn, 44px hit area.
+  &.week { margin-bottom: 0; }
+  .weekHead { gap: $sp-8; margin-bottom: $sp-24; }
+  .navBtn:first-of-type { margin-left: 0; }
+  .monthBtn, .navBtn { position: relative; }
+  .monthBtn::before, .navBtn::before { content: ''; position: absolute; left: -4px; right: -4px; top: 50%; height: $touch; transform: translateY(-50%); }
+  .headAct { margin-left: auto; display: inline-flex; }
+}

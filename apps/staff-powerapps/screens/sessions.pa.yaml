@@ -31,7 +31,7 @@
     Control: Label
     Properties:
       Text: ="◆"
-      X: =20
+      X: =If(App.Width < 1024, 12, 20)
       Y: =0
       Width: =20
       Height: =48
@@ -42,43 +42,55 @@
     Control: Label
     Properties:
       Text: ="Avenue · Flavors"
-      X: =40
+      X: =If(App.Width < 1024, 28, 40)
       Y: =0
-      Width: =200
+      Width: =If(App.Width < 1024, 130, 200)
       Height: =48
       Color: =RGBA(244,245,247,1)
-      Size: =16
+      Size: =If(App.Width < 1024, 14, 16)
       FontWeight: =FontWeight.Bold
       VerticalAlign: =VerticalAlign.Middle
 - mcTitle:
     Control: Label
     Properties:
       Text: ="Member session checklists"
-      X: =232
+      X: =If(App.Width < 1024, 168, 232)
       Y: =0
-      Width: =380
+      Width: =If(App.Width < 1024, App.Width - 180, 380)
       Height: =48
       Color: =RGBA(255,255,255,0.62)
-      Size: =13
+      Size: =If(App.Width < 1024, 11, 13)
       VerticalAlign: =VerticalAlign.Middle
+      Align: =If(App.Width < 1024, Align.Right, Align.Left)
+- mcBotBar:
+    Control: Label
+    Properties:
+      Text: =""
+      X: =0
+      Y: =If(App.Width < 1024, App.Height - 56, App.Height)
+      Width: =App.Width
+      Height: =56
+      Color: =RGBA(31,31,31,1)
+      Fill: =RGBA(11,58,71,0.93)
+      Visible: =App.Width < 1024
 - mcNavDashboard:
     Control: Classic/Button
     Properties:
       Text: ="Dashboard"
-      X: =App.Width - 668
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 0 / 6, 0) + 2, App.Width - 668)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen3)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -88,20 +100,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Bookings"
-      X: =App.Width - 560
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 1 / 6, 0) + 2, App.Width - 560)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen1)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -111,20 +123,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Members"
-      X: =App.Width - 452
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 2 / 6, 0) + 2, App.Width - 452)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen8)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -134,20 +146,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Notices"
-      X: =App.Width - 344
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 3 / 6, 0) + 2, App.Width - 344)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen6)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -157,20 +169,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Setup"
-      X: =App.Width - 236
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 4 / 6, 0) + 2, App.Width - 236)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen11)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -180,12 +192,12 @@
     Control: Classic/Button
     Properties:
       Text: ="More"
-      X: =App.Width - 128
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 5 / 6, 0) + 2, App.Width - 128)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen12)
-      Fill: =RGBA(255,255,255,0.20)
+      Fill: =If(App.Width < 1024, RGBA(60,104,116,1), RGBA(255,255,255,0.20))
       Color: =RGBA(255,255,255,1)
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
@@ -193,7 +205,7 @@
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Bold
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -203,9 +215,9 @@
     Control: Label
     Properties:
       Text: =""
-      X: =App.Width - 98
-      Y: =43
-      Width: =44
+      X: =If(App.Width < 1024, Round(App.Width * 5 / 6, 0) + Round(App.Width / 6 * 0.3, 0), App.Width - 98)
+      Y: =If(App.Width < 1024, App.Height - 8, 43)
+      Width: =If(App.Width < 1024, Round(App.Width / 6 * 0.4, 0), 44)
       Height: =3
       Color: =RGBA(31,31,31,1)
       Fill: =RGBA(201,162,77,1)
@@ -225,9 +237,9 @@
     Variant: AutoLayout
     Properties:
       X: =0
-      Y: =64
+      Y: =If(App.Width < 1024, 48, 64)
       Width: =App.Width
-      Height: =App.Height - 64
+      Height: =If(App.Width < 1024, App.Height - 48 - 56, App.Height - 64)
       Fill: =RGBA(0, 0, 0, 0)
       PaddingTop: =Round((1 - Min(1, tm_sessions.Value / 420)) * 22, 0)
       LayoutAlignItems: =LayoutAlignItems.Center
@@ -239,8 +251,8 @@
         Control: GroupContainer@1.3.0
         Variant: ManualLayout
         Properties:
-          Height: =708
-          Width: =1366
+          Height: =If(App.Width < 600, Max(App.Height - 48 - 56, 1301), App.Width < 1024, Max(App.Height - 48 - 56, 701), Max(App.Height - 64, 700))
+          Width: =Min(App.Width, 1500)
           AlignInContainer: =AlignInContainer.Center
           FillPortions: =0
           Fill: =RGBA(0, 0, 0, 0)
@@ -250,10 +262,10 @@
             Control: Classic/Button
             Properties:
               Text: ="Back to More"
-              X: =20
-              Y: =0
-              Width: =140
-              Height: =34
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
+              Y: =If(App.Width < 1024, 8, 0)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.0873, 0) + 73, App.Width < 1024, Round(Parent.Width * 0.0803, 0) + 65, 140)
+              Height: =If(App.Width < 1024, 44, 34)
               OnSelect: =Navigate(Screen12)
               Fill: =RGBA(201,162,77,1)
               Color: =RGBA(31,31,31,1)
@@ -273,10 +285,10 @@
             Control: Label
             Properties:
               Text: ="Member session checklists"
-              X: =180
-              Y: =0
-              Width: =600
-              Height: =34
+              X: =If(App.Width < 600, Round(Parent.Width * 0.0873, 0) + 93, App.Width < 1024, Round(Parent.Width * 0.0803, 0) + 89, 180)
+              Y: =If(App.Width < 1024, 8, 0)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.9127, 0) - 105, App.Width < 1024, Round(Parent.Width * 0.8394, 0) - 179, 600)
+              Height: =If(App.Width < 600, 66, 34)
               Color: =RGBA(15,76,92,1)
               Size: =20
               FontWeight: =FontWeight.Bold
@@ -284,10 +296,10 @@
             Control: Classic/Button
             Properties:
               Text: ="Refresh"
-              X: =1190
-              Y: =0
-              Width: =140
-              Height: =34
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.9197, 0) - 81, Parent.Width - 160)
+              Y: =If(App.Width < 600, 84, App.Width < 1024, 8, 0)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.0803, 0) + 65, 140)
+              Height: =If(App.Width < 1024, 44, 34)
               OnSelect: =Refresh(AvenueCheckIns); Refresh(AvenueMembers)
               Fill: =RGBA(255,255,255,1)
               Color: =RGBA(15,76,92,1)
@@ -311,10 +323,10 @@
             Control: Classic/DropDown
             Properties:
               Items: =["All sessions", "Needs follow-up", "Failed (all)"]
-              X: =20
-              Y: =44
-              Width: =240
-              Height: =34
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
+              Y: =If(App.Width < 600, 138, App.Width < 1024, 62, 44)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.0976, 0) + 112, Round(Parent.Width * 0.1905, 0) - 14)
+              Height: =If(App.Width < 1024, 44, 34)
               BorderColor: =RGBA(225,228,233,1)
               BorderThickness: =1
               Color: =RGBA(31,31,31,1)
@@ -323,10 +335,10 @@
             Control: Label
             Properties:
               Text: ="Failed sessions first, then newest."
-              X: =270
-              Y: =50
-              Width: =380
-              Height: =24
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.0976, 0) + 136, Round(Parent.Width * 0.1905, 0) + 16)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 62, 44)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.3243, 0) + 39, App.Width < 1024, Round(Parent.Width * 0.2927, 0) - 3, Round(Parent.Width * 0.3016, 0) - 22)
+              Height: =If(App.Width < 1024, 39, 24)
               Color: =RGBA(91,99,112,1)
               Size: =11
         - mcList:
@@ -335,11 +347,11 @@
             Properties:
               Items: |-
                 =With({f: Coalesce(mcShow.Selected.Value, "All sessions")}, SortByColumns(Filter(AvenueCheckIns, FacilityId = "flavors-hyattsville", If(f = "All sessions", true, f = "Needs follow-up", AllPassed = false && IsBlank(ResolvedAt), AllPassed = false)), "AllPassed", SortOrder.Ascending, "SubmittedAt", SortOrder.Descending))
-              X: =20
-              Y: =86
-              Width: =640
-              Height: =590
-              TemplateSize: =66
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
+              Y: =If(App.Width < 600, 275, App.Width < 1024, 125, 78)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
+              Height: =If(App.Width < 1024, 440, 590)
+              TemplateSize: =If(App.Width < 1024, 127, App.Width < 1280, 87, 66)
               Fill: =RGBA(0,0,0,0)
               BorderThickness: =0
               TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
@@ -349,9 +361,9 @@
                   Properties:
                     Text: =Coalesce(LookUp(AvenueMembers, MemberId = ThisItem.MemberId).BusinessName, ThisItem.MemberId) & " · " & ThisItem.Kind.Value
                     X: =8
-                    Y: =4
-                    Width: =480
-                    Height: =28
+                    Y: =If(App.Width < 1024, 6, 0)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, Parent.TemplateWidth - 144)
+                    Height: =If(App.Width < 1280, 42, 28)
                     Color: =If(ThisItem.AllPassed, RGBA(31,31,31,1), RGBA(155,44,44,1))
                     FontWeight: =FontWeight.Semibold
               - mcM:
@@ -360,17 +372,17 @@
                     Text: |-
                       =With({t: ThisItem.SubmittedAt}, If(IsBlank(t), "Time unavailable", With({u: DateAdd(t, TimeZoneOffset(t), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, Text(DateAdd(u, -If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5), TimeUnit.Hours), "ddd d mmm, h:mm AM/PM"))))) & " · booking " & ThisItem.BookingId
                     X: =8
-                    Y: =34
-                    Width: =480
-                    Height: =22
+                    Y: =If(App.Width < 1024, 48, App.Width < 1280, 44, 30)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, Parent.TemplateWidth - 144)
+                    Height: =If(App.Width < 1280, 39, 22)
                     Color: =RGBA(91,99,112,1)
                     Size: =11
               - mcP:
                   Control: Classic/Button
                   Properties:
                     Text: =If(ThisItem.AllPassed, "All clear", If(IsBlank(ThisItem.ResolvedAt), "Failed - open", "Failed - resolved"))
-                    X: =496
-                    Y: =20
+                    X: =If(App.Width < 1024, 8, Parent.TemplateWidth - 128)
+                    Y: =If(App.Width < 1024, 97, 0)
                     Width: =128
                     Height: =24
                     DisplayMode: =DisplayMode.Disabled
@@ -390,28 +402,28 @@
                   Properties:
                     Text: =""
                     X: =8
-                    Y: =65
-                    Width: =608
+                    Y: =Parent.TemplateHeight - 1
+                    Width: =Parent.TemplateWidth - 32
                     Height: =1
                     Fill: =RGBA(225,228,233,1)
         - mcSelHead:
             Control: Label
             Properties:
               Text: =If(IsBlank(mcList.Selected), "Select a session", Coalesce(LookUp(AvenueMembers, MemberId = mcList.Selected.MemberId).BusinessName, mcList.Selected.MemberId) & " · " & mcList.Selected.Kind.Value & " · " & Coalesce(mcList.Selected.PersonName, "-"))
-              X: =690
-              Y: =44
-              Width: =640
-              Height: =28
+              X: =If(App.Width < 600, Round(Parent.Width * 0.3243, 0) + 59, App.Width < 1024, Round(Parent.Width * 0.3902, 0) + 142, Round(Parent.Width * 0.4921, 0) + 18)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 62, 44)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.6757, 0) - 71, App.Width < 1024, Round(Parent.Width * 0.6098, 0) - 158, Round(Parent.Width * 0.5079, 0) - 38)
+              Height: =If(App.Width < 600, 83, App.Width < 1024, 63, 28)
               Color: =RGBA(31,31,31,1)
               FontWeight: =FontWeight.Semibold
         - mcSum:
             Control: Label
             Properties:
               Text: =Text(CountRows(Filter(mcAns.AllItems, Bad && Crit))) & " critical finding(s), " & Text(CountRows(Filter(mcAns.AllItems, Bad && !Crit))) & " other, " & Text(CountRows(mcAns.AllItems)) & " answers. Critical findings are listed first."
-              X: =690
-              Y: =76
-              Width: =640
-              Height: =24
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
+              Y: =If(App.Width < 600, 725, App.Width < 1024, 125, 78)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
+              Height: =If(App.Width < 1024, 42, 24)
               Color: =If(CountRows(Filter(mcAns.AllItems, Bad && Crit)) > 0, RGBA(155,44,44,1), RGBA(31,31,31,1))
               Size: =12
               FontWeight: =FontWeight.Semibold
@@ -421,11 +433,11 @@
             Properties:
               Items: |-
                 =If(IsBlank(mcList.Selected.Answers), Blank(), IfError(SortByColumns(ForAll(Table(ParseJSON(mcList.Selected.Answers)), With({q: Text(ThisRecord.Value.q), a: Text(ThisRecord.Value.a), n: Text(ThisRecord.Value.n), t: Text(ThisRecord.Value.t), c: Text(ThisRecord.Value.c)}, With({crit: c = "true" || "CRITICAL" in q, bad: Lower(a) in ["no", "fail", "nc", "false"] || IsBlank(a)}, {Q: q, A: a, N: n, T: t, Crit: crit, Bad: bad, Rank: If(bad && crit, 0, If(bad, 1, 2))}))), "Rank", SortOrder.Ascending), Blank()))
-              X: =690
-              Y: =104
-              Width: =640
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
+              Y: =If(App.Width < 600, 771, App.Width < 1024, 171, 106)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =380
-              TemplateSize: =64
+              TemplateSize: =If(App.Width < 600, 145, App.Width < 1024, 164, App.Width < 1280, 99, 64)
               Fill: =RGBA(0,0,0,0)
               BorderThickness: =0
               TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
@@ -435,9 +447,9 @@
                   Properties:
                     Text: =If(ThisItem.Crit, "● ", "") & ThisItem.Q
                     X: =8
-                    Y: =4
-                    Width: =510
-                    Height: =40
+                    Y: =If(App.Width < 1024, 6, 0)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 124, Parent.TemplateWidth - 118)
+                    Height: =If(App.Width < 600, 96, App.Width < 1024, 115, App.Width < 1280, 58, 40)
                     Color: =If(ThisItem.Bad, RGBA(155,44,44,1), RGBA(31,31,31,1))
                     Size: =11
                     FontWeight: =If(ThisItem.Bad && ThisItem.Crit, FontWeight.Bold, FontWeight.Normal)
@@ -445,8 +457,8 @@
                   Control: Label
                   Properties:
                     Text: =Coalesce(ThisItem.A, "-")
-                    X: =528
-                    Y: =4
+                    X: =If(App.Width < 1024, Parent.TemplateWidth - 108, Parent.TemplateWidth - 100)
+                    Y: =If(App.Width < 1024, 6, 0)
                     Width: =100
                     Height: =26
                     Color: =If(ThisItem.Bad, RGBA(155,44,44,1), RGBA(15,76,92,1))
@@ -457,10 +469,10 @@
                   Properties:
                     Text: |-
                       =If(IsBlank(ThisItem.T), "", "Temp " & ThisItem.T & " · ") & If(IsBlank(ThisItem.N), "", "Note: " & ThisItem.N)
-                    X: =8
-                    Y: =44
-                    Width: =620
-                    Height: =18
+                    X: =If(App.Width < 1024, 8, Round(Parent.TemplateWidth * 0.0125, 0))
+                    Y: =If(App.Width < 600, 102, App.Width < 1024, 121, App.Width < 1280, 58, 40)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, Round(Parent.TemplateWidth * 0.9688, 0))
+                    Height: =If(App.Width < 1280, 37, 18)
                     Color: =RGBA(91,99,112,1)
                     Size: =10
               - mcAnsSep:
@@ -468,8 +480,8 @@
                   Properties:
                     Text: =""
                     X: =8
-                    Y: =63
-                    Width: =608
+                    Y: =Parent.TemplateHeight - 1
+                    Width: =Parent.TemplateWidth - 32
                     Height: =1
                     Fill: =RGBA(225,228,233,1)
         - mcNote:
@@ -478,9 +490,9 @@
               Default: =""
               HintText: ="Follow-up on this session (what was done)"
               Mode: =TextMode.MultiLine
-              X: =690
-              Y: =496
-              Width: =640
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
+              Y: =If(App.Width < 600, 1161, App.Width < 1024, 561, 498)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =56
               Visible: =!IsBlank(mcList.Selected) && !mcList.Selected.AllPassed && IsBlank(mcList.Selected.ResolvedAt)
               BorderColor: =RGBA(225,228,233,1)
@@ -491,10 +503,10 @@
             Control: Classic/Button
             Properties:
               Text: ="Log follow-up and resolve"
-              X: =690
-              Y: =560
-              Width: =260
-              Height: =36
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
+              Y: =If(App.Width < 600, 1225, App.Width < 1024, 625, 562)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 260)
+              Height: =If(App.Width < 1024, 44, 36)
               OnSelect: |-
                 =IfError(Patch(AvenueCheckIns, LookUp(AvenueCheckIns, ID = mcList.Selected.ID), {ResolvedAt: Now(), ResolvedBy: User().Email, ResolutionNote: Trim(mcNote.Text)}); Reset(mcNote); Notify("Follow-up logged.", NotificationType.Success), Notify("Could not save.", NotificationType.Error))
               Fill: =RGBA(201,162,77,1)
@@ -518,9 +530,9 @@
             Properties:
               Text: |-
                 =If(!IsBlank(mcList.Selected) && !mcList.Selected.AllPassed && !IsBlank(mcList.Selected.ResolvedAt), "Resolved by " & mcList.Selected.ResolvedBy & ": " & mcList.Selected.ResolutionNote, "")
-              X: =690
-              Y: =496
-              Width: =640
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
+              Y: =If(App.Width < 600, 1161, App.Width < 1024, 561, 498)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =60
               Color: =RGBA(91,99,112,1)
               Size: =11

@@ -3247,3 +3247,58 @@ $fb-ink: #0f4c5c; $fb-gold: #c9a24d; $fb-edge: #c9d4d9;
 .site[data-size='phone'] .factRow > div { min-width: 0; padding: 0 10px; }
 .site[data-size='phone'] .factRow > div:first-child { padding-left: 0; }
 .site[data-size='phone'] .factRow dt, .site[data-size='phone'] .factRow dd { overflow-wrap: anywhere; }
+
+/* ===== 1.17 glass pass (30 Nov 2026) =====
+   One material, two mixins (_glass.scss). liquid-glass = real blur, ONLY on surfaces that float over content and do not scroll with it
+   (top bar, sheets, More sheet, toasts, bell panel, Book Review capsule, selected phone date bubble). glass-surface = the same look with no
+   backdrop-filter, for everything inside the page. Fills behind text stay >= .72 white; solid under reduced transparency / reduced motion. */
+// -- floating: real blur (top bar, .sheet, toasts, Review capsule keep their 1.11/1.14 rules; the two below were solid)
+.bellMenu { @include liquid-glass(rgba(255, 255, 255, .88), #fff, rgba(255, 255, 255, .8), true, false, !important); }
+.moreSheet { @include liquid-glass(rgba(255, 255, 255, .88), #fff, rgba(255, 255, 255, .8), false, false, !important); }
+// -- in-page surfaces that had blur before: now glass-surface (blur cost scales with area and runs while scrolling)
+.datePanel, [data-size='phone'] .datePanel { @include glass-surface(rgba(255, 255, 255, .78), #fff, true, false, !important); }
+.bkHours { @include glass-surface(rgba(255, 255, 255, .8), #fff, true, false, !important); }
+.ckDial { @include glass-surface(rgba(255, 255, 255, .72), #fff, false, false, !important); }
+.site .segmented { @include glass-surface(rgba(255, 255, 255, .78), #fff, false, false, !important); }
+.site .segmented::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: rgba(15, 76, 92, .94) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 0 0 1px rgba(255, 255, 255, .22), 0 4px 10px rgba(8, 24, 30, .16) !important; }
+// -- cards
+.mbPlan, .mbCard:not(.mbCardOn), .nmPkg, .wkBox, .wkPanel { @include glass-surface(rgba(255, 255, 255, .8), #fff, true, false, !important); }
+.mbCard.mbCardOn { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 6px 18px rgba(8, 24, 30, .08) !important; }
+.site[data-size='phone'] .factRow { @include glass-surface(rgba(255, 255, 255, .78), #fff, false, false, !important); border-radius: 16px; padding: 10px 14px; box-sizing: border-box; }
+// -- messages: incoming bubble and composer (own bubbles keep their teal)
+.msgTheirs { @include glass-surface(rgba(255, 255, 255, .88), #fff, true, false, !important); }
+.msgComposer { @include glass-surface(rgba(255, 255, 255, .92), #fff, false, false, !important); }
+// -- chips and pills: keep their own tint, add the glass edge only
+.statusPill, .pillOk, .pillWait, .chipToggle:not(.chipOn), .msgChip:not(.msgChipOn) { @include glass-surface(null, #fff, false, false, !important); }
+@media (prefers-reduced-motion: reduce) { .bellMenu, .moreSheet { transition: none; } }
+
+/* 1.17 glass pass, part 2: floating bars, Book summary, radius scale (cards 16, pills 999, fields 12). */
+// Phone tab bar: the bar itself stays transparent (the round icons float); its backing strip is the one blurred glass layer. Fixed to the screen, does not scroll with content.
+.site.site[data-size='phone'] .tabbar::before { height: 100% !important; background: rgba(255, 255, 255, .78) !important; -webkit-backdrop-filter: blur(12px) !important; backdrop-filter: blur(12px) !important; border-top: 1px solid rgba(15, 76, 92, .1) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7) !important; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .site.site[data-size='phone'] .tabbar::before { background: #fff !important; } }
+@media (prefers-reduced-transparency: reduce) { .site.site[data-size='phone'] .tabbar::before { background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
+[data-motion='reduce'] .site.site[data-size='phone'] .tabbar::before { background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+// Book "Your booking": wide sticky card and phone dock are in-page summaries (glass-surface); the Review capsule (.bfBar.bk7Bar, rule 1.11) is the one blurred layer there.
+[data-size='wide'] .bk7Cart { @include glass-surface(rgba(255, 255, 255, .86), #fff, true, false, !important); border-radius: 16px !important; }
+[data-size='phone'] .dock { @include glass-surface(rgba(13, 42, 51, .9), #0d2a33, true, false, !important); border-radius: 999px; }
+// Radius scale on the surfaces touched by 1.17 (cards 16, pills 999, fields 12). Book mode cards stay 20, the full-width dock bar, sheets, the clock disc and the edge-to-edge phone date panel keep their shapes.
+.mbPlan, .mbCard, .nmPkg, .wkBox, .wkPanel, .bkHours { border-radius: 16px !important; }
+.datePanel { border-radius: 16px; }
+.msgTheirs { border-radius: 16px 16px 16px 6px !important; }
+.site .segmented, .site .segmented::before { border-radius: 999px !important; }
+.statusPill, .pillOk, .pillWait, .msgChip { border-radius: 999px !important; }
+.site .bkModes button.modeCard { border-radius: 20px !important; }
+
+// 1.17.1 Join: progress line while the request is on its way (the wait is a flow plus the server, 20 to 60 s).
+.site .jnWait { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(15, 76, 92, 0.06); color: #0f4c5c; font-weight: 600;
+  i { display: block; height: 4px; border-radius: 999px; background: rgba(15, 76, 92, 0.14); overflow: hidden; position: relative; }
+  i::after { content: ''; position: absolute; inset: 0 60% 0 0; border-radius: 999px; background: #0f4c5c; animation: jnWaitRun 1.2s ease-in-out infinite; }
+}
+@keyframes jnWaitRun { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+@media (prefers-reduced-motion: reduce) { .site .jnWait i::after { animation: none; inset: 0; opacity: 0.35; } }
+
+// 1.17.2: photos and picture tiles have square corners everywhere (developer, 30 Nov). A card that shows a photo edge to edge loses the radius on that edge too.
+.site .artTile, .site .artTile.artTilePhoto, .site .artPhoto, .site .kbList > li.kbCard, .site .kbList .kbBtn, .site .kbImg, .site .bleedImg, .site .diningStrip img, .site .lpKit li { border-radius: 0 !important; }
+.site .mbTickets > li.mbHasPhoto, .site .mbTickets > li.mbHasPhoto .mbTicket, .site .mbdEq li:has(.bleedImg) { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+// My bookings: the list card must not show as an empty box when there is nothing to list.
+.site .mbList:empty { display: none; }

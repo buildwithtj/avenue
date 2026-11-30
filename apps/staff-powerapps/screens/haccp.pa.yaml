@@ -31,7 +31,7 @@
     Control: Label
     Properties:
       Text: ="◆"
-      X: =20
+      X: =If(App.Width < 1024, 12, 20)
       Y: =0
       Width: =20
       Height: =48
@@ -42,43 +42,55 @@
     Control: Label
     Properties:
       Text: ="Avenue · Flavors"
-      X: =40
+      X: =If(App.Width < 1024, 28, 40)
       Y: =0
-      Width: =200
+      Width: =If(App.Width < 1024, 130, 200)
       Height: =48
       Color: =RGBA(244,245,247,1)
-      Size: =16
+      Size: =If(App.Width < 1024, 14, 16)
       FontWeight: =FontWeight.Bold
       VerticalAlign: =VerticalAlign.Middle
 - hcTitle:
     Control: Label
     Properties:
       Text: ="HACCP answers"
-      X: =232
+      X: =If(App.Width < 1024, 168, 232)
       Y: =0
-      Width: =380
+      Width: =If(App.Width < 1024, App.Width - 180, 380)
       Height: =48
       Color: =RGBA(255,255,255,0.62)
-      Size: =13
+      Size: =If(App.Width < 1024, 11, 13)
       VerticalAlign: =VerticalAlign.Middle
+      Align: =If(App.Width < 1024, Align.Right, Align.Left)
+- hcBotBar:
+    Control: Label
+    Properties:
+      Text: =""
+      X: =0
+      Y: =If(App.Width < 1024, App.Height - 56, App.Height)
+      Width: =App.Width
+      Height: =56
+      Color: =RGBA(31,31,31,1)
+      Fill: =RGBA(11,58,71,0.93)
+      Visible: =App.Width < 1024
 - hcNavDashboard:
     Control: Classic/Button
     Properties:
       Text: ="Dashboard"
-      X: =App.Width - 668
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 0 / 6, 0) + 2, App.Width - 668)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen3)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -88,20 +100,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Bookings"
-      X: =App.Width - 560
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 1 / 6, 0) + 2, App.Width - 560)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen1)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -111,20 +123,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Members"
-      X: =App.Width - 452
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 2 / 6, 0) + 2, App.Width - 452)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen8)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -134,20 +146,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Notices"
-      X: =App.Width - 344
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 3 / 6, 0) + 2, App.Width - 344)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen6)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -157,20 +169,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Setup"
-      X: =App.Width - 236
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 4 / 6, 0) + 2, App.Width - 236)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen11)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -180,12 +192,12 @@
     Control: Classic/Button
     Properties:
       Text: ="More"
-      X: =App.Width - 128
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 5 / 6, 0) + 2, App.Width - 128)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen12)
-      Fill: =RGBA(255,255,255,0.20)
+      Fill: =If(App.Width < 1024, RGBA(60,104,116,1), RGBA(255,255,255,0.20))
       Color: =RGBA(255,255,255,1)
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
@@ -193,7 +205,7 @@
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Bold
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -203,9 +215,9 @@
     Control: Label
     Properties:
       Text: =""
-      X: =App.Width - 98
-      Y: =43
-      Width: =44
+      X: =If(App.Width < 1024, Round(App.Width * 5 / 6, 0) + Round(App.Width / 6 * 0.3, 0), App.Width - 98)
+      Y: =If(App.Width < 1024, App.Height - 8, 43)
+      Width: =If(App.Width < 1024, Round(App.Width / 6 * 0.4, 0), 44)
       Height: =3
       Color: =RGBA(31,31,31,1)
       Fill: =RGBA(201,162,77,1)
@@ -225,9 +237,9 @@
     Variant: AutoLayout
     Properties:
       X: =0
-      Y: =64
+      Y: =If(App.Width < 1024, 48, 64)
       Width: =App.Width
-      Height: =App.Height - 64
+      Height: =If(App.Width < 1024, App.Height - 48 - 56, App.Height - 64)
       Fill: =RGBA(0, 0, 0, 0)
       PaddingTop: =Round((1 - Min(1, tm_haccp.Value / 420)) * 22, 0)
       LayoutAlignItems: =LayoutAlignItems.Center
@@ -239,8 +251,8 @@
         Control: GroupContainer@1.3.0
         Variant: ManualLayout
         Properties:
-          Height: =716
-          Width: =1366
+          Height: =If(App.Width < 600, Max(App.Height - 48 - 56, 2053), App.Width < 1024, Max(App.Height - 48 - 56, 1346), App.Width < 1280, Max(App.Height - 64, 883), Max(App.Height - 64, 716))
+          Width: =Min(App.Width, 1500)
           AlignInContainer: =AlignInContainer.Center
           FillPortions: =0
           Fill: =RGBA(0, 0, 0, 0)
@@ -250,10 +262,10 @@
             Control: Classic/Button
             Properties:
               Text: ="Back to More"
-              X: =20
-              Y: =0
-              Width: =140
-              Height: =34
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
+              Y: =If(App.Width < 1024, 8, 0)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.0873, 0) + 73, App.Width < 1024, Round(Parent.Width * 0.0803, 0) + 65, 140)
+              Height: =If(App.Width < 1024, 44, 34)
               OnSelect: =Navigate(Screen12)
               Fill: =RGBA(201,162,77,1)
               Color: =RGBA(31,31,31,1)
@@ -273,10 +285,10 @@
             Control: Label
             Properties:
               Text: ="HACCP questionnaire answers"
-              X: =180
-              Y: =0
-              Width: =600
-              Height: =34
+              X: =If(App.Width < 600, Round(Parent.Width * 0.0873, 0) + 93, App.Width < 1024, Round(Parent.Width * 0.0803, 0) + 89, 180)
+              Y: =If(App.Width < 1024, 8, 0)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.9127, 0) - 105, App.Width < 1024, Round(Parent.Width * 0.8394, 0) - 179, 600)
+              Height: =If(App.Width < 600, 66, 34)
               Color: =RGBA(15,76,92,1)
               Size: =20
               FontWeight: =FontWeight.Bold
@@ -284,10 +296,10 @@
             Control: Classic/Button
             Properties:
               Text: ="Refresh"
-              X: =1190
-              Y: =0
-              Width: =140
-              Height: =34
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.9197, 0) - 81, Parent.Width - 160)
+              Y: =If(App.Width < 600, 84, App.Width < 1024, 8, 0)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.0803, 0) + 65, 140)
+              Height: =If(App.Width < 1024, 44, 34)
               OnSelect: =Refresh(AvenueHaccpAnswers); Refresh(AvenueMembers)
               Fill: =RGBA(255,255,255,1)
               Color: =RGBA(15,76,92,1)
@@ -312,11 +324,11 @@
             Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
             Properties:
               Items: =SortByColumns(Filter(AvenueHaccpAnswers, FacilityId = "flavors-hyattsville"), "SubmittedAt", SortOrder.Descending)
-              X: =20
-              Y: =44
-              Width: =400
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
+              Y: =If(App.Width < 600, 138, App.Width < 1024, 62, 44)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.1644, 0) + 181, Round(Parent.Width * 0.3101, 0) - 19)
               Height: =640
-              TemplateSize: =62
+              TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 87, 62)
               Fill: =RGBA(0,0,0,0)
               BorderThickness: =0
               TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
@@ -325,10 +337,10 @@
                   Control: Label
                   Properties:
                     Text: =Coalesce(LookUp(AvenueMembers, MemberId = ThisItem.MemberId).BusinessName, ThisItem.MemberId)
-                    X: =8
-                    Y: =4
-                    Width: =380
-                    Height: =26
+                    X: =If(App.Width < 1024, 8, Round(Parent.TemplateWidth * 0.02, 0))
+                    Y: =If(App.Width < 1024, 6, 0)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, Round(Parent.TemplateWidth * 0.95, 0))
+                    Height: =If(App.Width < 1280, 42, 26)
                     Color: =RGBA(31,31,31,1)
                     FontWeight: =FontWeight.Semibold
               - hcM:
@@ -336,10 +348,10 @@
                   Properties:
                     Text: |-
                       =With({t: ThisItem.SubmittedAt}, If(IsBlank(t), "Time unavailable", With({u: DateAdd(t, TimeZoneOffset(t), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, Text(DateAdd(u, -If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5), TimeUnit.Hours), "d mmm yyyy"))))) & " · " & Coalesce(ThisItem.ReviewStatus.Value, "Submitted")
-                    X: =8
-                    Y: =32
-                    Width: =380
-                    Height: =22
+                    X: =If(App.Width < 1024, 8, Round(Parent.TemplateWidth * 0.02, 0))
+                    Y: =If(App.Width < 1024, 48, App.Width < 1280, 44, 28)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, Round(Parent.TemplateWidth * 0.95, 0))
+                    Height: =If(App.Width < 1280, 39, 22)
                     Color: =RGBA(91,99,112,1)
                     Size: =11
               - hcListSep:
@@ -347,17 +359,17 @@
                   Properties:
                     Text: =""
                     X: =8
-                    Y: =61
-                    Width: =368
+                    Y: =Parent.TemplateHeight - 1
+                    Width: =Parent.TemplateWidth - 32
                     Height: =1
                     Fill: =RGBA(225,228,233,1)
         - hcNone:
             Control: Label
             Properties:
               Text: ="No HACCP questionnaires submitted yet."
-              X: =28
-              Y: =54
-              Width: =380
+              X: =If(App.Width < 600, Round(Parent.Width * 0.02, 0) + 12, App.Width < 1024, Round(Parent.Width * 0.0033, 0) + 20, Round(Parent.Width * 0.0062, 0) + 20)
+              Y: =If(App.Width < 600, 148, App.Width < 1024, 72, 54)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.95, 0) - 23, App.Width < 1024, Round(Parent.Width * 0.1562, 0) + 172, Round(Parent.Width * 0.2946, 0) - 18)
               Height: =24
               Color: =RGBA(91,99,112,1)
               Size: =12
@@ -366,19 +378,19 @@
             Control: Label
             Properties:
               Text: =If(IsBlank(hcList.Selected), "Select a questionnaire", Coalesce(LookUp(AvenueMembers, MemberId = hcList.Selected.MemberId).BusinessName, hcList.Selected.MemberId) & " · " & Coalesce(hcList.Selected.ReviewStatus.Value, "Submitted"))
-              X: =440
-              Y: =44
-              Width: =890
-              Height: =28
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.1644, 0) + 205, Round(Parent.Width * 0.3101, 0) + 21)
+              Y: =If(App.Width < 600, 788, App.Width < 1024, 62, 44)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.8356, 0) - 221, Round(Parent.Width * 0.6899, 0) - 41)
+              Height: =If(App.Width < 1024, 63, App.Width < 1280, 42, 28)
               Color: =RGBA(31,31,31,1)
               FontWeight: =FontWeight.Semibold
         - hcQ0:
             Control: Label
             Properties:
               Text: ="1. Full menu (copy)"
-              X: =440
-              Y: =80
-              Width: =890
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.1644, 0) + 205, Round(Parent.Width * 0.3101, 0) + 21)
+              Y: =If(App.Width < 600, 859, App.Width < 1024, 133, App.Width < 1280, 94, 80)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.8356, 0) - 221, Round(Parent.Width * 0.6899, 0) - 41)
               Height: =20
               Color: =RGBA(91,99,112,1)
               Size: =11
@@ -387,10 +399,10 @@
             Control: Label
             Properties:
               Text: =If(IsBlank(hcList.Selected), "", Coalesce(hcList.Selected.MenuText, "(no answer)"))
-              X: =440
-              Y: =100
-              Width: =890
-              Height: =44
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.1644, 0) + 205, Round(Parent.Width * 0.3101, 0) + 21)
+              Y: =If(App.Width < 600, 879, App.Width < 1024, 153, App.Width < 1280, 114, 100)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.8356, 0) - 221, Round(Parent.Width * 0.6899, 0) - 41)
+              Height: =If(App.Width < 1024, 104, App.Width < 1280, 63, 44)
               Color: =RGBA(31,31,31,1)
               Size: =12
               Fill: =RGBA(255,255,255,1)
@@ -400,10 +412,10 @@
             Properties:
               Text: |-
                 ="1a. Process 1: no-cook items and their raw ingredients"
-              X: =440
-              Y: =146
-              Width: =890
-              Height: =20
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.1644, 0) + 205, Round(Parent.Width * 0.3101, 0) + 21)
+              Y: =If(App.Width < 600, 983, App.Width < 1024, 257, App.Width < 1280, 179, 146)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.8356, 0) - 221, Round(Parent.Width * 0.6899, 0) - 41)
+              Height: =If(App.Width < 1024, 58, App.Width < 1280, 39, 20)
               Color: =RGBA(91,99,112,1)
               Size: =11
               FontWeight: =FontWeight.Bold
@@ -411,10 +423,10 @@
             Control: Label
             Properties:
               Text: =If(IsBlank(hcList.Selected), "", Coalesce(hcList.Selected.RawP1, "(no answer)"))
-              X: =440
-              Y: =166
-              Width: =890
-              Height: =44
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.1644, 0) + 205, Round(Parent.Width * 0.3101, 0) + 21)
+              Y: =If(App.Width < 600, 1041, App.Width < 1024, 315, App.Width < 1280, 218, 166)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.8356, 0) - 221, Round(Parent.Width * 0.6899, 0) - 41)
+              Height: =If(App.Width < 1024, 104, App.Width < 1280, 63, 44)
               Color: =RGBA(31,31,31,1)
               Size: =12
               Fill: =RGBA(255,255,255,1)
@@ -424,10 +436,10 @@
             Properties:
               Text: |-
                 ="1a. Process 2: cook and serve items and their raw ingredients"
-              X: =440
-              Y: =212
-              Width: =890
-              Height: =20
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.1644, 0) + 205, Round(Parent.Width * 0.3101, 0) + 21)
+              Y: =If(App.Width < 600, 1145, App.Width < 1024, 419, App.Width < 1280, 283, 212)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.8356, 0) - 221, Round(Parent.Width * 0.6899, 0) - 41)
+              Height: =If(App.Width < 1024, 58, App.Width < 1280, 39, 20)
               Color: =RGBA(91,99,112,1)
               Size: =11
               FontWeight: =FontWeight.Bold
@@ -435,10 +447,10 @@
             Control: Label
             Properties:
               Text: =If(IsBlank(hcList.Selected), "", Coalesce(hcList.Selected.RawP2, "(no answer)"))
-              X: =440
-              Y: =232
-              Width: =890
-              Height: =44
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.1644, 0) + 205, Round(Parent.Width * 0.3101, 0) + 21)
+              Y: =If(App.Width < 600, 1203, App.Width < 1024, 477, App.Width < 1280, 322, 232)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.8356, 0) - 221, Round(Parent.Width * 0.6899, 0) - 41)
+              Height: =If(App.Width < 1024, 104, App.Width < 1280, 63, 44)
               Color: =RGBA(31,31,31,1)
               Size: =12
               Fill: =RGBA(255,255,255,1)
@@ -448,10 +460,10 @@
             Properties:
               Text: |-
                 ="1a. Process 3: cook, cool and reheat items and their raw ingredients"
-              X: =440
-              Y: =278
-              Width: =890
-              Height: =20
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.1644, 0) + 205, Round(Parent.Width * 0.3101, 0) + 21)
+              Y: =If(App.Width < 600, 1307, App.Width < 1024, 581, App.Width < 1280, 387, 278)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.8356, 0) - 221, Round(Parent.Width * 0.6899, 0) - 41)
+              Height: =If(App.Width < 1024, 58, App.Width < 1280, 39, 20)
               Color: =RGBA(91,99,112,1)
               Size: =11
               FontWeight: =FontWeight.Bold
@@ -459,10 +471,10 @@
             Control: Label
             Properties:
               Text: =If(IsBlank(hcList.Selected), "", Coalesce(hcList.Selected.RawP3, "(no answer)"))
-              X: =440
-              Y: =298
-              Width: =890
-              Height: =44
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.1644, 0) + 205, Round(Parent.Width * 0.3101, 0) + 21)
+              Y: =If(App.Width < 600, 1365, App.Width < 1024, 639, App.Width < 1280, 426, 298)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.8356, 0) - 221, Round(Parent.Width * 0.6899, 0) - 41)
+              Height: =If(App.Width < 1024, 104, App.Width < 1280, 63, 44)
               Color: =RGBA(31,31,31,1)
               Size: =12
               Fill: =RGBA(255,255,255,1)
@@ -471,10 +483,10 @@
             Control: Label
             Properties:
               Text: ="2. Packaging materials and where they are bought"
-              X: =440
-              Y: =344
-              Width: =890
-              Height: =20
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.1644, 0) + 205, Round(Parent.Width * 0.3101, 0) + 21)
+              Y: =If(App.Width < 600, 1469, App.Width < 1024, 743, App.Width < 1280, 491, 344)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.8356, 0) - 221, Round(Parent.Width * 0.6899, 0) - 41)
+              Height: =If(App.Width < 600, 20, App.Width < 1024, 39, 20)
               Color: =RGBA(91,99,112,1)
               Size: =11
               FontWeight: =FontWeight.Bold
@@ -482,10 +494,10 @@
             Control: Label
             Properties:
               Text: =If(IsBlank(hcList.Selected), "", Coalesce(hcList.Selected.Packaging, "(no answer)"))
-              X: =440
-              Y: =364
-              Width: =890
-              Height: =44
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.1644, 0) + 205, Round(Parent.Width * 0.3101, 0) + 21)
+              Y: =If(App.Width < 600, 1489, App.Width < 1024, 782, App.Width < 1280, 511, 364)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.8356, 0) - 221, Round(Parent.Width * 0.6899, 0) - 41)
+              Height: =If(App.Width < 1024, 104, App.Width < 1280, 63, 44)
               Color: =RGBA(31,31,31,1)
               Size: =12
               Fill: =RGBA(255,255,255,1)
@@ -494,9 +506,9 @@
             Control: Label
             Properties:
               Text: ="3. Shelf life of finished products"
-              X: =440
-              Y: =410
-              Width: =890
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.1644, 0) + 205, Round(Parent.Width * 0.3101, 0) + 21)
+              Y: =If(App.Width < 600, 1593, App.Width < 1024, 886, App.Width < 1280, 576, 410)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.8356, 0) - 221, Round(Parent.Width * 0.6899, 0) - 41)
               Height: =20
               Color: =RGBA(91,99,112,1)
               Size: =11
@@ -505,10 +517,10 @@
             Control: Label
             Properties:
               Text: =If(IsBlank(hcList.Selected), "", Coalesce(hcList.Selected.ShelfLife, "(no answer)"))
-              X: =440
-              Y: =430
-              Width: =890
-              Height: =44
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.1644, 0) + 205, Round(Parent.Width * 0.3101, 0) + 21)
+              Y: =If(App.Width < 600, 1613, App.Width < 1024, 906, App.Width < 1280, 596, 430)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.8356, 0) - 221, Round(Parent.Width * 0.6899, 0) - 41)
+              Height: =If(App.Width < 1024, 104, App.Width < 1280, 63, 44)
               Color: =RGBA(31,31,31,1)
               Size: =12
               Fill: =RGBA(255,255,255,1)
@@ -517,10 +529,10 @@
             Control: Label
             Properties:
               Text: ="4. Storage of raw and finished items (chilled, frozen, room temperature)"
-              X: =440
-              Y: =476
-              Width: =890
-              Height: =20
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.1644, 0) + 205, Round(Parent.Width * 0.3101, 0) + 21)
+              Y: =If(App.Width < 600, 1717, App.Width < 1024, 1010, App.Width < 1280, 661, 476)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.8356, 0) - 221, Round(Parent.Width * 0.6899, 0) - 41)
+              Height: =If(App.Width < 1024, 39, 20)
               Color: =RGBA(91,99,112,1)
               Size: =11
               FontWeight: =FontWeight.Bold
@@ -528,10 +540,10 @@
             Control: Label
             Properties:
               Text: =If(IsBlank(hcList.Selected), "", Coalesce(hcList.Selected.Storage, "(no answer)"))
-              X: =440
-              Y: =496
-              Width: =890
-              Height: =44
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.1644, 0) + 205, Round(Parent.Width * 0.3101, 0) + 21)
+              Y: =If(App.Width < 600, 1756, App.Width < 1024, 1049, App.Width < 1280, 681, 496)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.8356, 0) - 221, Round(Parent.Width * 0.6899, 0) - 41)
+              Height: =If(App.Width < 1024, 104, App.Width < 1280, 63, 44)
               Color: =RGBA(31,31,31,1)
               Size: =12
               Fill: =RGBA(255,255,255,1)
@@ -542,9 +554,9 @@
               Default: =""
               HintText: ="Review note (what is missing, if returning it)"
               Mode: =TextMode.MultiLine
-              X: =440
-              Y: =548
-              Width: =890
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.1644, 0) + 205, Round(Parent.Width * 0.3101, 0) + 21)
+              Y: =If(App.Width < 600, 1868, App.Width < 1024, 1161, App.Width < 1280, 752, 548)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.8356, 0) - 221, Round(Parent.Width * 0.6899, 0) - 41)
               Height: =52
               BorderColor: =RGBA(225,228,233,1)
               BorderThickness: =1
@@ -554,10 +566,10 @@
             Control: Classic/Button
             Properties:
               Text: ="Accept"
-              X: =440
-              Y: =608
-              Width: =160
-              Height: =38
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.1644, 0) + 205, Round(Parent.Width * 0.3101, 0) + 21)
+              Y: =If(App.Width < 600, 1928, App.Width < 1024, 1221, App.Width < 1280, 812, 608)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.3404, 0) + 20, App.Width < 1024, Round(Parent.Width * 0.2845, 0) - 47, 160)
+              Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =IfError(Patch(AvenueHaccpAnswers, LookUp(AvenueHaccpAnswers, ID = hcList.Selected.ID), {ReviewStatus: {Value: "Accepted"}, ReviewedBy: User().Email, ReviewedAt: Now(), ReviewNote: Trim(hcNote.Text)}); Notify("Accepted.", NotificationType.Success), Notify("Could not save.", NotificationType.Error))
               Fill: =RGBA(201,162,77,1)
@@ -579,10 +591,10 @@
             Control: Classic/Button
             Properties:
               Text: ="Return (needs a note)"
-              X: =610
-              Y: =608
-              Width: =220
-              Height: =38
+              X: =If(App.Width < 600, Round(Parent.Width * 0.3404, 0) + 40, App.Width < 1024, Round(Parent.Width * 0.4488, 0) + 166, Round(Parent.Width * 0.3101, 0) + 191)
+              Y: =If(App.Width < 600, 1928, App.Width < 1024, 1221, App.Width < 1280, 812, 608)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.6596, 0) - 52, App.Width < 1024, Round(Parent.Width * 0.5512, 0) - 182, 220)
+              Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =IfError(Patch(AvenueHaccpAnswers, LookUp(AvenueHaccpAnswers, ID = hcList.Selected.ID), {ReviewStatus: {Value: "Returned"}, ReviewedBy: User().Email, ReviewedAt: Now(), ReviewNote: Trim(hcNote.Text)}); Notify("Marked returned. The member is not e-mailed from here.", NotificationType.Success), Notify("Could not save.", NotificationType.Error))
               Fill: =RGBA(255,255,255,1)
@@ -609,9 +621,9 @@
             Properties:
               Text: |-
                 =If(!IsBlank(hcList.Selected) && !IsBlank(hcList.Selected.ReviewedAt), "Last review by " & hcList.Selected.ReviewedBy & ": " & Coalesce(hcList.Selected.ReviewNote, "no note"), "")
-              X: =840
-              Y: =616
-              Width: =490
-              Height: =24
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.1644, 0) + 205, Round(Parent.Width * 0.3101, 0) + 421)
+              Y: =If(App.Width < 600, 1982, App.Width < 1024, 1275, App.Width < 1280, 812, 608)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.8356, 0) - 221, Round(Parent.Width * 0.6899, 0) - 441)
+              Height: =If(App.Width < 1280, 39, 24)
               Color: =RGBA(91,99,112,1)
               Size: =11

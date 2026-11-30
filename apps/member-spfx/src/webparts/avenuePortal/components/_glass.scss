@@ -37,3 +37,39 @@
     background-color: $solid $imp; background-image: none $imp; -webkit-backdrop-filter: none $imp; backdrop-filter: none $imp;
   }
 }
+
+// ---- 1.17 glass-surface: the liquid-glass LOOK without backdrop-filter (cheap to paint, safe on scrolling content). ----
+// Translucent fill (>= .72 white, or a tinted ink at the same strength) over the surface, a white-to-clear vertical sheen,
+// a 1px top highlight, a hairline edge and one soft shadow. $fill null keeps the element's own fill (tinted pills, selected states).
+// Never blurs. Solid $solid under prefers-reduced-transparency and [data-motion='reduce']. $sheen (buttons only): opacity-only press sheen.
+@mixin glass-surface($fill: rgba(255, 255, 255, .8), $solid: #fff, $shadow: true, $sheen: false, $imp: null) {
+  @if $fill { background-color: $fill $imp; }
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 70%) $imp;
+  -webkit-backdrop-filter: none $imp;
+  backdrop-filter: none $imp;
+  @if $shadow {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 0 1px rgba(255, 255, 255, .55), 0 0 0 1px rgba(15, 76, 92, .08), 0 6px 18px rgba(8, 24, 30, .08) $imp;
+  } @else {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 0 1px rgba(255, 255, 255, .55), 0 0 0 1px rgba(15, 76, 92, .08) $imp;
+  }
+  @if $sheen {
+    position: relative; overflow: hidden;
+    &::after {
+      content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .45) 48%, rgba(255, 255, 255, 0) 66%);
+      opacity: 0; transition: opacity .25s ease-out;
+    }
+    &:active::after { opacity: 1; transition-duration: .08s; }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    @if $fill { background-color: $solid $imp; }
+    background-image: none $imp;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::after { transition: none; }
+  }
+  [data-motion='reduce'] & {
+    @if $fill { background-color: $solid $imp; }
+    background-image: none $imp;
+  }
+}

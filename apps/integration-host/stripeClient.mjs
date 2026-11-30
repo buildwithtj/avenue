@@ -36,6 +36,7 @@ export function createStripeClient({ secretKey, fetch, allowLive = false, apiVer
   }
   const post = (path, params, account, key) => call('POST', path, params, account, key);
   const get = (path, params, account) => call('GET', path, params, account);
+  const del = (path, account) => call('DELETE', path, {}, account);
   return {
     get, post,
     createAccountLink: (account, refreshUrl, returnUrl) => post('/account_links', { account, refresh_url: refreshUrl, return_url: returnUrl, type: 'account_onboarding' }),
@@ -50,6 +51,10 @@ export function createStripeClient({ secretKey, fetch, allowLive = false, apiVer
     createInvoice: (account, params, key) => post('/invoices', params, account, key),
     finalizeInvoice: (account, id) => post(`/invoices/${encodeURIComponent(id)}/finalize`, {}, account),
     cancelAtPeriodEnd: (account, subId) => post(`/subscriptions/${encodeURIComponent(subId)}`, { cancel_at_period_end: true }, account),
-    createSubscription: (account, params, key) => post('/subscriptions', params, account, key)
+    createSubscription: (account, params, key) => post('/subscriptions', params, account, key),
+    // test-data reset only (bridge ResetMemberStripe, refused in live mode): the subscriptions of a customer (any status), cancel one now, delete a customer
+    subscriptionsByCustomer: async (account, customer) => (await get('/subscriptions', { customer, status: 'all', limit: 100 }, account)).data || [],
+    cancelSubscriptionNow: (account, subId) => del(`/subscriptions/${encodeURIComponent(subId)}`, account),
+    deleteCustomer: (account, id) => del(`/customers/${encodeURIComponent(id)}`, account)
   };
 }

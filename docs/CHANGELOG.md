@@ -1,5 +1,42 @@
 # Changelog
 
+## 30 Nov 2026 (night): staging 1.17.2.0 deployed (pre-redesign UI with square photo corners)
+- Developer asked for the fixes requested before the redesign to go out without the redesign. The pre-redesign source was never committed, so it was rebuilt in a separate git worktree at HEAD (scratchpad `prev`, temporary): the 30 Nov round's files copied from the working tree, `Site.module.scss` / `Ref.module.scss` / `_glass.scss` from the copies the first redesign agent saved before pruning, `AvenuePortal.tsx` from the session's file history (02:22 snapshot), `HomeView.tsx` / `MyBookings.tsx` from HEAD, plus the current `DateSelect.module.scss` and `_tokens.scss`. Its modified-file list matches the pre-redesign list exactly. Build green there: 504 tests, 0 failed.
+- Deployed as TDDAdmin: AppCatalogVersion 1.17.2.0, bundle `avenue-portal-web-part_16c4fee362f6a4991deb.js`. Seen on the staging page at 1470 px as the TDDAdmin member: old layout, hero and kitchen photo cards with 0px radius, no empty box on My bookings, no sideways scroll. Not checked: phone width, booking rows with photos (the member has no bookings).
+- The main working tree still holds the flagship redesign (1.18.0.0 source), not deployed.
+
+## 30 Nov 2026 (night): flagship redesign built as staging 1.18.0.0; deployed, then rolled back to 1.17.1.0 on the developer's word
+- Source (not on staging): new design layer `_tokens.scss`, `_flagship.scss`, `Flagship.shell/home/bookings.module.scss`, `FlagshipUi.tsx`; Home and My bookings rebuilt (glass modules, display type, one Book per screen, real buttons, pinned footer, floating glass tab bar and sidebar, ambient canvas); square photo corners (1.17.2 blocks); `BookBoard.tsx` deleted (dead, 424 lines) with its four tests; `usePresence` hook shared by `MoreSheet`/`ProfileDrawer`; empty `useBrandFont` removed. Build green: 514 tests. Seen in the local debug preview at 440 px and 1470 px (automations@ member with temporary `gaptest-ui-` rows in AvenueMyBookings, ids 7-14, recycled by id afterwards).
+- 1.18.0.0 (bundle 8cf60545) was uploaded and deployed as TDDAdmin; the developer's "do not deploy" arrived after it completed. Rolled back by restoring App Catalog file version 71.0 and redeploying: AppCatalogVersion 1.17.1.0, staging page loads bundle cd29359b again. The local `member-spfx-staging.sppkg` is still the 1.18.0.0 build.
+
+## 30 Nov 2026 (evening): staging 1.17.2.0 built, NOT deployed (square photo corners)
+- Developer: no rounded corners on images anywhere. Photo tiles, Home kitchen cards, booking photo edges, dining strip, Home photo card and hero are square (blocks "1.17.2" at the end of `Site.module.scss` and `Ref.module.scss`). My bookings no longer shows an empty list box (`.mbList:empty`).
+- Bundle `avenue-portal-web-part_bf81f4f9dbdd774e91a2.js`. Not seen in a browser.
+
+## 30 Nov 2026 (evening): Join wait and auto-continue, staging 1.17.1.0 deployed
+- Seen on staging (TDDAdmin after a reset): the Join answer took 42 s (request 11) and the page then asked for a manual refresh; a second press was refused as "already being processed". The first no-payment request was refused by the deployed server (old build: "Payment day must be the 1st to the 15th"), which pushed the member into the payment steps although `PaymentsRequired` is No.
+- `JoinView.tsx`: progress line while waiting (`waitText`), poll every 1.5 s for about 90 s, a finished join (no-payment answer, test-mode answer without a checkout link, or "already being processed") opens the account by itself through `onJoined`; no "Refresh this page". Tests in `Contract30.test.tsx`.
+- Package `member-spfx-staging.sppkg` 1.17.1.0, bundle `avenue-portal-web-part_cd29359b2e6a0e6dbb77.js`. The wait itself (flow trigger plus server) is unchanged.
+- Deployed as TDDAdmin on the developer's word: AppCatalogVersion 1.17.1.0, current version deployed; the staging page loads bundle cd29359b and Home renders for the TDDAdmin member (now Onboarding, Emerging-10). The new Join wait screen itself was NOT seen in a browser (needs a sign-in with no member row).
+
+## 30 Nov 2026 (later): flows R3 saved, staging staff app published, check-in v2 proven from the screen
+- Flows saved and On (automations@): check-in v2 + `CriticalFail`, event checklists, HACCP branch, "Avenue - Host facilities", "Avenue - Member reset (testing)" with list `AvenueResetRequests`. Stored forms: `flows/expressions.md` "R3 built 30 Nov 2026".
+- Staging staff app (2637a8df) published 15:51 as TDDAdmin, App checker 0 errors: switches on Settings, reset tab, Screens 25-30, responsive layout on all screens except Screen24.
+- Staging portal 1.17.0.0: a 70-item Entry checklist sent from the screen as TDDAdmin was recorded (AvenueCheckIns 42).
+- Full state, gaps and test rows: `docs/REPORT_30NOV.md`.
+
+## 30 Nov 2026: staging 1.17.0.0 deployed (switches, no-payment join, glass pass)
+- Uploaded and deployed as TDDAdmin on the developer's word: AppCatalogVersion 1.17.0.0, bundle `avenue-portal-web-part_514e811aabdd30a7df34.js`. Client live portal (2.19.0.0) untouched; no e-mail sent.
+- Seen on the staging page as the TDDAdmin member: Home, My bookings, Book, Billing, Membership, Documents at 1470 px, Documents at 606 px (phone layout, no sideways scroll), no console errors. Billing and Membership show "Online payments are switched off. Flavors will bill you directly." (`StripeBillingOn` is No). NOT checked on screen: Join without payment, the reset path, Schedule, Check in, sheets, a real phone.
+- Staff app: nothing pasted or published. Flows: nothing saved. Round paused, see `docs/RESUME_30NOV.md`.
+
+## 30 Nov 2026: member portal contract switches, reset path, glass pass (built, not deployed)
+- Member portal (`apps/member-spfx`, local build green, 499 tests): reads `PaymentsRequired`, `StripeBillingOn`, `TestToolsOn` from the facility row (missing column = OFF, never blocks; `getFacility` retries without the columns when SharePoint refuses the select). Join with PaymentsRequired OFF: 3 steps, "No payment is needed right now", no checkout, join request sent without `collectionDay`/`payMethod` (adds `paymentsRequired:false`), then Continue to onboarding. StripeBillingOn OFF: Billing hides Next payment, Invoices, Payment method and pay actions, shows "Online payments are switched off. Flavors will bill you directly."; Membership shows the same line; no PaymentPortal request. The live page's mock preview is unchanged.
+- Member reset: the browser join flag `avenue.mockJoined` is cleared when the build is real or a member row exists; gate logic in `joinGate`. Tests in `Contract30.test.tsx`.
+- Fix: document types the portal sent (`Driver licence front/back`) now match the SharePoint choice (`Government ID front/back`).
+- `docs/MEMBER_MODULES_29NOV.md` section "Flow contract": exact field-by-field intake formats for check-in v2, event checklists, new document types, HACCP, Join without payment. Server accepting the Join payload without payment fields is UNVERIFIED.
+- UI "1.17 glass pass": new `glass-surface` mixin (no backdrop-filter); real blur only on top bar, phone tab bar backing strip, sheets, More sheet, toasts, bell panel, Book Review capsule, selected phone date bubble; glass-surface on Home cards, plan and notices cards, segmented controls, date panel and cells, Book cards and summary, Schedule boxes, check-in cards and pills, Documents rows, Membership cards, Messages, Events packages; radius scale 16 / 999 / 12 on those surfaces. Not seen in a browser.
+
 ## 29 Nov 2026: staging 1.16.3.0 deployed (phone stat row)
 - Phone stat row (My bookings: Next / Waiting / This month; Schedule: Free now / Bookings today / Busiest) no longer runs off screen: three shrinkable columns without the desktop gap (1.16.2), and the phone page head block is held to its row width (1.16.3; Schedule's row had made it 536 px wide on a 381 px row after the per-page wordmark was removed).
 - Deployed as TDDAdmin on the developer's OK: AppCatalogVersion 1.16.3.0, bundle `avenue-portal-web-part_975be3bc4ae59776b78e.js`. Checked on the staging page at 405 px: both rows end at 393 px.

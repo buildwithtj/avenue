@@ -19,10 +19,27 @@ export type JoinField = keyof IJoinInput;
 /** Which fields each of the four steps owns (1 plan, 2 business, 3 collection day, 4 review and pay). */
 export const STEP_FIELDS: JoinField[][] = [['planId'], ['businessName', 'contactName', 'phone', 'teamSize'], ['collectionDay'], ['payMethod']];
 
+/** Sign-in gate (portal): no membership row and no earlier request of their own = Join; a past request without a row = inactive. After a member reset every row is gone, so the same sign-in lands on Join again. */
+export function joinGate(hasMembershipRow: boolean, pastRequests: number): 'member' | 'join' | 'inactive' {
+  return hasMembershipRow ? 'member' : pastRequests > 0 ? 'inactive' : 'join';
+}
+
+export const MOCK_JOIN_KEY: string = 'avenue.mockJoined';
+interface IKv { getItem(k: string): string | null; removeItem(k: string): void }
+/** The pilot-preview "I joined" flag lives in the browser, keyed to the sign-in e-mail. It only counts while payments are mocked and no real
+ * membership row exists; when the build is real (mockAllowed false) or the row exists, the stale key is removed so a reset member sees Join. */
+export function mockJoined(st: IKv | undefined, email: string, mockAllowed: boolean, hasMembershipRow?: boolean): boolean {
+  try {
+    if (!st) { return false; }
+    if (!mockAllowed || hasMembershipRow === true) { st.removeItem(MOCK_JOIN_KEY); return false; }
+    return !!email && st.getItem(MOCK_JOIN_KEY) === email;
+  } catch { return false; }
+}
+
 const DAY_MS: number = 24 * 60 * 60 * 1000;
 
 /** Field -> message for every problem; empty object when valid. `plans` are the plans the member may choose. */
-export function joinErrors(input: IJoinInput, plans: IPlan[]): Partial<Record<JoinField, string>> {
+export function joinErrors(input: IJoinInput, plans: IPlan[], payment: boolean = true): Partial<Record<JoinField, string>> {
   const e: Partial<Record<JoinField, string>> = {};
   if (!plans.some(p => p.planId === input.planId && p.openToNew)) { e.planId = 'Choose one of the plans shown.'; }
   const len = (v: string): number => (v || '').trim().length;
@@ -31,8 +48,8 @@ export function joinErrors(input: IJoinInput, plans: IPlan[]): Partial<Record<Jo
   const digits: string = (input.phone || '').replace(/[\s()+.-]/g, '');
   if (!/^\d{10,15}$/.test(digits)) { e.phone = 'Enter a phone number with 10 to 15 digits.'; }
   if (!Number.isInteger(input.teamSize) || input.teamSize < 1 || input.teamSize > 50) { e.teamSize = 'Team size must be a whole number from 1 to 50.'; }
-  if (!Number.isInteger(input.collectionDay) || input.collectionDay < 1 || input.collectionDay > 15) { e.collectionDay = 'Choose a payment day from the 1st to the 15th.'; }
-  if (input.payMethod !== 'Bank' && input.payMethod !== 'Card') { e.payMethod = 'Choose bank account or card.'; }
+  if (payment && (!Number.isInteger(input.collectionDay) || input.collectionDay < 1 || input.collectionDay > 15)) { e.collectionDay = 'Choose a payment day from the 1st to the 15th.'; }
+  if (payment && input.payMethod !== 'Bank' && input.payMethod !== 'Card') { e.payMethod = 'Choose bank account or card.'; }
   return e;
 }
 
@@ -43,11 +60,13 @@ export function stepErrors(step: number, input: IJoinInput, plans: IPlan[]): str
 }
 
 /** What the host receives (trimmed). Identity is NOT in it: the host takes the item author. */
-export function toJoinPayload(input: IJoinInput): Record<string, unknown> {
-  return {
+export function toJoinPayload(input: IJoinInput, payment: boolean = true): Record<string, unknown> {
+  const base: Record<string, unknown> = {
     planId: input.planId, businessName: input.businessName.trim(), contactName: input.contactName.trim(), phone: input.phone.trim(),
-    teamSize: input.teamSize, collectionDay: input.collectionDay, payMethod: input.payMethod
+    teamSize: input.teamSize
   };
+  // PaymentsRequired OFF: no payment day or method is asked, so none is sent; paymentsRequired:false tells a flow what the member saw.
+  return payment ? { ...base, collectionDay: input.collectionDay, payMethod: input.payMethod } : { ...base, paymentsRequired: false };
 }
 
 /** Monthly price for the chosen method: bank = list price, card = list + 3% (legacy: fee already included). */

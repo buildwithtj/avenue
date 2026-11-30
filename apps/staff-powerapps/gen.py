@@ -5,6 +5,7 @@
 # Design system (shell, tokens, panels, chips, thumbnails) is defined once here; every screen uses these helpers.
 import re, os, json
 from release import *
+import responsive
 FAC = '"flavors-hyattsville"'
 S_FAC = 'LookUp(AvenueFacilities, FacilityId = ' + FAC + ')'
 
@@ -171,34 +172,50 @@ def cy(screen):
 
 _NAVN = None
 BACKDROP = """"data:image/svg+xml;utf8," & EncodeUrl("<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' viewBox='0 0 1600 1000' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#E3ECEF'/><stop offset='1' stop-color='#F6F7F9'/></linearGradient><filter id='b' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='90'/></filter></defs><rect width='1600' height='1000' fill='url(#g)'/><circle cx='240' cy='200' r='270' fill='#0F4C5C' fill-opacity='0.26' filter='url(#b)'/><circle cx='1400' cy='240' r='230' fill='#C9A24D' fill-opacity='0.30' filter='url(#b)'/><circle cx='880' cy='920' r='310' fill='#0F4C5C' fill-opacity='0.15' filter='url(#b)'/></svg>")"""
+COMPACT = 'App.Width < 1024'          # phone and tablet: bottom bar instead of the top bar buttons
+def _pk(c, d): return f'If({COMPACT}, {c}, {d})'
+BOT_H, TAB_H_C = 56, 48               # compact bottom bar height, compact tab row height
+def top_of(screen):
+    """(desktop top, compact top) of the scrolling page area under the shell."""
+    tabs = len(group_of(screen)[1]) > 1
+    return (88 if tabs else 64), (48 + TAB_H_C if tabs else 48)
 def nav(prefix, current, title):
+    """Shell: top bar (brand, screen title), primary navigation (top buttons >= 1024 wide, bottom bar below that), tab row of the group.
+    Every position is a formula of App.Width / App.Height, so the shell follows rotation and resizing."""
     g, items = group_of(current)
     P = primary_nav()
     R = lambda x: f'App.Width - {1366 - x}'
     parts = [ctl(f'{prefix}Bg', 'Image', {'Image': BACKDROP, 'X': 0, 'Y': 0, 'Width': 'App.Width', 'Height': 'App.Height', 'ImagePosition': 'ImagePosition.Fill'}),
              label(f'{prefix}Bar', '""', 0, 0, 1366, 48, Fill=GLASS_BAR, Width='App.Width'),
              label(f'{prefix}BarEdge', '""', 0, 47, 1366, 1, Fill='RGBA(255,255,255,0.14)', Width='App.Width'),
-             label(f'{prefix}Dot', '"◆"', 20, 0, 20, 48, Size=14, Color=CITRUS, VerticalAlign='VerticalAlign.Middle'),
-             label(f'{prefix}Brand', '"Avenue · Flavors"', 40, 0, 200, 48, Size=16, FontWeight='FontWeight.Bold', Color=CREAM, VerticalAlign='VerticalAlign.Middle'),
-             label(f'{prefix}Title', f'"{title}"', 232, 0, 380, 48, Size=13, Color='RGBA(255,255,255,0.62)', VerticalAlign='VerticalAlign.Middle')]
+             label(f'{prefix}Dot', '"◆"', _pk(12, 20), 0, 20, 48, Size=14, Color=CITRUS, VerticalAlign='VerticalAlign.Middle'),
+             label(f'{prefix}Brand', '"Avenue · Flavors"', _pk(28, 40), 0, _pk(130, 200), 48, Size=_pk(14, 16), FontWeight='FontWeight.Bold', Color=CREAM, VerticalAlign='VerticalAlign.Middle'),
+             label(f'{prefix}Title', f'"{title}"', _pk(168, 232), 0, _pk('App.Width - 180', 380), 48, Size=_pk(11, 13), Color='RGBA(255,255,255,0.62)', VerticalAlign='VerticalAlign.Middle',
+                   Align=_pk('Align.Right', 'Align.Left')),
+             label(f'{prefix}BotBar', '""', 0, _pk(f'App.Height - {BOT_H}', 'App.Height'), 1366, BOT_H, Fill=GLASS_BAR, Width='App.Width', Visible=COMPACT)]
     bw, gap = 104, 4
-    x = 1342 - len(P) * (bw + gap) + gap
+    n = len(P)
+    x = 1342 - n * (bw + gap) + gap
     pill_r = dict(RadiusTopLeft=16, RadiusTopRight=16, RadiusBottomLeft=16, RadiusBottomRight=16)
-    for text, its in P:
+    for i, (text, its) in enumerate(P):
         on_ = text == g
-        parts.append(button(f'{prefix}Nav{re.sub("[^A-Za-z]", "", text)}', text, x, 8, bw, 32, f'Navigate({its[0][1]})', X=R(x),
-                            Fill='RGBA(255,255,255,0.20)' if on_ else CLEAR, Color='RGBA(255,255,255,1)' if on_ else 'RGBA(255,255,255,0.72)',
-                            HoverFill='RGBA(255,255,255,0.14)', HoverColor='RGBA(255,255,255,1)', PressedFill='RGBA(255,255,255,0.26)', Size=12,
+        cx = f'Round(App.Width * {i} / {n}, 0) + 2'; cw = f'Round(App.Width / {n}, 0) - 4'
+        parts.append(button(f'{prefix}Nav{re.sub("[^A-Za-z]", "", text)}', text, x, _pk(f'App.Height - {BOT_H - 6}', 8), _pk(cw, bw), _pk(44, 32), f'Navigate({its[0][1]})', X=_pk(cx, R(x)),
+                            Fill=_pk('RGBA(60,104,116,1)' if on_ else 'RGBA(11,58,71,1)', 'RGBA(255,255,255,0.20)' if on_ else CLEAR), Color='RGBA(255,255,255,1)' if on_ else _pk('RGBA(255,255,255,0.9)', 'RGBA(255,255,255,0.72)'),
+                            HoverFill='RGBA(255,255,255,0.14)', HoverColor='RGBA(255,255,255,1)', PressedFill='RGBA(255,255,255,0.26)', Size=_pk(9, 12),
                             FontWeight='FontWeight.Bold' if on_ else 'FontWeight.Normal', **pill_r))
-        if on_: parts.append(label(f'{prefix}NavLine', '""', x + 30, 43, bw - 60, 3, Fill=CITRUS, X=R(x + 30)))
+        if on_: parts.append(label(f'{prefix}NavLine', '""', x + 30, _pk('App.Height - 8', 43), bw - 60, 3, Fill=CITRUS,
+                                   X=_pk(f'Round(App.Width * {i} / {n}, 0) + Round(App.Width / {n} * 0.3, 0)', R(x + 30)), Width=_pk(f'Round(App.Width / {n} * 0.4, 0)', bw - 60)))
         x += bw + gap
     if len(items) > 1:
-        parts.append(label(f'{prefix}TabBar', '""', 0, 48, 1366, 32, Fill='RGBA(255,255,255,0.58)', Width='App.Width'))
-        parts.append(label(f'{prefix}TabEdge', '""', 0, 80, 1366, 1, Fill=GLASS_EDGE, Width='App.Width'))
+        m = len(items)
+        parts.append(label(f'{prefix}TabBar', '""', 0, 48, 1366, _pk(TAB_H_C, 32), Fill='RGBA(255,255,255,0.58)', Width='App.Width'))
+        parts.append(label(f'{prefix}TabEdge', '""', 0, _pk(48 + TAB_H_C - 1, 80), 1366, 1, Fill=GLASS_EDGE, Width='App.Width'))
         tx = 24
-        for text, scr in items:
+        for i, (text, scr) in enumerate(items):
             on_ = scr == current
-            parts.append(button(f'{prefix}Tab{re.sub("[^A-Za-z]", "", text)}', text, tx, 52, 104, 24, f'Navigate({scr})', Fill='RGBA(15,76,92,0.10)' if on_ else CLEAR,
+            parts.append(button(f'{prefix}Tab{re.sub("[^A-Za-z]", "", text)}', text, tx, _pk(50, 52), 104, _pk(44, 24), f'Navigate({scr})', Fill='RGBA(15,76,92,0.10)' if on_ else CLEAR,
+                                X=_pk(f'Round(App.Width * {i} / {m}, 0) + 2', tx), Width=_pk(f'Round(App.Width / {m}, 0) - 4', 104),
                                 Color=OLIVE if on_ else SUBTLE, HoverFill='RGBA(15,76,92,0.07)', HoverColor=OLIVE, PressedFill='RGBA(15,76,92,0.14)', Size=12,
                                 FontWeight='FontWeight.Bold' if on_ else 'FontWeight.Normal', **pill_r))
             tx += 108
@@ -224,23 +241,21 @@ def write(fname, parts):
         return
     global _NAVN
     if _NAVN is not None and len(parts) > _NAVN and key not in ('approved-extensions',):
-        top = 88 if any(('TabBar' in p.split('\n')[0]) for p in parts[:_NAVN]) else 64
+        tabs = any(('TabBar' in p.split('\n')[0]) for p in parts[:_NAVN])
+        top, topc = (88, 48 + TAB_H_C) if tabs else (64, 48)
         shell, body = parts[:_NAVN], parts[_NAVN:]
-        shifted, bottom = [], 0
-        for p in body:
-            ys = re.search(r'^      Y: =(\d+)$', p, re.M); hs = re.search(r'^      Height: =(\d+)$', p, re.M)
-            if ys:
-                p = re.sub(r'^      Y: =(\d+)$', lambda m: '      Y: =' + str(int(m.group(1)) - top), p, count=1, flags=re.M)
-                if hs: bottom = max(bottom, int(ys.group(1)) - top + int(hs.group(1)))
-            shifted.append('\n'.join('        ' + ln for ln in p.split('\n')))
-        H = max(768 - top, bottom + 32)
+        laid, heights = responsive.layout_page(body, top)
+        shifted = ['\n'.join('        ' + ln for ln in p.split('\n')) for p in laid]
         tm = 'tm_' + key.replace('-', '_')
+        ytop = _pk(topc, top)
+        avail = lambda t, bot: f'App.Height - {t}' + (f' - {bot}' if bot else '')
+        pgh = responsive.pick([f'Max({avail(topc, BOT_H)}, {h})' for h in heights[:2]] + [f'Max({avail(top, 0)}, {h})' for h in heights[2:]])
         wrap = ['- sc_' + key.replace('-', '_') + ':', '    Control: GroupContainer@1.3.0', '    Variant: AutoLayout', '    Properties:',
-                '      X: =0', f'      Y: ={top}', '      Width: =App.Width', f'      Height: =App.Height - {top}', '      Fill: =RGBA(0, 0, 0, 0)',
+                '      X: =0', f'      Y: ={ytop}', '      Width: =App.Width', f'      Height: =If({COMPACT}, {avail(topc, BOT_H)}, {avail(top, 0)})', '      Fill: =RGBA(0, 0, 0, 0)',
                 f'      PaddingTop: =Round((1 - Min(1, {tm}.Value / 420)) * 22, 0)', '      LayoutAlignItems: =LayoutAlignItems.Center',
                 '      LayoutDirection: =LayoutDirection.Vertical', '      LayoutOverflowY: =LayoutOverflow.Scroll', '      DropShadow: =DropShadow.None',
                 '    Children:', '    - pg_' + key.replace('-', '_') + ':', '        Control: GroupContainer@1.3.0', '        Variant: ManualLayout', '        Properties:',
-                f'          Height: ={H}', '          Width: =1366', '          AlignInContainer: =AlignInContainer.Center', '          FillPortions: =0', '          Fill: =RGBA(0, 0, 0, 0)', '          DropShadow: =DropShadow.None',
+                f'          Height: ={pgh}', '          Width: =Min(App.Width, 1500)', '          AlignInContainer: =AlignInContainer.Center', '          FillPortions: =0', '          Fill: =RGBA(0, 0, 0, 0)', '          DropShadow: =DropShadow.None',
                 '        Children:'] + shifted
         timer = ctl(tm, 'Timer', {'Duration': 420, 'AutoStart': 'true', 'Repeat': 'false', 'Visible': 'false', 'X': 0, 'Y': 0, 'Width': 10, 'Height': 10})
         parts = shell + [timer, '\n'.join(wrap)]
@@ -705,15 +720,59 @@ write('book.pa.yaml', parts)
 S_FAC = 'LookUp(AvenueFacilities, FacilityId = ' + FAC + ')'
 parts = nav('s', 'Screen10', 'Settings')
 _DY = cy('Screen10') - 60
-parts.append(label('sHelp', '"Facility settings used by Avenue\'s automations. Defaults are proposals until Flavors confirms them (Q-10)."', 20, 60, 1300, 30, Size=12, Color='RGBA(96,94,92,1)'))
-parts.append(label('sEntryLbl', '"Minutes after the start before a missing entry checklist is chased"', 20, 100, 640, 24, Size=12))
-parts.append(ctl('sEntry', 'Classic/TextInput', {'Default': 'Text(' + S_FAC + '.EntryGraceMinutes)', 'Format': 'TextFormat.Number', 'X': 20, 'Y': 125, 'Width': 160, 'Height': 36}))
-parts.append(label('sExitLbl', '"Minutes after the end before a missing exit checklist is chased"', 20, 170, 640, 24, Size=12))
-parts.append(ctl('sExit', 'Classic/TextInput', {'Default': 'Text(' + S_FAC + '.ExitGraceMinutes)', 'Format': 'TextFormat.Number', 'X': 20, 'Y': 195, 'Width': 160, 'Height': 36}))
-parts.append(label('sEmailLbl', '"Staff alert e-mail (new requests, failed and overdue checklists). Empty = no staff e-mails."', 20, 240, 900, 24, Size=12))
-parts.append(ctl('sEmail', 'Classic/TextInput', {'Default': S_FAC + '.StaffAlertEmail', 'HintText': '"management@example.com"', 'X': 20, 'Y': 265, 'Width': 640, 'Height': 36}))
-parts.append(button('sSave', 'Save settings', 20, 320, 200, 40,
+SW_CAN = CAN('ManageMembers')   # staff capability (owner always passes); usability only, the list permission is the boundary (Q-15)
+parts.append(panel('sPanelFac', 20, 60, 1310, 400))
+parts.append(head('sFacHead', '"Facility settings"', 40, 72, 600))
+parts.append(label('sHelp', '"Facility settings used by Avenue\'s automations. Defaults are proposals until Flavors confirms them (Q-10)."', 40, 104, 1250, 24, Size=12, Color='RGBA(96,94,92,1)'))
+parts.append(label('sEntryLbl', '"Minutes after the start before a missing entry checklist is chased"', 40, 136, 640, 24, Size=12))
+parts.append(ctl('sEntry', 'Classic/TextInput', {'Default': 'Text(' + S_FAC + '.EntryGraceMinutes)', 'Format': 'TextFormat.Number', 'X': 40, 'Y': 162, 'Width': 160, 'Height': 36}))
+parts.append(label('sExitLbl', '"Minutes after the end before a missing exit checklist is chased"', 40, 206, 640, 24, Size=12))
+parts.append(ctl('sExit', 'Classic/TextInput', {'Default': 'Text(' + S_FAC + '.ExitGraceMinutes)', 'Format': 'TextFormat.Number', 'X': 40, 'Y': 232, 'Width': 160, 'Height': 36}))
+parts.append(label('sEmailLbl', '"Staff alert e-mail (new requests, failed and overdue checklists). Empty = no staff e-mails."', 40, 276, 900, 24, Size=12))
+parts.append(ctl('sEmail', 'Classic/TextInput', {'Default': S_FAC + '.StaffAlertEmail', 'HintText': '"management@example.com"', 'X': 40, 'Y': 302, 'Width': 640, 'Height': 36}))
+parts.append(button('sSave', 'Save settings', 40, 350, 200, 40,
     'If(!(Value(sEntry.Text) >= 0 && Value(sEntry.Text) <= 240 && Value(sExit.Text) >= 0 && Value(sExit.Text) <= 240), Notify("Minutes must be between 0 and 240.", NotificationType.Warning), !IsBlank(Trim(sEmail.Text)) && !IsMatch(Trim(sEmail.Text), Match.Email), Notify("Enter a valid e-mail or leave it empty.", NotificationType.Warning), IfError(Patch(AvenueFacilities, ' + S_FAC + ', {EntryGraceMinutes: Value(sEntry.Text), ExitGraceMinutes: Value(sExit.Text), StaffAlertEmail: Lower(Trim(sEmail.Text))}); Refresh(AvenueFacilities); Notify("Settings saved.", NotificationType.Success), Notify("Could not save the settings.", NotificationType.Error)))'))
+
+# ---- Switches: one toggle per contract setting (docs/CONTRACT_30NOV.md). Saved at once on the AvenueFacilities row; ON for the two money switches asks first. ----
+parts.append(panel('sPanelSw', 20, 476, 1310, 420))
+parts.append(head('sSwHead', '"Switches"', 40, 488, 600))
+parts.append(label('sSwLocked', '"You need the Manage members permission to change switches."', 40, 520, 900, 22, Size=11, Color=BAD, Visible='!' + SW_CAN))
+SWITCHES = [('swPay', 'PaymentsRequired', 'Payments required', 'ON: a new member must complete Stripe checkout before onboarding continues. OFF: join skips payment (applicant and member go to Onboarding with the note Payment not required).', True),
+            ('swBill', 'StripeBillingOn', 'Stripe billing', 'ON: plans, invoices, checkout and overage billing run through Stripe (test mode until STR-06). OFF: members see plans and hours, no payment actions, and the server creates no Stripe objects.', True),
+            ('swTest', 'TestToolsOn', 'Test tools', 'ON: shows the Reset member (testing) tab on Member admin. Leave OFF on the live site.', False)]
+for i, (cn, col, title, desc, ask) in enumerate(SWITCHES):
+    y = 548 + i * 92
+    cur = 'Coalesce(' + S_FAC + '.' + col + ', false)'
+    parts.append(label(cn + 'Lbl', '"' + title + '"', 40, y, 300, 28, Size=14, FontWeight='FontWeight.Bold', Color=INK))
+    parts.append(ctl(cn + 'State', 'Classic/Button', chip_props('If(' + cur + ', "ON", "OFF")', 'If(' + cur + ', ' + OKTINT + ', ' + MUTEDTINT + ')', 'If(' + cur + ', ' + OKTEXT + ', ' + MUTED + ')', 350, y + 2, 70, 26)))
+    on_change = ('If(Self.Value = ' + cur + ', false, ' + ('If(Self.Value, Set(varSwConfirm, "' + col + '"), ' if ask else '(') +
+                 'IfError(Patch(AvenueFacilities, ' + S_FAC + ', {' + col + ': Self.Value}); Refresh(AvenueFacilities); Notify("' + title + ': " & If(Self.Value, "ON", "OFF") & ".", NotificationType.Success), '
+                 'Notify("Could not save the switch.", NotificationType.Error); Reset(' + cn + '))))')
+    parts.append(ctl(cn, 'Classic/Toggle', {'Default': cur, 'OnChange': on_change, 'TrueText': '"ON"', 'FalseText': '"OFF"', 'X': 440, 'Y': y, 'Width': 120, 'Height': 30,
+                                            'DisplayMode': 'If(' + SW_CAN + ', DisplayMode.Edit, DisplayMode.Disabled)'}))
+    parts.append(hint(cn + 'Why', '"' + desc + '"', 40, y + 32, 1240, 40, Size=11))
+SW_ASK = {'PaymentsRequired': 'Turn ON Payments required? New members must complete Stripe checkout before onboarding continues. Checkout runs in Stripe TEST mode until the client approves (STR-06).',
+          'StripeBillingOn': 'Turn ON Stripe billing? Plans, invoices, checkout and overage billing will run through Stripe (test mode until STR-06) and the server may create Stripe objects.'}
+parts.append(panel('sConfirmPanel', 40, 830, 1270, 56, fill='RGBA(244,235,211,0.95)', Visible='!IsBlank(varSwConfirm)'))
+parts.append(label('sConfirmText', 'Switch(varSwConfirm, "PaymentsRequired", "' + SW_ASK['PaymentsRequired'] + '", "StripeBillingOn", "' + SW_ASK['StripeBillingOn'] + '", "")', 52, 832, 700, 52, Size=11, Color=WAIT, Visible='!IsBlank(varSwConfirm)'))
+parts.append(button('sConfirmYes', 'Yes, turn on', 780, 840, 200, 40,
+    'IfError(If(varSwConfirm = "PaymentsRequired", Patch(AvenueFacilities, ' + S_FAC + ', {PaymentsRequired: true}), Patch(AvenueFacilities, ' + S_FAC + ', {StripeBillingOn: true})); Refresh(AvenueFacilities); Set(varSwConfirm, ""); Notify("Switch saved: ON.", NotificationType.Success), '
+    'Notify("Could not save the switch.", NotificationType.Error); Reset(swPay); Reset(swBill); Set(varSwConfirm, ""))', Visible='!IsBlank(varSwConfirm)'))
+parts.append(button2('sConfirmNo', 'Cancel', 990, 840, 140, 40, 'Reset(swPay); Reset(swBill); Set(varSwConfirm, "")', Visible='!IsBlank(varSwConfirm)'))
+# ---- Plans and billing ----
+parts.append(panel('sPanelPlans', 20, 912, 1310, 500))
+parts.append(head('sPlHead', '"Plans and billing"', 40, 924, 600))
+parts.append(label('sPlMode', 'If(Coalesce(' + S_FAC + '.StripeBillingOn, false), "Stripe billing is ON (test mode until STR-06): plans below are the ones members can pick.", "Stripe billing is OFF: members see plans and hours but no payment actions.")', 40, 958, 1240, 24, Size=12, Color=SUBTLE))
+parts.append(gallery('sPlanGal', 'SortByColumns(Filter(AvenuePlans, FacilityId = ' + FAC + '), "Active", SortOrder.Descending, "PlanId", SortOrder.Ascending)', 40, 990, 1270, 340, 64, [
+    child('sPlName', 'ThisItem.PlanId & " · " & Coalesce(ThisItem.PlanGroup.Value, "") & " · " & Text(Coalesce(ThisItem.MonthlyHours, 0)) & " h a month"', 8, 6, 640, 26, FontWeight=SEMI),
+    child('sPlMeta', 'If(IsBlank(ThisItem.PriceCents), "price not set", "$" & Text(ThisItem.PriceCents / 100, "0.00") & " a month")', 8, 34, 640, 22, Size=11, Color=SUBTLE),
+    ('sPlActive', 'Classic/Toggle', {'Default': 'Coalesce(ThisItem.Active, false)', 'TrueText': '"Active"', 'FalseText': '"Inactive"', 'X': 700, 'Y': 16, 'Width': 160, 'Height': 32,
+        'DisplayMode': 'If(' + SW_CAN + ', DisplayMode.Edit, DisplayMode.Disabled)',
+        'OnChange': 'If(Self.Value = Coalesce(ThisItem.Active, false), false, IfError(Patch(AvenuePlans, LookUp(AvenuePlans, PlanId = ThisItem.PlanId), {Active: Self.Value}); Refresh(AvenuePlans), Notify("Could not save the plan.", NotificationType.Error)))'}),
+    ('sPlOpen', 'Classic/Toggle', {'Default': 'Coalesce(ThisItem.OpenToNew, false)', 'TrueText': '"Open to new members"', 'FalseText': '"Closed to new members"', 'X': 880, 'Y': 16, 'Width': 220, 'Height': 32,
+        'DisplayMode': 'If(' + SW_CAN + ', DisplayMode.Edit, DisplayMode.Disabled)',
+        'OnChange': 'If(Self.Value = Coalesce(ThisItem.OpenToNew, false), false, IfError(Patch(AvenuePlans, LookUp(AvenuePlans, PlanId = ThisItem.PlanId), {OpenToNew: Self.Value}); Refresh(AvenuePlans), Notify("Could not save the plan.", NotificationType.Error)))'})]))
+parts.append(hint('sPlHelp', '"Hours and prices are edited on Setup > Plans. These toggles only change whether a plan is active and open to new members. Changing a plan does not change Stripe prices or existing subscriptions (STR-06)."', 40, 1344, 1240, 40))
 write('settings.pa.yaml', parts)
 _DY = 0
 
@@ -1189,7 +1248,7 @@ for i, (tid, cap, vis) in enumerate([('inv', 'Invoices (Stripe, test mode)', PI_
     parts.append(button(f'payTab{tid.capitalize()}', cap, 180 + i * 248, 60, 240, 34, f'Set(varPayTab, "{tid}")', Fill=f'If({vis}, {OLIVE}, {SURFACE})', Color=f'If({vis}, {CREAM}, {OLIVE})',
                         BorderColor=OLIVE, BorderThickness=1, HoverFill=f'If({vis}, {OLIVE}, {CREAM})', HoverColor=f'If({vis}, {CREAM}, {OLIVE})', PressedFill=INK2, Size=13))
 def _tile(pfx, i, cap, val, sub, y=150):
-    x = 24 + i * 332
+    x = 24 + (i % 4) * 332      # four tiles per row
     parts.append(panel(f'{pfx}T{i}', x, y, 316, 96))
     parts.append(label(f'{pfx}Tc{i}', f'"{cap}"', x + 20, y + 10, 276, 22, Size=12, FontWeight='FontWeight.Bold', Color=SUBTLE))
     parts.append(label(f'{pfx}Tv{i}', val, x + 20, y + 32, 276, 40, Size=28, FontWeight='FontWeight.Bold', Color=INK))
@@ -1308,11 +1367,11 @@ _tile('sn', 3, 'Open excursions', 'Text(CountRows(Filter(AvenueTempExcursions, S
 
 # ----- Tab 1: unit tiles by room, detail for the selected unit -----
 _VIS = SN_U
-parts.append(head('senRoomA', '"Sink Room"', 20, 248, 380, 14))
-parts.append(head('senRoomB', '"Storage Room"', 410, 248, 380, 14))
-parts.append(gallery('senGalA', 'SortByColumns(Filter(colSen, Trim(Room) = "Sink Room"), "UnitName", SortOrder.Ascending)', 20, 280, 380, 450, 96, sen_tile('A'), OnSelect='Set(varSenUnit, ThisItem.SensorId)'))
-parts.append(gallery('senGalB', 'SortByColumns(Filter(colSen, Trim(Room) = "Storage Room"), "UnitName", SortOrder.Ascending)', 410, 280, 380, 450, 96, sen_tile('B'), OnSelect='Set(varSenUnit, ThisItem.SensorId)'))
-parts.append(label('senEmpty', '"No sensors loaded yet. They are added from the client sheet by the sensor load script (Q-E1: confirm the two units that share one name)."', 20, 290, 770, 40, Size=12, Color=SUBTLE,
+parts.append(head('senRoomA', '"Sink Room"', 20, 284, 380, 14))
+parts.append(head('senRoomB', '"Storage Room"', 410, 284, 380, 14))
+parts.append(gallery('senGalA', 'SortByColumns(Filter(colSen, Trim(Room) = "Sink Room"), "UnitName", SortOrder.Ascending)', 20, 316, 380, 414, 96, sen_tile('A'), OnSelect='Set(varSenUnit, ThisItem.SensorId)'))
+parts.append(gallery('senGalB', 'SortByColumns(Filter(colSen, Trim(Room) = "Storage Room"), "UnitName", SortOrder.Ascending)', 410, 316, 380, 414, 96, sen_tile('B'), OnSelect='Set(varSenUnit, ThisItem.SensorId)'))
+parts.append(label('senEmpty', '"No sensors loaded yet. They are added from the client sheet by the sensor load script (Q-E1: confirm the two units that share one name)."', 20, 240, 770, 40, Size=12, Color=SUBTLE,
                    Visible='(' + SN_U + ') && CountRows(AvenueSensors) = 0'))
 parts.append(head('senSel', 'If(IsBlank(varSenUnit), "Select a unit", ' + SN_NAME('varSenUnit') + ')', 810, 248, 520, 14))
 parts.append(label('senDetail', 'If(IsBlank(varSenUnit), "Tap a tile to see the last 24 hours and its open excursions.", ' + SN_LAST() + ')', 810, 278, 520, 40, Size=11, Color=SUBTLE))
@@ -1782,10 +1841,10 @@ _tile('rpt', 0, 'Documents current', 'Text(CountRows(Filter(AvenueMemberDocument
 _tile('rpt', 1, 'Documents expiring', 'Text(CountRows(Filter(AvenueMemberDocuments, DocStatus.Value = "Expiring", IsBlank(SupersededBy))))', 'inside the 30-day warning window', y=140)
 _tile('rpt', 2, 'Documents expired', 'Text(CountRows(Filter(AvenueMemberDocuments, DocStatus.Value = "Expired", IsBlank(SupersededBy))))', 'not renewed: bookings are blocked', y=140)
 _tile('rpt', 3, 'Invoices overdue', MONEY('Sum(Filter(' + INV + ', ' + OVERDUE + '), AmountDueCents)'), 'open and past the due date (Stripe test mode)', y=140)
-_tile('rpt', 4, 'Invoices paid this month', MONEY('Sum(Filter(' + INV + ', Status.Value = "paid", DueDate >= ' + MS + ', DueDate < ' + NM + '), AmountPaidCents)'), 'invoices due this month', y=248)
-_tile('rpt', 5, 'Invoices open this month', MONEY('Sum(Filter(' + INV + ', Status.Value = "open", DueDate >= ' + MS + ', DueDate < ' + NM + '), AmountDueCents)'), 'due this month, not paid yet', y=248)
-_tile('rpt', 6, 'Approved bookings this month', REP_NOW + 'Text(Coalesce(LookUp(colRepM, Mon = p).N, 0)))', 'from the table below', y=248)
-_tile('rpt', 7, 'Booked hours this month', REP_NOW + 'Text(Round(Coalesce(LookUp(colRepM, Mon = p).H, 0), 1)) & " h")', 'approved bookings, not attendance', y=248)
+_tile('rpt', 4, 'Invoices paid this month', MONEY('Sum(Filter(' + INV + ', Status.Value = "paid", DueDate >= ' + MS + ', DueDate < ' + NM + '), AmountPaidCents)'), 'invoices due this month', y=244)
+_tile('rpt', 5, 'Invoices open this month', MONEY('Sum(Filter(' + INV + ', Status.Value = "open", DueDate >= ' + MS + ', DueDate < ' + NM + '), AmountDueCents)'), 'due this month, not paid yet', y=244)
+_tile('rpt', 6, 'Approved bookings this month', REP_NOW + 'Text(Coalesce(LookUp(colRepM, Mon = p).N, 0)))', 'from the table below', y=244)
+_tile('rpt', 7, 'Booked hours this month', REP_NOW + 'Text(Round(Coalesce(LookUp(colRepM, Mon = p).H, 0), 1)) & " h")', 'approved bookings, not attendance', y=244)
 parts.append(head('rptMonHead', '"Bookings and booked hours per month (last 6 months)"', 20, 366, 640, 14))
 for i, (cap, x, w) in enumerate([('Month', 28, 120), ('Bookings', 170, 110), ('Booked hours', 300, 130), ('Hours per booking', 450, 190)]):
     parts.append(label(f'rptMonCap{i}', f'"{cap}"', x, 396, w, 20, Size=11, FontWeight='FontWeight.Bold', Color=SUBTLE))
@@ -1840,11 +1899,15 @@ parts.append(button('maAdd', 'Add member', 20, 740, 180, 38,
     DisplayMode='If(!IsBlank(Trim(maNewBiz.Text)) && IsMatch(Trim(maNewEmail.Text), Match.Email), DisplayMode.Edit, DisplayMode.Disabled)', Visible=CANM))
 
 # Tabs for the selected member
-TABS = [('profile', 'Profile'), ('ledger', 'Hours ledger'), ('docs', 'Documents'), ('team', 'Team')]
+# Reset (testing): needs the staff-only list AvenueResetRequests and the flow that recycles the rows (flows agent, R3). OFF until both exist on the staging site; OFF keeps the old demo reset block.
+RESET_MEMBER_ON = True
+TABS = [('profile', 'Profile'), ('ledger', 'Hours ledger'), ('docs', 'Documents'), ('team', 'Team'), ('reset', 'Reset (testing)')]
 MV = {k: f'Coalesce(varMaTab, "profile") = "{k}"' for k, _ in TABS}
-for i, (k, cap) in enumerate(TABS):
-    parts.append(button(f'maTab{k.capitalize()}', cap, 690 + i * 162, 104, 154, 36, f'Set(varMaTab, "{k}")', Fill=f'If({MV[k]}, {OLIVE}, {SURFACE})', Color=f'If({MV[k]}, {CREAM}, {OLIVE})',
-                        BorderColor=OLIVE, BorderThickness=1, HoverFill=f'If({MV[k]}, {OLIVE}, {CREAM})', HoverColor=f'If({MV[k]}, {CREAM}, {OLIVE})', PressedFill=INK2, Size=12))
+TEST_ON = 'Coalesce(' + S_FAC + '.TestToolsOn, false)'       # contract setting TestToolsOn (Settings screen); blank = off, fail closed
+for i, (k, cap) in enumerate([t for t in TABS if t[0] != 'reset' or RESET_MEMBER_ON]):
+    parts.append(button(f'maTab{k.capitalize()}', cap, 690 + i * 130, 104, 124, 36, f'Set(varMaTab, "{k}")', Fill=f'If({MV[k]}, {OLIVE}, {SURFACE})', Color=f'If({MV[k]}, {CREAM}, {OLIVE})',
+                        BorderColor=OLIVE, BorderThickness=1, HoverFill=f'If({MV[k]}, {OLIVE}, {CREAM})', HoverColor=f'If({MV[k]}, {CREAM}, {OLIVE})', PressedFill=INK2, Size=12,
+                        **({'Visible': TEST_ON + ' && ' + CANM} if k == 'reset' else {})))  # tab skipped while RESET_MEMBER_ON is False
 parts.append(label('maSelHead', 'If(IsBlank(' + MA_SEL + '), "Select a member on the left", ' + MA_SEL + '.BusinessName & " · " & ' + MA_SEL + '.Status.Value)', 690, 150, 640, 30, FontWeight='FontWeight.Semibold'))
 
 # ----- Profile -----
@@ -1871,19 +1934,38 @@ parts.append(button('maDeactivate', 'Deactivate and cancel future bookings', 860
     DisplayMode='If(IsBlank(' + MA_SEL + ') || ' + MA_SEL + '.Status.Value = "Inactive" || IsBlank(Trim(maReason.Text)), DisplayMode.Disabled, DisplayMode.Edit)', Fill=BAD, Color=SURFACE, Visible=MV['profile'] + ' && ' + CANM))
 parts.append(hint('maHelp', '"Members are never deleted. Deactivate keeps all history and ends the Stripe subscription at the end of the paid period; removing site access is a SharePoint admin step. Plan changes here do not change Stripe (STR-06, Q-R2)."', 690, 488, 640, 48))
 
-# DEMO ONLY - REMOVE BEFORE GO-LIVE (developer decision 23 Nov 2026, docs/DECISIONS_AND_OPEN_QUESTIONS.md): wipes one member's rows so a demo member can start
-# again from Join. Typed e-mail must match the selected member. Rows are deleted by the Power Apps connector (permanent: NOT in the recycle bin; verified 24 Nov 2026). It does not delete the Entra guest or the site user.
-parts.append(head('maWipeHead', '"Demo reset (temporary, removed before go-live)"', 690, 556, 640, 14, Visible=MV['profile'] + ' && ' + CANM))
-parts.append(ctl('maWipeConfirm', 'Classic/TextInput', {'Default': '""', 'HintText': '"Type the member\'s e-mail to confirm"', 'X': 690, 'Y': 584, 'Width': 440, 'Height': 36, 'Visible': MV['profile'] + ' && ' + CANM}))
-_WK = 'Lower(maGal.Selected.MemberId)'
-parts.append(button('maWipe', 'Delete this member and all their data', 1140, 584, 190, 36,
-    'With({k: ' + _WK + '}, IfError(RemoveIf(AvenueBookings, MemberId = k); RemoveIf(AvenueHoursLedger, MemberId = k); RemoveIf(AvenueMemberDocuments, MemberId = k); RemoveIf(AvenueCheckIns, MemberId = k); '
-    'RemoveIf(AvenueInvoices, MemberId = k); RemoveIf(AvenueSupportCases, MemberId = k); RemoveIf(AvenueEventCases, MemberId = k); RemoveIf(AvenueStorageCases, MemberId = k); RemoveIf(AvenueComplianceCases, MemberId = k); '
-    'RemoveIf(AvenueApplicants, Email = k); RemoveIf(AvenueBookingRequests, Lower(Author.Email) = k); RemoveIf(AvenueSupportMessages, Lower(Author.Email) = k); '
-    'RemoveIf(AvenueDocumentSubmissions, Lower(Author.Email) = k || Lower(OnBehalfOf) = k); RemoveIf(AvenueMembers, MemberId = k); Reset(maWipeConfirm); Refresh(AvenueMembers); '
-    'Notify("Member and data deleted for good (the Power Apps delete skips the recycle bin). Remove the Entra guest separately if you no longer need it.", NotificationType.Success), '
-    'Notify("Some rows could not be removed (a list may not be connected or you lack permission). Check and press Refresh.", NotificationType.Error)))',
-    DisplayMode='If(!IsBlank(' + MA_SEL + ') && Lower(Trim(maWipeConfirm.Text)) = ' + _WK + ', DisplayMode.Edit, DisplayMode.Disabled)', Fill=BAD, Color=SURFACE, Visible=MV['profile'] + ' && ' + CANM))
+if RESET_MEMBER_ON:
+    # ----- Reset member (testing): writes ONE request row; a flow recycles the member's rows and echoes Outcome. The UI refuses staff/owner targets but the flow re-checks (UI is not the boundary). -----
+    _VIS = MV['reset'] + ' && ' + TEST_ON + ' && ' + CANM
+    RK = 'Lower(' + MA_SEL + '.MemberId)'
+    RST_STAFF = '(' + RK + ' in ' + OWNER_EMAILS + ' || !IsBlank(LookUp(AvenueStaffCapabilities, StaffEmail = ' + RK + ')) || ' + RK + ' = Lower(User().Email))'
+    parts.append(head('maRstHead', '"Reset member (testing)"', 690, 184, 640, 16))
+    parts.append(hint('maRstHelp', '"Starts this member again from onboarding: a flow recycles their rows (site recycle bin, restorable) and reports the result below. Owner and staff accounts are refused. The Entra guest and the SharePoint site user are not removed. Test mode only."', 690, 210, 640, 60))
+    parts.append(label('maRstWho', 'If(IsBlank(' + MA_SEL + '), "Select a member on the left", If(' + RST_STAFF + ', "Refused: this is a staff or owner account.", "Target: " & ' + RK + '))', 690, 276, 640, 24, Size=12, FontWeight='FontWeight.Bold', Color='If(!IsBlank(' + MA_SEL + ') && ' + RST_STAFF + ', ' + BAD + ', ' + OLIVE + ')'))
+    parts.append(ctl('maRstConfirm', 'Classic/TextInput', {'Default': '""', 'HintText': '"Type the member\'s e-mail to confirm"', 'X': 690, 'Y': 308, 'Width': 440, 'Height': 36}))
+    parts.append(button('maRstGo', 'Request reset', 1140, 308, 190, 36,
+        'IfError(Set(varRstReq, Patch(AvenueResetRequests, Defaults(AvenueResetRequests), {Title: "reset-" & Text(GUID()), MemberId: ' + RK + ', FacilityId: ' + FAC + '})); Reset(maRstConfirm); Notify("Reset requested. The flow reports the result below.", NotificationType.Success), Notify("Could not write the request.", NotificationType.Error))',
+        DisplayMode='If(!IsBlank(' + MA_SEL + ') && !' + RST_STAFF + ' && Lower(Trim(maRstConfirm.Text)) = ' + RK + ', DisplayMode.Edit, DisplayMode.Disabled)', Fill=BAD, Color=SURFACE))
+    parts.append(button2('maRstRefresh', 'Refresh result', 690, 354, 160, 36, 'Refresh(AvenueResetRequests)'))
+    parts.append(head('maRstOutHead', '"Requests for this member (newest first)"', 690, 402, 640, 14))
+    parts.append(gallery('maRstGal', 'If(IsBlank(' + MA_SEL + '), Blank(), SortByColumns(Filter(AvenueResetRequests, MemberId = ' + RK + '), "Created", SortOrder.Descending))', 690, 430, 640, 220, 70, [
+        child('maRstLine', 'Coalesce(ThisItem.Status, "Requested") & " · " & Text(ThisItem.Created, "d mmm yyyy h:mm AM/PM") & " · by " & Coalesce(ThisItem.\'Created By\'.Email, "-")', 8, 4, 600, 24, Size=12, FontWeight=SEMI),
+        child('maRstOut', 'Coalesce(ThisItem.Outcome, "waiting for the flow (Refresh)")', 8, 30, 600, 36, Size=11, Color=SUBTLE)]))
+    _VIS = None
+if not RESET_MEMBER_ON:
+    # DEMO ONLY - REMOVE BEFORE GO-LIVE (developer decision 23 Nov 2026, docs/DECISIONS_AND_OPEN_QUESTIONS.md): wipes one member's rows so a demo member can start
+    # again from Join. Typed e-mail must match the selected member. Rows are deleted by the Power Apps connector (permanent: NOT in the recycle bin; verified 24 Nov 2026). It does not delete the Entra guest or the site user.
+    parts.append(head('maWipeHead', '"Demo reset (temporary, removed before go-live)"', 690, 556, 640, 14, Visible=MV['profile'] + ' && ' + CANM))
+    parts.append(ctl('maWipeConfirm', 'Classic/TextInput', {'Default': '""', 'HintText': '"Type the member\'s e-mail to confirm"', 'X': 690, 'Y': 584, 'Width': 440, 'Height': 36, 'Visible': MV['profile'] + ' && ' + CANM}))
+    _WK = 'Lower(maGal.Selected.MemberId)'
+    parts.append(button('maWipe', 'Delete this member and all their data', 1140, 584, 190, 36,
+        'With({k: ' + _WK + '}, IfError(RemoveIf(AvenueBookings, MemberId = k); RemoveIf(AvenueHoursLedger, MemberId = k); RemoveIf(AvenueMemberDocuments, MemberId = k); RemoveIf(AvenueCheckIns, MemberId = k); '
+        'RemoveIf(AvenueInvoices, MemberId = k); RemoveIf(AvenueSupportCases, MemberId = k); RemoveIf(AvenueEventCases, MemberId = k); RemoveIf(AvenueStorageCases, MemberId = k); RemoveIf(AvenueComplianceCases, MemberId = k); '
+        'RemoveIf(AvenueApplicants, Email = k); RemoveIf(AvenueBookingRequests, Lower(Author.Email) = k); RemoveIf(AvenueSupportMessages, Lower(Author.Email) = k); '
+        'RemoveIf(AvenueDocumentSubmissions, Lower(Author.Email) = k || Lower(OnBehalfOf) = k); RemoveIf(AvenueMembers, MemberId = k); Reset(maWipeConfirm); Refresh(AvenueMembers); '
+        'Notify("Member and data deleted for good (the Power Apps delete skips the recycle bin). Remove the Entra guest separately if you no longer need it.", NotificationType.Success), '
+        'Notify("Some rows could not be removed (a list may not be connected or you lack permission). Check and press Refresh.", NotificationType.Error)))',
+        DisplayMode='If(!IsBlank(' + MA_SEL + ') && Lower(Trim(maWipeConfirm.Text)) = ' + _WK + ', DisplayMode.Edit, DisplayMode.Disabled)', Fill=BAD, Color=SURFACE, Visible=MV['profile'] + ' && ' + CANM))
 
 # ----- Hours ledger: read only; a wrong row is corrected by a counter-adjustment, never edited or deleted -----
 _VIS = MV['ledger']
@@ -1918,12 +2000,12 @@ parts.append(button('maDocStart', '1. Start upload', 690, 488, 200, 38,
     'IssueDate: maIssue.SelectedDate, ExpiryDate: maExpiry.SelectedDate, OnBehalfOf: ' + MA_SEL + '.MemberId, Outcome: "Uploading"})); EditForm(maDocForm); Notify("Now attach the file(s) below and press 2. Upload and send.", NotificationType.Information), '
     'Notify("Could not start the upload.", NotificationType.Error)))',
     DisplayMode='If(' + MA_DOC_OK + ' && IsBlank(varMaDoc), DisplayMode.Edit, DisplayMode.Disabled)', Visible=MV['docs'] + ' && ' + CAND))
-# maDocForm is NOT generated: Studio rejects pasted Form@2.4.4 (PA1011 'Layout' missing). Insert an Edit form named maDocForm by hand (docs/STAFF_CRUD_GUIDE.md step 6) with these properties:
-#   parts.append(ctl('maDocForm', 'Form@2.4.4', {'DataSource': 'AvenueDocumentSubmissions', 'Item': 'varMaDoc', 'DefaultMode': 'FormMode.Edit', 'X': 690, 'Y': 534, 'Width': 640, 'Height': 130,
-#       'OnSuccess': 'IfError(Patch(AvenueDocumentSubmissions, LookUp(AvenueDocumentSubmissions, SubmissionId = varMaDoc.SubmissionId), {Outcome: Blank()}); Set(varMaLastDoc, varMaDoc.SubmissionId); Set(varMaDoc, Blank()); Reset(maIssue); Reset(maExpiry); '
-#                    'Notify("Sent. The document flow registers it for the member (not verified yet).", NotificationType.Success), Notify("The file is attached but the submission was not released: press 2. Upload and send again.", NotificationType.Error))',
-#       'OnFailure': 'Notify("Could not attach the file. Check the type (image or PDF) and size (10 MB each, 5 at most).", NotificationType.Error)',
-#       'Visible': MV['docs'] + ' && !IsBlank(varMaDoc)'}))
+# maDocForm is generated (Form with Layout Vertical pastes); its Attachments card is still added in Studio (STAFF_CRUD_GUIDE step 6).
+parts.append(ctl('maDocForm', 'Form@2.4.4', {'DataSource': 'AvenueDocumentSubmissions', 'Item': 'varMaDoc', 'DefaultMode': 'FormMode.Edit', 'X': 690, 'Y': 534, 'Width': 640, 'Height': 130,
+    'OnSuccess': 'IfError(Patch(AvenueDocumentSubmissions, LookUp(AvenueDocumentSubmissions, SubmissionId = varMaDoc.SubmissionId), {Outcome: Blank()}); Set(varMaLastDoc, varMaDoc.SubmissionId); Set(varMaDoc, Blank()); Reset(maIssue); Reset(maExpiry); '
+                 'Notify("Sent. The document flow registers it for the member (not verified yet).", NotificationType.Success), Notify("The file is attached but the submission was not released: press 2. Upload and send again.", NotificationType.Error))',
+    'OnFailure': 'Notify("Could not attach the file. Check the type (image or PDF) and size (10 MB each, 5 at most).", NotificationType.Error)',
+    'Visible': MV['docs'] + ' && !IsBlank(varMaDoc)'}))
 parts.append(button('maDocSend', '2. Upload and send', 690, 672, 200, 38, 'SubmitForm(maDocForm)', Visible=MV['docs'] + ' && !IsBlank(varMaDoc)'))
 parts.append(button2('maDocCancel', 'Cancel upload', 900, 672, 160, 38,
     'IfError(Patch(AvenueDocumentSubmissions, LookUp(AvenueDocumentSubmissions, SubmissionId = varMaDoc.SubmissionId), {Outcome: "Cancelled by staff"}); Set(varMaDoc, Blank()); ResetForm(maDocForm), Notify("Could not cancel.", NotificationType.Error))',
@@ -2036,4 +2118,5 @@ parts.append(ctl('daConfirm', 'Classic/TextInput', {'Default': '""', 'HintText':
 write('dataadmin.pa.yaml', parts)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen_modules.py'), encoding='utf-8').read())
 
+for _w in responsive.WARN: print('NOTE', _w)
 print('ok')

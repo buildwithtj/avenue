@@ -188,7 +188,10 @@ export function toFacility(row: Row, facilityId: string): IFacility | undefined 
     minPrepTables: prep !== undefined && Math.floor(prep) === prep ? prep : DEFAULT_MIN_PREP_TABLES,
     entryGraceMinutes: count(row, 'EntryGraceMinutes', 0, 100000), exitGraceMinutes: count(row, 'ExitGraceMinutes', 0, 100000),
     earlyEntryMinutes: count(row, 'EarlyEntryMinutes', 0, 1440), cleanupMinutes: count(row, 'CleanupMinutes', 0, 1440),
-    autoApproveWhenFree: flag(row, 'AutoApproveWhenFree') === true
+    autoApproveWhenFree: flag(row, 'AutoApproveWhenFree') === true,
+    paymentsRequired: flag(row, 'PaymentsRequired') === true,
+    stripeBillingOn: flag(row, 'StripeBillingOn') === true,
+    testToolsOn: flag(row, 'TestToolsOn') === true
   };
 }
 
@@ -346,7 +349,9 @@ export class AvenueReadSource {
   }
 
   public async getFacility(): Promise<IFacility> {
-    const rows: Row[] = await this._items(LISTS.facilities, 'FacilityId,Title,TimeZone,MinBookingMinutes,MaxBookingMinutes,BookingStepMinutes,MaxCompaniesInKitchen,CheckoutAlertMinutes,MinPrepTables,EntryGraceMinutes,ExitGraceMinutes,EarlyEntryMinutes,CleanupMinutes,AutoApproveWhenFree', '');
+    const base: string = 'FacilityId,Title,TimeZone,MinBookingMinutes,MaxBookingMinutes,BookingStepMinutes,MaxCompaniesInKitchen,CheckoutAlertMinutes,MinPrepTables,EntryGraceMinutes,ExitGraceMinutes,EarlyEntryMinutes,CleanupMinutes,AutoApproveWhenFree';
+    // SharePoint answers 400 when $select names a column that does not exist yet. The three 30 Nov switches may not exist: read again without them (all OFF).
+    const rows: Row[] = await this._items(LISTS.facilities, `${base},PaymentsRequired,StripeBillingOn,TestToolsOn`, '').catch(() => this._items(LISTS.facilities, base, ''));
     const matches: IFacility[] = rows.map(r => toFacility(r, this.facilityId)).filter(defined);
     if (matches.length !== 1) {
       throw new Error('Avenue: facility configuration not found or ambiguous.');

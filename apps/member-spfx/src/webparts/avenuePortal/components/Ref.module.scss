@@ -993,3 +993,17 @@ $ico-sh: 0 10px 20px rgba(8, 24, 30, .28), 0 2px 4px rgba(8, 24, 30, .2), inset 
 .nav-count { border-radius: 999px; }
 /* 1.16.3 phone: the page head block never grows wider than its row (Schedule's stat row made it 536 px on a 381 px row). */
 [data-size='phone'] .head-copy { flex: 0 1 auto; width: 100%; max-width: 100%; min-width: 0; }
+
+/* ===== 1.17 glass pass: glass-surface (no backdrop-filter) on the Home cards, tiles and Documents rows. Text fills stay >= .72 white. ===== */
+.kpi-card, .schedule-card, .occupancy-card, .tenants-card, [data-size='phone'] .kpi-card, [data-size='phone'] .schedule-card, [data-size='phone'] .occupancy-card, [data-size='phone'] .tenants-card, [data-size='phone'] .module-stat-card { @include glass-surface(rgba(255, 255, 255, .82), #fff, true, false, !important); }
+.dc-row { @include glass-surface(rgba(255, 255, 255, .84), #fff, false, false, !important); }
+.dc-chip { @include glass-surface(null, #fff, false, false, !important); }
+.ns-pill, .kpi-card .kpi-change { @include glass-surface(null, #fff, false, false, !important); }
+/* Photo cards keep their image; the text scrim only gets a subtle glass edge. */
+.notice-slide { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 0 0 1px rgba(255, 255, 255, .14); }
+/* 1.17 radius scale: one card radius on the Home material (leaf corners on phone are replaced), pills 999. */
+.kpi-card, .schedule-card, .occupancy-card, .tenants-card, [data-size='phone'] .kpi-card, [data-size='phone'] .schedule-card, [data-size='phone'] .occupancy-card, [data-size='phone'] .tenants-card, [data-size='phone'] .module-stat-card, .dc-row { border-radius: 16px !important; }
+.dc-chip, .ns-pill, .kpi-card .kpi-change { border-radius: 999px !important; }
+
+// 1.17.2: photos have square corners everywhere.
+.photo-card, .photo-img, .hero, .hero-img { border-radius: 0 !important; }

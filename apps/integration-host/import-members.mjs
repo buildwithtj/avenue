@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolvePlan, memberLookupKey, parseAmountCents } from './plans.mjs';
 import { stripeFromEnv, stripeMode, modeLine } from './mode.mjs';
-import { bridgeFromEnv, FACILITY } from './bridge.mjs';
+import { bridgeFromEnv, requireBillingFromEnv, FACILITY } from './bridge.mjs';
 
 export function parseCsv(text) {
   const [head, ...rows] = text.trim().split(/\r?\n/).map(l => l.split(',').map(c => c.trim()));
@@ -56,6 +56,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const env = process.env, file = process.argv[2];
   if (!file) { console.error('usage: node import-members.mjs members.csv [--apply]'); process.exit(2); }
   const m = stripeMode(env); console.log(modeLine(m));
+  if (process.argv.includes('--apply')) await requireBillingFromEnv(env);   // StripeBillingOn OFF (or unreadable): no customer or subscription is created
   await importMembers(parseCsv(readFileSync(file, 'utf8')), {
     invoiceEmailsOk: m.invoiceEmailsOk, stripe: stripeFromEnv(env), bridge: bridgeFromEnv(env, fetch).bridge,
     account: env.STRIPE_ACCOUNT || (env.ALLOWED_ACCOUNTS || '').split(',')[0], apply: process.argv.includes('--apply')

@@ -8,7 +8,7 @@ import type { IFacility, IMyMembership, IMyRequest, IPlan } from '../../../avenu
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
 import { hoursThisMonth } from '../../../avenue/booking';
 import { localDay } from '../../../avenue/calendar';
-import { formatCents, formatPrice } from '../../../avenue/billing';
+import { formatCents, formatPrice, PAYMENTS_OFF_NOTE } from '../../../avenue/billing';
 import { dueInfo } from '../../../avenue/payments';
 import { firstOfNextMonth, memberPlan, planChangeMessage, planChoices, recommendPlan, usageState } from '../../../avenue/plans';
 import { Sheet } from './Sheet';
@@ -86,6 +86,8 @@ export default function MembershipView(props: IMembershipViewProps): React.React
           {props.onNavigate && <button type="button" className={s.btn} onClick={() => props.onNavigate && props.onNavigate('support')}>Open Messages</button>}
         </div>
       )}
+
+      {data.data && data.data.facility.stripeBillingOn !== true && <p className={s.mbNote} role="status">{PAYMENTS_OFF_NOTE}</p>}
 
       {plan && (
         <ModuleCard eyebrow="Current plan" title={plan.name} ariaLabel="Current plan" count={plan.priceCents !== undefined ? `${formatPrice(plan.priceCents)}/month` : undefined}>

@@ -60,7 +60,7 @@ ALLOWED_DATA_SOURCES = {
     "AvenueApplicants", "AvenueInvoices", "AvenueHostRequests",
     "AvenueSensors", "AvenueSensorLatest", "AvenueSensorHourly", "AvenueTempExcursions",
     "AvenueSupportCases", "AvenueEventCases", "AvenueStorageCases", "AvenueStaffCapabilities",
-    "AvenueStaffChecklistItems", "AvenueStaffChecklistRuns", "AvenueStaffChecklistAnswers", "AvenueEventChecklists", "AvenueHaccpAnswers",
+    "AvenueResetRequests", "AvenueStaffChecklistItems", "AvenueStaffChecklistRuns", "AvenueStaffChecklistAnswers", "AvenueEventChecklists", "AvenueHaccpAnswers",
     "AvenueSupportCategories", "AvenueSupportFiles", "AvenueSupportMessages", "AvenueDocumentSubmissions", "AvenueDiningTables", "AvenueTeamMembers", "AvenueComplianceFlags"
 }
 
@@ -201,6 +201,12 @@ def check_screens(screens_dir):
                     errors.append(
                         f"[{filename}:{line_idx}] Disallowed or unknown Power Fx function '{fn}' in formula: {line.strip()}"
                     )
+
+        # 5b. Responsive rule: no literal X / Width above 640 (screens are laid out by responsive.py; a fixed 1366-wide layout must not come back)
+        for line_idx, line in enumerate(lines, start=1):
+            m = re.match(r"^\s+(X|Width):\s*=(\d+)\s*$", line)
+            if m and int(m.group(2)) > 640:
+                errors.append(f"[{filename}:{line_idx}] Hard-coded {m.group(1)} {m.group(2)} above 640: generate it through responsive.layout_page (formula of Parent.Width).")
 
         # 6. Check demo screens contain the word 'DEMO' in at least one Label
         if filename in DEMO_SCREENS:

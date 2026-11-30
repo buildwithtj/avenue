@@ -2,6 +2,7 @@
 // Stripe no longer accepts payment_method_types on Checkout, so the join flow passes one of these ids instead. Dry run unless --apply; re-runnable.
 import { pathToFileURL } from 'node:url';
 import { stripeFromEnv, stripeMode, modeLine } from './mode.mjs';
+import { requireBillingFromEnv } from './bridge.mjs';
 
 export const SETS = { Bank: { name: 'Avenue bank only', on: ['us_bank_account'] }, Card: { name: 'Avenue card only', on: ['card', 'apple_pay', 'google_pay'] } };
 
@@ -29,5 +30,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const env = process.env;
   const account = env.STRIPE_ACCOUNT || (env.ALLOWED_ACCOUNTS || '').split(',')[0];
   console.log(modeLine(stripeMode(env)));
+  if (process.argv.includes('--apply')) await requireBillingFromEnv(env);   // StripeBillingOn OFF (or unreadable): nothing is created
   await ensureConfigs(stripeFromEnv(env), account, process.argv.includes('--apply'));
 }

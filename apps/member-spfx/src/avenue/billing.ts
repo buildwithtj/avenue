@@ -34,6 +34,10 @@ export const MOCK_PAYMENTS: boolean = true;
 /** Stripe still runs in test mode (STR-06). One short notice per payments screen; set to false at live go-live. */
 export const PAYMENTS_TEST_MODE: boolean = true;
 export const TEST_MODE_NOTE: string = 'Test mode: no money is charged';
+/** Facility switch StripeBillingOn is OFF (30 Nov contract): the one line shown instead of any payment action. */
+export const PAYMENTS_OFF_NOTE: string = 'Online payments are switched off. Flavors will bill you directly.';
+/** Facility switch PaymentsRequired is OFF: shown on the Join flow. */
+export const NO_PAYMENT_NOTE: string = 'No payment is needed right now.';
 
 /** Stripe pages the portal may open, by purpose. Anything else is never followed (a link comes from a list a flow writes). */
 export const STRIPE_HOSTS: Record<'checkout' | 'pay' | 'receipt' | 'portal', string[]> = {

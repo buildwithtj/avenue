@@ -56,3 +56,46 @@ Source files: `references/client-2026-11-29/`. Built in `apps/member-spfx` on 30
 - Not checked in a browser or on a phone (rules). Jest renders the flows in jsdom only; the send of an event checklist and the Spanish text were not read by a native speaker.
 - No change to `Site.module.scss`, `Ref.module.scss`, `build-staging.mjs`, `package-solution.json`, `billing.ts`, `support.ts`. New styles are in `Checklist29.module.scss`.
 - `docs/STATUS.md` and `docs/CHANGELOG.md` not touched (other agents are editing); add a changelog line when merging.
+
+## Flow contract
+
+Written 30 Nov 2026 from what the portal code sends today (`checkin.ts`, `checklistModel.ts`, `documents.ts`, `haccp.ts`, `readSource.ts`). A flows agent implements from this text. All values below are fake. Members write only these intake lists; the flow (service account) re-validates and writes the authoritative copy. Identity is the item author, never a field. Changes to existing flows must only ADD acceptance.
+
+### A. `AvenueCheckInSubmissions` (one list, `Kind` decides the branch)
+Fields the portal writes (one `add`, nothing is updated afterwards): `Title`, `FacilityId`, `SubmissionId` (`chk-...` or `evc-...`, unique), `BookingId`, `Kind`, `Answers` (JSON text), `AllPassed` (bool), `PersonName` (Wellness only). The flow writes `Outcome` back.
+`Answers` must be a Multiple lines of plain text column (not 255 characters): Entry is about 20 KB.
+
+| Kind | BookingId holds | Authoritative copy | Flow must check |
+|---|---|---|---|
+| Entry, Exit | an own Approved booking (BKG id, as today) | `AvenueCheckIns` | as today |
+| Wellness | own approved booking id | as today | as today |
+| EventArrival, EventDeparture | the event request id (`evt-...`, an own request in `AvenueEventRequests`) | `AvenueEventChecklists` | author owns the event request, its Outcome starts with `Approved`, not a booking id |
+
+`Answers` entry shapes (the flow must not reject any of them):
+- Item: `{"q":"Hot water at 3-compartment sink at least 110 F","a":"Yes|No|N/A","n":"optional note","v":"41 F","c":1,"s":"1A Sign-in and Avenue check-in"}`. `a` is Yes, No or N/A (N/A only on structured Entry/Exit/Event kinds). `n` note, `v` reading text with unit, `c` is 1 when the item is critical, `s` section name. `n`, `v`, `c` are optional. A critical No always carries `n`.
+- Info entry (header and sign-off values): `{"q":"Food Service Manager on duty","a":"Info","v":"Ana Ruiz"}`. `a` is the literal `Info`; the value is `v`; no `s`.
+- Plain (old stepper, wellness): `{"q":"question text","a":"Yes|No"}` only.
+- `AllPassed` = no entry has `a = "No"`; `Info` and `N/A` never fail it. The flow may recompute it; do not refuse on it.
+
+Example, Entry (shortened):
+`{"Title":"Entry checklist","FacilityId":"flavors-hyattsville","SubmissionId":"chk-mk2x4a-9f3c1d7e2b6a4c10","BookingId":"bkg-demo-0001","Kind":"Entry","AllPassed":false,"Answers":"[{\"q\":\"Food Service Manager on duty\",\"a\":\"Info\",\"v\":\"Ana Ruiz\"},{\"q\":\"FSM certificate number\",\"a\":\"Info\",\"v\":\"FSM-000000\"},{\"q\":\"Permit or licence number\",\"a\":\"Info\",\"v\":\"P-000\"},{\"q\":\"Menu or products being prepared today\",\"a\":\"Info\",\"v\":\"Empanadas\"},{\"q\":\"HACCP plan required?\",\"a\":\"Info\",\"v\":\"No\"},{\"q\":\"Walk-in cooler at 41 F or below\",\"a\":\"Yes\",\"v\":\"38 F\",\"c\":1,\"s\":\"2B Cold storage\"},{\"q\":\"Hand sink stocked\",\"a\":\"No\",\"n\":\"Soap empty, told staff\",\"s\":\"1B Hand washing\"},{\"q\":\"Sanitiser test strips available\",\"a\":\"N/A\",\"s\":\"1C Sanitising\"}]"}`
+Header keys by kind: Entry head = FSM on duty, FSM certificate number, permit number, products today, HACCP plan required (Yes, on file in Avenue / No / N/A). Exit foot = "Type your full name as your signature" (required), "FSM name as signature, if different from yours" (optional) and "Attestation confirmed". Event arrival head = "Kitchen Event Attendant name", two optional contacts, "Alcohol at this event", foot = signature. Event departure foot = signature.
+
+Example, EventArrival: same shape with `"SubmissionId":"evc-mk2x4b-0a1b2c3d4e5f6a7b","BookingId":"evt-demo-0007","Kind":"EventArrival","Title":"Event arrival checklist"`.
+Staff views and the flow must tolerate the long `Answers` and the new keys. The flow must not insist on one `Entry` per booking for the event kinds.
+
+### B. `AvenueDocumentSubmissions`
+Portal does: `add` (Title = DocType, FacilityId, SubmissionId `doc-...`, DocType, IssueDate `YYYY-MM-DDT12:00:00Z`, ExpiryDate, `Outcome` = `Uploading`), then `attach` one file, then `Outcome = null`. The flow acts only after the attachment exists and Outcome is empty (as today).
+New `DocType` values (the SharePoint choice already holds them; the portal now sends exactly these, from `schema/doctypes.seed.mjs`): `Government ID front`, `Government ID back`, `HACCP questionnaire`, `Business logo`, `Menu`, `Vehicle registration`, `Floor plan`. Older values keep working. `License plate number` is NOT a file type; the portal never sends it.
+Accept in the flow:
+- Extensions pdf, jpg, jpeg, png for every type; additionally `.txt` for `HACCP questionnaire` only (file name `haccp-questionnaire.txt`, plain UTF-8 text, up to 10 MB).
+- Types without an expiry (`HACCP questionnaire`, `Business logo`, `Menu`, `Floor plan`) arrive with `IssueDate` = the upload day and `ExpiryDate` = `2099-12-31T12:00:00Z`. Store as is; staff screens should show "No expiry" for 2099-12-31.
+Example: `{"Title":"Government ID front","FacilityId":"flavors-hyattsville","SubmissionId":"doc-mk2x4c-1111222233334444","DocType":"Government ID front","IssueDate":"2026-11-30T12:00:00Z","ExpiryDate":"2030-05-01T12:00:00Z","Outcome":"Uploading"}` + attachment `Government-ID.jpg`.
+
+### C. HACCP questionnaire (a document submission, section B with a copy into `AvenueHaccpAnswers`)
+Marker: `DocType = "HACCP questionnaire"`, attachment `haccp-questionnaire.txt`. The flow files it as a normal document in `AvenueMemberDocuments` and, if it can, parses the text into `AvenueHaccpAnswers` (text keeps the language chosen, English or Spanish). If the member also attached a menu file, a SECOND submission with `DocType = "Menu"` follows (own SubmissionId). One questionnaire per submission; a new one supersedes the old (no rule given by the client, Q open).
+
+### D. Join / billing host requests (`AvenueHostRequests`, 30 Nov switches)
+- `Kind = Join`, payload when `PaymentsRequired` is ON (unchanged): `{planId, businessName, contactName, phone, teamSize, collectionDay, payMethod}`.
+- When OFF the portal omits `collectionDay` and `payMethod` and adds `paymentsRequired:false`, e.g. `{"planId":"emerging-10","businessName":"Sweet Maple","contactName":"Ana Ruiz","phone":"301 555 0100","teamSize":3,"paymentsRequired":false}`. The server decides by its own reading of the switch (authoritative) and must accept this payload; it answers by setting `Outcome` (not `Refused...`, no link). The portal then shows "No payment is needed right now" plus the Outcome and a Continue button that re-reads the membership.
+- `Kind = PaymentPortal` is never sent when `StripeBillingOn` is OFF.

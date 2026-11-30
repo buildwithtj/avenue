@@ -1,3 +1,4 @@
+@use 'glass' as *;
 // Styles for the structured checklists (SectionChecklist) and the HACCP form. New file, so the shared sheets stay untouched.
 // Colours have fallbacks because a Sheet renders in document.body, outside the portal's variable scope.
 .wrap { display: flex; flex-direction: column; gap: 14px; }
@@ -45,3 +46,11 @@
 @media (min-width: 640px) { .row3 { grid-template-columns: 1fr 1fr; } }
 @media (hover: hover) { .choice:hover { border-color: var(--teal, #0f4c5c); } }
 @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+
+// ---- 1.17 glass pass: section cards and the Yes/No pills are glass-surface (no blur); the chosen answer keeps its solid colour. ----
+.item:not(.isFail) { @include glass-surface(rgba(255, 255, 255, .84), #fff, false, false); }
+.item.isFail { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7); }
+.menuRow { @include glass-surface(rgba(255, 255, 255, .84), #fff, false, false); }
+.choice:not(.on):not(.onNo):not(.onNa) { @include glass-surface(rgba(255, 255, 255, .86), #fff, false, true); }
+.item, .menuRow { border-radius: 16px; }
+.choice { border-radius: 999px; }

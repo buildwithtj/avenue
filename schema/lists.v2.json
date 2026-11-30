@@ -103,8 +103,24 @@
           "name": "AutoApproveWhenFree",
           "type": "Boolean",
           "default": false
+        },
+        {
+          "name": "PaymentsRequired",
+          "type": "Boolean",
+          "default": false
+        },
+        {
+          "name": "StripeBillingOn",
+          "type": "Boolean",
+          "default": false
+        },
+        {
+          "name": "TestToolsOn",
+          "type": "Boolean",
+          "default": true
         }
-      ]
+      ],
+      "description": "Applied 30 Nov 2026: PaymentsRequired, StripeBillingOn (default No) and TestToolsOn (default Yes); docs/PROVISION_30NOV.md."
     },
     {
       "title": "AvenueEquipment",
@@ -740,8 +756,29 @@
         {
           "name": "RenewalReminderAt",
           "type": "DateTime"
+        },
+        {
+          "name": "VerifiedBy",
+          "type": "Text"
+        },
+        {
+          "name": "VerifiedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "RejectedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "RejectedBy",
+          "type": "Text"
+        },
+        {
+          "name": "RejectedReason",
+          "type": "Note"
         }
-      ]
+      ],
+      "description": "Applied 30 Nov 2026: VerifiedBy, VerifiedAt, RejectedAt, RejectedBy, RejectedReason; DocType gains 8 values."
     },
     {
       "title": "AvenueComplianceOverrides",
@@ -853,7 +890,9 @@
           "choices": [
             "Entry",
             "Exit",
-            "Wellness"
+            "Wellness",
+            "EventArrival",
+            "EventDeparture"
           ]
         },
         {
@@ -872,7 +911,8 @@
           "name": "PersonName",
           "type": "Text"
         }
-      ]
+      ],
+      "description": "Applied 30 Nov 2026: Kind gains EventArrival, EventDeparture (docs/PROVISION_30NOV.md)."
     },
     {
       "title": "AvenueCheckIns",
@@ -1045,7 +1085,7 @@
           "type": "Text"
         }
       ],
-      "description": "[PROPOSED 30 Nov 2026, not on the live site] Client checklists of 29 Nov (schema/checklist.v2.seed.mjs). Four sets told apart by ChecklistId; upsert key QuestionKey. Kind gains Arrival, Departure, Preop, Shift (the live portal reads only Entry, Exit, Wellness). Seed rows are loaded Active = false and switched on in one deliberate step. Options = JSON array of choices; Extra = JSON {unit, required, reading, namedItem}."
+      "description": "[APPLIED to the live site 30 Nov 2026] Client checklists of 29 Nov (schema/checklist.v2.seed.mjs). Four sets told apart by ChecklistId; upsert key QuestionKey. Kind gains Arrival, Departure, Preop, Shift (the live portal reads only Entry, Exit, Wellness). Seed rows are loaded Active = false and switched on in one deliberate step. Options = JSON array of choices; Extra = JSON {unit, required, reading, namedItem}. APPLIED 30 Nov 2026: columns and Kind values created; 154 inactive rows loaded (member 105, event 49)."
     },
     {
       "title": "AvenueNotices",
@@ -1263,7 +1303,7 @@
     {
       "title": "AvenueRequiredDocTypes",
       "access": "catalog",
-      "description": "Document types every active member must hold (CMP-01). Left empty until Flavors answers Q-11; the staff Compliance screen lists members missing any active type. [PROPOSED 30 Nov 2026, not on the live site] Client catalogue of 29 Nov (schema/doctypes.seed.mjs): Section A for all members, Section B for mobile kitchens only (AppliesTo), HelpText carries the coverage minimums. DocType gains 8 values (also on the other DocType fields). New rows are loaded Active = false until the portal and the staff Compliance screen honour AppliesTo.",
+      "description": "Document types every active member must hold (CMP-01). Left empty until Flavors answers Q-11; the staff Compliance screen lists members missing any active type. [APPLIED to the live site 30 Nov 2026] Client catalogue of 29 Nov (schema/doctypes.seed.mjs): Section A for all members, Section B for mobile kitchens only (AppliesTo), HelpText carries the coverage minimums. DocType gains 8 values (also on the other DocType fields). New rows are loaded Active = false until the portal and the staff Compliance screen honour AppliesTo. APPLIED 30 Nov 2026: new columns and DocType values created; 8 new rows loaded Active = false; the 7 existing rows were not changed.",
       "fields": [
         {
           "name": "FacilityId",
@@ -2569,6 +2609,343 @@
           "type": "Text"
         }
       ]
+    },
+    {
+      "title": "AvenueStaffChecklistItems",
+      "access": "private",
+      "fields": [
+        {
+          "name": "FacilityId",
+          "type": "Text",
+          "indexed": true
+        },
+        {
+          "name": "ChecklistKey",
+          "type": "Choice",
+          "choices": [
+            "KOS",
+            "FoodCompliance"
+          ]
+        },
+        {
+          "name": "ItemKey",
+          "type": "Text",
+          "indexed": true,
+          "unique": true
+        },
+        {
+          "name": "Section",
+          "type": "Text"
+        },
+        {
+          "name": "ItemNo",
+          "type": "Text"
+        },
+        {
+          "name": "Prompt",
+          "type": "Note"
+        },
+        {
+          "name": "Critical",
+          "type": "Boolean"
+        },
+        {
+          "name": "Response",
+          "type": "Choice",
+          "choices": [
+            "YesNo",
+            "PassFail",
+            "Temp",
+            "CNC",
+            "Text"
+          ]
+        },
+        {
+          "name": "SortOrder",
+          "type": "Number"
+        },
+        {
+          "name": "Active",
+          "type": "Boolean"
+        }
+      ],
+      "description": "Question sets for the KOS daily operations checklist and the Food compliance checklist. Filled by the data agent seed from the two client documents. Response: YesNo, PassFail, Temp (pass/fail plus a temperature value), CNC (C / NC / COS / NA), Text. Created on the live site 30 Nov 2026 (docs/PROVISION_30NOV.md). Staff only; Booleans default No."
+    },
+    {
+      "title": "AvenueStaffChecklistRuns",
+      "access": "private",
+      "fields": [
+        {
+          "name": "FacilityId",
+          "type": "Text",
+          "indexed": true
+        },
+        {
+          "name": "RunId",
+          "type": "Text",
+          "indexed": true,
+          "unique": true
+        },
+        {
+          "name": "ChecklistKey",
+          "type": "Choice",
+          "choices": [
+            "KOS",
+            "FoodCompliance"
+          ]
+        },
+        {
+          "name": "RunDay",
+          "type": "Text"
+        },
+        {
+          "name": "StaffEmail",
+          "type": "Text"
+        },
+        {
+          "name": "Status",
+          "type": "Choice",
+          "choices": [
+            "Open",
+            "Signed off"
+          ]
+        },
+        {
+          "name": "OperatorMemberId",
+          "type": "Text"
+        },
+        {
+          "name": "OperatorName",
+          "type": "Text"
+        },
+        {
+          "name": "FacilityStatus",
+          "type": "Text"
+        },
+        {
+          "name": "MembersOnSite",
+          "type": "Text"
+        },
+        {
+          "name": "PriorOpenIssues",
+          "type": "Boolean"
+        },
+        {
+          "name": "IncidentLogReviewed",
+          "type": "Boolean"
+        },
+        {
+          "name": "Result",
+          "type": "Choice",
+          "choices": [
+            "Cleared to operate",
+            "Cleared with conditions",
+            "Not cleared - do not operate"
+          ]
+        },
+        {
+          "name": "Notes",
+          "type": "Note"
+        },
+        {
+          "name": "IssueCount",
+          "type": "Number"
+        },
+        {
+          "name": "CriticalCount",
+          "type": "Number"
+        },
+        {
+          "name": "SignedOffBy",
+          "type": "Text"
+        },
+        {
+          "name": "SignedOffAt",
+          "type": "DateTime"
+        }
+      ],
+      "description": "One run header per KOS shift or per food-compliance operator shift. Created on the live site 30 Nov 2026 (docs/PROVISION_30NOV.md). Staff only; Booleans default No."
+    },
+    {
+      "title": "AvenueStaffChecklistAnswers",
+      "access": "private",
+      "fields": [
+        {
+          "name": "FacilityId",
+          "type": "Text",
+          "indexed": true
+        },
+        {
+          "name": "RunId",
+          "type": "Text",
+          "indexed": true
+        },
+        {
+          "name": "ItemKey",
+          "type": "Text",
+          "indexed": true
+        },
+        {
+          "name": "Section",
+          "type": "Text"
+        },
+        {
+          "name": "Critical",
+          "type": "Boolean"
+        },
+        {
+          "name": "Answer",
+          "type": "Text"
+        },
+        {
+          "name": "Value",
+          "type": "Text"
+        },
+        {
+          "name": "AnsweredBy",
+          "type": "Text"
+        },
+        {
+          "name": "AnsweredAt",
+          "type": "DateTime"
+        }
+      ],
+      "description": "One row per run and item (upserted by the app). Section and Critical are copied from the item at answer time. Created on the live site 30 Nov 2026 (docs/PROVISION_30NOV.md). Staff only; Booleans default No."
+    },
+    {
+      "title": "AvenueEventChecklists",
+      "access": "private",
+      "fields": [
+        {
+          "name": "FacilityId",
+          "type": "Text",
+          "indexed": true
+        },
+        {
+          "name": "SubmissionId",
+          "type": "Text",
+          "indexed": true
+        },
+        {
+          "name": "CaseId",
+          "type": "Text"
+        },
+        {
+          "name": "MemberId",
+          "type": "Text"
+        },
+        {
+          "name": "Phase",
+          "type": "Choice",
+          "choices": [
+            "Arrival",
+            "Departure"
+          ]
+        },
+        {
+          "name": "Answers",
+          "type": "Note"
+        },
+        {
+          "name": "AllPassed",
+          "type": "Boolean"
+        },
+        {
+          "name": "SubmittedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "PersonName",
+          "type": "Text"
+        },
+        {
+          "name": "ReviewedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "ReviewedBy",
+          "type": "Text"
+        },
+        {
+          "name": "ReviewNote",
+          "type": "Note"
+        }
+      ],
+      "description": "Event arrival / departure checklist, one row per phase, written by a flow from a member-side intake list (name and intake list owned by the member-side agent). Answers = JSON [{q,a,n?,t?,c?}] like AvenueCheckIns.Answers. Created on the live site 30 Nov 2026 (docs/PROVISION_30NOV.md). Staff only; Booleans default No."
+    },
+    {
+      "title": "AvenueHaccpAnswers",
+      "access": "private",
+      "fields": [
+        {
+          "name": "FacilityId",
+          "type": "Text",
+          "indexed": true
+        },
+        {
+          "name": "MemberId",
+          "type": "Text",
+          "indexed": true
+        },
+        {
+          "name": "SubmissionId",
+          "type": "Text"
+        },
+        {
+          "name": "MenuText",
+          "type": "Note"
+        },
+        {
+          "name": "RawP1",
+          "type": "Note"
+        },
+        {
+          "name": "RawP2",
+          "type": "Note"
+        },
+        {
+          "name": "RawP3",
+          "type": "Note"
+        },
+        {
+          "name": "Packaging",
+          "type": "Note"
+        },
+        {
+          "name": "ShelfLife",
+          "type": "Note"
+        },
+        {
+          "name": "Storage",
+          "type": "Note"
+        },
+        {
+          "name": "SubmittedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "ReviewStatus",
+          "type": "Choice",
+          "choices": [
+            "Submitted",
+            "Accepted",
+            "Returned"
+          ]
+        },
+        {
+          "name": "ReviewedBy",
+          "type": "Text"
+        },
+        {
+          "name": "ReviewedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "ReviewNote",
+          "type": "Note"
+        }
+      ],
+      "description": "HACCP intake questionnaire answers per member, written by a flow from a member-side intake list. Created on the live site 30 Nov 2026 (docs/PROVISION_30NOV.md). Staff only; Booleans default No."
     }
   ]
 }

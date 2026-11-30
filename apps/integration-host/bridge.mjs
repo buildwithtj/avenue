@@ -3,18 +3,21 @@
 // POST /api/bridge/request from the flow "Avenue - Host requests" with header x-avenue-bridge-key. Identity is the item author the flow passes.
 import { randomUUID, timingSafeEqual, createHash } from 'node:crypto';
 import { PLANS, planById, lookupKey, EVENT_PACKAGES, DEPOSIT_CENTS } from './plans.mjs';
+import { getSwitches, createSwitchSource, requireBillingOn, RETRY, BILLING_OFF } from './switches.mjs';
 
 export const FACILITY = 'flavors-hyattsville';
 const DAY = 86400;
 const OPEN_STAGES = ['PaymentPending', 'Paid', 'InviteNeeded', 'Onboarding'];
 
 const WRITABLE = new Set(['AvenueApplicants', 'AvenueInvoices', 'AvenueMembers', 'AvenueSensorLatest', 'AvenueSensorHourly', 'AvenueTempExcursions']);
-const READ_ONLY = new Set(['AvenueHoursLedger', 'AvenueSensors', 'AvenuePlans']);   // ledger, sensor catalogue and plans are read only
+const READ_ONLY = new Set(['AvenueHoursLedger', 'AvenueSensors', 'AvenuePlans', 'AvenueFacilities']);   // ledger, sensor catalogue, plans and the facility switches are read only
 const READABLE = new Set([...WRITABLE, ...READ_ONLY]);
 export const BRIDGE_ENV = { AvenueApplicants: 'SP_BRIDGE_APPLICANTS', AvenueMembers: 'SP_BRIDGE_MEMBERS', AvenueInvoices: 'SP_BRIDGE_INVOICES', AvenueHoursLedger: 'SP_BRIDGE_LEDGER' };
 /** Sensors are optional (docs/ENVIRONMENT_PLAN.md): one narrow flow per list, not part of `complete`. */
 /** [PROPOSED] Optional read-only plans flow: /join and the Join request read AvenuePlans instead of plans.mjs (fallback). Not part of `complete`. */
 export const PLANS_ENV = { AvenuePlans: 'SP_BRIDGE_PLANS' };
+/** Read-only flow on AvenueFacilities (PaymentsRequired, StripeBillingOn: the staff switches, switches.mjs). Not part of `complete`, but a live key needs it (mode.mjs). */
+export const FACILITIES_ENV = { AvenueFacilities: 'SP_BRIDGE_FACILITIES' };
 export const SENSOR_ENV = { AvenueSensors: 'SP_BRIDGE_SENSORS', AvenueSensorLatest: 'SP_BRIDGE_SENSOR_LATEST', AvenueSensorHourly: 'SP_BRIDGE_SENSOR_HOURLY', AvenueTempExcursions: 'SP_BRIDGE_EXCURSIONS' };
 const NAME = /^[A-Za-z][A-Za-z0-9_]*$/;
 const lit = (s) => String(s).replace(/'/g, "''");   // OData string literal body
@@ -69,11 +72,17 @@ export function createBridge({ urls = {}, grantUrl, fetch, sleep = (ms) => new P
 /** Builds the bridge from env. `complete` is true only when all four list flows and the grant flow are configured. */
 export function bridgeFromEnv(env, fetch) {
   const pick = (m) => Object.fromEntries(Object.entries(m).map(([list, v]) => [list, env[v] || '']));
-  const urls = pick(BRIDGE_ENV), sensorUrls = pick(SENSOR_ENV), planUrls = pick(PLANS_ENV);
+  const urls = pick(BRIDGE_ENV), sensorUrls = pick(SENSOR_ENV), planUrls = pick(PLANS_ENV), facUrls = pick(FACILITIES_ENV);
   const grantUrl = env.SP_BRIDGE_GRANT || '';
-  const any = grantUrl || Object.values({ ...urls, ...sensorUrls, ...planUrls }).some(Boolean);
-  return { bridge: any ? createBridge({ urls: { ...urls, ...sensorUrls, ...planUrls }, grantUrl, fetch }) : undefined, complete: !!grantUrl && Object.values(urls).every(Boolean),
-    sensorsComplete: Object.values(sensorUrls).every(Boolean), plansConfigured: !!planUrls.AvenuePlans };
+  const any = grantUrl || Object.values({ ...urls, ...sensorUrls, ...planUrls, ...facUrls }).some(Boolean);
+  return { bridge: any ? createBridge({ urls: { ...urls, ...sensorUrls, ...planUrls, ...facUrls }, grantUrl, fetch }) : undefined, complete: !!grantUrl && Object.values(urls).every(Boolean),
+    sensorsComplete: Object.values(sensorUrls).every(Boolean), plansConfigured: !!planUrls.AvenuePlans, facilitiesConfigured: !!facUrls.AvenueFacilities };
+}
+
+/** Staff-switch gate for the CLI scripts (catalog, pmconfig, import-members): `--apply` creates Stripe objects, so it needs StripeBillingOn readable and ON. */
+export async function requireBillingFromEnv(env, fetch = globalThis.fetch) {
+  const be = bridgeFromEnv(env, fetch);
+  await requireBillingOn({ switches: be.facilitiesConfigured ? createSwitchSource({ bridge: be.bridge, nowSec: () => Math.floor(Date.now() / 1000) }) : undefined });
 }
 
 export const q = (s) => `'${String(s).replace(/'/g, "''")}'`;   // OData string literal
@@ -83,7 +92,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const str = (v, min, max) => { const s = String(v ?? '').trim(); return s.length >= min && s.length <= max ? s : undefined; };
 
 /** Validates join input; returns {value} or {errors}. */
-export function validateJoin(p, plans = PLANS) {
+/** `payment` false (PaymentsRequired OFF): collectionDay and payMethod are not needed and are dropped (stored empty), whatever the client sent. */
+export function validateJoin(p, plans = PLANS, payment = true) {
   const errors = [];
   const plan = planById(p?.planId, plans);
   if (!plan || !plan.openToNew) errors.push('Choose a current membership plan.');
@@ -91,8 +101,8 @@ export function validateJoin(p, plans = PLANS) {
   const contactName = str(p?.contactName, 2, 120); if (!contactName) errors.push('Contact name is required (2–120 characters).');
   const phone = String(p?.phone ?? '').trim(); if (phone.length > 40 || !/^[0-9+()\-.\s]*$/.test(phone)) errors.push('Phone number is not valid.');
   const teamSize = Number(p?.teamSize ?? 1); if (!Number.isInteger(teamSize) || teamSize < 1 || teamSize > 50) errors.push('Team size must be 1 to 50.');
-  const collectionDay = Number(p?.collectionDay); if (!Number.isInteger(collectionDay) || collectionDay < 1 || collectionDay > 15) errors.push('Payment day must be the 1st to the 15th.');
-  const payMethod = p?.payMethod; if (payMethod !== 'Bank' && payMethod !== 'Card') errors.push('Choose bank account or card.');
+  const collectionDay = payment ? Number(p?.collectionDay) : undefined; if (payment && (!Number.isInteger(collectionDay) || collectionDay < 1 || collectionDay > 15)) errors.push('Payment day must be the 1st to the 15th.');
+  const payMethod = payment ? p?.payMethod : undefined; if (payment && payMethod !== 'Bank' && payMethod !== 'Card') errors.push('Choose bank account or card.');
   return errors.length ? { errors } : { value: { planId: plan.planId, businessName, contactName, phone, teamSize, collectionDay, payMethod } };
 }
 
@@ -109,7 +119,9 @@ export async function startJoin({ email, input, source }, deps) {
   email = String(email || '').trim().toLowerCase();
   if (!EMAIL.test(email)) return { outcome: 'Refused: a valid e-mail address is needed.' };
   const plans = deps.plans ? await deps.plans() : PLANS;   // [PROPOSED] SharePoint AvenuePlans when the plans flow is set, else plans.mjs
-  const v = validateJoin(input, plans);
+  const sw = await getSwitches(deps);   // staff switches (switches.mjs): the ONLY authority (a client-sent paymentsRequired flag is never read); read before anything is written; a failed read creates nothing
+  if (!sw.ok) return { outcome: RETRY, retry: true };
+  const v = validateJoin(input, plans, sw.paymentsRequired);
   if (v.errors) return { outcome: `Refused: ${v.errors.join(' ')}`, errors: v.errors };
   const j = v.value;
   if ((await deps.bridge.query('AvenueMembers', `MemberId eq ${q(email)} and Status eq 'Active'`, ['MemberId'], 1)).length)
@@ -119,18 +131,19 @@ export async function startJoin({ email, input, source }, deps) {
   if (open.length && !pending) return { outcome: 'Refused: an application for this e-mail is already being processed.' };
   const applicantId = pending?.ApplicantId || `app-${randomUUID()}`;
   const now = deps.nowSec();
-  if (deps.paymentsRequired === false) {   // TEST MODE ONLY (PAYMENTS_REQUIRED=0, refused unless the Stripe key is a test key): no Checkout, applicant goes straight to Onboarding. Default is payment required.
+  if (!sw.paymentsRequired) {   // PaymentsRequired OFF (staff switch; test AND live; env PAYMENTS_REQUIRED=0 only as a test-key fallback): nothing is created in Stripe, applicant goes straight to Onboarding.
     const portal = source === 'Portal';
     await deps.bridge.upsert('AvenueApplicants', 'ApplicantId', applicantId, {
       FacilityId: FACILITY, ApplicantId: applicantId, Email: email, BusinessName: j.businessName, ContactName: j.contactName, Phone: j.phone,
       PlanId: j.planId, CollectionDay: j.collectionDay, TeamSize: j.teamSize, PayMethod: j.payMethod, Stage: portal ? 'Onboarding' : 'InviteNeeded', Source: source,
-      Note: 'Test mode: payment skipped (PAYMENTS_REQUIRED=0). No money was charged.'
+      Note: 'Payment not required'
     });
     await deps.bridge.upsert('AvenueMembers', 'MemberId', email, {
       FacilityId: FACILITY, MemberId: email, BusinessName: j.businessName, PlanId: j.planId, CollectionDay: j.collectionDay, Status: 'Onboarding', PayMethod: j.payMethod, PaymentStatus: 'Current'
     });
-    return { outcome: 'Test mode: payment skipped, nothing was charged. Refresh this page to open your account.', ...(portal ? {} : { link: `${deps.publicBaseUrl}/join/done` }) };
+    return { outcome: 'Payment not required: nothing was charged. Refresh this page to open your account.', ...(portal ? {} : { link: `${deps.publicBaseUrl}/join/done` }) };
   }
+  if (!sw.stripeBillingOn) return { outcome: 'Refused: payment is required but Stripe billing is switched off by Flavors staff. Nothing was created.' };
   const [price] = await deps.stripe.pricesByLookupKeys(deps.account, [lookupKey(j.planId, j.payMethod, plans)]);
   if (!price) throw new Error(`stripe: no price for ${j.planId}`);
   await deps.bridge.upsert('AvenueApplicants', 'ApplicantId', applicantId, {
@@ -212,7 +225,29 @@ const KINDS = {
     return { outcome: `Membership payments end${end ? ` on ${iso(end).slice(0, 10)}` : ' at the end of the paid period'}.` };
   }
 };
-const STAFF_ONLY = new Set(['AccountLink', 'EventInvoice', 'CancelSubscription']);
+
+/** Member reset support, Stripe TEST mode only (CONTRACT_30NOV "Member reset"): cancels the member's test subscription(s) now and deletes the test customer(s)
+ *  so the reset member can join again cleanly. Live mode: refuses and touches nothing. Idempotent (already gone = done). Logs ids only. */
+async function resetMemberStripe(r, deps) {
+  if (deps.live || deps.mode === 'live') return { outcome: 'Refused: Stripe is in live mode; nothing was touched. Remove this member\'s Stripe records in the Stripe dashboard if needed.' };
+  if (!deps.stripe) return { outcome: 'Nothing to do: Stripe is not configured on the host.' };
+  const email = String(parse(r.payload).memberEmail || '').trim().toLowerCase();
+  if (!EMAIL.test(email) || email === r.author) return { outcome: 'Refused: need the e-mail of the member to reset (not your own).' };
+  const gone = (e) => /returned 404|resource_missing/.test(String(e?.message));
+  const m = await memberRow(deps, email).catch(() => undefined);   // the row may already be gone: the e-mail lookup below still finds the customer
+  const ids = new Set([m?.StripeCustomerId, ...(await deps.stripe.customersByEmail(deps.account, email)).map(c => c.id)].filter(Boolean));
+  let subs = 0;
+  for (const id of ids) {
+    try { for (const s of (await deps.stripe.subscriptionsByCustomer(deps.account, id)).filter(x => x.status !== 'canceled')) { await deps.stripe.cancelSubscriptionNow(deps.account, s.id).catch(e => { if (!gone(e)) throw e; }); subs++; deps.log?.(`reset: cancelled test subscription ${s.id}`); } }
+    catch (e) { if (!gone(e)) throw e; }
+    await deps.stripe.deleteCustomer(deps.account, id).catch(e => { if (!gone(e)) throw e; });
+    deps.log?.(`reset: deleted test customer ${id}`);
+  }
+  return { outcome: ids.size ? `Stripe test data cleared: ${subs} subscription(s) cancelled, ${ids.size} customer(s) deleted.` : 'No Stripe test customer found for that member; nothing to clear.' };
+}
+KINDS.ResetMemberStripe = resetMemberStripe;
+const STAFF_ONLY = new Set(['AccountLink', 'EventInvoice', 'CancelSubscription', 'ResetMemberStripe']);
+const STRIPE_KINDS = new Set(['PaymentPortal', 'AccountLink', 'EventInvoice', 'CancelSubscription']);   // StripeBillingOn gates these (Join gates itself; the reset only deletes test data)
 
 const sameKey = (a, b) => { const h = s => createHash('sha256').update(String(s ?? '')).digest(); return !!b && timingSafeEqual(h(a), h(b)); };
 
@@ -226,6 +261,11 @@ export async function bridgeRequest({ headers, rawBody }, deps) {
   r.author = String(r.author).trim().toLowerCase();
   if (STAFF_ONLY.has(r.kind) && r.isStaff !== true && r.isStaff !== 'true') return { status: 200, body: { outcome: 'Refused: only Flavors staff can do this.' } };
   try {
+    if (STRIPE_KINDS.has(r.kind)) {   // staff switch: billing off = no Stripe call at all; unreadable = refuse
+      const sw = await getSwitches(deps);
+      if (!sw.ok) return { status: 200, body: { outcome: RETRY } };
+      if (!sw.stripeBillingOn) return { status: 200, body: { outcome: BILLING_OFF } };
+    }
     const { outcome, link } = await fn(r, deps);
     return { status: 200, body: link ? { outcome, link } : { outcome } };
   } catch (e) {

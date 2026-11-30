@@ -14,6 +14,7 @@ import { createSqliteTable } from './sqliteTable.mjs';
 import { createSwiftClient } from './swiftClient.mjs';
 import { createSensorJob } from './sensorJob.mjs';
 import { createPlanSource } from './plans.mjs';
+import { createSwitchSource, getSwitches } from './switches.mjs';
 
 const MAX_BODY = 256 * 1024;
 const send = (res, status, body) => { const s = JSON.stringify(body); res.writeHead(status, { 'content-type': 'application/json', 'content-length': Buffer.byteLength(s), 'cache-control': 'no-store' }); res.end(s); };
@@ -41,7 +42,8 @@ export function createApp(deps, log = () => {}) {
       if (path === '/api/health') {
         if (only('GET')) {
           const r = await health(d); status = r.status;
-          send(res, status, { ...r.body, webhookSecretConfigured: !!deps.secretConfigured?.(), stripeKeyConfigured: !!deps.stripe, bridgeConfigured: (deps.bridgeComplete ?? !!deps.bridge) && !!deps.bridgeKey, joinPublic: !!deps.joinPublic, paymentsRequired: deps.paymentsRequired !== false, chargesEnabled: d.state.chargesEnabled ?? null,
+          const sw = await getSwitches(d).catch(() => ({ ok: false, source: 'list', paymentsRequired: null, stripeBillingOn: null, readAt: null }));   // cached <= 60 s; booleans only (null = unreadable)
+          send(res, status, { ...r.body, webhookSecretConfigured: !!deps.secretConfigured?.(), stripeKeyConfigured: !!deps.stripe, bridgeConfigured: (deps.bridgeComplete ?? !!deps.bridge) && !!deps.bridgeKey, joinPublic: !!deps.joinPublic, paymentsRequired: sw.paymentsRequired, stripeBillingOn: sw.stripeBillingOn, switchesSource: sw.ok ? sw.source : 'unreadable', switchesReadAt: sw.readAt, chargesEnabled: d.state.chargesEnabled ?? null,
             stripeMode: deps.mode || 'off', customerEmailsEnabled: !!deps.sendEmails, webhookErrors,
             sensorsConfigured: !!deps.sensors, sensorsReporting: deps.sensors?.status().reporting ?? 0, sensorsNotFound: deps.sensors?.status().unmatched ?? [], callsThisMonth: deps.sensors?.status().callsThisMonth ?? null,
             sensorsOffline: deps.sensors?.status().offline ?? 0, sensorsStale: deps.sensors?.status().stale ?? 0, sensorsNewestReadingAt: deps.sensors?.status().newestReadingAt ?? null, sensorsLastError: deps.sensors?.status().lastError ?? null });
@@ -96,7 +98,8 @@ export function depsFromEnv(env, { fetchImpl: rawFetch = fetch } = {}) {
     plans: bridgeEnv.plansConfigured ? createPlanSource({ bridge: bridgeEnv.bridge, nowSec, log: out }) : undefined,   // [PROPOSED] AvenuePlans, fallback plans.mjs
     bridgeKey: env.BRIDGE_KEY || '', portalUrl: env.PORTAL_URL || '', publicBaseUrl: (env.PUBLIC_BASE_URL || '').replace(/\/$/, ''),
     joinPublic: env.JOIN_PUBLIC === '1', applicationDays: Number(env.APPLICATION_DAYS || 14),
-    paymentsRequired: !(env.PAYMENTS_REQUIRED === '0' && m.mode === 'test')   // only a test key can switch payment off
+    switches: bridgeEnv.facilitiesConfigured ? createSwitchSource({ bridge: bridgeEnv.bridge, nowSec, log: out }) : undefined,   // staff switches on AvenueFacilities (switches.mjs); the env value below is only the fallback without it
+    paymentsRequired: !(env.PAYMENTS_REQUIRED === '0' && m.mode === 'test')   // fallback only: a test key can switch payment off by env
   };
 }
 

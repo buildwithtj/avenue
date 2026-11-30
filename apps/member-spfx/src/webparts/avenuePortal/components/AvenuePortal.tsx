@@ -32,6 +32,7 @@ import TeamView from './TeamView';
 import PoliciesView, { POLICY_SECTIONS } from './PoliciesView';
 import { localDay } from '../../../avenue/calendar';
 import { MOCK_PAYMENTS } from '../../../avenue/billing';
+import { joinGate, MOCK_JOIN_KEY, mockJoined } from '../../../avenue/join';
 import { tabOn } from '../../../avenue/release';
 import { ErrorBoundary, useAlerts, useLoad, useReadIds } from './ui';
 import { SizeContext, anim, revealSelector, useContainerLayout, useReducedMotion, useRevealFallback, type PortalSize } from './motion';
@@ -109,7 +110,6 @@ const PAGE_HEAD: Partial<Record<TabKey, { title: string; lede: string }>> = {
 };
 /** Account screens open from the avatar menu; while one is open the avatar shows as the current place. */
 const SIDE_ICON: Record<string, string> = { home: 'layout-dashboard', book: 'cooking-pot', bookings: 'calendar-days', calendar: 'clock-3', checkin: 'clipboard-check', membership: 'id-card', billing: 'credit-card', documents: 'file-text', notices: 'bell', support: 'message-square', events: 'sparkles', storage: 'archive', policies: 'shield-check', team: 'users' };
-const MOCK_JOIN_KEY: string = 'avenue.mockJoined';
 /** Which primary item a secondary screen belongs to, so the bar always shows where you are. */
 const PARENT: Partial<Record<TabKey, TabKey>> = { checkin: 'bookings', join: 'home', events: 'book', team: 'bookings' };
 /** Phone bar: Book sits in the middle, raised; Notices stay one tap away under the bell; More opens the account menu. */
@@ -329,11 +329,13 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   const gate = useLoad<'member' | 'join' | 'inactive'>(async () => {
     if (!source || isDemo || staffUpload || (await source.getMyMembership(email)) !== undefined) { return 'member'; }
     const past = await source.listMyRequests().catch(() => []);
-    return past.length > 0 ? 'inactive' : 'join';
+    return joinGate(false, past.length);
   }, [source, email, isDemo, staffUpload]);
   // Payments are mocked for the pilot preview (STR-06): finishing the join screens lets a newcomer into the portal, remembered
   // per browser. ponytail: UI only, like the gate itself; the flows still refuse bookings until staff add the member (Members screen).
-  const [mockIn, setMockIn] = React.useState<boolean>(() => { try { return !!email && window.localStorage.getItem(MOCK_JOIN_KEY) === email; } catch { return false; } });
+  const [mockIn, setMockIn] = React.useState<boolean>(() => { try { return mockJoined(window.localStorage, email, MOCK_PAYMENTS); } catch { return false; } });
+  // Cached join state follows the member row: with a row, or in a real (not mocked) build, the browser flag is cleared.
+  React.useEffect(() => { if (gate.data === 'member' || !MOCK_PAYMENTS) { try { mockJoined(window.localStorage, email, MOCK_PAYMENTS, gate.data === 'member'); } catch { /* storage blocked */ } setMockIn(false); } }, [gate.data, email]);
   // Sidebar rail (reference): the chevron folds the 246 px sidebar to a 72 px icon rail; remembered per browser.
   const [rail, setRail] = React.useState<boolean>(() => { try { return window.localStorage.getItem('avenue.rail') === '1'; } catch { return false; } });
   const toggleRail = (): void => { const n: boolean = !rail; setRail(n); try { window.localStorage.setItem('avenue.rail', n ? '1' : '0'); } catch { /* this visit only */ } };
@@ -460,7 +462,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
           <div className={`${s.legacy} ${s.pgBody}`}>
             {t === 'checkin' && <CheckInView key={checkInFor || 'any'} source={source} facility={d.facility} rosterOn={tabOn('team', isDemo)} resources={d.resources} initialBookingId={checkInFor} />}
             {t === 'documents' && <DocumentsView source={source} timeZone={d.facility.timeZone} staffUpload={staffUpload} userEmail={email} />}
-            {t === 'billing' && <BillingView isDemo={isDemo} source={source} userEmail={email} timeZone={d.facility.timeZone} mockPayments={MOCK_PAYMENTS} />}
+            {t === 'billing' && <BillingView isDemo={isDemo} source={source} userEmail={email} timeZone={d.facility.timeZone} mockPayments={MOCK_PAYMENTS} stripeBillingOn={d.facility.stripeBillingOn === true} />}
             {t === 'membership' && <MembershipView source={source} userEmail={email} onNavigate={setTab} />}
             {t === 'support' && <SupportView source={source} facilityId={d.facility.facilityId} />}
             {t === 'events' && <EventsView source={source} facilityId={d.facility.facilityId} timeZone={d.facility.timeZone} />}
@@ -604,7 +606,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
             <div className={s.container}>
               {inactive ? <InactiveView facilityTitle={portal.data.facility.title} /> : joined
                 ? <WelcomeView source={source} userEmail={email} onContinue={leaveWelcome} />
-                : <JoinView source={source} today={localDay(new Date(), portal.data.facility.timeZone)} onMockPay={MOCK_PAYMENTS ? mockPay : undefined} />}
+                : <JoinView source={source} today={localDay(new Date(), portal.data.facility.timeZone)} onMockPay={MOCK_PAYMENTS ? mockPay : undefined} paymentsRequired={portal.data.facility.paymentsRequired === true} onJoined={leaveWelcome} onStaleSwitch={portal.reload} />}
             </div>
           </main>
         )}

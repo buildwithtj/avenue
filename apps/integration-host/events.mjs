@@ -5,6 +5,7 @@ import { verifySignature } from '../billing-core/webhook.mjs';
 import { summariseUsage } from '../billing-core/usage.mjs';
 import { planById, CARD_FEE } from './plans.mjs';
 import { FACILITY, q } from './bridge.mjs';
+import { getSwitches } from './switches.mjs';
 
 const iso = (sec) => (sec ? new Date(sec * 1000).toISOString() : null);
 const sub = (inv) => inv.subscription || inv.parent?.subscription_details?.subscription || null;
@@ -39,6 +40,11 @@ async function apply(event, deps) {
   const o = event.data?.object || {};
   const b = deps.bridge;
   if (event.type === 'account.updated') { if (deps.state) deps.state.chargesEnabled = !!o.charges_enabled; return 'processed'; }
+  // Staff switch StripeBillingOn: the event is verified and recorded (by the caller) but has no billing effect while OFF. An unreadable switch throws: the event stays
+  // pending and Stripe retries (500), so nothing is lost and nothing is applied on a guess.
+  const sw = await getSwitches(deps);
+  if (!sw.ok) throw new Error('billing switch unreadable');
+  if (!sw.stripeBillingOn) return 'ignored';
   if (event.type === 'checkout.session.completed') {
     if (b && o.client_reference_id) await b.upsert('AvenueApplicants', 'ApplicantId', o.client_reference_id, { StripeCustomerId: o.customer || '', SubscriptionId: o.subscription || '' });
     return 'processed';

@@ -24,6 +24,10 @@ export interface IFacility {
   cleanupMinutes?: number;
   /** [PROPOSED, NOT CONFIRMED BY THE CLIENT: Q-B21] Approve a request automatically when the space is free. Undefined or false means off. */
   autoApproveWhenFree?: boolean;
+  /** 30 Nov contract, AvenueFacilities. A missing column means the switch does not exist yet: OFF, and the portal never blocks the member. The server is the authority; these only decide what the portal shows. */
+  paymentsRequired?: boolean;
+  stripeBillingOn?: boolean;
+  testToolsOn?: boolean;
 }
 
 /** Where a booking happens. A whole-facility booking (private event) blocks everything else. */
@@ -199,11 +203,11 @@ export interface IMyCheckIn {
 export type DocType = 'Permit' | 'Licence' | 'Insurance' | 'Certification'
   | 'County food permit' | 'MD good standing' | 'Liability insurance' | 'Workers comp or waiver' | 'Food safety manager' | 'Food manager card' | 'Food handler card'
   // [PROPOSED] client onboarding list of 29 Nov 2026 (the AvenueDocumentSubmissions.DocType choice must learn these).
-  | 'Driver licence front' | 'Driver licence back' | 'Business logo' | 'Menu' | 'HACCP questionnaire' | 'Vehicle registration' | 'Floor plan';
+  | 'Government ID front' | 'Government ID back' | 'Business logo' | 'Menu' | 'HACCP questionnaire' | 'Vehicle registration' | 'Floor plan';
 /** The first four are the original generic types (kept for existing rows); the rest are the client's seven (sheet "Compliance Documents"). */
 export const DOC_TYPES: DocType[] = ['Permit', 'Licence', 'Insurance', 'Certification',
   'County food permit', 'MD good standing', 'Liability insurance', 'Workers comp or waiver', 'Food safety manager', 'Food manager card', 'Food handler card',
-  'Driver licence front', 'Driver licence back', 'Business logo', 'Menu', 'HACCP questionnaire', 'Vehicle registration', 'Floor plan'];
+  'Government ID front', 'Government ID back', 'Business logo', 'Menu', 'HACCP questionnaire', 'Vehicle registration', 'Floor plan'];
 
 export interface IMyDocumentSubmission {
   submissionId: string;

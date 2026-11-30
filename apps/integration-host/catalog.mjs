@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { PLANS, lookupKey, resolvePlan, parseAmountCents, fixedPriceKey } from './plans.mjs';
 import { stripeFromEnv, stripeMode, modeLine } from './mode.mjs';
+import { requireBillingFromEnv } from './bridge.mjs';
 import { parseCsv } from './import-members.mjs';
 
 /** Fixed-amount prices for members whose sheet amount differs from the plan's list price (legacy members, odd Emerging-10/20 amounts). `rows` = the members CSV
@@ -40,5 +41,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const env = process.env;
   const account = env.STRIPE_ACCOUNT || (env.ALLOWED_ACCOUNTS || '').split(',')[0];
   console.log(modeLine(stripeMode(env)));   // refuses a live key without STRIPE_LIVE_APPROVED=1; --apply on a live key creates LIVE prices
+  if (process.argv.includes('--apply')) await requireBillingFromEnv(env);   // StripeBillingOn OFF (or unreadable): no price is created
   await syncCatalog(stripeFromEnv(env), account, process.argv.includes('--apply'), console.log, env.LEGACY_PRICES_CSV ? parseCsv(readFileSync(env.LEGACY_PRICES_CSV, 'utf8')) : []);
 }

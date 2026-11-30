@@ -14,6 +14,7 @@ import {
   PAYMENTS_TEST_MODE,
   TEST_MODE_NOTE
 } from '../../../avenue/billing';
+import { PAYMENTS_OFF_NOTE } from '../../../avenue/billing';
 import { dueInfo, paymentEstimate } from '../../../avenue/payments';
 import { hoursThisMonth } from '../../../avenue/booking';
 import { localDay } from '../../../avenue/calendar';
@@ -37,6 +38,8 @@ export interface IBillingViewProps {
   pollMs?: number;
   /** Payments are mocked (pilot preview): Manage payment method explains instead of asking for a Stripe page. */
   mockPayments?: boolean;
+  /** Facility switch StripeBillingOn (30 Nov contract). Missing or false: no payment actions, one calm line. Undefined means ON so older callers and tests keep working; the portal always passes the facility value. */
+  stripeBillingOn?: boolean;
 }
 
 /** Balance card: counts up to what is owed, or draws a check when everything is paid. */
@@ -66,6 +69,7 @@ interface IHoursData { requests: IMyRequest[]; membership?: IMyMembership; plans
 
 export default function BillingView(props: IBillingViewProps): React.ReactElement {
   const { isDemo, source, userEmail, timeZone } = props;
+  const billingOn: boolean = props.stripeBillingOn !== false;
   const openUrl = props.openUrl || ((url: string) => { window.open(url, '_blank', 'noopener,noreferrer'); });
   const [detail, setDetail] = React.useState<IInvoice | undefined>();
 
@@ -118,12 +122,13 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
 
   return (
     <div className={styles.stack}>
-      {PAYMENTS_TEST_MODE && !isDemo && <p className={s.testPill} role="note">{TEST_MODE_NOTE}</p>}
-      {ms && isOverdue(ms.paymentStatus) && (
+      {!billingOn && <p className={s.mbNote} role="status">{PAYMENTS_OFF_NOTE}</p>}
+      {billingOn && PAYMENTS_TEST_MODE && !isDemo && <p className={s.testPill} role="note">{TEST_MODE_NOTE}</p>}
+      {billingOn && ms && isOverdue(ms.paymentStatus) && (
         <div className={s.blOverdue} role="alert"><strong>Payment overdue.</strong> Bookings are paused until the payment is made. Pay the open invoice below or update your payment method.</div>
       )}
 
-      <Section title="Next payment" description={isDemo ? 'Demo: nothing is charged.' : 'Collected automatically on your payment day.'}>
+      {billingOn && <Section title="Next payment" description={isDemo ? 'Demo: nothing is charged.' : 'Collected automatically on your payment day.'}>
         <LoadError error={hoursData.error} what="your plan and hours" onRetry={hoursData.reload} />
         {!hoursData.data && !hoursData.error && <div className={rx['ref-skeleton']} role="status" aria-label="Loading your plan" />}
         {hoursData.data && !estimate && <Empty>{due ? `Collected on ${formatDate(due.dueYmd)}. The amount appears once Flavors confirms your plan.` : 'Payment day not set yet.'}</Empty>}
@@ -145,7 +150,7 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
             </p>
           </div>
         )}
-      </Section>
+      </Section>}
 
       <Section title="Charges this month" description="An estimate from your plan and approved bookings. The final amounts are on your invoice.">
         {hoursData.data && !estimate && <Empty>Charges appear once Flavors confirms your plan.</Empty>}
@@ -163,7 +168,7 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
         )}
       </Section>
 
-      <Section title="Invoices" description="Your invoices and payments.">
+      {billingOn && <Section title="Invoices" description="Your invoices and payments.">
         {billing.error && (
           <div className={styles.notConnected}>
             <strong>Invoices are not available right now.</strong>
@@ -191,9 +196,9 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
             )}
           </>
         )}
-      </Section>
+      </Section>}
 
-      <Section title="Payment method" description="Pay by bank account (ACH, no fee) or card, Apple Pay or Google Pay (3% fee).">
+      {billingOn && <Section title="Payment method" description="Pay by bank account (ACH, no fee) or card, Apple Pay or Google Pay (3% fee).">
         <p className={s.mbNote}>{ms?.payMethod === 'Bank' ? 'Bank account (ACH).' : ms?.payMethod === 'Card' ? 'Card or other electronic payment (3% fee).' : 'Not set yet.'}</p>
         {!isDemo && (
           <div className={s.blActions}>
@@ -201,7 +206,7 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
             {portalNote && <span className={styles.muted} role="status">{portalNote}</span>}
           </div>
         )}
-      </Section>
+      </Section>}
 
       {detail && (
         <Sheet title={`Invoice ${detail.number || detail.invoiceId}`} onClose={() => setDetail(undefined)}>

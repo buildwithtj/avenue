@@ -31,7 +31,7 @@
     Control: Label
     Properties:
       Text: ="◆"
-      X: =20
+      X: =If(App.Width < 1024, 12, 20)
       Y: =0
       Width: =20
       Height: =48
@@ -42,43 +42,55 @@
     Control: Label
     Properties:
       Text: ="Avenue · Flavors"
-      X: =40
+      X: =If(App.Width < 1024, 28, 40)
       Y: =0
-      Width: =200
+      Width: =If(App.Width < 1024, 130, 200)
       Height: =48
       Color: =RGBA(244,245,247,1)
-      Size: =16
+      Size: =If(App.Width < 1024, 14, 16)
       FontWeight: =FontWeight.Bold
       VerticalAlign: =VerticalAlign.Middle
 - rqTitle:
     Control: Label
     Properties:
       Text: ="Requests · waiting for approval"
-      X: =232
+      X: =If(App.Width < 1024, 168, 232)
       Y: =0
-      Width: =380
+      Width: =If(App.Width < 1024, App.Width - 180, 380)
       Height: =48
       Color: =RGBA(255,255,255,0.62)
-      Size: =13
+      Size: =If(App.Width < 1024, 11, 13)
       VerticalAlign: =VerticalAlign.Middle
+      Align: =If(App.Width < 1024, Align.Right, Align.Left)
+- rqBotBar:
+    Control: Label
+    Properties:
+      Text: =""
+      X: =0
+      Y: =If(App.Width < 1024, App.Height - 56, App.Height)
+      Width: =App.Width
+      Height: =56
+      Color: =RGBA(31,31,31,1)
+      Fill: =RGBA(11,58,71,0.93)
+      Visible: =App.Width < 1024
 - rqNavDashboard:
     Control: Classic/Button
     Properties:
       Text: ="Dashboard"
-      X: =App.Width - 668
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 0 / 6, 0) + 2, App.Width - 668)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen3)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -88,12 +100,12 @@
     Control: Classic/Button
     Properties:
       Text: ="Bookings"
-      X: =App.Width - 560
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 1 / 6, 0) + 2, App.Width - 560)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen1)
-      Fill: =RGBA(255,255,255,0.20)
+      Fill: =If(App.Width < 1024, RGBA(60,104,116,1), RGBA(255,255,255,0.20))
       Color: =RGBA(255,255,255,1)
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
@@ -101,7 +113,7 @@
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Bold
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -111,9 +123,9 @@
     Control: Label
     Properties:
       Text: =""
-      X: =App.Width - 530
-      Y: =43
-      Width: =44
+      X: =If(App.Width < 1024, Round(App.Width * 1 / 6, 0) + Round(App.Width / 6 * 0.3, 0), App.Width - 530)
+      Y: =If(App.Width < 1024, App.Height - 8, 43)
+      Width: =If(App.Width < 1024, Round(App.Width / 6 * 0.4, 0), 44)
       Height: =3
       Color: =RGBA(31,31,31,1)
       Fill: =RGBA(201,162,77,1)
@@ -121,20 +133,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Members"
-      X: =App.Width - 452
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 2 / 6, 0) + 2, App.Width - 452)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen8)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -144,20 +156,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Notices"
-      X: =App.Width - 344
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 3 / 6, 0) + 2, App.Width - 344)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen6)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -167,20 +179,20 @@
     Control: Classic/Button
     Properties:
       Text: ="Setup"
-      X: =App.Width - 236
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 4 / 6, 0) + 2, App.Width - 236)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen11)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -190,20 +202,20 @@
     Control: Classic/Button
     Properties:
       Text: ="More"
-      X: =App.Width - 128
-      Y: =8
-      Width: =104
-      Height: =32
+      X: =If(App.Width < 1024, Round(App.Width * 5 / 6, 0) + 2, App.Width - 128)
+      Y: =If(App.Width < 1024, App.Height - 50, 8)
+      Width: =If(App.Width < 1024, Round(App.Width / 6, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 32)
       OnSelect: =Navigate(Screen12)
-      Fill: =RGBA(0,0,0,0)
-      Color: =RGBA(255,255,255,0.72)
+      Fill: =If(App.Width < 1024, RGBA(11,58,71,1), RGBA(0,0,0,0))
+      Color: =If(App.Width < 1024, RGBA(255,255,255,0.9), RGBA(255,255,255,0.72))
       HoverFill: =RGBA(255,255,255,0.14)
       HoverColor: =RGBA(255,255,255,1)
       PressedFill: =RGBA(255,255,255,0.26)
       DisabledFill: =RGBA(225,228,233,1)
       DisabledColor: =RGBA(91,99,112,1)
       BorderThickness: =0
-      Size: =12
+      Size: =If(App.Width < 1024, 9, 12)
       FontWeight: =FontWeight.Normal
       RadiusTopLeft: =16
       RadiusTopRight: =16
@@ -216,7 +228,7 @@
       X: =0
       Y: =48
       Width: =App.Width
-      Height: =32
+      Height: =If(App.Width < 1024, 48, 32)
       Color: =RGBA(31,31,31,1)
       Fill: =RGBA(255,255,255,0.58)
 - rqTabEdge:
@@ -224,7 +236,7 @@
     Properties:
       Text: =""
       X: =0
-      Y: =80
+      Y: =If(App.Width < 1024, 95, 80)
       Width: =App.Width
       Height: =1
       Color: =RGBA(31,31,31,1)
@@ -233,10 +245,10 @@
     Control: Classic/Button
     Properties:
       Text: ="Requests"
-      X: =24
-      Y: =52
-      Width: =104
-      Height: =24
+      X: =If(App.Width < 1024, Round(App.Width * 0 / 4, 0) + 2, 24)
+      Y: =If(App.Width < 1024, 50, 52)
+      Width: =If(App.Width < 1024, Round(App.Width / 4, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 24)
       OnSelect: =Navigate(Screen1)
       Fill: =RGBA(15,76,92,0.10)
       Color: =RGBA(15,76,92,1)
@@ -256,10 +268,10 @@
     Control: Classic/Button
     Properties:
       Text: ="Approved"
-      X: =132
-      Y: =52
-      Width: =104
-      Height: =24
+      X: =If(App.Width < 1024, Round(App.Width * 1 / 4, 0) + 2, 132)
+      Y: =If(App.Width < 1024, 50, 52)
+      Width: =If(App.Width < 1024, Round(App.Width / 4, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 24)
       OnSelect: =Navigate(Screen2)
       Fill: =RGBA(0,0,0,0)
       Color: =RGBA(91,99,112,1)
@@ -279,10 +291,10 @@
     Control: Classic/Button
     Properties:
       Text: ="Schedule"
-      X: =240
-      Y: =52
-      Width: =104
-      Height: =24
+      X: =If(App.Width < 1024, Round(App.Width * 2 / 4, 0) + 2, 240)
+      Y: =If(App.Width < 1024, 50, 52)
+      Width: =If(App.Width < 1024, Round(App.Width / 4, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 24)
       OnSelect: =Navigate(Screen19)
       Fill: =RGBA(0,0,0,0)
       Color: =RGBA(91,99,112,1)
@@ -302,10 +314,10 @@
     Control: Classic/Button
     Properties:
       Text: ="Book"
-      X: =348
-      Y: =52
-      Width: =104
-      Height: =24
+      X: =If(App.Width < 1024, Round(App.Width * 3 / 4, 0) + 2, 348)
+      Y: =If(App.Width < 1024, 50, 52)
+      Width: =If(App.Width < 1024, Round(App.Width / 4, 0) - 4, 104)
+      Height: =If(App.Width < 1024, 44, 24)
       OnSelect: =Navigate(Screen9)
       Fill: =RGBA(0,0,0,0)
       Color: =RGBA(91,99,112,1)
@@ -337,9 +349,9 @@
     Variant: AutoLayout
     Properties:
       X: =0
-      Y: =88
+      Y: =If(App.Width < 1024, 96, 88)
       Width: =App.Width
-      Height: =App.Height - 88
+      Height: =If(App.Width < 1024, App.Height - 96 - 56, App.Height - 88)
       Fill: =RGBA(0, 0, 0, 0)
       PaddingTop: =Round((1 - Min(1, tm_requests.Value / 420)) * 22, 0)
       LayoutAlignItems: =LayoutAlignItems.Center
@@ -351,8 +363,8 @@
         Control: GroupContainer@1.3.0
         Variant: ManualLayout
         Properties:
-          Height: =696
-          Width: =1366
+          Height: =If(App.Width < 600, Max(App.Height - 96 - 56, 1406), App.Width < 1024, Max(App.Height - 96 - 56, 916), App.Width < 1280, Max(App.Height - 88, 728), Max(App.Height - 88, 698))
+          Width: =Min(App.Width, 1500)
           AlignInContainer: =AlignInContainer.Center
           FillPortions: =0
           Fill: =RGBA(0, 0, 0, 0)
@@ -362,10 +374,10 @@
             Control: Classic/Button
             Properties:
               Text: =""
-              X: =24
-              Y: =0
-              Width: =520
-              Height: =664
+              X: =If(App.Width < 600, 12, App.Width < 1024, 16, 24)
+              Y: =If(App.Width < 1024, 8, 0)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.3235, 0) + 86, Round(Parent.Width * 0.3994, 0) - 24)
+              Height: =If(App.Width < 1024, 528, App.Width < 1280, 688, 666)
               DisplayMode: =DisplayMode.Disabled
               Fill: =RGBA(255,255,255,0.64)
               DisabledFill: =RGBA(255,255,255,0.64)
@@ -381,10 +393,10 @@
             Control: Label
             Properties:
               Text: ="Waiting for approval · " & CountRows(Filter(AvenueBookings, Status.Value = "Pending"))
-              X: =44
-              Y: =10
-              Width: =380
-              Height: =32
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 44)
+              Y: =If(App.Width < 1024, 20, 10)
+              Width: =If(App.Width < 600, Parent.Width - 144, App.Width < 1024, Round(Parent.Width * 0.3235, 0) - 34, Round(Parent.Width * 0.3994, 0) - 156)
+              Height: =If(App.Width < 1280, 54, 32)
               Color: =RGBA(15,76,92,1)
               Size: =16
               FontWeight: =FontWeight.Bold
@@ -393,10 +405,10 @@
             Control: Classic/Button
             Properties:
               Text: ="Refresh"
-              X: =440
-              Y: =10
+              X: =If(App.Width < 600, Parent.Width - 112, App.Width < 1024, Round(Parent.Width * 0.3235, 0) + 2, Round(Parent.Width * 0.3994, 0) - 96)
+              Y: =If(App.Width < 1024, 20, 10)
               Width: =88
-              Height: =32
+              Height: =If(App.Width < 1024, 44, 32)
               OnSelect: =Refresh(AvenueBookings); Refresh(AvenueCalendar); Refresh(AvenueEquipment); Refresh(AvenueFacilities)
               Fill: =RGBA(255,255,255,1)
               Color: =RGBA(15,76,92,1)
@@ -421,11 +433,11 @@
             Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
             Properties:
               Items: =SortByColumns(Filter(AvenueBookings, Status.Value = "Pending"), "StartUtc", SortOrder.Ascending)
-              X: =32
-              Y: =52
-              Width: =504
-              Height: =604
-              TemplateSize: =88
+              X: =If(App.Width < 600, 24, App.Width < 1024, 28, 32)
+              Y: =If(App.Width < 1024, 84, App.Width < 1280, 74, 52)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.3235, 0) + 62, Round(Parent.Width * 0.3994, 0) - 40)
+              Height: =If(App.Width < 1024, 440, 604)
+              TemplateSize: =If(App.Width < 1024, 171, App.Width < 1280, 129, 88)
               Fill: =RGBA(0,0,0,0)
               BorderThickness: =0
               TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
@@ -435,9 +447,9 @@
                   Properties:
                     Text: =Coalesce(LookUp(AvenueMembers, MemberId = ThisItem.MemberId).BusinessName, ThisItem.MemberId)
                     X: =8
-                    Y: =6
-                    Width: =350
-                    Height: =24
+                    Y: =If(App.Width < 1024, 6, 0)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, Parent.TemplateWidth - 144)
+                    Height: =If(App.Width < 1280, 45, 24)
                     Color: =RGBA(31,31,31,1)
                     FontWeight: =FontWeight.Bold
                     Size: =13
@@ -445,8 +457,8 @@
                   Control: Classic/Button
                   Properties:
                     Text: =Switch(ThisItem.Status.Value, "Pending", "Waiting", "Approved", "Approved", "Declined", "Declined", "Cancelled", "Cancelled", ThisItem.Status.Value)
-                    X: =366
-                    Y: =8
+                    X: =If(App.Width < 1024, 8, Parent.TemplateWidth - 128)
+                    Y: =If(App.Width < 1024, 61, 0)
                     Width: =128
                     Height: =24
                     DisplayMode: =DisplayMode.Disabled
@@ -466,10 +478,10 @@
                   Properties:
                     Text: |-
                       =With({s0: ThisItem.StartUtc}, If(IsBlank(s0), "Time unavailable", With({u: DateAdd(s0, TimeZoneOffset(s0), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, With({k: TimeZoneOffset(s0) - If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5) * 60}, Text(DateAdd(s0, k, TimeUnit.Minutes), "ddd d mmm") & " · " & Text(DateAdd(s0, k, TimeUnit.Minutes), "h:mm AM/PM") & "–" & Text(DateAdd(ThisItem.EndUtc, k, TimeUnit.Minutes), "h:mm AM/PM")))))) & " · " & ThisItem.Space.Value & If(ThisItem.Space.Value = "Dining", " · " & ThisItem.PeopleCount & " people", "")
-                    X: =8
-                    Y: =32
-                    Width: =486
-                    Height: =20
+                    X: =If(App.Width < 1024, 8, Round(Parent.TemplateWidth * 0.0159, 0))
+                    Y: =If(App.Width < 1024, 85, App.Width < 1280, 45, 24)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, Round(Parent.TemplateWidth * 0.9643, 0))
+                    Height: =If(App.Width < 1280, 39, 20)
                     Color: =RGBA(31,31,31,1)
                     Size: =11
               - lblRowWin:
@@ -477,10 +489,10 @@
                   Properties:
                     Text: |-
                       =With({f: LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville")}, With({s0: ThisItem.StartUtc}, If(IsBlank(s0), "Time unavailable", With({u: DateAdd(s0, TimeZoneOffset(s0), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, With({k: TimeZoneOffset(s0) - If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5) * 60}, "In from " & Text(DateAdd(s0, k - Coalesce(f.EarlyEntryMinutes, 0), TimeUnit.Minutes), "h:mm AM/PM") & " · Clean-up until " & Text(DateAdd(ThisItem.EndUtc, k + Coalesce(f.CleanupMinutes, 0), TimeUnit.Minutes), "h:mm AM/PM")))))))
-                    X: =8
-                    Y: =56
-                    Width: =486
-                    Height: =20
+                    X: =If(App.Width < 1024, 8, Round(Parent.TemplateWidth * 0.0159, 0))
+                    Y: =If(App.Width < 1024, 128, App.Width < 1280, 88, 48)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, Round(Parent.TemplateWidth * 0.9643, 0))
+                    Height: =If(App.Width < 1280, 37, 20)
                     Color: =RGBA(91,99,112,1)
                     Size: =10
               - galQueueSep:
@@ -488,18 +500,18 @@
                   Properties:
                     Text: =""
                     X: =8
-                    Y: =87
-                    Width: =472
+                    Y: =Parent.TemplateHeight - 1
+                    Width: =Parent.TemplateWidth - 32
                     Height: =1
                     Fill: =RGBA(225,228,233,1)
         - rqPanelDetail:
             Control: Classic/Button
             Properties:
               Text: =""
-              X: =560
-              Y: =0
-              Width: =782
-              Height: =664
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.3235, 0) + 110, Round(Parent.Width * 0.3994, 0) + 16)
+              Y: =If(App.Width < 600, 546, App.Width < 1024, 8, 0)
+              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.6765, 0) - 126, Round(Parent.Width * 0.6006, 0) - 36)
+              Height: =If(App.Width < 600, 828, App.Width < 1024, 876, App.Width < 1280, 696, 664)
               DisplayMode: =DisplayMode.Disabled
               Fill: =RGBA(255,255,255,0.64)
               DisabledFill: =RGBA(255,255,255,0.64)
@@ -515,9 +527,9 @@
             Control: Label
             Properties:
               Text: ="Select a request on the left to see the details and decide."
-              X: =580
-              Y: =260
-              Width: =742
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.3235, 0) + 122, Round(Parent.Width * 0.3994, 0) + 36)
+              Y: =If(App.Width < 600, 1002, App.Width < 1024, 485, App.Width < 1280, 306, 260)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.6765, 0) - 150, Round(Parent.Width * 0.6006, 0) - 76)
               Height: =60
               Color: =RGBA(91,99,112,1)
               Size: =16
@@ -527,10 +539,10 @@
             Control: Label
             Properties:
               Text: =Coalesce(LookUp(AvenueMembers, MemberId = galQueue.Selected.MemberId).BusinessName, galQueue.Selected.MemberId)
-              X: =580
-              Y: =14
-              Width: =590
-              Height: =36
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.3235, 0) + 122, Round(Parent.Width * 0.3994, 0) + 36)
+              Y: =If(App.Width < 600, 558, App.Width < 1024, 20, 14)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.6765, 0) - 150, Round(Parent.Width * 0.6006, 0) - 228)
+              Height: =If(App.Width < 1280, 66, 36)
               Color: =RGBA(15,76,92,1)
               Size: =20
               FontWeight: =FontWeight.Bold
@@ -539,8 +551,8 @@
             Control: Classic/Button
             Properties:
               Text: =Switch(galQueue.Selected.Status.Value, "Pending", "Waiting", "Approved", "Approved", "Declined", "Declined", "Cancelled", "Cancelled", galQueue.Selected.Status.Value)
-              X: =1194
-              Y: =20
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.3235, 0) + 122, Parent.Width - 168)
+              Y: =If(App.Width < 600, 634, App.Width < 1024, 96, 14)
               Width: =128
               Height: =24
               DisplayMode: =DisplayMode.Disabled
@@ -561,10 +573,10 @@
             Properties:
               Text: |-
                 ="Space: " & galQueue.Selected.Space.Value & If(galQueue.Selected.Space.Value = "Dining", " · " & galQueue.Selected.PeopleCount & " people", "") & Char(10) & "When: " & With({s0: galQueue.Selected.StartUtc}, If(IsBlank(s0), "Time unavailable", With({u: DateAdd(s0, TimeZoneOffset(s0), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, With({k: TimeZoneOffset(s0) - If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5) * 60}, Text(DateAdd(s0, k, TimeUnit.Minutes), "ddd d mmm") & " · " & Text(DateAdd(s0, k, TimeUnit.Minutes), "h:mm AM/PM") & "–" & Text(DateAdd(galQueue.Selected.EndUtc, k, TimeUnit.Minutes), "h:mm AM/PM")))))) & Char(10) & "Entry and clean-up: " & With({f: LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville")}, With({s0: galQueue.Selected.StartUtc}, If(IsBlank(s0), "Time unavailable", With({u: DateAdd(s0, TimeZoneOffset(s0), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, With({k: TimeZoneOffset(s0) - If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5) * 60}, "In from " & Text(DateAdd(s0, k - Coalesce(f.EarlyEntryMinutes, 0), TimeUnit.Minutes), "h:mm AM/PM") & " · Booked " & Text(DateAdd(s0, k, TimeUnit.Minutes), "h:mm AM/PM") & "–" & Text(DateAdd(galQueue.Selected.EndUtc, k, TimeUnit.Minutes), "h:mm AM/PM") & " · Clean-up until " & Text(DateAdd(galQueue.Selected.EndUtc, k + Coalesce(f.CleanupMinutes, 0), TimeUnit.Minutes), "h:mm AM/PM"))))))) & Char(10) & "Equipment: " & Concat(Split(galQueue.Selected.EquipmentIds, ";"), Coalesce(LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Title, Value), ", ") & Char(10) & "Member: " & galQueue.Selected.MemberId
-              X: =580
-              Y: =56
-              Width: =742
-              Height: =108
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.3235, 0) + 122, Round(Parent.Width * 0.3994, 0) + 36)
+              Y: =If(App.Width < 600, 664, App.Width < 1024, 126, App.Width < 1280, 86, 56)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.6765, 0) - 150, Round(Parent.Width * 0.6006, 0) - 76)
+              Height: =If(App.Width < 1024, 226, App.Width < 1280, 124, 108)
               Color: =RGBA(31,31,31,1)
               Size: =12
               Visible: =!IsBlank(galQueue.Selected)
@@ -573,10 +585,10 @@
             Control: Label
             Properties:
               Text: ="Approved bookings at the same time (you decide whether an overlap is acceptable)"
-              X: =580
-              Y: =172
-              Width: =742
-              Height: =26
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.3235, 0) + 122, Round(Parent.Width * 0.3994, 0) + 36)
+              Y: =If(App.Width < 600, 898, App.Width < 1024, 360, App.Width < 1280, 218, 172)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.6765, 0) - 150, Round(Parent.Width * 0.6006, 0) - 76)
+              Height: =If(App.Width < 600, 42, App.Width < 1024, 63, 26)
               Color: =RGBA(15,76,92,1)
               Size: =12
               FontWeight: =FontWeight.Bold
@@ -586,11 +598,11 @@
             Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
             Properties:
               Items: =Filter(AvenueCalendar, FacilityId = galQueue.Selected.FacilityId, StartUtc < galQueue.Selected.EndUtc, EndUtc > galQueue.Selected.StartUtc)
-              X: =580
-              Y: =204
-              Width: =742
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.3235, 0) + 122, Round(Parent.Width * 0.3994, 0) + 36)
+              Y: =If(App.Width < 600, 946, App.Width < 1024, 429, App.Width < 1280, 250, 204)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.6765, 0) - 150, Round(Parent.Width * 0.6006, 0) - 76)
               Height: =96
-              TemplateSize: =48
+              TemplateSize: =If(App.Width < 1024, 108, App.Width < 1280, 62, 48)
               Fill: =RGBA(0,0,0,0)
               BorderThickness: =0
               TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
@@ -601,10 +613,10 @@
                   Properties:
                     Text: |-
                       =ThisItem.MemberDisplayName & " · " & ThisItem.Space.Value & If(!IsBlank(ThisItem.EquipmentIds), " · " & Concat(Split(ThisItem.EquipmentIds, ";"), Coalesce(LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Title, Value), ", "), "") & " · " & With({t: ThisItem.StartUtc}, If(IsBlank(t), "Time unavailable", With({u: DateAdd(t, TimeZoneOffset(t), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, Text(DateAdd(u, -If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5), TimeUnit.Hours), "h:mm AM/PM"))))) & "–" & With({t: ThisItem.EndUtc}, If(IsBlank(t), "Time unavailable", With({u: DateAdd(t, TimeZoneOffset(t), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, Text(DateAdd(u, -If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5), TimeUnit.Hours), "h:mm AM/PM"))))) & If(ThisItem.Space.Value = "Whole facility" || galQueue.Selected.Space.Value = "Whole facility" || CountRows(Filter(Split(ThisItem.EquipmentIds, ";"), Trim(Value) in Split(galQueue.Selected.EquipmentIds, ";"))) > 0, "  ◄ same equipment or whole facility", "")
-                    X: =8
-                    Y: =4
-                    Width: =722
-                    Height: =40
+                    X: =If(App.Width < 1024, 8, Round(Parent.TemplateWidth * 0.0108, 0))
+                    Y: =If(App.Width < 1024, 6, 0)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, Round(Parent.TemplateWidth * 0.973, 0))
+                    Height: =If(App.Width < 1024, 96, App.Width < 1280, 58, 40)
                     Color: =RGBA(31,31,31,1)
                     Size: =11
               - galOverlapSep:
@@ -612,8 +624,8 @@
                   Properties:
                     Text: =""
                     X: =8
-                    Y: =47
-                    Width: =710
+                    Y: =Parent.TemplateHeight - 1
+                    Width: =Parent.TemplateWidth - 32
                     Height: =1
                     Fill: =RGBA(225,228,233,1)
         - lblConflictHead:
@@ -621,9 +633,9 @@
             Properties:
               Text: |-
                 =With({n: CountRows(Filter(Filter(AvenueBookings, FacilityId = galQueue.Selected.FacilityId, Status.Value = "Approved", StartUtc < galQueue.Selected.EndUtc, EndUtc > galQueue.Selected.StartUtc) As b, CountRows(Filter(Split(b.EquipmentIds, ";"), Trim(Value) in Filter(Split(galQueue.Selected.EquipmentIds, ";"), !(LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Category.Value in ["Prep table", "Fridge"])))) > 0))}, If(n = 0, "No equipment conflict with an approved booking", n & " conflict(s) with approved bookings: resolve before approving"))
-              X: =580
-              Y: =308
-              Width: =742
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.3235, 0) + 122, Round(Parent.Width * 0.3994, 0) + 36)
+              Y: =If(App.Width < 600, 1050, App.Width < 1024, 533, App.Width < 1280, 354, 308)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.6765, 0) - 150, Round(Parent.Width * 0.6006, 0) - 76)
               Height: =26
               Color: =If(CountRows(Filter(Filter(AvenueBookings, FacilityId = galQueue.Selected.FacilityId, Status.Value = "Approved", StartUtc < galQueue.Selected.EndUtc, EndUtc > galQueue.Selected.StartUtc) As b, CountRows(Filter(Split(b.EquipmentIds, ";"), Trim(Value) in Filter(Split(galQueue.Selected.EquipmentIds, ";"), !(LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Category.Value in ["Prep table", "Fridge"])))) > 0)) = 0, RGBA(15,76,92,1), RGBA(155,44,44,1))
               Size: =13
@@ -634,11 +646,11 @@
             Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
             Properties:
               Items: =Filter(Filter(AvenueBookings, FacilityId = galQueue.Selected.FacilityId, Status.Value = "Approved", StartUtc < galQueue.Selected.EndUtc, EndUtc > galQueue.Selected.StartUtc) As b, CountRows(Filter(Split(b.EquipmentIds, ";"), Trim(Value) in Filter(Split(galQueue.Selected.EquipmentIds, ";"), !(LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Category.Value in ["Prep table", "Fridge"])))) > 0)
-              X: =580
-              Y: =336
-              Width: =742
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.3235, 0) + 122, Round(Parent.Width * 0.3994, 0) + 36)
+              Y: =If(App.Width < 600, 1076, App.Width < 1024, 559, App.Width < 1280, 382, 336)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.6765, 0) - 150, Round(Parent.Width * 0.6006, 0) - 76)
               Height: =72
-              TemplateSize: =36
+              TemplateSize: =If(App.Width < 1024, 116, App.Width < 1280, 67, 36)
               Fill: =RGBA(0,0,0,0)
               BorderThickness: =0
               TemplateFill: =If(ThisItem.IsSelected, RGBA(241,243,228,1), RGBA(0,0,0,0))
@@ -649,10 +661,10 @@
                   Properties:
                     Text: |-
                       =Concat(Filter(Split(ThisItem.EquipmentIds, ";"), Trim(Value) in Filter(Split(galQueue.Selected.EquipmentIds, ";"), !(LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Category.Value in ["Prep table", "Fridge"]))), Coalesce(LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Title, Trim(Value)), ", ") & " is booked by " & Coalesce(LookUp(AvenueCalendar, BookingId = ThisItem.BookingId).MemberDisplayName, ThisItem.MemberId) & " until " & With({t: ThisItem.EndUtc}, If(IsBlank(t), "Time unavailable", With({u: DateAdd(t, TimeZoneOffset(t), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, Text(DateAdd(u, -If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5), TimeUnit.Hours), "h:mm AM/PM")))))
-                    X: =8
-                    Y: =2
-                    Width: =722
-                    Height: =32
+                    X: =If(App.Width < 1024, 8, Round(Parent.TemplateWidth * 0.0108, 0))
+                    Y: =If(App.Width < 1024, 6, 0)
+                    Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, Round(Parent.TemplateWidth * 0.973, 0))
+                    Height: =If(App.Width < 1024, 104, App.Width < 1280, 63, 32)
                     Color: =RGBA(155,44,44,1)
                     Size: =12
               - galConflictsSep:
@@ -660,8 +672,8 @@
                   Properties:
                     Text: =""
                     X: =8
-                    Y: =35
-                    Width: =710
+                    Y: =Parent.TemplateHeight - 1
+                    Width: =Parent.TemplateWidth - 32
                     Height: =1
                     Fill: =RGBA(225,228,233,1)
         - txtNote:
@@ -671,9 +683,9 @@
               HintText: ="Note about this decision (recorded with the booking)"
               Mode: =TextMode.MultiLine
               Default: =""
-              X: =580
-              Y: =420
-              Width: =742
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.3235, 0) + 122, Round(Parent.Width * 0.3994, 0) + 36)
+              Y: =If(App.Width < 600, 1158, App.Width < 1024, 641, App.Width < 1280, 466, 420)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.6765, 0) - 150, Round(Parent.Width * 0.6006, 0) - 76)
               Height: =80
               BorderColor: =RGBA(225,228,233,1)
               BorderThickness: =1
@@ -683,9 +695,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Approve"
-              X: =580
-              Y: =516
-              Width: =200
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.3235, 0) + 122, Round(Parent.Width * 0.3994, 0) + 36)
+              Y: =If(App.Width < 600, 1248, App.Width < 1024, 731, App.Width < 1280, 558, 512)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.619, 0) - 58, App.Width < 1024, Round(Parent.Width * 0.4188, 0) - 121, 200)
               Height: =48
               OnSelect: |-
                 =With({held: ForAll(Split(Concat(Filter(AvenueBookings, FacilityId = galQueue.Selected.FacilityId, Status.Value = "Approved", StartUtc < galQueue.Selected.EndUtc, EndUtc > galQueue.Selected.StartUtc), EquipmentIds & ";"), ";"), Trim(Value))}, With({nPrep: CountRows(Filter(Split(galQueue.Selected.EquipmentIds, ";"), LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Category.Value = "Prep table")), wantFridge: CountRows(Filter(Split(galQueue.Selected.EquipmentIds, ";"), LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Category.Value = "Fridge")) > 0, freePrep: Sort(Filter(AvenueEquipment, FacilityId = galQueue.Selected.FacilityId, Category.Value = "Prep table", Active = true, !(EquipmentId in held)), ThisRecord.SortOrder), freeFridge: Sort(Filter(AvenueEquipment, FacilityId = galQueue.Selected.FacilityId, Category.Value = "Fridge", Active = true, !(EquipmentId in held)), ThisRecord.SortOrder), clash: CountRows(Filter(AvenueBookings, FacilityId = galQueue.Selected.FacilityId, Status.Value = "Approved", StartUtc < galQueue.Selected.EndUtc, EndUtc > galQueue.Selected.StartUtc, Space.Value = "Whole facility" || galQueue.Selected.Space.Value = "Whole facility" || (Space.Value = "Dining" && galQueue.Selected.Space.Value = "Dining"))) > 0, past: galQueue.Selected.StartUtc < Now()}, If(CountRows(Filter(Filter(AvenueBookings, FacilityId = galQueue.Selected.FacilityId, Status.Value = "Approved", StartUtc < galQueue.Selected.EndUtc, EndUtc > galQueue.Selected.StartUtc) As b, CountRows(Filter(Split(b.EquipmentIds, ";"), Trim(Value) in Filter(Split(galQueue.Selected.EquipmentIds, ";"), !(LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Category.Value in ["Prep table", "Fridge"])))) > 0)) > 0 || past || clash || CountRows(freePrep) < nPrep || (wantFridge && CountRows(freeFridge) = 0), Notify("This request cannot be approved as it stands. Decline it with a reason.", NotificationType.Warning), IfError(Patch(AvenueBookings, galQueue.Selected, {Status: {Value: "Approved"}, DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: txtNote.Text, EquipmentIds: With({ids: Concat(Filter(Split(galQueue.Selected.EquipmentIds, ";"), !(LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Category.Value in ["Prep table", "Fridge"])), Trim(Value) & ";") & Concat(FirstN(freePrep, nPrep), EquipmentId & ";") & If(wantFridge, First(freeFridge).EquipmentId, "")}, If(Right(ids, 1) = ";", Left(ids, Len(ids) - 1), ids))}); Reset(txtNote); Notify("Approved. It appears on the shared calendar shortly.", NotificationType.Success), Notify("Could not approve the request. Try again.", NotificationType.Error)))))
@@ -710,9 +722,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Decline"
-              X: =792
-              Y: =516
-              Width: =160
+              X: =If(App.Width < 600, Round(Parent.Width * 0.619, 0) - 26, App.Width < 1024, Round(Parent.Width * 0.7423, 0) + 9, Round(Parent.Width * 0.3994, 0) + 248)
+              Y: =If(App.Width < 600, 1248, App.Width < 1024, 731, App.Width < 1280, 558, 512)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.381, 0) + 2, App.Width < 1024, Round(Parent.Width * 0.2577, 0) - 37, 160)
               Height: =48
               OnSelect: |-
                 =Patch(AvenueBookings, galQueue.Selected, {Status: {Value: "Declined"}, DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: txtNote.Text}); Reset(txtNote); Notify("Declined.", NotificationType.Information)
@@ -740,10 +752,10 @@
             Properties:
               Text: |-
                 =With({n: CountRows(Filter(Filter(AvenueBookings, FacilityId = galQueue.Selected.FacilityId, Status.Value = "Approved", StartUtc < galQueue.Selected.EndUtc, EndUtc > galQueue.Selected.StartUtc) As b, CountRows(Filter(Split(b.EquipmentIds, ";"), Trim(Value) in Filter(Split(galQueue.Selected.EquipmentIds, ";"), !(LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Category.Value in ["Prep table", "Fridge"])))) > 0))}, If(n = 0, With({held: ForAll(Split(Concat(Filter(AvenueBookings, FacilityId = galQueue.Selected.FacilityId, Status.Value = "Approved", StartUtc < galQueue.Selected.EndUtc, EndUtc > galQueue.Selected.StartUtc), EquipmentIds & ";"), ";"), Trim(Value))}, With({nPrep: CountRows(Filter(Split(galQueue.Selected.EquipmentIds, ";"), LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Category.Value = "Prep table")), wantFridge: CountRows(Filter(Split(galQueue.Selected.EquipmentIds, ";"), LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Category.Value = "Fridge")) > 0, freePrep: Sort(Filter(AvenueEquipment, FacilityId = galQueue.Selected.FacilityId, Category.Value = "Prep table", Active = true, !(EquipmentId in held)), ThisRecord.SortOrder), freeFridge: Sort(Filter(AvenueEquipment, FacilityId = galQueue.Selected.FacilityId, Category.Value = "Fridge", Active = true, !(EquipmentId in held)), ThisRecord.SortOrder), clash: CountRows(Filter(AvenueBookings, FacilityId = galQueue.Selected.FacilityId, Status.Value = "Approved", StartUtc < galQueue.Selected.EndUtc, EndUtc > galQueue.Selected.StartUtc, Space.Value = "Whole facility" || galQueue.Selected.Space.Value = "Whole facility" || (Space.Value = "Dining" && galQueue.Selected.Space.Value = "Dining"))) > 0, past: galQueue.Selected.StartUtc < Now()}, If(past, "This request's start time has passed. Decline it.", clash, "The dining room or the whole facility is booked then.", CountRows(freePrep) < nPrep, "Only " & CountRows(freePrep) & " prep tables are free then.", wantFridge && CountRows(freeFridge) = 0, "Both refrigerators are in use then.", ""))), "Resolve the conflict first: " & With({c: First(Filter(Filter(AvenueBookings, FacilityId = galQueue.Selected.FacilityId, Status.Value = "Approved", StartUtc < galQueue.Selected.EndUtc, EndUtc > galQueue.Selected.StartUtc) As b, CountRows(Filter(Split(b.EquipmentIds, ";"), Trim(Value) in Filter(Split(galQueue.Selected.EquipmentIds, ";"), !(LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Category.Value in ["Prep table", "Fridge"])))) > 0))}, Concat(Filter(Split(c.EquipmentIds, ";"), Trim(Value) in Filter(Split(galQueue.Selected.EquipmentIds, ";"), !(LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Category.Value in ["Prep table", "Fridge"]))), Coalesce(LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Title, Trim(Value)), ", ") & " is booked by " & Coalesce(LookUp(AvenueCalendar, BookingId = c.BookingId).MemberDisplayName, c.MemberId) & " until " & With({t: c.EndUtc}, If(IsBlank(t), "Time unavailable", With({u: DateAdd(t, TimeZoneOffset(t), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, Text(DateAdd(u, -If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5), TimeUnit.Hours), "h:mm AM/PM")))))) & If(n > 1, " (and " & (n - 1) & " more)", "")))
-              X: =964
-              Y: =512
-              Width: =358
-              Height: =56
+              X: =If(App.Width < 600, 24, App.Width < 1024, Round(Parent.Width * 0.3235, 0) + 122, Round(Parent.Width * 0.3994, 0) + 420)
+              Y: =If(App.Width < 600, 1306, App.Width < 1024, 789, App.Width < 1280, 558, 512)
+              Width: =If(App.Width < 600, Parent.Width - 48, App.Width < 1024, Round(Parent.Width * 0.6765, 0) - 150, Round(Parent.Width * 0.6006, 0) - 460)
+              Height: =If(App.Width < 600, 56, App.Width < 1024, 83, App.Width < 1280, 124, 56)
               Color: =RGBA(155,44,44,1)
               Size: =12
               FontWeight: =FontWeight.Bold

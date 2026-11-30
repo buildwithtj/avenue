@@ -23,7 +23,7 @@ import { createSqliteTable } from './sqliteTable.mjs';
 // Fake key shapes only (not real credentials).
 const TEST_KEY = 'sk_test_abc123', LIVE_KEY = 'sk_live_abc123';
 const LIVE_ENV = { STRIPE_SECRET_KEY: LIVE_KEY, STRIPE_LIVE_APPROVED: '1', STRIPE_WEBHOOK_SECRET: 'whsec_abc', ALLOWED_ACCOUNTS: 'acct_live', STRIPE_ACCOUNT: 'acct_live',
-  BRIDGE_KEY: 'b', PUBLIC_BASE_URL: 'https://avenue.flavors-client.org', PORTAL_URL: 'https://portal.flavors-client.org/x', DB_PATH: ':memory:' };
+  BRIDGE_KEY: 'b', SP_BRIDGE_FACILITIES: 'https://flows.example/facilities', PUBLIC_BASE_URL: 'https://avenue.flavors-client.org', PORTAL_URL: 'https://portal.flavors-client.org/x', DB_PATH: ':memory:' };
 
 // ---------- mode switch ----------
 test('mode: no key = off, test key = test (e-mail off by default, overage on)', () => {
@@ -39,7 +39,7 @@ test('mode: a live key without STRIPE_LIVE_APPROVED=1 refuses to start (and says
     assert.throws(() => depsFromEnv(env), /live Stripe mode refused/);
   }
 });
-test('mode: live needs the whole live config: webhook secret, accounts, https real domain (not sslip.io / IP), no PAYMENTS_REQUIRED=0', () => {
+test('mode: live needs the whole live config: webhook secret, accounts, https real domain (not sslip.io / IP), the staff-switch flow', () => {
   assert.equal(stripeMode(LIVE_ENV).mode, 'live');
   const bad = (over, re) => assert.throws(() => stripeMode({ ...LIVE_ENV, ...over }), re);
   bad({ STRIPE_WEBHOOK_SECRET: '' }, /STRIPE_WEBHOOK_SECRET/);
@@ -50,9 +50,10 @@ test('mode: live needs the whole live config: webhook secret, accounts, https re
   bad({ PUBLIC_BASE_URL: 'http://avenue.flavors-client.org' }, /PUBLIC_BASE_URL/);
   bad({ PUBLIC_BASE_URL: 'https://13.207.228.174' }, /PUBLIC_BASE_URL/);
   bad({ PORTAL_URL: '' }, /PORTAL_URL/);
-  bad({ PAYMENTS_REQUIRED: '0' }, /PAYMENTS_REQUIRED/);
+  bad({ SP_BRIDGE_FACILITIES: '' }, /SP_BRIDGE_FACILITIES/);
+  assert.equal(stripeMode({ ...LIVE_ENV, PAYMENTS_REQUIRED: '0' }).mode, 'live');   // the list switch is the source: the env value no longer rejects (and is ignored)
 });
-test('mode: approved live start: payments required, e-mail off, overage off unless OVERAGE_BILLING=1, mode line has no key', () => {
+test('mode: approved live start: payments required by env fallback, e-mail off, overage off unless OVERAGE_BILLING=1, mode line has no key', () => {
   const d = depsFromEnv(LIVE_ENV);
   assert.deepEqual([d.mode, d.live, d.paymentsRequired, d.sendEmails, d.overageBilling, d.invoiceEmailsOk], ['live', true, true, false, false, false]);
   assert.equal(depsFromEnv({ ...LIVE_ENV, OVERAGE_BILLING: '1', SEND_EMAILS: '1' }).overageBilling, true);
@@ -135,12 +136,14 @@ test('join page: the "Test mode" note shows in test mode only', () => {
   assert.doesNotMatch(joinForm({}, [], PLANS, true), /Test mode/);
 });
 test('health: reports mode and e-mail switch, never a secret', async () => {
-  const d = depsFromEnv({ ...LIVE_ENV, SEND_EMAILS: '0' });
+  const fake = async () => ({ ok: true, json: async () => ({ status: 200, body: { value: [{ PaymentsRequired: true, StripeBillingOn: false }] } }) });   // the facilities flow, no network
+  const d = depsFromEnv({ ...LIVE_ENV, SEND_EMAILS: '0' }, { fetchImpl: fake });
   const server = http.createServer(createApp(d));
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   try {
     const j = await (await fetch(`http://127.0.0.1:${server.address().port}/api/health`)).json();
-    assert.deepEqual([j.stripeMode, j.customerEmailsEnabled, j.paymentsRequired, j.webhookErrors], ['live', false, true, 0]);
+    assert.deepEqual([j.stripeMode, j.customerEmailsEnabled, j.paymentsRequired, j.stripeBillingOn, j.switchesSource, j.webhookErrors], ['live', false, true, false, 'list', 0]);
+    assert.match(j.switchesReadAt, /^\d{4}-/);
     assert.ok(!JSON.stringify(j).includes('whsec_abc') && !JSON.stringify(j).includes(LIVE_KEY));
   } finally { server.close(); }
 });
