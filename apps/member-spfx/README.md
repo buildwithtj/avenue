@@ -1,20 +1,33 @@
-# Avenue member portal starter
+# Member portal (SPFx)
 
-A read-only SPFx web part displays a facility catalog and shared calendar. It has synthetic demo data and an unverified SharePoint REST reader. It does not create reservations, provision lists, enforce booking eligibility, or connect to payments. The calendar is a display projection, not an availability or authorization boundary. See [the proposed read model](../../schema/README.md) and [security requirements](../../docs/DATA_AND_ACCESS.md).
+The members' Avenue page: a SharePoint Framework 1.24 web part (React 18, TypeScript) that runs on a modern SharePoint page on desktop and phone browsers. Members see Home, book kitchen time, follow their bookings, check in and out with the facility checklists, keep their compliance documents current, and see their plan, hours and invoices, notices, support, events, storage and team.
 
-## Local build
+The portal reads the Avenue lists of the current site and writes only to the member's own intake items (booking requests, document submissions, check-ins, support, events, storage). Flows do every authoritative write and echo a display-only outcome. SharePoint permissions are the security boundary, never the page.
 
-The existing scaffold pins SPFx 1.24.1 and React 18.3.1. Microsoft's [compatibility reference](https://learn.microsoft.com/en-us/sharepoint/dev/spfx/compatibility) lists Node 22 (22.14+), 24 and 26, TypeScript through 5.8, and React 18.3.1 for SPFx 1.24. Checked 2026-11-10. Install a supported Node version, then from this folder run:
+## Layout
+
+| Path | Contents |
+|---|---|
+| `src/avenue/` | Domain logic with unit tests: availability, booking rules, calendar and time zones, plans and hours, billing view, documents, check-in, readers for the SharePoint lists (`readSource.ts`) |
+| `src/webparts/avenuePortal/` | The web part, its screens (`components/`), styles and bundled images and fonts (`assets/*.generated.ts`) |
+| `config/` | SPFx build, package and test configuration |
+| `scripts/release.mjs` | Writes `src/avenue/release.generated.ts` from `../../release/release.json` (the modules in this release) before every build |
+
+## Build
+
+Node 22.14 or later (SPFx 1.24 supports Node 22, 24 and 26).
 
 ```sh
 npm ci
-npm run build
+npm run build    # lint, unit tests, package: sharepoint/solution/member-spfx.sppkg
+npm start        # local dev server on https://localhost:4321
 ```
 
-The build runs lint, unit tests and packages the solution under `sharepoint/solution/`. `npm start` starts the local SPFx development server; a modern page on a test site and tenant access are needed to exercise the web part (the online workbench retires 2026-12-01; set `initialPage` in `config/serve.json` and `SPFX_SERVE_TENANT_DOMAIN`, then run `npx heft trust-dev-cert` once). No global Heft install is required. Demo mode is selected in the web part property pane; it uses synthetic data. With demo mode off, set a facility ID and the reader uses the current site's lists. Never put secrets in web part properties.
+Do not run `npm run build` while `npm start` is running. To preview against the real site, open the portal page with `?debugManifestsFile=https%3A%2F%2Flocalhost%3A4321%2Ftemp%2Fbuild%2Fmanifests.js&loadSPFX=true&debug=true&noredir=true` and allow the debug scripts.
 
-## Test deployment and rollback
+## Web part properties
 
-Only use a dedicated test site and test app catalog after the tenant owner verifies deployment rights and the proposed list permissions. Install the generated package through the site's appropriate app catalog, add the web part to a test modern page, and turn on demo mode. For a later live-data test, provision the reviewed test-only read model and use synthetic data; validate the positive and negative access cases in the schema document. This has not been performed. A successful package build does not establish deployment or security readiness.
+- **Facility ID:** `flavors-hyattsville`.
+- **Use demo data:** off on real pages; on, the portal shows built-in sample data for demonstrations and reads nothing.
 
-To roll back a test, remove the web part from the page and remove or revert the test package through the applicable app catalog. Handle any separately created test lists according to the site owner's instructions. No production deployment or production data migration is covered by this starter.
+Never put secrets in web part properties. Deployment: [docs/ADMIN_DEPLOY_STEPS.md](../../docs/ADMIN_DEPLOY_STEPS.md).

@@ -7,7 +7,6 @@
   },
   "scripts": {
     "build": "node scripts/release.mjs && heft test --clean --production && heft package-solution --production",
-    "build:staging": "node scripts/build-staging.mjs",
     "clean": "heft clean",
     "eject-webpack": "heft eject-webpack",
     "start": "node scripts/release.mjs && heft start --clean"

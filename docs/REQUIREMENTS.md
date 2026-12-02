@@ -1,8 +1,6 @@
 # Requirements — Avenue Phase 1 (Flavors pilot)
 
-(renamed from REQUIREMENTS_BASELINE.md on 2026-11-13)
-
-Owner of: client behaviour, acceptance criteria, source references. Baseline 2026-11-10, updated for the 11 Nov call. Source IDs are defined in [SOURCES.md](SOURCES.md). Stage behaviour: [WORKFLOW_STAGES.md](WORKFLOW_STAGES.md). Before/after wording of client changes: [CLIENT_DECISIONS.md](CLIENT_DECISIONS.md). Requirement → component → SOP → status: [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md). Open questions and decisions: [DECISIONS_AND_OPEN_QUESTIONS.md](DECISIONS_AND_OPEN_QUESTIONS.md). Implementation status is **not** kept here: see [STATUS.md](STATUS.md).
+Client behaviour and acceptance criteria for Phase 1, with the source of each requirement. Baseline 10 Nov 2026, updated for the 11 Nov client call and later client decisions. Q-numbers refer to open client questions.
 
 ## Reading this document
 
@@ -14,9 +12,9 @@ Owner of: client behaviour, acceptance criteria, source references. Baseline 202
 | KICKOFF §n | `references/original/02-avenue-phase1-client-requirements.docx` (kickoff checklist), section n | 30 Oct 2026 |
 | DEVFLOW §n | `references/original/avenue-phase1-developer-flow.html`, section n | 30 Oct 2026 |
 | E1–E10 | Client email screenshots 1–10, **as summarised** in CLIENT_DECISIONS.md | Unknown (not recorded in this repository) |
-| CHAT | Later developer/user clarification recorded in archive/CODEX_PROJECT_CONTEXT.md | Unknown |
+| CHAT | Later clarification from the developer and the client | Unknown |
 
-**[LIMITATION] Email wording.** The raw emails are deliberately excluded from this repository (they contain credentials). Every E-reference below rests on the sanitised summary, not on the client's verbatim text. Where exact wording matters (billing, cancellation, liability), confirm against the original email before building. Tracked as [Q-00](DECISIONS_AND_OPEN_QUESTIONS.md).
+**[LIMITATION] Email wording.** The raw emails are deliberately excluded from this repository (they contain credentials). Every E-reference below rests on the sanitised summary, not on the client's verbatim text. Where exact wording matters (billing, cancellation, liability), confirm against the original email before building. Tracked as Q-00.
 
 **Classification**
 
@@ -29,7 +27,7 @@ Owner of: client behaviour, acceptance criteria, source references. Baseline 202
 | [OPEN] | Requirement exists but a rule/value needed to build it is missing or conflicting. See the linked Q-ID. |
 | [FUTURE] | Outside Phase 1. |
 
-**Implementation status:** see [STATUS.md](STATUS.md) and [REQUIREMENTS_TRACEABILITY.md](REQUIREMENTS_TRACEABILITY.md). A requirement being listed here says nothing about whether it is built.
+A requirement listed here says nothing about whether it is built.
 ---
 
 ## PLT — Platform, ownership, access
@@ -47,8 +45,8 @@ Owner of: client behaviour, acceptance criteria, source references. Baseline 202
 | PLT-09 | Staff may act on a member's behalf with an audit trail. | [CONFIRMED] | SCOPE §1, §3, Access model | Each on-behalf action records the acting staff identity and time. |
 | PLT-10 | QuickBooks is not used in any form. | [CONFIRMED] removal | E3–E5; supersedes SCOPE §4, DEVFLOW §2/§4, KICKOFF §2 | No QuickBooks field, flow or connector exists. |
 | PLT-11 | Build licences supplied: Microsoft 365 Business Basic ×3, Power Automate Premium ×1 (service account), Power BI Pro ×1. No duplicate purchases to be requested. | [CONFIRMED] fact; coverage of production roles [OPEN] [Q-15] | E4, E10, CHAT; supersedes KICKOFF §1 (Business Premium assumed) | Actual entitlements verified in tenant. |
-| PLT-12 | Privileged operations (Stripe, sensor credentials) run server-side; no secret reaches SPFx, browser storage, logs or source. | [PROPOSED] safeguard derived from STR-02 | AGENTS.md; stage `backend` | Bundle and repository scans show no secrets; forged requests rejected. |
-| PLT-13 | Authorisation is enforced where data is read or changed, not by UI filtering. | [PROPOSED] safeguard | AGENTS.md; stage `security` | Direct REST/URL access tests for each role. |
+| PLT-12 | Privileged operations (Stripe, sensor credentials) run server-side; no secret reaches SPFx, browser storage, logs or source. | [PROPOSED] safeguard derived from STR-02 | Engineering safeguard | Bundle and repository scans show no secrets; forged requests rejected. |
+| PLT-13 | Authorisation is enforced where data is read or changed, not by UI filtering. | [PROPOSED] safeguard | Engineering safeguard | Direct REST/URL access tests for each role. |
 
 ## STR — Facility Stripe connection
 
@@ -79,19 +77,19 @@ Owner of: client behaviour, acceptance criteria, source references. Baseline 202
 
 | ID | Requirement | Class | Source | Acceptance criteria |
 |---|---|---|---|---|
-| BKG-01 | A member requests a booking by **equipment** and time. Booking is by equipment, not stations: about six prep tables exist and every company gets at least two. | [CONFIRMED] (call, D1); equipment list and table rules [OPEN] [Q-04] | [call 11 Nov](meetings/2026-11-11-client-call.md) D1; supersedes SCOPE §1 (station/table) | Invalid duration, inaccessible equipment and forged ownership are rejected. |
+| BKG-01 | A member requests a booking by **equipment** and time. Booking is by equipment, not stations: about six prep tables exist and every company gets at least two. | [CONFIRMED] (call, D1); equipment list and table rules [OPEN] [Q-04] | call 11 Nov D1; supersedes SCOPE §1 (station/table) | Invalid duration, inaccessible equipment and forged ownership are rejected. |
 | BKG-02 | A shared calendar shows who booked which equipment and when. | [CONFIRMED]; "station" removed by the call (D1) | SCOPE §1; call D1 | All permitted bookings in range appear (beyond one page); no private field is present. |
-| BKG-03 | **Management reviews and approves every booking.** Requests arrive as pending. | [CONFIRMED] (call, D3), **superseding Email 3 automatic confirmation**; confirm in writing | [call 11 Nov](meetings/2026-11-11-client-call.md) D3; supersedes E3 | Every booking is pending until a Flavors operator or staff member approves it. |
-| BKG-04 | Overlaps are judged mainly by equipment. Two caterers are never in the kitchen together; a member needing only, say, the mixer may be approved alongside another; an overlap may be approved if the first member is done with the equipment before the second needs it. Both members are told. | [CONFIRMED] (call, D3); rules for "caterer" and "light use" [OPEN] | [call 11 Nov](meetings/2026-11-11-client-call.md) D3 | Staff see equipment of each request beside overlapping bookings; approval of an overlap records a note to both members. |
+| BKG-03 | **Management reviews and approves every booking.** Requests arrive as pending. | [CONFIRMED] (call, D3), **superseding Email 3 automatic confirmation**; confirm in writing | call 11 Nov D3; supersedes E3 | Every booking is pending until a Flavors operator or staff member approves it. |
+| BKG-04 | Overlaps are judged mainly by equipment. Two caterers are never in the kitchen together; a member needing only, say, the mixer may be approved alongside another; an overlap may be approved if the first member is done with the equipment before the second needs it. Both members are told. | [CONFIRMED] (call, D3); rules for "caterer" and "light use" [OPEN] | call 11 Nov D3 | Staff see equipment of each request beside overlapping bookings; approval of an overlap records a note to both members. |
 | BKG-05 | Staff are shown overlapping requests; Avenue does not need to prevent every overlap. | [CONFIRMED] by the call (D3). The earlier simultaneous-confirmation safeguard is no longer a release blocker; Q-03 is downgraded | call D3 | Two requests for the same equipment both reach the approval queue; neither is confirmed automatically. |
 | BKG-06 | Staff can create bookings on a member's behalf with an audit stamp. | [CONFIRMED] | SCOPE §1 | Audit shows actor. |
 | BKG-07 | The member receives a simple booking confirmation email with a portal button to change/cancel and view details. | [CONFIRMED] | E6; narrows COM-02 | Link opens the authorised booking; retries do not resend. |
 | BKG-08 | Member, owner and staff can request extra time when available; conflicts alert the Flavors owner/staff. | [CONFIRMED] | E6 | Extension updates availability and reminders; actor audited. |
-| BKG-09 | Cancelling 24 or more hours ahead: the member cancels and hours return. Under 24 hours: the member cannot cancel and must message management in Avenue; management cancels and returns the hours. | [CONFIRMED] (call, D8), changes E6 | [call 11 Nov](meetings/2026-11-11-client-call.md) D8 | Member has no cancel action under 24 h; management cancellation returns hours. |
+| BKG-09 | Cancelling 24 or more hours ahead: the member cancels and hours return. Under 24 hours: the member cannot cancel and must message management in Avenue; management cancels and returns the hours. | [CONFIRMED] (call, D8), changes E6 | call 11 Nov D8 | Member has no cancel action under 24 h; management cancellation returns hours. |
 | BKG-10 | Finishing early does not return unused booked time; members cannot shorten a booking to reclaim hours; only owner/staff may adjust. | [CONFIRMED] | E6 | Member-side shortening has no credit effect. |
 | BKG-11 | Dining/event cancellation: 15+ days' notice → full refund; at 7 days' notice the security deposit and payments made are forfeited with nothing further owed. | [CONFIRMED] for the two stated points; 8–14 days and boundaries [OPEN] [Q-08] | E6 | Stated points tested; no invented interpolation. |
-| BKG-12 | **No-shows are credited back** to the member's hours unless the member abuses this. | [CONFIRMED] (call, D8), **superseding Email 6**; abuse rule and detection timing [OPEN] [Q-09] | [call 11 Nov](meetings/2026-11-11-client-call.md) D8 | No double credit; abuse decision recorded by staff. |
-| BKG-13 | Plans carry monthly hour allowances; base plan is 10 hours a month, **no rollover**; hours are deducted only for time in the facility, not for equipment used. Tiers are on FlavorsCulinaryHub.com; some members are on older tiers. | [CONFIRMED] (call, D2, D4); tiers, prices and extra-hour rates from the client sheet (loaded in AvenuePlans); no rollover for any member, new members included (developer, 2 Dec 2026); mapping members on legacy plans [OPEN] [Q-25, Q-21] | [call 11 Nov](meetings/2026-11-11-client-call.md) D2, D4 | Allowance resets each month; ledger counts approved facility time only. |
+| BKG-12 | **No-shows are credited back** to the member's hours unless the member abuses this. | [CONFIRMED] (call, D8), **superseding Email 6**; abuse rule and detection timing [OPEN] [Q-09] | call 11 Nov D8 | No double credit; abuse decision recorded by staff. |
+| BKG-13 | Plans carry monthly hour allowances; base plan is 10 hours a month, **no rollover**; hours are deducted only for time in the facility, not for equipment used. Tiers are on FlavorsCulinaryHub.com; some members are on older tiers. | [CONFIRMED] (call, D2, D4); tiers, prices and extra-hour rates from the client sheet (loaded in AvenuePlans); no rollover for any member, new members included (developer, 2 Dec 2026); mapping members on legacy plans [OPEN] [Q-25, Q-21] | call 11 Nov D2, D4 | Allowance resets each month; ledger counts approved facility time only. |
 | BKG-14 | An overdue balance blocks new bookings. Only the Flavors owner may override — not staff. | [CONFIRMED]; definition of "overdue" [OPEN] [Q-07] | E6 | Block enforced on the mutation path; staff override attempt fails. |
 | BKG-15 | Expired required documents block new bookings. Only the Flavors owner may override. | [CONFIRMED]; treatment of existing future bookings [OPEN] [Q-11] Built and tested live 14 Nov; confirmed by the client sheet (Booking Rules). Delivery: Done 2 Dec 2026; open only: existing future bookings [Q-11]. | E6 | Same control via UI and direct request; override records reason and actor. |
 | PAY-07 | Members may pay by any method Stripe offers, including ACH, cards, Apple Pay and Google Pay. Avenue replaces the two systems used today (Engage auto-pay and a card system). | [CONFIRMED] (call, D7); the supported list [PROPOSED] from Stripe documentation | call D7 | Methods enabled in test mode; recurring collection works for each enabled method. |
@@ -103,7 +101,7 @@ Owner of: client behaviour, acceptance criteria, source references. Baseline 202
 | ID | Requirement | Class | Source | Acceptance criteria |
 |---|---|---|---|---|
 | CHK-01 | Every booking requires an entry and an exit checklist, logged with name and time. | [CONFIRMED]; question set [OPEN] [Q-10] | SCOPE §2 | Answers private, attributed and versioned. |
-| CHK-02 | **Preference:** one lead completes the kitchen checklist; every team member can complete the wellness check-in on their phone. Today one person completes the paper checklist. Whether this is in Phase 1 is not confirmed (the team said it would try to include it). | [PREFERENCE] (call, D10), replacing the earlier "every team member checks in" | [call 11 Nov](meetings/2026-11-11-client-call.md) D10 | Lead checklist works; per-member wellness only if confirmed in scope [Q-10]. |
+| CHK-02 | **Preference:** one lead completes the kitchen checklist; every team member can complete the wellness check-in on their phone. Today one person completes the paper checklist. Whether this is in Phase 1 is not confirmed (the team said it would try to include it). | [PREFERENCE] (call, D10), replacing the earlier "every team member checks in" | call 11 Nov D10 | Lead checklist works; per-member wellness only if confirmed in scope [Q-10]. |
 | CHK-03 | Reminders go out 3, 2 and 1 hour before the booking, once each. | [CONFIRMED]; catch-up/grace [OPEN] [Q-10] | SCOPE §2; DEVFLOW §4 | Retries and overlapping runs do not resend. |
 | CHK-04 | A missed checklist is flagged to the member, then escalated to a staff view with contact details and a logged one-off reminder. | [CONFIRMED]; grace periods [OPEN] [Q-10] | SCOPE §2; KICKOFF §3 | No escalation after a valid entry or a cancellation. |
 | CHK-05 | A failed checklist notifies the member business owner and the Flavors owner/staff. The member business stays responsible for its team; facility or other-member issues are handled through Flavors. | [CONFIRMED]; pass/fail criteria [OPEN] [Q-10] | E5–E6 | Only authorised recipients can read answers; no automatic ban is applied. |
@@ -115,14 +113,14 @@ Owner of: client behaviour, acceptance criteria, source references. Baseline 202
 |---|---|---|---|---|
 | CMP-01 | Members, or staff on their behalf, upload permits, licences, insurance and certifications with type, issue and expiry dates. | [CONFIRMED]; required types [OPEN] [Q-11] Types from the client sheet Compliance Documents tab + Onboarding Required Documents (14 active). Delivery: Done 2 Dec 2026; cross-member download test is part of PLT-08. | SCOPE §3; KICKOFF §3 | Direct download by another member is denied. |
 | CMP-02 | A daily check sets each document Current / Expiring / Expired. | [CONFIRMED]; warning window (original default 30 days) [OPEN] [Q-11] | SCOPE §3; KICKOFF §3 | Date-only boundary is consistent; status refresh does not re-notify each run. |
-| CMP-03 | Members receive renewal reminders before expiry; renewals keep version history. | [CONFIRMED]; retention [OPEN] [Q-14] | SCOPE §3; DEVFLOW §3 | Replacement inherits private permissions. |
+| CMP-03 | Members receive renewal reminders before expiry; renewals keep version history. | [CONFIRMED]; reminders at 30/15/10 days built and ON 2 Dec 2026 (developer; client sheet); retention [OPEN] [Q-14] | SCOPE §3; DEVFLOW §3 | Replacement inherits private permissions. |
 
 ## PAY — Billing and payments
 
 | ID | Requirement | Class | Source | Acceptance criteria |
 |---|---|---|---|---|
 | PAY-01 | Stripe generates monthly membership invoices and collects recurring payments under the facility's account. | [CONFIRMED] | E3–E4, E9; supersedes SCOPE §4 | Subscription and invoices live on the connected account. |
-| PAY-02 | When a booking takes a member past the month's hours, Avenue creates an **overage invoice shown as a negative balance, due with the next monthly payment**; nothing is charged at booking. The admin dashboard shows it. | [CONFIRMED] (call, D5); rate [OPEN] [Q-04]; in-person extra time [OPEN] [Q-23]; late-month rules [OPEN] [Q-06] | [call 11 Nov](meetings/2026-11-11-client-call.md) D5 | Example: 10 h plan, 15 h booked → 5 h invoice generated that month, due with the next payment. Repeat runs never double-count. |
+| PAY-02 | When a booking takes a member past the month's hours, Avenue creates an **overage invoice shown as a negative balance, due with the next monthly payment**; nothing is charged at booking. The admin dashboard shows it. | [CONFIRMED] (call, D5); rate [OPEN] [Q-04]; in-person extra time [OPEN] [Q-23]; late-month rules [OPEN] [Q-06] | call 11 Nov D5 | Example: 10 h plan, 15 h booked → 5 h invoice generated that month, due with the next payment. Repeat runs never double-count. |
 | PAY-03 | Members see their own invoices, full payment history, upcoming charges and booking overages inside Avenue. | [CONFIRMED] | E3, E5, E7 | Another member cannot retrieve them; estimates are distinguished from finalised amounts. |
 | PAY-04 | The operator and permitted staff see facility financial activity according to their permissions. | [CONFIRMED]; exact staff capabilities [OPEN] [Q-15] | E5, E7 | Restricted staff see only what the operator enabled. |
 | PAY-05 | Refunds and disputes are handled under the reviewed responsibility model, by authorised users only. | [PROPOSED] process; ownership [OPEN] [Q-02] | Stage `refund-dispute` | Tested in test mode only. |
@@ -168,7 +166,7 @@ Owner of: client behaviour, acceptance criteria, source references. Baseline 202
 | ID | Requirement | Class | Source | Acceptance criteria |
 |---|---|---|---|---|
 | REL-01 | Operator training in the week of 27 December, launch 1 January, handover 31 December. | [PREFERENCE] — requested dates; year not stated in this repository; feasibility not validated [Q-18] | E3; supersedes SCOPE "eight-week sequence" as the client's expectation | Re-estimate agreed before any commitment. |
-| REL-02 | Testing with real roles, UAT, documentation and handover. | [CONFIRMED] | SCOPE Delivery wk 7–8 | Evidence pack per [IMPLEMENTATION_PLAN.md](archive/IMPLEMENTATION_PLAN.md). |
+| REL-02 | Testing with real roles, UAT, documentation and handover. | [CONFIRMED] | SCOPE Delivery wk 7–8 | Evidence pack per IMPLEMENTATION_PLAN.md. |
 
 ## Exclusions and future scope
 
@@ -176,8 +174,8 @@ Owner of: client behaviour, acceptance criteria, source references. Baseline 202
 |---|---|---|---|
 | EXC-01 | Duplicate real-time temperature alerting. | Excluded | SCOPE Non-goal 5 |
 | EXC-02 | Custom native / app-store app. | Excluded ([FUTURE]) | SCOPE Non-goal 3 |
-| EXC-03 | Physical door/access control. Booking blocks are application eligibility only. | Excluded (never requested) | CODEX_PROJECT_CONTEXT §8 |
-| EXC-04 | Member Power Apps, Power Pages, member Power BI, replacement database, QuickBooks. | Excluded | AGENTS.md; E1, E3–E5, E7–E8 |
+| EXC-03 | Physical door/access control. Booking blocks are application eligibility only. | Excluded (never requested) | CHAT |
+| EXC-04 | Member Power Apps, Power Pages, member Power BI, replacement database, QuickBooks. | Excluded | E1, E3–E5, E7–E8 |
 | FUT-01 | Standalone configurable multi-client platform. | [FUTURE] | SCOPE Non-goal 4; E4–E5 |
 | FUT-02 | School client rollout. | [FUTURE] | E4–E5 |
 | FUT-03 | AI features. | [FUTURE] | E4–E5 |
