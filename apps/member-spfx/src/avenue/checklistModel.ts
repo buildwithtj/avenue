@@ -76,8 +76,7 @@ export const STRUCTURED: Record<'Entry' | 'Exit' | 'EventArrival' | 'EventDepart
       { key: 'fsmName', label: 'Food Service Manager on duty', kind: 'text', required: true, max: 80 },
       { key: 'fsmCert', label: 'FSM certificate number', kind: 'text', required: true, max: 40 },
       { key: 'permitNo', label: 'Permit or licence number', kind: 'text', required: true, max: 40 },
-      { key: 'products', label: 'Menu or products being prepared today', kind: 'long', required: true, max: 300 },
-      { key: 'haccp', label: 'HACCP plan required?', kind: 'select', required: true, options: ['Yes, on file in Avenue', 'No', 'N/A'] }
+      { key: 'products', label: 'Menu or products being prepared today', kind: 'long', required: true, max: 300 }
     ],
     foot: []
   },
@@ -105,6 +104,11 @@ export const STRUCTURED: Record<'Entry' | 'Exit' | 'EventArrival' | 'EventDepart
 };
 
 export type StructuredKind = keyof typeof STRUCTURED;
+
+/** Client, 2 Dec 2026: a HACCP plan is always required, so it is no longer asked; the record still says so, as the answer "Yes" did. */
+export const FIXED_INFO: Partial<Record<StructuredKind, { q: string; v: string }[]>> = {
+  Entry: [{ q: 'HACCP plan required?', v: 'Yes, on file in Avenue' }]
+};
 export const structuredKind = (k: string): k is StructuredKind => Object.prototype.hasOwnProperty.call(STRUCTURED, k);
 
 export interface IStructuredState {
@@ -174,7 +178,8 @@ export function toAnswerEntries(kind: StructuredKind, questions: IChecklistQuest
   // [PROPOSED] header and sign-off values travel as Info entries (a = "Info") so the Answers column keeps one shape.
   const info: Record<string, unknown>[] = cfg.head.concat(cfg.foot).concat(cfg.attest ? [{ key: 'attested', label: 'Attestation confirmed', kind: 'text' as const, required: true }] : [])
     .filter(f => (st.session[f.key] || '').trim()).map(f => ({ q: f.label, a: 'Info', v: (st.session[f.key] || '').trim() }));
-  return info.filter(x => cfg.head.some(f => f.label === x.q)).concat(rows, info.filter(x => !cfg.head.some(f => f.label === x.q)));
+  const fixed: Record<string, unknown>[] = (FIXED_INFO[kind] || []).map(f => ({ q: f.q, a: 'Info', v: f.v }));
+  return info.filter(x => cfg.head.some(f => f.label === x.q)).concat(fixed, rows, info.filter(x => !cfg.head.some(f => f.label === x.q)));
 }
 
 export const emptyState = (): IStructuredState => ({ answers: {}, notes: {}, values: {}, session: {} });
