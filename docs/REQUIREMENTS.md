@@ -69,7 +69,7 @@ Owner of: client behaviour, acceptance criteria, source references. Baseline 202
 |---|---|---|---|---|
 | ONB-01 | A prospective member enters business details and selects a membership plan. | [CONFIRMED] | SCOPE §7; E3, E6 | Plan is stored against the right applicant. |
 | ONB-02 | The member chooses a monthly collection day from the 1st to the 15th. | [CONFIRMED] | E3, E6 | Chosen day drives the recurring collection. |
-| ONB-03 | New members pay before operational onboarding starts; successful payment initiates onboarding. | [CONFIRMED]; first-payment amount/proration [OPEN] [Q-06] | E3–E6 | Failed or abandoned payment grants no onboarding access. |
+| ONB-03 | New members pay before operational onboarding starts; successful payment initiates onboarding. | [CONFIRMED]; first-payment amount/proration [OPEN] [Q-06] First payment decided by the developer 2 Dec 2026 (payment at sign-up required, current calculation kept). Delivery: Done 2 Dec 2026. | E3–E6 | Failed or abandoned payment grants no onboarding access. |
 | ONB-04 | Documents are uploaded only by current members or paid new members after login. No public or unapproved-applicant upload. | [CONFIRMED] | E6; supersedes SCOPE §7 (external form with documents) | No anonymous upload endpoint exists. |
 | ONB-05 | B Street onboards the initial existing members for January billing. | [CONFIRMED] | E4, E6 | Initial roster loaded by B Street; process documented. |
 | ONB-06 | Staff review and approve a new member before full access. | [OPEN] [Q-05] — original rule; not resolved after paid-first onboarding | SCOPE §7; DEVFLOW §3 | Decision recorded. |
