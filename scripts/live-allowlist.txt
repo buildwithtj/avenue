@@ -1,0 +1,94 @@
+# Paths that go to the `live` and `main` branches. Used only by scripts/release-live.sh (staging only).
+# One path per line: a file, or a folder ending in "/" (everything tracked under it).
+# "!path" drops a file or folder that an earlier line brought in. "#" starts a comment.
+# Files under scripts/live/ replace the staging copy of the same path (client-facing docs, cleaned CI).
+# "markers-ok path" = a product file that may contain the gaptest-/demo- prefixes because it filters them
+# out at run time (flows, reports, the staff data-admin screen). Every other file must not contain them.
+
+# Repository
+.gitignore
+.env.example
+README.md
+.github/workflows/ci.yml
+scripts/secret-scan.mjs
+scripts/set-host-secrets.sh
+
+# Release control (which modules a build contains; read by both app builds)
+release/release.json
+
+# Member portal (SPFx)
+apps/member-spfx/
+!apps/member-spfx/.vscode/
+!apps/member-spfx/scripts/build-staging.mjs
+!apps/member-spfx/scripts/overflow-scan.browser.js
+!apps/member-spfx/scripts/overflow-scan.frame.browser.js
+# image and font sources: the build uses the generated *.generated.ts files only
+!apps/member-spfx/src/webparts/avenuePortal/assets/photos/
+!apps/member-spfx/src/webparts/avenuePortal/assets/dining-room.jpg
+!apps/member-spfx/src/webparts/avenuePortal/assets/logo-preview.svg
+!apps/member-spfx/src/webparts/avenuePortal/assets/fonts/inter-latin-wght.woff2
+!apps/member-spfx/src/webparts/avenuePortal/assets/gen_assets.py
+!apps/member-spfx/src/webparts/avenuePortal/assets/gen_font.py
+!apps/member-spfx/src/webparts/avenuePortal/assets/gen_logo.py
+!apps/member-spfx/src/webparts/avenuePortal/assets/gen_photos.py
+
+# Staff console (Power Apps screen generator, checks and generated screens)
+apps/staff-powerapps/README.md
+apps/staff-powerapps/gen.py
+apps/staff-powerapps/gen_modules.py
+apps/staff-powerapps/v2conv.py
+apps/staff-powerapps/responsive.py
+apps/staff-powerapps/release.py
+apps/staff-powerapps/check.py
+apps/staff-powerapps/screens/
+
+# Integration host and its reference modules
+apps/integration-host/
+apps/billing-core/
+apps/sensors-core/
+apps/domain-core/
+
+# SharePoint schema (definitions, offline checks, provisioning and reconcile)
+schema/lists.v2.json
+schema/check.mjs
+schema/provision.mjs
+schema/invariants.test.mjs
+schema/reconcile.browser.js
+
+# Power Automate flow definitions
+flows/expressions.md
+
+# Power BI (model, theme, report generator and the report definition it produces)
+powerbi/APPLY.md
+powerbi/avenue.model.tmdl
+powerbi/apply_measures.tmdl
+powerbi/avenue.theme.json
+powerbi/build_report.py
+powerbi/check_tmdl.py
+powerbi/dax.checks.dax
+powerbi/report/
+powerbi/report_bundle.full.json
+
+# Client-facing documentation (cleaned copies in scripts/live/docs/)
+docs/DEPLOYMENT_AND_OPERATIONS.md
+docs/ADMIN_DEPLOY_STEPS.md
+docs/DATA_AND_ACCESS.md
+docs/INTEGRATIONS.md
+docs/SWITCHES_CONTRACT.md
+docs/POWER_BI.md
+docs/REQUIREMENTS.md
+
+markers-ok apps/member-spfx/src/avenue/billing.ts
+markers-ok apps/member-spfx/src/avenue/demoData.ts
+markers-ok apps/member-spfx/src/avenue/release.ts
+markers-ok apps/member-spfx/src/avenue/newModules.test.ts
+markers-ok apps/member-spfx/src/avenue/plans.test.ts
+markers-ok apps/member-spfx/src/avenue/profile.test.ts
+markers-ok apps/member-spfx/src/webparts/avenuePortal/components/Sheet.tsx
+markers-ok apps/member-spfx/src/webparts/avenuePortal/components/ConsoleScreens.test.tsx
+markers-ok apps/staff-powerapps/gen.py
+markers-ok apps/staff-powerapps/screens/dataadmin.pa.yaml
+markers-ok schema/lists.v2.json
+markers-ok flows/expressions.md
+markers-ok powerbi/avenue.model.tmdl
+markers-ok powerbi/build_report.py
