@@ -1,0 +1,1185 @@
+createOrReplace
+
+	/// UTC (datetimezone or ISO text) to America/New_York local datetime. US rule since 2007: DST from 2nd Sunday of March 07:00 UTC to 1st Sunday of November 06:00 UTC. A plain datetime is returned unchanged: the SharePoint v2 connector already returns site-local (Eastern) datetimes (verified 1 Dec 2026). A date value is returned as a datetime.
+	expression ToEastern = ```
+			(value as any) as nullable datetime =>
+			let
+				Utc =
+					if value is datetimezone then DateTimeZone.RemoveZone(DateTimeZone.ToUtc(value))
+					else if value is datetime then value
+					else if value is text then DateTimeZone.RemoveZone(DateTimeZone.ToUtc(DateTimeZone.From(value)))
+					else null,
+				Y = Date.Year(Utc),
+				Mar1 = #date(Y, 3, 1),
+				Nov1 = #date(Y, 11, 1),
+				SecondSunMar = Date.AddDays(Mar1, Number.Mod(7 - Date.DayOfWeek(Mar1, Day.Sunday), 7) + 7),
+				FirstSunNov = Date.AddDays(Nov1, Number.Mod(7 - Date.DayOfWeek(Nov1, Day.Sunday), 7)),
+				DstStartUtc = #datetime(Y, 3, Date.Day(SecondSunMar), 7, 0, 0),
+				DstEndUtc = #datetime(Y, 11, Date.Day(FirstSunNov), 6, 0, 0),
+				Offset = if Utc >= DstStartUtc and Utc < DstEndUtc then -4 else -5,
+				Result =
+					if value is date then DateTime.From(value)
+					else if value is datetime then value
+					else if Utc = null then null
+					else Utc + #duration(0, Offset, 0, 0)
+			in
+				Result
+			```
+
+	/// Join key: trimmed, lower-cased text (member e-mails have mixed case; relationships are case-insensitive, so every key side is normalised the same way).
+	expression NormKey = ```
+			(value as any) as nullable text =>
+				if value = null then null else Text.Lower(Text.Trim(Text.From(value)))
+			```
+
+	/// True for seed (demo-) and test (gaptest-) ids or titles.
+	expression IsTestId = ```
+			(value as any) as logical =>
+				value <> null
+				and (Text.StartsWith(Text.Lower(Text.From(value)), "demo-")
+					or Text.StartsWith(Text.Lower(Text.From(value)), "gaptest-"))
+			```
+
+	table Measures
+
+		/// [PROPOSED] All booking rows (any status) in the selected period, by Eastern start date.
+		measure Bookings = COUNTROWS(AvenueBookings)
+			formatString: #,0
+			displayFolder: Bookings
+
+		/// [PROPOSED] Bookings whose Status is Approved, by Eastern start date.
+		measure 'Approved bookings' = CALCULATE(COUNTROWS(AvenueBookings), KEEPFILTERS(AvenueBookings[Status] = "Approved"))
+			formatString: #,0
+			displayFolder: Bookings
+
+		/// [PROPOSED] Sum of (EndUtc - StartUtc) in hours for Approved bookings; booked, not attended, hours.
+		measure 'Booked hours' = CALCULATE(SUM(AvenueBookings[DurationHours]), KEEPFILTERS(AvenueBookings[Status] = "Approved"))
+			formatString: #,0.0
+			displayFolder: Bookings
+
+		/// [PROPOSED] Declined bookings divided by all bookings in the period.
+		measure 'Decline rate' = DIVIDE(CALCULATE(COUNTROWS(AvenueBookings), AvenueBookings[Status] = "Declined"), [Bookings])
+			formatString: 0.0%
+			displayFolder: Approvals
+
+		/// [PROPOSED] Cancelled and Cancelled (hours kept) bookings divided by all bookings in the period.
+		measure 'Cancel rate' = DIVIDE(CALCULATE(COUNTROWS(AvenueBookings), AvenueBookings[Status] IN {"Cancelled", "Cancelled (hours kept)"}), [Bookings])
+			formatString: 0.0%
+			displayFolder: Approvals
+
+		/// [PROPOSED] Average hours from RequestedAt to DecidedAt over bookings that have both (auto-approved bookings count with near-zero wait).
+		measure 'Average approval wait (h)' = AVERAGE(AvenueBookings[ApprovalWaitHours])
+			formatString: #,0.0
+			displayFolder: Approvals
+
+		/// [PROPOSED] Sum of ledger Hours with Reason Used or Credit back (credits are negative), by the ledger Period (Eastern month).
+		measure 'Hours used' = CALCULATE(SUM(AvenueHoursLedger[Hours]), KEEPFILTERS(AvenueHoursLedger[Reason] IN {"Used", "Credit back"}))
+			formatString: #,0.0
+			displayFolder: Hours
+
+		/// Helper: calendar months in the selection from the first member's join month up to today (blank before anyone joined).
+		measure 'Months in period' = ```
+				VAR FirstJoin = CALCULATE(MIN(AvenueMembers[JoinedDate]), REMOVEFILTERS())
+				VAR FromDate = DATE(YEAR(FirstJoin), MONTH(FirstJoin), 1)
+				RETURN IF(NOT ISBLANK(FirstJoin), CALCULATE(DISTINCTCOUNT('Date'[MonthKey]), KEEPFILTERS('Date'[Date] <= TODAY() && 'Date'[Date] >= FromDate)))
+				```
+			formatString: #,0
+			isHidden
+			displayFolder: Helpers
+
+		/// Helper: calendar days in the selection up to today.
+		measure 'Days in period' = CALCULATE(COUNTROWS('Date'), KEEPFILTERS('Date'[Date] <= TODAY()))
+			formatString: #,0
+			isHidden
+			displayFolder: Helpers
+
+		/// [PROPOSED] Plan MonthlyHours of members whose Status is Active today, times the months in the selection from the first member's join month up to today.
+		measure 'Plan hours' = SUMX(FILTER(AvenueMembers, AvenueMembers[Status] = "Active"), RELATED(AvenuePlans[MonthlyHours])) * [Months in period]
+			formatString: #,0.0
+			displayFolder: Hours
+
+		/// [PROPOSED] Plan hours divided by the months they cover: the monthly target drawn as a line on the hours chart.
+		measure 'Plan hours per month' = DIVIDE([Plan hours], [Months in period])
+			formatString: #,0.0
+			displayFolder: Hours
+
+		/// [PROPOSED] Hours used divided by Plan hours.
+		measure 'Utilisation %' = DIVIDE([Hours used], [Plan hours])
+			formatString: 0.0%
+			displayFolder: Hours
+
+		/// [PROPOSED] Per member and Eastern month, hours used above the plan's MonthlyHours, summed; members without a plan are skipped.
+		measure 'Extra hours' = ```
+				SUMX(
+					VALUES('Date'[MonthKey]),
+					SUMX(
+						FILTER(AvenueMembers, NOT ISBLANK(RELATED(AvenuePlans[MonthlyHours]))),
+						VAR UsedHours = [Hours used]
+						VAR Allowance = RELATED(AvenuePlans[MonthlyHours])
+						RETURN MAX(0, UsedHours - Allowance)
+					)
+				)
+				```
+			formatString: #,0.0
+			displayFolder: Hours
+
+		/// [PROPOSED] Extra hours per member and month times the plan's ExtraHourRate (dollars); not what was invoiced.
+		measure 'Extra hours value' = ```
+				SUMX(
+					VALUES('Date'[MonthKey]),
+					SUMX(
+						FILTER(AvenueMembers, NOT ISBLANK(RELATED(AvenuePlans[MonthlyHours]))),
+						VAR UsedHours = [Hours used]
+						VAR Allowance = RELATED(AvenuePlans[MonthlyHours])
+						RETURN MAX(0, UsedHours - Allowance) * RELATED(AvenuePlans[ExtraHourRate])
+					)
+				)
+				```
+			formatString: $#,0.00
+			displayFolder: Hours
+
+		/// [PROPOSED] Approved booked hours on each equipment item the booking lists in EquipmentIds (a booking with 2 items counts its hours twice, once per item).
+		measure 'Equipment hours' = CALCULATE(SUMX(BookingEquipment, RELATED(AvenueBookings[DurationHours])), KEEPFILTERS(AvenueBookings[Status] = "Approved"))
+			formatString: #,0.0
+			displayFolder: Equipment
+
+		/// [PROPOSED] Equipment hours divided by (active equipment items x days in the selection up to today x 24), using the client sheet's 24-hour opening.
+		measure 'Equipment utilisation %' = DIVIDE([Equipment hours], CALCULATE(COUNTROWS(AvenueEquipment), AvenueEquipment[Active] = TRUE()) * [Days in period] * 24)
+			formatString: 0.0%
+			displayFolder: Equipment
+
+		/// [PROPOSED] Members whose Status is Active today (no status history exists).
+		measure 'Active members' = CALCULATE(COUNTROWS(AvenueMembers), KEEPFILTERS(AvenueMembers[Status] = "Active"))
+			formatString: #,0
+			displayFolder: Members
+
+		/// [PROPOSED] Members whose Status is Invited, Paid or Onboarding today.
+		measure 'Onboarding members' = CALCULATE(COUNTROWS(AvenueMembers), KEEPFILTERS(AvenueMembers[Status] IN {"Invited", "Paid", "Onboarding"}))
+			formatString: #,0
+			displayFolder: Members
+
+		/// [PROPOSED] All member rows, any status, Inactive included.
+		measure 'Total members' = COUNTROWS(AvenueMembers)
+			formatString: #,0
+			displayFolder: Members
+
+		/// [PROPOSED] Members whose list item was created (JoinedDate, Eastern) in the selected dates.
+		measure 'New members' = CALCULATE(COUNTROWS(AvenueMembers), TREATAS(VALUES('Date'[Date]), AvenueMembers[JoinedDate]))
+			formatString: #,0
+			displayFolder: Members
+
+		/// [PROPOSED] Distinct Active members with at least one Approved booking starting in the period.
+		measure 'Members with a booking' = CALCULATE(DISTINCTCOUNT(AvenueBookings[MemberKey]), KEEPFILTERS(AvenueBookings[Status] = "Approved"), KEEPFILTERS(AvenueMembers[Status] = "Active"))
+			formatString: #,0
+			displayFolder: Members
+
+		/// [PROPOSED] Members with a booking divided by Active members.
+		measure 'Adoption %' = DIVIDE([Members with a booking], [Active members])
+			formatString: 0.0%
+			displayFolder: Members
+
+		/// [PROPOSED] Check-in records (Entry, Exit, Wellness) submitted in the period.
+		measure 'Check-ins recorded' = COUNTROWS(AvenueCheckIns)
+			formatString: #,0
+			displayFolder: Check-ins
+
+		/// [PROPOSED] Check-in records with AllPassed = No.
+		measure 'Check-ins failed' = CALCULATE(COUNTROWS(AvenueCheckIns), AvenueCheckIns[AllPassed] = FALSE())
+			formatString: #,0
+			displayFolder: Check-ins
+
+		/// [PROPOSED] Check-in records whose Answers contain a "No" on a critical question (c = 1 or true), derived in Power Query.
+		measure 'Check-ins with a critical fail' = CALCULATE(COUNTROWS(AvenueCheckIns), AvenueCheckIns[CriticalFail] = TRUE())
+			formatString: #,0
+			displayFolder: Check-ins
+
+		/// [PROPOSED] Live documents (not superseded, not rejected) with no ExpiryDate or one more than 30 days after today.
+		measure 'Documents current' = ```
+				VAR RefDate = TODAY()
+				RETURN CALCULATE(
+					COUNTROWS(AvenueMemberDocuments),
+					AvenueMemberDocuments[IsLive] = TRUE(),
+					FILTER(AvenueMemberDocuments, ISBLANK(AvenueMemberDocuments[ExpiryDate]) || AvenueMemberDocuments[ExpiryDate] > RefDate + 30)
+				)
+				```
+			formatString: #,0
+			displayFolder: Compliance
+
+		/// [PROPOSED] Live documents whose ExpiryDate is today or within the next 30 days.
+		measure 'Documents expiring in 30 days' = ```
+				VAR RefDate = TODAY()
+				RETURN CALCULATE(
+					COUNTROWS(AvenueMemberDocuments),
+					AvenueMemberDocuments[IsLive] = TRUE(),
+					FILTER(AvenueMemberDocuments, NOT ISBLANK(AvenueMemberDocuments[ExpiryDate]) && AvenueMemberDocuments[ExpiryDate] >= RefDate && AvenueMemberDocuments[ExpiryDate] <= RefDate + 30)
+				)
+				```
+			formatString: #,0
+			displayFolder: Compliance
+
+		/// [PROPOSED] Live documents whose ExpiryDate is before today.
+		measure 'Documents expired' = ```
+				VAR RefDate = TODAY()
+				RETURN CALCULATE(
+					COUNTROWS(AvenueMemberDocuments),
+					AvenueMemberDocuments[IsLive] = TRUE(),
+					FILTER(AvenueMemberDocuments, NOT ISBLANK(AvenueMemberDocuments[ExpiryDate]) && AvenueMemberDocuments[ExpiryDate] < RefDate)
+				)
+				```
+			formatString: #,0
+			displayFolder: Compliance
+
+		/// [PROPOSED] AmountDueCents / 100 of invoices not draft or void, by invoice date (Stripe test mode until STR-06).
+		measure 'Invoiced amount' = DIVIDE(CALCULATE(SUM(AvenueInvoices[AmountDueCents]), NOT AvenueInvoices[Status] IN {"draft", "void"}), 100)
+			formatString: $#,0.00
+			displayFolder: Revenue
+
+		/// [PROPOSED] AmountPaidCents / 100 of all invoices, by invoice date.
+		measure 'Paid amount' = DIVIDE(SUM(AvenueInvoices[AmountPaidCents]), 100)
+			formatString: $#,0.00
+			displayFolder: Revenue
+
+		/// [PROPOSED] (AmountDueCents - AmountPaidCents) / 100 of invoices whose Status is open.
+		measure 'Outstanding amount' = DIVIDE(CALCULATE(SUMX(AvenueInvoices, AvenueInvoices[AmountDueCents] - AvenueInvoices[AmountPaidCents]), AvenueInvoices[Status] = "open"), 100)
+			formatString: $#,0.00
+			displayFolder: Revenue
+
+		/// [PROPOSED] Revenue = Paid amount, placed in the month of the invoice date (cash basis, not accrual).
+		measure Revenue = [Paid amount]
+			formatString: $#,0.00
+			displayFolder: Revenue
+
+		/// [PROPOSED] (Q-16) Approved bookings this calendar month (today, Eastern) vs last calendar month, as "▲ 2 vs last month"; ignores the Date slicer. Blank when both months are blank.
+		measure 'Approved bookings trend' = ```
+				VAR Cur = CALCULATE([Approved bookings], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM"))
+				VAR Prev = CALCULATE([Approved bookings], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(EDATE(TODAY(), -1), "yyyy-MM"))
+				VAR D = Cur - Prev
+				RETURN IF(NOT (ISBLANK(Cur) && ISBLANK(Prev)), IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "#,0") & " vs last month")
+				```
+			displayFolder: Trends
+
+		/// Helper: colour for 'Approved bookings trend' (up green, down red, flat grey).
+		measure 'Approved bookings trend colour' = ```
+				VAR D = CALCULATE([Approved bookings], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM")) - CALCULATE([Approved bookings], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(EDATE(TODAY(), -1), "yyyy-MM"))
+				RETURN IF(D > 0, "#10B981", IF(D < 0, "#EF4444", "#6B7280"))
+				```
+			isHidden
+			displayFolder: Trends
+
+		/// [PROPOSED] (Q-16) Booked hours this calendar month (today, Eastern) vs last calendar month, as "▲ 2 vs last month"; ignores the Date slicer. Blank when both months are blank.
+		measure 'Booked hours trend' = ```
+				VAR Cur = CALCULATE([Booked hours], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM"))
+				VAR Prev = CALCULATE([Booked hours], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(EDATE(TODAY(), -1), "yyyy-MM"))
+				VAR D = Cur - Prev
+				RETURN IF(NOT (ISBLANK(Cur) && ISBLANK(Prev)), IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "#,0.0") & " vs last month")
+				```
+			displayFolder: Trends
+
+		/// Helper: colour for 'Booked hours trend' (up green, down red, flat grey).
+		measure 'Booked hours trend colour' = ```
+				VAR D = CALCULATE([Booked hours], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM")) - CALCULATE([Booked hours], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(EDATE(TODAY(), -1), "yyyy-MM"))
+				RETURN IF(D > 0, "#10B981", IF(D < 0, "#EF4444", "#6B7280"))
+				```
+			isHidden
+			displayFolder: Trends
+
+		/// [PROPOSED] (Q-16) Check-ins recorded this calendar month (today, Eastern) vs last calendar month, as "▲ 2 vs last month"; ignores the Date slicer. Blank when both months are blank.
+		measure 'Check-ins recorded trend' = ```
+				VAR Cur = CALCULATE([Check-ins recorded], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM"))
+				VAR Prev = CALCULATE([Check-ins recorded], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(EDATE(TODAY(), -1), "yyyy-MM"))
+				VAR D = Cur - Prev
+				RETURN IF(NOT (ISBLANK(Cur) && ISBLANK(Prev)), IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "#,0") & " vs last month")
+				```
+			displayFolder: Trends
+
+		/// Helper: colour for 'Check-ins recorded trend' (up green, down red, flat grey).
+		measure 'Check-ins recorded trend colour' = ```
+				VAR D = CALCULATE([Check-ins recorded], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM")) - CALCULATE([Check-ins recorded], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(EDATE(TODAY(), -1), "yyyy-MM"))
+				RETURN IF(D > 0, "#10B981", IF(D < 0, "#EF4444", "#6B7280"))
+				```
+			isHidden
+			displayFolder: Trends
+
+		/// [PROPOSED] (Q-16) Invoiced amount this calendar month (today, Eastern) vs last calendar month, as "▲ 2 vs last month"; ignores the Date slicer. Blank when both months are blank.
+		measure 'Invoiced amount trend' = ```
+				VAR Cur = CALCULATE([Invoiced amount], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM"))
+				VAR Prev = CALCULATE([Invoiced amount], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(EDATE(TODAY(), -1), "yyyy-MM"))
+				VAR D = Cur - Prev
+				RETURN IF(NOT (ISBLANK(Cur) && ISBLANK(Prev)), IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "$#,0.00") & " vs last month")
+				```
+			displayFolder: Trends
+
+		/// Helper: colour for 'Invoiced amount trend' (up green, down red, flat grey).
+		measure 'Invoiced amount trend colour' = ```
+				VAR D = CALCULATE([Invoiced amount], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM")) - CALCULATE([Invoiced amount], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(EDATE(TODAY(), -1), "yyyy-MM"))
+				RETURN IF(D > 0, "#10B981", IF(D < 0, "#EF4444", "#6B7280"))
+				```
+			isHidden
+			displayFolder: Trends
+
+		/// [PROPOSED] (Q-16) Paid amount this calendar month (today, Eastern) vs last calendar month, as "▲ 2 vs last month"; ignores the Date slicer. Blank when both months are blank.
+		measure 'Paid amount trend' = ```
+				VAR Cur = CALCULATE([Paid amount], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM"))
+				VAR Prev = CALCULATE([Paid amount], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(EDATE(TODAY(), -1), "yyyy-MM"))
+				VAR D = Cur - Prev
+				RETURN IF(NOT (ISBLANK(Cur) && ISBLANK(Prev)), IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "$#,0.00") & " vs last month")
+				```
+			displayFolder: Trends
+
+		/// Helper: colour for 'Paid amount trend' (up green, down red, flat grey).
+		measure 'Paid amount trend colour' = ```
+				VAR D = CALCULATE([Paid amount], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM")) - CALCULATE([Paid amount], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(EDATE(TODAY(), -1), "yyyy-MM"))
+				RETURN IF(D > 0, "#10B981", IF(D < 0, "#EF4444", "#6B7280"))
+				```
+			isHidden
+			displayFolder: Trends
+
+		/// [PROPOSED] (Q-16) Per document row: "✕ Expired" (expiry before today), "◷ Expiring" (within 30 days), "✓ Current" (later or no expiry). Blank outside a single document.
+		measure 'Document status' = ```
+				VAR N = COUNTROWS(AvenueMemberDocuments)
+				VAR E = MAX(AvenueMemberDocuments[ExpiryDate])
+				RETURN IF(N > 0, IF(NOT ISBLANK(E) && E < TODAY(), "✕ Expired", IF(NOT ISBLANK(E) && E <= TODAY() + 30, "◷ Expiring", "✓ Current")))
+				```
+			displayFolder: Compliance
+
+		/// Helper: colour for 'Document status' (red, amber, green).
+		measure 'Document status colour' = ```
+				VAR E = MAX(AvenueMemberDocuments[ExpiryDate])
+				RETURN IF(NOT ISBLANK(E) && E < TODAY(), "#EF4444", IF(NOT ISBLANK(E) && E <= TODAY() + 30, "#F59E0B", "#10B981"))
+				```
+			isHidden
+			displayFolder: Compliance
+
+		/// Report wordmark: an SVG image (data URI) shown in a table image cell on the Welcome page. The CSS animation (word rises, underline draws, dot pops) plays only if the service animates SVG images; otherwise the final state shows.
+		measure 'Avenue wordmark' = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='880' height='200' viewBox='0 0 880 200'><style>.w{font-family:'Segoe UI Semibold','Segoe UI',Helvetica,Arial,sans-serif;font-weight:600;font-size:112px;letter-spacing:6px;fill:%230F172A;animation:rise .9s cubic-bezier(.2,.7,.2,1) both}.u{stroke:%232563EB;stroke-width:8;stroke-linecap:round;stroke-dasharray:300;animation:draw .8s .7s ease-out both}.d{fill:%232563EB;animation:pop .5s 1.3s ease-out both;transform-origin:676px 58px}@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}@keyframes draw{from{stroke-dashoffset:300}to{stroke-dashoffset:0}}@keyframes pop{0%25{transform:scale(0)}70%25{transform:scale(1.25)}100%25{transform:scale(1)}}</style><text class='w' x='440' y='132' text-anchor='middle'>Avenue</text><path class='u' d='M290 168 H590'/><circle class='d' cx='676' cy='58' r='9'/></svg>"
+			dataCategory: ImageUrl
+			displayFolder: Helpers
+
+		column Placeholder
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: Placeholder
+
+		partition Measures = m
+			mode: import
+			source = ```
+					#table(type table [Placeholder = text], {})
+					```
+
+	table Date
+		dataCategory: Time
+
+		column Date
+			dataType: dateTime
+			isKey
+			formatString: yyyy-mm-dd
+			summarizeBy: none
+			sourceColumn: Date
+
+		column Year
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: Year
+
+		column Month
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: Month
+
+		column MonthKey
+			dataType: string
+			summarizeBy: none
+			sourceColumn: MonthKey
+
+		column MonthLabel
+			dataType: string
+			summarizeBy: none
+			sourceColumn: MonthLabel
+			sortByColumn: MonthKey
+
+		column WeekStart
+			dataType: dateTime
+			formatString: yyyy-mm-dd
+			summarizeBy: none
+			sourceColumn: WeekStart
+
+		/// Monday of the week as "30 Nov 26" (chart axis label; the year keeps labels unique for the sort), sorted by WeekStart.
+		column WeekLabel
+			dataType: string
+			summarizeBy: none
+			sourceColumn: WeekLabel
+			sortByColumn: WeekStart
+
+		column Weekday
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Weekday
+			sortByColumn: WeekdayNo
+
+		column WeekdayNo
+			dataType: int64
+			formatString: 0
+			isHidden
+			summarizeBy: none
+			sourceColumn: WeekdayNo
+
+		partition Date = m
+			mode: import
+			source = ```
+					let
+						Start = #date(2026, 1, 1),
+						Dates = List.Dates(Start, Duration.Days(#date(2028, 12, 31) - Start) + 1, #duration(1, 0, 0, 0)),
+						T = Table.FromList(Dates, Splitter.SplitByNothing(), {"Date"}),
+						Typed = Table.TransformColumnTypes(T, {{"Date", type date}}),
+						AddYear = Table.AddColumn(Typed, "Year", each Date.Year([Date]), Int64.Type),
+						AddMonth = Table.AddColumn(AddYear, "Month", each Date.Month([Date]), Int64.Type),
+						AddKey = Table.AddColumn(AddMonth, "MonthKey", each Text.From(Date.Year([Date])) & "-" & Text.PadStart(Text.From(Date.Month([Date])), 2, "0"), type text),
+						AddLabel = Table.AddColumn(AddKey, "MonthLabel", each Date.ToText([Date], [Format = "MMM yyyy", Culture = "en-US"]), type text),
+						AddWeek = Table.AddColumn(AddLabel, "WeekStart", each Date.StartOfWeek([Date], Day.Monday), type date),
+						AddWeekLabel = Table.AddColumn(AddWeek, "WeekLabel", each Date.ToText([WeekStart], [Format = "d MMM yy", Culture = "en-US"]), type text),
+						AddDay = Table.AddColumn(AddWeekLabel, "Weekday", each Date.DayOfWeekName([Date], "en-US"), type text),
+						AddDayNo = Table.AddColumn(AddDay, "WeekdayNo", each Date.DayOfWeek([Date], Day.Monday) + 1, Int64.Type)
+					in
+						AddDayNo
+					```
+
+	table AvenueBookings
+
+		column BookingId
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: BookingId
+
+		column MemberKey
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: MemberKey
+
+		column Space
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Space
+
+		column Status
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Status
+
+		column PeopleCount
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: PeopleCount
+
+		column StartLocal
+			dataType: dateTime
+			formatString: yyyy-mm-dd hh:nn
+			summarizeBy: none
+			sourceColumn: StartLocal
+
+		column EndLocal
+			dataType: dateTime
+			formatString: yyyy-mm-dd hh:nn
+			isHidden
+			summarizeBy: none
+			sourceColumn: EndLocal
+
+		column StartDate
+			dataType: dateTime
+			formatString: yyyy-mm-dd
+			isHidden
+			summarizeBy: none
+			sourceColumn: StartDate
+
+		column StartHour
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: StartHour
+
+		column Weekday
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Weekday
+			sortByColumn: WeekdayNo
+
+		column WeekdayNo
+			dataType: int64
+			formatString: 0
+			isHidden
+			summarizeBy: none
+			sourceColumn: WeekdayNo
+
+		column MonthKey
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: MonthKey
+
+		column DurationHours
+			dataType: double
+			formatString: #,0.00
+			isHidden
+			summarizeBy: none
+			sourceColumn: DurationHours
+
+		column RequestedLocal
+			dataType: dateTime
+			formatString: yyyy-mm-dd hh:nn
+			isHidden
+			summarizeBy: none
+			sourceColumn: RequestedLocal
+
+		column DecidedLocal
+			dataType: dateTime
+			formatString: yyyy-mm-dd hh:nn
+			isHidden
+			summarizeBy: none
+			sourceColumn: DecidedLocal
+
+		column ApprovalWaitHours
+			dataType: double
+			formatString: #,0.00
+			isHidden
+			summarizeBy: none
+			sourceColumn: ApprovalWaitHours
+
+		column IsDemo
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: IsDemo
+
+		partition AvenueBookings = m
+			mode: import
+			source = ```
+					let
+						Source = SharePoint.Tables("https://bstreethq.sharepoint.com/sites/Avenue", [Implementation = "2.0", ViewMode = "All"]),
+						T = Source{[Title = "AvenueBookings"]}[Items],
+						Kept = Table.SelectColumns(T, {"Title", "BookingId", "MemberId", "Space", "Status", "PeopleCount", "StartUtc", "EndUtc", "RequestedAt", "DecidedAt"}, MissingField.UseNull),
+						AddDuration = Table.AddColumn(Kept, "DurationHours", each try Duration.TotalHours(DateTimeZone.From([EndUtc]) - DateTimeZone.From([StartUtc])) otherwise null, type number),
+						AddWait = Table.AddColumn(AddDuration, "ApprovalWaitHours", each try Duration.TotalHours(DateTimeZone.From([DecidedAt]) - DateTimeZone.From([RequestedAt])) otherwise null, type number),
+						AddDemo = Table.AddColumn(AddWait, "IsDemo", each IsTestId([Title]) or IsTestId([BookingId]), type logical),
+						Local = Table.TransformColumns(AddDemo, {{"StartUtc", ToEastern}, {"EndUtc", ToEastern}, {"RequestedAt", ToEastern}, {"DecidedAt", ToEastern}}),
+						Renamed = Table.RenameColumns(Local, {{"StartUtc", "StartLocal"}, {"EndUtc", "EndLocal"}, {"RequestedAt", "RequestedLocal"}, {"DecidedAt", "DecidedLocal"}}),
+						Keys = Table.TransformColumns(Renamed, {{"BookingId", NormKey}, {"MemberId", NormKey}}),
+						Named = Table.RenameColumns(Keys, {{"MemberId", "MemberKey"}}),
+						AddDate = Table.AddColumn(Named, "StartDate", each if [StartLocal] = null then null else DateTime.Date([StartLocal]), type date),
+						AddHour = Table.AddColumn(AddDate, "StartHour", each if [StartLocal] = null then null else Time.Hour([StartLocal]), Int64.Type),
+						AddDay = Table.AddColumn(AddHour, "Weekday", each if [StartLocal] = null then null else Date.DayOfWeekName([StartLocal], "en-US"), type text),
+						AddDayNo = Table.AddColumn(AddDay, "WeekdayNo", each if [StartLocal] = null then null else Date.DayOfWeek([StartLocal], Day.Monday) + 1, Int64.Type),
+						AddMonth = Table.AddColumn(AddDayNo, "MonthKey", each if [StartLocal] = null then null else Text.From(Date.Year([StartLocal])) & "-" & Text.PadStart(Text.From(Date.Month([StartLocal])), 2, "0"), type text),
+						Rows = Table.SelectRows(AddMonth, each [BookingId] <> null and [BookingId] <> ""),
+						Unique = Table.Distinct(Rows, {"BookingId"}),
+						Typed = Table.TransformColumnTypes(Unique, {{"BookingId", type text}, {"MemberKey", type text}, {"Space", type text}, {"Status", type text}, {"PeopleCount", Int64.Type}, {"StartLocal", type datetime}, {"EndLocal", type datetime}, {"RequestedLocal", type datetime}, {"DecidedLocal", type datetime}}),
+						Result = Table.SelectColumns(Typed, {"BookingId", "MemberKey", "Space", "Status", "PeopleCount", "StartLocal", "EndLocal", "StartDate", "StartHour", "Weekday", "WeekdayNo", "MonthKey", "DurationHours", "RequestedLocal", "DecidedLocal", "ApprovalWaitHours", "IsDemo"})
+					in
+						Result
+					```
+
+	/// Bridge: one row per booking and equipment id listed in AvenueBookings.EquipmentIds (';'-separated).
+	table BookingEquipment
+
+		column BookingId
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: BookingId
+
+		column EquipmentId
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: EquipmentId
+
+		partition BookingEquipment = m
+			mode: import
+			source = ```
+					let
+						Source = SharePoint.Tables("https://bstreethq.sharepoint.com/sites/Avenue", [Implementation = "2.0", ViewMode = "All"]),
+						T = Source{[Title = "AvenueBookings"]}[Items],
+						Kept = Table.SelectColumns(T, {"BookingId", "EquipmentIds"}, MissingField.UseNull),
+						Keys = Table.TransformColumns(Kept, {{"BookingId", NormKey}}),
+						AddIds = Table.AddColumn(Keys, "EquipmentId", each if [EquipmentIds] = null then {} else List.Distinct(List.Select(List.Transform(Text.Split(Text.From([EquipmentIds]), ";"), NormKey), (id) => id <> null and id <> ""))),
+						Expanded = Table.ExpandListColumn(AddIds, "EquipmentId"),
+						Rows = Table.SelectRows(Expanded, each [BookingId] <> null and [BookingId] <> "" and [EquipmentId] <> null),
+						Pairs = Table.Distinct(Table.SelectColumns(Rows, {"BookingId", "EquipmentId"})),
+						Result = Table.TransformColumnTypes(Pairs, {{"BookingId", type text}, {"EquipmentId", type text}})
+					in
+						Result
+					```
+
+	table AvenueHoursLedger
+
+		column EntryId
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: EntryId
+
+		column MemberKey
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: MemberKey
+
+		column BookingId
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: BookingId
+
+		column Period
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Period
+
+		column PeriodDate
+			dataType: dateTime
+			formatString: yyyy-mm-dd
+			isHidden
+			summarizeBy: none
+			sourceColumn: PeriodDate
+
+		column Hours
+			dataType: double
+			formatString: #,0.00
+			isHidden
+			summarizeBy: none
+			sourceColumn: Hours
+
+		column Reason
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Reason
+
+		partition AvenueHoursLedger = m
+			mode: import
+			source = ```
+					let
+						Source = SharePoint.Tables("https://bstreethq.sharepoint.com/sites/Avenue", [Implementation = "2.0", ViewMode = "All"]),
+						T = Source{[Title = "AvenueHoursLedger"]}[Items],
+						Kept = Table.SelectColumns(T, {"EntryId", "MemberId", "BookingId", "Period", "Hours", "Reason"}, MissingField.UseNull),
+						Keys = Table.TransformColumns(Kept, {{"MemberId", NormKey}, {"BookingId", NormKey}}),
+						Named = Table.RenameColumns(Keys, {{"MemberId", "MemberKey"}}),
+						AddDate = Table.AddColumn(Named, "PeriodDate", each try #date(Number.From(Text.Start([Period], 4)), Number.From(Text.Middle([Period], 5, 2)), 1) otherwise null, type date),
+						Typed = Table.TransformColumnTypes(AddDate, {{"EntryId", type text}, {"MemberKey", type text}, {"BookingId", type text}, {"Period", type text}, {"Hours", type number}, {"Reason", type text}}),
+						Result = Table.SelectColumns(Typed, {"EntryId", "MemberKey", "BookingId", "Period", "PeriodDate", "Hours", "Reason"})
+					in
+						Result
+					```
+
+	table AvenueMembers
+
+		column MemberKey
+			dataType: string
+			summarizeBy: none
+			sourceColumn: MemberKey
+
+		column BusinessName
+			dataType: string
+			summarizeBy: none
+			sourceColumn: BusinessName
+
+		/// BusinessName, or the member key when the business name is blank (so visuals never show "(Blank)").
+		column MemberName
+			dataType: string
+			summarizeBy: none
+			sourceColumn: MemberName
+
+		column PlanId
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: PlanId
+
+		column Status
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Status
+
+		column PaymentStatus
+			dataType: string
+			summarizeBy: none
+			sourceColumn: PaymentStatus
+
+		column PayMethod
+			dataType: string
+			summarizeBy: none
+			sourceColumn: PayMethod
+
+		column Mobile
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: Mobile
+
+		column CompanyType
+			dataType: string
+			summarizeBy: none
+			sourceColumn: CompanyType
+
+		column JoinedDate
+			dataType: dateTime
+			formatString: yyyy-mm-dd
+			summarizeBy: none
+			sourceColumn: JoinedDate
+
+		column IsDemo
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: IsDemo
+
+		partition AvenueMembers = m
+			mode: import
+			source = ```
+					let
+						Source = SharePoint.Tables("https://bstreethq.sharepoint.com/sites/Avenue", [Implementation = "2.0", ViewMode = "All"]),
+						T = Source{[Title = "AvenueMembers"]}[Items],
+						Kept = Table.SelectColumns(T, {"Title", "MemberId", "BusinessName", "PlanId", "Status", "PaymentStatus", "PayMethod", "Mobile", "CompanyType", "Created"}, MissingField.UseNull),
+						AddDemo = Table.AddColumn(Kept, "IsDemo", each IsTestId([Title]) or IsTestId([MemberId]), type logical),
+						AddJoined = Table.AddColumn(AddDemo, "JoinedDate", each if [Created] = null then null else DateTime.Date(ToEastern([Created])), type date),
+						Keys = Table.TransformColumns(AddJoined, {{"MemberId", NormKey}, {"PlanId", NormKey}}),
+						Named = Table.RenameColumns(Keys, {{"MemberId", "MemberKey"}}),
+						Rows = Table.SelectRows(Named, each [MemberKey] <> null and [MemberKey] <> ""),
+						Unique = Table.Distinct(Rows, {"MemberKey"}),
+						AddName = Table.AddColumn(Unique, "MemberName", each if [BusinessName] = null or Text.Trim(Text.From([BusinessName])) = "" then [MemberKey] else Text.Trim(Text.From([BusinessName])), type text),
+						Typed = Table.TransformColumnTypes(AddName, {{"MemberKey", type text}, {"BusinessName", type text}, {"PlanId", type text}, {"Status", type text}, {"PaymentStatus", type text}, {"PayMethod", type text}, {"Mobile", type logical}, {"CompanyType", type text}}),
+						Result = Table.SelectColumns(Typed, {"MemberKey", "BusinessName", "MemberName", "PlanId", "Status", "PaymentStatus", "PayMethod", "Mobile", "CompanyType", "JoinedDate", "IsDemo"})
+					in
+						Result
+					```
+
+	table AvenuePlans
+
+		column PlanId
+			dataType: string
+			summarizeBy: none
+			sourceColumn: PlanId
+
+		column PlanName
+			dataType: string
+			summarizeBy: none
+			sourceColumn: PlanName
+
+		column PlanGroup
+			dataType: string
+			summarizeBy: none
+			sourceColumn: PlanGroup
+
+		column MonthlyHours
+			dataType: double
+			formatString: #,0.0
+			summarizeBy: none
+			sourceColumn: MonthlyHours
+
+		column ExtraHourRate
+			dataType: double
+			formatString: $#,0.00
+			summarizeBy: none
+			sourceColumn: ExtraHourRate
+
+		column Active
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: Active
+
+		partition AvenuePlans = m
+			mode: import
+			source = ```
+					let
+						Source = SharePoint.Tables("https://bstreethq.sharepoint.com/sites/Avenue", [Implementation = "2.0", ViewMode = "All"]),
+						T = Source{[Title = "AvenuePlans"]}[Items],
+						Kept = Table.SelectColumns(T, {"Title", "PlanId", "PlanGroup", "MonthlyHours", "ExtraHourRate", "Active"}, MissingField.UseNull),
+						Keys = Table.TransformColumns(Kept, {{"PlanId", NormKey}}),
+						Named = Table.RenameColumns(Keys, {{"Title", "PlanName"}}),
+						Rows = Table.SelectRows(Named, each [PlanId] <> null and [PlanId] <> ""),
+						Unique = Table.Distinct(Rows, {"PlanId"}),
+						Typed = Table.TransformColumnTypes(Unique, {{"PlanId", type text}, {"PlanName", type text}, {"PlanGroup", type text}, {"MonthlyHours", type number}, {"ExtraHourRate", type number}, {"Active", type logical}}),
+						Result = Table.SelectColumns(Typed, {"PlanId", "PlanName", "PlanGroup", "MonthlyHours", "ExtraHourRate", "Active"})
+					in
+						Result
+					```
+
+	table AvenueEquipment
+
+		column EquipmentId
+			dataType: string
+			summarizeBy: none
+			sourceColumn: EquipmentId
+
+		column EquipmentName
+			dataType: string
+			summarizeBy: none
+			sourceColumn: EquipmentName
+
+		column Kind
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Kind
+
+		column Category
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Category
+
+		column Active
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: Active
+
+		column BookableByMembers
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: BookableByMembers
+
+		partition AvenueEquipment = m
+			mode: import
+			source = ```
+					let
+						Source = SharePoint.Tables("https://bstreethq.sharepoint.com/sites/Avenue", [Implementation = "2.0", ViewMode = "All"]),
+						T = Source{[Title = "AvenueEquipment"]}[Items],
+						Kept = Table.SelectColumns(T, {"Title", "EquipmentId", "Kind", "Category", "Active", "BookableByMembers"}, MissingField.UseNull),
+						Keys = Table.TransformColumns(Kept, {{"EquipmentId", NormKey}}),
+						Named = Table.RenameColumns(Keys, {{"Title", "EquipmentName"}}),
+						Rows = Table.SelectRows(Named, each [EquipmentId] <> null and [EquipmentId] <> ""),
+						Unique = Table.Distinct(Rows, {"EquipmentId"}),
+						Typed = Table.TransformColumnTypes(Unique, {{"EquipmentId", type text}, {"EquipmentName", type text}, {"Kind", type text}, {"Category", type text}, {"Active", type logical}, {"BookableByMembers", type logical}}),
+						Result = Table.SelectColumns(Typed, {"EquipmentId", "EquipmentName", "Kind", "Category", "Active", "BookableByMembers"})
+					in
+						Result
+					```
+
+	table AvenueInvoices
+
+		column InvoiceId
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: InvoiceId
+
+		column MemberKey
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: MemberKey
+
+		column Kind
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Kind
+
+		column Status
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Status
+
+		column AmountDueCents
+			dataType: int64
+			formatString: #,0
+			isHidden
+			summarizeBy: none
+			sourceColumn: AmountDueCents
+
+		column AmountPaidCents
+			dataType: int64
+			formatString: #,0
+			isHidden
+			summarizeBy: none
+			sourceColumn: AmountPaidCents
+
+		column Currency
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Currency
+
+		column InvoiceDate
+			dataType: dateTime
+			formatString: yyyy-mm-dd
+			isHidden
+			summarizeBy: none
+			sourceColumn: InvoiceDate
+
+		partition AvenueInvoices = m
+			mode: import
+			source = ```
+					let
+						Source = SharePoint.Tables("https://bstreethq.sharepoint.com/sites/Avenue", [Implementation = "2.0", ViewMode = "All"]),
+						T = Source{[Title = "AvenueInvoices"]}[Items],
+						Kept = Table.SelectColumns(T, {"InvoiceId", "MemberId", "Kind", "Status", "AmountDueCents", "AmountPaidCents", "Currency", "PeriodStart", "StripeCreated"}, MissingField.UseNull),
+						AddDate = Table.AddColumn(Kept, "InvoiceDate", each
+							if [StripeCreated] <> null then DateTime.Date(ToEastern(#datetimezone(1970, 1, 1, 0, 0, 0, 0, 0) + #duration(0, 0, 0, Number.From([StripeCreated]))))
+							else if [PeriodStart] <> null then DateTime.Date(ToEastern([PeriodStart]))
+							else null, type date),
+						Keys = Table.TransformColumns(AddDate, {{"MemberId", NormKey}}),
+						Named = Table.RenameColumns(Keys, {{"MemberId", "MemberKey"}}),
+						Typed = Table.TransformColumnTypes(Named, {{"InvoiceId", type text}, {"MemberKey", type text}, {"Kind", type text}, {"Status", type text}, {"AmountDueCents", Int64.Type}, {"AmountPaidCents", Int64.Type}, {"Currency", type text}}),
+						Result = Table.SelectColumns(Typed, {"InvoiceId", "MemberKey", "Kind", "Status", "AmountDueCents", "AmountPaidCents", "Currency", "InvoiceDate"})
+					in
+						Result
+					```
+
+	table AvenueCheckIns
+
+		column BookingId
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: BookingId
+
+		column MemberKey
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: MemberKey
+
+		column Kind
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Kind
+
+		column AllPassed
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: AllPassed
+
+		column CriticalFail
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: CriticalFail
+
+		column SubmittedLocal
+			dataType: dateTime
+			formatString: yyyy-mm-dd hh:nn
+			summarizeBy: none
+			sourceColumn: SubmittedLocal
+
+		column SubmittedDate
+			dataType: dateTime
+			formatString: yyyy-mm-dd
+			isHidden
+			summarizeBy: none
+			sourceColumn: SubmittedDate
+
+		partition AvenueCheckIns = m
+			mode: import
+			source = ```
+					let
+						Source = SharePoint.Tables("https://bstreethq.sharepoint.com/sites/Avenue", [Implementation = "2.0", ViewMode = "All"]),
+						T = Source{[Title = "AvenueCheckIns"]}[Items],
+						Kept = Table.SelectColumns(T, {"BookingId", "MemberId", "Kind", "Answers", "AllPassed", "SubmittedAt"}, MissingField.UseNull),
+						AddCritical = Table.AddColumn(Kept, "CriticalFail", each
+							let Parsed = try Json.Document(Text.From([Answers])) otherwise null
+							in if Parsed is list then List.AnyTrue(List.Transform(Parsed, (i) =>
+								i is record and Record.FieldOrDefault(i, "a") = "No" and List.Contains({1, true, "1", "true"}, Record.FieldOrDefault(i, "c"))))
+							else false, type logical),
+						Local = Table.TransformColumns(AddCritical, {{"SubmittedAt", ToEastern}}),
+						Renamed = Table.RenameColumns(Local, {{"SubmittedAt", "SubmittedLocal"}, {"MemberId", "MemberKey"}}),
+						Keys = Table.TransformColumns(Renamed, {{"MemberKey", NormKey}, {"BookingId", NormKey}}),
+						AddDate = Table.AddColumn(Keys, "SubmittedDate", each if [SubmittedLocal] = null then null else DateTime.Date([SubmittedLocal]), type date),
+						Typed = Table.TransformColumnTypes(AddDate, {{"BookingId", type text}, {"MemberKey", type text}, {"Kind", type text}, {"AllPassed", type logical}, {"SubmittedLocal", type datetime}}),
+						Result = Table.SelectColumns(Typed, {"BookingId", "MemberKey", "Kind", "AllPassed", "CriticalFail", "SubmittedLocal", "SubmittedDate"})
+					in
+						Result
+					```
+
+	table AvenueMemberDocuments
+
+		column MemberKey
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: MemberKey
+
+		column DocType
+			dataType: string
+			summarizeBy: none
+			sourceColumn: DocType
+
+		column DocStatus
+			dataType: string
+			summarizeBy: none
+			sourceColumn: DocStatus
+
+		column Verified
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: Verified
+
+		column IssueDate
+			dataType: dateTime
+			formatString: yyyy-mm-dd
+			summarizeBy: none
+			sourceColumn: IssueDate
+
+		column ExpiryDate
+			dataType: dateTime
+			formatString: yyyy-mm-dd
+			summarizeBy: none
+			sourceColumn: ExpiryDate
+
+		column IsLive
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: IsLive
+
+		partition AvenueMemberDocuments = m
+			mode: import
+			source = ```
+					let
+						Source = SharePoint.Tables("https://bstreethq.sharepoint.com/sites/Avenue", [Implementation = "2.0", ViewMode = "All"]),
+						T = Source{[Title = "AvenueMemberDocuments"]}[Items],
+						Kept = Table.SelectColumns(T, {"MemberId", "DocType", "DocStatus", "Verified", "IssueDate", "ExpiryDate", "SupersededBy", "RejectedAt"}, MissingField.UseNull),
+						AddLive = Table.AddColumn(Kept, "IsLive", each ([SupersededBy] = null or [SupersededBy] = "") and [RejectedAt] = null, type logical),
+						Dates = Table.TransformColumns(AddLive, {{"IssueDate", each if _ = null then null else DateTime.Date(ToEastern(_))}, {"ExpiryDate", each if _ = null then null else DateTime.Date(ToEastern(_))}}),
+						Keys = Table.TransformColumns(Dates, {{"MemberId", NormKey}}),
+						Named = Table.RenameColumns(Keys, {{"MemberId", "MemberKey"}}),
+						Typed = Table.TransformColumnTypes(Named, {{"MemberKey", type text}, {"DocType", type text}, {"DocStatus", type text}, {"Verified", type logical}, {"IssueDate", type date}, {"ExpiryDate", type date}}),
+						Result = Table.SelectColumns(Typed, {"MemberKey", "DocType", "DocStatus", "Verified", "IssueDate", "ExpiryDate", "IsLive"})
+					in
+						Result
+					```
+
+	/// The facility row (flavors-hyattsville): settings and switches. Not related to other tables (single facility in Phase 1).
+	table AvenueFacilities
+
+		column FacilityId
+			dataType: string
+			summarizeBy: none
+			sourceColumn: FacilityId
+
+		column TimeZone
+			dataType: string
+			summarizeBy: none
+			sourceColumn: TimeZone
+
+		column MaxCompaniesInKitchen
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: MaxCompaniesInKitchen
+
+		column MinBookingMinutes
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: MinBookingMinutes
+
+		column MaxBookingMinutes
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: MaxBookingMinutes
+
+		column AutoApproveWhenFree
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: AutoApproveWhenFree
+
+		column PaymentsRequired
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: PaymentsRequired
+
+		column StripeBillingOn
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: StripeBillingOn
+
+		column OverageBillingOn
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: OverageBillingOn
+
+		partition AvenueFacilities = m
+			mode: import
+			source = ```
+					let
+						Source = SharePoint.Tables("https://bstreethq.sharepoint.com/sites/Avenue", [Implementation = "2.0", ViewMode = "All"]),
+						T = Source{[Title = "AvenueFacilities"]}[Items],
+						Kept = Table.SelectColumns(T, {"FacilityId", "TimeZone", "MaxCompaniesInKitchen", "MinBookingMinutes", "MaxBookingMinutes", "AutoApproveWhenFree", "PaymentsRequired", "StripeBillingOn", "OverageBillingOn"}, MissingField.UseNull),
+						Typed = Table.TransformColumnTypes(Kept, {{"FacilityId", type text}, {"TimeZone", type text}, {"MaxCompaniesInKitchen", Int64.Type}, {"MinBookingMinutes", Int64.Type}, {"MaxBookingMinutes", Int64.Type}, {"AutoApproveWhenFree", type logical}, {"PaymentsRequired", type logical}, {"StripeBillingOn", type logical}, {"OverageBillingOn", type logical}})
+					in
+						Typed
+					```
+
+	/// One row: when the last import refresh ran (Eastern). Feeds the "Last refreshed" line on every report page.
+	table 'Refresh info'
+
+		/// Text for the report header, e.g. "Data refreshed 1 Dec 2026, 2:51 PM ET".
+		measure 'Last refreshed' = "Data refreshed " & FORMAT(MAX('Refresh info'[RefreshedLocal]), "d mmm yyyy, h:mm AM/PM") & " ET"
+			displayFolder: Helpers
+
+		column RefreshedLocal
+			dataType: dateTime
+			formatString: yyyy-mm-dd hh:nn
+			isHidden
+			summarizeBy: none
+			sourceColumn: RefreshedLocal
+
+		partition 'Refresh info' = m
+			mode: import
+			source = ```
+					#table(type table [RefreshedLocal = datetime], {{ToEastern(DateTimeZone.UtcNow())}})
+					```
+
+	relationship Bookings_Members
+		fromColumn: AvenueBookings.MemberKey
+		toColumn: AvenueMembers.MemberKey
+
+	relationship Bookings_Date
+		fromColumn: AvenueBookings.StartDate
+		toColumn: 'Date'.Date
+
+	relationship Members_Plans
+		fromColumn: AvenueMembers.PlanId
+		toColumn: AvenuePlans.PlanId
+
+	relationship Ledger_Members
+		fromColumn: AvenueHoursLedger.MemberKey
+		toColumn: AvenueMembers.MemberKey
+
+	relationship Ledger_Date
+		fromColumn: AvenueHoursLedger.PeriodDate
+		toColumn: 'Date'.Date
+
+	relationship Ledger_Bookings
+		isActive: false
+		fromColumn: AvenueHoursLedger.BookingId
+		toColumn: AvenueBookings.BookingId
+
+	relationship BookingEquipment_Bookings
+		fromColumn: BookingEquipment.BookingId
+		toColumn: AvenueBookings.BookingId
+
+	relationship BookingEquipment_Equipment
+		fromColumn: BookingEquipment.EquipmentId
+		toColumn: AvenueEquipment.EquipmentId
+
+	relationship CheckIns_Members
+		fromColumn: AvenueCheckIns.MemberKey
+		toColumn: AvenueMembers.MemberKey
+
+	relationship CheckIns_Date
+		fromColumn: AvenueCheckIns.SubmittedDate
+		toColumn: 'Date'.Date
+
+	relationship CheckIns_Bookings
+		isActive: false
+		fromColumn: AvenueCheckIns.BookingId
+		toColumn: AvenueBookings.BookingId
+
+	relationship Documents_Members
+		fromColumn: AvenueMemberDocuments.MemberKey
+		toColumn: AvenueMembers.MemberKey
+
+	relationship Invoices_Members
+		fromColumn: AvenueInvoices.MemberKey
+		toColumn: AvenueMembers.MemberKey
+
+	relationship Invoices_Date
+		fromColumn: AvenueInvoices.InvoiceDate
+		toColumn: 'Date'.Date

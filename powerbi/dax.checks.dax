@@ -1,0 +1,120 @@
+// Avenue Booking Data: load checks for the DAX query view.
+// Run each block on its own (select it, then Run). Compare the numbers with the staff app
+// (Dashboard KPIs, Hours by member, Requests by status) and write down which account ran them.
+
+// 1. Row counts per table. Zero on a list that has items = no Read, wrong list title, or item-level permissions.
+EVALUATE
+{
+    ("AvenueBookings", COUNTROWS(AvenueBookings)),
+    ("BookingEquipment", COUNTROWS(BookingEquipment)),
+    ("AvenueHoursLedger", COUNTROWS(AvenueHoursLedger)),
+    ("AvenueMembers", COUNTROWS(AvenueMembers)),
+    ("AvenuePlans", COUNTROWS(AvenuePlans)),
+    ("AvenueEquipment", COUNTROWS(AvenueEquipment)),
+    ("AvenueInvoices", COUNTROWS(AvenueInvoices)),
+    ("AvenueCheckIns", COUNTROWS(AvenueCheckIns)),
+    ("AvenueMemberDocuments", COUNTROWS(AvenueMemberDocuments)),
+    ("AvenueFacilities", COUNTROWS(AvenueFacilities)),
+    ("Date", COUNTROWS('Date'))
+}
+
+// 2. Columns that came back entirely blank. A count equal to the table's row count means the
+//    connector did not return that column under this name (display name vs internal name): see APPLY.md.
+EVALUATE
+{
+    ("Bookings.Status blank", COUNTROWS(FILTER(AvenueBookings, ISBLANK(AvenueBookings[Status])))),
+    ("Bookings.StartLocal blank", COUNTROWS(FILTER(AvenueBookings, ISBLANK(AvenueBookings[StartLocal])))),
+    ("Bookings.MemberKey blank", COUNTROWS(FILTER(AvenueBookings, ISBLANK(AvenueBookings[MemberKey])))),
+    ("Bookings.DurationHours blank", COUNTROWS(FILTER(AvenueBookings, ISBLANK(AvenueBookings[DurationHours])))),
+    ("Ledger.Hours blank", COUNTROWS(FILTER(AvenueHoursLedger, ISBLANK(AvenueHoursLedger[Hours])))),
+    ("Ledger.PeriodDate blank", COUNTROWS(FILTER(AvenueHoursLedger, ISBLANK(AvenueHoursLedger[PeriodDate])))),
+    ("Members.Status blank", COUNTROWS(FILTER(AvenueMembers, ISBLANK(AvenueMembers[Status])))),
+    ("Members.PlanId blank", COUNTROWS(FILTER(AvenueMembers, ISBLANK(AvenueMembers[PlanId])))),
+    ("Plans.MonthlyHours blank", COUNTROWS(FILTER(AvenuePlans, ISBLANK(AvenuePlans[MonthlyHours])))),
+    ("Invoices.InvoiceDate blank", COUNTROWS(FILTER(AvenueInvoices, ISBLANK(AvenueInvoices[InvoiceDate]))))
+}
+
+// 3. Orphan keys: rows whose key has no match on the one side (should be 0 or explainable).
+EVALUATE
+{
+    ("Bookings without a member", COUNTROWS(FILTER(AvenueBookings, ISBLANK(RELATED(AvenueMembers[MemberKey]))))),
+    ("Ledger rows without a member", COUNTROWS(FILTER(AvenueHoursLedger, ISBLANK(RELATED(AvenueMembers[MemberKey]))))),
+    ("Members without a plan", COUNTROWS(FILTER(AvenueMembers, ISBLANK(RELATED(AvenuePlans[PlanId]))))),
+    ("Equipment links without equipment", COUNTROWS(FILTER(BookingEquipment, ISBLANK(RELATED(AvenueEquipment[EquipmentId]))))),
+    ("Bookings outside the Date table", COUNTROWS(FILTER(AvenueBookings, NOT ISBLANK(AvenueBookings[StartDate]) && ISBLANK(RELATED('Date'[Date]))))),
+    ("Demo or test bookings", COUNTROWS(FILTER(AvenueBookings, AvenueBookings[IsDemo])))
+}
+
+// 4. Date ranges (Eastern local).
+EVALUATE
+ROW(
+    "First booking start", MIN(AvenueBookings[StartLocal]),
+    "Last booking start", MAX(AvenueBookings[StartLocal]),
+    "First ledger period", MIN(AvenueHoursLedger[Period]),
+    "Last ledger period", MAX(AvenueHoursLedger[Period]),
+    "First check-in", MIN(AvenueCheckIns[SubmittedLocal]),
+    "Last check-in", MAX(AvenueCheckIns[SubmittedLocal]),
+    "First invoice", MIN(AvenueInvoices[InvoiceDate]),
+    "Last invoice", MAX(AvenueInvoices[InvoiceDate]),
+    "Earliest expiry", MIN(AvenueMemberDocuments[ExpiryDate]),
+    "First member joined", MIN(AvenueMembers[JoinedDate])
+)
+
+// 5. Eastern-time spot check: compare these start times with the same bookings in the staff app.
+//    A one-hour difference on every row = connector returned local times, not UTC (see APPLY.md).
+EVALUATE
+TOPN(
+    10,
+    SELECTCOLUMNS(AvenueBookings, "BookingId", AvenueBookings[BookingId], "StartLocal", AvenueBookings[StartLocal], "StartHour", AvenueBookings[StartHour], "Weekday", AvenueBookings[Weekday], "Hours", AvenueBookings[DurationHours], "Status", AvenueBookings[Status]),
+    [StartLocal], DESC
+)
+
+// 6. Bookings by status (should match the staff app's Requests by status).
+EVALUATE
+SUMMARIZECOLUMNS(AvenueBookings[Status], "Bookings", [Bookings], "Booked hours (if approved)", [Booked hours])
+ORDER BY AvenueBookings[Status]
+
+// 7. Hours by month: booked (bookings) vs used (ledger) should reconcile for approved, uncancelled bookings.
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Date'[MonthKey],
+    "Approved bookings", [Approved bookings],
+    "Booked hours", [Booked hours],
+    "Hours used", [Hours used],
+    "Plan hours", [Plan hours],
+    "Utilisation %", [Utilisation %],
+    "Extra hours", [Extra hours],
+    "Extra hours value", [Extra hours value]
+)
+ORDER BY 'Date'[MonthKey]
+
+// 8. Members and adoption this month.
+EVALUATE
+ROW(
+    "Active", [Active members],
+    "Onboarding", [Onboarding members],
+    "Total", [Total members],
+    "With a booking this month", CALCULATE([Members with a booking], 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM")),
+    "Adoption this month", CALCULATE([Adoption %], 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM"))
+)
+
+// 9. Compliance and check-ins (all time).
+EVALUATE
+ROW(
+    "Documents current", [Documents current],
+    "Expiring in 30 days", [Documents expiring in 30 days],
+    "Expired", [Documents expired],
+    "Check-ins recorded", [Check-ins recorded],
+    "Check-ins failed", [Check-ins failed],
+    "Critical fails", [Check-ins with a critical fail],
+    "Average approval wait (h)", [Average approval wait (h)]
+)
+
+// 10. Revenue by month (Stripe TEST MODE data until STR-06) and equipment usage.
+EVALUATE
+SUMMARIZECOLUMNS('Date'[MonthKey], "Invoiced", [Invoiced amount], "Paid", [Paid amount], "Outstanding", [Outstanding amount])
+ORDER BY 'Date'[MonthKey]
+
+EVALUATE
+SUMMARIZECOLUMNS(AvenueEquipment[EquipmentName], AvenueEquipment[Category], "Equipment hours", [Equipment hours], "Utilisation (24 h basis)", [Equipment utilisation %])
+ORDER BY [Equipment hours] DESC

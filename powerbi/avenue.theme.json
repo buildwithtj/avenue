@@ -1,0 +1,95 @@
+{
+  "name": "Avenue B Street",
+  "dataColors": ["#2563EB", "#64748B", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6", "#06B6D4", "#EC4899"],
+  "good": "#10B981",
+  "neutral": "#F59E0B",
+  "bad": "#EF4444",
+  "maximum": "#2563EB",
+  "center": "#93C5FD",
+  "minimum": "#EFF6FF",
+  "foreground": "#111827",
+  "foregroundNeutralSecondary": "#6B7280",
+  "foregroundNeutralTertiary": "#9CA3AF",
+  "background": "#FFFFFF",
+  "backgroundLight": "#F3F5F9",
+  "backgroundNeutral": "#E5E7EB",
+  "tableAccent": "#2563EB",
+  "textClasses": {
+    "callout": { "fontSize": 28, "fontFace": "'Segoe UI Semibold', wf_segoe-ui_semibold, helvetica, arial, sans-serif", "color": "#111827" },
+    "title": { "fontSize": 12, "fontFace": "'Segoe UI Semibold', wf_segoe-ui_semibold, helvetica, arial, sans-serif", "color": "#111827" },
+    "header": { "fontSize": 12, "fontFace": "'Segoe UI Semibold', wf_segoe-ui_semibold, helvetica, arial, sans-serif", "color": "#111827" },
+    "largeTitle": { "fontSize": 20, "fontFace": "'Segoe UI Semibold', wf_segoe-ui_semibold, helvetica, arial, sans-serif", "color": "#111827" },
+    "label": { "fontSize": 10, "fontFace": "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif", "color": "#6B7280" }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "show": true, "color": { "solid": { "color": "#FFFFFF" } }, "transparency": 0 }],
+        "border": [{ "show": false, "radius": 8 }],
+        "dropShadow": [{ "show": true, "preset": "Custom", "position": "Outer", "color": { "solid": { "color": "#111827" } }, "transparency": 90, "shadowBlur": 8, "shadowDistance": 2, "angle": 90 }],
+        "visualHeader": [{ "show": false }],
+        "title": [{ "show": true, "fontFamily": "'Segoe UI Semibold', wf_segoe-ui_semibold, helvetica, arial, sans-serif", "fontSize": 12, "fontColor": { "solid": { "color": "#111827" } }, "alignment": "left" }],
+        "subTitle": [{ "show": false }],
+        "padding": [{ "top": 12, "bottom": 12, "left": 16, "right": 16 }],
+        "categoryAxis": [{ "showAxisTitle": false, "fontSize": 10, "fontFamily": "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif", "labelColor": { "solid": { "color": "#6B7280" } }, "gridlineShow": false }],
+        "valueAxis": [{ "showAxisTitle": false, "fontSize": 10, "fontFamily": "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif", "labelColor": { "solid": { "color": "#6B7280" } }, "gridlineShow": true, "gridlineColor": { "solid": { "color": "#E5E7EB" } }, "gridlineStyle": "solid" }],
+        "legend": [{ "show": true, "position": "Top", "fontSize": 10, "fontFamily": "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif", "labelColor": { "solid": { "color": "#6B7280" } } }],
+        "labels": [{ "fontSize": 10, "fontFamily": "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif", "color": { "solid": { "color": "#111827" } }, "enableBackground": false }]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#F3F5F9" } }, "transparency": 0 }],
+        "outspace": [{ "color": { "solid": { "color": "#F3F5F9" } } }]
+      }
+    },
+    "tableEx": {
+      "*": {
+        "grid": [{ "gridHorizontal": true, "gridHorizontalColor": { "solid": { "color": "#E5E7EB" } }, "gridVertical": false, "rowPadding": 4, "textSize": 10 }],
+        "columnHeaders": [{ "fontFamily": "'Segoe UI Semibold', wf_segoe-ui_semibold, helvetica, arial, sans-serif", "fontSize": 10, "fontColor": { "solid": { "color": "#111827" } }, "backColor": { "solid": { "color": "#FFFFFF" } } }],
+        "values": [{ "fontFamily": "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif", "fontSize": 10, "backColorPrimary": { "solid": { "color": "#FFFFFF" } }, "backColorSecondary": { "solid": { "color": "#FFFFFF" } } }]
+      }
+    },
+    "pivotTable": {
+      "*": {
+        "columnHeaders": [{ "fontFamily": "'Segoe UI Semibold', wf_segoe-ui_semibold, helvetica, arial, sans-serif", "fontSize": 10 }],
+        "rowHeaders": [{ "fontFamily": "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif", "fontSize": 10 }],
+        "values": [{ "fontFamily": "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif", "fontSize": 10, "backColorPrimary": { "solid": { "color": "#FFFFFF" } }, "backColorSecondary": { "solid": { "color": "#FFFFFF" } } }]
+      }
+    },
+    "slicer": {
+      "*": {
+        "header": [{ "fontFamily": "'Segoe UI Semibold', wf_segoe-ui_semibold, helvetica, arial, sans-serif", "textSize": 10 }],
+        "items": [{ "fontFamily": "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif", "textSize": 10 }],
+        "date": [{ "fontFamily": "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif", "textSize": 10 }]
+      }
+    },
+    "cardVisual": {
+      "*": {
+        "value": [{ "$id": "default", "fontFamily": "'Segoe UI Semibold', wf_segoe-ui_semibold, helvetica, arial, sans-serif", "fontSize": 28, "fontColor": { "solid": { "color": "#111827" } }, "horizontalAlignment": "left" }],
+        "label": [{ "$id": "default", "fontFamily": "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif", "fontSize": 11, "fontColor": { "solid": { "color": "#6B7280" } }, "position": "aboveValue", "horizontalAlignment": "left" }]
+      }
+    },
+    "textbox": {
+      "*": {
+        "background": [{ "show": false }],
+        "dropShadow": [{ "show": false }],
+        "title": [{ "show": false }]
+      }
+    },
+    "shape": {
+      "*": {
+        "background": [{ "show": false }],
+        "dropShadow": [{ "show": false }],
+        "title": [{ "show": false }]
+      }
+    },
+    "pageNavigator": {
+      "*": {
+        "background": [{ "show": false }],
+        "dropShadow": [{ "show": false }],
+        "title": [{ "show": false }]
+      }
+    }
+  }
+}
