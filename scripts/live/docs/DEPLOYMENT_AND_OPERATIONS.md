@@ -35,10 +35,10 @@ Node 22 is required. Never run `npm run build` while `npm start` is running: the
 
 ## Release model
 
-Changes are built and tested on a separate staging copy (staging portal package and staging staff app) before they reach members. A release then follows these steps:
+Changes are built and tested on a separate staging copy (staging portal package and staging staff app) before they reach members. The flow is: staging → test → release script → PR into `live` → deploy live → tag → PR `live` → `main`.
 
 1. **Test on staging** until the change is accepted.
-2. **Cut the release:** the release tree (product files only) is committed to a branch `release/<date>` cut from `live`.
+2. **Release script:** a script on the staging copy builds the release tree (product files only), every build and test is run on that tree, and it is committed to a branch `release/<date>` cut from `live`.
 3. **Pull request into `live`.** CI (`.github/workflows/ci.yml`) must pass; merge it.
 4. **Deploy live** from `live`: raise the version in `apps/member-spfx/config/package-solution.json` and `apps/member-spfx/package.json` (the auto-update check needs it to go up), `npm run build`, upload `sharepoint/solution/member-spfx.sppkg` to the tenant App Catalog (replace), choose Deploy, and check the live page. Flows, schema and the staff app follow the steps below.
 5. **Tag** the deployed commit `live-<version>`.
