@@ -5,11 +5,12 @@ import { firstPaymentPreview, type IJoinInput, joinErrors, planPriceCents, stepE
 import { formatCents, formatPrice, NO_PAYMENT_NOTE, PAYMENTS_TEST_MODE, safeLink, STRIPE_HOSTS, TEST_MODE_NOTE } from '../../../avenue/billing';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
 import { formatDate, ordinal, useLoad } from './ui';
+import { WaveLoader } from './Loaders';
 import { useReducedMotion } from './motion';
 
 export interface IJoinViewProps {
   source: AvenueReadSource;
-  /** Facility-local YYYY-MM-DD. */
+  /** Facility-local YYYY-MM-DD (kept for callers; the payment estimate uses `nowMs`, the server's UTC rule). */
   today: string;
   /** Opens Stripe's checkout page. Injected for tests; defaults to a full-page navigation. */
   navigate?: (url: string) => void;
@@ -22,19 +23,26 @@ export interface IJoinViewProps {
   onJoined?: () => void;
   /** The host said payment IS required although the portal's switch value said no (stale): the portal re-reads the facility settings. */
   onStaleSwitch?: () => void;
+  /** Facility switch DiscountCouponOn (1 Dec contract): the review shows a 100% discount and $0 due today. */
+  discountCouponOn?: boolean;
+  /** Clock for the first-payment estimate. Injected for tests; defaults to now. */
+  nowMs?: number;
 }
 
 const STEPS: string[] = ['Plan', 'Business', 'Payment day', 'Review and pay'];
 const STEPS_FREE: string[] = ['Plan', 'Business', 'Review'];
 const GROUPS: PlanGroup[] = ['Emerging', 'Mobile Kitchen'];
-// About 90 seconds: the request passes through a flow and the server, which usually takes 20 to 60 seconds.
-const POLL_TRIES: number = 60;
+// About 165 seconds at 1.5 s: the pick-up flow polls once a minute, so an answer took 86 s on staging (1 Dec); keep asking past 150 s.
+const POLL_TRIES: number = 110;
 const ALREADY: RegExp = /already being processed/i;
 /** What the member reads while the request is on its way; the wait is real, so say what is happening. */
 export function waitText(seconds: number): string {
-  return seconds < 6 ? 'Sending your details…' : seconds < 25 ? 'Flavors is setting up your account…' : 'Almost there. This step can take up to a minute.';
+  return seconds < 6 ? 'Sending your details…' : seconds < 25 ? 'Flavors is setting up your account…' : 'This step can take up to two minutes.';
 }
 const DAY_MS: number = 24 * 60 * 60 * 1000;
+/** The server refuses a paid join while the facility's Stripe account cannot take charges (contract "Self-service setup"). Calm notice, no retry. */
+const NOT_SET_UP: RegExp = /^Refused: online payments are not set up yet/i;
+export const NOT_SET_UP_NOTE: string = 'Online payments are not set up yet. Flavors has been told.';
 
 /** A payment link the member already asked for in the last 24 hours and has not been refused. */
 function pendingLink(list: IMyHostRequest[], nowMs: number): string | undefined {
@@ -46,7 +54,7 @@ function pendingLink(list: IMyHostRequest[], nowMs: number): string | undefined 
 // Four steps, then Stripe's own payment page (ONB-01..03). The member never types card or bank details into Avenue.
 // The request goes to AvenueHostRequests; a flow adds who sent it and the host answers with a checkout link.
 export default function JoinView(props: IJoinViewProps): React.ReactElement {
-  const { source, today } = props;
+  const { source } = props;
   const navigate = props.navigate || ((url: string) => window.location.assign(url));
   const pollMs: number = props.pollMs ?? 1500;
   // The mock preview (live page) keeps its old screens whatever the switch says.
@@ -117,6 +125,7 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
             setForced(true); setStep(2); setOutcome('Payment is required now. Please choose your payment day and method.');
             if (props.onStaleSwitch) { props.onStaleSwitch(); }
           } else if (/^Refused: payment is required but Stripe billing is switched off/i.test(r.outcome)) { setPaused(true); setOutcome('Joining is paused. Please contact Flavors.'); }
+          else if (NOT_SET_UP.test(r.outcome)) { setPaused(true); setOutcome(NOT_SET_UP_NOTE); }
           else if (ALREADY.test(r.outcome)) { finish('Your earlier request is already being set up. Opening your account…'); }
           else if (r.outcome.indexOf('Refused') === 0) { setOutcome(r.outcome); }
           else if (r.outcome.indexOf('Try again') === 0) { setOutcome('Please try again in a minute.'); }
@@ -137,6 +146,7 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
           const o: string = r.outcome || '';
           // No checkout link and no refusal: the server finished the join without a payment page (test mode, or payment switched off).
           if (ALREADY.test(o)) { finish('Your earlier request is already being set up. Opening your account…'); }
+          else if (NOT_SET_UP.test(o)) { setBusy(false); setPaused(true); setOutcome(NOT_SET_UP_NOTE); }
           else if (o && !r.link && o.indexOf('Refused') !== 0 && o.indexOf('Try again') !== 0) { finish(/^Test mode/i.test(o) ? 'Test mode: nothing was charged. Opening your account…' : 'You are in. Opening your account…'); }
           else { setBusy(false); setOutcome(o.indexOf('Try again') === 0 ? 'Please try again in a minute.' : o || 'The payment page could not be opened. Please try again.'); }
           return;
@@ -149,8 +159,10 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
       .catch((err: Error) => { setBusy(false); setOutcome(err.message); });
   };
 
-  const price: number | undefined = plan ? planPriceCents(plan, input.payMethod || 'Card') : undefined;
-  const preview = price !== undefined ? firstPaymentPreview(price, input.collectionDay, today) : undefined;
+  // Before a method is chosen the bank price is used (never a card fee by default).
+  const price: number | undefined = plan ? planPriceCents(plan, input.payMethod || 'Bank') : undefined;
+  const preview = price !== undefined ? firstPaymentPreview(price, input.collectionDay, props.nowMs ?? Date.now()) : undefined;
+  const discount: boolean = props.discountCouponOn === true;
   const resume: string | undefined = mine.data ? pendingLink(mine.data, Date.now()) : undefined;
   const animCls: string = reduced ? s.jnFade : dir === 1 ? s.cwInFwd : s.cwInBack;
 
@@ -183,7 +195,7 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
                 {GROUPS.map(g => <button key={g} type="button" role="tab" aria-selected={group === g} className={`${s.jnSeg} ${group === g ? s.jnSegOn : ''}`} onClick={() => setGroup(g)}>{g}</button>)}
               </div>
               {plans.error && <p className={s.cwErr} role="alert">Plans could not be loaded. {plans.error}</p>}
-              {!plans.data && !plans.error && <p className={s.cwHelp} role="status">Loading plans…</p>}
+              {!plans.data && !plans.error && <p className={s.cwHelp} role="status"><WaveLoader />Loading plans…</p>}
               <div className={s.jnPlans} role="radiogroup" aria-label={`${group} plans`}>
                 {list.filter(p => p.group === group).map(p => {
                   const on: boolean = p.planId === input.planId;
@@ -262,7 +274,8 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
                   <div><dt>Business</dt><dd>{input.businessName.trim()}</dd></div>
                   <div><dt>Payment day</dt><dd>{ordinal(input.collectionDay)} of each month</dd></div>
                   {input.payMethod === 'Card' && price !== undefined && plan.priceCents !== undefined && price > plan.priceCents && <div><dt>Card fee (3%)</dt><dd>{formatCents(price - plan.priceCents)} a month</dd></div>}
-                  {preview && input.payMethod && <div className={s.jnTotal}><dt>Due today (estimate)</dt><dd>{formatCents(preview.prorationCents)}</dd></div>}
+                  {preview && input.payMethod && discount && <div><dt>Discount (100%)</dt><dd>{`-${formatCents(preview.prorationCents)}`}</dd></div>}
+                  {preview && input.payMethod && <div className={s.jnTotal}><dt>Due today (estimate)</dt><dd>{formatCents(discount ? 0 : preview.prorationCents)}</dd></div>}
                   {preview && input.payMethod && price !== undefined && <div><dt>Then</dt><dd>{formatCents(price)} on {formatDate(preview.anchorYmd)} and the {ordinal(input.collectionDay)} of every month</dd></div>}
                 </dl>
               )}
@@ -273,7 +286,7 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
           )}
 
           {shown.length > 0 && <ul className={s.cwErr} role="alert">{shown.map(m => <li key={m}>{m}</li>)}</ul>}
-          {busy && !props.onMockPay && <div className={s.jnWait} role="status" aria-live="polite"><i aria-hidden="true" /><span>{waitText(waited)}</span></div>}
+          {busy && !props.onMockPay && <div className={s.jnWait} role="status" aria-live="polite"><WaveLoader /><span>{waitText(waited)}</span></div>}
           {outcome && <p className={(outcome.indexOf('Refused') === 0 ? s.cwErr : s.jnNote)} role="status">{outcome}</p>}
         </div>
       </div>
@@ -285,8 +298,8 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
           : step < last
           ? <button type="button" className={s.cwYes} onClick={() => go(step + 1)}>Next</button>
           : !required
-          ? <button type="button" className={s.cwYes} disabled={busy || paused} onClick={send}>{busy ? 'Working…' : outcome && outcome.indexOf('Please try again') === 0 ? 'Retry' : 'Send my request'}</button>
-          : <button type="button" className={s.cwYes} disabled={busy} onClick={send}>{props.onMockPay ? 'Pay and continue to Avenue' : busy ? 'Working…' : 'Continue to secure payment'}</button>}
+          ? <button type="button" className={s.cwYes} disabled={busy || paused} onClick={send}>{busy ? <><WaveLoader />Working…</> : outcome && outcome.indexOf('Please try again') === 0 ? 'Retry' : 'Send my request'}</button>
+          : <button type="button" className={s.cwYes} disabled={busy || paused} onClick={send}>{props.onMockPay ? 'Pay and continue to Avenue' : busy ? <><WaveLoader />Working…</> : 'Continue to secure payment'}</button>}
       </footer>
     </section>
   );

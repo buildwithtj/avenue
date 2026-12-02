@@ -5,7 +5,7 @@
 
 import type { IFacility, IResource } from './contracts';
 import { type ISelectionInput, type ISelectionResult, cookingUnits, nextFreeSlots, unitStatus } from './availability';
-import { localTime } from './calendar';
+import { displayTimeZone, localTime } from './calendar';
 import { type IWindowBooking, bookingWindows, durationText, endsInText, bookingPhase, leaveByText, startsInText } from './windows';
 
 /** Cancellation notice agreed 11 Nov 2026 (BKG-09): free up to 24 hours before the start. */
@@ -15,7 +15,7 @@ const set = (n: number | undefined): n is number => n !== undefined && n > 0;
 export function minutesText(n: number): string {
   return n === 60 ? '1 hour' : n === 1 ? '1 minute' : `${n} minutes`;
 }
-const t = (iso: string, f: IFacility): string => localTime(iso, f.timeZone);
+const t = (iso: string, f: IFacility): string => localTime(iso, displayTimeZone(f));
 
 /** Short rule, e.g. "Enter 30 minutes early. Free." The long wording is in detailLines(). */
 export function earlyEntryRule(f: IFacility): string {

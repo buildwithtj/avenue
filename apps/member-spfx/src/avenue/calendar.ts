@@ -1,5 +1,5 @@
-// Pure date helpers for the shared calendar. Bookings are UTC instants; days are
-// facility-local (docs/DATA_AND_PERMISSIONS.md). No timezone-offset arithmetic:
+// Pure date helpers for the shared calendar. Bookings are UTC instants; days and times on screen are in the member's
+// device zone (displayTimeZone, 1 Dec 2026); plan months stay facility-local (docs/DATA_AND_PERMISSIONS.md). No timezone-offset arithmetic:
 // we over-fetch by a day each side and bucket with Intl, which is DST-correct.
 
 import type { ICalendarEntry } from './contracts';
@@ -40,6 +40,35 @@ export function zonedToUtc(ymd: string, hhmm: string, timeZone: string): string 
   const valid: number[] = cands.filter(c => wall - offsetAt(c) === c);
   const pick: number = valid.length > 0 ? Math.min(...valid) : Math.max(...cands);
   return new Date(pick).toISOString();
+}
+
+/**
+ * THE zone every booking time is shown and entered in: the member's device zone (developer instruction 1 Dec 2026: "take the
+ * time zone of device it's booking from"). A picked 1:30 PM means 1:30 PM on the member's clock; storage stays UTC.
+ * Falls back to the facility's zone if the browser reports none. Plan months, collection days and invoice dates do NOT use this:
+ * they stay on `facility.timeZone` (money periods are the facility's).
+ */
+export function displayTimeZone(facility: { timeZone: string }): string {
+  try {
+    const z: string | undefined = new Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (z) { return new Intl.DateTimeFormat('en-US', { timeZone: z }).resolvedOptions().timeZone; }
+  } catch { /* an engine without zone data: the facility clock */ }
+  return facility.timeZone;
+}
+
+/** The zone's offset at an instant, DST-correct: "GMT+5:30", "GMT-5"; "GMT" at UTC+0. */
+export function zoneOffsetLabel(timeZone: string, at: Date | string = new Date()): string {
+  const ms: number = new Date(at).getTime();
+  const wall = (z: string): number => Date.parse(`${localDay(new Date(ms), z)}T${new Intl.DateTimeFormat('en-GB', { timeZone: z, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms)).replace(/^24/, '00')}:00Z`);
+  const off: number = Math.round((wall(timeZone) - (ms - ms % 60000)) / 60000);
+  if (off === 0) { return 'GMT'; }
+  const a: number = Math.abs(off);
+  return `GMT${off < 0 ? '-' : '+'}${Math.floor(a / 60)}${a % 60 ? `:${a % 60 < 10 ? '0' : ''}${a % 60}` : ''}`;
+}
+
+/** True when the two zones show the same clock time at every given instant (same zone, or same offset then). */
+export function sameClock(a: string, b: string, instants: (Date | string)[]): boolean {
+  return a === b || instants.every(i => zoneOffsetLabel(a, i) === zoneOffsetLabel(b, i));
 }
 
 /** Facility-local time of day, e.g. "9:30 AM". */

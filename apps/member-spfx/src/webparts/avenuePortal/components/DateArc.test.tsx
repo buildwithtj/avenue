@@ -2,8 +2,8 @@
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { act } from 'react-dom/test-utils';
-import { DateArc } from './DateArc';
-import { DateWeek } from './DateWeek';
+import { arcTile, BH, BW, DateArc } from './DateArc';
+import { DateStrip } from './DateStrip';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const wait = async (ms: number): Promise<void> => { await act(async () => { await new Promise(resolve => setTimeout(resolve, ms)); }); };
@@ -95,30 +95,75 @@ describe('DateArc disabled days', () => {
     await key('ArrowLeft');
     expect(got).toEqual([]);
     act(() => root.unmount()); root = createRoot(host);
-    await draw(<Harness off Comp={DateWeek} />);
-    await act(async () => { (host.querySelector('[aria-label="Previous week"]') as HTMLElement).click(); });
-    const first = host.querySelector('[aria-label="Pick a day"] button[aria-label="Thursday, November 26"]') as HTMLElement;
+    await draw(<Harness off Comp={DateStrip} />);
+    const first = host.querySelector('[aria-label="Pick a day"] [role="option"][aria-label="Thursday, November 26"]') as HTMLElement;
     expect(first.getAttribute('aria-disabled')).toBe('true');
     await act(async () => { first.click(); });
     expect(got).toEqual([]);
   });
 });
 
-describe('DateWeek', () => {
-  it('shows 7 days, moves a week, and picks from the month popover', async () => {
-    await draw(<Harness Comp={DateWeek} />);
-    const days = (): HTMLElement[] => Array.from(host.querySelectorAll('[aria-label="Pick a day"] button'));
-    expect(days().length).toBe(7);
-    await act(async () => { days()[2].click(); });
-    expect(got).toEqual(['2026-11-29']);
-    await act(async () => { (host.querySelector('[aria-label="Next week"]') as HTMLElement).click(); });
-    expect(days()[0].getAttribute('aria-label')).toBe('Saturday, November 28');
+describe('DateStrip (wide and mid, 1.17.17)', () => {
+  const tiles = (): HTMLElement[] => Array.from(host.querySelectorAll('[aria-label="Pick a day"] [role="option"]'));
+  const strip = (): HTMLElement => host.querySelector('[role="listbox"][aria-label="Pick a day"]') as HTMLElement;
+  const press = async (k: string): Promise<void> => { await act(async () => { strip().dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true })); }); await wait(5); };
+  it('one row of every day as phone-shaped tiles, the value selected with the one tab stop; a click picks', async () => {
+    await draw(<Harness Comp={DateStrip} />);
+    expect(tiles().length).toBe(DAYS.length);
+    expect(tiles().every(t => /\btile_/.test(t.className) || /tile/.test(t.className))).toBe(true);
+    expect(tiles().filter(t => t.tabIndex === 0).map(t => t.getAttribute('data-d'))).toEqual(['2026-11-27']);
+    expect(sel()).toBe('Friday, November 27');
+    await act(async () => { tiles()[4].click(); });
+    expect(got).toEqual(['2026-11-30']);
+  });
+  it('arrows move a day, PageDown a week, Home returns to today; disabled days are skipped', async () => {
+    await draw(<Harness Comp={DateStrip} off />);
+    await press('ArrowRight');
+    await press('PageDown');
+    await press('Home');
+    await press('ArrowLeft'); // Nov 26 is disabled: stays
+    expect(got).toEqual(['2026-11-28', '2026-12-05', '2026-11-27']);
+  });
+  it('grows past the given days (rolling window) when a later day is chosen, and the month button jumps', async () => {
+    await draw(<Harness Comp={DateStrip} />);
     await act(async () => { (host.querySelector('[aria-haspopup="dialog"]') as HTMLElement).click(); });
-    const cell = host.querySelector('[role="dialog"] [data-d="2026-11-30"]') as HTMLElement;
-    expect(cell.getAttribute('aria-disabled')).toBe('false');
-    expect((host.querySelector('[role="dialog"] [data-d="2026-11-10"]') as HTMLElement).getAttribute('aria-disabled')).toBe('true');
-    await act(async () => { cell.click(); });
-    expect(got[1]).toBe('2026-11-30');
+    await act(async () => { (host.querySelector('[aria-label="Next month"]') as HTMLElement).click(); });
+    await act(async () => { (host.querySelector('[role="dialog"] [data-mc="2026-12-20"]') as HTMLElement).click(); });
+    expect(got).toEqual(['2026-12-20']);
     expect(host.querySelector('[role="dialog"]')).toBeNull();
+    expect(host.querySelector('[role="option"][data-d="2026-12-20"]')?.getAttribute('aria-selected')).toBe('true');
+    expect(host.querySelector('[aria-label="Previous week"]')).not.toBeNull();
+    expect(host.querySelector('[aria-label="Next week"]')).not.toBeNull();
+  });
+});
+
+// 1.17.13: neighbouring dates never touch. Each bubble is a rotated, scaled 56 x 64 box placed by arcTile (the same numbers paint uses);
+// the clear distance between neighbouring boxes must be at least 8 px on 360, 390 and 430 px phones, also mid-swipe.
+describe('DateArc spacing', () => {
+  type P = [number, number];
+  const box = (w: number, off: number): P[] => {
+    const g = arcTile(w, off); const hw = BW * g.s / 2; const hh = BH * g.s / 2; const c = Math.cos(g.th); const s = Math.sin(g.th);
+    return ([[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]] as P[]).map(([x, y]) => [g.x + x * c - y * s, g.y + x * s + y * c] as P);
+  };
+  const seg = (p: P, a: P, b: P): number => {
+    const dx = b[0] - a[0]; const dy = b[1] - a[1];
+    const k = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(p[0] - a[0] - k * dx, p[1] - a[1] - k * dy);
+  };
+  const gap = (a: P[], b: P[]): number => {
+    let m = Infinity;
+    for (let i = 0; i < 4; i++) { for (let j = 0; j < 4; j++) { m = Math.min(m, seg(a[i], b[j], b[(j + 1) % 4]), seg(b[i], a[j], a[(j + 1) % 4])); } }
+    return m;
+  };
+  it('keeps at least 8 px between every pair of visible neighbours', () => {
+    for (const w of [360, 390, 430]) {
+      for (const frac of [0, 0.25, 0.5, 0.75]) {
+        for (let k = -8; k < 8; k++) {
+          if (!arcTile(w, k - frac).shown || !arcTile(w, k + 1 - frac).shown) { continue; }
+          const g = gap(box(w, k - frac), box(w, k + 1 - frac));
+          expect([w, frac, k, g >= 8]).toEqual([w, frac, k, true]);
+        }
+      }
+    }
   });
 });

@@ -28,6 +28,8 @@ export interface IFacility {
   paymentsRequired?: boolean;
   stripeBillingOn?: boolean;
   testToolsOn?: boolean;
+  /** 1 Dec switches contract: the server attaches a 100% coupon to everything it charges. Missing column = OFF. */
+  discountCouponOn?: boolean;
 }
 
 /** Where a booking happens. A whole-facility booking (private event) blocks everything else. */
@@ -135,6 +137,8 @@ export interface IMyMembership {
   /** Set by the Stripe host from subscription events: Current | PastDue | Unpaid | Cancelled | OwnerOverride. */
   paymentStatus?: string;
   payMethod?: PayMethod;
+  /** Hours used per month ("yyyy-MM") from the hours ledger mirror AvenueMyHours; absent until that list has rows for the member. */
+  hoursByPeriod?: Record<string, number>;
 }
 
 /** How the member pays (Q-M1 default: bank at list price, card at list + 3%). */

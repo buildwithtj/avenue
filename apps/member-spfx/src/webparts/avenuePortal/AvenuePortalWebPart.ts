@@ -26,11 +26,28 @@ export interface IAvenuePortalWebPartProps {
   immersive?: boolean;
 }
 
+// 1.17.13 design system fonts (Fraunces display, Manrope body). One stylesheet link per page, however many web parts load;
+// if it is blocked, the font stacks in AvenuePortal.module.scss fall back to Georgia and the system UI face.
+export const BRAND_FONTS_URL: string = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700&display=swap';
+export function ensureBrandFonts(doc: Document): void {
+  if (doc.getElementById('avenue-brand-fonts')) { return; }
+  const link: HTMLLinkElement = doc.createElement('link');
+  link.id = 'avenue-brand-fonts';
+  link.rel = 'stylesheet';
+  link.href = BRAND_FONTS_URL;
+  doc.head.appendChild(link);
+}
+
 export default class AvenuePortalWebPart extends BaseClientSideWebPart<IAvenuePortalWebPartProps> {
 
   private _root: Root | undefined;
   private _source: AvenueReadSource | undefined;
   private _sourceKey: string = '';
+
+  protected onInit(): Promise<void> {
+    ensureBrandFonts(document);
+    return super.onInit();
+  }
 
   public render(): void {
     const element: React.ReactElement<IAvenuePortalProps> = React.createElement(AvenuePortal, {

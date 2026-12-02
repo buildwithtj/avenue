@@ -2,8 +2,10 @@ import * as React from 'react';
 import s from './Site.module.scss';
 import { NOTICE_CATEGORIES, type IFacility, type INotice, type NoticeCategory } from '../../../avenue/contracts';
 import { type AvenueReadSource, sortNotices } from '../../../avenue/readSource';
+import { displayTimeZone } from '../../../avenue/calendar';
 import { NOTICE_GROUPS, isRecentNotice, noticeExpiryLabel, noticeGroup, noticeParagraphs, noticeWhen, type NoticeGroup } from '../../../avenue/ui-helpers';
 import { useLoad, useReadIds } from './ui';
+import { Skeleton } from './Loaders';
 import { Sheet } from './Sheet';
 import { rise, useReducedMotion } from './motion';
 import r from './Ref.module.scss';
@@ -36,12 +38,12 @@ export default function NoticesView(props: INoticesViewProps): React.ReactElemen
   const [openId, setOpenId] = React.useState<number | undefined>(undefined);
   const close = React.useCallback(() => setOpenId(undefined), []);
   const nowMs: number = Date.now();
-  const longDate = (iso: string): string => new Intl.DateTimeFormat('en-US', { timeZone: facility.timeZone, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+  const longDate = (iso: string): string => new Intl.DateTimeFormat('en-US', { timeZone: displayTimeZone(facility), weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
 
   if (notices.error) {
     return <div className={s.container}><div className={s.errorPanel} role="alert"><strong>We could not load notices.</strong><span>Check your connection and try again.</span><button type="button" className={s.btn} onClick={notices.reload}>Try again</button></div></div>;
   }
-  if (!notices.data) { return <div className={s.container}><div className={s.skeleton} style={{ height: 240 }} role="status" aria-label="Loading notices" /></div>; }
+  if (!notices.data) { return <div className={s.container}><Skeleton label="Loading notices" shape="rows" /></div>; }
   const recent: INotice[] = sortNotices(notices.data).filter(n => isRecentNotice(n, nowMs));
   const shown: 'Recent' | 'All' = tab || (recent.length > 0 ? 'Recent' : 'All');
   const all: INotice[] = shown === 'Recent' ? recent : sortNotices(notices.data);
@@ -53,7 +55,7 @@ export default function NoticesView(props: INoticesViewProps): React.ReactElemen
   const open = (n: INotice): void => { setOpenId(n.id); if (unread(n)) { mark([n.id]); } };
   const countOf = (c: Filter): number => (c === 'All' ? all.length : c === 'Unread' ? unreadCount : all.filter(n => n.category === c).length);
   const groups: { g: NoticeGroup; items: INotice[] }[] = NOTICE_GROUPS
-    .map(g => ({ g, items: list.filter(n => noticeGroup(n, nowMs, facility.timeZone) === g) }))
+    .map(g => ({ g, items: list.filter(n => noticeGroup(n, nowMs, displayTimeZone(facility)) === g) }))
     .filter(x => x.items.length > 0);
   const opened: INotice | undefined = all.filter(n => n.id === openId)[0];
   let index: number = 0;
@@ -90,7 +92,7 @@ export default function NoticesView(props: INoticesViewProps): React.ReactElemen
                       <strong>{unread(n) && <span className={s.ntDot} data-testid="unread-dot" role="img" aria-label="Unread" />}{n.title}</strong>
                       <span>{preview(n.body)}</span>
                     </span>
-                    <time className={r['module-row-time']} dateTime={n.publishedUtc}>{noticeWhen(n.publishedUtc, nowMs, facility.timeZone)}</time>
+                    <time className={r['module-row-time']} dateTime={n.publishedUtc}>{noticeWhen(n.publishedUtc, nowMs, displayTimeZone(facility))}</time>
                     {n.category === 'Urgent' && <span className={`${r['module-status']} ${r['is-bad']}`}>Urgent</span>}
                     {noticeExpiryLabel(n, nowMs) && <span className={`${r['module-status']} ${r['is-pending']}`}>{noticeExpiryLabel(n, nowMs)}</span>}
                   </button>

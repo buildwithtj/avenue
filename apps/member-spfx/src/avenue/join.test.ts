@@ -68,12 +68,22 @@ describe('first payment estimate', () => {
     expect(addMonths('2027-01-05', -1)).toBe('2026-12-05');
   });
   it('prorates to the anchor and lists three charge dates', () => {
-    const p = firstPaymentPreview(80000, 1, '2027-01-31');
+    const p = firstPaymentPreview(80000, 1, Date.UTC(2027, 0, 31, 12));
     expect(p.anchorYmd).toBe('2027-02-01');
     expect(p.prorationCents).toBe(Math.round(80000 / 31));
     expect(p.charges).toEqual(['2027-02-01', '2027-03-01', '2027-04-01']);
-    const same = firstPaymentPreview(80000, 5, '2026-11-05');
+    const same = firstPaymentPreview(80000, 5, Date.UTC(2026, 10, 5, 12));
     expect(same.prorationCents).toBe(80000);
-    expect(firstPaymentPreview(80000, 15, '2026-11-14').prorationCents).toBe(Math.round(80000 / 31));
+    expect(firstPaymentPreview(80000, 15, Date.UTC(2026, 10, 14, 12)).prorationCents).toBe(Math.round(80000 / 31));
+  });
+  it('matches Stripe on the staging join: 30 Nov, payment day 5, $800 plan -> $126.09 (the old whole-day count said $133.33)', () => {
+    // Stripe charged 12609 for the 5 Dec 12:00 UTC anchor; that is 4.728 of 30 days, i.e. a join at about 18:31 UTC on 30 Nov.
+    const p = firstPaymentPreview(80000, 5, Date.UTC(2026, 10, 30, 18, 31, 8));
+    expect(p.anchorYmd).toBe('2026-12-05');
+    expect(p.prorationCents).toBe(12609);
+    expect(firstPaymentPreview(80000, 5, Date.UTC(2026, 10, 30, 0, 0, 0)).prorationCents).toBe(Math.round(80000 * 5.5 / 30));
+  });
+  it('uses next month when the anchor is less than an hour away (server margin)', () => {
+    expect(firstPaymentPreview(80000, 5, Date.UTC(2026, 11, 5, 11, 30)).anchorYmd).toBe('2027-01-05');
   });
 });

@@ -1,7 +1,9 @@
 jest.mock('./support', () => ({ ...jest.requireActual('./support'), SUPPORT_ATTACHMENTS_ENABLED: true }));
 
-import { AvenueReadSource, LISTS, mergeDocuments, mergeMirrorBookings, toMirrorDocument } from './readSource';
-import { requiredOrSheet, requiredRows, requiredSummary } from './compliance';
+import { AvenueReadSource, LISTS, mergeDocuments, mergeMirrorBookings, memberIdFilter, toHoursByPeriod, toMirrorDocument } from './readSource';
+import { requiredDocs, requiredTypesFor, ONB_DOCS } from './onboardingDocs';
+import { hoursUsed, monthPhrase } from './booking';
+import { requiredRows, requiredSummary } from './compliance';
 import { sentChecklistLabel } from './checklist';
 import { MAX_ATTACHMENT_BYTES, threadStatus, groupThreads, validateAttachments, validateSupport } from './support';
 import { SUPPORT_CATEGORIES, type IIntakeWriter, type IMyDocumentSubmission, type IMySupportMessage, type IMyRequest } from './contracts';
@@ -42,17 +44,28 @@ describe('documents mirror (AvenueMyDocuments)', () => {
 });
 
 describe('required documents', () => {
-  it('uses the sheet\'s seven types while AvenueRequiredDocTypes is empty', () => {
-    expect(requiredOrSheet([])).toEqual(['County food permit', 'MD good standing', 'Liability insurance', 'Workers comp or waiver', 'Food safety manager', 'Food manager card', 'Food handler card']);
-    expect(requiredOrSheet(['Permit'])).toEqual(['Permit']);
+  const seven = ['County food permit', 'MD good standing', 'Liability insurance', 'Workers comp or waiver', 'Food safety manager', 'Food manager card', 'Food handler card'] as never[];
+  it('one set for Home, Documents and the profile: the list\'s active rows; the bundled checklist only when the read failed', () => {
+    const member = { planName: 'Emerging-10' };
+    expect(requiredTypesFor(seven, member)).toEqual(seven);                          // the live list today: 7, on every screen
+    expect(requiredDocs(seven).filter(d => d.type === 'Liability insurance')[0].label).toBe('Certificate of insurance (COI)');
+    expect(requiredDocs(seven).filter(d => d.type === 'County food permit')[0]).toMatchObject({ section: 'A', label: 'County food permit' });
+    expect(requiredTypesFor(undefined, member)).toHaveLength(10);                    // read failed: bundled Section A
+    expect(requiredTypesFor(undefined, { planName: 'Mobile Kitchen-10' })).toHaveLength(12); // + Section B for a mobile kitchen
+    expect(requiredTypesFor(['Vehicle registration'] as never[], member)).toEqual([]);   // Section B does not count for others
+    expect(requiredTypesFor([], member)).toEqual([]);
+    expect(requiredDocs(undefined)).toBe(ONB_DOCS);
   });
-  it('a valid document without a mirror record stays current (today\'s behaviour)', () => {
+  it('an in-date document with no verified mirror record is waiting, never current/verified', () => {
     const rows = requiredRows(['Permit' as never], [doc({ docType: 'Permit', expiryDate: '2027-06-01' })], '2026-11-23');
-    expect(rows[0].state).toBe('current');
+    expect(rows[0].state).toBe('waiting');
+    const three = requiredRows(seven.slice(0, 3), seven.slice(0, 3).map(t => doc({ docType: t, expiryDate: '2027-06-01' })), '2026-11-23');
+    expect(requiredSummary(three)).toMatchObject({ current: 0, waiting: 3 });
+    expect(requiredRows(['Permit' as never], [doc({ docType: 'Permit', expiryDate: '2027-06-01', verified: true, fromRecord: true })], '2026-11-23')[0].state).toBe('current');
   });
   it('gives current / waiting / expiring (30-15-10) / expired / missing', () => {
     const today = '2026-11-23';
-    const rows = requiredRows(requiredOrSheet([]), [
+    const rows = requiredRows(seven, [
       doc({ docType: 'County food permit', expiryDate: '2027-06-01', verified: true }),
       doc({ docType: 'MD good standing', expiryDate: '2027-06-01', verified: false }),
       doc({ docType: 'Liability insurance', expiryDate: '2026-12-01' }),
@@ -158,8 +171,59 @@ describe('bookings mirror (A2)', () => {
     await src({ [LISTS.requests]: [own] }, urls, undefined, '').listMyRequests();
     expect(urls.length).toBe(1);
   });
+  it('a mixed-case sign-in still finds its lower-cased mirror rows; a mirror-only staff booking is listed', async () => {
+    const urls: string[] = [];
+    const out = await src({ [LISTS.requests]: [], [LISTS.myBookings]: [{ ...staff, MemberId: 'tddadmin@x.co' }, { ...staff, BookingId: 'not-mine', MemberId: 'other@x.co' }] }, urls, undefined, 'TDDAdmin@x.co').listMyRequests();
+    expect(out.map(r => r.requestId)).toEqual(['staff-1']);
+    expect(out[0].status).toBe('Approved');
+    expect(urls.filter(u => u.indexOf(LISTS.myBookings) >= 0)[0]).toContain("(MemberId eq 'tddadmin@x.co' or MemberId eq 'TDDAdmin@x.co')");
+  });
   it('merge helper de-duplicates mirror rows', () => {
     const r = (id: string): IMyRequest => ({ requestId: id, space: 'Kitchen', startUtc: 'a', endUtc: 'b', cancelSent: false, cancelRequested: false });
     expect(mergeMirrorBookings([r('a')], [r('a'), r('b'), r('b')]).map(x => x.requestId)).toEqual(['a', 'b']);
+  });
+});
+
+describe('member e-mail case and hours ledger (bug 1, 30 Nov)', () => {
+  it('filters MemberId by the lower-cased address, and also the sign-in spelling when it differs', () => {
+    expect(memberIdFilter('a@b.co')).toBe(" and MemberId eq 'a@b.co'");
+    expect(memberIdFilter(' TDDAdmin@X.co ')).toBe(" and (MemberId eq 'tddadmin@x.co' or MemberId eq 'TDDAdmin@X.co')");
+  });
+  it('documents, membership and invoices use the case-tolerant filter', async () => {
+    const urls: string[] = [];
+    const s = src({ [LISTS.myMembership]: [{ MemberId: 'tddadmin@x.co', PlanId: 'p1', Status: 'Active' }], [LISTS.plans]: [{ PlanId: 'p1', Title: 'P', MonthlyHours: 10 }],
+      [LISTS.myHours]: [{ HoursKey: 'tddadmin@x.co|2026-11', Period: '2026-11', UsedHours: 1.5 }, { HoursKey: 'someone@x.co|2026-11', Period: '2026-11', UsedHours: 9 }] }, urls, undefined, 'TDDAdmin@x.co');
+    const m = await s.getMyMembership('TDDAdmin@x.co');
+    await s.listMyDocuments();
+    await s.listMyInvoices('TDDAdmin@x.co');
+    expect(m?.hoursByPeriod).toEqual({ '2026-11': 1.5 });
+    expect(urls.filter(u => u.indexOf(LISTS.myHours) >= 0)[0]).toContain("startswith(HoursKey,'tddadmin@x.co|')");
+    for (const list of [LISTS.myMembership, LISTS.myDocuments, LISTS.invoices]) {
+      expect(urls.filter(u => u.indexOf(list) >= 0)[0]).toContain("(MemberId eq 'tddadmin@x.co' or MemberId eq 'TDDAdmin@x.co')");
+    }
+  });
+  it('a missing hours mirror leaves membership as it was', async () => {
+    const m = await src({ [LISTS.myMembership]: [{ MemberId: 'a@b.co', Status: 'Active' }], [LISTS.myHours]: new Error('404') }).getMyMembership('a@b.co');
+    expect(m).toBeDefined();
+    expect(m && 'hoursByPeriod' in m).toBe(false);
+    expect(toHoursByPeriod([{ HoursKey: 'x', Period: 'bad', UsedHours: 1 }], 'a@b.co')).toBeUndefined();
+  });
+  it('hours used: the ledger figure for the facility-local month, else the approved bookings', () => {
+    const tz = 'America/New_York';
+    const approved: IMyRequest = { requestId: 'r', space: 'Kitchen', startUtc: '2026-11-10T15:00:00Z', endUtc: '2026-11-10T17:00:00Z', cancelSent: false, cancelRequested: false, status: 'Approved' };
+    const nov = new Date('2026-11-30T15:00:00Z');
+    expect(hoursUsed([], tz, nov, { '2026-11': 1.5 })).toBe(1.5);                   // staff booking: in the ledger, not in own requests
+    expect(hoursUsed([approved], tz, nov, undefined)).toBe(2);
+    expect(hoursUsed([approved], tz, nov, { '2026-10': 4 })).toBe(2);                // no ledger row for this month: bookings
+    // 1 Dec 02:00 UTC is still 30 Nov in New York: November's figure.
+    expect(hoursUsed([], tz, new Date('2026-12-01T02:00:00Z'), { '2026-11': 1.5, '2026-12': 3 })).toBe(1.5);
+  });
+  it('the Book page names the booking\'s month when it is not the current facility-local month', () => {
+    const tz = 'America/New_York';
+    const now = Date.parse('2026-11-30T15:00:00Z');
+    expect(monthPhrase('2026-11-30T20:00:00Z', now, tz)).toBe('this month');
+    expect(monthPhrase('2026-12-01T02:00:00Z', now, tz)).toBe('this month');      // 30 Nov 21:00 local
+    expect(monthPhrase('2026-12-03T15:00:00Z', now, tz)).toBe('in December');
+    expect(monthPhrase('2027-01-05T15:00:00Z', now, tz)).toBe('in January 2027');
   });
 });

@@ -1,11 +1,12 @@
 // BUNDLED FALLBACK DATA (not read from SharePoint). Source: client document "Flavors Member Check-In and Food Safety
-// Checklist (replaced entry and exit)", 29 Nov 2026. CheckInView uses it for a kind only while AvenueChecklistQuestions has no
-// Entry or Exit question for this facility; once the list is loaded, the list wins and this is never shown.
+// Checklist (replaced entry and exit)", 29 Nov 2026. CheckInView uses it for Entry or Exit while AvenueChecklistQuestions has no
+// v2 (sectioned) question of that kind for this facility; once v2 rows are loaded, the list wins (useBundledChecklist).
 // Ids are negative so they cannot collide with list item ids. Wording follows the document; the dumpster keypad code in item 92
 // is left out on purpose (no codes in source): Flavors staff give it.
 // Row text format: "<type> <c|-> <text>", see checklistModel.ts for the encoding.
 
 import type { AnyCheckInKind, IChecklistQuestion } from './contracts';
+import { parseQuestion } from './checklistModel';
 
 type Sec = [part: string, section: string, rows: string[]];
 
@@ -178,11 +179,19 @@ export const FALLBACK_EXIT: IChecklistQuestion[] = buildQuestions('Exit', EXIT, 
 /** A placeholder row left in the list (text starts with "Sample:", any case). */
 export const isSampleQuestion = (q: { text: string }): boolean => /^\s*sample:/i.test(q.text);
 
-/** The one rule: the bundled client checklist is used when the list has no question for the kind, or every one is a sample row. */
-export function useBundledChecklist(own: { text: string }[]): boolean { return own.length === 0 || own.every(isSampleQuestion); }
+/**
+ * The one rule, decided per kind: the list's rows for a kind are legacy unless at least one carries the v2 section fields
+ * ("part|section|type|c|text", checklistModel.ts). Legacy covers no rows, "Sample:" placeholders and the old plain questions,
+ * so one leftover plain row (the old Exit "Kitchen Clean?") no longer hides the client's checklist.
+ */
+export function useBundledChecklist(own: { text: string }[]): boolean { return !own.some(q => parseQuestion({ id: 0, text: q.text }).structured); }
 
-/** The list's questions for a kind, else the bundled fallback for Entry and Exit. Wellness and others have no fallback. */
+/**
+ * Entry and Exit: the list's questions when they are v2, else the bundled client checklist. Wellness (and the rest) has no
+ * bundled document: its plain rows are used as they are, except a list of only "Sample:" placeholders, which shows none.
+ */
 export function withFallback(questions: IChecklistQuestion[], kind: AnyCheckInKind): IChecklistQuestion[] {
   const own: IChecklistQuestion[] = questions.filter(q => q.kind === kind).sort((a, b) => a.order - b.order);
-  return useBundledChecklist(own) ? (kind === 'Entry' ? FALLBACK_ENTRY : kind === 'Exit' ? FALLBACK_EXIT : own.length > 0 ? own : []) : own;
+  if (kind === 'Entry' || kind === 'Exit') { return useBundledChecklist(own) ? (kind === 'Entry' ? FALLBACK_ENTRY : FALLBACK_EXIT) : own; }
+  return own.every(isSampleQuestion) ? [] : own;
 }

@@ -240,6 +240,49 @@ describe('my bookings', () => {
     await act(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
     expect(document.querySelector('[role="dialog"]')).toBeNull();
   });
+  // Types into whatever has focus, one key at a time, like a person: a sheet that steals focus after a key loses the rest.
+  const typeKeys = async (el: HTMLTextAreaElement, text: string): Promise<void> => {
+    await act(async () => { el.focus(); });
+    for (const ch of text) {
+      const target = document.activeElement as HTMLTextAreaElement;
+      if (target.tagName !== 'TEXTAREA') { return; }
+      await act(async () => {
+        (Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value') as PropertyDescriptor).set!.call(target, target.value + ch);
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    }
+  };
+  const soon = (o: Partial<IMyRequest>): IMyRequest => ({ ...req, startUtc: new Date(Date.now() + 5 * 3600000).toISOString(), endUtc: new Date(Date.now() + 7 * 3600000).toISOString(), ...o });
+  it('Ask to cancel (under 24 h) sends the whole typed message, not just its first letter', async () => {
+    const sent: unknown[][] = [];
+    const s2 = { listMyRequests: async () => [soon({})], submitCancel: async (...a: unknown[]) => { sent.push(a); }, submitExtension: async () => undefined } as never;
+    await act(async () => { root.render(<MyBookings source={s2} facility={facility} resources={resources} onBook={() => undefined} />); });
+    await flush();
+    await click(document.querySelector('[data-booking="req-1"] button'));
+    await click(button(/^Ask to cancel$/, document.querySelector('[role="dialog"]') as HTMLElement));
+    await typeKeys(document.querySelector('textarea') as HTMLTextAreaElement, 'gaptest cancel, the delivery fell through');
+    expect((document.querySelector('textarea') as HTMLTextAreaElement).value).toBe('gaptest cancel, the delivery fell through');
+    await click(button(/^Yes, send$/));
+    await flush();
+    expect(sent[0][0]).toBe('req-1');
+    expect(sent[0][2]).toBe('gaptest cancel, the delivery fell through');
+  });
+  it('a Pending request offers a plain Withdraw request (no message), sent as the cancel item', async () => {
+    const sent: unknown[][] = [];
+    const s2 = { listMyRequests: async () => [soon({ status: 'Pending' })], submitCancel: async (...a: unknown[]) => { sent.push(a); }, submitExtension: async () => undefined } as never;
+    await act(async () => { root.render(<MyBookings source={s2} facility={facility} resources={resources} onBook={() => undefined} />); });
+    await flush();
+    await click(document.querySelector('[data-booking="req-1"] button'));
+    const drawer = document.querySelector('[role="dialog"]') as HTMLElement;
+    expect(button(/Ask to cancel/, drawer)).toBeUndefined();
+    await click(button(/^Withdraw request$/, drawer));
+    expect(document.body.textContent).toContain('Withdraw this request?');
+    expect(document.querySelector('textarea')).toBeNull();
+    await click(button(/^Yes, withdraw$/));
+    await flush();
+    expect(sent[0][0]).toBe('req-1');
+    expect(sent[0][2]).toBeUndefined();
+  });
   it('more than 5 units: shows 5 rows and a Show all button that reveals the rest', async () => {
     const many: IResource[] = Array.from({ length: 7 }, (_, i) => U(`u-${i}`, `Unit ${i}`, 'Stove', i));
     const big: IMyRequest = { ...req, equipmentIds: many.map(m => m.resourceId) };
@@ -305,6 +348,40 @@ describe('home kitchen cards', () => {
     await mountHome();
     expect(document.querySelector('ul[class*="kbSlider"] > li img')).toBeNull();
     expect(document.querySelector('ul[class*="kbSlider"] > li')?.textContent).toMatch(/\d+ of \d+ free/);
+  });
+});
+
+describe('home: one booking action and no duplicate controls (1.17.12)', () => {
+  const src = { listMyRequests: async () => [], listMyDocuments: async () => [], listMyFlags: async () => [], listRequiredDocTypes: async () => [], listCalendar: async () => [], listNotices: async () => [], getMyMembership: async () => ({ monthlyHours: 10 }), listMyInvoices: async () => [] } as never;
+  const mountAt = async (size: 'wide' | 'mid' | 'phone'): Promise<void> => {
+    await act(async () => { root.render(<SizeContext.Provider value={size}><HomeView source={src} data={{ facility, resources, tables: [] }} userEmail="a@b.co" userName="Ana Cook" isDemo={false} onNavigate={() => undefined} /></SizeContext.Provider>); });
+    await flush();
+  };
+  // Kitchen photo cards open Book too, but they are equipment status tiles (aria-label "...free now. Book"), not a Book button.
+  const bookButtons = (): HTMLButtonElement[] => Array.from(document.querySelectorAll('button')).filter(b => /^\+?\s*Book\b/.test((b.textContent || '').trim()) || b.getAttribute('aria-label') === 'Book kitchen time');
+  const shortcuts = (): string[] => Array.from(document.querySelectorAll('nav[aria-label="Quick actions"] button')).map(b => (b.textContent || '').trim());
+  it('wide: the hero button is the one booking action; no empty next-booking card, no shortcut row; Coming up is one quiet line', async () => {
+    await mountAt('wide');
+    expect(bookButtons().map(b => b.getAttribute('aria-label'))).toEqual(['Book kitchen time']);
+    expect(document.querySelector('[aria-label="Next booking detail"]')).toBeNull();
+    expect(document.body.textContent).not.toContain('Nothing booked yet');
+    expect(document.querySelector('nav[aria-label="Quick actions"]')).toBeNull();
+    const empty = document.querySelector('[data-testid="coming-up-empty"]') as HTMLElement;
+    expect(empty.textContent).toBe('Nothing booked in the next 7 days.');
+    expect(empty.closest('section')!.querySelector('img, svg[class*="art"]')).toBeNull();
+    expect(document.querySelector('[aria-label="Latest notices"]')).not.toBeNull();
+  });
+  it('mid: the hero button stays; shortcuts skip My bookings (in the top links)', async () => {
+    await mountAt('mid');
+    expect(bookButtons().length).toBe(1);
+    expect(shortcuts()).not.toContain('My bookings');
+  });
+  it('phone: no Book button on Home (the tab bar has Book), shortcuts skip My bookings, one notice list', async () => {
+    await mountAt('phone');
+    expect(bookButtons()).toEqual([]);
+    expect(shortcuts()).not.toContain('My bookings');
+    expect(shortcuts().length).toBeGreaterThan(0);
+    expect(document.querySelector('[aria-label="Latest notices"]')).toBeNull();
   });
 });
 
@@ -457,21 +534,23 @@ describe('equipment artwork', () => {
   it('shows the bundled photo for its kind (alt = unit title) when the unit has no PhotoUrl', async () => {
     mockArtPhoto.mockImplementation((k: string) => (k === 'stove' ? 'data:image/jpeg;base64,AAAA' : undefined));
     await act(async () => { root.render(<EquipmentArt unit={resources[0]} />); });
-    const img = host.querySelector('[data-art="stove"] img') as HTMLImageElement;
+    const img = host.querySelector('[data-m="small"] img') as HTMLImageElement;
     expect(img.getAttribute('src')).toBe('data:image/jpeg;base64,AAAA');
     expect(img.getAttribute('alt')).toBe('Stove #1');
     expect(host.querySelector('svg')).toBeNull();
     mockArtPhoto.mockImplementation(() => undefined);
   });
-  it('bleed variant renders a bare img (no tile classes) and nothing without a photo', async () => {
+  it('photos go through the Media slot: a sized box, and on a load error the drawing fills the same box (1.17.17)', async () => {
     mockArtPhoto.mockImplementation(() => 'data:image/jpeg;base64,AAAA');
-    await act(async () => { root.render(<EquipmentArt unit={resources[0]} bleed badge="+2" />); });
-    expect(host.querySelector('img')?.className).toMatch(/bleedImg/);
-    expect(host.querySelector('[class*="artTile"]')).toBeNull();
-    expect(host.textContent).toBe('+2');
+    await act(async () => { root.render(<EquipmentArt unit={resources[0]} size="md" />); });
+    const slot = host.querySelector('[data-m="thumb"]') as HTMLElement;
+    expect(slot.getAttribute('data-state')).toBe('loading');
+    await act(async () => { (slot.querySelector('img') as HTMLImageElement).dispatchEvent(new Event('error')); });
+    expect(host.querySelector('[data-m="thumb"]')).toBe(slot);
+    expect(slot.getAttribute('data-state')).toBe('failed');
+    expect(slot.querySelector('img')).toBeNull();
+    expect(slot.querySelector('[data-art="stove"] svg')).not.toBeNull();
     mockArtPhoto.mockImplementation(() => undefined);
-    await act(async () => { root.render(<EquipmentArt unit={resources[0]} bleed />); });
-    expect(host.innerHTML).toBe('');
   });
   it('bundles a photo for every equipment kind the client has', () => {
     const real = jest.requireActual('../assets') as { artPhoto: (k: string) => string | undefined };

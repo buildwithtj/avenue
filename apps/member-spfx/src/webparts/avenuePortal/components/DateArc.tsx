@@ -25,11 +25,22 @@ export interface IDateArcProps {
   disabled?: (day: string) => boolean;
 }
 
-const BW: number = 56;
-const BH: number = 64;
+export const BW: number = 56;
+export const BH: number = 64;
 const TOP: number = 22; // room above the bubbles for the caret
-const SPAN: number = 6.4; // dates across the visible width
+// 1.17.13: one date every 72 px along the arc (was width / 6.4, which left 0 px between 56 px bubbles on a 360 px phone).
+// Checked in DateArc.test.tsx: at least 8 px clear between every pair of neighbours at 360, 390 and 430 px wide.
+const PITCH: number = 72;
 const TH_MAX: number = Math.asin(0.5 / 1.4); // angle of the screen edge: R = 1.4 * width, so it never depends on the width
+/** Where date k sits when `off` dates from the centre on a wheel `w` px wide: centre offset, drop, rotation and scale (as painted). */
+export function arcTile(w: number, off: number): { x: number; y: number; th: number; s: number; shown: boolean } {
+  const r: number = w * 1.4;
+  const th: number = off * PITCH / r;
+  const x: number = r * Math.sin(th);
+  const t: number = Math.min(1, Math.abs(th) / TH_MAX);
+  // Hide by angle as well as by x: sin() repeats, so a date far along the circle (|th| > 90deg) would come back on screen.
+  return { x, y: r * (1 - Math.cos(th)), th, s: 1 - 0.25 * t, shown: Math.abs(th) <= Math.PI / 2 && Math.abs(x) <= w / 2 + BW };
+}
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
 const OVER: number = 0.4; // days the wheel may be dragged past the first/last enabled day (rubber-band limit)
 /** Rubber band: free inside [lo, hi], resists asymptotically to OVER days beyond. */
@@ -65,17 +76,17 @@ export function DateArc(props: IDateArcProps): React.ReactElement {
     return () => window.removeEventListener('resize', m);
   }, []);
 
-  // Geometry: radius from the measured width, angle step so about 6.4 dates span the width (1:1 under the finger).
+  // Geometry: radius from the measured width, one date per PITCH px along the arc (1:1 under the finger).
   const W: number = w || 360;
   const R: number = W * 1.4;
-  const step: number = W / SPAN / R;
-  const ppd: number = R * step; // px of finger travel per date
+  const ppd: number = PITCH; // px of finger travel per date
   const yc: number = TOP + BH / 2;
   const yEdge: number = yc + R * (1 - Math.cos(TH_MAX));
-  const H: number = Math.ceil(TOP + BH + R * (1 - Math.cos(TH_MAX)) + 26); // + room under the bubbles for the "Next" tag
+  // Tiles plus the caret, no spare band: as tall as a bubble where the edge fade (DateSelect .arc mask) is still opaque (86 %).
+  const H: number = Math.ceil(TOP + BH + R * (1 - Math.cos(Math.asin(0.43 / 1.4))) + 4);
 
-  const st = React.useRef({ days, n, value, onChange, W, R, step, ppd, lo, hi, off: isOff });
-  st.current = { days, n, value, onChange, W, R, step, ppd, lo, hi, off: isOff };
+  const st = React.useRef({ days, n, value, onChange, W, ppd, lo, hi, off: isOff });
+  st.current = { days, n, value, onChange, W, ppd, lo, hi, off: isOff };
   const pos = React.useRef<number>(Math.max(0, days.indexOf(value))); // continuous index under the caret
   const tgt = React.useRef<number>(pos.current);
   const lastC = React.useRef<number>(pos.current);
@@ -88,20 +99,17 @@ export function DateArc(props: IDateArcProps): React.ReactElement {
   const drag = React.useRef({ id: -1, x0: 0, p0: 0, lastX: 0, lastT: 0, v: 0, moved: false });
 
   const paint = (): void => {
-    const { W: w0, R: r0, step: s0 } = st.current;
+    const { W: w0 } = st.current;
     const p: number = pos.current;
     const c: number = Math.round(p);
     items.current.forEach((el, i) => {
       if (!el) { return; }
-      const th: number = (i - p) * s0;
-      const x: number = r0 * Math.sin(th);
-      // Hide by angle as well as by x: sin() repeats, so a date far along the circle (|th| > 90deg) would come back on screen.
-      if (Math.abs(th) > Math.PI / 2 || Math.abs(x) > w0 / 2 + BW) { if (el.style.visibility !== 'hidden') { el.style.visibility = 'hidden'; } return; }
-      const t: number = Math.min(1, Math.abs(th) / TH_MAX);
+      const g = arcTile(w0, i - p);
+      if (!g.shown) { if (el.style.visibility !== 'hidden') { el.style.visibility = 'hidden'; } return; }
       el.style.visibility = 'visible';
       const off: boolean = st.current.off(i);
-      el.style.opacity = String((1 - 0.65 * t) * (off ? 0.38 : 1));
-      el.style.transform = `translate3d(${x.toFixed(1)}px, ${(r0 * (1 - Math.cos(th))).toFixed(1)}px, 0) rotate(${th.toFixed(4)}rad) scale(${(1 - 0.25 * t).toFixed(3)})`;
+      el.style.opacity = String((1 - 0.65 * (1 - g.s) / 0.25) * (off ? 0.38 : 1));
+      el.style.transform = `translate3d(${g.x.toFixed(1)}px, ${g.y.toFixed(1)}px, 0) rotate(${g.th.toFixed(4)}rad) scale(${g.s.toFixed(3)})`;
       el.classList.toggle(ds.sel, i === c && !off);
     });
     // Haptic rule: one 5 ms tick each time a new date crosses the centre while the member drags or it flings (at most one per 24 ms).

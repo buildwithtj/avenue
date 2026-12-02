@@ -3,8 +3,8 @@
 // member-facing sentence about windows still comes from copy.ts. Anything marked [PROPOSED] is an engineering idea, not a
 // client decision.
 
-import { type BookingMode, type BusyMap, type IDayTimeline, type ITimelineSegment, DEFAULT_MIN_PREP_TABLES, assignPrepTables, cookingUnits, dayTimeline, prepTables } from './availability';
-import { addDays, localDay, localTime } from './calendar';
+import { type BookingMode, type BusyMap, type IBusyRange, unitBusyRanges, unitStatus, type IDayTimeline, type ITimelineSegment, DEFAULT_MIN_PREP_TABLES, assignPrepTables, cookingUnits, dayTimeline, prepTables } from './availability';
+import { addDays, displayTimeZone, localDay, localTime } from './calendar';
 import { approvalNote, cleaningLine, earlyEntryLine, phaseLine } from './copy';
 import { EQUIPMENT_CATEGORIES, type EquipmentCategory, type ICalendarEntry, type IFacility, type IMyRequest, type IResource } from './contracts';
 import { type IWindowBooking, bookingPhase, bookingWindows, endsInText, startsInText } from './windows';
@@ -157,7 +157,11 @@ export function weekHeat(units: IResource[], busy: BusyMap, startYmd: string, da
 
 export interface IAgendaDay { day: string; requests: IMyRequest[] }
 
-/** Requests grouped by facility-local start day. Upcoming (not yet over, not cancelled-and-done) soonest first; past newest first. */
+/**
+ * Requests grouped by the day they start on the clock `tz` (pass displayTimeZone, so the groups match the times shown; a booking
+ * that crosses midnight belongs to its start day). Upcoming: days soonest first; past: days newest first. Within a day, always by
+ * start time.
+ */
 export function agendaGroups(requests: IMyRequest[], tz: string, nowMs: number, view: 'upcoming' | 'past'): IAgendaDay[] {
   const list: IMyRequest[] = requests.filter(r => (Date.parse(r.endUtc) > nowMs) === (view === 'upcoming'))
     .sort((a, b) => (view === 'upcoming' ? 1 : -1) * (Date.parse(a.startUtc) - Date.parse(b.startUtc)));
@@ -167,7 +171,26 @@ export function agendaGroups(requests: IMyRequest[], tz: string, nowMs: number, 
     const last: IAgendaDay | undefined = out[out.length - 1];
     if (last && last.day === day) { last.requests.push(r); } else { out.push({ day, requests: [r] }); }
   }
+  if (view === 'past') { out.forEach(g => g.requests.reverse()); }
   return out;
+}
+
+/** Date-card header: "Today · Tue, Dec 1", "Tomorrow · Wed, Dec 2", else "Thu, Dec 3"; the year only when it is not today's year. */
+export function agendaDayHeader(ymd: string, todayYmd: string): string {
+  const opts: Intl.DateTimeFormatOptions = { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' };
+  if (ymd.slice(0, 4) !== todayYmd.slice(0, 4)) { opts.year = 'numeric'; }
+  const date: string = new Intl.DateTimeFormat('en-US', opts).format(new Date(`${ymd}T12:00:00Z`));
+  const diff: number = Math.round((Date.parse(`${ymd}T00:00:00Z`) - Date.parse(`${todayYmd}T00:00:00Z`)) / 86400000);
+  return diff === 0 ? `Today · ${date}` : diff === 1 ? `Tomorrow · ${date}` : date;
+}
+
+/**
+ * A booking block's time header on the clock `tz`: "11:00 AM – 1:00 PM"; when it ends on a later date there, "11:00 AM – 10:30 AM
+ * (+1 day)" ("+2 days" ...). An end at exactly midnight does not count as the next day ("10:00 PM – 12:00 AM").
+ */
+export function blockTimeHeader(startUtc: string, endUtc: string, tz: string): string {
+  const days: number = Math.round((Date.parse(`${localDay(new Date(Date.parse(endUtc) - 1), tz)}T00:00:00Z`) - Date.parse(`${localDay(startUtc, tz)}T00:00:00Z`)) / 86400000);
+  return `${localTime(startUtc, tz)} – ${localTime(endUtc, tz)}${days > 0 ? ` (+${days} ${days === 1 ? 'day' : 'days'})` : ''}`;
 }
 
 export type StripStatus = 'Approved' | 'Pending' | 'Mixed';
@@ -256,7 +279,7 @@ const cap = (s: string): string => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 /** The live state of a booking, in the words of copy.ts. A booking that is not Approved is "Waiting for approval". */
 export function phaseView(b: IWindowBooking & { status?: string }, f: IFacility, nowMs: number): IPhaseView {
-  const t = (iso: string): string => localTime(iso, f.timeZone);
+  const t = (iso: string): string => localTime(iso, displayTimeZone(f));
   if (b.status !== 'Approved') {
     return { tone: 'pending', label: 'Waiting for Flavors', headline: 'Waiting for approval', detail: approvalNote(), extend: false };
   }
@@ -327,4 +350,55 @@ export function buildIcs(e: IIcsInput, nowIso: string = new Date().toISOString()
 
 export function icsFileName(startUtc: string): string {
   return `flavors-booking-${new Date(startUtc).toISOString().slice(0, 10)}.ics`;
+}
+
+// ---- Book: equipment availability in words (1.17.17) ----
+// What the member needs to decide: "can I have this unit at my time, and if not, when is it free?" All times on the device clock
+// (`tz` = displayTimeZone), from the same busy map the Book page uses.
+
+/** "2:00 – 4:00 PM" (one AM/PM when both ends share it), "11:00 AM – 1:00 PM". */
+export function clockRange(startMs: number, endMs: number, tz: string): string {
+  const a: string = localTime(new Date(startMs).toISOString(), tz);
+  const b: string = localTime(new Date(endMs).toISOString(), tz);
+  const tail = (x: string): string => x.slice(-2);
+  return tail(a) === tail(b) ? `${a.slice(0, -3)} – ${b}` : `${a} – ${b}`;
+}
+
+/** One busy range as seen on the day [dayStartUtc, dayEndUtc): "2:00 – 4:00 PM", "until 2:00 AM", "from 10:00 PM", "all day". */
+export function busyRangeText(r: IBusyRange, dayStartUtc: string, dayEndUtc: string, tz: string): string {
+  const a: number = Date.parse(dayStartUtc);
+  const b: number = Date.parse(dayEndUtc);
+  if (r.startMs <= a && r.endMs >= b) { return 'all day'; }
+  if (r.startMs <= a) { return `until ${localTime(new Date(r.endMs).toISOString(), tz)}`; }
+  if (r.endMs >= b) { return `from ${localTime(new Date(r.startMs).toISOString(), tz)}`; }
+  return clockRange(r.startMs, r.endMs, tz);
+}
+
+/** A unit's day before a time is picked: "Free all day", "Busy 2:00 – 4:00 PM", "Busy 9:00 – 11:00 AM, 2:00 – 4:00 PM +1 more". */
+export function unitDayText(unitId: string, busy: BusyMap, dayStartUtc: string, dayEndUtc: string, tz: string): string {
+  const ranges: IBusyRange[] = unitBusyRanges(unitId, busy, dayStartUtc, dayEndUtc);
+  if (ranges.length === 0) { return 'Free all day'; }
+  const shown: string = ranges.slice(0, 2).map(r => busyRangeText(r, dayStartUtc, dayEndUtc, tz)).join(', ');
+  return `Busy ${shown}${ranges.length > 2 ? ` +${ranges.length - 2} more` : ''}`;
+}
+
+export interface IUnitAtTime { free: boolean; text: string; freeFromUtc?: string }
+
+/**
+ * A unit at the member's picked time: "Free at your time", or "Busy at your time · free from 4:00 PM" (the next moment it is
+ * free, quiet gap included; another day is named: "free from 1:00 AM Wed").
+ */
+export function unitAtTime(unitId: string, startUtc: string, endUtc: string, busy: BusyMap, tz: string): IUnitAtTime {
+  const st = unitStatus(unitId, startUtc, endUtc, busy);
+  if (st.free) { return { free: true, text: 'Free at your time' }; }
+  const until: string | undefined = st.takenUntilUtc;
+  if (!until) { return { free: false, text: 'Busy at your time' }; }
+  const other: boolean = localDay(until, tz) !== localDay(startUtc, tz);
+  const day: string = other ? ` ${new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(new Date(until))}` : '';
+  return { free: false, text: `Busy at your time · free from ${localTime(until, tz)}${day}`, freeFromUtc: until };
+}
+
+/** Category header count: "2 of 3 free" at the picked time, "2 of 3 free all day" before one is picked. */
+export function categoryFreeText(free: number, total: number, timed: boolean): string {
+  return `${free} of ${total} free${timed ? '' : ' all day'}`;
 }

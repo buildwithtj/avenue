@@ -10,7 +10,7 @@ import { documentCards } from '../../../avenue/home';
 import ComplianceWizard from './ComplianceWizard';
 import HaccpForm from './HaccpForm';
 import { Sheet } from './Sheet';
-import { COI_COVERAGE, NO_EXPIRY, docsFor, isMobileMember, onbByType, type IOnbDoc } from '../../../avenue/onboardingDocs';
+import { COI_COVERAGE, NO_EXPIRY, isMobileMember, onbByType, requiredDocs, requiredTypesFor, type IOnbDoc } from '../../../avenue/onboardingDocs';
 import m29 from './Checklist29.module.scss';
 import s from './Site.module.scss';
 import { flagState, hasHold, onboarding, requiredRows, requiredSummary, type IRequiredRow, type RequiredState } from '../../../avenue/compliance';
@@ -19,6 +19,7 @@ import type { IMyFlag } from '../../../avenue/contracts';
 import rx from './Ref.module.scss';
 import { EmptyState, ModuleCard, ModuleRow, StatCard } from './RefUi';
 import { ErrorBar, formatDate, LoadError, useLoad } from './ui';
+import { Skeleton, WaveLoader } from './Loaders';
 
 export interface IDocumentsViewProps {
   source: AvenueReadSource;
@@ -76,6 +77,9 @@ function Ring(props: { pct: number }): React.ReactElement {
   );
 }
 
+/** The checklist's name for a DocType choice ("Liability insurance" is the COI), else the choice itself. */
+const docLabel = (t: DocType): string => (onbByType(t) ? onbByType(t)!.label : t);
+
 function rowDetail(r: IRequiredRow, def?: IOnbDoc): string {
   if (!r.doc) { return 'Not sent yet.'; }
   if (r.rejected) { return r.doc.outcome || 'Not accepted. Please send it again.'; }
@@ -92,7 +96,8 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
   const { source, timeZone, staffUpload } = props;
   const userEmail: string = props.userEmail || '';
   const flags = useLoad<IMyFlag[]>(() => source.listMyFlags().catch((): IMyFlag[] => []), [source]);
-  const required = useLoad<DocType[]>(() => source.listRequiredDocTypes().catch((): DocType[] => []), [source]);
+  // `listed` undefined = the read failed: requiredDocs then falls back to the bundled checklist (same rule as Home).
+  const required = useLoad<{ listed?: DocType[] }>(() => source.listRequiredDocTypes().then(listed => ({ listed })).catch(() => ({})), [source]);
   const membership = useLoad<IMyMembership | undefined>(() => source.getMyMembership(userEmail).catch(() => undefined), [source, userEmail]);
   const [forMember, setForMember] = React.useState<string>('');
   const [openRow, setOpenRow] = React.useState<string>('');
@@ -152,8 +157,8 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
 
   return (
     <div className={styles.stack}>
-      {!staffUpload && docs.data && membership.data !== undefined && (() => {
-        const ob = onboarding(membership.data, docs.data, docsFor('A').concat(isMobileMember(membership.data) ? docsFor('B') : []).map(d => d.type), today);
+      {!staffUpload && docs.data && required.data && membership.data !== undefined && (() => {
+        const ob = onboarding(membership.data, docs.data, requiredTypesFor(required.data.listed, membership.data), today);
         return ob.complete ? null : (
           <section className={s.cwCases} aria-label="Getting started">
             <h2 className={styles.sectionLabel}>Getting started</h2>
@@ -178,13 +183,14 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
         </section>
       )}
       {!staffUpload && <LoadError error={docs.error} what="your documents" onRetry={docs.reload} />}
-      {!docs.data && !docs.error && <div className={rx['ref-skeleton']} role="status" aria-label="Loading your documents" />}
-      {!staffUpload && docs.data && (() => {
+      {!docs.data && !docs.error && <Skeleton label="Loading your documents" shape="rows" />}
+      {!staffUpload && docs.data && required.data && (() => {
         // Section A for everyone; Section B (mobile kitchens) counts only when the plan says so, otherwise it stays closed.
         const mobile: boolean | undefined = isMobileMember(membership.data);
         const mk = (defs: IOnbDoc[]): { def: IOnbDoc; row: IRequiredRow }[] => defs.map(def => ({ def, row: requiredRows([def.type], docs.data!, today)[0] }));
-        const secA = mk(docsFor('A'));
-        const secB = mk(docsFor('B'));
+        const defs: IOnbDoc[] = requiredDocs(required.data!.listed);
+        const secA = mk(defs.filter(d => d.section === 'A'));
+        const secB = mk(defs.filter(d => d.section === 'B'));
         const rows: IRequiredRow[] = secA.concat(mobile ? secB : []).map(x => x.row);
         const n = requiredSummary(rows);
         const renderRows = (list: { def: IOnbDoc; row: IRequiredRow }[], base: number): React.ReactNode => list.map((x, i) => <DocRow key={x.def.key} row={x.row} def={x.def} index={base + i} open={openRow === x.def.key} onToggle={() => setOpenRow(openRow === x.def.key ? '' : x.def.key)} onUpload={() => startUpload(x.def.type)} />);
@@ -202,12 +208,12 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
             </div>
             <h3 className={styles.sectionLabel}>Section A: required for all members</h3>
             <div className={rx['dc-rows']}>{renderRows(secA, 0)}</div>
-            <details className={m29.sectionB} open={mobile === true} style={{ marginTop: 16 }}>
+            {secB.length > 0 && <details className={m29.sectionB} open={mobile === true} style={{ marginTop: 16 }}>
               <summary>Section B: mobile kitchen members only{mobile === undefined ? ' (only for food trucks and trailers)' : ''}</summary>
               <p className={styles.muted} style={{ margin: '8px 0 12px' }}>{mobile === false ? 'Your plan is not a mobile kitchen, so these are not required. Send them only if Flavors asks.' : 'For food trucks, trailers and mobile food service operators, in addition to Section A.'}</p>
               <div className={rx['dc-rows']}>{renderRows(secB, secA.length)}</div>
               <p className={styles.muted} style={{ margin: '12px 0 0' }}>Licence plate number: enter it in your profile or include it in your vehicle registration document.</p>
-            </details>
+            </details>}
           </ModuleCard>
         );
       })()}
@@ -223,7 +229,8 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
           <label className={rx['modal-field']} htmlFor="avenue-doc-type">Type
             <select id="avenue-doc-type" value={docType || ''} onChange={e => setDocType(e.target.value ? (e.target.value as DocType) : undefined)} required>
               <option value="">Choose a type</option>
-              {DOC_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+              {/* The value is the SharePoint DocType choice; the text is the checklist's name for it (the COI is the choice "Liability insurance"). */}
+              {DOC_TYPES.map(t => <option key={t} value={t}>{docLabel(t)}</option>)}
             </select>
           </label>
           {!(onbByType(docType) && onbByType(docType)!.noExpiry) && <div className={rx['modal-row']}>
@@ -238,7 +245,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
             <input id="avenue-doc-file" ref={fileInput} type="file" accept={ALLOWED_EXTENSIONS.map(x => `.${x}`).join(',')} onChange={e => setFile(e.target.files && e.target.files[0] ? e.target.files[0] : undefined)} required />
           </label>
           <div style={{ marginBottom: 12 }}><ErrorBar error={errors.length ? errors.join(' ') : undefined} onDismiss={() => setErrors([])} /></div>
-          <button type="submit" className={rx['primary-button']} disabled={sending}>{sending ? 'Sending…' : 'Send document'}</button>
+          <button type="submit" className={rx['primary-button']} disabled={sending}>{sending ? <><WaveLoader />Sending…</> : 'Send document'}</button>
         </form>
       </ModuleCard>
 
@@ -257,7 +264,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
               <div className={rx['module-booking-list']}>
                 {current.map(c => (
                   <ModuleRow key={c.submission.submissionId} avatar={c.submission.docType.charAt(0)} tone={c.dateState === 'current' ? 'teal' : c.dateState === 'expiring' ? 'gold' : 'slate'}
-                    title={c.submission.docType}
+                    title={docLabel(c.submission.docType)}
                     sub={c.review === 'uploading' ? 'Uploading…'
                       : c.review === 'received' && c.submission.verified ? 'Verified by Flavors.'
                       : c.review === 'received' && c.submission.fromRecord ? 'On file with Flavors. Waiting for verification.'
@@ -265,7 +272,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
                       : c.review === 'not-accepted' ? (c.reviewNote || 'Not accepted. Please send it again.')
                       : 'Being processed.'}
                     time={`${c.dateState === 'expired' ? 'Expired' : 'Expires'} ${formatDate(c.submission.expiryDate)}`}
-                    status={c.dateState === 'current' ? 'Current' : c.dateState === 'expiring' ? 'Expiring soon' : 'Expired'} statusTone={c.dateState === 'current' ? 'ok' : c.dateState === 'expiring' ? 'wait' : 'bad'}
+                    status={c.dateState === 'current' ? (c.submission.verified ? 'Current' : 'Waiting') : c.dateState === 'expiring' ? 'Expiring soon' : 'Expired'} statusTone={c.dateState === 'current' ? (c.submission.verified ? 'ok' : 'wait') : c.dateState === 'expiring' ? 'wait' : 'bad'}
                     extra={c.dateState === 'expired' ? <span>You cannot book until a current one is on file. Send a renewal above.</span> : undefined} />
                 ))}
               </div>
@@ -273,7 +280,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
                 <details className={styles.history} style={{ marginTop: 14 }}>
                   <summary>Earlier uploads ({history.length})</summary>
                   <div className={rx['module-booking-list']} style={{ marginTop: 10 }}>
-                    {history.map(d => <ModuleRow key={d.submissionId} avatar={d.docType.charAt(0)} tone="slate" title={d.docType} sub={`Issued ${formatDate(d.issueDate)} · expired or replaced ${formatDate(d.expiryDate)}`} />)}
+                    {history.map(d => <ModuleRow key={d.submissionId} avatar={d.docType.charAt(0)} tone="slate" title={docLabel(d.docType)} sub={`Issued ${formatDate(d.issueDate)} · expired or replaced ${formatDate(d.expiryDate)}`} />)}
                   </div>
                 </details>
               )}
@@ -285,7 +292,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
       {!staffUpload && docs.data && flags.data && (
         <details className={s.dcGuide}>
           <summary>Step-by-step compliance check</summary>
-          <ComplianceWizard source={source} docs={docs.data} flags={flags.data} required={required.data || []} today={today} onSent={() => { docs.reload(); flags.reload(); }} />
+          <ComplianceWizard source={source} docs={docs.data} flags={flags.data} required={(required.data && required.data.listed) || []} today={today} onSent={() => { docs.reload(); flags.reload(); }} />
         </details>
       )}
     </div>

@@ -4,6 +4,7 @@
 // The two duplicate lines in the document (items 8 and 9 repeat the FSM certificate and card) are shown once each.
 
 import type { DocType, IMyMembership } from './contracts';
+import { wizardSteps } from './compliance';
 
 export type OnbSection = 'A' | 'B';
 
@@ -51,6 +52,23 @@ export const ONB_DOCS: IOnbDoc[] = [
 
 export const docsFor = (section: OnbSection): IOnbDoc[] => ONB_DOCS.filter(d => d.section === section);
 export const onbByType = (t: string | undefined): IOnbDoc | undefined => ONB_DOCS.filter(d => d.type === t)[0];
+
+/**
+ * The ONE required-documents set for Home, Documents and the profile: the active rows of AvenueRequiredDocTypes (`listed`),
+ * each with its checklist wording when ONB_DOCS has that type (otherwise its own name, Section A). The bundled checklist
+ * (ONB_DOCS) is used only when that read failed (`listed` undefined); an empty list means Flavors requires nothing yet.
+ */
+export function requiredDocs(listed: DocType[] | undefined): IOnbDoc[] {
+  if (!listed) { return ONB_DOCS; }
+  const help = (t: DocType): string => (wizardSteps().filter(x => x.item.type === t)[0] || { item: { help: '' } }).item.help;
+  return listed.map(t => onbByType(t) || { key: t.toLowerCase().replace(/[^a-z0-9]+/g, '-'), type: t, section: 'A' as OnbSection, label: t, help: help(t) });
+}
+
+/** The documents that count for this member: Section A, plus Section B only for a mobile kitchen. */
+export const countedDocs = (docs: IOnbDoc[], mobile: boolean | undefined): IOnbDoc[] => docs.filter(d => d.section === 'A' || mobile === true);
+
+/** Required types for this member, as counted on Home, Documents and the profile. */
+export const requiredTypesFor = (listed: DocType[] | undefined, m: IMyMembership | undefined): DocType[] => countedDocs(requiredDocs(listed), isMobileMember(m)).map(d => d.type);
 
 const MOBILE: RegExp = /mobile|truck|trailer/i;
 

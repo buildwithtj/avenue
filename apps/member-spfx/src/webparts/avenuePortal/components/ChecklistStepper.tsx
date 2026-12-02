@@ -3,6 +3,7 @@ import type { Answer } from '../../../avenue/checkin';
 import type { IChecklistQuestion } from '../../../avenue/contracts';
 import { motionAllowed } from './gsapMotion';
 import rx from './Ref.module.scss';
+import { WaveLoader } from './Loaders';
 
 export interface IChecklistStepperProps {
   questions: IChecklistQuestion[];
@@ -125,7 +126,7 @@ export default function ChecklistStepper(props: IChecklistStepperProps): React.R
           {questions.some(x => answers[x.id] === 'No') && <p className={rx['cl-hint']}>Flavors can see every answer, including the ones marked No.</p>}
           <div className={rx['cl-nav']}>
             <button type="button" className={rx['secondary-button']} onClick={() => go(total - 1, -1)} disabled={total === 0}>Back</button>
-            <button type="button" className={rx['primary-button']} onClick={props.onSend} disabled={props.sending || !props.canSend || answered < total}>{props.sending ? 'Sending…' : 'Send checklist'}</button>
+            <button type="button" className={rx['primary-button']} onClick={props.onSend} disabled={props.sending || !props.canSend || answered < total}>{props.sending ? <><WaveLoader />Sending…</> : 'Send checklist'}</button>
           </div>
         </div>
       )}

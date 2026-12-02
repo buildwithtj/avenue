@@ -1,5 +1,6 @@
 import * as React from 'react';
 import r from './Ref.module.scss';
+import { Media } from './Media';
 import { homeImage, siteLogoDot, siteLogoRatio, siteLogoSans, siteLogoSerif, siteLogoViewBox } from '../assets';
 
 // Reference console building blocks (markup lifted from https://culina-rust.vercel.app/; classes in Ref.module.scss).
@@ -170,32 +171,14 @@ export function EmptyState(props: { icon?: string; title: string; sub?: string; 
   );
 }
 
-/** Home photo card in the reference's card language: fixed aspect ratio (no layout shift), soft scrim, eyebrow, caption and a quiet action.
- *  The picture comes from ONE constant (assets/index.ts: homeImage); a neutral tile shows if it cannot load. */
-export function HomeImageCard(props: { facility: string; onBook?: () => void }): React.ReactElement {
-  const [failed, setFailed] = React.useState<boolean>(false);
-  return (
-    <section className={r['photo-card']} aria-label={`Your kitchen at ${props.facility}`} data-failed={failed ? '1' : undefined}>
-      {!failed && <img className={r['photo-img']} src={homeImage} alt={`The dining room at ${props.facility}`} loading="lazy" decoding="async" width={960} height={600} onError={() => setFailed(true)} />}
-      <div className={r['photo-scrim']} aria-hidden="true" />
-      <div className={r['photo-copy']}>
-        <span className={`${r.eyebrow} ${r['photo-eyebrow']}`}>Your kitchen</span>
-        <b>Your kitchen at {props.facility}</b>
-        {props.onBook && <button type="button" className={r['photo-action']} onClick={props.onBook}>Book kitchen time<RefIcon name="arrow-up-right" size={14} /></button>}
-      </div>
-    </section>
-  );
-}
-
 /** Home hero: the kitchen photo at the very top with the greeting and the primary action over a dark-to-clear scrim (white text on the scrim is AA).
  *  Fixed aspect ratio (no layout shift); the photo is the page's first paint so it loads eagerly. Same constant as HomeImageCard (assets: homeImage). */
 export function HomeHero(props: { facility: string; eyebrow: string; title: string; lede?: string; pill?: string; onBook?: () => void; children?: React.ReactNode }): React.ReactElement {
-  const [failed, setFailed] = React.useState<boolean>(false);
   const ref = React.useRef<HTMLElement>(null);
   // No scroll listener: the phone photo is pinned (CSS sticky) and never transforms while scrolling; --hero-p was written every frame and nothing used it.
   return (
-    <section ref={ref} className={r.hero} aria-label={`Your kitchen at ${props.facility}`} data-failed={failed ? '1' : undefined}>
-      {!failed && <img className={r['hero-img']} src={homeImage} alt={`The dining room at ${props.facility}`} decoding="async" width={1280} height={560} onError={() => setFailed(true)} />}
+    <section ref={ref} className={r.hero} aria-label={`Your kitchen at ${props.facility}`}>
+      <Media src={homeImage} size="fill" tone="dark" eager alt={`The dining room at ${props.facility}`} />
       <div className={r['hero-blur']} aria-hidden="true" />
       <div className={r['hero-scrim']} aria-hidden="true" />
       <div className={r['hero-copy']}>

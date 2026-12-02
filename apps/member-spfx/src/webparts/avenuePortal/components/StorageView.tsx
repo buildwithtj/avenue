@@ -7,6 +7,7 @@ import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSour
 import { toast, celebrate } from './feedback';
 import rx from './Ref.module.scss';
 import { ModuleCard } from './RefUi';
+import { WaveLoader } from './Loaders';
 import { Empty, RequestStatus, useLoad, LoadError } from './ui';
 
 export interface IStorageViewProps { source: AvenueReadSource; facilityId: string }
@@ -53,7 +54,7 @@ export default function StorageView(props: IStorageViewProps): React.ReactElemen
             : <p>Price on request. Flavors replies with a price.</p>}
         </div>
         {error && <p className={s.cwErr} role="alert">{error}</p>}
-        <div className={s.cwActions}><button type="submit" className={s.cwYes} disabled={busy}>{busy ? 'Sending…' : 'Send request'}</button></div>
+        <div className={s.cwActions}><button type="submit" className={s.cwYes} disabled={busy}>{busy ? <><WaveLoader />Sending…</> : 'Send request'}</button></div>
       </form>
       </ModuleCard>
       <ModuleCard title="Your requests">

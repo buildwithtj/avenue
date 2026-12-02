@@ -12,11 +12,13 @@ import { wellnessNames } from '../../../avenue/team';
 import s from './Site.module.scss';
 import type { CheckInKind, IChecklistQuestion, IFacility, IMyCheckIn, IMyRequest, IResource } from '../../../avenue/contracts';
 import { equipmentChips } from '../../../avenue/ui-helpers';
+import { displayTimeZone } from '../../../avenue/calendar';
 import { dateParts } from '../../../avenue/home';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
 import rx from './Ref.module.scss';
 import { ModuleCard, ModuleRow, RefIcon } from './RefUi';
 import { Empty, ErrorBar, useLoad } from './ui';
+import { Skeleton } from './Loaders';
 
 export interface ICheckInViewProps {
   source: AvenueReadSource;
@@ -41,7 +43,7 @@ interface ICheckInData {
 // for the author's own approved booking, whatever this screen sends. A "No" has no automatic consequence (CHK-05): Flavors sees it.
 export default function CheckInView(props: ICheckInViewProps): React.ReactElement {
   const { source, facility } = props;
-  const tz: string = facility.timeZone;
+  const tz: string = displayTimeZone(facility);
   const data = useLoad<ICheckInData>(async () => {
     const [bookings, questions, history, roster] = await Promise.all([
       source.listMyRequests(), source.listChecklistQuestions(), source.listMyCheckIns(),
@@ -95,7 +97,7 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
     );
   }
   if (!data.data) {
-    return <div className={rx['ref-skeleton']} role="status" aria-label="Loading check-in" />;
+    return <Skeleton label="Loading check-in" shape="rows" />;
   }
 
   const now: number = Date.now();
@@ -107,6 +109,8 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
   const structured: boolean = activeKind !== 'Wellness' && isStructured(questions);
   const prog = progress(questions, answers);
   const chosen: IMyRequest | undefined = byId.get(bookingId);
+  // Exit is only for a booking that has started (checklistAllowed uses the same start); the window is otherwise unchanged.
+  const exitTooEarly: boolean = activeKind === 'Exit' && !!chosen && Date.parse(chosen.startUtc) > now;
   const closesIn: number | undefined = chosen && activeKind !== 'Exit' ? checkInCountdown(chosen.startUtc, now, facility.earlyEntryMinutes ?? 30) : undefined;
   const history: IMyCheckIn[] = data.data.history.concat(justSent.filter(j => !data.data!.history.some(h => h.submissionId === j.submissionId)));
   const found = activeKind === 'Wellness' ? {} : sentFor(history, bookingId, activeKind);
@@ -126,7 +130,7 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
   };
 
   const send = (st?: IStructuredState): void => {
-    if (inFlight.current || sending || !bookingId || (!st && !prog.complete)) { return; }
+    if (inFlight.current || sending || !bookingId || (!st && !prog.complete) || (activeKind === 'Exit' && chosen && Date.parse(chosen.startUtc) > Date.now())) { return; }
     inFlight.current = true;
     setSending(true);
     setError(undefined);
@@ -184,6 +188,8 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
                 </div>
               )}
             </div>
+          ) : exitTooEarly && chosen ? (
+            <Empty>The exit checklist opens when this booking starts, at {dateParts(chosen.startUtc, chosen.endUtc, tz).time.split(' - ')[0]}.</Empty>
           ) : questions.length === 0 ? (
             <Empty>Flavors has not set up the {activeKind.toLowerCase()} checklist yet.</Empty>
           ) : (

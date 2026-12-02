@@ -3,7 +3,7 @@
 // already the privacy-safe shape: the member display name is the only person data (existing rule), never more.
 
 import type { ICalendarEntry, IFacility, IResource } from './contracts';
-import { addDays, localTime, zonedToUtc } from './calendar';
+import { addDays, displayTimeZone, localTime, zonedToUtc } from './calendar';
 
 /** Used when the facility does not set minPrepTables (agreed 11 Nov 2026). */
 export const DEFAULT_MIN_PREP_TABLES: number = 2;
@@ -67,6 +67,26 @@ export function unitStatus(unitId: string, startUtc: string, endUtc: string, bus
     }
   }
   return { free: false, takenUntilUtc: new Date(until).toISOString() };
+}
+
+export interface IBusyRange { startMs: number; endMs: number }
+
+/**
+ * One unit's bookings that touch the window [fromUtc, toUtc) (a device-local day), whole-facility bookings included, sorted and
+ * merged where they overlap or touch. Times are the real booking times, NOT clipped to the window, so a range crossing midnight
+ * keeps its real start or end (the text says "until 2:00 AM" / "from 10:00 PM"). The quiet gap around bookings is not shown here.
+ */
+export function unitBusyRanges(unitId: string, busy: BusyMap, fromUtc: string, toUtc: string): IBusyRange[] {
+  const a: number = Date.parse(fromUtc);
+  const b: number = Date.parse(toUtc);
+  const list: IBusyRange[] = (busy.get(unitId) || []).concat(busy.get(WHOLE_FACILITY_KEY) || [])
+    .filter(x => x.startMs < b && x.endMs > a).map(x => ({ startMs: x.startMs, endMs: x.endMs })).sort((x, y) => x.startMs - y.startMs);
+  const out: IBusyRange[] = [];
+  for (const r of list) {
+    const last: IBusyRange | undefined = out[out.length - 1];
+    if (last && r.startMs <= last.endMs) { last.endMs = Math.max(last.endMs, r.endMs); } else { out.push({ ...r }); }
+  }
+  return out;
 }
 
 /** Names of the companies holding a unit in the window (display name only, as the calendar already shows). */
@@ -140,7 +160,7 @@ export function validateSelection(input: ISelectionInput): ISelectionResult {
   const { mode, units, busy, facility, startUtc, endUtc } = input;
   const problems: string[] = [];
   const unavailable: ISelectionResult['unavailable'] = [];
-  const tz: string = facility.timeZone;
+  const tz: string = displayTimeZone(facility);
   const title = (id: string): string => (units.filter(u => u.resourceId === id)[0] || { title: id }).title;
   const taken = (id: string, name: string, tail: string): void => {
     const st: IUnitStatus = unitStatus(id, startUtc, endUtc, busy);

@@ -119,10 +119,6 @@ export function useCalendarDay(source: AvenueReadSource, day: string, days: numb
   return { entries: ready ? state.entries : [], ready, failed: ready && state.failed, reload: () => setTick(t => t + 1) };
 }
 
-export function SkeletonBlock(props: { height?: number; label?: string }): React.ReactElement {
-  return <div className={styles.skeleton} style={{ height: props.height || 64 }} role="status" aria-label={props.label || 'Loading'} />;
-}
-
 type ReadStore = Partial<Pick<AvenueReadSource, 'listMyNoticeReads' | 'markNoticesRead'>>;
 // One server read per source per page load; resolves false when the AvenueNoticeReads list is missing or unreadable.
 const serverReads: WeakMap<object, Promise<boolean>> = new WeakMap();

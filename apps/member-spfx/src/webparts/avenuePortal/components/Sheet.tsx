@@ -20,12 +20,16 @@ export function Sheet(props: { title: string; onClose: () => void; children: Rea
   const panel: React.RefObject<HTMLDivElement> = React.useRef<HTMLDivElement>(null);
   // Closing plays the exit animation first (200 ms), then tells the parent; with reduced motion it closes at once.
   const [closing, setClosing] = React.useState<boolean>(false);
-  const parentClose = props.onClose;
+  // The parent's onClose is usually a new arrow on every render. Read it through a ref so onClose stays stable: otherwise the
+  // focus effect below re-ran on each keystroke in a sheet with a controlled input, moved focus to the panel, and only the
+  // first character reached the field ("gaptest cancel" was sent as "g").
+  const parentClose: React.MutableRefObject<() => void> = React.useRef(props.onClose);
+  parentClose.current = props.onClose;
   const onClose = React.useCallback((): void => {
-    if (reduced) { parentClose(); return; }
+    if (reduced) { parentClose.current(); return; }
     setClosing(true);
-    window.setTimeout(parentClose, 200);
-  }, [reduced, parentClose]);
+    window.setTimeout(() => parentClose.current(), 200);
+  }, [reduced]);
   // Modal: the page behind does not scroll while a sheet is open.
   React.useEffect(() => {
     const h: HTMLElement = document.documentElement; const b: HTMLElement = document.body;

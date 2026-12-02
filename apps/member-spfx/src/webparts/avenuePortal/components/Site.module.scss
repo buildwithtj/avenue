@@ -24,7 +24,7 @@ $serif: var(--av-heading-font);
   min-height: 60vh;
   position: relative;
   scroll-padding-top: calc(var(--bar-h) + 24px);
-  &[data-size='phone'] { --bar-h: 52px; --tab-h: 62px; --label-w: 132px; }
+  &[data-size='phone'] { --bar-h: 52px; --label-w: 132px; }
 }
 
 .container { max-width: 1240px; margin: 0 auto; padding: 0 32px; width: 100%; box-sizing: border-box; }
@@ -168,8 +168,6 @@ $serif: var(--av-heading-font);
 .okBar { display: flex; justify-content: space-between; gap: 12px; align-items: center; background: var(--av-ok-tint); color: var(--av-ok); padding: 12px 16px; border-radius: 4px; margin: 16px 0; font-weight: 600; }
 .errorPanel { background: var(--av-bad-tint); color: var(--av-bad); border-radius: 4px; padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 16px 0; }
 
-.skeleton { background: linear-gradient(90deg, #EAE6DB 25%, #F3F0E7 50%, #EAE6DB 75%); background-size: 200% 100%; border-radius: 12px; animation: shimmer 1.4s linear infinite; margin: 16px 0; }
-.skeletonDark { background: linear-gradient(90deg, #0B3A47 25%, #1F2D48 50%, #0B3A47 75%); background-size: 200% 100%; }
 
 // ---- Status dots / pills ----
 .statusPill { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; white-space: nowrap; i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; } }
@@ -203,7 +201,6 @@ $serif: var(--av-heading-font);
 .artTile { display: inline-grid; place-items: center; border-radius: 12px; flex: none; overflow: hidden; }
 .art_xs { width: 36px; height: 30px; border-radius: 8px; } .art_sm { width: 56px; height: 46px; } .art_md { width: 96px; height: 76px; } .art_lg { width: 160px; height: 120px; }
 .art { width: 100%; height: 100%; display: block; }
-.artPhoto { width: 100%; height: 100%; object-fit: cover; }
 .tileA { background: #F1E6C8; --art-1: #FBF6E6; --art-2: #D9C07A; } .tileB { background: #E3ECEE; --art-1: #F1F4F9; --art-2: #9FB0CC; } .tileC { background: #E8E1D2; --art-1: #FBF8F0; --art-2: #CDBF9F; } .tileD { background: #D5E6E8; --art-1: #EEF7F8; --art-2: #8DB9BE; }
 .aLine { stroke: var(--art-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; fill: none; }
 .aBody { fill: var(--art-1); } .aShade { fill: var(--art-2); } .aHot { fill: var(--art-hot); stroke: none; } .aHotTint { fill: var(--art-hot-tint); }
@@ -255,7 +252,7 @@ $serif: var(--av-heading-font);
 .chipBar { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 
 .stepper { display: flex; align-items: center; gap: 10px; b { min-width: 24px; text-align: center; font-size: 20px; } }
-.diningStrip { display: flex; gap: 16px; align-items: center; margin-bottom: 14px; img { width: 140px; height: 74px; object-fit: cover; border-radius: 12px; } p { margin: 0; color: $mutedOnInk; } }
+.diningStrip { display: flex; gap: 16px; align-items: center; margin-bottom: 14px; p { margin: 0; color: $mutedOnInk; } }
 .messages { min-height: 0; }
 .suggest { background: #3A1F28; border-left: 4px solid #5B6370; color: #F8DDE2; margin: 0 0 8px; padding: 10px 14px; border-radius: 0 10px 10px 0; font-weight: 600; }
 .hintOnDark { color: $mutedOnInk; }
@@ -316,7 +313,6 @@ $serif: var(--av-heading-font);
 @keyframes settle { 0% { transform: scaleX(.4); opacity: .4; } 60% { transform: scaleX(1.05); opacity: 1; } 100% { transform: scaleX(1); } }
 @keyframes grow { from { transform: scaleX(.2); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
 @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-@keyframes shimmer { to { background-position: -200% 0; } }
 @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.8); } }
 @keyframes flicker { 0%, 100% { transform: scaleY(1) scaleX(1); } 35% { transform: scaleY(1.18) scaleX(.9); } 70% { transform: scaleY(.9) scaleX(1.08); } }
 @keyframes steam { 0%, 100% { opacity: .3; transform: translateY(2px); } 50% { opacity: .9; transform: translateY(-4px); } }
@@ -411,7 +407,6 @@ body, .site { -webkit-font-smoothing: antialiased; }
 // Phone: the footer alone clears the fixed tab bar (and the iPhone home indicator); the page adds no second gap.
 [data-size='phone'] .siteFooter { padding-bottom: calc(18px + var(--tab-h) + env(safe-area-inset-bottom, 0px)); .footGrid { grid-template-columns: 1fr 1fr; } }
 // Book: also clear the fixed Review request bar that sits on the tab bar.
-.site[data-size='phone']:has([data-section='book']:not([hidden])) .siteFooter { padding-bottom: calc(18px + var(--tab-h) + 64px + env(safe-area-inset-bottom, 0px)); }
 .brand:focus-visible { outline: 2px solid $citrus; outline-offset: 4px; border-radius: 6px; }
 
 // ---- v2.1: landing page bands ----
@@ -578,63 +573,16 @@ body, .site { -webkit-font-smoothing: antialiased; }
 }
 
 .bkHead { display: grid; gap: 4px; padding-bottom: 14px; border-bottom: 1px solid $line; h2 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; margin: 0; } p { margin: 0; color: $subtle; font-size: 15px; } }
-.bkKey { list-style: none; margin: 6px 0 0; padding: 0; display: flex; gap: 16px; font-size: 12px; color: $subtle; li { display: flex; align-items: center; gap: 6px; } i { width: 18px; height: 8px; display: inline-block; } }
-.bkKeyBusy, .bkBusy { background: repeating-linear-gradient(135deg, #9AA5B1 0 3px, #C8CFD6 3px 6px); }
-.bkKeyWin { background: $citrus; }
 .bkGroup { margin-top: 22px; h3 { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: $subtle; margin: 0 0 4px; } }
-.bkUnits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); column-gap: 24px;
-  li { border-bottom: 1px solid $line; padding: 12px 0; display: grid; gap: 8px; } }
-.bkUnitBtn {
-  display: grid;
-  gap: 12px;
-  align-items: center;
-  width: 100%;
-  font: inherit;
-  text-align: left;
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  color: $text;
-  .artTile { width: 56px; height: 44px; }
-  &:disabled { cursor: not-allowed; }
-}
 .bkUnitText {
   strong { font-size: 16px; }
   em { font-style: normal; font-size: 13px; color: $subtle; }
 }
-.bkFree { color: #0F4C5C !important; font-weight: 700; }
-.bkTaken { color: #9B2C2C !important; font-weight: 700; }
-.bkTick { width: 30px; height: 30px; border: 1.5px solid $ink; display: grid; place-items: center; color: $ink; font-size: 16px; }
-.bkUnitOn .bkTick { background: $ink; color: #fff; }
-.bkUnitOn .bkUnitText strong { color: $ink; }
-.bkUnitOff .bkUnitBtn { opacity: .55; }
-.bkBar {
-  position: relative;
-  display: block;
-  background: #E3ECEE;
-  overflow: hidden;
-  i { position: absolute; top: 0; bottom: 0; }
-}
-.bkWin { background: $citrus; opacity: .85; }
-.bkMove {
-  justify-self: start;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  color: $ink;
-  background: none;
-  border: 0;
-  border-bottom: 1.5px solid $citrus;
-  padding: 2px 0;
-}
-.bkMoveNone { font-size: 13px; color: $subtle; }
 [data-size='phone'], [data-size='mid'] {
   .bk { grid-template-columns: 1fr; border-top: 0; }
   .bkSide { position: static; border-right: 0; padding: 4px 0 20px; border-bottom: 2px solid $ink; .bfSlots { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   .bkMain { padding: 16px 0 24px; }
-  .bkUnits { grid-template-columns: 1fr; }
-}
+  }
 [data-size='phone'] {  .bkHead h2 { font-size: 22px; } }
 
 // =====================================================================================================================
@@ -652,10 +600,10 @@ $mono: var(--av-font);
 @keyframes v3Glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(201, 162, 77, .55); } 50% { box-shadow: 0 0 0 6px rgba(201, 162, 77, 0); } }
 @keyframes v3Steam { 0% { opacity: 0; transform: translateY(2px) scaleY(.8); } 50% { opacity: .9; } 100% { opacity: 0; transform: translateY(-6px) scaleY(1.1); } }
 @keyframes v3Slide { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
-.bkUnits li, .threeGrid li, .bkDays button {
+.threeGrid li, .bkDays button {
   animation: v3Rise .45s var(--av-ease) backwards; }
 @for $i from 1 through 12 {
-  .bkUnits li:nth-child(#{$i}), .agendaList li:nth-child(#{$i}), .mcList li:nth-child(#{$i}), .pieceGrid li:nth-child(#{$i}), .compactList li:nth-child(#{$i}), .threeGrid li:nth-child(#{$i}), .feedList > :nth-child(#{$i}) { animation-delay: #{$i * .04}s; }
+  .agendaList li:nth-child(#{$i}), .mcList li:nth-child(#{$i}), .pieceGrid li:nth-child(#{$i}), .compactList li:nth-child(#{$i}), .threeGrid li:nth-child(#{$i}), .feedList > :nth-child(#{$i}) { animation-delay: #{$i * .04}s; }
   .bfSlots > :nth-child(#{$i}), .bkDays button:nth-child(#{$i}) { animation-delay: #{$i * .015}s; }
 }
 
@@ -666,11 +614,6 @@ $mono: var(--av-font);
   letter-spacing: .01em;
   transition: transform .15s var(--av-ease), background .2s, box-shadow .2s, color .2s;
   &:active:not(:disabled) { transform: scale(.96); }
-}
-.btnCitrus {
-  box-shadow: 0 2px 0 #A8853A;
-@media (hover: hover) { &:hover:not(:disabled) { box-shadow: 0 4px 0 #A8853A; transform: translateY(-2px); } }
-  &:active:not(:disabled) { box-shadow: 0 0 0 #A8853A; transform: translateY(2px); }
 }
 .btnInk { box-shadow: 0 2px 0 #072C36; }
 
@@ -745,18 +688,6 @@ $mono: var(--av-font);
   min-width: 0;
   strong { flex: none; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   em { flex: none; font-family: $mono; font-size: 13px !important; }
-}
-.leader { flex: 1; min-width: 16px; border-bottom: 2px dotted #B9C3CA; transform: translateY(-4px); }
-.bkUnits li { transition: background .2s; padding-left: 6px; padding-right: 6px;@media (hover: hover) { &:hover { background: rgba(15, 76, 92, .035); } } }
-.bkUnitOn { background: linear-gradient(90deg, rgba(201, 162, 77, .14), transparent 70%); box-shadow: inset 3px 0 0 $citrus; }
-.bkTick { border-radius: 6px; transition: transform .2s var(--av-ease), background .2s; }
-.bkUnitOn .bkTick { animation: v3Pop .3s var(--av-ease); }
-.bkBar { height: 10px; border-radius: 2px; }
-.bkScale { display: flex; justify-content: space-between; margin: 14px 0 -8px; font-family: $mono; font-size: 12px; color: $subtle; span { position: relative; } }
-.bkMove {
-  cursor: pointer;
-  font-family: $mono;
-  &::before { content: '↻ '; }
 }
 .bfPrep { border-radius: 4px; border: 1.5px dashed var(--av-border-strong); background: #fff; }
 
@@ -858,9 +789,6 @@ $pageEase: cubic-bezier(.22, 1, .36, 1);     // calm settle for the page
 @keyframes smDraw { from { stroke-dashoffset: 40; } }
 @keyframes smShake { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }
 @keyframes smBurst { 0% { opacity: 1; transform: translateY(-34px) scaleY(.4); } 100% { opacity: 0; transform: translateY(-60px) scaleY(1); } }
-.waitDots i { display: inline-block; width: 5px; height: 5px; margin-left: 4px; border-radius: 50%; background: $subtle; animation: dotBounce 1.2s ease-in-out infinite; &:nth-child(2) { animation-delay: .15s; } &:nth-child(3) { animation-delay: .3s; } }
-@keyframes dotBounce { 0%, 80%, 100% { transform: translateY(0); opacity: .4; } 40% { transform: translateY(-4px); opacity: 1; } }
-.btnSpin { width: 14px; height: 14px; margin-right: 8px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; display: inline-block; animation: smRotate .8s linear infinite; }
 
 // toasts
 .toasts { position: fixed; left: 50%; bottom: calc(var(--tab-h) + 72px); transform: translateX(-50%); z-index: 95; display: grid; gap: 8px; width: min(420px, calc(100vw - 32px)); pointer-events: none; }
@@ -928,12 +856,10 @@ $ink2d: #0B3A47;
 .hxTitle { font-size: clamp(40px, 4.6vw, 62px) !important; font-weight: 800; color: $text; margin: 0 0 16px !important; }
 .hxLede { margin: 0 0 28px; font-size: 18px; color: $subtle; max-width: 46ch; }
 .hxMedia { position: relative; min-height: 100%; }
-.hxPhoto { position: absolute; inset: 0; background-size: cover; background-position: center; clip-path: polygon(10% 0, 100% 0, 100% 100%, 0 100%); }
 .hxMedia::after { content: ''; position: absolute; left: 0; bottom: 36px; width: 40%; height: 6px; background: $citrus; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); }
 [data-size='phone'], [data-size='mid'] {
   .hx { grid-template-columns: 1fr; min-height: 0; }
   .hxMedia { order: -1; height: 210px; }
-  .hxPhoto { clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%); }
   .hxMedia::after { display: none; }
   .hxText { padding: 8px 16px 28px; justify-content: flex-start; }
   .hxInner { width: 100%; }
@@ -1061,7 +987,7 @@ $ink2d: #0B3A47;
 .lpLabel { font-size: 13px; }
 .kbLive { font-size: 13px; }
 // Monospace stays on order tickets and time readouts only; elsewhere tabular figures.
-.lpMeta, .bkScale, .kbCount, .wkBody strong, .wkRail time span, .bkUnitText em, .bkMove { font-family: inherit !important; font-variant-numeric: tabular-nums; }
+.lpMeta, .kbCount, .wkBody strong, .wkRail time span, .bkUnitText em { font-family: inherit !important; font-variant-numeric: tabular-nums; }
 
 .dayTrack .dtPast { background: repeating-linear-gradient(90deg, #F4F6F7 0 6px, #EEF2F4 6px 12px); }
 // Hero photo parallax moves the image inside its frame, never the frame (no gap above it).
@@ -1069,7 +995,6 @@ $ink2d: #0B3A47;
 // Phone: the notifications menu spans the screen under the bar instead of hanging off the left edge.
 [data-size='phone'] .bellMenu { position: fixed; left: 12px; right: 12px; top: calc(var(--bar-h) + 8px); width: auto; max-width: none; transform-origin: top center; }
 // Equipment rows: the name shortens (ellipsis) before the status ever leaves the screen.
-.bkUnitBtn { grid-template-columns: auto minmax(0, 1fr) auto; }
 .bkUnitText strong { flex: 0 1 auto; min-width: 0; max-width: none; }
 // No horizontal scrollbar while a page slides in.
 .main { overflow-x: clip; }
@@ -1087,15 +1012,18 @@ $ink2d: #0B3A47;
   --label-w: 188px;
   border-radius: 0 !important;
   font-family: var(--av-font);
-  font-size: 17px;
-  line-height: 1.55;
+  font-size: 16px;
+  line-height: 1.5;
   font-optical-sizing: auto;
 }
 [data-size='phone'] { font-size: 16px; }
 .site button, .site input, .site select, .site textarea { font-family: inherit; }
 // headings: heavy, tight
-.site :where(h1, h2, h3), .pageTitle, .hxTitle, .bfTitle, .display, .lpHead, .kbHead h2, .wkHead h2, .bkHead h2, .splitHead h2, .secHead h2, .sheetTitle {
-  font-family: var(--av-font) !important; font-weight: 800; letter-spacing: -.012em; }
+// 1.17.18: no `.site :where(h1, h2, h3)` here: with !important it forced Fraunces on every label-style h3 (Review labels, Book
+// category names); the heading font comes from the plain `.site :where(h1, h2, h3, h4)` rule, which a label can override.
+.site :where(h1, h2, h3) { font-weight: 600; letter-spacing: -.01em; }
+.pageTitle, .hxTitle, .bfTitle, .display, .lpHead, .kbHead h2, .wkHead h2, .bkHead h2, .splitHead h2, .secHead h2, .sheetTitle {
+  font-family: var(--av-heading-font) !important; font-weight: 600; letter-spacing: -.01em; }
 .hxTitle { font-size: clamp(44px, 5.2vw, 72px) !important; line-height: .98; letter-spacing: -.02em; }
 [data-size='phone'] .hxTitle, [data-size='mid'] .hxTitle { font-size: 40px !important; }
 .pageTitle { font-size: clamp(38px, 4.4vw, 60px); line-height: 1; }
@@ -1103,7 +1031,7 @@ $ink2d: #0B3A47;
 .lpHead { font-size: 26px !important; }
 // figures: tabular
 .kbCount, .lpRing b, .bkDays b, .wkRail time span, .wkBody strong, .lpMeta {
-  font-family: var(--av-font) !important; font-variant-numeric: tabular-nums; }
+  font-family: var(--av-font); font-variant-numeric: tabular-nums; }
 .kbCount { font-size: 34px; font-weight: 800; }
 
 // equipment names
@@ -1145,9 +1073,6 @@ $ink2d: #0B3A47;
   -webkit-mask: radial-gradient(circle 7px at var(--stub) 0, #0000 96%, #000) top / 100% 51% no-repeat, radial-gradient(circle 7px at var(--stub) 100%, #0000 96%, #000) bottom / 100% 51% no-repeat;
   mask: radial-gradient(circle 7px at var(--stub) 0, #0000 96%, #000) top / 100% 51% no-repeat, radial-gradient(circle 7px at var(--stub) 100%, #0000 96%, #000) bottom / 100% 51% no-repeat;
 @media (hover: hover) { &:hover { transform: translateY(-2px); box-shadow: 0 1px 0 #D9DFE3, 0 14px 26px rgba(15, 76, 92, .12); } } }
-.mbTime { display: grid; align-self: stretch; align-content: center; padding-right: 16px; border-right: 2px dashed #D3DAE0;
-  b { font-size: 20px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; } b + b { font-size: 16px; color: $subtle; font-weight: 700; }
-  em { margin-top: 4px; font-style: normal; font-size: 12px; color: $subtle; } }
 .mbBody { display: grid; gap: 6px; min-width: 0;
   strong { font-size: 15px; font-weight: 700; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } }
 .mbKit { display: flex; align-items: center; gap: 6px; .artTile { width: 36px; height: 28px; } i { font-style: normal; font-size: 12px; font-weight: 800; color: $ink; } }
@@ -1160,8 +1085,7 @@ $ink2d: #0B3A47;
 .mbEmpty { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 24px; padding: 22px 0; border-top: 1px solid $line; border-bottom: 1px solid $line; > div { flex: 1; min-width: 200px; } p { margin: 4px 0 0; color: $subtle; } }
 [data-size='phone'] {
   .mbTicket { --stub: 90px; grid-template-columns: 76px minmax(0, 1fr); gap: 14px; padding: 14px; .mbStamp { grid-column: 2; justify-self: start; transform: rotate(-3deg); } }
-  .mbTime b { font-size: 17px; } .mbTime b + b { font-size: 14px; }
-  .mbDayHead b { font-size: 22px; }
+     .mbDayHead b { font-size: 22px; }
 }
 
 // Detail sheet
@@ -1178,10 +1102,11 @@ $ink2d: #0B3A47;
   dd { margin: 2px 0 0; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; } }
 .mbdFoot { margin: 0; font-size: 13px; color: $subtle; }
 .mbdLabel { margin: 0 0 10px !important; font-size: 13px !important; font-weight: 700 !important; letter-spacing: .08em; text-transform: uppercase; color: $subtle; }
-.mbdEq { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px;
-  li { position: relative; overflow: hidden; display: flex; align-items: center; min-height: 78px; padding: 12px 16px; background: #fff; border: 1px solid $line; border-radius: 16px; box-shadow: 0 1px 3px rgba(15, 76, 92, .06); }
+.mbdEq { list-style: none; margin: 0; padding: 0; display: grid; gap: 0;
+  li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  li + li { border-top: 1px solid #e6ebee; }
 }
-.mbdEqText { display: grid; gap: 2px; min-width: 0; b { font-size: 16px; font-weight: 700; overflow-wrap: anywhere; } em { font-style: normal; font-size: 13px; color: $subtle; } }
+.mbdEqText { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; b { font-size: 16px; font-weight: 700; overflow-wrap: anywhere; } em { font-style: normal; font-size: 13px; color: $subtle; } }
 .mbdToggle { margin-top: 10px; width: 100%; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; background: transparent; font: inherit; font-weight: 700; color: var(--av-accent-deep); cursor: pointer; border-radius: 12px;
   svg { transition: transform .2s ease; } &[aria-expanded='true'] svg { transform: rotate(180deg); } }
 .mbdMsg { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1px solid $line; border-radius: 16px; padding: 14px; box-shadow: 0 1px 3px rgba(15, 76, 92, .06);
@@ -1471,7 +1396,6 @@ $ink2d: #0B3A47;
 .pdDetails { margin: 0 -20px; padding: 0 20px 14px; summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; list-style: none; &::-webkit-details-marker { display: none; } &::after { content: ''; width: 8px; height: 8px; margin-right: 4px; border-right: 2px solid $subtle; border-bottom: 2px solid $subtle; transform: rotate(45deg); transition: transform .2s var(--av-ease, ease); } &:focus-visible { outline: 2px solid $citrus; } } &[open] summary::after { transform: rotate(-135deg); } p { margin: 4px 0; font-size: 13.5px; color: $subtle; } }
 .pdSignOut { display: block; margin: 18px 20px 0; padding: 12px 0; text-align: center; border-top: 1px solid $line; color: #A4262C; font-weight: 600; text-decoration: none;@media (hover: hover) { &:hover { text-decoration: underline; } } &:focus-visible { outline: 2px solid $citrus; } }
 .pdNote { padding: 16px 20px; font-size: 14px; color: #A4262C; }
-.pdSkel { display: grid; gap: 10px; padding: 18px 20px; i { height: 44px; border-radius: 6px; background: linear-gradient(90deg, #EEF0F3 25%, #F7F8FA 50%, #EEF0F3 75%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; } }
 [data-size='phone'] { .pdSheet { width: 100vw; box-shadow: none; } .pdGlance { grid-template-columns: 1fr; > div { border-right: 0; border-bottom: 1px solid $line; padding: 10px 20px; } } }
 [data-motion='reduce'] .pdSheet, [data-motion='reduce'] .pdScrim { transition: opacity .12s linear !important; transform: none !important; }
 [data-motion='reduce'] .pdRoot[data-open='false'] .pdSheet { opacity: 0; }
@@ -1579,7 +1503,6 @@ $ink2d: #0B3A47;
 [data-size='phone'], [data-size='mid'] { .hx { grid-template-columns: 1fr; min-height: 0; } .hxMedia { height: 200px; } }
 // Book: equipment names wrap to two lines instead of being cut off; the full name is in the title too.
 .bkUnitText { flex-wrap: wrap; strong { flex: 1 1 auto; max-width: none; white-space: normal; overflow: hidden; text-overflow: clip; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } }
-.bkUnitText .leader { display: none; }
 // Book and My bookings date strips: every day is a 44 × 52 px target at least.
 .bkDays button { min-height: 52px; min-width: 44px; }
 .monthStrip li > button { min-width: 44px; min-height: 52px; scroll-snap-align: start; }
@@ -1603,7 +1526,7 @@ $ink2d: #0B3A47;
 [data-screen='xxl'] { font-size: 19px; .container, .bar { max-width: 1440px; } }
 // Touch screens: every control is at least 44 px.
 @media (pointer: coarse) {
-  .btn, .linkBtn, .chipToggle, .segmented button, .bkModes button, .ntFilters button, .link, .tab, .monthDay, .bkUnitBtn, .brand { min-height: 44px !important; }
+  .btn, .linkBtn, .chipToggle, .segmented button, .bkModes button, .ntFilters button, .link, .tab, .monthDay, .brand { min-height: 44px !important; }
   .btn { height: auto !important; }
   .iconBtn, .bell, .userChip { min-width: 44px !important; min-height: 44px !important; }
 }
@@ -1644,18 +1567,12 @@ $ink2d: #0B3A47;
 .mcHint { margin: 0 0 10px; font-size: 13px; color: $subtle; }
 
 // Book equipment rows: each unit is a card with a larger picture, full-strength name and a status pill.
-.bkUnits { row-gap: 10px; li { padding: 12px !important; border: 1px solid #D9E1E5; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(16, 42, 52, .05); } }
-.bkUnitBtn .artTile { width: 64px; height: 50px; background: #EEF3F5; }
 .bkUnitText { align-items: center !important; gap: 8px !important;
   strong { font-size: 16px; font-weight: 700; color: #14262E; line-height: 1.25; }
   em { font-family: inherit !important; font-size: 12px !important; font-weight: 700; color: #3D4F59; background: #EEF3F5; border-radius: 999px; padding: 3px 9px; white-space: nowrap; } }
 .bkUnitText em.bkFree { background: #E3F1EC; color: #0B5D4B !important; }
 .bkUnitText em.bkTaken { background: #FBE9E9; color: #9B2C2C !important; }
-.bkTick { width: 36px; height: 36px; border-radius: 10px; font-size: 18px; }
-.bkBar { height: 8px; border-radius: 999px; background: #D6E1E5; }
 .bkGroup h3 { color: #3D4F59; margin-bottom: 8px; }
-.bkUnitOff .bkUnitBtn { opacity: .7; }
-.bkUnits li.bkUnitOn { background: #FBF6EA; border-color: $citrus; box-shadow: inset 3px 0 0 $citrus; }
 
 // =====================================================================================================================
 // v6 · Redesign phase 1 (REDESIGN_AND_ADMIN_CRUD_PLAN §3–4): grid-aligned hero, compact bar, page headers everywhere,
@@ -1786,12 +1703,12 @@ $ink2d: #0B3A47;
 .mbNote { color: $subtle; margin: 0; font-size: 14px; max-width: 62ch; }
 .mbFacts { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px;
   div { border-top: 1px solid $line; padding-top: 10px; } dt { font-size: 13px; color: $subtle; } dd { margin: 2px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; } }
-.mbUsage { display: grid; gap: 8px; background: #fff; border: 1px solid $line; border-radius: 16px; padding: 18px 20px; --mb-fill: var(--av-ink); }
+.mbUsage { display: grid; gap: 8px; --mb-fill: var(--av-ink); } // part of the Plan hours card (one card level, 1.17.18): no box of its own
 .mbUsed { font-size: 18px; font-variant-numeric: tabular-nums; }
 .mbMeter { display: block; height: 10px; border-radius: 999px; background: $line; overflow: hidden;
   span { display: block; height: 100%; border-radius: 999px; background: var(--mb-fill); transition: width .4s var(--av-ease); } }
-.mbHigh { --mb-fill: #B7791F; border-color: #E6C77A; }
-.mbOver { --mb-fill: #A4262C; border-color: #A4262C; }
+.mbHigh { --mb-fill: #B7791F; }
+.mbOver { --mb-fill: #A4262C; }
 .mbOverText { color: #7A1D22; font-weight: 600; font-variant-numeric: tabular-nums; }
 .mbCompare { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .mbCard { position: relative; display: grid; gap: 8px; align-content: start; background: #fff; border: 1px solid $line; border-radius: 16px; padding: 18px;
@@ -1847,7 +1764,7 @@ $ink2d: #0B3A47;
 .bk7Usage { display: grid; gap: 4px; p { margin: 0; display: grid; gap: 2px; font-size: 15px; } span { font-size: 14px; color: $subtle; } }
 .bk7Extra { font-size: 14px; color: #8A5A00; }
 .bk7Missing { margin: 0; font-size: 14px; font-weight: 600; color: $subtle; }
-.bk7Go { width: 100%; min-height: 48px; }
+.bk7Go { width: 100%; min-height: 46px; }
 // Phone and mid: the bar is always in view, above the tab bar (whose height already includes the safe area).
 .bfBar.bk7Bar .bfBarText { display: block; }
 [data-size='mid'] .bfBar.bk7Bar { bottom: env(safe-area-inset-bottom, 0px); }
@@ -1902,7 +1819,7 @@ $ink2d: #0B3A47;
 .tkAdd:focus-within { outline: 2px solid $ink; outline-offset: 2px; }
 .tkFiles { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .tkFile { display: inline-flex; align-items: center; gap: 8px; max-width: 260px; padding: 4px 6px 4px 4px; border: 1px solid $line; border-radius: 10px; background: #fff; color: $text; text-decoration: none; min-height: 44px; box-sizing: border-box;
-  img { width: 36px; height: 36px; object-fit: cover; border-radius: 6px; } > span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 6px; background: #EEF0F3; font-size: 12px; font-weight: 700; }
+  > span:not([data-m]) { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 6px; background: #EEF0F3; font-size: 12px; font-weight: 700; }
   em { font-style: normal; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } }
 .tkRemove { flex: none; width: 32px; height: 32px; border: 0; border-radius: 999px; background: none; color: $subtle; font: inherit; font-size: 18px; cursor: pointer; }
 @media (hover: hover) { .tkRemove:hover { background: #EEF0F3; color: $text; } }
@@ -1924,6 +1841,7 @@ $rSlate: #5B6370;
 .brand { flex-direction: column; align-items: flex-start; gap: 3px; color: $ink; }
 .brandSub { display: none; }
 .link { color: $rSlate; font-weight: 600; &.linkOn { color: $ink; } }
+@media (hover: hover) { .link:hover { color: $ink; } } // 1.17.15: the ink-topbar hover (#fff) left white text on this light bar
 .userChip { background: #fff; border-color: $rLine; color: $text; }
 .avatar { background: $ink; color: #fff; }
 .topbar .bell { color: $text; background: #fff; border: 1px solid $rLine; border-radius: 50%; }
@@ -1944,7 +1862,7 @@ $rSlate: #5B6370;
 .pageHead, .pgHead { background: none !important; border: 0 !important; }
 
 // Primary buttons are teal everywhere (gold stays an accent).
-.btnCitrus { background: $ink !important; color: #fff !important; border: 1px solid $ink !important; border-radius: 7px; box-shadow: 0 2px 4px rgba(15, 76, 92, .11); }
+.btnCitrus { background: $ink !important; color: #fff !important; border: 1px solid $ink !important; border-radius: 7px; box-shadow: none; }
 .btn { border-radius: 7px; }
 
 // KPI row
@@ -2008,7 +1926,7 @@ $rSlate: #5B6370;
 .h4 > section[aria-label='Next booking detail'] { margin-top: 16px; }
 .h4 > section[aria-label='Next booking detail'] > * { border-radius: 12px; border: 1px solid #E5E7EB; box-shadow: 0 2px 8px rgba(31, 31, 31, .03); }
 .kb > .container { padding: 22px !important; }
-.site .topbar .bell { width: 36px; height: 36px; border: 1px solid #E5E7EB; border-radius: 50%; background: #fff; display: grid; place-items: center; position: relative; color: #1F1F1F;
+.site .topbar .bell { width: 44px; height: 44px; border: 1px solid #E5E7EB; border-radius: 50%; background: #fff; display: grid; place-items: center; position: relative; color: #1F1F1F;
   svg { width: 18px; height: 18px; fill: none; stroke: #1F1F1F; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } }
 
 .main { background: transparent; }
@@ -2025,7 +1943,7 @@ $rSlate: #5B6370;
 .pgBack { background: none; border: 0; padding: 0 0 8px; font: inherit; font-size: 13px; font-weight: 650; color: #0F4C5C; cursor: pointer; }
 .btn { min-height: 36px; border-radius: 7px; border: 1px solid #DDE1E3; background: #fff; color: #1F1F1F; font-size: 13px; font-weight: 600; padding: 0 13px; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
 @media (hover: hover) { .btn:hover { background: #EAF0F1; } }
-.btnCitrus { background: #0F4C5C !important; color: #fff !important; border: 1px solid #0F4C5C !important; box-shadow: 0 2px 4px rgba(15, 76, 92, .11); }
+.btnCitrus { background: #0F4C5C !important; color: #fff !important; border: 1px solid #0F4C5C !important; box-shadow: none; }
 @media (hover: hover) { .btnCitrus:hover { background: #0B3A47 !important; border-color: #0B3A47 !important; } }
 .segmented { display: inline-flex; border: 1px solid #DDE1E3; border-radius: 7px; background: #fff; padding: 2px; gap: 2px;
   button { border: 0; background: none; border-radius: 5px; height: 30px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600; color: #5B6370; cursor: pointer; }
@@ -2051,7 +1969,6 @@ $rSlate: #5B6370;
 .mbTickets { gap: 10px; }
 .mbTicket { --stub: 0px; grid-template-columns: 96px minmax(0, 1fr) auto !important; gap: 13px !important; padding: 12px !important; border: 1px solid #E9EBED !important; border-radius: 9px !important; background: #fff !important; box-shadow: none !important; clip-path: none !important; mask: none !important; }
 .mbTicket::before, .mbTicket::after { display: none !important; }
-.mbTime { border-right: 0 !important; padding-right: 0 !important; b { font-size: 13px; font-weight: 650; color: #1F1F1F; } em { font-size: 12px; color: #5B6370; font-style: normal; } }
 .mbBody strong { font-size: 13px; font-weight: 650; }
 .mbStamp { border: 0 !important; background: #EAF0F1 !important; color: #0F4C5C !important; font-size: 12px !important; font-weight: 650 !important; }
 .mbPast .mbTicket { opacity: 1; }
@@ -2081,7 +1998,7 @@ $rSlate: #5B6370;
 .attn4 > div { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #F5F0E5; border: 1px solid #E9DFC7; border-radius: 9px; padding: 12px 16px; box-sizing: border-box;
   i { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #80601E; color: #fff; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 13px; }
   strong { flex: 1 1 220px; min-width: 0; font-size: 13px; font-weight: 650; color: #1F1F1F; line-height: 1.4; overflow-wrap: anywhere; }
-  .linkBtn { flex: none; min-height: 36px; padding: 0 13px; border: 1px solid #DDE1E3; border-radius: 7px; background: #fff; color: #0F4C5C; font-weight: 650; text-decoration: none; } }
+  .linkBtn { flex: none; min-height: 44px; padding: 0 13px; border: 1px solid #DDE1E3; border-radius: 999px; background: #fff; color: #0F4C5C; font-weight: 650; text-decoration: none; } }
 .attn4 > div.attnUrgent { background: #F8E7E9; border-color: #EBC9CE; i { background: #8A2C2C; } }
 [data-size='phone'] .attn4 > div .linkBtn { width: 100%; min-height: 44px; }
 
@@ -2096,7 +2013,7 @@ $rSlate: #5B6370;
 .sheetTitle { font-size: 21px !important; letter-spacing: -.6px !important; font-weight: 650 !important; color: #1F1F1F; }
 .sheetBody { padding: 8px 22px 22px !important; font-size: 13px !important; line-height: 1.5 !important; }
 .sheetFoot { background: #fff !important; border-top: 1px solid #ECEEF0 !important; padding: 12px 22px !important; }
-.iconBtn { width: 36px; height: 36px; border-radius: 7px; }
+.iconBtn { width: 44px; height: 44px; border-radius: 50%; }
 // notices
 .ntRows { background: none !important; border: 0 !important; border-radius: 0 !important; overflow: visible !important; padding: 0 !important; display: grid !important; gap: 10px; }
 .ntRows > li { border: 0 !important; background: none !important; box-shadow: none !important; padding: 0 !important; }
@@ -2116,9 +2033,9 @@ $rSlate: #5B6370;
 @media (hover: hover) { .nmPkg:hover { border-color: #C9A24D !important; } }
 .nmItem { border: 1px solid #E9EBED !important; border-radius: 9px !important; padding: 12px 14px !important; }
 .nmCard { border: 1px solid #E9EBED !important; border-radius: 9px !important; }
-.cwYes { background: #0F4C5C !important; color: #fff !important; border: 1px solid #0F4C5C !important; border-radius: 7px !important; min-height: 36px; padding: 0 16px !important; font-size: 13px !important; font-weight: 600; box-shadow: 0 2px 4px rgba(15, 76, 92, .11); }
+.cwYes { background: #0F4C5C !important; color: #fff !important; border: 1px solid #0F4C5C !important; border-radius: 999px !important; min-height: 44px; padding: 0 20px !important; font-size: 15px !important; font-weight: 600; box-shadow: none; }
 @media (hover: hover) { .cwYes:hover { background: #0B3F4D !important; } }
-.cwSkip { border: 1px solid #DDE1E3 !important; border-radius: 7px !important; min-height: 36px; padding: 0 14px !important; font-size: 13px !important; font-weight: 600; color: #1F1F1F; }
+.cwSkip { border: 1px solid #DDE1E3 !important; border-radius: 999px !important; min-height: 44px; padding: 0 20px !important; font-size: 15px !important; font-weight: 600; color: #1F1F1F; }
 .wlAdd { input, select { min-height: 37px; border: 1px solid #DDE1E3; border-radius: 6px; font-size: 13px; } }
 .tkChip { background: #EAF0F1; color: #0F4C5C; font-size: 12px; }
 .tkBubble { border-radius: 9px !important; font-size: 13px; }
@@ -2126,7 +2043,7 @@ $rSlate: #5B6370;
 .biNext { background: #F4F5F7; border: 1px solid #E9EBED; border-radius: 9px; padding: 16px 18px; }
 .biTotal strong { font-size: 27px !important; letter-spacing: -1px; font-weight: 650; color: #1F1F1F; }
 .biBreak, .biLines { font-size: 13px; }
-.mbUsage { border-radius: 9px !important; border: 1px solid #E9EBED !important; font-size: 13px; }
+.mbUsage { font-size: 13px; }
 .mbMeter { height: 7px !important; background: #ECEEF0 !important; span { background: #0F4C5C !important; } }
 .mbCompare { gap: 10px; }
 .mbCard { border: 1px solid #E9EBED !important; border-radius: 10px !important; padding: 16px !important; box-shadow: none !important; transition: transform .2s, border-color .2s, box-shadow .2s; display: grid; align-items: start; }
@@ -2171,7 +2088,6 @@ $rSlate: #5B6370;
 .nmForm select, .nmForm input, .nmForm textarea { width: 100%; max-width: 100%; box-sizing: border-box; }
 
 // ---- v11: phone app feel: floating rounded tab bar with a sliding pill, translucent top bar, snappy cart bar ----
-.site[data-size='phone'] { --tab-h: 84px; }
 [data-size='phone'] .tabbar { left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); height: 64px; padding-bottom: 0; border-radius: 24px; background: rgba(13, 42, 51, .93); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 12px 32px rgba(7, 32, 40, .38); }
 [data-size='phone'] .tabInk::before { display: none; }
 [data-size='phone'] .tabInk::after { top: 14px; width: 54px; height: 36px; margin-left: -27px; border-radius: 18px; background: rgba(255, 255, 255, .16); }
@@ -2180,7 +2096,6 @@ $rSlate: #5B6370;
 [data-size='phone'] .topbar { background: rgba(250, 250, 247, .84); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .bfBarText { display: inline-block; animation: bfBump .32s cubic-bezier(.34, 1.56, .64, 1); }
 @keyframes bfBump { 0% { transform: scale(.9); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
-.bkUnitBtn:active { transform: scale(.98); }
 @media (prefers-reduced-motion: reduce) { .bfBarText { animation: none; } }
 [data-motion='reduce'] .bfBarText { animation: none; }
 [data-size='phone'] .attn4 > div { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 10px; padding: 10px 12px; border-radius: 16px; }
@@ -2192,7 +2107,6 @@ $rSlate: #5B6370;
 .topbar { transition: background .25s ease, box-shadow .25s ease; }
 
 // ---- v13: modern floating tab bar (light frosted surface, one icon set, sliding teal pill, raised gold Book) ----
-.site[data-size='phone'] { --tab-h: 96px; }
 [data-size='phone'] .tabbar {
   left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); height: 68px; padding: 0; border-radius: 28px;
   background: rgba(255, 255, 255, .9); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
@@ -2231,24 +2145,20 @@ $rSlate: #5B6370;
 [data-size='phone'] .lp .lpHead { font-size: 20px !important; line-height: 1.15; overflow-wrap: anywhere; }
 [data-size='phone'] .lp .lpAct { grid-column: 1 / -1; order: 3; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; }
 [data-size='phone'] .lp .lpAct .btn { width: 100%; justify-content: center; flex: none; }
-[data-size='phone'] .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
-[data-size='phone'] .schedule-card, [data-size='phone'] .right-column { min-width: 0; max-width: 100%; }
 button, a, [role='button'], input, select, textarea, summary { touch-action: manipulation; }
 .sheetBody { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 
 // ---- v14: modern buttons and a pill segmented control with a sliding thumb (central primitives: every page picks them up) ----
-.site .btn { min-height: 46px; padding: 0 20px; border: 0; border-radius: 16px; background: #e4eef0; color: #0f4c5c; font-weight: 650; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: none; position: relative; overflow: hidden; transition: transform .12s cubic-bezier(.34, 1.4, .64, 1), background .2s, box-shadow .2s, opacity .12s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.site .btn { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: #e4eef0; color: #0f4c5c; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: none; position: relative; overflow: hidden; transition: transform .14s cubic-bezier(.22, 1, .36, 1), background-color .14s, box-shadow .14s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .site .btn svg { width: 18px; height: 18px; flex: none; }
-.site .btn:active:not(:disabled) { transform: scale(.97); opacity: .92; transition-duration: .05s; }
 .site .btn:disabled, .site .btn[aria-disabled='true'] { background: #eceef0; color: #5b6370; box-shadow: none; opacity: 1; cursor: not-allowed; }
-.site .btnCitrus { background: linear-gradient(180deg, #17697e 0%, #0f4c5c 100%); color: #fff; box-shadow: 0 8px 18px rgba(15, 76, 92, .28), inset 0 1px 0 rgba(255, 255, 255, .18); }
-.site .btnCitrus:active:not(:disabled) { box-shadow: 0 3px 8px rgba(15, 76, 92, .28), inset 0 1px 0 rgba(255, 255, 255, .12); }
-.site .btnCitrus:disabled { background: #cfd8dc; color: #4a5560; box-shadow: none; }
-.site .dock .btnCitrus, .site .bfBar .btnCitrus { box-shadow: 0 8px 18px rgba(15, 76, 92, .28), inset 0 1px 0 rgba(255, 255, 255, .18); }
+.site .btnCitrus { color: #fff; box-shadow: none; }
+// 1.17.12: !important because the teal primary fill above is !important; without it a disabled primary looked enabled.
+.btnCitrus:disabled, .site .btnCitrus:disabled { background: #cfd8dc !important; border-color: #cfd8dc !important; color: #4a5560 !important; box-shadow: none; }
 .site .dock .btn:not(.btnCitrus) { background: rgba(255, 255, 255, .14); color: #fff; }
 .site .dock .btnCitrus { background: #c9a24d; color: #14262e; box-shadow: none; }
 .site .iconBtn { border: 0; background: #e4eef0; color: #0f4c5c; }
-@media (hover: hover) { .site .btn:hover:not(:disabled) { background: #d8e8ec; transform: translateY(-1px); } .site .btnCitrus:hover:not(:disabled) { background: linear-gradient(180deg, #1b7389 0%, #115568 100%); } }
+@media (hover: hover) { .site .btn:hover:not(:disabled) { background: #d8e8ec; transform: translateY(-1px); } .site .btnCitrus:hover:not(:disabled) { box-shadow: none; transform: none; } }
 
 .site .segmented { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; isolation: isolate; background: #e4eef0; border: 0; border-radius: 999px; padding: 4px; gap: 0; min-height: 48px; box-shadow: none; overflow: visible; --n: 2; --i: 0; }
 .site .segmented::before { content: ''; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n)); border-radius: 999px; background: #0f4c5c; box-shadow: 0 6px 14px rgba(15, 76, 92, .28); transform: translateX(calc(var(--i) * 100%)); opacity: 0; transition: transform .24s cubic-bezier(.34, 1.3, .64, 1), opacity .15s; will-change: transform; }
@@ -2280,9 +2190,6 @@ button, a, [role='button'], input, select, textarea, summary { touch-action: man
 
 // 2) My bookings card on phones: time on top, equipment icons (wrap), names (2 lines), status chip below. One column, never wider than the card.
 [data-size='phone'] .mbTicket { grid-template-columns: minmax(0, 1fr) !important; gap: 10px !important; align-items: start; overflow: hidden; }
-[data-size='phone'] .mbTime { display: flex !important; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; align-self: auto; }
-[data-size='phone'] .mbTime b + b::before { content: '- '; font-weight: 650; }
-[data-size='phone'] .mbTime em { margin-left: auto; }
 [data-size='phone'] .mbBody { gap: 8px; }
 [data-size='phone'] .mbKit { flex-wrap: wrap; row-gap: 6px; max-width: 100%; }
 [data-size='phone'] .mbKit .artTile { flex: none; }
@@ -2310,7 +2217,7 @@ button, a, [role='button'], input, select, textarea, summary { touch-action: man
 // =====================================================================================================================
 // Mobile v2 (staging 1.4.0.0, docs/MOBILE_UI_V2_PLAN.md). Phone only unless stated. Transform/opacity animation; reduced motion at the end.
 // =====================================================================================================================
-.site[data-size='phone'] { --gut: 12px; --tab-h: 100px; --spring: cubic-bezier(.22, 1.1, .36, 1); --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-drawer: cubic-bezier(.32, .72, 0, 1); overflow-x: clip; }
+.site[data-size='phone'] { --gut: 12px; --tab-h: 56px; /* THE phone tab bar height without the safe area (1.17.15; was 100, bar drew 90) */ --spring: cubic-bezier(.22, 1.1, .36, 1); --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-drawer: cubic-bezier(.32, .72, 0, 1); overflow-x: clip; }
 
 // 1) Header: transparent over the hero, official logo (white over the photo, teal once solid, crossfade), no plate behind it.
 .logoStack { position: relative; display: block; width: 122px; height: 26px; }
@@ -2356,7 +2263,7 @@ button, a, [role='button'], input, select, textarea, summary { touch-action: man
 .moreGrab i { width: 42px; height: 5px; border-radius: 3px; background: #c4ccd0; }
 .moreHead { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 10px; h2 { margin: 0; font-size: 22px; font-weight: 750; letter-spacing: -.5px; color: #14262e; } }
 .moreClose { width: 40px; height: 40px; border-radius: 50%; border: 0; background: #e4eef0; color: #0f4c5c; display: grid; place-items: center; }
-.moreGrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.moreGrid { list-style: none; margin: 0; padding: 8px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
 .moreTile { width: 100%; min-height: 108px; display: grid; justify-items: start; align-content: start; gap: 3px; padding: 14px; border: 1px solid #fff; border-radius: 26px 10px 26px 10px; text-align: left; font: inherit; color: #1f1f1f; background: linear-gradient(155deg, #fff, #f1f6f7); box-shadow: inset 0 1px 0 #fff, 0 10px 22px rgba(15, 76, 92, .1); transition: transform .16s var(--ease-out, ease-out); }
 .moreTile:active { transform: scale(.97); }
@@ -2391,7 +2298,7 @@ button, a, [role='button'], input, select, textarea, summary { touch-action: man
 [data-size='phone'] .headRow .row .segIcons { flex: 1 1 100%; }
 
 // 5) Date strips: big touch cells (56 x 76), snap to centre, edge fade, month label and a Today button.
-.stripHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 2px 2px; b { font-size: 15px; font-weight: 700; color: #14262e; } button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #e4eef0; color: #0f4c5c; font: inherit; font-size: 13px; font-weight: 650; } }
+.stripHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 2px 2px; b { font-size: 15px; font-weight: 700; color: #14262e; } button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: #e4eef0; color: #0f4c5c; font: inherit; font-size: 13px; font-weight: 650; } }
 [data-size='phone'] .monthStrip { margin: 6px -12px 8px; padding: 10px 12px 12px; border-radius: 0; border-left: 0; border-right: 0; gap: 8px; scroll-snap-type: x mandatory; scroll-padding-inline: 12px; background: linear-gradient(180deg, #fff, #f6f9fa); -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 28px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 28px), transparent 100%); }
 [data-size='phone'] .monthStrip li { scroll-snap-align: center; }
 [data-size='phone'] .monthStrip li > button { width: 56px; min-width: 56px; min-height: 76px; padding: 8px 0 8px; border-radius: 20px 8px 20px 8px; display: grid; align-content: center; justify-items: center; gap: 2px; transition: transform .22s var(--ease-out, ease-out), background .2s, color .2s, box-shadow .2s; }
@@ -2413,13 +2320,12 @@ button, a, [role='button'], input, select, textarea, summary { touch-action: man
 [data-size='phone'] .catTabs > * { scroll-snap-align: start; }
 [data-size='phone'] .scUnit { padding: 14px 12px; border: 1px solid #fff; border-radius: 26px 10px 26px 10px; margin: 0 0 10px; background: linear-gradient(155deg, #fff, #f1f6f7); box-shadow: inset 0 1px 0 #fff, 0 10px 22px rgba(15, 76, 92, .1); grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; }
 [data-size='phone'] .scUnits { border-top: 0; }
-[data-size='phone'] .scUnit .btn, [data-size='phone'] .bkMove { min-height: 38px; height: 38px; padding: 0 20px; border-radius: 999px; width: auto; justify-self: end; font-size: 14px; }
+[data-size='phone'] .scUnit .btn { min-height: 38px; height: 38px; padding: 0 20px; border-radius: 999px; width: auto; justify-self: end; font-size: 14px; }
 [data-size='phone'] .scState { grid-column: 1 / -1; grid-row: auto; justify-items: center; text-align: center; padding-top: 2px; }
 [data-size='phone'] .scState b { justify-content: center; }
 [data-size='phone'] .scState em { text-align: center; }
 [data-size='phone'] .scName { text-align: left; }
 [data-size='phone'] .scUnit .btn { grid-column: 3; grid-row: 1; }
-[data-size='phone'] .bkUnits li { border-radius: 26px 10px 26px 10px !important; border-color: #fff !important; background: linear-gradient(155deg, #fff, #f1f6f7) !important; box-shadow: inset 0 1px 0 #fff, 0 10px 22px rgba(15, 76, 92, .1) !important; }
 [data-size='phone'] .bkUnitText em { text-align: center; }
 
 // 7) Booking tickets (My bookings): ticket-stub notches on the sides, soft gradient, no plain rectangle.
@@ -2445,7 +2351,7 @@ button, a, [role='button'], input, select, textarea, summary { touch-action: man
 [data-size='phone'] .pdDetails div { flex-direction: column; align-items: flex-start; gap: 2px; }
 [data-size='phone'] .pdDetails dd { text-align: left; }
 // Header action buttons are compact pills pushed to the right, never a full-width bar.
-[data-size='phone'] .headRow .row > .btn { flex: 0 0 auto; min-height: 42px; padding: 0 22px; }
+[data-size='phone'] .headRow .row > .btn { flex: 0 0 auto; min-height: 44px; padding: 0 22px; }
 [data-size='phone'] .headRow .row > .btnCitrus { margin-left: auto; }
 
 // =====================================================================================================================
@@ -2527,8 +2433,6 @@ svg { overflow: visible; }
 [data-size='mid'] .msgFab, [data-size='wide'] .msgFab { position: sticky; align-self: flex-start; bottom: 16px; right: auto; margin-top: auto; }
 .msgEmpty, .msgHint { display: grid; justify-items: center; gap: 6px; padding: 36px 16px; text-align: center; b { font-size: 16px; color: #14262e; } p { margin: 0; font-size: 14px; color: #5b6370; max-width: 30ch; } }
 .msgHint { align-content: center; border-radius: 26px; background: linear-gradient(160deg, #fff, #f4f8f9); }
-.msgSkel { display: grid; gap: 8px; i { display: block; height: 64px; border-radius: 22px; background: linear-gradient(90deg, #eef2f3, #f8fafa, #eef2f3); background-size: 200% 100%; animation: msgShimmer 1.4s linear infinite; } }
-@keyframes msgShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 // steps
 .msgStep { display: grid; align-content: start; gap: 14px; min-width: 0; }
 .msgStepHead { display: flex; align-items: center; gap: 12px; h2 { margin: 2px 0 0; font-size: 22px; font-weight: 800; letter-spacing: -.5px; } small { font-size: 12px; font-weight: 650; color: #5b6370; } }
@@ -2569,11 +2473,10 @@ svg { overflow: visible; }
 .msgSend { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(145deg, #2a8196, #0f4c5c); box-shadow: $ico-sh; transition: transform .16s var(--ease-out, ease-out), opacity .2s ease; }
 .msgSend:active:not(:disabled) { transform: scale(.97); }
 .msgSend:disabled { opacity: .5; }
-@media (prefers-reduced-motion: reduce) { .msgBubble, .msgSkel i { animation: none !important; } .msgFab, .msgRow, .msgTopic, .msgBack, .msgSend, .msgAttach, .msgChips button { transition: none !important; } }
-[data-motion='reduce'] .msgBubble, [data-motion='reduce'] .msgSkel i { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .msgBubble { animation: none !important; } .msgFab, .msgRow, .msgTopic, .msgBack, .msgSend, .msgAttach, .msgChips button { transition: none !important; } }
+[data-motion='reduce'] .msgBubble { animation: none !important; }
 [data-motion='reduce'] .msgFab, [data-motion='reduce'] .msgRow, [data-motion='reduce'] .msgTopic, [data-motion='reduce'] .msgBack, [data-motion='reduce'] .msgSend, [data-motion='reduce'] .msgAttach { transition: none !important; }
 // 44 px hit areas for small visual targets
-.notice-head button { position: relative; }
 // Root cause of the "margin around the hero" (seen in the 1.3 to 1.4 reviews): v14 clipped each .page to its own box (overflow-x: clip), which cut the
 // full-bleed hero (negative margins) back to the gutter. The clip stays on .main, whose box is the full width.
 [data-size='phone'] .page { overflow-x: visible; }
@@ -2598,11 +2501,10 @@ svg { overflow: visible; }
 .capText { flex: 1; min-width: 0; display: grid; gap: 1px; }
 .bfBar.bk7Bar .bfBarText { display: block; font-size: 15px; font-weight: 750; color: #14262e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .capWhen { font-size: 12px; color: #4b5563; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bfBar.bk7Bar .capGo { flex: none; min-width: 0 !important; height: 44px; min-height: 44px; padding: 0 14px 0 18px; border-radius: 999px; gap: 4px; }
+.bfBar.bk7Bar .capGo { flex: none; min-width: 0 !important; height: 46px; min-height: 46px; padding: 0 14px 0 18px; border-radius: 999px; gap: 4px; }
 // Same capsule for the board dock (Book board on phones)
 [data-size='phone'] .dock { position: fixed; left: 12px; right: 12px; bottom: calc(var(--tab-h, 100px) + 4px); height: auto; min-height: 60px; padding: 8px 12px; border: 1px solid rgba(255, 255, 255, .75); border-radius: 999px; background: rgba(13, 42, 51, .9); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 14px 34px rgba(8, 24, 30, .3); z-index: 39; }
 // Page bottom space: capsule + nav never hide content
-.site[data-size='phone']:has([data-section='book']:not([hidden])) .main { padding-bottom: calc(var(--tab-h, 100px) + 96px) !important; }
 
 // 2) Mode picker: a snap row of mode cards
 .modeRow { display: flex !important; grid-template-columns: none !important; gap: 10px !important; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; margin: 0 -12px 6px !important; padding: 6px 16px 14px !important; border: 0 !important; background: none !important; box-shadow: none !important; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
@@ -2638,9 +2540,6 @@ svg { overflow: visible; }
 [data-size='phone'] .datePanel .monthStrip .monthToday b, [data-size='phone'] .datePanel .bkDays .bkDayToday b { box-shadow: inset 0 0 0 2.5px #c9a24d, 0 6px 12px rgba(15, 76, 92, .14); }
 
 // 4c) Equipment tiles: chosen tile lifts (one-off), tilts under the finger
-[data-size='phone'] .bkUnits li { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s cubic-bezier(.23, 1, .32, 1), box-shadow .25s ease-out; }
-[data-size='phone'] .bkUnits li.bkUnitOn { box-shadow: inset 0 0 0 2px #0f4c5c, 0 16px 30px rgba(15, 76, 92, .2) !important; }
-[data-size='phone'] .bkUnits li.bkUnitOn .artTile { transform: translate3d(0, -4px, 0); filter: drop-shadow(0 8px 6px rgba(8, 24, 30, .25)); animation: unitLift .32s cubic-bezier(.32, 1.3, .5, 1); }
 @keyframes unitLift { from { transform: translate3d(0, 0, 0); } }
 
 // 4f) Celebration: a check that morphs in and 10 dots bursting outward, once
@@ -2654,7 +2553,7 @@ svg { overflow: visible; }
 @keyframes celeTick { to { stroke-dashoffset: 0; } }
 @keyframes celeDot { 0% { opacity: 0; transform: rotate(var(--a)) translate3d(0, 0, 0) scale(.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translate3d(var(--d), 0, 0) scale(1); } }
 
-@media (prefers-reduced-motion: reduce) { .datePanel::before, .flowSteps li .ico3d, .flowSteps li + li::before, .capBadge, [data-size='phone'] .bkUnits li.bkUnitOn .artTile { animation: none !important; } [data-size='phone'] .bfBar.bk7Bar, .modeCard, .modeCheck, [data-size='phone'] .bkUnits li { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .datePanel::before, .flowSteps li .ico3d, .flowSteps li + li::before, .capBadge { animation: none !important; } [data-size='phone'] .bfBar.bk7Bar, .modeCard, .modeCheck { transition: none !important; } }
 [data-motion='reduce'] .datePanel::before, [data-motion='reduce'] .flowSteps li .ico3d, [data-motion='reduce'] .flowSteps li + li::before, [data-motion='reduce'] .capBadge { animation: none !important; }
 [data-motion='reduce'] .bfBar.bk7Bar, [data-motion='reduce'] .modeCard, [data-motion='reduce'] .modeCheck { transition: none !important; }
 
@@ -2683,26 +2582,19 @@ svg { overflow: visible; }
 // Busy blocks on the day overview are hatched
 .dayTrack .dtBusy { background: repeating-linear-gradient(135deg, #c9d3d6 0 4px, #e9eef0 4px 8px) !important; }
 
-// 13) Physical buttons: raised primary, press = 1-2 px down + scale .97, the shadow layer shrinks (opacity/transform on a pseudo), release springs a touch past rest
+// 13) Buttons: 1.17.13 press = scale .96 over 140 ms (design system); flat, no sheen (::before), blurred shadow (::after) or inset gloss.
 .site .btn, .site .btnCitrus, .msgSend, .capGo, .flowHow, .modeCard, .moreTile, .msgTopic { -webkit-tap-highlight-color: transparent; }
-.site .btn { position: relative; isolation: isolate; overflow: visible; transform: translate3d(0, 0, 0); transition: transform .34s cubic-bezier(.34, 1.56, .64, 1), opacity .2s; }
-.site .btn::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: -5px; height: 70%; border-radius: inherit; background: rgba(8, 24, 30, .32); filter: blur(7px); z-index: -1; opacity: .5; transform: translate3d(0, 2px, 0); transition: opacity .2s ease-out, transform .2s ease-out; pointer-events: none; }
-.site .btn::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 45%); opacity: 1; transition: opacity .15s ease-out; }
-.site .btnCitrus { background: linear-gradient(180deg, #1c7488 0%, #0f4c5c 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -3px 0 rgba(0, 0, 0, .22); }
-.site .btn:active:not(:disabled) { transform: translate3d(0, 2px, 0) scale(.97); transition: transform .08s cubic-bezier(.23, 1, .32, 1); }
-.site .btn:active:not(:disabled)::after { opacity: .18; transform: translate3d(0, -1px, 0) scale(.9); }
-.site .btn:active:not(:disabled)::before { opacity: .4; }
+.site .btn { position: relative; isolation: isolate; overflow: visible; }
+.site .btn:active:not(:disabled) { transform: scale(.96); }
 .ripple { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 0; }
 .ripple i { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .35); transform: scale(0.1); opacity: .6; animation: ripple .45s cubic-bezier(.23, 1, .32, 1) forwards; }
 @keyframes ripple { to { transform: scale(1); opacity: 0; } }
 .site .btn:not(.btnCitrus) .ripple i { background: rgba(15, 76, 92, .16); }
 .site button { position: relative; }
 
-// 7) Type scale (phone): body 15 px, secondary 13-14 px, 12 px only for timestamps; key facts heavy and coloured
-.site[data-size='phone'] { font-size: 15px; }
-[data-size='phone'] .kpi-foot, [data-size='phone'] .capWhen, [data-size='phone'] .msgRowText small, [data-size='phone'] .module-row-copy span, [data-size='phone'] .lpMeta, [data-size='phone'] .scState em, [data-size='phone'] .mbTime em { font-size: 14px !important; color: #3f4a56 !important; }
-[data-size='phone'] .kpi-top > span:first-child { font-size: 14px !important; font-weight: 700; color: #14262e; }
-[data-size='phone'] .mbTime b, [data-size='phone'] .module-row-copy b, [data-size='phone'] .scName strong, [data-size='phone'] .bkUnitText strong { font-size: 16px; font-weight: 750; color: #14262e; }
+// 7) Type scale (phone): body 16 px (1.17.13), secondary 13-14 px, 12 px only for timestamps; key facts heavy and coloured
+[data-size='phone'] .capWhen, [data-size='phone'] .msgRowText small, [data-size='phone'] .lpMeta, [data-size='phone'] .scState em { font-size: 14px !important; color: #3f4a56 !important; }
+[data-size='phone'] .scName strong, [data-size='phone'] .bkUnitText strong { font-size: 16px; font-weight: 750; color: #14262e; }
 [data-size='phone'] .bkUnitText em { font-size: 13px; font-weight: 800; font-style: normal; padding: 3px 10px; border-radius: 999px; }
 [data-size='phone'] .bkUnitText em.bkFree { background: #dcefe9; color: #0e5a45; }
 [data-size='phone'] .bkUnitText em.bkTaken { background: #f8e7e9; color: #8a2c2c; }
@@ -2728,10 +2620,8 @@ svg { overflow: visible; }
 .footCompact .footBase { margin-top: 10px !important; padding-top: 10px !important; font-size: 13px; }
 
 // 14) Section rhythm: 32 px between sections, 12 px inside; each family its own surface
-[data-size='phone'] .home-sheet > * + * { margin-top: var(--s6) !important; }
 [data-size='phone'] .attn4 { margin: var(--s5) 0 !important; }
-[data-size='phone'] .page > section > * + .module-view, [data-size='phone'] .pgBody > * + * { margin-top: var(--s5); }
-[data-size='phone'] .module-view { margin-bottom: var(--s5); }
+[data-size='phone'] .pgBody > * + * { margin-top: var(--s5); }
 [data-size='phone'] .main { padding-bottom: calc(var(--tab-h, 100px) + var(--s6)) !important; }
 
 @media (prefers-reduced-motion: reduce) { .site .btn, .site .btn::after, .site .btn::before, .rsFill, .rsHandle, .rsThumb, .rsBubble, .ripple i { transition: none !important; animation: none !important; } }
@@ -2774,7 +2664,6 @@ svg { overflow: visible; }
 [data-size='phone'] :where(h3) { font-size: 17px; line-height: 1.3; font-weight: 650; letter-spacing: -.01em; }
 [data-size='phone'] :where(p, li, dd, td, label, input, textarea, select) { font-size: 15px; line-height: 1.5; }
 // Display numbers: tabular, tight, unit smaller and lighter
-.site :where(time, .kpi-value, .rsSum, .dateTitle, .lpRing, .mbTime, .monthDay, .bkDays, .factRow dd, .capText, .msgFoot, .dayStat) { font-variant-numeric: tabular-nums; }
 [data-size='phone'] .dayStat b, [data-size='phone'] .rsSum b, [data-size='phone'] .dateTitle { letter-spacing: -.02em; }
 // Eyebrows: fewer caps, slight positive tracking, secondary tone
 [data-size='phone'] .pgEyebrow { text-transform: none; letter-spacing: .01em; font-size: 13px; font-weight: 650; color: var(--t2); }
@@ -2805,7 +2694,7 @@ $fb-ink: #0f4c5c; $fb-gold: #c9a24d; $fb-edge: #c9d4d9;
 
 /* Booking: date strip */
 .bkDateHead { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 4px 0 8px; .bkLabel { margin: 0; } strong { margin-left: auto; font-size: 15px; font-weight: 800; color: $fb-ink; } }
-.bkCalBtn { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 1.5px solid $fb-ink; border-radius: 12px; background: #fff; color: $fb-ink; font-weight: 700; font-size: 14px; cursor: pointer;
+.bkCalBtn { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1.5px solid $fb-ink; border-radius: 999px; background: #fff; color: $fb-ink; font-weight: 700; font-size: 14px; cursor: pointer;
   input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 }
 .bkDateCard { border: 1.5px solid $fb-edge; border-radius: 0 !important; background: #fff; box-shadow: none !important; padding: 8px 0; margin: 0 0 14px; overflow: hidden; }
@@ -2848,7 +2737,6 @@ $fb-ink: #0f4c5c; $fb-gold: #c9a24d; $fb-edge: #c9d4d9;
 }
 [data-size='phone'] .bkGroup { margin-top: 26px; }
 [data-size='phone'] .bkGroup h3 { color: #fff; }
-.bkGroup .bkUnits li { box-shadow: none; background: #f6f9fa; }
 
 /* Recent bookings sit at the top, compact */
 .bfRecent { margin: 0 0 18px; padding: 0 0 12px; border-top: 0; border-bottom: 1px solid $line; }
@@ -2955,9 +2843,9 @@ $fb-ink: #0f4c5c; $fb-gold: #c9a24d; $fb-edge: #c9d4d9;
 .site .bfPrep .bkUnitText { display: grid; gap: 2px; flex: 1; min-width: 0; strong { font-size: 16px; font-weight: 700; color: #14262e; } }
 .site .bfPrep .prepCap { font-size: 13px; color: #5b6370; }
 .site .bfPrep .stepper { display: inline-flex; align-items: center; gap: 10px; flex: none; b { min-width: 20px; text-align: center; font-size: 17px; font-variant-numeric: tabular-nums; } }
-.site .bfPrep .stepper .iconBtn { width: 36px; height: 36px; border-radius: 10px; border: 1.5px solid #0f4c5c; background: #fff; color: #0f4c5c; font-size: 18px; font-weight: 700; display: grid; place-items: center; padding: 0; }
+.site .bfPrep .stepper .iconBtn { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid #0f4c5c; background: #fff; color: #0f4c5c; font-size: 18px; font-weight: 700; display: grid; place-items: center; padding: 0; }
 .site .bfPrep .stepper .iconBtn:disabled { opacity: .4; }
-.site .bfPrep .stepper .iconBtn:active:not(:disabled) { transform: scale(.94); }
+.site .bfPrep .stepper .iconBtn:active:not(:disabled) { transform: scale(.96); }
 
 /* 5 My bookings date strip: rounded capsule bubbles, no shadow. Flat fill = booked/selected, ring = today, dot = has bookings. */
 .site .monthStrip li > button, [data-size='phone'] .datePanel .monthStrip li > button { border-radius: 999px !important; box-shadow: none !important; }
@@ -3022,7 +2910,6 @@ $fb-ink: #0f4c5c; $fb-gold: #c9a24d; $fb-edge: #c9d4d9;
 .site[data-immersive='on'] { min-height: 100vh; min-height: 100dvh; }
 .site[data-size='phone'] .main { min-height: 0; flex: 1 0 auto; padding-bottom: 12px !important; }
 .site .siteFooter { margin-top: auto; }
-.site[data-size='phone']:has([data-section='book']:not([hidden])) .main { padding-bottom: calc(var(--tab-h, 100px) + 96px) !important; }
 /* 9 Month calendar: today is the gold circle only; a selected day gets a rounded outline. */
 .mcCell.mcToday:not(.mcSel) { box-shadow: none; outline: 0; }
 .mcCell.mcSel { border-radius: 12px; }
@@ -3033,8 +2920,8 @@ $fb-ink: #0f4c5c; $fb-gold: #c9a24d; $fb-edge: #c9d4d9;
 .site .wlAdd select { -webkit-appearance: none; appearance: none; min-height: 48px; padding: 12px 40px 12px 14px; border: 1.5px solid #cfd8dc; border-radius: 14px; font-size: 16px; box-sizing: border-box; background-color: #fff; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230f4c5c' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; }
 .site :is(.nmForm, .wlAdd) :is(input, textarea, select):focus-visible { outline: 3px solid #0f4c5c; outline-offset: 2px; }
 .site[data-size='phone'] .nmForm .cwActions { display: block; }
-.site[data-size='phone'] .nmForm .cwActions .cwYes { width: 100%; min-height: 48px !important; border-radius: 999px !important; }
-.site[data-size='phone'] .wlAdd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; input { grid-column: 1 / -1; } select { min-width: 0; width: 100%; } .cwYes { min-height: 48px !important; border-radius: 999px !important; padding: 0 22px !important; } }
+.site[data-size='phone'] .nmForm .cwActions .cwYes { width: 100%; }
+.site[data-size='phone'] .wlAdd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; input { grid-column: 1 / -1; } select { min-width: 0; width: 100%; } .cwYes { padding: 0 20px !important; } }
 /* 13 Messages: on phones the count sits above a full-width New message button. */
 .site[data-size='phone'] .msgHeadRow { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .site[data-size='phone'] .msgHeadRow .msgNew { width: 100%; justify-content: center; }
@@ -3078,9 +2965,6 @@ $fb-ink: #0f4c5c; $fb-gold: #c9a24d; $fb-edge: #c9d4d9;
 .ckDial { @include liquid-glass(rgba(255, 255, 255, .6), #fff, rgba(15, 76, 92, .16), false, false, !important); }
 
 // 1.15 equipment photos: a photo fills its tile edge to edge (rounded by the tile), no tint, no drawing scale-up.
-.artTile.artTilePhoto { padding: 0 !important; overflow: hidden; background: #e9eef0 !important; }
-.artTile.artTilePhoto .artPhoto { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
-.kbSlider .artTile.artTilePhoto { transform: none !important; margin: 0 !important; }
 
 // 1.15.3: no browser tap-highlight box anywhere in the portal (it showed as a grey rectangle behind checklist buttons on phones).
 // Buttons keep their own press effects; the keyboard focus ring stays (focus-visible), only pointer focus loses the outline.
@@ -3096,18 +2980,15 @@ $fb-ink: #0f4c5c; $fb-gold: #c9a24d; $fb-edge: #c9d4d9;
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .site.site.site[data-size='phone'] .topbar::before { background: #fafaf7; } }
 [data-motion='reduce'] .topbar::before { transition: none; }
 // Blur only on the bars, sheets and toasts. Everything else is a plain translucent fill (blur cost scales with area and runs every scrolled frame).
-.hero-blur { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-.site .segmented::before, .datePanel, [data-size='phone'] .datePanel, .bkHours, [data-size='wide'] .bk7Cart, .ckDial, .hero-pill, .shortcuts-hero .shortcut-dot, .photo-action,
-[data-size='phone'] .kpi-card, .site[data-size='phone'][data-hero='top'] .topbar .bell, .msgChatHead, .msgComposer, [data-size='phone'] .dock
-  { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.site .segmented::before, .datePanel, [data-size='phone'] .datePanel, .bkHours, [data-size='wide'] .bk7Cart, .ckDial, .site[data-size='phone'][data-hero='top'] .topbar .bell, .msgChatHead, .msgComposer, [data-size='phone'] .dock { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .datePanel, [data-size='phone'] .datePanel, .bkHours, [data-size='wide'] .bk7Cart, .ckDial { background-color: rgba(255, 255, 255, .9) !important; }
 // One shadow layer on the large cards.
-[data-size='phone'] .kpi-card, .bkHours, [data-size='wide'] .bk7Cart { box-shadow: 0 4px 14px rgba(8, 24, 30, .10) !important; }
-// 1.15.7 smaller page titles (My bookings, Schedule, Book board): match PageHead.
-.site .pageTitle { font-size: 26px !important; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; margin: 6px 0 4px !important; }
-.site[data-size='phone'] .pageTitle { font-size: 22px !important; }
+.bkHours, [data-size='wide'] .bk7Cart { box-shadow: 0 4px 14px rgba(8, 24, 30, .10) !important; }
+// 1.15.7 page titles (My bookings, Schedule, Book board); 1.17.13 design system: 36/44, 28/36 on phone.
+.site .pageTitle { font-size: 36px !important; font-weight: 600; letter-spacing: -.02em; line-height: 44px; margin: 8px 0 4px !important; }
+.site[data-size='phone'] .pageTitle { font-size: 28px !important; line-height: 36px; }
 // 1.15.9 Schedule week: a grid of day boxes (details inside) and one panel for the selected day.
-.wkGrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.wkGrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
 .site[data-size='mid'] .wkGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .site[data-size='phone'] .wkGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .site[data-size='phone'] .wkLast { grid-column: span 2; }
@@ -3170,14 +3051,13 @@ $fb-ink: #0f4c5c; $fb-gold: #c9a24d; $fb-edge: #c9d4d9;
 .mcCell.mcOut { color: #66707c; }
 
 // ---- Radii: one scale (cards 14-16, fields 12, buttons and chips 999). These were 4-10 px leftovers from earlier layers. ----
-.site .cwCase, .site .cwBanner, .site .nmItem, .site .nmPkg, .site .nmQuote, .site .mbUsage, .site .mbSent, .site .blOverdue { border-radius: 14px !important; }
+.site .cwCase, .site .cwBanner, .site .nmItem, .site .nmPkg, .site .nmQuote, .site .mbSent, .site .blOverdue { border-radius: 14px !important; }
 .site .biNext, .site .blBalance, .site .wlCard, .site .jnResume, .site .jnPlan, .site .jnDay, .site .jnSum, .site .bfEmpty, .site .cwCat, .site .problems { border-radius: 14px; }
 .site .sheetCenter { border-radius: 16px; }
 .site .menu, .site .bellMenu { border-radius: 14px; }
 .site .toast { border-radius: 14px; }
 .site .tkFile { border-radius: 12px; }
 .site .chipToggle { border-radius: 999px; }
-.site .cwYes, .site .cwSkip { border-radius: 999px !important; }
 .site .bkModes { border-radius: 999px !important; }
 .site .bkModes button { border-radius: 999px !important; }
 .site .wlYes, .site .wlNo { border-radius: 999px; }
@@ -3186,25 +3066,23 @@ $fb-ink: #0f4c5c; $fb-gold: #c9a24d; $fb-edge: #c9d4d9;
 
 // ---- Touch targets: 44 px on phone by width, not only on (pointer: coarse) ----
 .site[data-size='phone'] .bell, .site[data-size='phone'] .userChip { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
-.site[data-size='phone'] .iconBtn, .site[data-size='phone'] .tkRemove { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+.site[data-size='phone'] .tkRemove { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
 .site[data-size='phone'] .chipToggle, .site[data-size='phone'] .segmented button, .site[data-size='phone'] .ckHalves button, .site[data-size='phone'] .footMoreBtn { min-height: 44px; }
-.site[data-size='phone'] .scUnit .btn, .site[data-size='phone'] .bkMove { min-height: 44px; height: 44px; }
+.site[data-size='phone'] .scUnit .btn { min-height: 44px; height: 44px; }
 
 // ---- Focus: a visible ring on anything focusable that has no ring of its own (:where keeps specificity at 0, so every existing ring still wins) ----
 :where(.site) :where(a, button, [role='button'], [role='tab'], [role='gridcell'][tabindex], summary, input, select, textarea):focus-visible { outline: 2px solid #0f4c5c; outline-offset: 2px; }
 
 /* ===== 30 Nov: Home kitchen cards are one photo card; footer More links is a sheet ===== */
 .kbList > li.kbCard { border: 0 !important; border-radius: 16px !important; overflow: hidden; background: $ink; box-shadow: none; }
-.kbList .kbBtn { position: relative; display: block; width: 100%; height: 100%; min-height: 150px; aspect-ratio: 4 / 3; padding: 0; border-radius: 16px; overflow: hidden; background: linear-gradient(160deg, #123a45, #0b1f26); color: #fff; text-align: left; }
+.kbList .kbBtn { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); width: 100%; height: 100%; min-height: 150px; aspect-ratio: 4 / 3; padding: 0; border-radius: 16px; overflow: hidden; background: linear-gradient(160deg, #123a45, #0b1f26); color: #fff; text-align: left; }
 @media (min-width: 600px) { .kbList .kbBtn { min-height: 170px; } }
-.kbImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.kbBusy .kbImg { filter: grayscale(.5); }
-.kbText { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 4px; padding: 28px 14px 12px; background: linear-gradient(to bottom, rgba(8, 24, 30, 0), rgba(8, 24, 30, .78)); }
+.kbText { align-self: end; display: grid; gap: 4px; padding: 28px 14px 12px; background: linear-gradient(to bottom, rgba(8, 24, 30, 0), rgba(8, 24, 30, .78)); }
 .kbName { font-size: 16px; font-weight: 700; color: #fff; line-height: 1.2; }
 .kbFreeTxt { font-size: 14px; color: #fff; font-variant-numeric: tabular-nums; }
 .kbList .kbBars { gap: 3px; i { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .45); } .kbOn { background: $citrus; } }
-.kbFull { position: absolute; top: 10px; right: 10px; padding: 3px 10px; border-radius: 999px; background: rgba(8, 24, 30, .82); color: #fff; font-size: 12px; font-weight: 700; }
-.footMoreBtn { cursor: pointer; min-height: 40px; display: inline-flex; align-items: center; padding: 0 16px; border: 0; border-radius: 999px; background: #e4eef0; color: #0f4c5c; font: inherit; font-weight: 700; font-size: 14px; }
+.kbFull { align-self: start; justify-self: end; margin: 10px; padding: 3px 10px; border-radius: 999px; background: rgba(8, 24, 30, .82); color: #fff; font-size: 12px; font-weight: 700; }
+.footMoreBtn { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border: 0; border-radius: 999px; background: #e4eef0; color: #0f4c5c; font: inherit; font-weight: 700; font-size: 14px; }
 .moreRows { display: grid; border-radius: 16px; background: #fff; border: 1px solid $line; overflow: hidden; }
 .moreRow { display: grid; grid-template-columns: 24px 1fr 16px; gap: 12px; align-items: center; min-height: 48px; padding: 0 16px; border: 0; border-bottom: 1px solid $line; background: none; font: inherit; font-size: 15px; text-align: left; color: #1f1f1f; cursor: pointer; }
 .moreRow:last-child { border-bottom: 0; }
@@ -3212,13 +3090,6 @@ $fb-ink: #0f4c5c; $fb-gold: #c9a24d; $fb-edge: #c9d4d9;
 [data-size='phone'] .siteFooter { padding-bottom: calc(64px + 10px + 12px + env(safe-area-inset-bottom, 0px)); }
 
 /* ===== 30 Nov (2): bleed photos, bell panel, More links sheet ===== */
-.bleedImg { position: absolute; top: 0; right: 0; bottom: 0; width: 38%; height: 100%; object-fit: cover; border: 0; border-radius: 0; box-shadow: none; pointer-events: none; }
-.bleedBadge { position: absolute; right: 10px; bottom: 10px; padding: 2px 9px; border-radius: 999px; background: rgba(8, 24, 30, .82); color: #fff; font-size: 12px; font-weight: 700; pointer-events: none; }
-.mbdEq li:has(.bleedImg) { padding-right: calc(38% + 12px); }
-.mbdEq li:has(.bleedImg)::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 38%; background: linear-gradient(to right, #fff 0, rgba(255, 255, 255, 0) 45%); pointer-events: none; }
-.mbTickets > li.mbHasPhoto { position: relative; }
-.mbTickets > li.mbHasPhoto .bleedImg { width: 26%; }
-.mbTickets > li.mbHasPhoto .mbTicket { padding-right: calc(26% + 14px) !important; }
 .moreRows { max-height: min(70vh, 520px); overflow-y: auto; overscroll-behavior: contain; }
 .bellMenu { top: calc(100% + 8px); border-top: 0 !important; border-radius: 16px !important; box-shadow: 0 12px 32px rgba(7, 44, 54, .18); transform-origin: calc(100% - 18px) 0; }
 [data-size='phone'] .bellMenu { transform-origin: top center; }
@@ -3289,16 +3160,250 @@ $fb-ink: #0f4c5c; $fb-gold: #c9a24d; $fb-edge: #c9d4d9;
 .statusPill, .pillOk, .pillWait, .msgChip { border-radius: 999px !important; }
 .site .bkModes button.modeCard { border-radius: 20px !important; }
 
-// 1.17.1 Join: progress line while the request is on its way (the wait is a flow plus the server, 20 to 60 s).
-.site .jnWait { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(15, 76, 92, 0.06); color: #0f4c5c; font-weight: 600;
-  i { display: block; height: 4px; border-radius: 999px; background: rgba(15, 76, 92, 0.14); overflow: hidden; position: relative; }
-  i::after { content: ''; position: absolute; inset: 0 60% 0 0; border-radius: 999px; background: #0f4c5c; animation: jnWaitRun 1.2s ease-in-out infinite; }
-}
-@keyframes jnWaitRun { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
-@media (prefers-reduced-motion: reduce) { .site .jnWait i::after { animation: none; inset: 0; opacity: 0.35; } }
+// 1.17.1 Join: a note while the request is on its way (the wait is a flow plus the server, 20 to 60 s); 1.17.13: the wave loader, no box.
+.site .jnWait { display: flex; align-items: center; gap: 12px; margin-top: 16px; color: #0f4c5c; font-weight: 600; }
 
-// 1.17.2: photos and picture tiles have square corners everywhere (developer, 30 Nov). A card that shows a photo edge to edge loses the radius on that edge too.
-.site .artTile, .site .artTile.artTilePhoto, .site .artPhoto, .site .kbList > li.kbCard, .site .kbList .kbBtn, .site .kbImg, .site .bleedImg, .site .diningStrip img, .site .lpKit li { border-radius: 0 !important; }
-.site .mbTickets > li.mbHasPhoto, .site .mbTickets > li.mbHasPhoto .mbTicket, .site .mbdEq li:has(.bleedImg) { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+// 1.17.2 / 1.17.3 square photos with a hairline frame: removed in 1.17.13 (rounded photo cards, developer 1 Dec).
 // My bookings: the list card must not show as an empty box when there is nothing to list.
 .site .mbList:empty { display: none; }
+
+// Home "Coming up" empty state: the picture sat flush on the card edge and the Book button ran past the right edge.
+.site .wkEmpty { padding: 18px !important; border: 0 !important; gap: 16px; > button { flex: none; margin-left: auto; } }
+
+// 1.17.4: the footer hung in the middle of the screen on short pages (Messages, an empty My bookings). The page column now fills the
+// window below the portal's top (--av-top, measured in AvenuePortal), and the main area takes the spare height, so the footer sits
+// at the bottom; a long page flows as before. No new scroll container.
+// 1.17.8 (measured on the staging page at 440x956): the portal root is already a flex column; the page column simply takes its
+// spare height. The root is as tall as the scroller's visible area (--av-vh), not the window, and keeps clear under the footer
+// exactly what the fixed tab bar covers (--av-tabpad), so a short page neither scrolls nor leaves a band above the tab bar.
+.site .col { display: flex; flex-direction: column; flex: 1 0 auto; min-height: 0; }
+.site.site[data-immersive='on'] { min-height: var(--av-vh, 100vh); }
+.site.site[data-size='phone']:not(:has(> footer)) { padding-bottom: var(--av-tabpad, var(--tab-h)) !important; }
+// 1.17.18: mid has no tab bar but Book's Review bar floats there too; the shell measures it into --av-tabpad (coveredBelow).
+.site.site[data-size='mid'] { padding-bottom: var(--av-tabpad, 0px) !important; }
+.site .col > main { flex: 1 0 auto; min-height: 0; }
+
+// 1.17.x (end-to-end test, 30 Nov). Home "Kitchen right now": with 4 to 6 tiles the grid picks a column count that leaves no
+// tile alone on a row (5 → 5, else 3 + 2; 4 → 4, else 2 + 2; 6 → 6, else 3 + 3), measured on the section (container query),
+// not the window. Columns stay at least 150 px; the tile itself is styled in 1.17.13 (photo card style A).
+.site .kbSection { container-type: inline-size; }
+.site[data-size='mid'] .kbList.kbSlider:is([data-n='4'], [data-n='5'], [data-n='6']), .site[data-size='wide'] .kbList.kbSlider:is([data-n='4'], [data-n='5'], [data-n='6']),
+[data-size='mid'] .site .kbList.kbSlider:is([data-n='4'], [data-n='5'], [data-n='6']), [data-size='wide'] .site .kbList.kbSlider:is([data-n='4'], [data-n='5'], [data-n='6']) { --kb-cols: 2; grid-template-columns: repeat(var(--kb-cols), minmax(0, 1fr)) !important; }
+// 1.17.13: .kbSection added so these tie on specificity with the mid/wide default above and win by order (before, the default always won).
+@container (min-width: 482px) { .site .kbSection .kbList.kbSlider:is([data-n='5'], [data-n='6']) { --kb-cols: 3; } }
+@container (min-width: 648px) { .site .kbSection .kbList.kbSlider[data-n='4'] { --kb-cols: 4; } }
+@container (min-width: 814px) { .site .kbSection .kbList.kbSlider[data-n='5'] { --kb-cols: 5; } }
+@container (min-width: 980px) { .site .kbSection .kbList.kbSlider[data-n='6'] { --kb-cols: 6; } }
+// Messages empty state: the text block was centred with justify-items, which overflows to the left (clipping the first letter)
+// when the column is narrower than the block. Stretch the block to the column and centre the text inside it instead.
+.site .msgEmpty { justify-items: stretch; width: 100%; min-width: 0; box-sizing: border-box; > svg, > span { justify-self: center; } p { max-width: min(30ch, 100%); margin-inline: auto; overflow-wrap: anywhere; } }
+// 1.17.9: same for the stacked layouts (see Ref.module.scss 1.17.9): the main area stretches across the column.
+.site .col > main { margin-top: 0; margin-bottom: 0; margin-left: 0; margin-right: 0; align-self: stretch; min-width: 0; }
+
+// 1.17.11 Book: a member who is not Active yet (Onboarding) is told before booking, not refused afterwards.
+.site .bkHold { margin: 0 0 16px; padding: 12px 14px; border: 1px solid rgba(201, 162, 77, .55); border-radius: 12px; background: rgba(201, 162, 77, .12); color: #3b2f12; font-size: 14px; line-height: 1.5; }
+
+// 1.17.12 (developer, 1 Dec) ---------------------------------------------------------------------------------------------------
+// Buttons: one primary everywhere. The gloss (gradient, inset highlight, ::before sheen, blurred ::after shadow, heavy .bfBar
+// shadow) was removed at its source above (v14 and "13) Buttons"). Sheets render outside .site, so their footer buttons get the
+// same metrics here (1.17.13: 44 px pill, 600, press scale .96), flat, the same disabled look.
+.sheetFoot .btn { min-height: 44px; padding: 0 20px; border-radius: 999px; font-size: 15px; font-weight: 600; box-shadow: none; transition: transform .14s cubic-bezier(.22, 1, .36, 1), background-color .14s, box-shadow .14s; }
+.sheetFoot .btn:active:not(:disabled) { transform: scale(.96); }
+.sheetFoot .btn:disabled { opacity: 1; cursor: not-allowed; }
+// Join: Next / Send my request / Pay use the same primary; a disabled one is grey, not a faded teal.
+.cwYes:disabled { background: #cfd8dc !important; border-color: #cfd8dc !important; color: #4a5560 !important; opacity: 1; cursor: not-allowed; }
+
+// Book "Review and send": one column, no boxes inside the sheet; sections split by spacing and hairlines; spacing 4/8/12/16/24.
+.bk7Review { gap: 16px; }
+.rvHead { display: grid; gap: 4px; p { margin: 0; } }
+.rvDay { font-size: 15px; font-weight: 650; color: #5b6370; }
+.rvTime { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; strong { font-size: 24px; line-height: 1.2; font-weight: 750; color: #14262e; } }
+.rvTag { display: inline-block; margin-left: 8px; padding: 0 8px; border: 1px solid #e5e7eb; border-radius: 999px; font-style: normal; font-size: 12px; font-weight: 600; line-height: 20px; color: #5b6370; vertical-align: middle; white-space: nowrap; }
+.rvTime .rvTag { margin-left: 0; }
+.rvLabel { margin: 0; font-family: var(--av-font); font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #5b6370; }
+.rvSteps { list-style: none; margin: 0; padding: 16px 0 0; border-top: 1px solid #e5e7eb; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  li { display: grid; gap: 4px; align-content: start; justify-items: start; }
+  b { font-size: 15px; font-weight: 650; color: #14262e; }
+  .rvTag { margin-left: 0; } }
+[data-size='phone'] .rvSteps { grid-template-columns: 1fr; gap: 12px; }
+.rvSec { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid #e5e7eb; }
+.rvSecHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; .linkBtn { min-height: 44px; } }
+.rvList { list-style: none; margin: 0; padding: 0;
+  li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 4px 0; font-size: 15px; }
+  li + li { border-top: 1px solid #e5e7eb; }
+  li span { min-width: 0; overflow-wrap: anywhere; } }
+.rvFigs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0;
+  div { display: grid; gap: 4px; padding: 0 12px; }
+  div:first-child { padding-left: 0; }
+  div + div { border-left: 1px solid #e5e7eb; }
+  dt { font-size: 13px; color: #5b6370; }
+  dd { margin: 0; font-size: 16px; font-weight: 700; color: #14262e; } }
+.rvSec .bk7Extra { margin: 0; }
+.rvFoot { margin: 0; font-size: 13px; color: #5b6370; }
+
+// Home: "Coming up" with nothing booked is one quiet line (no picture, no second Book button).
+.homeEmpty { margin: 0; padding: 0 18px 18px; font-size: 14px; color: #5b6370; }
+
+// =====================================================================================================================
+// 1.17.13 design system (1.18.0-on-v1; developer approved the gallery, 1 Dec 2026). Not yet seen in a browser.
+// Type: page title 36/44 (28/36 phone), key figure 28/36, section heading 20/28 in Fraunces (--av-heading-font); body 16/24 and
+// label 13/20 in Manrope (--av-font). Buttons: 44 px pills, 600 15 px, scale .96 when pressed (edited at source: v14 .btn,
+// "13) Buttons", .cwYes/.cwSkip, .sheetFoot .btn). Photo cards style A. One card level: inside a card, spacing and #e6ebee hairlines.
+// Spacing 4/8/12/16/24/32/48; cards radius 16, padding 24 (16 on phone). !important only where the rule it replaces uses it.
+// =====================================================================================================================
+$ds-hair: #e6ebee;
+$ds-quiet: #5b6370;
+$ds-text: #14262e;
+$ds-ease: cubic-bezier(.22, 1, .36, 1);
+$ds-press: transform .14s $ds-ease, background-color .14s, box-shadow .14s;
+$ds-photo-shadow: 0 6px 18px rgba(16, 24, 40, .10);
+$ds-card-shadow: 0 1px 2px rgba(16, 24, 40, .06);
+
+// ---- Type ----
+.site h2:not(.display), .bkLabel { font-family: var(--av-heading-font) !important; font-size: 20px !important; line-height: 28px !important; font-weight: 600 !important; letter-spacing: -.01em !important; }
+.factRow dd, .rvTime strong, .blBalance strong { font-family: var(--av-heading-font); font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -.01em; color: $ds-text; }
+.site[data-size='phone'] .factRow dd { font-size: 20px; line-height: 28px; }
+.factRow dt, .rvLabel, .kbFreeTxt, .blBalance span { font-size: 13px; line-height: 20px; }
+
+// ---- Buttons ----
+.cwYes, .cwSkip, .bk7Go, .capGo, .site .linkBtn, .site .roundBtn { transition: $ds-press; }
+.bk7Go { min-height: 44px; }
+.bfBar.bk7Bar .capGo { height: 44px; min-height: 44px; }
+.cwYes:active:not(:disabled), .cwSkip:active:not(:disabled), .capGo:active:not(:disabled), .site .roundBtn:active { transform: scale(.96); }
+.cwSkip:disabled { background: #e3e8eb !important; color: $ds-quiet; opacity: 1; cursor: not-allowed; }
+// Icon-only buttons (the + / - steppers, day arrows, sheet close): fixed 44 px circles. Sheets sit outside .site, hence the bare selector.
+.iconBtn, .site .iconBtn, .site .bfPrep .stepper .iconBtn { width: 44px !important; height: 44px !important; min-width: 44px; padding: 0; border-radius: 50% !important; display: inline-grid; place-items: center; flex: none; line-height: 1; transition: $ds-press; }
+.iconBtn:active:not(:disabled) { transform: scale(.96); }
+.iconBtn:disabled { opacity: 1; background: #e3e8eb; color: $ds-quiet; border-color: transparent; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .site .btn, .sheetFoot .btn, .cwYes, .cwSkip, .capGo, .iconBtn { transition: none; } }
+[data-motion='reduce'] .btn, [data-motion='reduce'] .cwYes, [data-motion='reduce'] .cwSkip, [data-motion='reduce'] .iconBtn { transition: none; }
+
+// ---- Photo cards, style A (Home "Kitchen right now"): the photo fills a rounded card; name and count over a dark fade; status as
+//      a pill at the bottom right; fixed height 240 / 200 / 180; equal columns, gap 24 (16 on phone); lift on hover, .985 on press.
+//      Replaces the 1.17.2 square corners and the 1.17.3 hairline frame. On phone the row is a two-column grid, not a side scroller.
+.site .kbList.kbSlider { display: grid !important; grid-template-columns: repeat(var(--kb-cols, 3), minmax(0, 1fr)) !important; gap: 24px !important; margin: 16px 0 0 !important; padding: 0 !important; overflow: visible; scroll-snap-type: none; }
+.site .kbList.kbSlider[data-n='1'] { --kb-cols: 1; }
+.site .kbList.kbSlider[data-n='2'] { --kb-cols: 2; }
+.site[data-size='phone'] .kbList.kbSlider { --kb-cols: 2 !important; gap: 16px !important; }
+.site .kbList.kbSlider > li, .site .kbList > li.kbCard { flex: none !important; margin: 0 !important; padding: 0; border: 0 !important; border-radius: 16px !important; background: none !important; box-shadow: none !important; overflow: visible; transform: none !important; transition: none; }
+.site .kbList .kbBtn { height: 240px; min-height: 0; aspect-ratio: auto; border-radius: 16px; overflow: hidden; box-shadow: $ds-photo-shadow; transition: transform .2s $ds-ease, box-shadow .2s $ds-ease; }
+.site[data-size='mid'] .kbList .kbBtn { height: 200px; }
+.site[data-size='phone'] .kbList .kbBtn { height: 180px; }
+@media (hover: hover) { .site .kbList .kbBtn:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(16, 24, 40, .12); } }
+.site .kbList .kbBtn:active { transform: scale(.985); }
+.site .kbList .kbBtn:focus-visible { outline: 2px solid var(--av-ink); outline-offset: 3px; }
+.site .kbText { gap: 2px; padding: 40px 16px 16px; background: linear-gradient(to top, rgba(8, 24, 30, .82), rgba(8, 24, 30, 0)); }
+.site .kbName { font-family: var(--av-heading-font); font-size: 20px; line-height: 24px; font-weight: 600; color: #fff; }
+.site .kbFreeTxt { color: #dbe6ea; }
+.site .kbFull { align-self: end; justify-self: end; margin: 16px; padding: 4px 10px; border-radius: 999px; background: #fff; color: $ds-text; font-size: 13px; font-weight: 600; line-height: 20px; }
+.site .kbBusy .kbText { padding-right: 80px; }
+@media (prefers-reduced-motion: reduce) { .site .kbList .kbBtn { transition: none; } }
+[data-motion='reduce'] .site .kbList .kbBtn, .site[data-motion='reduce'] .kbList .kbBtn { transition: none; }
+// Small photos in rows (Book equipment, Board lanes, the dining strip): 12 px corners, no frame.
+.site .artTile { border-radius: 12px; outline: 0; }
+
+// ---- One card level ----
+// Book: the left panel is the card; "Pick your time" is a section inside it (no second box).
+.bkSide, .bk7Wide > :first-child { border: 0 !important; border-radius: 16px; padding: 24px !important; box-shadow: $ds-card-shadow; }
+[data-size='phone'] .bkSide { padding: 16px !important; }
+.bkHours, .site .bkHours { padding: 16px 0 0 !important; margin-top: 16px; border: 0 !important; border-top: 1px solid $ds-hair !important; border-radius: 0 !important; background: none !important; background-image: none !important; box-shadow: none !important; }
+// My bookings: one list card; bookings inside it are rows split by hairlines (the live one keeps a gold edge).
+.mbList { border: 0; border-radius: 16px; padding: 24px; box-shadow: $ds-card-shadow; }
+[data-size='phone'] .mbList { padding: 16px; }
+.mbTickets > li { margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+.mbTickets > li + li { border-top: 1px solid $ds-hair; }
+.mbTickets > li.mbLive { box-shadow: inset 3px 0 0 var(--av-accent); }
+.mbTickets > li > ol { border-top: 0; background: none; padding: 8px 0 16px; }
+// Billing: the balance and the next-payment note are parts of the card, not boxes inside it.
+.site .blBalance, .site .biNext { padding: 0 0 16px; margin: 0 0 16px; border: 0; border-bottom: 1px solid $ds-hair; border-radius: 0; background: none; box-shadow: none; }
+// Schedule: day boxes are tiles of one grid (equal width, gap 12), plain white, radius 16, no glass.
+.wkBox, .wkPanel { background: #fff !important; background-image: none !important; box-shadow: $ds-card-shadow !important; border-radius: 16px !important; }
+.site[data-size='phone'] .factRow { background: #fff !important; background-image: none !important; box-shadow: $ds-card-shadow !important; padding: 12px 16px; }
+// Messages: conversation rows are one surface each, radius 16 like every card.
+.msgRow { border-radius: 16px; }
+
+// ---- Phone date wheel (My bookings .datePanel, Book .bkDateCard): no card behind it, edge to edge across the screen (the portal
+//      root clips horizontal overflow, so the bleed never scrolls the page). The fade is the mask on the strip (DateSelect .arc).
+.site[data-size='phone'] .datePanel, [data-size='phone'] .datePanel, .site[data-size='phone'] .bkDateCard, [data-size='phone'] .bkDateCard {
+  margin: 0 calc(50% - 50vw) 8px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; overflow: visible;
+  background: none !important; background-color: transparent !important; background-image: none !important; box-shadow: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+[data-size='phone'] .datePanel::before, [data-size='phone'] .datePanel::after { display: none !important; }
+
+// 1.17.14 Book: the quiet line under "Pick your time" and in Review that names the clock the times are in (device zone), and the
+// kitchen's own clock in Review when it differs.
+.bkZone { margin: 4px 0 0; font-size: 13px; line-height: 20px; color: $ds-quiet; }
+
+// 1.17.15 on-screen check (1.17.14 staging, 1 Dec): one card level and footer fixes measured in the browser.
+// Membership "Plan hours": the usage block is part of the card, not a box inside it.
+// Profile drawer: the details list sat 20 px further in than the other sections (the group already pads 20).
+dl.pdDetails { padding: 0; }
+
+// 1.17.15 My bookings (developer, 1 Dec): one card per date, bookings inside it as blocks under their time, split by hairlines.
+// Scoped to .mbDays so the earlier ticket/list layers (v14, phone ticket, 1.17.13 one-card list) no longer apply here.
+.site .mbList.mbDays { display: grid; gap: 24px; margin-top: 16px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.site[data-size='phone'] .mbList.mbDays { gap: 16px; padding: 0; }
+.mbDays .mbDay, .mbDays .mbDay + .mbDay { margin: 0; padding: 24px 24px 8px; border-radius: 16px; background: #fff; box-shadow: $ds-card-shadow; }
+[data-size='phone'] .mbDays .mbDay, [data-size='phone'] .mbDays .mbDay + .mbDay { padding: 16px 16px 0; }
+.mbDays .mbDayHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 !important; padding: 0 !important; border: 0 !important; color: $ds-text;
+  b { min-width: 0; font-family: var(--av-heading-font); font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; }
+  .mbDayCount { flex: none; margin: 0; padding: 0; border-radius: 0; background: none; font-family: var(--av-font); font-style: normal; font-size: 13px; line-height: 20px; font-weight: 600; color: $ds-quiet; white-space: nowrap; } }
+.mbDays .mbTickets { display: block; margin: 0; padding: 0; }
+.mbDays .mbTickets > li, [data-size='phone'] .mbDays .mbTickets > li { position: relative; margin: 0 !important; padding: 16px 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; overflow: visible; }
+.mbDays .mbTickets > li + li, [data-size='phone'] .mbDays .mbTickets > li + li { border-top: 1px solid $ds-hair !important; }
+// The live booking keeps its gold edge: a left accent on the block, not a box.
+.mbDays .mbTickets > li.mbLive, [data-size='phone'] .mbDays .mbTickets > li.mbLive { padding-left: 12px !important; box-shadow: inset 3px 0 0 var(--av-accent) !important; }
+.mbDays .mbTicket, [data-size='phone'] .mbDays .mbTicket { display: grid; grid-template-columns: minmax(0, 1fr) auto !important; align-items: start; gap: 8px 12px !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; -webkit-mask: none !important; mask: none !important; clip-path: none !important; overflow: visible; }
+.mbDays .mbTicket .mbBody { grid-column: 1; }
+.mbDays .mbTicket .mbStamp { grid-column: 2 !important; justify-self: end !important; align-self: start; }
+.mbWhen { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0;
+  b { min-width: 0; font-family: var(--av-font); font-size: 17px; line-height: 24px; font-weight: 600; color: $ds-text; font-variant-numeric: tabular-nums; }
+  em { flex: none; padding: 0 8px; border: 1px solid $ds-hair; border-radius: 999px; font-style: normal; font-size: 13px; line-height: 22px; font-weight: 600; color: $ds-quiet; white-space: nowrap; } }
+.mbDays .mbBlockMain > ol { margin: 0; padding: 12px 0 0 !important; border: 0; background: none; }
+// 1.17.16: a block is a flex row: the content takes the width, a fixed thumbnail sits on the right (16 px gap). In 1.17.15 the
+// photo was absolutely placed with top/bottom and height:auto, so it took the image's own ratio (about 286 x 215) and spilled out.
+.mbDays .mbTickets > li, [data-size='phone'] .mbDays .mbTickets > li { display: flex; align-items: flex-start; gap: 16px; }
+.mbBlockMain { flex: 1 1 auto; min-width: 0; }
+.mbDays .mbTickets > li > [data-m] { align-self: flex-start; } // the thumbnail: Media 'thumb' (96 x 72, 64 x 48 on phone)
+.mbDays .mbDay { overflow: hidden; } // safety net only: the sizes above keep every child inside the card
+// Home "Coming up": the same grouping inside its one card (no card per date here: that would be a card inside a card).
+.homeDays { gap: 16px !important; }
+.homeDay + .homeDay { padding-top: 16px; border-top: 1px solid $ds-hair; }
+.homeDayHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; color: $ds-text;
+  span { min-width: 0; font-family: var(--av-heading-font); font-size: 17px; line-height: 24px; font-weight: 600; }
+  em { flex: none; font-family: var(--av-font); font-style: normal; font-size: 13px; line-height: 20px; font-weight: 600; color: $ds-quiet; white-space: nowrap; } }
+.site .homeBlock { margin: 0; padding: 16px 0; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none; }
+.site .homeBlock + .homeBlock { border-top: 1px solid $ds-hair; }
+.site .homeBlock:last-child { padding-bottom: 0; }
+@media (hover: hover) { .site .homeBlock:hover { border-color: $ds-hair; transform: none; box-shadow: none; } }
+.site .homeBlock .homeTime, .site[data-size='phone'] .homeBlock .homeTime { font-family: var(--av-font); font-size: 16px; line-height: 24px; font-weight: 600; color: $ds-text; }
+
+// 1.17.15 compact phone tab bar (developer, 1 Dec: "too big"). Was 90 px + safe area (tabs 58, the raised Book tab 82, + 8 padding).
+// Now var(--tab-h) = 56 px + safe area: icon 22 px, label 11 px Manrope 600 on one line, 4 px between; each tab is the full bar
+// height (≥ 44 px tap target); the active tab keeps its tinted icon pill and ink label; Book is an inline 36 px gold circle.
+.site.site[data-size='phone'] .tabbar { height: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px)); padding: 0 8px env(safe-area-inset-bottom, 0px); align-items: stretch; }
+.site.site[data-size='phone'] .tabbar .tab, .site.site[data-size='phone'] .tabbar .tab.tabBook { min-height: 44px !important; height: var(--tab-h); justify-content: center; gap: 4px; padding: 0; }
+.site.site[data-size='phone'] .tabbar .tab span, .site.site[data-size='phone'] .tabbar .tab.tabBook span { margin: 0 !important; padding: 0; font-family: var(--av-font); font-size: 11px; line-height: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; transform: none; }
+.site.site[data-size='phone'] .tabbar .tab.tabOn span { font-weight: 700; }
+.site.site[data-size='phone'] .tabbar .tab:not(.tabBook) .navIcon { width: 22px; height: 22px; padding: 3px 10px; }
+.site.site[data-size='phone'] .tabbar .tab.tabBook .navIcon, .site.site[data-size='phone'] .tabbar .tab.tabBook.tabOn .navIcon { width: 22px; height: 22px; padding: 7px; transform: none; box-shadow: 0 4px 10px rgba(201, 162, 77, .35); }
+.site.site[data-size='phone'] .tabbar .tab.tabBook:active .navIcon { transform: scale(.94); }
+.site.site[data-size='phone'] .tabbar .tab .navDot { top: 4px; }
+// Things that sit on the tab bar follow --tab-h and add the safe area the bar now draws below it.
+[data-size='phone'] .bfBar.bk7Bar { bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 4px); }
+[data-size='phone'] .dock { bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 4px); }
+[data-size='phone'] .msgFab { bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 6px); }
+
+// 1.17.15 slim footer (all sizes): one row on desktop/mid (copyright left, links right), at most two rows on phone; 13 px text,
+// no logo block. Was about 130 px on desktop and 176 px at phone width (logo + tagline + copyright row); now 77 / 93 px.
+.site .siteFooter.footCompact { padding: 16px 0 !important; margin-top: auto; }
+.site[data-size='phone'] .siteFooter.footCompact { padding: 12px 0 !important; }
+.site .footSlim .footRow { display: flex; align-items: center; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap; }
+.footCopy { min-width: 0; font-size: 13px; line-height: 20px; color: #5b6370; }
+.footLinks { display: inline-flex; align-items: center; gap: 16px; margin-left: auto; }
+.site .footSlim .footLink { min-height: 44px; font-size: 13px; color: #14262e !important; }
+.site .footSlim .footMoreBtn { font-size: 13px; }
+.site[data-size='phone'] .footSlim .footRow { gap: 4px 12px; }
+.site[data-size='phone'] .footSlim .footCopy { flex: 1 1 100%; }
+.site[data-size='phone'] .footSite { display: none; } // 1.17.18: one line on phone (the facility name made it wrap to two at 440 px)
+.site[data-size='phone'] .footSlim .footLinks { margin-left: 0; width: 100%; justify-content: space-between; }

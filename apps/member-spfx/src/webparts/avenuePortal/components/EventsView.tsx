@@ -12,6 +12,7 @@ import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSour
 import { toast, celebrate } from './feedback';
 import rx from './Ref.module.scss';
 import { ModuleCard } from './RefUi';
+import { WaveLoader } from './Loaders';
 import { Empty, RequestStatus, formatDate, useCalendarDay, useLoad, LoadError } from './ui';
 
 export interface IEventsViewProps { source: AvenueReadSource; facilityId: string; timeZone: string }
@@ -88,7 +89,7 @@ export default function EventsView(props: IEventsViewProps): React.ReactElement 
           ) : <p>Choose a package and a date to see the price and when it is due. A {formatPrice(DEPOSIT_CENTS)} deposit applies to every event.</p>}
         </div>
         {error && <p className={s.cwErr} role="alert">{error}</p>}
-        <div className={s.cwActions}><button type="submit" className={s.cwYes} disabled={busy}>{busy ? 'Sending…' : 'Send request'}</button></div>
+        <div className={s.cwActions}><button type="submit" className={s.cwYes} disabled={busy}>{busy ? <><WaveLoader />Sending…</> : 'Send request'}</button></div>
       </form>
       </ModuleCard>
       <ModuleCard title="Your requests">

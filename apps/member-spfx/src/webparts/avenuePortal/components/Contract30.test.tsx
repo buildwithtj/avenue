@@ -31,7 +31,7 @@ describe('settings read', () => {
     const urls: string[] = [];
     const src = new AvenueReadSource('https://x', 'f1', (u: string) => { urls.push(u); return /PaymentsRequired/.test(u) ? Promise.reject(new Error('HTTP 400')) : Promise.resolve({ value: [row] }); });
     expect(await src.getFacility()).toMatchObject({ paymentsRequired: false });
-    expect(urls).toHaveLength(2);
+    expect(urls).toHaveLength(3);   // with DiscountCouponOn, without it, without any switch
   });
 });
 
@@ -124,7 +124,7 @@ describe('join waits and opens the account by itself (1.17.1)', () => {
   it('names what is happening while waiting', () => {
     expect(waitText(0)).toBe('Sending your details…');
     expect(waitText(10)).toMatch(/setting up your account/);
-    expect(waitText(40)).toMatch(/up to a minute/);
+    expect(waitText(40)).toBe('This step can take up to two minutes.');
   });
   it('paid path: a test-mode answer without a checkout link ends the wait and calls onJoined without a refresh', async () => {
     let id = ''; let joined = 0; const went: string[] = [];

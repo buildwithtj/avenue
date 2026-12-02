@@ -26,6 +26,7 @@ import { Sheet } from './Sheet';
 import s from './Site.module.scss';
 import rx from './Ref.module.scss';
 import { ModuleRow } from './RefUi';
+import { Skeleton } from './Loaders';
 import { Empty, formatDate, LoadError, Section, useLoad } from './ui';
 
 export interface IBillingViewProps {
@@ -40,6 +41,8 @@ export interface IBillingViewProps {
   mockPayments?: boolean;
   /** Facility switch StripeBillingOn (30 Nov contract). Missing or false: no payment actions, one calm line. Undefined means ON so older callers and tests keep working; the portal always passes the facility value. */
   stripeBillingOn?: boolean;
+  /** Facility switch DiscountCouponOn (1 Dec contract): the estimate shows a 100% discount and $0. */
+  discountCouponOn?: boolean;
 }
 
 /** Balance card: counts up to what is owed, or draws a check when everything is paid. */
@@ -112,11 +115,10 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
   const plan: IPlan | undefined = hoursData.data ? memberPlan(ms, hoursData.data.plans) : undefined;
   const used: number | undefined = hoursData.data ? hoursThisMonth(hoursData.data.requests, timeZone, now) : undefined;
   const usage = used !== undefined ? usageState(used, plan?.monthlyHours, plan?.extraHourRate) : undefined;
-  const estimate = plan && plan.priceCents !== undefined && usage ? paymentEstimate(plan.priceCents, plan.cardPriceCents, usage.overHours, plan.extraHourRate, ms?.payMethod) : undefined;
+  const estimate = plan && plan.priceCents !== undefined && usage ? paymentEstimate(plan.priceCents, plan.cardPriceCents, usage.overHours, plan.extraHourRate, ms?.payMethod, props.discountCouponOn === true) : undefined;
   const extras = hoursData.data && plan ? extraHourLines(hoursData.data.requests, plan.monthlyHours, plan.extraHourRate, timeZone, now) : [];
   const due = ms?.collectionDay !== undefined ? dueInfo(ms.collectionDay, today) : undefined;
   const openInvoices: IInvoice[] = (billing.data || []).filter(i => i.status === 'open');
-  const card: boolean = ms?.payMethod !== 'Bank';
   const pay = (inv: IInvoice): string | undefined => (inv.status === 'open' ? safeLink(inv.hostedUrl, STRIPE_HOSTS.pay) : undefined);
   const receipt = (inv: IInvoice): string | undefined => (inv.status === 'paid' || inv.status === 'open' ? safeLink(inv.pdfUrl, STRIPE_HOSTS.receipt) : undefined);
 
@@ -130,7 +132,7 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
 
       {billingOn && <Section title="Next payment" description={isDemo ? 'Demo: nothing is charged.' : 'Collected automatically on your payment day.'}>
         <LoadError error={hoursData.error} what="your plan and hours" onRetry={hoursData.reload} />
-        {!hoursData.data && !hoursData.error && <div className={rx['ref-skeleton']} role="status" aria-label="Loading your plan" />}
+        {!hoursData.data && !hoursData.error && <Skeleton label="Loading your plan" shape="stats" />}
         {hoursData.data && !estimate && <Empty>{due ? `Collected on ${formatDate(due.dueYmd)}. The amount appears once Flavors confirms your plan.` : 'Payment day not set yet.'}</Empty>}
         {estimate && plan && (
           <div className={s.biNext}>
@@ -143,9 +145,12 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
               <div><dt>{`${plan.name} monthly`}</dt><dd>{formatCents(estimate.planCents)}</dd></div>
               {estimate.extraCents > 0 && usage && <div><dt>{`Extra hours (${usage.overHours} h × ${formatCents(Math.round((plan.extraHourRate || 0) * 100))})`}</dt><dd>{formatCents(estimate.extraCents)}</dd></div>}
               {estimate.feeCents > 0 && <div><dt>Card fee (3%)</dt><dd>{formatCents(estimate.feeCents)}</dd></div>}
+              {estimate.discountCents > 0 && <div><dt>Discount (100%)</dt><dd>{`-${formatCents(estimate.discountCents)}`}</dd></div>}
             </dl>
             <p className={s.mbNote}>
-              {!card ? 'Bank payment: no processing fee. ' : estimate.feeIncluded ? 'Card fee already included in your plan price. ' : ''}
+              {ms?.payMethod === 'Bank' ? 'Bank payment: no processing fee. '
+                : ms?.payMethod === 'Card' ? (estimate.feeIncluded ? 'Card fee already included in your plan price. ' : '')
+                : `Bank (ACH) price. By card 3% is added${plan.cardPriceCents !== undefined && plan.cardPriceCents !== plan.priceCents ? ` (${formatCents(plan.cardPriceCents)} a month)` : ''}. `}
               Estimate until the invoice is issued.{due ? ` A ${formatCents(due.lateFeeCents)} late fee applies after the due date.` : ''}
             </p>
           </div>
@@ -175,7 +180,7 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
             <button type="button" className={s.btn} onClick={billing.reload}>Try again</button>
           </div>
         )}
-        {billing.loading && !billing.data && !billing.error && <div className={rx['ref-skeleton']} role="status" aria-label="Loading billing" />}
+        {billing.loading && !billing.data && !billing.error && <Skeleton label="Loading billing" shape="rows" />}
         {billing.data && (
           <>
             <Balance cents={balanceDueCents(billing.data)} openCount={openInvoices.length} />

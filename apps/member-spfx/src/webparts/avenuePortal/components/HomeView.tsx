@@ -1,26 +1,29 @@
 import * as React from 'react';
 import s from './Site.module.scss';
 import type { DocType, ICalendarEntry, IMyDocumentSubmission, IMyFlag, IMyMembership, IMyRequest, INotice } from '../../../avenue/contracts';
-import { groupByDay, localDay, localTime, queryWindow } from '../../../avenue/calendar';
+import { displayTimeZone, groupByDay, localDay, localTime, queryWindow } from '../../../avenue/calendar';
 import { equipmentChips } from '../../../avenue/ui-helpers';
 import type { AvenueReadSource } from '../../../avenue/readSource';
 import type { IInvoice } from '../../../avenue/billing';
 import { balanceDueCents, formatCents, formatPrice } from '../../../avenue/billing';
-import { hoursThisMonth } from '../../../avenue/booking';
+import { hoursUsed } from '../../../avenue/booking';
 import { actionItems, facilityDayLabel, hoursSummary, isBookingBlocked, newestPerType, pickNextBooking } from '../../../avenue/home';
 import type { IActionItem, INextBooking } from '../../../avenue/home';
 import { tabOn } from '../../../avenue/release';
 import { durationText } from '../../../avenue/windows';
-import { requiredOrSheet, requiredRows, requiredSummary, type IRequiredRow } from '../../../avenue/compliance';
-import { categoryGroups, phaseView } from '../../../avenue/ui-view';
+import { requiredRows, requiredSummary, type IRequiredRow } from '../../../avenue/compliance';
+import { requiredTypesFor } from '../../../avenue/onboardingDocs';
+import { agendaDayHeader, agendaGroups, blockTimeHeader, categoryGroups, phaseView } from '../../../avenue/ui-view';
 import { buildBusyMap, dayTimeline } from '../../../avenue/availability';
 import { unitStatus } from './UnitCards';
 import type { IPortalData, TabKey } from './AvenuePortal';
-import { EquipmentArt, equipmentArt } from './EquipmentArt';
+import { equipmentArt } from './EquipmentArt';
 import { artPhoto } from '../assets';
 import { ordinal, useLoad, useReadIds } from './ui';
+import { Skeleton } from './Loaders';
 import r from './Ref.module.scss';
 import { HomeHero, QuickShortcuts, RefIcon } from './RefUi';
+import { Media, mediaStack } from './Media';
 import { tiltProps, useSheetCover } from './mobileFx';
 import { useCenterScale } from './smoothScrollX';
 import { useSize } from './motion';
@@ -45,7 +48,8 @@ interface IHomeData {
   notices: INotice[];
   documents: IMyDocumentSubmission[];
   flags: IMyFlag[];
-  required: string[];
+  /** Active AvenueRequiredDocTypes rows; undefined when the read failed (requiredDocs then uses the bundled checklist). */
+  required?: DocType[];
   membership?: IMyMembership;
   today: ICalendarEntry[];
   invoices: IInvoice[] | 'not-connected';
@@ -64,22 +68,12 @@ function useNow(ms: number): number {
 // One countdown format app-wide ("22 h 8 min"), the same as the Starts-in line.
 const mins = (ms: number): string => durationText(ms);
 
-/** The member's next or current booking: a ring (time left in the kitchen, or time to start), one line of when, the kit, two actions. */
-function Live(props: { next?: INextBooking; data: IPortalData; now: number; onNavigate: (t: TabKey) => void; onOpen: (id: string, action?: 'extend') => void }): React.ReactElement {
+/** The member's next or current booking: a ring (time left in the kitchen, or time to start), one line of when, the kit, two actions.
+ *  1.17.12: shown only when there is a booking. The empty "Nothing booked yet" card with its own Book button is gone: the hero
+ *  (wide/mid) or the tab bar (phone) is Home's one booking action, and "Coming up" already says nothing is booked. */
+function Live(props: { next: INextBooking; data: IPortalData; now: number; onNavigate: (t: TabKey) => void; onOpen: (id: string, action?: 'extend') => void }): React.ReactElement {
   const { next, data, now } = props;
-  const tz: string = data.facility.timeZone;
-  if (!next) {
-    return (
-      <div className={`${s.lp} ${s.lpEmpty}`} aria-label="Next booking">
-        <div className={s.lpText}>
-          <span className={s.lpLabel}>Next booking</span>
-          <h2 className={s.lpHead}>Nothing booked yet</h2>
-          <p className={s.lpMeta}>Pick a day, your hours and the equipment.</p>
-        </div>
-        {tabOn('book') && <div className={s.lpAct}><button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={() => props.onNavigate('book')}>Book kitchen time</button></div>}
-      </div>
-    );
-  }
+  const tz: string = displayTimeZone(data.facility);
   const r: IMyRequest = next.request;
   const ph = phaseView({ startUtc: r.startUtc, endUtc: r.endUtc, status: r.status }, data.facility, now);
   const st: number = Date.parse(r.startUtc);
@@ -211,15 +205,16 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
   const homeRef = React.useRef<HTMLDivElement>(null);
   const markRef = React.useRef<HTMLSpanElement>(null);
   const kbRef = React.useRef<HTMLUListElement>(null);
-  const phoneSize: boolean = useSize() === 'phone';
-  const tz: string = data.facility.timeZone;
+  const size = useSize();
+  const phoneSize: boolean = size === 'phone';
+  const tz: string = displayTimeZone(data.facility);
   const now: number = useNow(30000);
   const open = (id: string, action?: 'extend'): void => { if (props.onOpenBooking) { props.onOpenBooking(id, action); } else { onNavigate('bookings'); } };
   const [readIds, markRead] = useReadIds(source);
   const home = useLoad<IHomeData>(async () => {
     const todayYmd: string = localDay(new Date(), tz);
     const [requests, notices, documents, flags, required, membership, invoices, today] = await Promise.all([
-      source.listMyRequests(), props.notices ? Promise.resolve(props.notices) : source.listNotices(), source.listMyDocuments(), source.listMyFlags().catch((): IMyFlag[] => []), source.listRequiredDocTypes().catch((): string[] => []),
+      source.listMyRequests(), props.notices ? Promise.resolve(props.notices) : source.listNotices(), source.listMyDocuments(), source.listMyFlags().catch((): IMyFlag[] => []), source.listRequiredDocTypes().catch(() => undefined),
       source.getMyMembership(userEmail).catch(() => undefined),
       tabOn('billing') ? source.listMyInvoices(userEmail).catch((): 'not-connected' => 'not-connected') : Promise.resolve<'not-connected'>('not-connected'),
       tabOn('calendar')
@@ -236,20 +231,22 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
     return <div className={s.container}><div className={s.errorPanel} role="alert"><strong>We could not load your overview.</strong><span>{home.error}</span><button type="button" className={s.btn} onClick={home.reload}>Try again</button></div></div>;
   }
   if (!home.data) {
-    return <div className={s.heroBand} role="status" aria-live="polite" aria-label="Loading your overview"><div className={s.container}><div className={`${s.skeleton} ${s.skeletonDark}`} style={{ height: 180 }} /></div></div>;
+    return <div className={s.heroBand} aria-live="polite"><div className={s.container}><Skeleton label="Loading your overview" height={180} dark /></div></div>;
   }
 
   const d: IHomeData = home.data;
   const todayYmd: string = facilityToday(now, tz);
-  const items: IActionItem[] = actionItems(d.documents, d.requests, todayYmd, d.flags, d.required);
+  // One required set for Home, Documents and the profile (requiredDocs).
+  const requiredTypes: DocType[] = requiredTypesFor(d.required, d.membership);
+  const items: IActionItem[] = actionItems(d.documents, d.requests, todayYmd, d.flags, requiredTypes);
   const blocked: boolean = isBookingBlocked(items);
   const blockingDoc: string | undefined = blocked ? Array.from(newestPerType(d.documents).values()).find(x => x.expiryDate < todayYmd)?.docType : undefined;
   const next: INextBooking | undefined = pickNextBooking(d.requests, now);
-  const hours = hoursSummary(hoursThisMonth(d.requests, tz, new Date(now)), d.membership?.monthlyHours);
+  const hours = hoursSummary(hoursUsed(d.requests, data.facility.timeZone, new Date(now), d.membership?.hoursByPeriod), d.membership?.monthlyHours);
   const owed: string = d.invoices === 'not-connected' ? 'Not available' : formatCents(balanceDueCents(d.invoices));
   const recent: INotice[] = (props.notices || d.notices).slice(0, 3);
   // Same computation as the Documents page, so both screens show the same figures.
-  const reqRows: IRequiredRow[] = requiredRows(requiredOrSheet(d.required as DocType[]), d.documents, todayYmd);
+  const reqRows: IRequiredRow[] = requiredRows(requiredTypes, d.documents, todayYmd);
   const reqN = requiredSummary(reqRows);
   const docIssues: number = items.filter(i => i.target === 'documents').length;
   const weekEnd: number = now + 7 * 86400000;
@@ -268,8 +265,9 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
   const nextTxt: string = next ? (now < Date.parse(next.request.startUtc) ? mins(Date.parse(next.request.startUtc) - now) : mins(Math.max(0, Date.parse(next.request.endUtc) - now))) : 'None';
   const dateLine: string = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(now)).toUpperCase();
 
-  const shortcutItems = [
-        ...(tabOn('bookings') ? [{ key: 'bookings', label: 'My bookings', icon: 'calendar-days', onClick: () => onNavigate('bookings') }] : []),
+  // 1.17.12: one control per destination on screen. Wide: the sidebar has all four, so no shortcut row. Phone and mid: My bookings
+  // is in the tab bar (phone) or the top links (mid), so only Check in, Documents and Messages remain.
+  const shortcutItems = size === 'wide' ? [] : [
         ...(tabOn('checkin') ? [{ key: 'checkin', label: 'Check in', icon: 'clipboard-check', onClick: () => onNavigate('checkin') }] : []),
         ...(tabOn('documents') ? [{ key: 'documents', label: 'Documents', icon: 'file-text', onClick: () => onNavigate('documents'), badge: docIssues }] : []),
         ...(tabOn('support') ? [{ key: 'support', label: 'Messages', icon: 'message-square', onClick: () => onNavigate('support') }] : [])
@@ -282,7 +280,7 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
         title={`${greet}${first ? `, ${first}` : ''}`}
         lede="Open 24 hours."
         pill={next ? `${now < Date.parse(next.request.startUtc) ? 'Next booking in' : 'In the kitchen,'} ${nextTxt}${now < Date.parse(next.request.startUtc) ? '' : ' left'}` : 'Open 24 hours'}
-        onBook={tabOn('book') ? () => goBook() : undefined}
+        onBook={tabOn('book') && !phoneSize ? () => goBook() : undefined}
       >
         <QuickShortcuts onHero items={shortcutItems} />
       </HomeHero>
@@ -330,22 +328,26 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
 
       <div className={r['dashboard-grid']}>
         <div className={r['right-column']} style={{ minWidth: 0 }}>
-          {tabOn('bookings') && <section className={r['schedule-card']} aria-label="Next booking detail" data-reveal><Live next={next} data={data} now={now} onNavigate={onNavigate} onOpen={open} /></section>}
+          {tabOn('bookings') && next && <section className={r['schedule-card']} aria-label="Next booking detail" data-reveal><Live next={next} data={data} now={now} onNavigate={onNavigate} onOpen={open} /></section>}
           {tabOn('bookings') && (
             <section className={r['schedule-card']} aria-label="Coming up" data-reveal>
               <div className={r['section-header']}><div><h2>Coming up</h2><p>Your bookings in the next 7 days</p></div><button type="button" className={r['text-button']} onClick={() => onNavigate('bookings')}>All bookings</button></div>
               {agenda.length === 0 ? (
-                <div className={s.wkEmpty}><EquipmentArt hint="Stove" size="md" /><div><strong>Nothing booked in the next 7 days</strong><p>Pick a day and your hours to reserve equipment.</p></div>{tabOn('book') && <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={() => goBook()}>Book</button>}</div>
+                <p className={s.homeEmpty} data-testid="coming-up-empty">Nothing booked in the next 7 days.</p>
               ) : (
-                <div className={r['module-booking-list']} style={{ padding: '0 18px 18px' }}>
-                  {agenda.slice(0, 4).map(rq => (
-                    <article key={rq.requestId} className={r['module-row']} data-reveal>
-                      <span className={`${r['tenant-avatar']} ${r.teal}`}>{localDay(rq.startUtc, tz).slice(8)}</span>
-                      <div className={r['module-row-copy']}><b>{localTime(rq.startUtc, tz)} - {localTime(rq.endUtc, tz)}</b><span className={s.kitChips}>{((ch: string[]) => ch.slice(0, 2).map(c => <i key={c}>{c}</i>).concat(ch.length > 2 ? [<i key="more">+{ch.length - 2}</i>] : []))(equipmentChips(rq.space, rq.equipmentIds || [], data.resources))}</span></div>
-                      <span className={r['module-row-time']}>{facilityDayLabel(localDay(rq.startUtc, tz), todayYmd)}</span>
-                      <span className={`${r['module-status']} ${rq.status === 'Approved' ? '' : r['is-pending']}`}>{rq.status === 'Approved' ? 'Approved' : 'Waiting'}</span>
-                      <button type="button" className={r['module-action']} onClick={() => open(rq.requestId)}>Details</button>
-                    </article>
+                // 1.17.15: grouped by date (device clock) inside this one card: a date heading, then each booking under its time, split by hairlines.
+                <div className={`${r['module-booking-list']} ${s.homeDays}`} style={{ padding: '0 18px 18px' }}>
+                  {agendaGroups(agenda.slice().sort((x, y) => Date.parse(x.startUtc) - Date.parse(y.startUtc)).slice(0, 4), tz, now, 'upcoming').map(g => (
+                    <section key={g.day} className={s.homeDay} aria-label={facilityDayLabel(g.day, todayYmd)}>
+                      <h3 className={s.homeDayHead}><span>{agendaDayHeader(g.day, todayYmd)}</span>{g.requests.length > 1 && <em>{g.requests.length} bookings</em>}</h3>
+                      {g.requests.map(rq => (
+                        <article key={rq.requestId} className={`${r['module-row']} ${s.homeBlock}`} data-reveal>
+                          <div className={r['module-row-copy']}><b className={s.homeTime}>{blockTimeHeader(rq.startUtc, rq.endUtc, tz)}</b><span className={s.kitChips}>{((ch: string[]) => ch.slice(0, 2).map(c => <i key={c}>{c}</i>).concat(ch.length > 2 ? [<i key="more">+{ch.length - 2}</i>] : []))(equipmentChips(rq.space, rq.equipmentIds || [], data.resources))}</span></div>
+                          <span className={`${r['module-status']} ${rq.status === 'Approved' ? '' : r['is-pending']}`}>{rq.status === 'Approved' ? 'Approved' : 'Waiting'}</span>
+                          <button type="button" className={r['module-action']} onClick={() => open(rq.requestId)}>Details</button>
+                        </article>
+                      ))}
+                    </section>
                   ))}
                 </div>
               )}
@@ -359,7 +361,8 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
               <div className={r['occupancy-summary']} style={{ padding: '0 18px 18px' }}><b>{d.membership.planName || 'Plan not set'}</b><span>{d.membership.extraHourRate !== undefined ? `Extra hours ${formatPrice(Math.round(d.membership.extraHourRate * 100))} each` : 'Extra-hour rate not set'}</span></div>
             </section>
           )}
-          {tabOn('notices') && (
+          {/* Phone and mid show the notice rail at the top of Home; this card is the wide layout's only notice list (1.17.12). */}
+          {tabOn('notices') && size === 'wide' && (
             <section className={r['tenants-card']} aria-label="Latest notices" data-reveal>
               <div className={`${r['section-header']} ${r.compact}`}><div><h2>Notices</h2><p>Latest from Flavors</p></div><button type="button" className={r['text-button']} onClick={() => onNavigate('notices')}>View all</button></div>
               <div className={r['tenant-list']}>
@@ -377,22 +380,23 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
       </div>
 
       {tabOn('calendar') && (
-        <section className={`${r['module-view']}`} aria-label="Kitchen right now" style={{ marginTop: 15 }}>
+        <section className={`${r['module-view']} ${s.kbSection}`} aria-label="Kitchen right now" style={{ marginTop: 15 }}>
           <div className={r['module-view-heading']}>
             <div><h2 id="kb-title">Kitchen right now</h2></div>
             <button type="button" className={r['text-button']} onClick={() => onNavigate('calendar')}>Open schedule</button>
           </div>
-          <ul ref={kbRef} className={`${s.kbList} ${s.kbSlider}`}>
+          <ul ref={kbRef} className={`${s.kbList} ${s.kbSlider}`} data-n={groupsFree.length}>
             {groupsFree.map(({ g, free }) => (
               <li key={g.category} className={`${free > 0 ? s.kbFree : s.kbBusy} ${s.kbCard}`}>
-                <button type="button" className={s.kbBtn} onClick={() => goBook('equipment')} aria-label={`${g.title}: ${free} of ${g.units.length} free now. Book`}>
-                  {(() => { const photo: string | undefined = artPhoto(equipmentArt(g.category)); return photo ? <img className={s.kbImg} src={photo} alt="" aria-hidden="true" loading="lazy" decoding="async" /> : null; })()}
-                  {free === 0 && <span className={s.kbFull}>Full</span>}
+                <button type="button" className={`${s.kbBtn} ${mediaStack}`} onClick={() => goBook('equipment')} aria-label={`${g.title}: ${free} of ${g.units.length} free now. Book`}>
+                  {/* No photo for the kind: the tile's own dark gradient stays (white text needs it). */}
+                  {artPhoto(equipmentArt(g.category)) && <Media src={artPhoto(equipmentArt(g.category))} size="fill" tone="dark" dim={free === 0} />}
                   <span className={s.kbText}>
                     <span className={s.kbName}>{g.title}</span>
                     <span className={s.kbFreeTxt}>{free} of {g.units.length} free</span>
                     <span className={s.kbBars} aria-hidden="true">{g.units.map(u => <i key={u.resourceId} className={isFree(u.resourceId) ? s.kbOn : ''} />)}</span>
                   </span>
+                  {free === 0 && <span className={s.kbFull}>Full</span>}
                 </button>
               </li>
             ))}

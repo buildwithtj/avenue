@@ -1,4 +1,4 @@
-import { buildIcs, KITS, agendaGroups, artKeyFor, blockFromSlots, initials, kitSelection, mergeSegments, monthStrip, phaseView, pickSlots, slotFromX, weekHeat } from './ui-view';
+import { buildIcs, KITS, agendaDayHeader, agendaGroups, blockTimeHeader, artKeyFor, blockFromSlots, initials, kitSelection, mergeSegments, monthStrip, phaseView, pickSlots, slotFromX, weekHeat } from './ui-view';
 import { buildBusyMap } from './availability';
 import type { IFacility, IMyRequest, IResource } from './contracts';
 
@@ -107,5 +107,45 @@ describe('alerts', () => {
     expect(bookingAlerts([at('2026-06-03T09:00:00Z')], () => 'w', now).map(a => a.key)).toEqual(expect.arrayContaining(['r9|remind24', 'r9|Approved']));
     expect(bookingAlerts([at('2026-06-02T12:30:00Z')], () => 'w', now).map(a => a.key)).toContain('r9|remind1');
     expect(bookingAlerts([at('2026-06-09T12:30:00Z')], () => 'w', now).map(a => a.key)).toEqual(['r9|Approved']);
+  });
+});
+
+describe('My bookings date cards (1.17.15)', () => {
+  const r = (id: string, s: string, e: string): IMyRequest => ({ requestId: id, space: 'Kitchen', startUtc: s, endUtc: e, cancelSent: false, cancelRequested: false, status: 'Approved' });
+  const sp = (x: string): string => x.replace(/\u202f/g, ' ');
+  it('headers: Today and Tomorrow with the date, other days the date alone, the year only when it is not this year', () => {
+    expect(agendaDayHeader('2026-12-01', '2026-12-01')).toBe('Today · Tue, Dec 1');
+    expect(agendaDayHeader('2026-12-02', '2026-12-01')).toBe('Tomorrow · Wed, Dec 2');
+    expect(agendaDayHeader('2026-12-03', '2026-12-01')).toBe('Thu, Dec 3');
+    expect(agendaDayHeader('2026-11-30', '2026-12-01')).toBe('Mon, Nov 30');
+    expect(agendaDayHeader('2027-01-01', '2026-12-31')).toBe('Tomorrow · Fri, Jan 1, 2027');
+    expect(agendaDayHeader('2027-01-04', '2026-12-31')).toBe('Mon, Jan 4, 2027');
+  });
+  it('two bookings on one day and one on another make two date cards; days and times in order; a past day still lists by start', () => {
+    const now = Date.parse('2026-12-01T12:00:00Z');
+    const list = [r('late', '2026-12-03T19:00:00Z', '2026-12-03T21:00:00Z'), r('other', '2026-12-05T15:00:00Z', '2026-12-05T16:00:00Z'), r('early', '2026-12-03T14:00:00Z', '2026-12-03T16:00:00Z')];
+    const up = agendaGroups(list, 'America/New_York', now, 'upcoming');
+    expect(up.map(g => [g.day, g.requests.map(x => x.requestId)])).toEqual([['2026-12-03', ['early', 'late']], ['2026-12-05', ['other']]]);
+    const past = agendaGroups(list, 'America/New_York', Date.parse('2026-12-10T00:00:00Z'), 'past');
+    expect(past.map(g => [g.day, g.requests.map(x => x.requestId)])).toEqual([['2026-12-05', ['other']], ['2026-12-03', ['early', 'late']]]);
+  });
+  it('a booking ending on a later date says so in its time header; an end at midnight does not', () => {
+    expect(sp(blockTimeHeader('2026-12-04T16:00:00Z', '2026-12-05T15:30:00Z', f.timeZone))).toBe('11:00 AM – 10:30 AM (+1 day)');
+    expect(sp(blockTimeHeader('2026-12-02T03:00:00Z', '2026-12-02T05:00:00Z', f.timeZone))).toBe('10:00 PM – 12:00 AM');
+    expect(sp(blockTimeHeader('2026-12-04T16:00:00Z', '2026-12-06T16:00:00Z', f.timeZone))).toBe('11:00 AM – 11:00 AM (+2 days)');
+  });
+  it('a booking that crosses midnight belongs to the day it starts', () => {
+    const g = agendaGroups([r('night', '2026-12-04T03:00:00Z', '2026-12-04T07:00:00Z')], 'America/New_York', Date.parse('2026-12-01T12:00:00Z'), 'upcoming');
+    expect(g.map(x => x.day)).toEqual(['2026-12-03']);
+  });
+  it('a device in Asia/Kolkata groups and times by its own clock, not the facility date', () => {
+    const b = r('ist', '2026-12-01T20:00:00Z', '2026-12-01T22:00:00Z'); // 3:00 PM Dec 1 in New York, 1:30 AM Dec 2 in India
+    const now = Date.parse('2026-12-01T08:00:00Z');
+    expect(agendaGroups([b], f.timeZone, now, 'upcoming')[0].day).toBe('2026-12-01');
+    const ist = agendaGroups([b], 'Asia/Kolkata', now, 'upcoming');
+    expect(ist[0].day).toBe('2026-12-02');
+    expect(agendaDayHeader(ist[0].day, '2026-12-01')).toBe('Tomorrow · Wed, Dec 2');
+    expect(sp(blockTimeHeader(b.startUtc, b.endUtc, 'Asia/Kolkata'))).toBe('1:30 AM – 3:30 AM');
+    expect(sp(blockTimeHeader(b.startUtc, b.endUtc, f.timeZone))).toBe('3:00 PM – 5:00 PM');
   });
 });

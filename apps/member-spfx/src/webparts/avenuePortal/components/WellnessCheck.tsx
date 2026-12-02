@@ -4,6 +4,7 @@ import type { Answer } from '../../../avenue/checkin';
 import type { IChecklistQuestion } from '../../../avenue/contracts';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
 import { useReducedMotion } from './motion';
+import { WaveLoader } from './Loaders';
 
 export interface IWellnessCheckProps {
   source: AvenueReadSource;
@@ -120,7 +121,7 @@ export default function WellnessCheck(props: IWellnessCheckProps): React.ReactEl
           </div>
         </div>
       </div>
-      {phase === 'sending' && <p className={s.cwHelp} role="status">Sending…</p>}
+      {phase === 'sending' && <p className={s.cwHelp} role="status"><WaveLoader />Sending…</p>}
       {error && <p className={s.cwErr} role="alert">{error}</p>}
       <div className={s.cwNav}>
         <button type="button" className={s.cwSkip} disabled={pos === 0 || phase === 'sending'} onClick={() => { setDir(-1); setPos(pos - 1); }}>Back</button>

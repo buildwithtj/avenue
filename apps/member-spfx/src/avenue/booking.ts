@@ -128,6 +128,24 @@ export function hoursThisMonth(requests: IMyRequest[], timeZone: string, now: Da
   return Math.round(ms / 360000) / 10;
 }
 
+/**
+ * Hours used in the facility-local month of `at`: the hours ledger's figure for that month (AvenueMyHours, flow R5) when there
+ * is one, else the member's approved bookings (hoursThisMonth). The ledger also holds bookings staff made for the member.
+ */
+export function hoursUsed(requests: IMyRequest[], timeZone: string, at: Date, ledger?: Record<string, number>): number {
+  const v: number | undefined = ledger ? ledger[localDay(at, timeZone).slice(0, 7)] : undefined;
+  return v !== undefined ? v : hoursThisMonth(requests, timeZone, at);
+}
+
+/** "this month" when `startUtc` falls in the facility-local current month, else "in December" (or "in December 2027" another year). */
+export function monthPhrase(startUtc: string, nowMs: number, timeZone: string): string {
+  const at: string = localDay(startUtc, timeZone);
+  const now: string = localDay(new Date(nowMs), timeZone);
+  if (at.slice(0, 7) === now.slice(0, 7)) { return 'this month'; }
+  const name: string = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'long', ...(at.slice(0, 4) !== now.slice(0, 4) ? { year: 'numeric' } : {}) }).format(new Date(`${at.slice(0, 7)}-15T12:00:00Z`));
+  return `in ${name}`;
+}
+
 /** True while an extra-time request is waiting for Flavors (sent, or echoed back as requested). */
 export function extensionWaiting(ext: IMyExtension | undefined): boolean {
   return !!ext && (!ext.outcome || ext.outcome.indexOf('Extension requested') === 0);

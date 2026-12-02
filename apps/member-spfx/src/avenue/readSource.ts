@@ -50,6 +50,8 @@ export const LISTS = {
   myDocuments: 'AvenueMyDocuments',
   /** [PROPOSED] Member-visible mirror of AvenueBookings, so bookings staff make for a member show up (A2). */
   myBookings: 'AvenueMyBookings',
+  /** Member-visible monthly sum of the hours ledger (flow R5): HoursKey = lower-cased e-mail + "|" + Period (yyyy-MM). */
+  myHours: 'AvenueMyHours',
   /** [PROPOSED] Staff-managed "About" choices for Messages with Flavors (R16). */
   supportCategories: 'AvenueSupportCategories'
 } as const;
@@ -97,6 +99,33 @@ function instant(row: Row, field: string): string | undefined {
 
 const EMAIL: RegExp = /^[^\s@'"]+@[^\s@'"]+\.[^\s@'"]+$/;
 
+/**
+ * MemberId filter that tolerates the address's case: flows and the Stripe host write it lower-cased, but a row copied from the
+ * sign-in (Author/Email) can keep its mixed case. The caller has already checked `email` against EMAIL (no quotes).
+ */
+export function memberIdFilter(email: string): string {
+  const raw: string = email.trim();
+  const lower: string = raw.toLowerCase();
+  return raw === lower ? ` and MemberId eq '${lower}'` : ` and (MemberId eq '${lower}' or MemberId eq '${raw}')`;
+}
+
+/** Client-side check on a mirror row: its MemberId (if any) is the signed-in member, compared without case. */
+const isMember = (row: Row, lower: string): boolean => { const m: string | undefined = text(row, 'MemberId'); return !m || m.toLowerCase() === lower; };
+
+/** AvenueMyHours rows to { "yyyy-MM": used hours }. Only rows keyed to this member (lower-cased e-mail) count; undefined when none. */
+export function toHoursByPeriod(rows: Row[], lowerEmail: string): Record<string, number> | undefined {
+  const out: Record<string, number> = {};
+  let any: boolean = false;
+  rows.forEach(r => {
+    const period: string | undefined = text(r, 'Period');
+    const used: number | undefined = count(r, 'UsedHours', -10000, 10000);
+    if (period && /^\d{4}-\d{2}$/.test(period) && used !== undefined && (text(r, 'HoursKey') || '').toLowerCase() === `${lowerEmail}|${period}`) {
+      out[period] = Math.round(used * 100) / 100; any = true;
+    }
+  });
+  return any ? out : undefined;
+}
+
 function count(row: Row | undefined, field: string, min: number, max: number): number | undefined {
   const value: unknown = row ? row[field] : undefined;
   const n: number = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : NaN;
@@ -115,8 +144,14 @@ export function toMembership(row: Row, plan: Row | undefined): IMyMembership {
     extraHourRate: count(plan, 'ExtraHourRate', 0, 10000),
     collectionDay: day !== undefined && Math.floor(day) === day ? day : undefined,
     paymentStatus: text(row, 'PaymentStatus'),
-    payMethod: ((m: string | undefined): PayMethod | undefined => (m === 'Bank' || m === 'Card' ? m : undefined))(text(row, 'PayMethod'))
+    payMethod: payMethodOf(text(row, 'PayMethod'))
   };
+}
+
+/** The mirror's PayMethod text: "Bank"/"Card" in any case, or a copied choice value such as {"Value":"Bank"}. Anything else is unknown. */
+export function payMethodOf(m: string | undefined): PayMethod | undefined {
+  const v: RegExpMatchArray | null = (m || '').match(/^\s*(?:\{.*"Value"\s*:\s*")?(bank|card)\b/i);
+  return v ? (v[1].toLowerCase() === 'bank' ? 'Bank' : 'Card') : undefined;
 }
 
 function cents(row: Row, field: string): number {
@@ -191,7 +226,8 @@ export function toFacility(row: Row, facilityId: string): IFacility | undefined 
     autoApproveWhenFree: flag(row, 'AutoApproveWhenFree') === true,
     paymentsRequired: flag(row, 'PaymentsRequired') === true,
     stripeBillingOn: flag(row, 'StripeBillingOn') === true,
-    testToolsOn: flag(row, 'TestToolsOn') === true
+    testToolsOn: flag(row, 'TestToolsOn') === true,
+    discountCouponOn: flag(row, 'DiscountCouponOn') === true
   };
 }
 
@@ -330,6 +366,8 @@ export class AvenueReadSource {
   public readonly facilityId: string;
   private readonly _authorId: number | undefined;
   private readonly _memberEmail: string | undefined;
+  /** The sign-in spelling of the same address (may be mixed case), for lists that may hold either. */
+  private readonly _memberEmailRaw: string | undefined;
 
   /** `authorId`: the signed-in user's SharePoint id. Own-items lists are also filtered by it, because site owners and admins
    * bypass the list's "read own items only" setting and would otherwise see every member's requests as their own. */
@@ -346,12 +384,16 @@ export class AvenueReadSource {
     this._authorId = typeof authorId === 'number' && Number.isInteger(authorId) && authorId > 0 ? authorId : undefined;
     const email: string = (memberEmail || '').trim().toLowerCase();
     this._memberEmail = EMAIL.test(email) ? email : undefined;
+    this._memberEmailRaw = this._memberEmail ? (memberEmail || '').trim() : undefined;
   }
 
   public async getFacility(): Promise<IFacility> {
     const base: string = 'FacilityId,Title,TimeZone,MinBookingMinutes,MaxBookingMinutes,BookingStepMinutes,MaxCompaniesInKitchen,CheckoutAlertMinutes,MinPrepTables,EntryGraceMinutes,ExitGraceMinutes,EarlyEntryMinutes,CleanupMinutes,AutoApproveWhenFree';
-    // SharePoint answers 400 when $select names a column that does not exist yet. The three 30 Nov switches may not exist: read again without them (all OFF).
-    const rows: Row[] = await this._items(LISTS.facilities, `${base},PaymentsRequired,StripeBillingOn,TestToolsOn`, '').catch(() => this._items(LISTS.facilities, base, ''));
+    // SharePoint answers 400 when $select names a column that does not exist yet. Newest switch first (1 Dec), then the three 30 Nov switches, then none (missing = OFF).
+    const sw: string = `${base},PaymentsRequired,StripeBillingOn,TestToolsOn`;
+    const rows: Row[] = await this._items(LISTS.facilities, `${sw},DiscountCouponOn`, '')
+      .catch(() => this._items(LISTS.facilities, sw, ''))
+      .catch(() => this._items(LISTS.facilities, base, ''));
     const matches: IFacility[] = rows.map(r => toFacility(r, this.facilityId)).filter(defined);
     if (matches.length !== 1) {
       throw new Error('Avenue: facility configuration not found or ambiguous.');
@@ -436,8 +478,9 @@ export class AvenueReadSource {
    */
   public async listMyBookingsMirror(): Promise<IMyRequest[]> {
     if (!this._memberEmail) { return []; }
-    const rows: Row[] = await this._items(LISTS.myBookings, 'FacilityId,BookingId,Space,EquipmentIds,StartUtc,EndUtc,Status,MemberId', ` and MemberId eq '${this._memberEmail}'`);
-    return rows.map(r => toMirrorBooking(r, this.facilityId)).filter(defined);
+    const lower: string = this._memberEmail;
+    const rows: Row[] = await this._items(LISTS.myBookings, 'FacilityId,BookingId,Space,EquipmentIds,StartUtc,EndUtc,Status,MemberId', memberIdFilter(this._memberEmailRaw || lower));
+    return rows.filter(r => isMember(r, lower)).map(r => toMirrorBooking(r, this.facilityId)).filter(defined);
   }
 
   /**
@@ -445,11 +488,12 @@ export class AvenueReadSource {
    * row only with its member; the e-mail filter also keeps a staff preview to the viewer's own row.
    */
   public async getMyMembership(memberEmail: string): Promise<IMyMembership | undefined> {
-    const email: string = (memberEmail || '').trim().toLowerCase();
+    const raw: string = (memberEmail || '').trim();
+    const email: string = raw.toLowerCase();
     if (!EMAIL.test(email)) {
       return undefined;
     }
-    const filter: string = ` and MemberId eq '${email}'`;
+    const filter: string = memberIdFilter(raw);
     // The payment columns arrive with the Stripe release; until they exist the old select still shows the membership.
     const rows: Row[] = await this._items(LISTS.myMembership, 'MemberId,BusinessName,PlanId,CollectionDay,Status,PaymentStatus,PayMethod', filter)
       .catch(() => this._items(LISTS.myMembership, 'MemberId,BusinessName,PlanId,CollectionDay,Status', filter));
@@ -462,7 +506,10 @@ export class AvenueReadSource {
       const plans: Row[] = await this._items(LISTS.plans, 'PlanId,Title,MonthlyHours,ExtraHourRate', ` and PlanId eq '${planId}' and Active eq 1`);
       plan = plans.length === 1 ? plans[0] : undefined;
     }
-    return toMembership(rows[0], plan);
+    // Hours used per month from the hours ledger mirror (R5). Missing list or any error: the screens count bookings, as before.
+    const hoursByPeriod: Record<string, number> | undefined = await this._items(LISTS.myHours, 'HoursKey,Period,UsedHours', ` and startswith(HoursKey,'${email}|')`)
+      .then(rs => toHoursByPeriod(rs, email)).catch(() => undefined);
+    return { ...toMembership(rows[0], plan), ...(hoursByPeriod ? { hoursByPeriod } : {}) };
   }
 
   /**
@@ -480,7 +527,7 @@ export class AvenueReadSource {
   public async listMyInvoices(memberEmail: string): Promise<IInvoice[]> {
     const email: string = (memberEmail || '').trim().toLowerCase();
     if (!EMAIL.test(email)) { return []; }
-    const rows: Row[] = await this._items(LISTS.invoices, 'InvoiceId,MemberId,Number,Kind,Status,AmountDueCents,AmountPaidCents,DueDate,PeriodStart,PeriodEnd,HostedUrl,PdfUrl,Lines,StripeCreated', ` and MemberId eq '${email}'`);
+    const rows: Row[] = await this._items(LISTS.invoices, 'InvoiceId,MemberId,Number,Kind,Status,AmountDueCents,AmountPaidCents,DueDate,PeriodStart,PeriodEnd,HostedUrl,PdfUrl,Lines,StripeCreated', memberIdFilter(memberEmail));
     return rows.map(toInvoice).filter(defined);
   }
 
@@ -597,9 +644,10 @@ export class AvenueReadSource {
         : undefined;
     }).filter(defined);
     // [PROPOSED] AvenueMyDocuments: verified records incl. staff uploads. Missing list or any error = submissions only, as before.
-    const records: IMyDocumentSubmission[] = this._memberEmail
-      ? await this._items(LISTS.myDocuments, 'Id,FacilityId,DocType,IssueDate,ExpiryDate,Status,Verified,FileUrl,MemberId', ` and MemberId eq '${this._memberEmail}'`)
-        .then(rs => rs.map(toMirrorDocument).filter(defined)).catch((): IMyDocumentSubmission[] => [])
+    const lower: string | undefined = this._memberEmail;
+    const records: IMyDocumentSubmission[] = lower
+      ? await this._items(LISTS.myDocuments, 'Id,FacilityId,DocType,IssueDate,ExpiryDate,Status,Verified,FileUrl,MemberId', memberIdFilter(this._memberEmailRaw || lower))
+        .then(rs => rs.filter(r => isMember(r, lower)).map(toMirrorDocument).filter(defined)).catch((): IMyDocumentSubmission[] => [])
       : [];
     return mergeDocuments(records, submissions).sort((a, b) => b.expiryDate.localeCompare(a.expiryDate));
   }

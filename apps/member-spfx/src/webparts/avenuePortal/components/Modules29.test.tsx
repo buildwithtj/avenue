@@ -6,6 +6,7 @@ import CheckInView from './CheckInView';
 import DocumentsView from './DocumentsView';
 import EventsView from './EventsView';
 import HaccpForm from './HaccpForm';
+import { ONB_DOCS } from '../../../avenue/onboardingDocs';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const flush = async (): Promise<void> => { await act(async () => { await new Promise(resolve => setTimeout(resolve, 40)); }); };
@@ -58,7 +59,8 @@ describe('check-in from the client document (bundled fallback)', () => {
     expect(sent.length).toBe(0);
   });
   it('exit: the exit part at the end of the session uses its own bundled questions', async () => {
-    const source = { listMyRequests: async () => [booking], listChecklistQuestions: async () => [], listMyCheckIns: async () => [{ submissionId: 's', bookingId: 'r1', kind: 'Entry', outcome: 'Recorded' }], submitCheckIn: async () => undefined } as never;
+    const started = { ...booking, startUtc: new Date(Date.now() - 3600000).toISOString() };   // Exit opens once the booking has started
+    const source = { listMyRequests: async () => [started], listChecklistQuestions: async () => [], listMyCheckIns: async () => [{ submissionId: 's', bookingId: 'r1', kind: 'Entry', outcome: 'Recorded' }], submitCheckIn: async () => undefined } as never;
     const { host, unmount } = await mount(<CheckInView source={source} facility={facility} />);
     expect(host.textContent).toContain('3A Secure and label all food items');
     expect(host.textContent).toContain('Section 1 of 8');
@@ -68,7 +70,7 @@ describe('check-in from the client document (bundled fallback)', () => {
 
 describe('Documents page', () => {
   const day = (n: number): string => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
-  const mk = (membership: unknown, submitted: unknown[] = []): never => ({ facilityId: 'f', listMyFlags: async () => [], getMyMembership: async () => membership, listRequiredDocTypes: async () => ['County food permit'], listMyDocuments: async () => submitted, submitDocument: async (i: unknown) => { submitted.push(i); } }) as never;
+  const mk = (membership: unknown, submitted: unknown[] = []): never => ({ facilityId: 'f', listMyFlags: async () => [], getMyMembership: async () => membership, listRequiredDocTypes: async () => ONB_DOCS.map(d => d.type), listMyDocuments: async () => submitted, submitDocument: async (i: unknown) => { submitted.push(i); } }) as never;
   it('lists the client documents; Section B is closed for an unknown plan and has no CIVICS item', async () => {
     const { host, unmount } = await mount(<DocumentsView source={mk({ status: 'Active' })} timeZone="America/New_York" userEmail="m@x" />);
     const text = host.textContent || '';
@@ -82,7 +84,8 @@ describe('Documents page', () => {
   it('a mobile plan opens Section B and counts it; the COI row shows the minimum coverage', async () => {
     const { host, unmount } = await mount(<DocumentsView source={mk({ status: 'Active', planId: 'mk', planName: 'Mobile Kitchen 20' }, [{ submissionId: 'x', docType: 'Menu', issueDate: day(-5), expiryDate: '2099-12-31' }])} timeZone="America/New_York" userEmail="m@x" />);
     expect((host.querySelector('details[class*="sectionB"]') as HTMLDetailsElement).open).toBe(true);
-    expect(host.textContent).toContain('1 of 12 required documents current');
+    expect(host.textContent).toContain('0 of 12 required documents current');   // the sent menu is not verified yet: waiting, not current
+    expect(host.textContent).toContain('1 waiting');
     expect(host.textContent).toContain('$2,000,000');
     expect(host.textContent).toContain('Fire damage legal liability');
     unmount();

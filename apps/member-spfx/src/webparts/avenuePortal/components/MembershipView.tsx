@@ -1,18 +1,18 @@
 import * as React from 'react';
-import { Spinner } from '@fluentui/react';
 import styles from './AvenuePortal.module.scss';
 import rx from './Ref.module.scss';
 import { ModuleCard, StatCard } from './RefUi';
 import s from './Site.module.scss';
 import type { IFacility, IMyMembership, IMyRequest, IPlan } from '../../../avenue/contracts';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
-import { hoursThisMonth } from '../../../avenue/booking';
+import { hoursUsed } from '../../../avenue/booking';
 import { localDay } from '../../../avenue/calendar';
 import { formatCents, formatPrice, PAYMENTS_OFF_NOTE } from '../../../avenue/billing';
 import { dueInfo } from '../../../avenue/payments';
 import { firstOfNextMonth, memberPlan, planChangeMessage, planChoices, recommendPlan, usageState } from '../../../avenue/plans';
 import { Sheet } from './Sheet';
 import { Empty, formatDate, LoadError, useLoad } from './ui';
+import { Skeleton, WaveLoader } from './Loaders';
 
 export interface IMembershipViewProps {
   source: AvenueReadSource;
@@ -51,14 +51,14 @@ export default function MembershipView(props: IMembershipViewProps): React.React
   const [sent, setSent] = React.useState<string | undefined>();
 
   if (data.error) { return <LoadError error={data.error} what="your membership" onRetry={data.reload} />; }
-  if (!data.data) { return <Spinner label="Loading membership" />; }
+  if (!data.data) { return <Skeleton label="Loading membership" shape="stats" />; }
 
   const { membership: m, facility, requests, plans } = data.data;
   if (!m) {
     return <Empty>Your membership details appear here once Flavors has set up your account.</Empty>;
   }
   const plan: IPlan | undefined = memberPlan(m, plans);
-  const used: number = hoursThisMonth(requests, facility.timeZone, new Date());
+  const used: number = hoursUsed(requests, facility.timeZone, new Date(), m.hoursByPeriod);
   const today: string = localDay(new Date(), facility.timeZone);
   const allowance: number | undefined = plan?.monthlyHours;
   const usage = usageState(used, allowance, plan?.extraHourRate);
@@ -90,8 +90,8 @@ export default function MembershipView(props: IMembershipViewProps): React.React
       {data.data && data.data.facility.stripeBillingOn !== true && <p className={s.mbNote} role="status">{PAYMENTS_OFF_NOTE}</p>}
 
       {plan && (
-        <ModuleCard eyebrow="Current plan" title={plan.name} ariaLabel="Current plan" count={plan.priceCents !== undefined ? `${formatPrice(plan.priceCents)}/month` : undefined}>
-          <div className={rx['module-stat-grid']}>
+        <ModuleCard eyebrow="Current plan" title={plan.name} ariaLabel="Current plan" count={plan.priceCents !== undefined ? (facility.discountCouponOn === true ? `${formatPrice(plan.priceCents)}/month · $0 with discount` : `${formatPrice(plan.priceCents)}/month`) : undefined}>
+          <div className={`${rx['module-stat-grid']} ${rx['plan-facts']}`} data-testid="plan-facts">
             <StatCard icon="clock-3" title={allowance !== undefined ? `${allowance} h` : 'Not set yet'} sub="Hours each month" />
             <StatCard icon="credit-card" title={rateText(plan)} sub="Extra hours" />
             <StatCard icon="calendar-days" title={due ? formatDate(due.dueYmd) : 'Not set yet'} sub="Next collection" />
@@ -154,7 +154,7 @@ export default function MembershipView(props: IMembershipViewProps): React.React
       {plan && target && (
         <Sheet title="Change plan" onClose={() => { if (!busy) { setTarget(undefined); } }} footer={
           <div className={s.row}>
-            <button type="button" className={`${s.btn} ${s.btnCitrus}`} disabled={busy} onClick={send}>{busy ? 'Sending…' : 'Send request'}</button>
+            <button type="button" className={`${s.btn} ${s.btnCitrus}`} disabled={busy} onClick={send}>{busy ? <><WaveLoader />Sending…</> : 'Send request'}</button>
             <button type="button" className={s.btn} disabled={busy} onClick={() => setTarget(undefined)}>Cancel</button>
           </div>
         }>

@@ -1,0 +1,31 @@
+// The ONE photo slot (1.17.17). Every photo in the portal renders through Media.tsx. The slot reserves its own box (fixed size, aspect
+// ratio, or the grid cell of a .stack parent), crops with object-fit: cover, shows a fading placeholder while loading and keeps its
+// box when the picture fails (fallback content or the plain placeholder). Nothing here is absolutely positioned and no size comes
+// from the picture itself. Sizes: thumb 96x72 (64x48 on phone) · small 64x48 · mini 36x28 · icon 36x36 · card full width 4:3 ·
+// fill = the whole cell of a sized .stack parent (photo cards with text over them).
+$placeholder: #e9eef0;
+
+.media { display: block; flex: none; box-sizing: border-box; overflow: hidden; border-radius: 12px; background: $placeholder; }
+.img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--media-focus, center); border: 0; }
+.media > :not(img) { width: 100%; height: 100%; }
+.media[data-state='loading'] { background: linear-gradient(90deg, $placeholder 0%, #f5f8f9 50%, $placeholder 100%); background-size: 200% 100%; animation: mediaFade 1.2s ease-in-out infinite; }
+.media[data-state='loading'] .img { opacity: 0; }
+.media[data-state='ok'] .img { opacity: 1; transition: opacity .2s ease-out; }
+.media[data-dim='1'] .img { filter: grayscale(.5); }
+// Dark slot: behind white text (photo cards, the Home hero), so a missing or loading picture never leaves white on light grey.
+.media[data-tone='dark'], .media[data-tone='dark'][data-state='loading'] { background: linear-gradient(160deg, #123a45, #0b1f26); animation: none; }
+@keyframes mediaFade { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .media[data-state='loading'] { animation: none; } .media .img { transition: none; } }
+[data-motion='reduce'] .media[data-state='loading'] { animation: none; }
+
+.media[data-m='thumb'] { width: 96px; height: 72px; }
+[data-size='phone'] .media[data-m='thumb'] { width: 64px; height: 48px; }
+.media[data-m='small'] { width: 64px; height: 48px; }
+.media[data-m='mini'] { width: 36px; height: 28px; border-radius: 8px; }
+.media[data-m='icon'] { width: 36px; height: 36px; border-radius: 8px; }
+.media[data-m='card'] { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+.media[data-m='fill'] { width: 100%; height: 100%; min-height: 0; border-radius: inherit; }
+
+// A photo card: the parent is a sized grid; the photo and the text over it share the one cell (no absolute layers).
+.stack { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.stack > * { grid-area: 1 / 1; min-width: 0; min-height: 0; }

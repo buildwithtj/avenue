@@ -36,8 +36,6 @@ export function mockJoined(st: IKv | undefined, email: string, mockAllowed: bool
   } catch { return false; }
 }
 
-const DAY_MS: number = 24 * 60 * 60 * 1000;
-
 /** Field -> message for every problem; empty object when valid. `plans` are the plans the member may choose. */
 export function joinErrors(input: IJoinInput, plans: IPlan[], payment: boolean = true): Partial<Record<JoinField, string>> {
   const e: Partial<Record<JoinField, string>> = {};
@@ -94,7 +92,6 @@ export function sheetPlans(): IPlan[] {
 }
 
 const pad = (n: number): string => (n < 10 ? '0' : '') + n;
-const ms = (ymd: string): number => Date.parse(`${ymd}T00:00:00Z`);
 
 /** Same day `n` months later (day is at most 15, so it always exists). */
 export function addMonths(ymd: string, n: number): string {
@@ -112,10 +109,15 @@ export function anchorYmd(day: number, todayYmd: string): string {
 
 export interface IFirstPayment { anchorYmd: string; prorationCents: number; charges: string[] }
 
-/** ESTIMATE of today's prorated payment (days to the anchor over the month ending at it) and the next three full charge dates. */
-export function firstPaymentPreview(monthlyCents: number, day: number, todayYmd: string): IFirstPayment {
-  const anchor: string = anchorYmd(day, todayYmd);
-  const periodDays: number = Math.round((ms(anchor) - ms(addMonths(anchor, -1))) / DAY_MS);
-  const untilDays: number = Math.round((ms(anchor) - ms(todayYmd)) / DAY_MS);
-  return { anchorYmd: anchor, prorationCents: Math.round(monthlyCents * Math.min(1, untilDays / periodDays)), charges: [anchor, addMonths(anchor, 1), addMonths(anchor, 2)] };
+/** ESTIMATE of today's prorated payment and the next three full charge dates, by the server's rule (integration-host bridge.mjs
+ * nextAnchor): the anchor is the chosen day at 12:00 UTC, in this UTC month unless that is less than an hour away, else next month;
+ * Stripe prorates by the time left to the anchor over the month ending at it (to the second, not whole days). */
+export function firstPaymentPreview(monthlyCents: number, day: number, nowMs: number): IFirstPayment {
+  const n: Date = new Date(nowMs);
+  let a: number = Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), day, 12);
+  if (a <= nowMs + 3600000) { a = Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, day, 12); }
+  const an: Date = new Date(a);
+  const prev: number = Date.UTC(an.getUTCFullYear(), an.getUTCMonth() - 1, day, 12);
+  const anchor: string = an.toISOString().slice(0, 10);
+  return { anchorYmd: anchor, prorationCents: Math.round(monthlyCents * Math.min(1, (a - nowMs) / (a - prev))), charges: [anchor, addMonths(anchor, 1), addMonths(anchor, 2)] };
 }

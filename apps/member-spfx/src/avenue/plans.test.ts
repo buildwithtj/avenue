@@ -40,10 +40,17 @@ describe('member plans (P4)', () => {
   });
   it('estimates the next payment: plan + extra hours x rate + 3% by card', () => {
     // Emerging-10 by card, 2.5 h over at $75: 80000 + 18750 + 3% of both (2400 + 563).
-    expect(paymentEstimate(80000, 82400, 2.5, 75, 'Card')).toEqual({ planCents: 80000, extraCents: 18750, feeCents: 2963, totalCents: 101713, feeIncluded: false });
+    expect(paymentEstimate(80000, 82400, 2.5, 75, 'Card')).toEqual({ planCents: 80000, extraCents: 18750, feeCents: 2963, totalCents: 101713, feeIncluded: false, discountCents: 0 });
     expect(paymentEstimate(80000, 82400, 2.5, 75, 'Bank').totalCents).toBe(98750);
-    expect(paymentEstimate(42400, 42400, 0, 35, 'Card')).toEqual({ planCents: 42400, extraCents: 0, feeCents: 0, totalCents: 42400, feeIncluded: true });
-    expect(paymentEstimate(80000, undefined, 0, 75).feeCents).toBe(2400);
+    expect(paymentEstimate(42400, 42400, 0, 35, 'Card')).toEqual({ planCents: 42400, extraCents: 0, feeCents: 0, totalCents: 42400, feeIncluded: true, discountCents: 0 });
+    expect(paymentEstimate(80000, undefined, 0, 75, 'Card').feeCents).toBe(2400);
+  });
+  it('never adds the card fee when the method is unknown or bank (staging: bank member saw $824)', () => {
+    expect(paymentEstimate(80000, 82400, 0, 75)).toMatchObject({ feeCents: 0, totalCents: 80000 });
+    expect(paymentEstimate(80000, 82400, 0, 75, 'Bank')).toMatchObject({ feeCents: 0, totalCents: 80000 });
+  });
+  it('a 100% discount coupon makes the total $0 and shows what it takes off', () => {
+    expect(paymentEstimate(80000, 82400, 2.5, 75, 'Bank', true)).toMatchObject({ planCents: 80000, extraCents: 18750, totalCents: 0, discountCents: 98750 });
   });
   it('splits extra hours by booking date once the allowance is used', () => {
     const rs = [

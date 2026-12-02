@@ -133,12 +133,7 @@ export function onboarding(membership: { status?: string; planName?: string; col
   return { steps, complete: steps.every(x => x.done), missing, sent, required: required.length };
 }
 
-// ---- Required documents list (R12). ----
-
-/** [PROPOSED] fallback: the sheet's seven types (CATEGORIES) while AvenueRequiredDocTypes is empty (Q-11 unanswered). */
-export function requiredOrSheet(required: DocType[]): DocType[] {
-  return required.length > 0 ? required : wizardSteps().map(x => x.item.type);
-}
+// ---- Required documents list (R12). The set itself comes from requiredDocs() in onboardingDocs.ts. ----
 
 export type RequiredState = 'current' | 'waiting' | 'expiring' | 'expired' | 'missing';
 
@@ -159,9 +154,10 @@ export interface IRequiredRow {
 const DAY: number = 24 * 60 * 60 * 1000;
 
 /**
- * Status of each required type from the newest document of that type. A valid document is "current"; it is "waiting" only
- * when the member-visible record (AvenueMyDocuments) explicitly says Flavors has not verified it yet, so without that list the
- * page behaves as before. A rejected one counts as missing.
+ * Status of each required type from the newest document of that type. An in-date document is "current" only when the
+ * member-visible record (AvenueMyDocuments, flow R4) says Flavors verified it; anything else in date is "waiting", including
+ * every document while that list is empty or unreadable (the member's own submission never proves verification).
+ * A rejected one counts as missing.
  */
 export function requiredRows(types: DocType[], docs: IMyDocumentSubmission[], todayYmd: string): IRequiredRow[] {
   const newest = newestPerType(docs);
@@ -174,7 +170,7 @@ export function requiredRows(types: DocType[], docs: IMyDocumentSubmission[], to
     const daysLeft: number = Math.round((Date.parse(`${doc.expiryDate}T12:00:00Z`) - Date.parse(`${todayYmd}T12:00:00Z`)) / DAY);
     const warn: number | undefined = WARN_DAYS.slice().sort((a, b) => a - b).filter(d => daysLeft >= 0 && daysLeft <= d)[0];
     const date: DateState = dateState(doc.expiryDate, todayYmd);
-    const state: RequiredState = rejected ? 'missing' : date === 'expired' ? 'expired' : date === 'expiring' ? 'expiring' : doc.verified === false ? 'waiting' : 'current';
+    const state: RequiredState = rejected ? 'missing' : date === 'expired' ? 'expired' : date === 'expiring' ? 'expiring' : doc.verified === true ? 'current' : 'waiting';
     return { type, help: help[type], state, doc, daysLeft, warn, rejected };
   });
 }

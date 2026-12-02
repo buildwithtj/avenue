@@ -30,13 +30,14 @@ import EventsView from './EventsView';
 import StorageView from './StorageView';
 import TeamView from './TeamView';
 import PoliciesView, { POLICY_SECTIONS } from './PoliciesView';
-import { localDay } from '../../../avenue/calendar';
+import { displayTimeZone, localDay } from '../../../avenue/calendar';
 import { MOCK_PAYMENTS } from '../../../avenue/billing';
 import { joinGate, MOCK_JOIN_KEY, mockJoined } from '../../../avenue/join';
 import { tabOn } from '../../../avenue/release';
 import { ErrorBoundary, useAlerts, useLoad, useReadIds } from './ui';
 import { SizeContext, anim, revealSelector, useContainerLayout, useReducedMotion, useRevealFallback, type PortalSize } from './motion';
 import { initials } from '../../../avenue/ui-view';
+import { coveredBelow } from '../../../avenue/ui-helpers';
 import r from './Ref.module.scss';
 import { PageHead, RefIcon, SiteEyebrow } from './RefUi';
 import { acquireImmersive, releaseImmersive } from '../immersive';
@@ -305,10 +306,10 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   const bellNotice = (n: INotice, wasRead: boolean): React.ReactElement => (
     <li key={n.id} className={wasRead ? s.bellRead : undefined}><button type="button" role="menuitem" onClick={() => { if (!wasRead) { markRead([n.id]); } setBell(false); setTab('notices'); }}>
       <span className={s.bellCat}><i className={`${s.ntIcon} ${s.bellNtIcon} ${n.category === 'Urgent' ? s.ntUrgent : n.category === 'Maintenance' ? s.ntMaintenance : n.category === 'Schedule' ? s.ntSchedule : s.ntGeneral}`} aria-hidden="true">{n.category.charAt(0)}</i>Notice · {n.category}</span><strong>{n.title}</strong>
-      <em>{new Intl.DateTimeFormat('en-US', { timeZone: portal.data ? portal.data.facility.timeZone : undefined, month: 'short', day: 'numeric' }).format(new Date(n.publishedUtc))}</em>
+      <em>{new Intl.DateTimeFormat('en-US', { timeZone: portal.data ? displayTimeZone(portal.data.facility) : undefined, month: 'short', day: 'numeric' }).format(new Date(n.publishedUtc))}</em>
     </button></li>
   );
-  const { alerts, markSeen } = useAlerts(source, portal.data ? portal.data.facility.timeZone : undefined, tabOn('bookings') && !isDemo);
+  const { alerts, markSeen } = useAlerts(source, portal.data ? displayTimeZone(portal.data.facility) : undefined, tabOn('bookings') && !isDemo);
   const unread: number = unreadList.length + alerts.length;
   const lastAlerts: React.MutableRefObject<number> = React.useRef<number>(-1);
   React.useEffect(() => {
@@ -353,6 +354,8 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
     setTab('documents');
   };
   const here: TabKey = PARENT[tab] || tab;
+  // The sidebar lists Check in and Events as their own items, so it lights the screen itself, not its PARENT (1.17.15).
+  const sideHere: TabKey = SIDE.some(g => g.items.some(i => i.key === tab)) ? tab : here;
   const linksRef: React.RefObject<HTMLElement> = React.useRef<HTMLElement>(null);
   const [ink, setInk] = React.useState<{ left: number; width: number } | undefined>();
   React.useLayoutEffect(() => {
@@ -385,16 +388,43 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   // not a blind 100vh. The sidebar is sticky inside that scroller; --av-vh follows it through a ResizeObserver.
   React.useEffect(() => {
     const root: HTMLDivElement | null = rootRef.current;
-    if (!root || !wide) { return undefined; }
+    if (!root) { return undefined; }
     let el: HTMLElement | null = root.parentElement;
     while (el && !/(auto|scroll)/.test(getComputedStyle(el).overflowY)) { el = el.parentElement; }
-    const set = (): void => { root.style.setProperty('--av-vh', `${Math.max(420, Math.round(el ? el.clientHeight : window.innerHeight))}px`); };
+    // --av-top = how far below the top of the window the portal starts (SharePoint chrome above it). The page column fills the
+    // window minus that, so on a short page the footer sits at the bottom instead of hanging mid-screen.
+    // Shell measurements (SharePoint scrolls an inner element that can be shorter than the window, so 100vh is the wrong number):
+    // --av-vh     = the scroller's visible height: the portal's minimum height, and the sticky sidebar's height when wide;
+    // --av-fill   = wide layout: the height the main column must reach so a short page ends at the bottom of the visible area;
+    // --av-tabpad = phone: how much of the visible area the fixed tab bar covers. The portal keeps that much clear under the
+    //               footer, so the footer ends exactly at the tab bar (the bar can hang below the scroller, over SharePoint's own strip).
+    const set = (): void => {
+      const vis: number = el ? el.clientHeight : window.innerHeight;
+      root.style.setProperty('--av-vh', `${Math.max(420, Math.round(vis))}px`);
+      const rr: DOMRect = root.getBoundingClientRect();
+      const er: DOMRect | undefined = el ? el.getBoundingClientRect() : undefined;
+      const top: number = el && er ? rr.top - er.top + el.scrollTop : rr.top + window.scrollY;
+      let below: number = 0;
+      for (let a: HTMLElement | null = root.parentElement; a && el && a !== el.parentElement; a = a.parentElement) {
+        const cs: CSSStyleDeclaration = getComputedStyle(a);
+        below += (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderBottomWidth) || 0) + (a === el ? 0 : parseFloat(cs.marginBottom) || 0);
+      }
+      root.style.setProperty('--av-fill', `${Math.max(0, Math.floor(vis - top - below))}px`);
+      // Fixed bars over the bottom of the page: the phone tab bar, and any floating bar marked data-floatbar (Book's Review bar,
+      // phone and mid). The portal keeps clear under its footer exactly what they cover, so the footer is never under a bar.
+      const bars: { top: number; gap?: number }[] = [];
+      for (let k = 0; k < root.children.length; k++) { const c: Element = root.children[k]; if (c.tagName === 'NAV' && getComputedStyle(c).position === 'fixed') { const b: DOMRect = c.getBoundingClientRect(); if (b.height > 0) { bars.push({ top: b.top }); } } }
+      root.querySelectorAll('[data-floatbar]').forEach(c => { const b: DOMRect = c.getBoundingClientRect(); if (b.height > 0 && getComputedStyle(c).position === 'fixed') { bars.push({ top: b.top, gap: 16 }); } });
+      const visBottom: number = er ? Math.min(er.bottom, window.innerHeight) : window.innerHeight;
+      const covered: number = coveredBelow(visBottom, bars);
+      if (covered > 0) { root.style.setProperty('--av-tabpad', `${covered}px`); } else { root.style.removeProperty('--av-tabpad'); }
+    };
     set();
     const ro: ResizeObserver | undefined = el && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(set) : undefined;
     if (ro && el) { ro.observe(el); }
     window.addEventListener('resize', set);
     return () => { window.removeEventListener('resize', set); if (ro) { ro.disconnect(); } };
-  }, [wide, portal.data, showJoin]);
+  }, [wide, size, portal.data, showJoin, tab]);
   // The nav list opens at its top; it only scrolls to the active item when that item is out of view (short windows).
   React.useEffect(() => {
     const root: HTMLDivElement | null = rootRef.current;
@@ -461,11 +491,11 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
         <div className={s.container}>
           <div className={`${s.legacy} ${s.pgBody}`}>
             {t === 'checkin' && <CheckInView key={checkInFor || 'any'} source={source} facility={d.facility} rosterOn={tabOn('team', isDemo)} resources={d.resources} initialBookingId={checkInFor} />}
-            {t === 'documents' && <DocumentsView source={source} timeZone={d.facility.timeZone} staffUpload={staffUpload} userEmail={email} />}
-            {t === 'billing' && <BillingView isDemo={isDemo} source={source} userEmail={email} timeZone={d.facility.timeZone} mockPayments={MOCK_PAYMENTS} stripeBillingOn={d.facility.stripeBillingOn === true} />}
+            {t === 'documents' && <DocumentsView source={source} timeZone={displayTimeZone(d.facility)} staffUpload={staffUpload} userEmail={email} />}
+            {t === 'billing' && <BillingView isDemo={isDemo} source={source} userEmail={email} timeZone={d.facility.timeZone} mockPayments={MOCK_PAYMENTS} stripeBillingOn={d.facility.stripeBillingOn === true} discountCouponOn={d.facility.discountCouponOn === true} />}
             {t === 'membership' && <MembershipView source={source} userEmail={email} onNavigate={setTab} />}
             {t === 'support' && <SupportView source={source} facilityId={d.facility.facilityId} />}
-            {t === 'events' && <EventsView source={source} facilityId={d.facility.facilityId} timeZone={d.facility.timeZone} />}
+            {t === 'events' && <EventsView source={source} facilityId={d.facility.facilityId} timeZone={displayTimeZone(d.facility)} />}
             {t === 'storage' && <StorageView source={source} facilityId={d.facility.facilityId} />}
             {t === 'team' && <TeamView source={source} />}
             {t === 'join' && isDemo && <JoinView source={source} today={localDay(new Date(), d.facility.timeZone)} onMockPay={MOCK_PAYMENTS ? () => setTab('home') : undefined} />}
@@ -511,7 +541,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
                     {its.map(i => {
                       const badge: number = i.key === 'notices' ? unreadList.length : i.key === 'bookings' ? alerts.length : 0;
                       return (
-                        <button key={i.key} type="button" title={i.label} className={`${r['nav-item']} ${here === i.key ? r.selected : ''}`} aria-current={here === i.key ? 'page' : undefined} onClick={() => setTab(i.key)}>
+                        <button key={i.key} type="button" title={i.label} className={`${r['nav-item']} ${sideHere === i.key ? r.selected : ''}`} aria-current={sideHere === i.key ? 'page' : undefined} onClick={() => setTab(i.key)}>
                           <RefIcon name={SIDE_ICON[i.key] || 'circle-question-mark'} /><span>{i.label}</span>{badge > 0 && <span className={r['nav-count']} aria-label={`${badge} unread`}>{badge > 9 ? '9+' : badge}</span>}
                         </button>
                       );
@@ -536,7 +566,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
             </div>
           </aside>
         )}
-        <div className={wide ? r['main-area'] : s.col}>
+        <div className={wide ? r['main-area'] : s.col} data-col>
         {isDemo && <div className={s.demoBar}><MessageBar messageBarType={MessageBarType.warning}>Demo data: invented sample records. Nothing you do here is saved.</MessageBar></div>}
         {wide && announceEl}
         <header className={wide ? r.topbar : s.topbar}>
@@ -606,7 +636,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
             <div className={s.container}>
               {inactive ? <InactiveView facilityTitle={portal.data.facility.title} /> : joined
                 ? <WelcomeView source={source} userEmail={email} onContinue={leaveWelcome} />
-                : <JoinView source={source} today={localDay(new Date(), portal.data.facility.timeZone)} onMockPay={MOCK_PAYMENTS ? mockPay : undefined} paymentsRequired={portal.data.facility.paymentsRequired === true} onJoined={leaveWelcome} onStaleSwitch={portal.reload} />}
+                : <JoinView source={source} today={localDay(new Date(), portal.data.facility.timeZone)} onMockPay={MOCK_PAYMENTS ? mockPay : undefined} paymentsRequired={portal.data.facility.paymentsRequired === true} discountCouponOn={portal.data.facility.discountCouponOn === true} onJoined={leaveWelcome} onStaleSwitch={portal.reload} />}
             </div>
           </main>
         )}
@@ -622,11 +652,13 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
         )}
 
         {source && portal.data && (
-          <footer className={`${s.siteFooter} ${s.footCompact}`}>
+          <footer className={`${s.siteFooter} ${s.footCompact} ${s.footSlim}`}>
             <div className={`${s.container} ${s.footRow}`}>
-              <img className={s.footLogo} src={brandLogoOnLight} alt="Avenue" />
-              <span className={s.footLine}>Booking and membership for {portal.data.facility.title} · open 24 hours</span>
-              <button type="button" className={s.footMoreBtn} aria-haspopup="dialog" onClick={() => setFootMore(true)}>More links</button>
+              <span className={s.footCopy}>© {new Date().getFullYear()} B Street HQ<span className={s.footSite}> · {portal.data.facility.title}</span> · Powered by Avenue™</span>
+              <span className={s.footLinks}>
+                <button type="button" className={s.footLink} onClick={() => setTab('policies')}>All policies and help</button>
+                <button type="button" className={s.footMoreBtn} aria-haspopup="dialog" onClick={() => setFootMore(true)}>More links</button>
+              </span>
               {footMore && (
                 <Sheet title="More links" peek side={size === 'phone' ? 'auto' : 'center'} onClose={() => setFootMore(false)}>
                   <nav aria-label="More links" className={s.moreRows}>
@@ -635,7 +667,6 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
                 </Sheet>
               )}
             </div>
-            <div className={`${s.container} ${s.footBase}`}><span>© {new Date().getFullYear()} B Street HQ. Powered by Avenue™.</span><button type="button" className={s.footLink} onClick={() => setTab('policies')}>All policies and help</button></div>
           </footer>
         )}
         </div>

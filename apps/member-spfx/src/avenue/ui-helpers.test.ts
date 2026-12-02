@@ -1,7 +1,7 @@
 import { dayTimeline, buildBusyMap } from './availability';
 import type { IResource } from './contracts';
 import {
-  NOTICES_READ_KEY, busyLevels, colourIndex, dayStrip, equipmentChips, hmLabel, isLongNotice, lengthBounds, lengthLabel, localHm, markNoticesRead, nowPercent, noticeParagraphs, readNoticeIds, timeOptions, toHm, windowPercent
+  NOTICES_READ_KEY, busyLevels, coveredBelow, colourIndex, dayStrip, equipmentChips, hmLabel, isLongNotice, lengthBounds, lengthLabel, localHm, markNoticesRead, nowPercent, noticeParagraphs, readNoticeIds, timeOptions, toHm, windowPercent
 } from './ui-helpers';
 
 const mem = (): { getItem: (k: string) => string | undefined; setItem: (k: string, v: string) => void } => {
@@ -85,5 +85,14 @@ describe('notice list grouping and times (facility time zone)', () => {
     expect(noticeWhen('2026-11-20T15:00:00Z', now, tz)).toBe('Fri');
     expect(noticeWhen('2026-11-02T15:00:00Z', now, tz)).toBe('Nov 2');
     expect(noticeWhen('2025-11-02T15:00:00Z', now, tz)).toBe('Nov 2, 2025');
+  });
+});
+
+describe('coveredBelow (1.17.18: the footer clears the tab bar and the floating Review bar)', () => {
+  it('no bars: nothing; the tab bar alone: what it covers; with a floating bar: up to its top plus the air above it', () => {
+    expect(coveredBelow(908, [])).toBe(0);
+    expect(coveredBelow(908, [{ top: 900 }])).toBe(8);
+    expect(coveredBelow(908, [{ top: 900 }, { top: 834, gap: 12 }])).toBe(86);
+    expect(coveredBelow(700, [{ top: 900 }])).toBe(0); // a bar below the visible area covers nothing
   });
 });

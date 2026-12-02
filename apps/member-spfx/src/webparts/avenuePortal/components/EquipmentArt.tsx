@@ -4,6 +4,7 @@ import type { IResource } from '../../../avenue/contracts';
 import { type ArtKey, artKeyFor } from '../../../avenue/ui-view';
 import { useReducedMotion } from './motion';
 import { artPhoto } from '../assets';
+import { Media, type MediaSize } from './Media';
 
 // Illustrated equipment set: flat duotone, one stroke weight, one palette (CSS variables --art-1/--art-2/--art-ink/--art-hot).
 // Motion (steam, flame flicker, door glint) is CSS transform/opacity only and is dropped under reduced motion.
@@ -107,29 +108,34 @@ function Drawing(props: { k: ArtKey; on: boolean }): React.ReactElement {
   }
 }
 
-/** Equipment artwork on a tinted tile. A non-empty https PhotoUrl (already sanitised by the read layer) replaces it. */
-export function EquipmentArt(props: { unit?: Pick<IResource, 'resourceId' | 'title' | 'category' | 'photoUrl'>; hint?: string; size?: 'xs' | 'sm' | 'md' | 'lg'; label?: string; /** Photo only, no tile: fills the box its parent gives it (object-fit cover). Nothing when there is no photo. */ bleed?: boolean; badge?: string }): React.ReactElement | null {
+/** Photo slot per artwork size (Media.tsx): xs 36x28, sm 64x48, md 96x72 (64x48 on phone), lg full width 4:3. */
+const MEDIA: Record<'xs' | 'sm' | 'md' | 'lg', MediaSize> = { xs: 'mini', sm: 'small', md: 'thumb', lg: 'card' };
+
+/**
+ * Equipment picture: the unit's own https PhotoUrl (already sanitised by the read layer), else the bundled photo for its kind,
+ * always through the shared Media slot (fixed box, cover, placeholder, fallback). The drawing on a tinted tile is the fallback.
+ */
+export function EquipmentArt(props: { unit?: Pick<IResource, 'resourceId' | 'title' | 'category' | 'photoUrl'>; hint?: string; size?: 'xs' | 'sm' | 'md' | 'lg'; label?: string }): React.ReactElement {
   const reduced: boolean = useReducedMotion();
   const { unit } = props;
-  const [failed, setFailed] = React.useState<boolean>(false);
   const k: ArtKey = unit ? equipmentArt(unit.resourceId, unit.title, unit.category) : equipmentArt(props.hint);
-  const size: string = s[`art_${props.size || 'sm'}` as 'art_sm'];
-  // A unit's own PhotoUrl wins; otherwise the bundled photo for its kind (AI-generated, see docs/EQUIPMENT_IMAGES.md); else the drawing.
-  const photo: string | undefined = (unit && unit.photoUrl && !failed) ? unit.photoUrl : artPhoto(k);
-  if (props.bleed) {
-    return photo ? <><img className={s.bleedImg} src={photo} alt="" aria-hidden="true" loading="lazy" decoding="async" onError={() => setFailed(true)} />{props.badge && <span className={s.bleedBadge}>{props.badge}</span>}</> : null;
-  }
-  if (photo) {
-    const alt: string = props.label || (unit ? unit.title : '');
-    return <span className={`${s.artTile} ${s.artTilePhoto} ${size}`} data-art={k}><img className={s.artPhoto} src={photo} alt={alt} aria-hidden={alt ? undefined : true} loading="lazy" decoding="async" onError={() => setFailed(true)} /></span>;
-  }
-  return (
+  const sz: 'xs' | 'sm' | 'md' | 'lg' = props.size || 'sm';
+  const size: string = s[`art_${sz}` as 'art_sm'];
+  const photo: string | undefined = unit && unit.photoUrl ? unit.photoUrl : artPhoto(k);
+  const drawing: React.ReactElement = (
     <span className={`${s.artTile} ${size} ${TILE[k]}`} data-art={k}>
       <svg className={s.art} viewBox="0 0 120 90" role={props.label || unit ? 'img' : undefined} aria-label={props.label || (unit ? unit.title : undefined)} aria-hidden={props.label || unit ? undefined : true} focusable="false">
         <Drawing k={k} on={!reduced} />
       </svg>
     </span>
   );
+  if (photo) {
+    // A failed unit photo falls back to the kind's bundled photo, then to the drawing.
+    const kind: string | undefined = artPhoto(k);
+    const fb: React.ReactElement = unit && unit.photoUrl && kind && kind !== photo ? <Media src={kind} size={MEDIA[sz]} fallback={drawing} /> : drawing;
+    return <Media src={photo} size={MEDIA[sz]} alt={props.label || (unit ? unit.title : '')} fallback={fb} />;
+  }
+  return drawing;
 }
 
 /** The kitchen line: hood, range, flat-top, ovens, shelf and the pass. Hero artwork for Home. */

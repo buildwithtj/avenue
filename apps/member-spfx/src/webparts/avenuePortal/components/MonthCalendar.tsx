@@ -1,11 +1,12 @@
 import * as React from 'react';
 import s from './Site.module.scss';
-import { addDays, groupByDay, localDay, localTime } from '../../../avenue/calendar';
+import { addDays, displayTimeZone, groupByDay, localDay, localTime } from '../../../avenue/calendar';
 import type { IFacility, IResource } from '../../../avenue/contracts';
 import { facilityDayLabel } from '../../../avenue/home';
 import type { AvenueReadSource } from '../../../avenue/readSource';
 import { equipmentChips } from '../../../avenue/ui-helpers';
 import { useCalendarDay } from './ui';
+import { Skeleton } from './Loaders';
 import { useSize } from './motion';
 import { Sheet } from './Sheet';
 
@@ -18,7 +19,7 @@ const fmt = (ymd: string, o: Intl.DateTimeFormatOptions): string => new Intl.Dat
 /** The shared facility calendar as a month grid: who has what and when (member display name only). Pick a day to read it in full. */
 export default function MonthCalendar(props: IMonthCalendarProps): React.ReactElement {
   const { source, facility, resources } = props;
-  const tz: string = facility.timeZone;
+  const tz: string = displayTimeZone(facility);
   const today: string = localDay(new Date(), tz);
   const [month, setMonth] = React.useState<string>(`${today.slice(0, 7)}-01`);
   const [sel, setSel] = React.useState<string>(today);
@@ -37,7 +38,7 @@ export default function MonthCalendar(props: IMonthCalendarProps): React.ReactEl
   const [sheet, setSheet] = React.useState<boolean>(false);
   const closeSheet = React.useCallback(() => setSheet(false), []);
   const selTitle: string = facilityDayLabel(sel, today) === 'Today' || facilityDayLabel(sel, today) === 'Tomorrow' ? `${facilityDayLabel(sel, today)}, ${fmt(sel, { month: 'long', day: 'numeric' })}` : fmt(sel, { month: 'long', day: 'numeric', year: 'numeric' });
-  const detail: React.ReactElement = !cal.ready ? <div className={s.skeleton} style={{ height: 120 }} role="status" aria-label="Loading the calendar" />
+  const detail: React.ReactElement = !cal.ready ? <Skeleton label="Loading the calendar" height={120} />
     : !picked || picked.entries.length === 0 ? <p className={s.muted}>No approved bookings. The kitchen is free all day.</p> : (
       <ul className={s.mcList}>
         {picked.entries.map(e => (

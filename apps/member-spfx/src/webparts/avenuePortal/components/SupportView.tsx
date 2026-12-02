@@ -7,7 +7,9 @@ import { ATTACH_ACCEPT, SUPPORT_ATTACHMENTS_ENABLED, groupThreads, MAX_ATTACHMEN
 import { toast } from './feedback';
 import { useSize } from './motion';
 import { RefIcon } from './RefUi';
+import { Media } from './Media';
 import { useLoad, LoadError } from './ui';
+import { Skeleton } from './Loaders';
 
 export interface ISupportViewProps { source: AvenueReadSource; facilityId: string }
 
@@ -97,7 +99,7 @@ export default function SupportView(props: ISupportViewProps): React.ReactElemen
         <button type="button" className={s.msgNew} onClick={() => { setDraft(undefined); setOpenId(undefined); go('topic', 'fwd'); }}><RefIcon name="message-square" size={18} /><span>New message</span></button>
       </div>
       <LoadError error={data.error} what="your conversations" onRetry={data.reload} />
-      {data.loading && !data.data ? <div className={s.msgSkel} role="status" aria-label="Loading your messages"><i /><i /><i /></div> : threads.length === 0 ? (
+      {data.loading && !data.data ? <Skeleton label="Loading your messages" shape="rows" /> : threads.length === 0 ? (
         <div className={s.msgEmpty} role="status"><Ico name="message-square" size="lg" /><b>No messages yet</b><p>Use New message to write to Flavors. Replies appear here.</p></div>
       ) : (
         <ul className={s.msgRows}>
@@ -176,7 +178,7 @@ function Files(props: { files?: { name: string; url: string }[] }): React.ReactE
       {props.files.map(f => (
         <li key={f.url}>
           <a className={s.tkFile} href={f.url} target="_blank" rel="noopener noreferrer">
-            {drawable(f.name) ? <img src={f.url} alt="" loading="lazy" /> : <span aria-hidden="true">{/\.pdf$/i.test(f.name) ? 'PDF' : 'File'}</span>}
+            {drawable(f.name) ? <Media src={f.url} size="icon" /> : <span aria-hidden="true">{/\.pdf$/i.test(f.name) ? 'PDF' : 'File'}</span>}
             <em>{f.name}</em>
           </a>
         </li>
@@ -277,7 +279,7 @@ function Chat(props: { thread?: IThread; draftSubject?: string; topic: string; p
         <ul className={`${s.tkFiles} ${s.msgFiles}`} aria-label="Files to send">
           {files.map((f, n) => (
             <li key={`${f.name}-${n}`} className={s.tkFile}>
-              {previews[n] ? <img src={previews[n]} alt="" /> : <span aria-hidden="true">{/\.pdf$/i.test(f.name) ? 'PDF' : 'File'}</span>}
+              {previews[n] ? <Media src={previews[n]} size="icon" /> : <span aria-hidden="true">{/\.pdf$/i.test(f.name) ? 'PDF' : 'File'}</span>}
               <em>{f.name} · {kb(f.size)}</em>
               <button type="button" className={s.tkRemove} aria-label={`Remove ${f.name}`} onClick={() => { setFiles(files.filter((_, i) => i !== n)); setLocal(undefined); }}>×</button>
             </li>

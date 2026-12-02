@@ -271,3 +271,13 @@ export function noticeWhen(iso: string, nowMs: number, timeZone: string): string
   const sameYear: boolean = ymdIn(iso, timeZone).slice(0, 4) === ymdIn(new Date(nowMs).toISOString(), timeZone).slice(0, 4);
   return new Intl.DateTimeFormat('en-US', { timeZone, month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }) }).format(new Date(iso));
 }
+
+/**
+ * How much of the bottom of the visible area fixed bars cover (the phone tab bar, and a floating bar above it such as Book's
+ * Review bar), so the portal can keep exactly that much clear under its last content. `tops` are the bars' top edges in the
+ * same coordinates as `visBottom`; a floating bar also keeps `gap` px of air above it. Hidden bars are passed as undefined.
+ */
+export function coveredBelow(visBottom: number, bars: { top: number; gap?: number }[]): number {
+  const tops: number[] = bars.map(b => b.top - (b.gap || 0));
+  return tops.length === 0 ? 0 : Math.max(0, Math.round(visBottom - Math.min(...tops)));
+}

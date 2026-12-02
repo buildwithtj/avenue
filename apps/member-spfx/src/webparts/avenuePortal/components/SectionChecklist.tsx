@@ -6,6 +6,7 @@ import {
   type ISessionField, type IStructuredState, type ISection, type StructuredKind
 } from '../../../avenue/checklistModel';
 import rx from './Ref.module.scss';
+import { WaveLoader } from './Loaders';
 import m from './Checklist29.module.scss';
 
 export interface ISectionChecklistProps {
@@ -144,7 +145,7 @@ export default function SectionChecklist(props: ISectionChecklistProps): React.R
           {cur.t !== 'end'
             ? <button type="button" className={rx['primary-button']} disabled={!nextOk} onClick={() => go(step + 1)}>{cur.t === 'sec' && cur.i === sections.length - 1 ? 'Review' : 'Next'}</button>
             : <button type="button" className={rx['primary-button']} disabled={props.sending || !props.canSend}
-                onClick={() => { if (problems.length > 0) { setShown(true); return; } props.onSend(st); }}>{props.sending ? 'Sending…' : props.sendLabel || 'Send checklist'}</button>}
+                onClick={() => { if (problems.length > 0) { setShown(true); return; } props.onSend(st); }}>{props.sending ? <><WaveLoader />Sending…</> : props.sendLabel || 'Send checklist'}</button>}
         </div>
       </div>
     </div>

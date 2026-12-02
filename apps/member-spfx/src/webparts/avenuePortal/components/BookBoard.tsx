@@ -6,7 +6,7 @@ import {
 } from '../../../avenue/availability';
 import { hoursThisMonth } from '../../../avenue/booking';
 import { selectionToRequest, sentOutcome } from '../../../avenue/bookingFlow';
-import { addDays, localDay, localTime, zonedToUtc } from '../../../avenue/calendar';
+import { addDays, displayTimeZone, localDay, localTime, zonedToUtc } from '../../../avenue/calendar';
 import type { IBookingRequestInput, IDiningTable, IFacility, IMyMembership, IMyRequest, IResource } from '../../../avenue/contracts';
 import { detailLines, selectionMessages, timeLines } from '../../../avenue/copy';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
@@ -15,8 +15,10 @@ import { type KitKey, KITS, categoryGroups, kitSelection, mergeSegments, pickSlo
 import { diningRoomImage } from '../assets';
 import Board, { type IBoardLane } from './Board';
 import { EquipmentArt } from './EquipmentArt';
+import { Media } from './Media';
 import { Sheet } from './Sheet';
 import { formatWhen, useCalendarDay, useLoad } from './ui';
+import { Skeleton, WaveLoader } from './Loaders';
 import { anim, useReducedMotion } from './motion';
 
 export interface IBookBoardProps {
@@ -50,7 +52,7 @@ function Tick(): React.ReactElement {
  */
 export default function BookBoard(props: IBookBoardProps): React.ReactElement {
   const { source, facility, resources, tables, onSent, userEmail } = props;
-  const tz: string = facility.timeZone;
+  const tz: string = displayTimeZone(facility);
   const bounds = lengthBounds(facility);
   const step: number = bounds.step;
   const minPrep: number = facility.minPrepTables === undefined ? DEFAULT_MIN_PREP_TABLES : facility.minPrepTables;
@@ -207,7 +209,7 @@ export default function BookBoard(props: IBookBoardProps): React.ReactElement {
   let hoursLine: string | undefined;
   let hoursFact: string | undefined;
   if (planHours !== undefined && block && me.data) {
-    const p = hoursPreview(Date.parse(block.endUtc) - Date.parse(block.startUtc), planHours, hoursThisMonth(me.data.requests, tz, new Date(block.startUtc)));
+    const p = hoursPreview(Date.parse(block.endUtc) - Date.parse(block.startUtc), planHours, hoursThisMonth(me.data.requests, facility.timeZone, new Date(block.startUtc)));
     hoursLine = p.over > 0 ? `Uses ${hoursLabel(p.thisBooking)}, ${hoursLabel(p.over)} over plan. Extra is billed next payment.` : `Uses ${hoursLabel(p.thisBooking)}, ${hoursLabel(p.leftAfter)} left.`;
     hoursFact = p.over > 0 ? `${hoursLabel(p.over)} over plan` : `${hoursLabel(p.leftAfter)} left`;
   }
@@ -257,7 +259,7 @@ export default function BookBoard(props: IBookBoardProps): React.ReactElement {
         <h2 className={s.display}>{o.title}</h2>
         <p>{o.detail}</p>
         <p className={s.muted}>{sentSummary}</p>
-        {!o.final && <p className={s.muted}>Checking for the answer automatically. You can leave this page; the result also appears in My bookings.</p>}
+        {!o.final && <p className={s.muted}><WaveLoader />Checking for the answer automatically. You can leave this page; the result also appears in My bookings.</p>}
         <div className={s.row}>
           <button type="button" className={`${s.btn} ${s.btnInk}`} onClick={onSent}>View my bookings</button>
           <button type="button" className={s.btn} onClick={reset}>Book again</button>
@@ -350,7 +352,7 @@ export default function BookBoard(props: IBookBoardProps): React.ReactElement {
           )}
           {mode === 'dining' && (
             <>
-              <div className={s.diningStrip}><img src={diningRoomImage} alt="The dining room at Flavors" /><p>{totalSeats !== undefined ? `${totalSeats} seats` : 'Seating confirmed by Flavors'}</p></div>
+              <div className={s.diningStrip}><Media src={diningRoomImage} size="thumb" alt="The dining room at Flavors" /><p>{totalSeats !== undefined ? `${totalSeats} seats` : 'Seating confirmed by Flavors'}</p></div>
               <div className={s.diningForm}>
                 <label className={s.inline}><span>Number of people</span><input type="number" inputMode="numeric" min={1} step={1} value={people} onChange={e => setPeople(e.target.value)} /></label>
                 {totalSeats !== undefined && <button type="button" className={s.btn} onClick={() => setPeople(String(totalSeats))}>Whole room</button>}
@@ -363,7 +365,7 @@ export default function BookBoard(props: IBookBoardProps): React.ReactElement {
           <div className={s.messages} role="alert" aria-live="assertive">
             {messages.map((m, i) => <p key={i} className={s.suggest}>{m}</p>)}
           </div>
-          {!cal.ready ? <div className={s.skeleton} style={{ height: 260 }} role="status" aria-label="Checking what is booked" />
+          {!cal.ready ? <Skeleton label="Checking what is booked" height={260} />
             : <Board timeline={timeline} tz={tz} lanes={lanes} nowMs={Date.now()} step={step} label="Booking board" block={block && startMin !== undefined && endMin !== undefined ? { startMin, endMin, flagged: problems.length > 0 } : undefined} blockLaneIds={blockLaneIds} rejected={rejected} onCommit={onCommit} onBusy={onBusy} />}
           {cal.failed && <p className={s.hintOnDark} role="status">We could not check what is already booked. You can still send your request; Flavors will check it.</p>}
         </div>
@@ -382,7 +384,7 @@ export default function BookBoard(props: IBookBoardProps): React.ReactElement {
               <span className={s.dockFact}>{hoursFact || lengthLabel((Date.parse(block.endUtc) - Date.parse(block.startUtc)) / 60000)}</span>
               {problems.length > 0 && <span className={s.dockCount} aria-live="polite">{problems.length} {problems.length === 1 ? 'thing' : 'things'} to fix</span>}
               <button type="button" className={s.btn} onClick={() => setDetailsOpen(true)}>Details</button>
-              <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={send} disabled={!canSend}>{sending ? 'Sending…' : 'Send request'}</button>
+              <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={send} disabled={!canSend}>{sending ? <><WaveLoader />Sending…</> : 'Send request'}</button>
             </>
           )}
         </div>

@@ -418,10 +418,6 @@ $badTint: var(--av-bad-tint);
   display: grid; gap: 8px; justify-items: start; padding: 18px; border-radius: 4px; background: $badTint; border: 1px solid $bad;
 }
 
-.skeleton { background-size: 200% 100%; }
-
-@keyframes avShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-
 .navIcon { font-size: 20px; line-height: 1; }
 
 [data-size='phone'] {
@@ -431,7 +427,6 @@ $badTint: var(--av-bad-tint);
   .nextActions .bigButton { flex: 1 1 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .skeleton { animation: none; }
   .meterFill { transition: none; }
 }
 
@@ -623,7 +618,6 @@ $badTint: var(--av-bad-tint);
 @keyframes avGrowX { from { transform: scaleX(0); opacity: .2; } to { transform: scaleX(1); opacity: 1; } }
 @keyframes avWipe { from { clip-path: inset(0 100% 0 0 round 10px); } to { clip-path: inset(0 0 0 0 round 10px); } }
 @keyframes avNow { 0% { transform: scale(.6); opacity: .8; } 100% { transform: scale(3); opacity: 0; } }
-@keyframes avSheen { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 @keyframes avSpin { to { transform: rotate(360deg); } }
 @keyframes avRing { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.9); opacity: 0; } }
 @keyframes avBarIn { from { opacity: 0; transform: translate3d(0, 44px, 0); } to { opacity: 1; transform: none; } }
@@ -665,9 +659,11 @@ $badTint: var(--av-bad-tint);
   --av-bad-tint: #E8EAED;
   --av-radius: 9px;
   // Design tokens (plan docs/MEMBER_PORTAL_AUDIT_AND_UI_PLAN.md, phase 0). One family, one scale; later phases use these.
-  // Native system UI stacks: SF Pro on iOS/macOS, Roboto on Android, Segoe UI Variable on Windows; nothing is downloaded (decision 24 Nov 2026).
-  --av-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --av-heading-font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, 'Segoe UI Variable Display', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  // 1.17.13 design system (developer, 1 Dec 2026; supersedes the 24 Nov system-font decision): Manrope for body, labels, buttons and
+  // inputs; Fraunces for page titles, section headings, key figures and photo-card titles. Loaded once by the web part (ensureBrandFonts);
+  // if the font request is blocked the stacks fall back to the system UI face and Georgia.
+  --av-font: Manrope, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --av-heading-font: Fraunces, Georgia, 'Times New Roman', serif;
   --av-fs-caption: 12px;  // the floor: nothing smaller
   --av-fs-small: 14px;
   --av-fs-body: 16px;
@@ -696,14 +692,6 @@ $badTint: var(--av-bad-tint);
 
 .card, .bookCard { box-shadow: var(--av-shadow-1); }
 .card { border-radius: var(--av-radius); }
-.skeleton {
-  position: relative;
-  overflow: hidden;
-  background: #ECE8DD;
-  animation: none;
-  border-radius: 4px;
-  &::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .75), transparent); animation: avSheen 1.4s linear infinite; }
-}
 .nativeInput {
   width: 100%;
   max-width: 100%;

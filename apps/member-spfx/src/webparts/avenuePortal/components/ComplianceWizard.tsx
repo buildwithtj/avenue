@@ -6,6 +6,7 @@ import { FLAG_REASONS, type FlagReason, type IMyDocumentSubmission, type IMyFlag
 import { newestPerType } from '../../../avenue/home';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
 import { formatDate } from './ui';
+import { WaveLoader } from './Loaders';
 import { useReducedMotion } from './motion';
 
 export interface IComplianceWizardProps {
@@ -144,7 +145,7 @@ export default function ComplianceWizard(props: IComplianceWizardProps): React.R
                   <p className={s.cwHelp}>Flavors reviews this. If they place a hold, new bookings pause until it is resolved.</p>
                   {err && <p className={s.cwErr} role="alert">{err}</p>}
                   <div className={s.cwActions}>
-                    <button type="button" className={s.cwYes} disabled={busy} onClick={sendFlag}>{busy ? 'Sending…' : 'Send to Flavors'}</button>
+                    <button type="button" className={s.cwYes} disabled={busy} onClick={sendFlag}>{busy ? <><WaveLoader />Sending…</> : 'Send to Flavors'}</button>
                     <button type="button" className={s.cwSkip} onClick={reset}>Back</button>
                   </div>
                 </div>
@@ -159,7 +160,7 @@ export default function ComplianceWizard(props: IComplianceWizardProps): React.R
                   </label>
                   {err && <p className={s.cwErr} role="alert">{err}</p>}
                   <div className={s.cwActions}>
-                    <button type="button" className={s.cwYes} disabled={busy} onClick={send}>{busy ? 'Sending…' : 'Send'}</button>
+                    <button type="button" className={s.cwYes} disabled={busy} onClick={send}>{busy ? <><WaveLoader />Sending…</> : 'Send'}</button>
                     <button type="button" className={s.cwSkip} onClick={reset}>Back</button>
                   </div>
                 </div>

@@ -3,8 +3,9 @@
 
 import type { DocType, IMyDocumentSubmission, IMyFlag, IMyMembership, IMyRequest } from './contracts';
 import { actionItems, hoursSummary } from './home';
-import { hoursThisMonth } from './booking';
-import { onboarding, requiredOrSheet, requiredRows, requiredSummary, type IOnboarding } from './compliance';
+import { hoursUsed } from './booking';
+import { onboarding, requiredRows, requiredSummary, type IOnboarding } from './compliance';
+import { requiredTypesFor } from './onboardingDocs';
 import { dueInfo, monthlyCharge } from './payments';
 import { formatCents, isOverdue } from './billing';
 import type { TabKey } from '../webparts/avenuePortal/components/AvenuePortal';
@@ -22,7 +23,8 @@ export interface IProfileInput {
   requests: IMyRequest[];
   documents: IMyDocumentSubmission[];
   flags: IMyFlag[];
-  required: DocType[];
+  /** Active AvenueRequiredDocTypes rows; undefined when the read failed. */
+  required?: DocType[];
   timeZone: string;
   /** Facility-local YYYY-MM-DD. */
   todayYmd: string;
@@ -45,7 +47,7 @@ function nextBookingText(requests: IMyRequest[], now: Date): string | undefined 
 }
 
 export function profileModel(i: IProfileInput): IProfileModel {
-  const attention: IProfileRow[] = actionItems(i.documents, i.requests, i.todayYmd, i.flags, i.required)
+  const attention: IProfileRow[] = actionItems(i.documents, i.requests, i.todayYmd, i.flags, requiredTypesFor(i.required, i.membership))
     .filter(a => a.target === 'documents' ? i.on('documents') : i.on('bookings'))
     .sort((a, b) => rank(a.kind) - rank(b.kind))
     .slice(0, MAX_ATTENTION)
@@ -58,7 +60,7 @@ export function profileModel(i: IProfileInput): IProfileModel {
   const glance: IGlance[] = [];
   const m: IMyMembership | undefined = i.membership;
   if (i.on('bookings') || i.on('billing')) {
-    const used: number = hoursThisMonth(i.requests, i.timeZone, i.now);
+    const used: number = hoursUsed(i.requests, i.timeZone, i.now, m && m.hoursByPeriod);
     const h = hoursSummary(used, m && m.monthlyHours);
     glance.push(h.allowance === undefined
       ? { key: 'hours', label: 'Hours this month', value: `${h.used} h`, note: 'Plan hours not set yet' }
@@ -77,9 +79,9 @@ export function profileModel(i: IProfileInput): IProfileModel {
       : { key: 'balance', label: 'Balance due', value: formatCents(i.balance), tone: i.balance > 0 ? 'warn' : 'ok' });
   }
 
-  const required: DocType[] = i.required;
+  const required: DocType[] = requiredTypesFor(i.required, i.membership);
   // Same computation as the Documents page and Home.
-  const reqRows = requiredRows(requiredOrSheet(required), i.documents, i.todayYmd);
+  const reqRows = requiredRows(required, i.documents, i.todayYmd);
   const reqN = requiredSummary(reqRows);
   const docsNeed: boolean = reqN.missing + reqN.expired > 0;
   const next: string | undefined = nextBookingText(i.requests, i.now);

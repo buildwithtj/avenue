@@ -63,6 +63,18 @@ describe('my membership (P4)', () => {
     expect(btn(/^Open Messages$/)).toBeTruthy();
   });
 
+  it('1.17.12: the current plan shows its three facts as plain items (icon, number, label) in one plan-facts row', async () => {
+    await act(async () => { root.render(<MembershipView source={source([], [])} userEmail="a@b.co" />); });
+    await wait();
+    const row = host.querySelector('[data-testid="plan-facts"]') as HTMLElement;
+    expect(row.className).toContain('plan-facts');
+    const items = Array.from(row.children) as HTMLElement[];
+    expect(items.map(i => i.querySelector('p')?.textContent)).toEqual(['Hours each month', 'Extra hours', 'Next collection']);
+    expect(items.map(i => i.querySelector('h3')?.textContent)[0]).toBe('10 h');
+    items.forEach(i => { expect(i.querySelector('.kpi-icon svg, [class*="kpi-icon"]')).not.toBeNull(); });
+    expect(row.querySelectorAll('button').length).toBe(0);
+  });
+
   it('shows a friendly error with Try again instead of SharePoint text', async () => {
     const bad = { getMyMembership: async () => undefined, getFacility: async () => facility, listMyRequests: async () => { throw new Error('HTTP 500 Microsoft.SharePoint.SPException'); }, listPlans: async () => [] } as never;
     await act(async () => { root.render(<MembershipView source={bad} userEmail="a@b.co" />); });

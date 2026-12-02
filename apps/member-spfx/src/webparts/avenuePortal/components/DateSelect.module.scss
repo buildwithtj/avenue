@@ -1,11 +1,11 @@
 @use 'glass' as *;
 @use 'tokens' as *;
-// Date selectors: DateArc (phone arc wheel) and DateWeek (desktop week bar + month popover). Own stylesheet, fixed palette.
+// Date selectors: DateArc (phone arc wheel) and DateStrip (wide/mid straight strip + month popover). Own stylesheet, fixed palette.
 $edge: rgba(15, 76, 92, .14);
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-// ---- shared day cell (arc bubble, week pill) ----
+// ---- shared day cell (arc bubble, strip tile) ----
 .cell {
   position: relative; display: grid; align-content: center; justify-items: center; gap: 1px;
   padding: 4px 0 8px; border: 1px solid $edge; border-radius: 16px; background: #fff; color: $text;
@@ -38,22 +38,9 @@ $edge: rgba(15, 76, 92, .14);
 .flat { position: relative; display: flex; gap: 8px; width: 100%; padding: 14px 12px 6px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; outline: none; border-radius: 12px; &::-webkit-scrollbar { display: none; } }
 .flat .bub { position: relative; left: auto; top: auto; margin: 0; flex: 0 0 56px; visibility: visible; scroll-snap-align: center; will-change: auto; }
 
-// ---- desktop: week bar ----
-.weekWrap { margin: 18px 0 8px; }
-.week { position: relative; margin: 0 0 14px; }
-.weekHead { position: relative; display: flex; align-items: center; gap: 6px; margin-bottom: 26px; }
-.monthBtn { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border: 1px solid $edge; border-radius: 12px; background: #fff; color: $ink; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; &::after { content: ''; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid currentColor; } }
-.navBtn { width: 36px; height: 36px; border: 1px solid $edge; border-radius: 12px; background: #fff; color: $ink; font: inherit; font-size: 20px; line-height: 1; cursor: pointer; &:disabled { opacity: .35; cursor: default; } }
-.navBtn:first-of-type { margin-left: auto; }
-.monthBtn:focus-visible, .navBtn:focus-visible, .pill:focus-visible, .mcell:focus-visible { outline: 2px solid $gold; outline-offset: 2px; }
-.pills { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
-.pill { width: 100%; min-height: 64px; border-radius: 14px; }
-.pill .tag { top: auto; bottom: calc(100% + 4px); } // week bar: tag above the pill
-
-// ---- desktop: month popover ----
-.pop { position: absolute; z-index: 30; top: 42px; left: 0; width: 300px; max-width: 100%; padding: 12px; border: 1px solid $edge; border-radius: 16px; background: #fff; box-shadow: 0 16px 40px rgba(15, 76, 92, .18); }
+// ---- month grid popover (DateStrip's month button) ----
+.pop { position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; width: 300px; max-width: calc(100vw - 32px); padding: 12px; border: 1px solid $edge; border-radius: 16px; background: #fff; box-shadow: 0 16px 40px rgba(15, 76, 92, .18); }
 .popHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; strong { font-size: 14px; font-weight: 800; color: $ink; } }
-.popHead .navBtn { width: 32px; height: 32px; margin: 0; }
 .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
 .dow { font-size: 12px; font-weight: 700; color: #5b6370; padding: 2px 0 4px; }
 .mcell { position: relative; height: 36px; border: 1px solid transparent; border-radius: 12px; background: #f1f5f6; color: $text; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; &[aria-disabled='true'] { background: transparent; color: #8a95a0; cursor: default; } }
@@ -62,47 +49,42 @@ $edge: rgba(15, 76, 92, .14);
 .mcell.ok, .mcell.mixed { background: $ink; color: #fff; }
 .mcell.wait { background: #f6e7bf; color: #5a3f0a; }
 .mcell.sel { background: $ink; color: #fff; box-shadow: none; }
-@media (hover: hover) { .pill:hover, .mcell:not([aria-disabled='true']):hover, .navBtn:not(:disabled):hover, .monthBtn:hover { border-color: $ink; } }
+@media (hover: hover) { .tile:not(.off):not(.sel):hover, .mcell:not([aria-disabled='true']):hover, .navBtn:not(:disabled):hover, .monthBtn:hover { border-color: $ink; } }
 
-[data-motion='reduce'] .bub, [data-motion='reduce'] .pill { transition: none; }
+[data-motion='reduce'] .bub, [data-motion='reduce'] .tile { transition: none; }
 
-// ---- 1.17 glass pass (Book): day cells and the week bar are glass-surface; the selected phone arc bubble is small floating glass (real blur). Not on .bare. ----
-.arc:not(.bare), .flat:not(.bare), .week:not(.bare) {
+// 1.17.13 (developer, 1 Dec): the phone strip runs edge to edge with no card behind it; dates fade in at one screen edge and out at the
+// other (a mask, not white overlay boxes). The page containers (.datePanel, .bkDateCard in Site.module.scss) lose their card.
+.arc, .flat { border-radius: 0; -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); }
+.flat { padding: 14px 16px 6px; box-sizing: border-box; }
+
+// ---- 1.17 glass pass (Book): day cells on the wheel and the strip are glass-surface; the selected phone arc bubble is small floating glass (real blur). Not on .bare. ----
+.arc, .flat, .track {
   .cell:not(.sel):not(.ok):not(.mixed):not(.wait):not(.off) { @include glass-surface(rgba(255, 255, 255, .8), #fff, false, false); }
 }
-.week:not(.bare) .pills .cell:not(.sel):not(.ok):not(.mixed):not(.wait):not(.off) { @include glass-surface(rgba(255, 255, 255, .8), #fff, false, false, !important); }
-.arc:not(.bare) .cell.sel { @include liquid-glass(rgba(15, 76, 92, .9), #0f4c5c, rgba(255, 255, 255, .24), true, false); }
+.arc .cell.sel { @include liquid-glass(rgba(15, 76, 92, .9), #0f4c5c, rgba(255, 255, 255, .24), true, false); }
 
-// ---- .bare: the Flagship look (My bookings). Flat on the page: no panel, no glass, no shadow, one 10px radius. Today = the one gold dot.
-// Booked days carry a 6px status dot (green approved, amber waiting); the picked day is the one ink fill.
-.bare {
-  .cell { border: 0; border-radius: $r-control; background: transparent; box-shadow: none; color: $text; transition: transform $t-press $ease; &:active { transform: scale(.98); } @include still; }
-  .wd, .time { font-size: $fs-label; font-weight: 400; letter-spacing: 0; text-transform: none; color: $muted; }
-  .num { font-size: $fs-head; font-weight: $w-strong; }
-  .tag { padding: 0; border-radius: 0; background: none; color: $ink; font-size: $fs-label; font-weight: $w-strong; }
-  .ok::before, .mixed::before, .wait::before { content: ''; position: absolute; top: 6px; left: 7px; width: 6px; height: 6px; border-radius: 50%; }
-  .ok::before, .mixed::before { background: $ok; box-shadow: 0 0 0 3px $ok-glow; }
-  .wait::before { background: $warn; box-shadow: 0 0 0 3px $warn-glow; }
-  .ok, .mixed, .wait { background: transparent; border: 0; color: $text; .wd { color: $muted; } }
-  .mixed { box-shadow: none; }
-  // The picked day: the one glass bubble (ink liquid glass, white text 8:1; solid ink without blur).
-  .sel, .sel.ok, .sel.mixed, .sel.wait { border: 0; outline: 0; color: #fff; .wd, .time { color: #fff; } @include liquid-glass(rgba(15, 76, 92, .88), #0f4c5c, rgba(255, 255, 255, .24), false); }
-  .off.sel { background-color: transparent; background-image: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; color: $muted; }
-  .sel.ok::before, .sel.mixed::before, .sel.wait::before { background: #fff; }
-  .off { opacity: .38; }
-  &.arc, &.flat { border-radius: 0; }
-  .caret { border-top-color: $ink; }
-  .monthBtn, .navBtn { border: 0; border-radius: $r-control; background: transparent; box-shadow: none; font-size: $fs-body; font-weight: $w-strong; }
-  .pill { border-radius: $r-control; }
-  .pop { border-radius: $r-row; border-color: $hair; box-shadow: $shadow-float; }
-  .mcell { border-radius: $r-control; background: transparent; }
-  .mcell.ok, .mcell.mixed, .mcell.wait { background: transparent; color: $text; font-weight: $w-strong; }
-  .mcell.sel { background: $ink; color: #fff; }
-  // Month line: month, prev/next beside it, the page's action (Today) at the right edge. 36px drawn, 44px hit area.
-  &.week { margin-bottom: 0; }
-  .weekHead { gap: $sp-8; margin-bottom: $sp-24; }
-  .navBtn:first-of-type { margin-left: 0; }
-  .monthBtn, .navBtn { position: relative; }
-  .monthBtn::before, .navBtn::before { content: ''; position: absolute; left: -4px; right: -4px; top: 50%; height: $touch; transform: translateY(-50%); }
-  .headAct { margin-left: auto; display: inline-flex; }
-}
+// ---- wide and mid: DateStrip (1.17.17) — the phone wheel's tiles on a straight, scrollable, draggable row ----
+// Same tile shape as the phone bubble (56 x 64, 64 x 72 on wide), a real 12 px gap, faded ends, no card behind it. The row pads
+// half its width at each end so the first and last days can sit in the centre; scroll-snap centres a tile when a scroll ends.
+.strip { display: grid; gap: 12px; min-width: 0; margin: 8px 0 16px; }
+.stripHead { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.monthWrap { position: relative; margin-right: auto; min-width: 0; }
+.monthBtn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid $edge; border-radius: 999px; background: #fff; color: $ink; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  &::after { content: ''; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid currentColor; } }
+.navBtn { width: 44px; height: 44px; flex: none; display: inline-grid; place-items: center; padding: 0; border: 1px solid $edge; border-radius: 50%; background: #fff; color: $ink; font: inherit; font-size: 20px; line-height: 1; cursor: pointer; &:disabled { opacity: .35; cursor: default; } }
+.todayBtn { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #e4eef0; color: $ink; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; &:disabled { opacity: .5; cursor: default; } }
+.monthBtn:active, .navBtn:active:not(:disabled), .todayBtn:active:not(:disabled) { transform: scale(.96); }
+.monthBtn:focus-visible, .navBtn:focus-visible, .todayBtn:focus-visible, .mcell:focus-visible { outline: 2px solid $gold; outline-offset: 2px; }
+.track { --tile-w: 56px; --tile-h: 64px; position: relative; display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  padding: 24px calc(50% - var(--tile-w) / 2) 8px; scroll-padding-inline: calc(50% - var(--tile-w) / 2); scroll-snap-type: x proximity; scrollbar-width: none;
+  outline: none; cursor: grab; user-select: none; -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  &::-webkit-scrollbar { display: none; } }
+.track[data-drag='1'] { scroll-snap-type: none; cursor: grabbing; }
+[data-size='wide'] .track { --tile-w: 64px; --tile-h: 72px; }
+.tile { flex: 0 0 var(--tile-w); width: var(--tile-w); height: var(--tile-h); box-sizing: border-box; scroll-snap-align: center; transition: transform .14s ease-out; }
+.tile:active:not(.off) { transform: scale(.96); }
+.tile:focus-visible { outline: 2px solid $gold; outline-offset: 2px; }
+.tile .tag { top: auto; bottom: calc(100% + 4px); } // "Next" sits above its tile
+@media (prefers-reduced-motion: reduce) { .tile, .monthBtn, .navBtn, .todayBtn { transition: none; } .track { scroll-behavior: auto; } }

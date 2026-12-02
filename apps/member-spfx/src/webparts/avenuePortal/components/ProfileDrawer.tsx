@@ -11,6 +11,7 @@ import type { IFeedbackPrefs } from './feedback';
 import { alertsSupported, requestAlerts } from './feedback';
 import { useReducedMotion } from './motion';
 import { useLoad } from './ui';
+import { Skeleton } from './Loaders';
 import { initials } from '../../../avenue/ui-view';
 import type { TabKey } from './AvenuePortal';
 
@@ -114,14 +115,14 @@ function Switch(props: { label: string; on: boolean; onChange: () => void }): Re
 
 function DrawerBody(props: IProfileDrawerProps): React.ReactElement {
   const { source, isDemo, userEmail, onNavigate, onClose } = props;
-  const data = useLoad<{ membership?: IMyMembership; requests: IMyRequest[]; documents: IMyDocumentSubmission[]; flags: IMyFlag[]; required: DocType[]; balance: number | 'not-connected'; replyWaiting: boolean } | undefined>(async () => {
+  const data = useLoad<{ membership?: IMyMembership; requests: IMyRequest[]; documents: IMyDocumentSubmission[]; flags: IMyFlag[]; required?: DocType[]; balance: number | 'not-connected'; replyWaiting: boolean } | undefined>(async () => {
     if (!source || !props.timeZone) { return undefined; }
     const [membership, requests, documents, flags, required, balance, replyWaiting] = await Promise.all([
       source.getMyMembership(userEmail).catch(() => undefined),
       source.listMyRequests().catch((): IMyRequest[] => []),
       source.listMyDocuments().catch((): IMyDocumentSubmission[] => []),
       source.listMyFlags().catch((): IMyFlag[] => []),
-      source.listRequiredDocTypes().catch((): DocType[] => []),
+      source.listRequiredDocTypes().catch(() => undefined),
       source.listMyInvoices(userEmail).then((v): number | 'not-connected' => balanceDueCents(v)).catch((): 'not-connected' => 'not-connected'),
       tabOn('support', isDemo) && typeof source.listMySupportMessages === 'function' ? source.listMySupportMessages().then(anyReplyWaiting).catch(() => false) : Promise.resolve(false)
     ]);
@@ -151,7 +152,7 @@ function DrawerBody(props: IProfileDrawerProps): React.ReactElement {
       </header>
 
       <div className={s.pdScroll}>
-        {data.loading && !data.data && <div className={s.pdSkel} role="status" aria-label="Loading your account"><i /><i /><i /></div>}
+        {data.loading && !data.data && <Skeleton label="Loading your account" shape="rows" />}
         {data.error && !data.data && <p className={s.pdNote} role="alert">We could not load your account summary. {data.error}</p>}
 
         {!props.profileOnly && model && model.attention.length > 0 && (

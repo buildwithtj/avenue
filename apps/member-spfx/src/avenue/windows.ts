@@ -3,7 +3,7 @@
 // from the facility settings; an undefined setting means "no extra window" (never a default in code).
 
 import type { IFacility } from './contracts';
-import { localTime } from './calendar';
+import { displayTimeZone, localTime } from './calendar';
 
 const MIN_MS: number = 60000;
 
@@ -82,7 +82,7 @@ export function endsInText(booking: IWindowBooking, nowMs: number): string {
 }
 
 /** "Leave by 5:30 PM" (the end of the cleaning window; the booked end when there is none). */
-export function leaveByText(booking: IWindowBooking, facility: IFacility, tz: string = facility.timeZone): string {
+export function leaveByText(booking: IWindowBooking, facility: IFacility, tz: string = displayTimeZone(facility)): string {
   return `Leave by ${localTime(bookingWindows(booking, facility).cleanupEndsUtc, tz)}`;
 }
 

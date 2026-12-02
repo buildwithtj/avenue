@@ -1,28 +1,30 @@
 import * as React from 'react';
-import { PageHead, RefIcon } from './RefUi';
-import { tiltProps } from './mobileFx';
+import { PageHead, RefIcon, shortSite } from './RefUi';
 import s from './Site.module.scss';
 import {
   type BookingMode, type ISelectionInput, type ISelectionResult, DEFAULT_MIN_PREP_TABLES, DINING_KEY,
   buildBusyMap, cookingUnits, dayTimeline, hoursPreview, prepTables, unitStatus, validateSelection
 } from '../../../avenue/availability';
 import { formatPrice } from '../../../avenue/billing';
-import { hoursThisMonth } from '../../../avenue/booking';
+import { hoursUsed, monthPhrase } from '../../../avenue/booking';
 import { selectionToRequest, sentOutcome } from '../../../avenue/bookingFlow';
-import { addDays, localDay, localTime } from '../../../avenue/calendar';
+import { addDays, displayTimeZone, localDay, localTime, sameClock, zoneOffsetLabel } from '../../../avenue/calendar';
 import type { IBookingRequestInput, IDiningTable, IFacility, IMyMembership, IMyRequest, IResource } from '../../../avenue/contracts';
-import { selectionMessages, timeLines } from '../../../avenue/copy';
+import { CANCEL_NOTICE_HOURS, selectionMessages } from '../../../avenue/copy';
+import { bookingWindows } from '../../../avenue/windows';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
 import { hoursLabel, lengthBounds, lengthLabel, minuteToUtc } from '../../../avenue/ui-helpers';
-import { categoryGroups } from '../../../avenue/ui-view';
+import { categoryGroups, unitAtTime } from '../../../avenue/ui-view';
 import { EquipmentArt } from './EquipmentArt';
+import { EquipmentList } from './EquipmentList';
 import { formatWhen, useCalendarDay, useLoad } from './ui';
+import { Skeleton, WaveLoader } from './Loaders';
 import { buzz, celebrate, toast } from './feedback';
 import { ClockPicker } from './ClockPicker';
 import { Sheet } from './Sheet';
 import ds from './DateSelect.module.scss';
 import { DateArc } from './DateArc';
-import { DateWeek } from './DateWeek';
+import { DateStrip } from './DateStrip';
 import { useSize } from './motion';
 import { popIn, useFlipList, useSheetMotion } from './gsapMotion';
 
@@ -74,7 +76,7 @@ function SendMark(props: { state: MarkState }): React.ReactElement {
  */
 export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   const { source, facility, resources, tables, userEmail } = props;
-  const tz: string = facility.timeZone;
+  const tz: string = displayTimeZone(facility);
   const baseBounds = lengthBounds(facility);
   const minPrep: number = facility.minPrepTables === undefined ? DEFAULT_MIN_PREP_TABLES : facility.minPrepTables;
   const cooking: IResource[] = cookingUnits(resources);
@@ -167,21 +169,22 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   const startUtc: string | undefined = timed && startMin !== undefined ? minuteToUtc(timeline, startMin) : undefined;
   const endUtc: string | undefined = timed && endMin !== undefined ? minuteToUtc(timeline, endMin) : undefined;
 
-  const free = (id: string): { free: boolean; until?: string; untilUtc?: string } => {
-    if (!startUtc || !endUtc) { return { free: true }; }
-    const st = unitStatus(id, startUtc, endUtc, busy);
-    return { free: st.free, until: st.takenUntilUtc ? localTime(st.takenUntilUtc, tz) : undefined, untilUtc: st.takenUntilUtc };
-  };
   const planHours: number | undefined = me.data && me.data.membership ? me.data.membership.monthlyHours : undefined;
   const rate: number | undefined = me.data && me.data.membership ? me.data.membership.extraHourRate : undefined;
   // Plan hours: this booking against the plan, and an extra-hours estimate only when it goes over.
-  let usage: { uses: string; left?: string; extra?: string } | undefined;
+  // The short figures (thisH, usedOf, leftAfter, month) are the review sheet's row of three; uses/left are the cart's sentences.
+  let usage: { uses: string; left?: string; extra?: string; thisH: string; usedOf: string; leftAfter?: string; month: string } | undefined;
   if (planHours !== undefined && startUtc && endUtc && me.data) {
-    const used: number = hoursThisMonth(me.data.requests, tz, new Date(startUtc));
+    // The booking's own facility-local month, named when it is not the current one (a December booking is not "this month").
+    const used: number = hoursUsed(me.data.requests, facility.timeZone, new Date(startUtc), me.data.membership ? me.data.membership.hoursByPeriod : undefined);
+    const month: string = monthPhrase(startUtc, Date.now(), facility.timeZone);
     const p = hoursPreview(Date.parse(endUtc) - Date.parse(startUtc), planHours, used);
     // Extra time added by THIS booking only: a member already over plan is not charged the month's earlier overage again here.
     const extraThis: number = Math.round((p.over - Math.max(0, used - planHours)) * 100) / 100;
-    usage = { uses: `This booking: ${hoursLabel(p.thisBooking)} · ${Math.round(used * 100) / 100} of ${planHours} plan hours used this month`, left: p.over > 0 ? undefined : `${hoursLabel(p.leftAfter)} left this month after this booking` };
+    usage = {
+      uses: `This booking: ${hoursLabel(p.thisBooking)} · ${Math.round(used * 100) / 100} of ${planHours} plan hours used ${month}`, left: p.over > 0 ? undefined : `${hoursLabel(p.leftAfter)} left ${month} after this booking`,
+      thisH: hoursLabel(p.thisBooking), usedOf: `${Math.round(used * 100) / 100} of ${hoursLabel(planHours)}`, leftAfter: p.over > 0 ? undefined : hoursLabel(p.leftAfter), month
+    };
     if (extraThis > 0) {
       const usd: string | undefined = rate !== undefined ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(extraThis * rate) : undefined;
       usage.extra = `${extraThis >= p.thisBooking ? 'All of it is extra time' : `${hoursLabel(extraThis)} of it is extra time`}${usd ? `: ${hoursLabel(extraThis)} × ${formatPrice(Math.round((rate || 0) * 100))} = ${usd}` : ''} (estimate, billed with your next payment)`;
@@ -191,20 +194,38 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   const prepShown: number = result && result.resolvedUnitIds.length > 0 ? result.resolvedUnitIds.filter(id => prep.some(p => p.resourceId === id)).length : prepCount;
   const groupOf = (id: string): string => (categoryGroups(resources).filter(g => g.units.some(u => u.resourceId === id))[0] || { title: 'Equipment' }).title;
   // What is in "Your booking": picked pieces (removable), then what comes with them.
-  const rows: { id: string; label: string; group: string; removable: boolean }[] = mode === 'equipment'
-    ? unitIds.map(id => ({ id, label: title(id), group: groupOf(id), removable: true }))
-      .concat(prepShown > 0 ? [{ id: 'prep', label: `${prepShown} prep ${prepShown === 1 ? 'table' : 'tables'}`, group: 'Included', removable: false }] : [])
-      .concat(fridge ? [{ id: fridge, label: `${title(fridge)} (included)`, group: 'Included', removable: false }] : [])
+  // `included` pieces come with the booking (prep tables, the fridge): shown with a small "included" tag, not in brackets.
+  const rows: { id: string; label: string; group: string; removable: boolean; included?: boolean }[] = mode === 'equipment'
+    ? unitIds.map((id): { id: string; label: string; group: string; removable: boolean; included?: boolean } => ({ id, label: title(id), group: groupOf(id), removable: true }))
+      .concat(prepShown > 0 ? [{ id: 'prep', label: `${prepShown} prep ${prepShown === 1 ? 'table' : 'tables'}`, group: 'Included', removable: false, included: true }] : [])
+      .concat(fridge ? [{ id: fridge, label: title(fridge), group: 'Included', removable: false, included: true }] : [])
     : [{ id: mode, label: mode === 'dining' ? `Dining room${peopleOk ? ` · ${peopleNum} people` : ''}` : mode === 'whole-kitchen' ? 'All kitchen equipment and prep tables' : 'Kitchen and dining room', group: SUMMARY[mode], removable: false }];
+  const inclTag = (x: { included?: boolean }): React.ReactNode => (x.included ? <em className={s.rvTag}>included</em> : undefined);
   const itemCount: number = mode === 'equipment' ? rows.length : 1;
 
   // Why Review is not available yet, in the member's words (first reason wins).
-  const missing: string | undefined = !timed ? 'Pick your hours'
+  // The request flow accepts bookings only from an Active membership (flows/expressions.md: "exactly one ACTIVE membership").
+  // Say so here, before the member picks anything, instead of letting them send a request that comes back refused.
+  const mStatus: string | undefined = me.data && me.data.membership ? me.data.membership.status : undefined;
+  const notActive: boolean = !!mStatus && mStatus !== 'Active';
+  const settingUp: boolean = mStatus === 'Onboarding' || mStatus === 'Invited' || mStatus === 'Paid';
+  const missing: string | undefined = notActive ? 'Booking opens once Flavors approves your account'
+    : !timed ? 'Pick your hours'
     : itemCount === 0 ? 'Add at least one item'
     : problems.length > 0 ? problems[0]
     : startMin !== undefined && !slotOk(startMin) ? 'Those hours are no longer free. Pick other hours.' : undefined;
   const ready: boolean = missing === undefined;
   const capture = useFlipList(cartRef, rows.map(x => x.id).join('|'));
+  // A picked unit that is busy at the picked time is taken out at once, with the reason, instead of failing after Send (1.17.17).
+  const [dropped, setDropped] = React.useState<string | undefined>();
+  React.useEffect(() => {
+    if (!startUtc || !endUtc || mode !== 'equipment') { return; }
+    const gone = unitIds.map(id => ({ id, at: unitAtTime(id, startUtc, endUtc, busy, tz) })).filter(x => !x.at.free);
+    if (gone.length === 0) { return; }
+    setUnitIds(unitIds.filter(id => !gone.some(g => g.id === id)));
+    setDropped(`Removed ${gone.map(g => `${title(g.id)} (${g.at.text.replace('Busy at your time · ', '')})`).join(', ')}: busy at your time.`);
+  }, [startUtc, endUtc, busy, mode]);
+  React.useEffect(() => { if (!startUtc) { setDropped(undefined); } }, [day, mode]);
   const removeUnit = (id: string): void => { buzz('tap'); capture(); setUnitIds(unitIds.filter(x => x !== id)); };
   const openReview = (): void => { if (!ready) { return; } buzz('tap'); setErrors([]); setReviewOpen(true); };
   // Closing after a send starts a fresh booking, so the same request is not sent twice. Stable, so the Sheet does not
@@ -235,10 +256,14 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
 
   const at: number = reviewOpen ? 1 : 0;
   const steps: string[] = ['Choose', 'Review'];
-  const lines = startUtc && endUtc ? timeLines({ startUtc, endUtc }, facility) : undefined;
   const dayOpts: string[] = Array.from({ length: 60 }, (_, i) => addDays(today, i));
   const fmt = (d: string, o: Intl.DateTimeFormatOptions): string => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...o }).format(new Date(`${d}T12:00:00Z`));
   const at12 = (m: number): string => (m >= timeline.totalMinutes ? 'Midnight' : localTime(minuteToUtc(timeline, m), tz));
+  // 1.17.14: times are the member's device clock (displayTimeZone); say so, and give the kitchen's clock when it differs.
+  const zoneLine = (at: string): React.ReactElement => <p className={s.bkZone} data-testid="zone-line">Times are in your time zone ({zoneOffsetLabel(tz, at)})</p>;
+  const facilityLine = (a: string, b: string): React.ReactElement | null => sameClock(tz, facility.timeZone, [a, b]) ? null : (
+    <p className={s.bkZone} data-testid="facility-clock">{`At ${shortSite(facility.title)}: ${new Intl.DateTimeFormat('en-US', { timeZone: facility.timeZone, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(a))} · ${localTime(a, facility.timeZone)} - ${new Intl.DateTimeFormat('en-US', { timeZone: facility.timeZone, hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(new Date(b))}`}</p>
+  );
   const okStarts: number[] = starts.filter(m => slotOk(m, bounds.min));
   const pickDay = (d: string): void => { buzz('tap'); setDay(d); setStartMin(undefined); setEndMin(undefined); };
   const pickMode = (m: BookingMode): void => { buzz('tap'); setMode(m); setUnitIds([]); setStartMin(undefined); setEndMin(undefined); };
@@ -277,23 +302,6 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   const pastEnd: number = starts.length > 0 ? starts[0] : timeline.totalMinutes;
   const span: number = timeline.totalMinutes - DAY0;
   const pct = (m: number): number => Math.max(0, Math.min(100, ((m - DAY0) / span) * 100));
-  const unitBar = (id: string): React.ReactElement => {
-    const row = timeline.rows.filter(r => r.unitId === id)[0];
-    const segs = row ? row.segments.filter(g => g.endMin > DAY0) : [];
-    return (
-      <span className={s.bkBar} aria-hidden="true">
-        {segs.map((g, i) => <i key={i} className={s.bkBusy} style={{ left: `${pct(g.startMin)}%`, width: `${pct(g.endMin) - pct(g.startMin)}%` }} />)}
-        {timed && startMin !== undefined && endMin !== undefined && <i className={s.bkWin} style={{ left: `${pct(startMin)}%`, width: `${pct(endMin) - pct(startMin)}%` }} />}
-      </span>
-    );
-  };
-  const dayNote = (id: string): string => {
-    const row = timeline.rows.filter(r => r.unitId === id)[0];
-    const segs = row ? row.segments : [];
-    if (segs.length === 0) { return 'Free all day'; }
-    return `${segs.length} ${segs.length === 1 ? 'booking' : 'bookings'}`;
-  };
-
   const whenText: string | undefined = startUtc && endUtc ? formatWhen(startUtc, endUtc, tz) : undefined;
   const usageLines: React.ReactElement | undefined = usage && (
     <div className={s.bk7Usage}>
@@ -309,19 +317,28 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
       <ul ref={cartRef} className={s.bk7Items}>
         {rows.map(x => (
           <li key={x.id} data-flip-id={x.id}>
-            <span>{x.label}</span>
+            <span>{x.label}{inclTag(x)}</span>
             {x.removable && <button type="button" className={s.bk7Remove} aria-label={`Remove ${x.label}`} onClick={() => removeUnit(x.id)}>×</button>}
           </li>
         ))}
       </ul>
       {usageLines}
-      {missing && <p className={s.bk7Missing} role="status">{missing}</p>}
-      <button type="button" className={`${s.btn} ${s.btnCitrus} ${s.bk7Go}`} disabled={!ready} onClick={openReview}>Review request</button>
+      {dropped && <p className={s.bk7Missing} role="status" data-testid="dropped">{dropped}</p>}
+      {missing && <p id="bk-why" className={s.bk7Missing} role="status">{missing}</p>}
+      <button type="button" className={`${s.btn} ${s.btnCitrus} ${s.bk7Go}`} disabled={!ready} aria-describedby={missing ? 'bk-why' : undefined} title={missing} onClick={openReview}>Review request</button>
       <p className={s.bfFine}>Nothing to pay now.</p>
     </aside>
   );
 
-  const groups: string[] = rows.map(x => x.group).filter((g, i, a) => a.indexOf(g) === i);
+  // Review sheet, built for scanning: day, then the time large; entry / booked / clean-up as three label-over-value steps.
+  const win7 = startUtc && endUtc ? bookingWindows({ startUtc, endUtc }, facility) : undefined;
+  const hm = (iso: string): string => localTime(iso, tz);
+  const ampm = (t: string): string => t.slice(-2);
+  const bookedShort: string = win7 ? (ampm(hm(win7.startUtc)) === ampm(hm(win7.endUtc)) ? `${hm(win7.startUtc).slice(0, -3)} - ${hm(win7.endUtc)}` : `${hm(win7.startUtc)} - ${hm(win7.endUtc)}`) : '';
+  const hasEarly: boolean = (facility.earlyEntryMinutes || 0) > 0;
+  const hasClean: boolean = (facility.cleanupMinutes || 0) > 0;
+  // Nothing is ever charged at this step; it is said only where a payment could be expected (extra hours, an event deposit).
+  const payNote: boolean = !!(usage && usage.extra) || mode === 'private-event';
   const outcome = sentOutcome(sentRequest);
   let sheetBody: React.ReactElement;
   let sheetFoot: React.ReactElement;
@@ -332,7 +349,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
         <h3>{outcome.final ? outcome.title : 'Request sent. Flavors will confirm'}</h3>
         {outcome.detail && <p>{outcome.detail}</p>}
         <p className={s.muted}>{sentSummary}</p>
-        {!outcome.final && <p className={`${s.muted} ${s.waitDots}`}>Checking with Flavors<i /><i /><i /></p>}
+        {!outcome.final && <p className={s.muted}><WaveLoader />Checking with Flavors</p>}
         {!outcome.final && <p className={s.muted}>You can close this; the result also appears in My bookings.</p>}
       </section>
     );
@@ -345,33 +362,51 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   } else {
     sheetBody = (
       <>
-        {groups.map(g => (
-          <section key={g} className={s.bk7Group} aria-label={g}>
-            <div className={s.bk7GroupHead}><h3>{g}</h3><button type="button" className={s.linkBtn} onClick={closeReview}>Edit</button></div>
-            <ul className={s.bk7Items}>
-              {rows.filter(x => x.group === g).map(x => (
-                <li key={x.id}>
-                  <span>{x.label}</span>
-                  {x.removable && <button type="button" className={s.linkBtn} aria-label={`Remove ${x.label}`} onClick={() => removeUnit(x.id)}>Remove</button>}
-                </li>
-              ))}
-            </ul>
+        {startUtc && endUtc && win7 && (
+          <>
+            <header className={s.rvHead} data-testid="review-when">
+              <p className={s.rvDay}>{new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(startUtc))}</p>
+              <p className={s.rvTime}><strong>{hm(startUtc)} - {hm(endUtc)}</strong><em className={s.rvTag}>{lengthLabel(lengthMin)}</em></p>
+              {zoneLine(startUtc)}
+              {facilityLine(startUtc, endUtc)}
+            </header>
+            <ol className={s.rvSteps} aria-label="Your time">
+              <li><span className={s.rvLabel}>Entry</span><b>{hm(hasEarly ? win7.entryOpensUtc : startUtc)}</b></li>
+              <li><span className={s.rvLabel}>Booked</span><b>{bookedShort}</b></li>
+              <li><span className={s.rvLabel}>Clean-up</span><b>{hasClean ? `until ${hm(win7.cleanupEndsUtc)}` : `out by ${hm(endUtc)}`}</b>{hasClean && <em className={s.rvTag}>free</em>}</li>
+            </ol>
+          </>
+        )}
+        <section className={s.rvSec} aria-label={mode === 'equipment' ? 'Equipment' : SUMMARY[mode]}>
+          <div className={s.rvSecHead}><h3 className={s.rvLabel}>{mode === 'equipment' ? 'Equipment' : SUMMARY[mode]}</h3><button type="button" className={s.linkBtn} onClick={closeReview}>Edit</button></div>
+          <ul className={s.rvList}>
+            {rows.map(x => (
+              <li key={x.id}>
+                <span>{x.label}{inclTag(x)}</span>
+                {x.removable && <button type="button" className={s.linkBtn} aria-label={`Remove ${x.label}`} onClick={() => removeUnit(x.id)}>Remove</button>}
+              </li>
+            ))}
+          </ul>
+        </section>
+        {usage && (
+          <section className={s.rvSec} aria-label="Plan hours" data-testid="review-hours">
+            <h3 className={s.rvLabel}>Plan hours {usage.month}</h3>
+            <dl className={s.rvFigs}>
+              <div><dt>This booking</dt><dd>{usage.thisH}</dd></div>
+              <div><dt>Used</dt><dd>{usage.usedOf}</dd></div>
+              {usage.leftAfter && <div><dt>Left after</dt><dd>{usage.leftAfter}</dd></div>}
+            </dl>
+            {usage.extra && <p className={s.bk7Extra}>{usage.extra}</p>}
           </section>
-        ))}
-        <dl className={s.facts}>
-          <div><dt>When</dt><dd>{whenText} · {lengthLabel(lengthMin)}</dd></div>
-        </dl>
-        {lines && <ul className={s.windows}><li>{lines.early}</li><li>{lines.booked}</li><li>{lines.cleaning}</li></ul>}
-        {usageLines}
-        <p className={s.muted}>Cancel 24 hours or more ahead to get your hours back.</p>
-        <p className={s.muted}>Nothing to pay now. Flavors confirms every request, and the answer appears in My bookings.</p>
+        )}
         {(errors.length > 0 || problems.length > 0) && <ul className={s.problems} role="alert">{(errors.length > 0 ? errors : problems).map((x, i) => <li key={i}>{x}</li>)}</ul>}
+        <p className={s.rvFoot}>{payNote ? 'Nothing to pay now. ' : ''}Free to cancel up to {CANCEL_NOTICE_HOURS} hours before. Flavors confirms each request.</p>
       </>
     );
     sheetFoot = (
       <div className={s.row}>
         <button type="button" className={s.btn} onClick={closeReview} disabled={sending}>Back</button>
-        <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={send} disabled={sending || !ready}>{sending ? <><i className={s.btnSpin} aria-hidden="true" />Sending…</> : 'Send request'}</button>
+        <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={send} disabled={sending || !ready}>{sending ? <><WaveLoader />Sending…</> : 'Send request'}</button>
       </div>
     );
   }
@@ -400,10 +435,16 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
                 ))}
               </div>
 
+              {notActive && (
+                <p className={s.bkHold} role="status" data-testid="book-hold">
+                  <strong>{settingUp ? 'Your membership is being set up.' : 'Your membership is not active.'}</strong>{' '}
+                  {settingUp ? 'You can look at the kitchen and the schedule now. Booking opens once Flavors approves your account; sending your documents is the next step.' : 'Booking is closed for this account. Please contact Flavors.'}
+                </p>
+              )}
               <div className={s.bkDateHead}>
                 <h2 className={s.bkLabel}>1 · Date</h2>
                 {size === 'phone' && <strong>{fmt(day, { month: 'long', year: 'numeric' })}</strong>}
-                <label className={s.bkCalBtn} title="Pick any date"><RefIcon name="calendar-days" size={18} /><span>Calendar</span><input type="date" min={today} value={day} aria-label="Pick any date" onChange={e => { if (e.target.value && e.target.value >= today) { pickDay(e.target.value); } }} /></label>
+                {size === 'phone' && <label className={s.bkCalBtn} title="Pick any date"><RefIcon name="calendar-days" size={18} /><span>Calendar</span><input type="date" min={today} value={day} aria-label="Pick any date" onChange={e => { if (e.target.value && e.target.value >= today) { pickDay(e.target.value); } }} /></label>}
               </div>
               {(() => {
                 const base: string[] = dayOpts.indexOf(day) < 0 ? dayOpts.concat(day) : dayOpts;
@@ -412,12 +453,13 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
                 const cell = (d: string): React.ReactNode => <><span className={ds.wd}>{fmt(d, { weekday: 'short' })}</span><b className={ds.num}>{fmt(d, { day: 'numeric' })}</b></>;
                 return size === 'phone'
                   ? <div className={s.bkDateCard}><DateArc days={list} value={day} onChange={pickDay} renderDay={cell} label="Pick a day" today={today} disabled={past} /></div>
-                  : <DateWeek days={list} value={day} onChange={pickDay} renderDay={cell} label="Pick a day" today={today} disabled={past} />;
+                  : <DateStrip days={list} value={day} onChange={pickDay} renderDay={cell} label="Pick a day" today={today} disabled={past} showToday />;
               })()}
 
               <div className={s.bkHours}>
               <h2 className={s.bkLabel}>2 · Pick your time</h2>
-              {!cal.ready ? <div className={s.skeleton} style={{ height: 120 }} role="status" aria-label="Checking what is booked" />
+              {zoneLine(startUtc || timeline.dayStartUtc)}
+              {!cal.ready ? <Skeleton label="Checking what is booked" height={120} />
                 : windows.length === 0 ? <p className={s.bfEmpty}>Nothing is free on this day for {SUMMARY[mode].toLowerCase()}. Try another day.</p> : (
                   <>
                     <div className={s.bkTimes}>
@@ -432,7 +474,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
                     </div>
                     {clock && <ClockPicker title={clock === 'start' ? 'Start time' : 'End time'} value={clock === 'start' ? startMin : endMin} allowed={clock === 'start' ? okStarts : endOpts} step={bounds.step} format={at12} onPick={clock === 'start' ? pickStart : pickEnd} onClose={() => setClock(undefined)} />}
                     <p className={s.bkSum} aria-live="polite">{timed && startMin !== undefined && endMin !== undefined ? `${dur(endMin - startMin)} · ${at12(startMin)} - ${at12(endMin)}`
-                      : `Free today: ${windows.slice(0, 3).map(k => `${at12(k.a)} - ${at12(k.b)}`).join(', ')}${windows.length > 3 ? ` +${windows.length - 3} more` : ''}`}</p>
+                      : `Free ${day === today ? 'today' : `on ${fmt(day, { weekday: 'short', month: 'short', day: 'numeric' })}`}: ${windows.slice(0, 3).map(k => `${at12(k.a)} - ${at12(k.b)}`).join(', ')}${windows.length > 3 ? ` +${windows.length - 3} more` : ''}`}</p>
                     <div className={s.dayTrack} aria-hidden="true">
                       {pastEnd > DAY0 && <i className={s.dtPast} style={{ left: 0, width: `${pct(pastEnd)}%` }} />}
                       {blocks.map((k, i) => <i key={i} className={k.free ? s.dtFree : s.dtBusy} style={{ left: `${pct(k.a)}%`, width: `${pct(k.b) - pct(k.a)}%` }} />)}
@@ -447,45 +489,21 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
             <div className={s.bkMain}>
               <div className={s.bkHead}>
                 <h2>{mode === 'equipment' ? 'Your equipment' : SUMMARY[mode]}</h2>
-                {timed && startUtc && endUtc && <p>{`Availability for ${formatWhen(startUtc, endUtc, tz)}`}</p>}
-                <ul className={s.bkKey} aria-hidden="true"><li><i className={s.bkKeyBusy} />Booked</li><li><i className={s.bkKeyWin} />Your time</li></ul>
-                <div className={s.bkScale} aria-hidden="true"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div>
+                <p>{timed && startUtc && endUtc ? `Availability for ${formatWhen(startUtc, endUtc, tz)}` : `Availability on ${fmt(day, { weekday: 'short', month: 'short', day: 'numeric' })}. Pick your hours to see what is free then.`}</p>
               </div>
 
               {mode === 'equipment' && (
                 <>
-                  {categoryGroups(resources).map(g => (
-                    <section key={g.category} aria-label={g.title} className={s.bkGroup}>
-                      <h3>{g.title}</h3>
-                      <ul className={s.bkUnits}>
-                        {g.units.map(u => {
-                          const f = free(u.resourceId);
-                          const on: boolean = unitIds.indexOf(u.resourceId) >= 0;
-                          const alt: number | undefined = !f.free && f.untilUtc ? moveTo(f.untilUtc, u.resourceId) : undefined;
-                          return (
-                            <li key={u.resourceId} className={`${on ? s.bkUnitOn : ''} ${timed && !f.free ? s.bkUnitOff : ''}`} {...tiltProps()}>
-                              <button type="button" disabled={!f.free && !on} aria-pressed={on} data-unit={u.resourceId} className={s.bkUnitBtn}
-                                onClick={e => {
-                                  buzz('tap'); capture();
-                                  if (!on) { popIn(e.currentTarget.querySelector(`.${s.bkTick}`) || undefined); }
-                                  setUnitIds(on ? unitIds.filter(x => x !== u.resourceId) : unitIds.concat(u.resourceId));
-                                }}>
-                                <EquipmentArt unit={u} size="sm" />
-                                <span className={s.bkUnitText}><strong title={u.title}>{u.title}</strong><i className={s.leader} aria-hidden="true" />
-                                  <em className={timed ? (f.free ? s.bkFree : s.bkTaken) : ''}>{timed ? (f.free ? (on ? 'Yours' : 'Free') : `Taken till ${f.until || ''}`) : dayNote(u.resourceId)}</em>
-                                </span>
-                                <b className={s.bkTick} aria-hidden="true">{on ? '✓' : '+'}</b>
-                              </button>
-                              {unitBar(u.resourceId)}
-                              {timed && !f.free && (alt !== undefined
-                                ? <button type="button" className={s.bkMove} onClick={() => { buzz('success'); setStartMin(alt); setEndMin(alt + lengthMin); }}>Move to {at12(alt)} - {at12(alt + lengthMin)}</button>
-                                : <span className={s.bkMoveNone}>Not free later today. Try another day.</span>)}
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </section>
-                  ))}
+                  {dropped && size !== 'wide' && <p className={s.inlineErr} role="status">{dropped}</p>}
+                  {!cal.ready ? <Skeleton label="Checking what is booked" shape="rows" /> : <EquipmentList unknown={cal.failed} resources={resources} busy={busy} timeline={timeline} tz={tz} picked={unitIds} startUtc={startUtc} endUtc={endUtc} startMin={startMin} endMin={endMin}
+                    bars={size === 'wide'} formatMin={at12} lengthMin={lengthMin}
+                    onToggle={(id, btn) => {
+                      const on: boolean = unitIds.indexOf(id) >= 0;
+                      buzz('tap'); capture(); setDropped(undefined);
+                      if (!on) { popIn(btn); }
+                      setUnitIds(on ? unitIds.filter(x => x !== id) : unitIds.concat(id));
+                    }}
+                    moveTo={(id, until) => moveTo(until, id)} onMove={m => { buzz('success'); setStartMin(m); setEndMin(m + lengthMin); }} />}
                   <div className={s.bfPrep}>
                     <EquipmentArt hint="Prep table" size="sm" /><div className={s.bkUnitText}><strong>Prep tables</strong><small className={s.prepCap}>Every booking includes at least {minPrep}</small></div>
                     <div className={s.stepper} role="group" aria-label="Number of prep tables">
@@ -536,14 +554,14 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
       </div>
 
       {size !== 'wide' && (
-        <div className={`${s.bfBar} ${s.bk7Bar}`} data-empty={!timed && (mode !== 'equipment' || unitIds.length === 0) ? '1' : '0'}>
+        <div className={`${s.bfBar} ${s.bk7Bar}`} data-floatbar="" data-empty={!timed && (mode !== 'equipment' || unitIds.length === 0) ? '1' : '0'}>
           <div className={s.container}>
             <span className={s.capIco} aria-hidden="true"><span className={`${s.ico3d} ${s.ico40}`}><RefIcon name="cooking-pot" size={18} /></span>{itemCount > 0 && ready && <b key={itemCount} className={s.capBadge}>{itemCount}</b>}</span>
             <span className={s.capText}>
               <span key={ready ? itemCount : 'm'} className={s.bfBarText}>{ready ? `${itemCount} ${itemCount === 1 ? 'item' : 'items'} · ${hoursLabel(lengthMin / 60)}` : missing}</span>
               {startUtc && endUtc && <small className={s.capWhen}>{formatWhen(startUtc, endUtc, tz)}</small>}
             </span>
-            <button type="button" className={`${s.btn} ${s.btnCitrus} ${s.capGo}`} disabled={!ready} onClick={openReview}>Review<RefIcon name="chevron-right" size={16} /></button>
+            <button type="button" className={`${s.btn} ${s.btnCitrus} ${s.capGo}`} disabled={!ready} aria-label={ready ? 'Review' : `Review (not yet: ${missing})`} title={missing} onClick={openReview}>Review<RefIcon name="chevron-right" size={16} /></button>
           </div>
         </div>
       )}

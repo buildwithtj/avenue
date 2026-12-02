@@ -3,11 +3,12 @@ import { RefIcon } from './RefUi';
 import s from './Site.module.scss';
 import rf from './Ref.module.scss';
 import { DINING_KEY, buildBusyMap, cookingUnits, dayTimeline, type IDayTimeline } from '../../../avenue/availability';
-import { addDays, groupByDay, localDay, localTime } from '../../../avenue/calendar';
+import { addDays, displayTimeZone, groupByDay, localDay, localTime } from '../../../avenue/calendar';
 import type { IFacility, IResource } from '../../../avenue/contracts';
 import type { AvenueReadSource } from '../../../avenue/readSource';
 import { busyLevels, equipmentChips, minuteToUtc } from '../../../avenue/ui-helpers';
 import { useCalendarDay } from './ui';
+import { Skeleton } from './Loaders';
 import { scrollMainTo } from './smoothScroll';
 import { UnitCards, unitStatus } from './UnitCards';
 import MonthCalendar from './MonthCalendar';
@@ -28,7 +29,7 @@ const dow = (ymd: string): number => new Date(`${ymd}T12:00:00Z`).getUTCDay();
 
 export default function CalendarView(props: ICalendarViewProps): React.ReactElement {
   const { source, facility, resources } = props;
-  const tz: string = facility.timeZone;
+  const tz: string = displayTimeZone(facility);
   const today: string = localDay(new Date(), tz);
   const [day, setDay] = React.useState<string>(today);
   const [view, setViewRaw] = React.useState<'month' | 'cards' | 'week'>('month');
@@ -91,7 +92,7 @@ export default function CalendarView(props: ICalendarViewProps): React.ReactElem
         </div>
 
         {cal.failed && <div className={s.errorPanel} role="alert"><strong>We could not load the schedule.</strong><button type="button" className={s.btn} onClick={cal.reload}>Try again</button></div>}
-        {!cal.ready && <div className={s.skeleton} style={{ height: 260 }} role="status" aria-label="Loading the schedule" />}
+        {!cal.ready && <Skeleton label="Loading the schedule" height={260} />}
 
         {cal.ready && !cal.failed && view === 'week' && (() => {
           const days = groupByDay(cal.entries, tz, weekStart, 7);

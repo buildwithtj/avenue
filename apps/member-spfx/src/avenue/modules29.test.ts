@@ -31,21 +31,28 @@ describe('structured checklists', () => {
     expect(parseQuestion({ id: 3, text: 'Part 1|1D|tf+°F|-|Temp' }).unit).toBe('°F');
     expect(parseQuestion({ id: 4, text: 'Sample: Clean?' })).toMatchObject({ structured: false, type: 'yn', critical: false });
   });
-  it('the list wins; the fallback is used only when the list has none for that kind', () => {
-    const own: IChecklistQuestion[] = [{ id: 7, kind: 'Entry', text: 'Clean?', order: 1 }];
+  it('the list wins once it has v2 rows; the fallback is used only when that kind has none', () => {
+    const own: IChecklistQuestion[] = [{ id: 7, kind: 'Entry', text: 'Part 1|1A Sign-in|yn|-|Checked in?', order: 1 }];
     expect(withFallback(own, 'Entry')).toEqual(own);
     expect(withFallback(own, 'Exit')).toBe(FALLBACK_EXIT);
     expect(withFallback(own, 'Wellness')).toEqual([]);
   });
-  it('bundled checklist rule: empty or all Sample rows use it; any real row means the list wins', () => {
-    const row = (id: number, text: string): IChecklistQuestion => ({ id, kind: 'Entry', text, order: id });
+  it('bundled checklist rule, per kind: no v2 row (empty, Sample rows, or old plain questions) uses it', () => {
+    const row = (id: number, text: string, kind: IChecklistQuestion['kind'] = 'Entry'): IChecklistQuestion => ({ id, kind, text, order: id });
     expect(useBundledChecklist([])).toBe(true);
     expect(useBundledChecklist([row(1, 'Sample: Clean?'), row(2, '  sample: Dry?')])).toBe(true);
-    expect(useBundledChecklist([row(1, 'Sample: Clean?'), row(2, 'Floors swept?')])).toBe(false);
-    expect(useBundledChecklist([row(1, 'Floors swept?')])).toBe(false);
+    expect(useBundledChecklist([row(1, 'Sample: Clean?'), row(2, 'Floors swept?')])).toBe(true);
+    expect(useBundledChecklist([row(1, 'Part 3|3A Food|yn|c|Stored?')])).toBe(false);
     expect(withFallback([row(1, 'Sample: Clean?')], 'Entry')).toBe(FALLBACK_ENTRY);
-    expect(withFallback([row(1, 'Sample: Clean?')], 'Wellness')).toEqual([]);
-    expect(withFallback([row(1, 'Floors swept?')], 'Entry')).toHaveLength(1);
+    expect(withFallback([row(1, 'Floors swept?')], 'Entry')).toBe(FALLBACK_ENTRY);
+    // The 30 Nov live case: Exit had "Kitchen Clean?" plus six Sample rows while Entry was v2. Exit must use the client checklist too.
+    const live: IChecklistQuestion[] = [row(1, 'Part 1|1A Sign-in|yn|-|Checked in?'), row(2, 'Kitchen Clean?', 'Exit')]
+      .concat([3, 4, 5, 6, 7, 8].map(n => row(n, `Sample: exit ${n}`, 'Exit')));
+    expect(withFallback(live, 'Exit')).toBe(FALLBACK_EXIT);
+    expect(withFallback(live, 'Entry')).toHaveLength(1);
+    // Wellness has no bundled document: real rows stay, Sample-only shows none.
+    expect(withFallback([row(1, 'Sample: Well?', 'Wellness')], 'Wellness')).toEqual([]);
+    expect(withFallback([row(1, 'Feeling well?', 'Wellness'), row(2, 'Sample: x', 'Wellness')], 'Wellness')).toHaveLength(2);
   });
   it('blocks finishing: header fields, readings, and a note on every critical No', () => {
     const base = fill(FALLBACK_ENTRY, { ...emptyState(), session: head });

@@ -3,6 +3,8 @@ import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 import { act } from 'react-dom/test-utils';
 import CheckInView from './CheckInView';
+import ChecklistStepper from './ChecklistStepper';
+import type { Answer } from '../../../avenue/checkin';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -18,11 +20,18 @@ function source(sent: unknown[], history: unknown[] = []): never {
 const flush = async (): Promise<void> => { await act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); }); };
 
 describe('CheckInView journey', () => {
+  // The stepper serves plain (non-v2) questions. CheckInView no longer shows it for Entry/Exit legacy rows (the bundled client
+  // checklist replaces them), so it is exercised on its own here.
+  function Stepper(p: { sent: unknown[] }): React.ReactElement {
+    const [answers, setAnswers] = React.useState<Record<number, Answer>>({});
+    const qs = questions.filter(q => q.kind === 'Entry').sort((a, b) => a.order - b.order) as never[];
+    return <ChecklistStepper questions={qs} answers={answers} onAnswer={(id, a) => setAnswers(prev => ({ ...prev, [id]: a }))} onSend={() => p.sent.push({ answers })} sending={false} canSend />;
+  }
   it('guided stepper: one question at a time, review step, then send', async () => {
     const sent: unknown[] = [];
     const host = document.createElement('div'); document.body.appendChild(host);
     const root = createRoot(host);
-    await act(async () => { root.render(<CheckInView source={source(sent)} facility={{ facilityId: 'f', title: 'F', timeZone: 'America/New_York' }} />); });
+    await act(async () => { root.render(<Stepper sent={sent} />); });
     await flush();
     expect(host.querySelector('#q-1')?.textContent).toBe('Clean?');
     expect(host.querySelector('#q-2')).toBeNull();                 // only the current question is shown
@@ -48,7 +57,7 @@ describe('CheckInView journey', () => {
   it('Y and N keys answer, Back returns to the previous question, review lets you change an answer', async () => {
     const host = document.createElement('div'); document.body.appendChild(host);
     const root = createRoot(host);
-    await act(async () => { root.render(<CheckInView source={source([])} facility={{ facilityId: 'f', title: 'F', timeZone: 'America/New_York' }} />); });
+    await act(async () => { root.render(<Stepper sent={[]} />); });
     await flush();
     const press = async (key: string): Promise<void> => { await act(async () => { (host.querySelector('.cl-step, [class*="cl-step"]') as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })); }); await flush(); };
     await press('y');
@@ -87,8 +96,43 @@ describe('CheckInView journey', () => {
     await act(async () => { (host.querySelector('button[aria-label="Arriving: entry checklist"]') as HTMLButtonElement).click(); });
     expect(host.textContent).not.toContain('already sent');
     expect(host.textContent).toContain('Not recorded: booking not approved.');
-    expect(host.querySelector('#q-1')).not.toBeNull();
+    expect(host.textContent).toContain('0 of 70 items answered');   // plain list rows are legacy: the client checklist (70 items) is shown
     stop();
+  });
+
+  it('Exit is not offered before the booking starts (here it starts in an hour)', async () => {
+    const { host, stop } = await mount([]);
+    await act(async () => { (host.querySelector('button[aria-label="Leaving: exit checklist"]') as HTMLButtonElement).click(); });
+    expect(host.textContent).toContain('The exit checklist opens when this booking starts');
+    expect(host.textContent).not.toContain('3A Secure and label all food items');
+    stop();
+  });
+
+  it('Exit uses the client checklist when the list has only a legacy row plus Sample rows (30 Nov live case)', async () => {
+    const started = { ...booking, requestId: 'r2', startUtc: new Date(Date.now() - hour).toISOString() };
+    const legacy = [{ id: 1, kind: 'Entry', text: 'Part 1|1A Sign-in|yn|-|Checked in?', order: 1 }, { id: 20, kind: 'Exit', text: 'Kitchen Clean?', order: 1 }]
+      .concat([21, 22, 23].map(id => ({ id, kind: 'Exit', text: `Sample: exit ${id}`, order: id })));
+    const src = { listMyRequests: async () => [started], listChecklistQuestions: async () => legacy, listMyCheckIns: async () => [{ submissionId: 's', bookingId: 'r2', kind: 'Entry', outcome: 'Recorded.' }], submitCheckIn: async () => undefined } as never;
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    await act(async () => { root.render(<CheckInView source={src} facility={{ facilityId: 'f', title: 'F', timeZone: 'America/New_York' }} />); });
+    await flush();
+    await act(async () => { (host.querySelector('button[aria-label="Leaving: exit checklist"]') as HTMLButtonElement).click(); });
+    expect(host.textContent).toContain('3A Secure and label all food items');
+    expect(host.textContent).not.toContain('Kitchen Clean?');
+    act(() => root.unmount());
+  });
+
+  it('a booking staff made for the member (mirror only, no own request) can be checked in', async () => {
+    const mirrorOnly = { ...booking, requestId: 'staff-7' };
+    const src = { listMyRequests: async () => [mirrorOnly], listChecklistQuestions: async () => [], listMyCheckIns: async () => [], submitCheckIn: async () => undefined } as never;
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    await act(async () => { root.render(<CheckInView source={src} facility={{ facilityId: 'f', title: 'F', timeZone: 'America/New_York' }} />); });
+    await flush();
+    expect(host.querySelectorAll('input[name="booking"]').length).toBe(1);
+    expect((host.querySelector('input[name="booking"]') as HTMLInputElement).checked).toBe(true);
+    act(() => root.unmount());
   });
 
   it('exit already sent shows its card without Next', async () => {
