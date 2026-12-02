@@ -1,5 +1,11 @@
 # Changelog
 
+## 2 Dec 2026: document renewal reminders at 30/15/10 days, switched ON (CMP-03)
+- Developer approved ("Yes, switch on"); timing from the client sheet. New Number column `RenewalReminderStage` on `AvenueMemberDocuments` (created as automations@ via REST; `schema/lists.v2.json`).
+- Flow "Avenue - Document renewal reminder" edited as automations@: Days_left (facility date), Stage_due (30/15/10, -1 = expired notice), stage and time marked before the e-mail, body says "expires in N days" / "has expired". Guard skips `demo-`, `gaptest-` and `@example.invalid` rows (seed doc 9 would otherwise have been mailed). Before-copy `flows/r6-before/Document-renewal-reminder.json`; exact expressions in `flows/expressions.md`.
+- `RenewalRemindersOn` set to Yes on `flavors-hyattsville` as automations@ (14:53Z); other switches unchanged (MemberEmailsOn Yes, StripeEmailsOn No).
+- Tests (automations@): first run failed at Days_left (connector date has no zone), nothing sent; after the fix one expired notice to automations@ (doc 10), and an immediate second run sent nothing. 30/15/10 branches not exercised. No portal change.
+
 ## 2 Dec 2026: member portal completion pass (staging 1.17.20.0, live 2.27.0.0)
 - CHK-06: the Leaving (exit) checklist offers "Need more time? Ask Flavors to extend instead of leaving." with an Extend button that opens the existing extension request for that booking in My bookings. Asking never extends by itself (BKG-08 approval); the overdue-exit flow still flags a missing exit. 3 new tests in `CheckInView.test.tsx` (585 pass in the staging build).
 - Staging 1.17.20.0 uploaded (Overwrite) and deployed as TDDAdmin: AppCatalogVersion 1.17.20.0, file label 107.0 (rollback label 105.0 = 1.17.18.0); page loads bundle `avenue-portal-web-part_8cce8a16d3dd9efb08c3.js` after one reload. Seen on screen as TDDAdmin on the started booking (Wed 2 Dec 7:30 PM): Extend row above the 35-item exit checklist at 1470 px, 768 px and 390 px (same-origin iframe; no horizontal scroll, button 44 px); Extend opens "Extend your booking" for that booking; closed without sending.

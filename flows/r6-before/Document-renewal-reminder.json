@@ -1,0 +1,169 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "_note": "Before-copy of 'Avenue - Document renewal reminder' (25a4d818-fb6b-4bf0-9221-3b177c128128), read from designer Code view per action, 2 Dec 2026, automations@. Recurrence trigger: no URL/signature.",
+  "triggers": {
+    "Recurrence": {
+      "type": "Recurrence",
+      "recurrence": {
+        "frequency": "Day",
+        "interval": 1,
+        "startTime": "2026-12-01T14:00:00.000Z"
+      },
+      "runtimeConfiguration": {
+        "concurrency": {
+          "runs": 1
+        }
+      }
+    }
+  },
+  "actions": {
+    "Get_facility_switches": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "dataset": "https://bstreethq.sharepoint.com/sites/Avenue",
+          "table": "1536a4e8-98c4-4959-80bf-da7abc30d958",
+          "$filter": "FacilityId eq 'flavors-hyattsville'",
+          "$top": 1
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+          "connection": "shared_sharepointonline",
+          "operationId": "GetItems"
+        }
+      },
+      "runAfter": {}
+    },
+    "Renewal_reminders_on": {
+      "type": "If",
+      "expression": {
+        "and": [
+          {
+            "equals": [
+              "@and(equals(coalesce(first(outputs('Get_facility_switches')?['body/value'])?['RenewalRemindersOn'], false), true), equals(coalesce(first(outputs('Get_facility_switches')?['body/value'])?['MemberEmailsOn'], true), true))",
+              true
+            ]
+          }
+        ]
+      },
+      "actions": {
+        "Get_documents": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "parameters": {
+              "dataset": "https://bstreethq.sharepoint.com/sites/Avenue",
+              "table": "ffe5fa1e-b7a9-446a-87f2-3881eeb7f0cc",
+              "$filter": "RenewalReminderAt eq null and SupersededBy eq null and ExpiryDate lt '@{addDays(utcNow(), 30, 'yyyy-MM-dd')}T00:00:00Z'",
+              "$top": 5000
+            },
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connection": "shared_sharepointonline",
+              "operationId": "GetItems"
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "6c42af02-da0b-433c-a14e-4e63d3a2b032"
+          }
+        },
+        "Apply_to_each": {
+          "type": "Foreach",
+          "foreach": "@outputs('Get_documents')?['body/value']",
+          "actions": {
+            "Has_address": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "equals": [
+                      "@contains(coalesce(items('Apply_to_each')?['MemberId'], 'x'), '@')",
+                      true
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Update_item": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "dataset": "https://bstreethq.sharepoint.com/sites/Avenue",
+                      "table": "ffe5fa1e-b7a9-446a-87f2-3881eeb7f0cc",
+                      "id": "@{items('Apply_to_each')?['ID']}",
+                      "item/Title": "@{items('Apply_to_each')?['Title']}",
+                      "item/RenewalReminderAt": "@utcNow()"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connection": "shared_sharepointonline",
+                      "operationId": "PatchItem"
+                    }
+                  },
+                  "metadata": {
+                    "operationMetadataId": "f8fe0186-3cad-45e9-b2a6-4a59349ff7c9"
+                  }
+                },
+                "Send_an_email_(V2)": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "parameters": {
+                      "emailMessage/To": "@{items('Apply_to_each')?['MemberId']}",
+                      "emailMessage/Subject": "A document needs renewing at @{coalesce(first(outputs('Get_facility_switches')?['body/value'])?['FromName'], 'Flavors Culinary Hub')}",
+                      "emailMessage/Body": "<p>Your @{coalesce(items('Apply_to_each')?['DocType']?['Value'], items('Apply_to_each')?['DocType'])} document on file with @{coalesce(first(outputs('Get_facility_switches')?['body/value'])?['FromName'], 'Flavors Culinary Hub')} has expired or expires within 30 days. Sign in to Avenue and open Documents to send the renewal: https://bstreethq.sharepoint.com/sites/Avenue/SitePages/Member-portal.aspx</p>",
+                      "emailMessage/ReplyTo": "@coalesce(first(outputs('Get_facility_switches')?['body/value'])?['ReplyToEmail'], '')",
+                      "emailMessage/Importance": "Normal"
+                    },
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                      "connection": "shared_office365",
+                      "operationId": "SendEmailV2"
+                    }
+                  },
+                  "runAfter": {
+                    "Update_item": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "a2d4e2ff-2b49-4e72-97f5-7750cfa19ea8"
+                  }
+                }
+              },
+              "else": {
+                "actions": {}
+              },
+              "metadata": {
+                "operationMetadataId": "cac8299a-3a52-4841-a02d-03c0f51c974e"
+              }
+            }
+          },
+          "runAfter": {
+            "Get_documents": [
+              "Succeeded"
+            ]
+          },
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "095c37ce-cc58-4e9a-83a1-7ff6664b2c49"
+          }
+        }
+      },
+      "else": {
+        "actions": {}
+      },
+      "runAfter": {
+        "Get_facility_switches": [
+          "Succeeded"
+        ]
+      },
+      "metadata": {
+        "operationMetadataId": "67fa61f8-73c8-47c7-8a2d-b041ca1c25ac"
+      }
+    }
+  }
+}

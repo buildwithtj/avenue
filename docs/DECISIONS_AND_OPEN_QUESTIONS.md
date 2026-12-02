@@ -117,6 +117,7 @@ No new infrastructure or business policy is approved merely by inclusion in this
 | 2026-11-23 | [PROPOSED default, client to confirm Q-R2] Plan change = a request to Flavors sent as a Billing support message; nothing is charged automatically | Default until client answers | Developer go-ahead | Membership page |
 | 2026-11-23 | [PROPOSED default, client to confirm Q-R1] Notices default to expire 24 h after publishing (staff can change); expired notices are hidden, not deleted | Default until client answers | Developer go-ahead | Notices |
 | 2026-11-23 | [PROPOSED default, client to confirm Q-R5/Q-R3] Support messages archived, not deleted; attachments images + PDF, max 5 × 10 MB | Default until client answers | Developer go-ahead | Support |
+| 2026-12-02 | CMP-03 renewal reminders decided and ON: e-mails at 30, 15 and 10 days before expiry (stage kept in `AvenueMemberDocuments.RenewalReminderStage`, set before sending), one notice for an already-expired never-reminded document as before; `RenewalRemindersOn` = Yes. Retention (Q-14) still open. | Approved (developer); timing = client sheet | Developer 2 Dec, "Yes, switch on" to "Switch on renewal reminder e-mails at 30, 15 and 10 days?"; client sheet (compliance warnings at 30, 15, 10 days) | CMP-03 |
 
 Append decisions with rejected alternatives only where relevant to cost, security, compatibility or maintenance. Distinguish Confirmed client rule, Approved engineering decision, Proposal, and Open question.
 

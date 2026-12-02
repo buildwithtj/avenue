@@ -772,6 +772,10 @@
           "type": "DateTime"
         },
         {
+          "name": "RenewalReminderStage",
+          "type": "Number"
+        },
+        {
           "name": "VerifiedBy",
           "type": "Text"
         },

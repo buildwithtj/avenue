@@ -1,6 +1,6 @@
 # Status
 
-## 2 Dec 2026 (late) — member portal completion pass: staging 1.17.21.0 deployed and seen on screen (CHK-06 Extend from the Leaving checklist; Arriving no longer asks "HACCP plan required?", client 2 Dec). Next client input: FSM dropdown and certificate from onboarding (fields being asked). Re-scored 76% (26.5 of 35): BKG-15/16/17, CMP-01, CHK-06, ONB-03 Done (first payment decided by the developer 2 Dec). Plan hours never roll over (developer, 2 Dec). Still open: client decisions Q-06/Q-23 (overage cut-off), Q-M1 (3% on debit/ACH?), Q-07 grace, Q-08 refunds, Q-M6 wellness, Q-13 support route, Q-17, Q-14 retention, Q-25/Q-21 member list; renewal reminders 30/15/10 need the OK to e-mail members; external guest account for PLT-04/06/08/13; STR-06 live Stripe. Branches: `staging` (was `v1`) and `main` = live (rename to `live` needs a repo admin). LIVE 2.27.0.0 deployed from `main` via PR #2 (file label 150.0; rollback label 148.0 = 2.26.0.0) and seen loading by itself.
+## 2 Dec 2026 (late) — member portal completion pass: staging 1.17.21.0 deployed and seen on screen (CHK-06 Extend from the Leaving checklist; Arriving no longer asks "HACCP plan required?", client 2 Dec). Next client input: FSM dropdown and certificate from onboarding (fields being asked). Re-scored 76% (26.5 of 35): BKG-15/16/17, CMP-01, CHK-06, ONB-03 Done (first payment decided by the developer 2 Dec). Plan hours never roll over (developer, 2 Dec). Still open: client decisions Q-06/Q-23 (overage cut-off), Q-M1 (3% on debit/ACH?), Q-07 grace, Q-08 refunds, Q-M6 wellness, Q-13 support route, Q-17, Q-14 retention, Q-25/Q-21 member list; renewal reminders 30/15/10 ON since 2 Dec (developer OK; tested on automations@ only); external guest account for PLT-04/06/08/13; STR-06 live Stripe. Branches: `staging` (was `v1`) and `main` = live (rename to `live` needs a repo admin). LIVE 2.27.0.0 deployed from `main` via PR #2 (file label 150.0; rollback label 148.0 = 2.26.0.0) and seen loading by itself.
 
 ## 2 Dec 2026 (live) — the LIVE member portal now equals staging: 2.26.0.0 deployed to Member-portal.aspx (bundle e9e6c7b4), on the developer's word. Branch `main` = live, `v1` = staging (equal now; not pushed). New versions reach members without clearing the browser (one automatic reload at most). Rollback: App Catalog file label 140.0 (= 2.19.0.0), then Deploy. Server `PORTAL_URL` now points at the live page (2 Dec; backup host.env.bak-20261202). Open: staging still runs 1.17.18 (it has no auto-update check until its next deploy). Release model: DEPLOYMENT_AND_OPERATIONS.md.
 
@@ -256,7 +256,7 @@ Done 13 Nov:
 ## Known failures and risks
 
 - Test rows from the 13 Nov live test remain on the live site: item ids `AvenueMembers` 5, `AvenueEquipment` 1, `AvenueMemberDocuments` 6, `AvenueBookingRequests` 33 (`gaptest-` values), plus any `AvenueBookings` row with BookingId `gaptest-r1` (none had appeared when last checked). Remove by explicit id only.
-- Document renewal reminder flow exists only in an unsaved Chrome tab (save was blocked pending the developer's approval).
+- Renewal reminder 30/15/10-day branches not yet exercised by a run (only the expired notice was); first real stage e-mail goes out on the daily 14:00Z run.
 - Staff upload on a member's behalf has flow support but **no staff app control**.
 - No failure alerts; `StaffAlertEmail` empty; single flow owner; polling latency 15–60 s.
 - Leftover Power Apps Studio tabs may hold an edit lock.
@@ -267,7 +267,7 @@ Done 13 Nov:
 0. **Release plan:** open modules to the client in waves ([RELEASE_PLAN.md](RELEASE_PLAN.md)). `release/release.json` support is built (member build and `gen.py`); demo scripts drafted in DEMO_SCRIPTS.md; admin must create the app catalog and client sign-ins first.
 
 1. Re-test live (request, check-in, documents; staff `OnBehalfOf`; superseded document unblocks) and clean up `gaptest-` rows. Record evidence.
-2. Decide on saving the renewal reminder flow.
+2. Renewal reminders: optional stage test to the developer's test mailbox once confirmed by the user (gaptest rows are skipped by the flow guard).
 3. Developer sends the client information request; record answers in [DECISIONS_AND_OPEN_QUESTIONS.md](DECISIONS_AND_OPEN_QUESTIONS.md) (Q-04, Q-06, Q-07, Q-10, Q-11 first).
 4. Admin: app catalog, guest sharing, test guest/staff/owner accounts; then run P1–P9 ([DAY2_RUNBOOK.md](DAY2_RUNBOOK.md)).
 5. Stripe test-mode path once DKD gives access and the host is agreed (Q-01, Q-02). No live activation before client approval.

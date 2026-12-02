@@ -115,7 +115,7 @@ Owner of: client behaviour, acceptance criteria, source references. Baseline 202
 |---|---|---|---|---|
 | CMP-01 | Members, or staff on their behalf, upload permits, licences, insurance and certifications with type, issue and expiry dates. | [CONFIRMED]; required types [OPEN] [Q-11] Types from the client sheet Compliance Documents tab + Onboarding Required Documents (14 active). Delivery: Done 2 Dec 2026; cross-member download test is part of PLT-08. | SCOPE §3; KICKOFF §3 | Direct download by another member is denied. |
 | CMP-02 | A daily check sets each document Current / Expiring / Expired. | [CONFIRMED]; warning window (original default 30 days) [OPEN] [Q-11] | SCOPE §3; KICKOFF §3 | Date-only boundary is consistent; status refresh does not re-notify each run. |
-| CMP-03 | Members receive renewal reminders before expiry; renewals keep version history. | [CONFIRMED]; retention [OPEN] [Q-14] | SCOPE §3; DEVFLOW §3 | Replacement inherits private permissions. |
+| CMP-03 | Members receive renewal reminders before expiry; renewals keep version history. | [CONFIRMED]; reminders at 30/15/10 days built and ON 2 Dec 2026 (developer; client sheet); retention [OPEN] [Q-14] | SCOPE §3; DEVFLOW §3 | Replacement inherits private permissions. |
 
 ## PAY — Billing and payments
 
