@@ -17,7 +17,7 @@ import { userEmailOf } from '../../avenue/user';
 import { DEMO_FACILITY_ID, demoFetchJson, demoWriter } from '../../avenue/demoData';
 import { AvenueReadSource, type FetchJson, LISTS } from '../../avenue/readSource';
 import { forceReleaseImmersive } from './immersive';
-import { bundleIn, checkFreshness, clearWorkerAndCaches } from '../../avenue/freshness';
+import { checkFreshness, clearWorkerAndCaches } from '../../avenue/freshness';
 
 export interface IAvenuePortalWebPartProps {
   facilityId: string;
@@ -53,13 +53,12 @@ export default class AvenuePortalWebPart extends BaseClientSideWebPart<IAvenuePo
     });
   }
 
-  /** Stale page after a deploy (SharePoint's service worker): reload once onto the bundle the site serves now. See freshness.ts. */
+  /** Stale page after a deploy (SharePoint's service worker): reload once onto the newer version the site serves now. See freshness.ts. */
   private _checkFreshness(): Promise<boolean> {
-    const res: { path?: string } | undefined = this.manifest.loaderConfig.scriptResources[this.manifest.loaderConfig.entryModuleId] as { path?: string } | undefined;
     let storage: Storage | undefined;
     try { storage = window.sessionStorage; } catch { storage = undefined; }
     return checkFreshness({
-      running: bundleIn(res && res.path),
+      running: this.manifest.version,
       fetchLatest: () => this.context.spHttpClient.post(`${this.context.pageContext.web.absoluteUrl}/_api/web/GetClientSideComponentsById`, SPHttpClient.configurations.v1, {
         headers: { Accept: 'application/json;odata=nometadata', 'Content-Type': 'application/json;odata=nometadata' },
         body: JSON.stringify({ componentIds: [this.manifest.id] }),
