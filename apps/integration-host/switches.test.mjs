@@ -40,9 +40,10 @@ const req = (body) => ({ headers: { 'x-avenue-bridge-key': KEY }, rawBody: JSON.
 // ---------- reader ----------
 test('switches: reads both values, caches 60 s, refreshes after, absent columns are No', async () => {
   let t = NOW, n = 0, row = { PaymentsRequired: true, StripeBillingOn: 1 };
-  const bridge = { query: async (list, filter, sel) => { n++; assert.equal(list, 'AvenueFacilities'); assert.match(filter, /flavors-hyattsville/); assert.deepEqual(sel, ['PaymentsRequired', 'StripeBillingOn']); return [row]; } };
+  const bridge = { query: async (list, filter, sel) => { n++; assert.equal(list, 'AvenueFacilities'); assert.match(filter, /flavors-hyattsville/); assert.deepEqual(sel, ['PaymentsRequired', 'StripeBillingOn', 'StripeEmailsOn', 'DiscountCouponOn', 'OverageBillingOn', 'SensorsOn']); return [row]; } };
   const src = createSwitchSource({ bridge, nowSec: () => t });
-  assert.deepEqual(await src(), { ok: true, source: 'list', paymentsRequired: true, stripeBillingOn: true, readAt: new Date(NOW * 1000).toISOString() });
+  assert.deepEqual(await src(), { ok: true, source: 'list', paymentsRequired: true, stripeBillingOn: true, stripeEmailsOn: false, discountCouponOn: false, overageBillingOn: false, sensorsOn: false,
+    missing: ['StripeEmailsOn', 'DiscountCouponOn', 'OverageBillingOn', 'SensorsOn'], readAt: new Date(NOW * 1000).toISOString() });
   row = { PaymentsRequired: false }; t += 59; assert.equal((await src()).paymentsRequired, true); assert.equal(n, 1);   // cached
   t += 2; const s = await src(); assert.deepEqual([s.paymentsRequired, s.stripeBillingOn, n], [false, false, 2]);
 });
@@ -59,7 +60,7 @@ test('switches: a failed read is ok:false (never a stale or default value), retr
   assert.ok(logs.length >= 2 && logs.every(l => !/https?:/.test(l)));
 });
 test('switches: env fallback (list flow not configured): PAYMENTS_REQUIRED value, billing on', async () => {
-  assert.deepEqual(await getSwitches({ paymentsRequired: false }), { ok: true, source: 'env', paymentsRequired: false, stripeBillingOn: true, readAt: null });
+  assert.deepEqual(await getSwitches({ paymentsRequired: false }), { ok: true, source: 'env', paymentsRequired: false, stripeBillingOn: true, stripeEmailsOn: false, discountCouponOn: false, overageBillingOn: true, sensorsOn: true, missing: [], readAt: null });
   assert.equal((await getSwitches({})).paymentsRequired, true);
   assert.equal((await getSwitches({ switches: swFail, paymentsRequired: false })).ok, false, 'the list wins over the env value');
 });

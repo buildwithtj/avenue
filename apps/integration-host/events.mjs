@@ -6,6 +6,7 @@ import { summariseUsage } from '../billing-core/usage.mjs';
 import { planById, CARD_FEE } from './plans.mjs';
 import { FACILITY, q } from './bridge.mjs';
 import { getSwitches } from './switches.mjs';
+import { resolveAccount, saveStatus } from './facility.mjs';
 
 const iso = (sec) => (sec ? new Date(sec * 1000).toISOString() : null);
 const sub = (inv) => inv.subscription || inv.parent?.subscription_details?.subscription || null;
@@ -19,9 +20,14 @@ export async function processEvent({ rawBody, headers }, deps) {
     verifySignature(rawBody, headers?.['stripe-signature'], secret, deps.nowSec());
     event = JSON.parse(rawBody);
     if (!event?.id || typeof event.type !== 'string') throw new Error('malformed');
-    if (!event.account || !deps.allowedAccounts.includes(event.account)) throw new Error('unknown account');
+    if (!event.account) throw new Error('unknown account');
     if (Boolean(event.livemode) !== Boolean(deps.live)) throw new Error('mode mismatch');   // a test event never acts in live mode and a live event never acts in test mode
   } catch { return { status: 400, body: { error: 'rejected' } }; }
+  if (!deps.allowedAccounts.includes(event.account)) {   // the facility account the host created (facility.mjs) is allowed without an ALLOWED_ACCOUNTS edit
+    const f = await resolveAccount(deps).catch(() => ({}));
+    if (f.source !== 'store' || f.accountId !== event.account) return { status: 400, body: { error: 'rejected' } };
+  }
+  deps = { ...deps, account: event.account };   // direct charges: any object this event leads to (overage item) is created on the account it came from
   const done = (r) => r && r.outcome !== 'pending';
   if (done(await deps.store.get(event.id))) return { status: 200, body: { status: 'duplicate' } };
   if (!(await deps.store.putIfAbsent({ id: event.id, type: event.type, account: event.account, outcome: 'pending' })) && done(await deps.store.get(event.id)))
@@ -39,7 +45,7 @@ export async function processEvent({ rawBody, headers }, deps) {
 async function apply(event, deps) {
   const o = event.data?.object || {};
   const b = deps.bridge;
-  if (event.type === 'account.updated') { if (deps.state) deps.state.chargesEnabled = !!o.charges_enabled; return 'processed'; }
+  if (event.type === 'account.updated') { if (deps.state) deps.state.chargesEnabled = !!o.charges_enabled; await saveStatus(deps, { ...o, id: o.id || event.account }, event.created ?? deps.nowSec()); return 'processed'; }
   // Staff switch StripeBillingOn: the event is verified and recorded (by the caller) but has no billing effect while OFF. An unreadable switch throws: the event stays
   // pending and Stripe retries (500), so nothing is lost and nothing is applied on a guess.
   const sw = await getSwitches(deps);
@@ -55,7 +61,7 @@ async function apply(event, deps) {
     return 'processed';
   }
   if (event.type === 'invoice.upcoming') {
-    if (deps.overageBilling === false) return 'ignored';   // live default: off until OVERAGE_BILLING=1 (Q-06 cut-offs are still open)
+    if (!sw.overageBillingOn) return 'ignored';   // staff switch OverageBillingOn (env OVERAGE_BILLING only without the facilities flow); Q-06 cut-offs are still open
     await billOverage(o, deps); return 'processed';
   }
   if (!event.type.startsWith('invoice.') || !o.id) return 'ignored';

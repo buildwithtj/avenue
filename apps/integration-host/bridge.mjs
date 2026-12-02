@@ -3,7 +3,8 @@
 // POST /api/bridge/request from the flow "Avenue - Host requests" with header x-avenue-bridge-key. Identity is the item author the flow passes.
 import { randomUUID, timingSafeEqual, createHash } from 'node:crypto';
 import { PLANS, planById, lookupKey, EVENT_PACKAGES, DEPOSIT_CENTS } from './plans.mjs';
-import { getSwitches, createSwitchSource, requireBillingOn, RETRY, BILLING_OFF } from './switches.mjs';
+import { getSwitches, createSwitchSource, requireBillingOn, RETRY, BILLING_OFF, couponRefusal, invoiceEmailsOk } from './switches.mjs';
+import { withFacilityAccount, chargeRefusal, accountLink, connectStatus } from './facility.mjs';
 
 export const FACILITY = 'flavors-hyattsville';
 const DAY = 86400;
@@ -82,7 +83,7 @@ export function bridgeFromEnv(env, fetch) {
 /** Staff-switch gate for the CLI scripts (catalog, pmconfig, import-members): `--apply` creates Stripe objects, so it needs StripeBillingOn readable and ON. */
 export async function requireBillingFromEnv(env, fetch = globalThis.fetch) {
   const be = bridgeFromEnv(env, fetch);
-  await requireBillingOn({ switches: be.facilitiesConfigured ? createSwitchSource({ bridge: be.bridge, nowSec: () => Math.floor(Date.now() / 1000) }) : undefined });
+  return requireBillingOn({ switches: be.facilitiesConfigured ? createSwitchSource({ bridge: be.bridge, nowSec: () => Math.floor(Date.now() / 1000) }) : undefined });   // -> the switches
 }
 
 export const q = (s) => `'${String(s).replace(/'/g, "''")}'`;   // OData string literal
@@ -118,6 +119,7 @@ export function nextAnchor(day, nowSec) {
 export async function startJoin({ email, input, source }, deps) {
   email = String(email || '').trim().toLowerCase();
   if (!EMAIL.test(email)) return { outcome: 'Refused: a valid e-mail address is needed.' };
+  deps = await withFacilityAccount(deps);   // the facility's own Stripe account (facility.mjs), env STRIPE_ACCOUNT as fallback
   const plans = deps.plans ? await deps.plans() : PLANS;   // [PROPOSED] SharePoint AvenuePlans when the plans flow is set, else plans.mjs
   const sw = await getSwitches(deps);   // staff switches (switches.mjs): the ONLY authority (a client-sent paymentsRequired flag is never read); read before anything is written; a failed read creates nothing
   if (!sw.ok) return { outcome: RETRY, retry: true };
@@ -144,6 +146,8 @@ export async function startJoin({ email, input, source }, deps) {
     return { outcome: 'Payment not required: nothing was charged. Refresh this page to open your account.', ...(portal ? {} : { link: `${deps.publicBaseUrl}/join/done` }) };
   }
   if (!sw.stripeBillingOn) return { outcome: 'Refused: payment is required but Stripe billing is switched off by Flavors staff. Nothing was created.' };
+  const blocked = chargeRefusal(deps, 'join checkout') || await couponRefusal(deps, sw);   // account cannot take charges / DiscountCouponOn ON but coupon not confirmed: nothing created
+  if (blocked) return { outcome: blocked };
   const [price] = await deps.stripe.pricesByLookupKeys(deps.account, [lookupKey(j.planId, j.payMethod, plans)]);
   if (!price) throw new Error(`stripe: no price for ${j.planId}`);
   await deps.bridge.upsert('AvenueApplicants', 'ApplicantId', applicantId, {
@@ -189,13 +193,14 @@ const KINDS = {
     return { outcome: 'Payment page ready', link: s.url };
   },
 
-  async AccountLink(r, deps) {
-    const l = await deps.stripe.createAccountLink(deps.account, deps.portalUrl, deps.portalUrl);
-    return { outcome: 'Stripe onboarding link ready (expires in a few minutes)', link: l.url };
-  },
+  AccountLink: accountLink,   // facility.mjs: creates the facility account when there is none, then Stripe's hosted onboarding link
+  ConnectStatus: connectStatus,   // facility.mjs: read only
 
   async EventInvoice(r, deps) {
-    if (deps.invoiceEmailsOk === false) return { outcome: 'Refused: customer e-mail is off and the Stripe invoice e-mail settings are not confirmed off (see the go-live runbook).' };   // a send_invoice invoice can be e-mailed by Stripe
+    const sw = await getSwitches(deps);   // cached; already checked readable and billing ON by bridgeRequest
+    if (!invoiceEmailsOk(deps, sw)) return { outcome: 'Refused: customer e-mail is off and the Stripe invoice e-mail settings are not confirmed off (see the go-live runbook).' };   // a send_invoice invoice can be e-mailed by Stripe
+    const blocked = chargeRefusal(deps, 'event invoice') || await couponRefusal(deps, sw);
+    if (blocked) return { outcome: blocked };
     const p = parse(r.payload);
     const email = String(p.memberEmail || '').trim().toLowerCase();
     const pkg = EVENT_PACKAGES.find(x => x.name === p.packageName);
@@ -246,8 +251,8 @@ async function resetMemberStripe(r, deps) {
   return { outcome: ids.size ? `Stripe test data cleared: ${subs} subscription(s) cancelled, ${ids.size} customer(s) deleted.` : 'No Stripe test customer found for that member; nothing to clear.' };
 }
 KINDS.ResetMemberStripe = resetMemberStripe;
-const STAFF_ONLY = new Set(['AccountLink', 'EventInvoice', 'CancelSubscription', 'ResetMemberStripe']);
-const STRIPE_KINDS = new Set(['PaymentPortal', 'AccountLink', 'EventInvoice', 'CancelSubscription']);   // StripeBillingOn gates these (Join gates itself; the reset only deletes test data)
+const STAFF_ONLY = new Set(['AccountLink', 'ConnectStatus', 'EventInvoice', 'CancelSubscription', 'ResetMemberStripe']);
+const STRIPE_KINDS = new Set(['PaymentPortal', 'AccountLink', 'EventInvoice', 'CancelSubscription']);   // StripeBillingOn gates these (Join gates itself; the reset only deletes test data; ConnectStatus only reads)
 
 const sameKey = (a, b) => { const h = s => createHash('sha256').update(String(s ?? '')).digest(); return !!b && timingSafeEqual(h(a), h(b)); };
 
@@ -266,8 +271,9 @@ export async function bridgeRequest({ headers, rawBody }, deps) {
       if (!sw.ok) return { status: 200, body: { outcome: RETRY } };
       if (!sw.stripeBillingOn) return { status: 200, body: { outcome: BILLING_OFF } };
     }
-    const { outcome, link } = await fn(r, deps);
-    return { status: 200, body: link ? { outcome, link } : { outcome } };
+    if (r.kind === 'ConnectStatus' && !deps.stripe) return { status: 200, body: { outcome: 'Refused: Stripe is not configured on the server.' } };
+    const { outcome, link, fields } = await fn(r, await withFacilityAccount(deps));
+    return { status: 200, body: { outcome, ...(link ? { link } : {}), ...(fields || {}) } };   // fields: StripeAccountId, StripeDetailsSubmitted, ... (AccountLink, ConnectStatus)
   } catch (e) {
     deps.log?.(`bridge ${r.kind} failed: ${e.message}`);
     return { status: 200, body: { outcome: 'Error: could not complete the request. Please try again later.' } };

@@ -6,6 +6,26 @@ import { PLANS, lookupKey, resolvePlan, parseAmountCents, fixedPriceKey } from '
 import { stripeFromEnv, stripeMode, modeLine } from './mode.mjs';
 import { requireBillingFromEnv } from './bridge.mjs';
 import { parseCsv } from './import-members.mjs';
+import { isFullCoupon } from './stripeClient.mjs';
+
+export const COUPON_NAME = 'Avenue staging 100% off';
+/** [PROPOSED] STRIPE_COUPON_ID: the coupon must exist on the connected account as 100% off forever. Retrieve first; create only when missing (with --apply);
+ *  an existing coupon with other terms is reported and NEVER modified. Returns 'exists' | 'created' | 'missing' | 'mismatch'. Logs the id only. */
+export async function ensureCoupon(stripe, account, couponId, apply, log = console.log) {
+  let c;
+  try { c = await stripe.get(`/coupons/${encodeURIComponent(couponId)}`, { expand: ['applies_to'] }, account); }
+  catch (e) { if (!/returned 404/.test(e.message)) throw e; }
+  if (c) {
+    if (isFullCoupon(c)) { log(`coupon ${couponId} exists: percent_off 100, duration forever`); return 'exists'; }
+    log(`coupon ${couponId} exists with DIFFERENT terms (percent_off ${c.percent_off ?? 'none'}, amount_off ${c.amount_off ?? 'none'}, duration ${c.duration}, valid ${c.valid}): not modified; the host refuses to start with it`);
+    return 'mismatch';
+  }
+  log(`${apply ? 'create' : 'would create'} coupon ${couponId}: percent_off 100, duration forever`);
+  if (!apply) return 'missing';
+  const made = await stripe.post('/coupons', { id: couponId, percent_off: 100, duration: 'forever', name: COUPON_NAME }, account, `coupon-${couponId}`);
+  log(`created coupon ${made.id}`);
+  return 'created';
+}
 
 /** Fixed-amount prices for members whose sheet amount differs from the plan's list price (legacy members, odd Emerging-10/20 amounts). `rows` = the members CSV
  *  (columns planId, amount); behind config: only used when LEGACY_PRICES_CSV names a file. One price per plan and amount, any pay method. */
@@ -42,5 +62,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const account = env.STRIPE_ACCOUNT || (env.ALLOWED_ACCOUNTS || '').split(',')[0];
   console.log(modeLine(stripeMode(env)));   // refuses a live key without STRIPE_LIVE_APPROVED=1; --apply on a live key creates LIVE prices
   if (process.argv.includes('--apply')) await requireBillingFromEnv(env);   // StripeBillingOn OFF (or unreadable): no price is created
-  await syncCatalog(stripeFromEnv(env), account, process.argv.includes('--apply'), console.log, env.LEGACY_PRICES_CSV ? parseCsv(readFileSync(env.LEGACY_PRICES_CSV, 'utf8')) : []);
+  const stripe = stripeFromEnv(env), couponId = String(env.STRIPE_COUPON_ID || '').trim();
+  if (couponId && await ensureCoupon(stripe, account, couponId, process.argv.includes('--apply')) === 'mismatch') process.exitCode = 1;
+  await syncCatalog(stripe, account, process.argv.includes('--apply'), console.log, env.LEGACY_PRICES_CSV ? parseCsv(readFileSync(env.LEGACY_PRICES_CSV, 'utf8')) : []);
 }

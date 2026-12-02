@@ -10,6 +10,7 @@ import { pathToFileURL } from 'node:url';
 import { resolvePlan, memberLookupKey, parseAmountCents } from './plans.mjs';
 import { stripeFromEnv, stripeMode, modeLine } from './mode.mjs';
 import { bridgeFromEnv, requireBillingFromEnv, FACILITY } from './bridge.mjs';
+import { invoiceEmailsOk } from './switches.mjs';
 
 export function parseCsv(text) {
   const [head, ...rows] = text.trim().split(/\r?\n/).map(l => l.split(',').map(c => c.trim()));
@@ -56,9 +57,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const env = process.env, file = process.argv[2];
   if (!file) { console.error('usage: node import-members.mjs members.csv [--apply]'); process.exit(2); }
   const m = stripeMode(env); console.log(modeLine(m));
-  if (process.argv.includes('--apply')) await requireBillingFromEnv(env);   // StripeBillingOn OFF (or unreadable): no customer or subscription is created
+  const sw = process.argv.includes('--apply') ? await requireBillingFromEnv(env) : undefined;   // StripeBillingOn OFF (or unreadable): no customer or subscription is created
+  const list = sw?.source === 'list';   // staff switches StripeEmailsOn / DiscountCouponOn decide; env SEND_EMAILS / always-coupon only without the facilities flow
   await importMembers(parseCsv(readFileSync(file, 'utf8')), {
-    invoiceEmailsOk: m.invoiceEmailsOk, stripe: stripeFromEnv(env), bridge: bridgeFromEnv(env, fetch).bridge,
+    invoiceEmailsOk: list ? invoiceEmailsOk({ live: m.live, emailSettingsVerified: m.emailSettingsVerified }, sw) : m.invoiceEmailsOk,
+    stripe: stripeFromEnv(env, fetch, list ? async () => sw.discountCouponOn : undefined), bridge: bridgeFromEnv(env, fetch).bridge,
     account: env.STRIPE_ACCOUNT || (env.ALLOWED_ACCOUNTS || '').split(',')[0], apply: process.argv.includes('--apply')
   });
 }

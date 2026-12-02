@@ -60,7 +60,7 @@ test('mode: approved live start: payments required by env fallback, e-mail off, 
   assert.equal(depsFromEnv({ ...LIVE_ENV, STRIPE_EMAIL_SETTINGS_VERIFIED: '1' }).invoiceEmailsOk, true);
   const line = modeLine(stripeMode(LIVE_ENV));
   assert.match(line, /mode=live/); assert.ok(!line.includes('sk_') && !line.includes('whsec'));
-  assert.match(modeLine(stripeMode({ STRIPE_SECRET_KEY: TEST_KEY })), /mode=test; customer e-mail off/);
+  assert.match(modeLine(stripeMode({ STRIPE_SECRET_KEY: TEST_KEY })), /^stripe mode=test; no coupon configured$/);
 });
 test('mode: PAYMENTS_REQUIRED=0 only works with a test key', () => {
   assert.equal(depsFromEnv({ STRIPE_SECRET_KEY: TEST_KEY, PAYMENTS_REQUIRED: '0', DB_PATH: ':memory:' }).paymentsRequired, false);
