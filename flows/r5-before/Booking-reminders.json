@@ -1,0 +1,132 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "undefined",
+  "parameters": {
+    "$authentication": {
+      "defaultValue": {},
+      "type": "SecureObject"
+    },
+    "$connections": {
+      "defaultValue": {},
+      "type": "Object"
+    }
+  },
+  "triggers": {
+    "Recurrence": {
+      "recurrence": {
+        "frequency": "Minute",
+        "interval": "15",
+        "startTime": "2026-11-12T04:30:00.000Z"
+      },
+      "evaluatedRecurrence": {
+        "frequency": "Minute",
+        "interval": "15",
+        "startTime": "2026-11-12T04:30:00.000Z"
+      },
+      "type": "Recurrence",
+      "runtimeConfiguration": {
+        "concurrency": {
+          "runs": 1
+        }
+      }
+    }
+  },
+  "actions": {
+    "Get_items": {
+      "runAfter": {},
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "dataset": "https://bstreethq.sharepoint.com/sites/Avenue",
+          "table": "fe9ef2d9-7a01-4a01-b9a4-ccad2f58640f",
+          "$filter": "Status eq 'Approved' and StartUtc gt '@{utcNow()}' and StartUtc le '@{addHours(utcNow(), 3)}'",
+          "$top": 5000
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+          "operationId": "GetItems",
+          "connection": "shared_sharepointonline"
+        },
+        "authentication": "@parameters('$authentication')"
+      }
+    },
+    "Apply_to_each": {
+      "foreach": "@outputs('Get_items')?['body/value']",
+      "actions": {
+        "Compose": {
+          "type": "Compose",
+          "inputs": "@{min(add(div(sub(ticks(items('Apply_to_each')?['StartUtc']), ticks(utcNow())), 36000000000), 1), 3)}"
+        },
+        "Condition": {
+          "actions": {
+            "Update_item": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "dataset": "https://bstreethq.sharepoint.com/sites/Avenue",
+                  "table": "fe9ef2d9-7a01-4a01-b9a4-ccad2f58640f",
+                  "id": "@{items('Apply_to_each')?['ID']}",
+                  "item/Title": "@{items('Apply_to_each')?['Title']}",
+                  "item/RemindersSent": "@{if(equals(string(outputs('Compose')), '1'), '3,2,1', if(equals(string(outputs('Compose')), '2'), '3,2', '3'))}"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "operationId": "PatchItem",
+                  "connection": "shared_sharepointonline"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Send_an_email_(V2)": {
+              "runAfter": {
+                "Update_item": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "emailMessage/To": "@{items('Apply_to_each')?['MemberId']}",
+                  "emailMessage/Subject": "Reminder: your Flavors booking starts at @{convertFromUtc(items('Apply_to_each')?['StartUtc'], 'Eastern Standard Time', 'h:mm tt')}",
+                  "emailMessage/Body": "<p class=\"editor-paragraph\">Your booking at Flavors Culinary Hub starts at @{convertFromUtc(items('Apply_to_each')?['StartUtc'], 'Eastern Standard Time', 'dddd d MMMM, h:mm tt')} (Eastern time). Please complete the entry checklist in Avenue when you arrive: https://bstreethq.sharepoint.com/sites/Avenue</p>",
+                  "emailMessage/Importance": "Normal"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                  "operationId": "SendEmailV2",
+                  "connection": "shared_office365"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {
+            "Compose": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {}
+          },
+          "expression": {
+            "and": [
+              {
+                "equals": [
+                  "@and(not(contains(coalesce(items('Apply_to_each')?['RemindersSent'], ''), outputs('Compose'))), contains(coalesce(items('Apply_to_each')?['MemberId'], ''), '@'))",
+                  true
+                ]
+              }
+            ]
+          },
+          "type": "If"
+        }
+      },
+      "runAfter": {
+        "Get_items": [
+          "Succeeded"
+        ]
+      },
+      "type": "Foreach"
+    }
+  }
+}

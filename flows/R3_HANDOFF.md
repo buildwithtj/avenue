@@ -22,3 +22,11 @@ Intake rows (own-items lists) are found by the member's SharePoint site user id 
 
 ## Tests and test rows
 All `gaptest-` rows were recycled one id at a time (list in the final report). Nothing remains. `AvenueMembers` still has no row for automations@ (not created, previous status n/a). A new column `CriticalFail` exists on AvenueCheckIns and AvenueEventChecklists; new list AvenueResetRequests. Question logged: Q-R3.
+
+## Addendum, 30 Nov 2026 (evening): R4 round
+Stored expressions and tests: `flows/expressions.md`, "R4 built 30 Nov 2026 (evening)". Before copies: `flows/r4-before/`.
+- Membership card fixed (empty CollectionDay / BusinessName no longer fail; grant only when the address has a site user).
+- Hours ledger and Extension decision write `MemberId` lower-cased (new rows only).
+- New, On: Avenue - My hours mirror (bbda0b74...), My bookings mirror (00f4e6e9...), My documents mirror (23c4f7e4...). Grants by role assignment to the site user found case-insensitively in the User Information List; no site user = row written, not shared.
+- Designer technique that worked: set expression text with the page's Monaco editor (`setValue`) after opening the expression editor, then click Add twice; build similar actions by "Copy action" and "Paste an action" (right-click on a +); a new flow by "Save As" of a built one (copy is Off; turn On on the details page).
+- Not verified: a real member's own view of the mirrors (portal), a staff on-behalf booking from the staff app, a staff verification from the staff app, a rejection, a file link, an Inactive member with an existing mirror row. No backfill: mirrors fill only on the next change of each source row (see the report for the rows).

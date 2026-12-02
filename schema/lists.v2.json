@@ -118,9 +118,23 @@
           "name": "TestToolsOn",
           "type": "Boolean",
           "default": true
-        }
+        },
+        { "name": "MemberEmailsOn", "type": "Boolean", "default": true },
+        { "name": "RenewalRemindersOn", "type": "Boolean", "default": false },
+        { "name": "StripeEmailsOn", "type": "Boolean", "default": false },
+        { "name": "DiscountCouponOn", "type": "Boolean", "default": true },
+        { "name": "OverageBillingOn", "type": "Boolean", "default": false },
+        { "name": "SensorsOn", "type": "Boolean", "default": true },
+        { "name": "StripeAccountId", "type": "Text" },
+        { "name": "StripeDetailsSubmitted", "type": "Boolean", "default": false },
+        { "name": "StripeChargesEnabled", "type": "Boolean", "default": false },
+        { "name": "StripePayoutsEnabled", "type": "Boolean", "default": false },
+        { "name": "StripeStatusAt", "type": "DateTime" },
+        { "name": "StripeStatusNote", "type": "Note" },
+        { "name": "ReplyToEmail", "type": "Text" },
+        { "name": "FromName", "type": "Text" }
       ],
-      "description": "Applied 30 Nov 2026: PaymentsRequired, StripeBillingOn (default No) and TestToolsOn (default Yes); docs/PROVISION_30NOV.md."
+      "description": "Applied 30 Nov 2026: PaymentsRequired, StripeBillingOn (default No) and TestToolsOn (default Yes); docs/PROVISION_30NOV.md. Applied 1 Dec 2026: the switches of docs/SWITCHES_CONTRACT.md and the self-service Stripe/e-mail columns; docs/PROVISION_30NOV.md section 8."
     },
     {
       "title": "AvenueEquipment",
