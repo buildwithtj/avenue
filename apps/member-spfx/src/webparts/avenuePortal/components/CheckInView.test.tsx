@@ -142,4 +142,48 @@ describe('CheckInView journey', () => {
     expect(host.textContent).not.toContain('Next: Team wellness');
     stop();
   });
+
+  describe('CHK-06: Leaving offers Extend instead of leaving', () => {
+    const started = { ...booking, requestId: 'r3', startUtc: new Date(Date.now() - hour).toISOString() };
+    const render = async (b: unknown, onExtend?: (id: string) => void): Promise<{ host: HTMLElement; stop: () => void }> => {
+      const src = { listMyRequests: async () => [b], listChecklistQuestions: async () => [], listMyCheckIns: async () => [{ submissionId: 's', bookingId: 'r3', kind: 'Entry', outcome: 'Recorded.' }], submitCheckIn: async () => undefined } as never;
+      const host = document.createElement('div'); document.body.appendChild(host);
+      const root = createRoot(host);
+      await act(async () => { root.render(<CheckInView source={src} facility={{ facilityId: 'f', title: 'F', timeZone: 'America/New_York' }} onExtend={onExtend} />); });
+      await flush();
+      await act(async () => { (host.querySelector('button[aria-label="Leaving: exit checklist"]') as HTMLButtonElement).click(); });
+      return { host, stop: () => act(() => root.unmount()) };
+    };
+    const extendBtn = (host: HTMLElement): HTMLButtonElement | undefined => Array.from(host.querySelectorAll('button')).find(b => b.textContent === 'Extend');
+
+    it('a started approved booking shows Extend next to the exit checklist and opens it for that booking', async () => {
+      const asked: string[] = [];
+      const { host, stop } = await render(started, id => asked.push(id));
+      expect(host.textContent).toContain('Need more time?');
+      expect(host.textContent).toContain('3A Secure and label all food items');   // the checklist stays: Extend is an alternative, not a skip
+      await act(async () => { extendBtn(host)!.click(); });
+      expect(asked).toEqual(['r3']);
+      stop();
+    });
+
+    it('a waiting extension says so instead of offering a second one', async () => {
+      const { host, stop } = await render({ ...started, extension: { requestId: 'e1', bookingId: 'r3', endUtc: started.endUtc } }, () => undefined);
+      expect(extendBtn(host)).toBeUndefined();
+      expect(host.textContent).toContain('You asked for more time');
+      stop();
+    });
+
+    it('no Extend before the booking starts, on Arriving, or without a handler', async () => {
+      const early = await render({ ...booking, requestId: 'r3' }, () => undefined);
+      expect(extendBtn(early.host)).toBeUndefined();
+      early.stop();
+      const none = await render(started);
+      expect(extendBtn(none.host)).toBeUndefined();
+      none.stop();
+      const arriving = await render(started, () => undefined);
+      await act(async () => { (arriving.host.querySelector('button[aria-label="Arriving: entry checklist"]') as HTMLButtonElement).click(); });
+      expect(extendBtn(arriving.host)).toBeUndefined();
+      arriving.stop();
+    });
+  });
 });

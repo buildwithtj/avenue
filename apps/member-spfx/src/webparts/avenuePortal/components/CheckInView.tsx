@@ -14,6 +14,7 @@ import type { CheckInKind, IChecklistQuestion, IFacility, IMyCheckIn, IMyRequest
 import { equipmentChips } from '../../../avenue/ui-helpers';
 import { displayTimeZone } from '../../../avenue/calendar';
 import { dateParts } from '../../../avenue/home';
+import { extensionWaiting } from '../../../avenue/booking';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
 import rx from './Ref.module.scss';
 import { ModuleCard, ModuleRow, RefIcon } from './RefUi';
@@ -29,6 +30,8 @@ export interface ICheckInViewProps {
   resources?: IResource[];
   /** Opened from a booking's details: pre-pick this booking when it can take a checklist. */
   initialBookingId?: string;
+  /** CHK-06: from the Leaving checklist, open this booking's Extend request (My bookings) instead of leaving. */
+  onExtend?: (bookingId: string) => void;
 }
 
 interface ICheckInData {
@@ -111,6 +114,10 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
   const chosen: IMyRequest | undefined = byId.get(bookingId);
   // Exit is only for a booking that has started (checklistAllowed uses the same start); the window is otherwise unchanged.
   const exitTooEarly: boolean = activeKind === 'Exit' && !!chosen && Date.parse(chosen.startUtc) > now;
+  // CHK-06: at session end the member either completes the exit checklist or asks for more time. Asking never extends the
+  // booking by itself: it is a request Flavors approves (BKG-08), and the overdue-exit flow still flags a missing exit.
+  const canExtend: boolean = activeKind === 'Exit' && !!chosen && !!props.onExtend && chosen.status === 'Approved'
+    && Date.parse(chosen.startUtc) <= now && Date.parse(chosen.endUtc) > now;
   const closesIn: number | undefined = chosen && activeKind !== 'Exit' ? checkInCountdown(chosen.startUtc, now, facility.earlyEntryMinutes ?? 30) : undefined;
   const history: IMyCheckIn[] = data.data.history.concat(justSent.filter(j => !data.data!.history.some(h => h.submissionId === j.submissionId)));
   const found = activeKind === 'Wellness' ? {} : sentFor(history, bookingId, activeKind);
@@ -194,6 +201,12 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
             <Empty>Flavors has not set up the {activeKind.toLowerCase()} checklist yet.</Empty>
           ) : (
             <>
+              {canExtend && chosen && (extensionWaiting(chosen.extension)
+                ? <p className={rx['module-lede']} role="status">You asked for more time. Flavors will reply in My bookings.</p>
+                : <div className={s.row} aria-label="Need more time?">
+                    <span className={rx['module-lede']} style={{ flex: '1 1 200px', minWidth: 0, margin: 0 }}>Need more time? Ask Flavors to extend instead of leaving.</span>
+                    <button type="button" className={s.btn} onClick={() => props.onExtend!(chosen.requestId)}>Extend</button>
+                  </div>)}
               {refusedNow && <p className={rx['module-lede']} role="status">{recordState(refusedNow).text.replace(/[.\s]*$/, '')}. Please send it again.</p>}
               {structured && structuredKind(activeKind)
                 ? <SectionChecklist key={`${bookingId}-${activeKind}`} kind={activeKind} questions={questions} onSend={send} sending={sending} canSend={!!bookingId} />
