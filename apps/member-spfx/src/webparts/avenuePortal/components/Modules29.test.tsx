@@ -41,7 +41,7 @@ describe('check-in from the client document (bundled fallback)', () => {
     await typeInto(host.querySelector('#sc-fsmCert'), 'C1');
     await typeInto(host.querySelector('#sc-permitNo'), 'P1');
     await typeInto(host.querySelector('#sc-products'), 'Rice bowls');
-    await typeInto(host.querySelector('#sc-haccp'), 'No');
+    expect(host.querySelector('#sc-haccp')).toBeNull();                          // client 2 Dec: a HACCP plan is always required, not asked
     await click(btn(host, /^Next$/));
     expect(host.textContent).toContain('1A Sign-in and Avenue check-in');
     expect(host.textContent).toContain('Section 1 of 12');

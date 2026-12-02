@@ -199,7 +199,7 @@ test('reset: staff only, a valid e-mail, never your own; Stripe not configured i
 });
 test('stripe client: the reset calls are DELETE / GET on the connected account', async () => {
   const sent = [], fetch = async (url, o) => { sent.push([o.method, url.replace('https://api.stripe.com/v1', ''), o.headers['stripe-account']]); return { ok: true, status: 200, json: async () => ({ data: [{ id: 'sub_1' }] }) }; };
-  const c = createStripeClient({ secretKey: 'sk_test_abc', fetch });
+  const c = createStripeClient({ secretKey: 'sk_test_abc123', fetch });
   assert.deepEqual((await c.subscriptionsByCustomer('acct_1', 'cus_1')).map(s => s.id), ['sub_1']); await c.cancelSubscriptionNow('acct_1', 'sub_1'); await c.deleteCustomer('acct_1', 'cus_1');
   assert.deepEqual(sent, [['GET', '/subscriptions?customer=cus_1&status=all&limit=100', 'acct_1'], ['DELETE', '/subscriptions/sub_1', 'acct_1'], ['DELETE', '/customers/cus_1', 'acct_1']]);
 });

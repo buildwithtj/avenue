@@ -1,6 +1,6 @@
 import { FALLBACK_ENTRY, FALLBACK_EXIT, useBundledChecklist, withFallback } from './checklistFallback';
 import { EVENT_ARRIVAL, EVENT_DEPARTURE, eventChecklistsOpen } from './eventChecklist';
-import { parseQuestion, sectionsOf, validateStructured, emptyState, type IStructuredState } from './checklistModel';
+import { parseQuestion, sectionsOf, validateStructured, emptyState, STRUCTURED, type IStructuredState } from './checklistModel';
 import { toCheckInItem, validateCheckIn, type ICheckInInput } from './checkin';
 import { docsFor, isMobileMember, onbByType, ONB_DOCS } from './onboardingDocs';
 import { emptyHaccp, haccpToText, validateHaccp } from './haccp';
@@ -12,7 +12,7 @@ function fill(qs: IChecklistQuestion[], base: IStructuredState = emptyState()): 
   qs.map(parseQuestion).forEach(p => { st.answers[p.id] = 'Yes'; if (p.unit) { st.values[p.id] = '38'; } });
   return st;
 }
-const head = { fsmName: 'Ana', fsmCert: 'C1', permitNo: 'P1', products: 'Rice', haccp: 'No' };
+const head = { fsmName: 'Ana', fsmCert: 'C1', permitNo: 'P1', products: 'Rice' };
 
 describe('structured checklists', () => {
   it('bundles the client entry (70 items) and exit (35 items) with sections and critical flags', () => {
@@ -66,6 +66,15 @@ describe('structured checklists', () => {
     expect(validateStructured('Entry', FALLBACK_ENTRY, { ...base, values: { ...base.values, [temp.id]: 'warm' } }).length).toBeGreaterThan(0);
     const noNA = FALLBACK_ENTRY.map(parseQuestion).filter(p => p.type === 'yn')[0];
     expect(validateStructured('Entry', FALLBACK_ENTRY, { ...base, answers: { ...base.answers, [noNA.id]: 'N/A' } }).length).toBeGreaterThan(0);
+  });
+  it('client 2 Dec: "HACCP plan required?" is not asked; the entry record still says a plan is required and on file', () => {
+    expect(STRUCTURED.Entry.head.map(f => f.key)).toEqual(['fsmName', 'fsmCert', 'permitNo', 'products']);
+    const st: IStructuredState = fill(FALLBACK_ENTRY, { ...emptyState(), session: head });
+    expect(validateStructured('Entry', FALLBACK_ENTRY, st)).toEqual([]);
+    const input: ICheckInInput = { facilityId: 'f', bookingId: 'b1', kind: 'Entry', answers: st.answers, notes: {}, values: st.values, session: st.session };
+    const rows = JSON.parse(toCheckInItem(input, FALLBACK_ENTRY, 'chk-h').Answers as string) as Record<string, unknown>[];
+    expect(rows.filter(r => r.q === 'HACCP plan required?')).toEqual([{ q: 'HACCP plan required?', a: 'Info', v: 'Yes, on file in Avenue' }]);
+    expect(rows.slice(0, 5).map(r => r.a)).toEqual(['Info', 'Info', 'Info', 'Info', 'Info']);   // header values first, then the items
   });
   it('exit needs the attestation and a typed name; the intake item keeps notes, readings and header values', () => {
     const st = fill(FALLBACK_EXIT);

@@ -138,7 +138,7 @@ test('health: chargesEnabled, payoutsEnabled, detailsSubmitted and the account s
 });
 test('stripe client: createAccount / retrieveAccount are platform calls (no Stripe-Account header), idempotent create', async () => {
   const sent = [], fetch = async (url, o) => { sent.push([o.method, url.replace('https://api.stripe.com/v1', ''), o.headers['stripe-account'], o.headers['idempotency-key']]); return { ok: true, status: 200, json: async () => ({ id: 'acct_1' }) }; };
-  const c = createStripeClient({ secretKey: 'sk_test_abc', fetch });
+  const c = createStripeClient({ secretKey: 'sk_test_abc123', fetch });
   await c.createAccount({ country: 'US' }, 'k1'); await c.retrieveAccount('acct_1');
   assert.deepEqual(sent, [['POST', '/accounts', undefined, 'k1'], ['GET', '/accounts/acct_1', undefined, undefined]]);
 });

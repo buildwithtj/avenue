@@ -73,7 +73,7 @@ export function extraHourLines(requests: IMyRequest[], allowance: number | undef
   return days.map(ymd => { const hours: number = Math.round(by[ymd] * 10) / 10; return { ymd, hours, cents: Math.round(hours * rate * 100) }; });
 }
 
-/** "1 Dec" style reset day: the 1st of the next month (sheet: hours reset on the 1st, no rollover; Q10 still open for other pay days). */
+/** "1 Dec" style reset day: the 1st of the next month (sheet: hours reset on the 1st; no rollover for any member, new members included: developer, 2 Dec 2026). */
 export function firstOfNextMonth(todayYmd: string): string {
   const [y, m] = todayYmd.split('-').map(Number);
   return m === 12 ? `${y + 1}-01-01` : `${y}-${m < 9 ? '0' : ''}${m + 1}-01`;

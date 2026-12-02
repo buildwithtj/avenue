@@ -72,7 +72,7 @@ function fakeFetch(route) {
   };
   f.log = log; return f;
 }
-const client = (f, o = {}) => createSwiftClient({ baseUrl: 'https://swift.test/api/client/v1', apiKey: 'KEY-SECRET', user: 'user@secret.test', password: 'PW-SECRET', fetch: f, nowSec: () => o.now?.() ?? T0, sleep: async (ms) => o.sleeps?.push(ms), ...o.cfg });
+const client = (f, o = {}) => createSwiftClient({ baseUrl: 'https://swift.test/api/client/v1', apiKey: 'KEY-SECRET', user: 'user@secret.test', password: 'PW-SECRET-example', fetch: f, nowSec: () => o.now?.() ?? T0, sleep: async (ms) => o.sleeps?.push(ms), ...o.cfg });
 const ok = (json) => ({ status: 200, json });
 const signedIn = (tok = 'TOK1') => ok({ access_token: tok, expires_in: 86400, token_type: 'Bearer', refresh_token: 'REFRESH-SECRET', account_id: '.12345.' });
 const SIGNIN = '/sign-in';
@@ -83,7 +83,7 @@ test('swift client: sign-in request shape, token cached 23 h, account path and h
   const c = client(f, { now: () => now });
   assert.equal((await c.treemap(['A00L4N'])).readings.length, 1); await c.treemap(['A00L4N']);
   const [si] = f.log; assert.deepEqual([si.method, si.path, si.headers['X-API-Key'], si.headers['content-type']], ['POST', '/sign-in', 'KEY-SECRET', 'application/json']);
-  assert.deepEqual(JSON.parse(si.body), { email: 'user@secret.test', password: 'PW-SECRET', language: null });
+  assert.deepEqual(JSON.parse(si.body), { email: 'user@secret.test', password: 'PW-SECRET-example', language: null });
   assert.equal(si.headers.authorization, undefined, 'sign-in carries no token');
   assert.equal(f.log.filter(x => x.path === SIGNIN).length, 1); assert.equal(c.callCount(), 3);
   const t = f.log.find(x => x.path.endsWith('/treemap'));
@@ -125,7 +125,7 @@ test('swift client: errors carry the status and the Swift error code but never t
   for (const route of [() => ({ status: 400, json: body }), r => (r.path === SIGNIN ? signedIn('TOK-SECRET') : { status: 500, json: body }), r => (r.path === SIGNIN ? signedIn('TOK-SECRET') : { status: 404, json: { error: 1101, ...body } }), () => ok({ nothing: 1 })]) {
     const e = await client(fakeFetch(route)).treemap([]).then(() => null, x => x);
     assert.ok(e, 'must throw');
-    for (const s of ['KEY-SECRET', 'secret.test', 'PW-SECRET', 'TOK-SECRET', 'BODY-SECRET', 'REFRESH-SECRET', 'MSG-TEXT', 'swift.test']) assert.ok(!e.message.includes(s), `error leaks ${s}`);
+    for (const s of ['KEY-SECRET', 'secret.test', 'PW-SECRET-example', 'TOK-SECRET', 'BODY-SECRET', 'REFRESH-SECRET', 'MSG-TEXT', 'swift.test']) assert.ok(!e.message.includes(s), `error leaks ${s}`);
   }
   assert.match((await client(fakeFetch(() => ({ status: 400, json: body }))).treemap([]).catch(x => x)).message, /\(error 1123\)/);
 });

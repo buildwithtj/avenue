@@ -490,7 +490,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
           )}
         <div className={s.container}>
           <div className={`${s.legacy} ${s.pgBody}`}>
-            {t === 'checkin' && <CheckInView key={checkInFor || 'any'} source={source} facility={d.facility} rosterOn={tabOn('team', isDemo)} resources={d.resources} initialBookingId={checkInFor} />}
+            {t === 'checkin' && <CheckInView key={checkInFor || 'any'} source={source} facility={d.facility} rosterOn={tabOn('team', isDemo)} resources={d.resources} initialBookingId={checkInFor} onExtend={(id) => openBooking(id, 'extend')} />}
             {t === 'documents' && <DocumentsView source={source} timeZone={displayTimeZone(d.facility)} staffUpload={staffUpload} userEmail={email} />}
             {t === 'billing' && <BillingView isDemo={isDemo} source={source} userEmail={email} timeZone={d.facility.timeZone} mockPayments={MOCK_PAYMENTS} stripeBillingOn={d.facility.stripeBillingOn === true} discountCouponOn={d.facility.discountCouponOn === true} />}
             {t === 'membership' && <MembershipView source={source} userEmail={email} onNavigate={setTab} />}
