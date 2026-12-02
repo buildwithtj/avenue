@@ -1,5 +1,12 @@
 # Changelog
 
+## 2 Dec 2026: live member portal now equals staging (2.26.0.0), branches main = live, v1 = staging
+- On the developer's word the live page (Member-portal.aspx) got the staging portal: source of staging 1.17.18.0 built as live. Parity: live used to keep the UI-only mock payment and hide support attachments; both are now source defaults (real Join path, attachments on), so staging and live differ only in ids/names/version.
+- Branches: all work committed on `v1` (tag `staging-1.17.18.0`), merged into `main` (live). Release model in DEPLOYMENT_AND_OPERATIONS.md.
+- Auto-update after a deploy (developer request): SharePoint's own service worker served the old page for about 4 minutes after each deploy. New `src/avenue/freshness.ts` checks the component registry on load and reloads once onto a newer version (guarded, never downgrades). Seen in TDDAdmin's normal browser profile, plain URL, no clearing: the 2.26 deploy reached the page after one automatic reload; a second load within the guard minute still showed the old build. 582 tests.
+- Deployed as TDDAdmin to the live App Catalog entry: 2.19.0.0 -> 2.23.0.0 -> 2.24.0.0 -> 2.25.0.0 -> 2.26.0.0 (2.24 added the check; 2.25 limited reloads to one per minute; 2.26 compares versions because the registry lags a minute or two after a deploy). Staging entry untouched (1.17.18.0). Rollback labels for `AppCatalog/member-spfx.sppkg`: 140.0 = 2.19.0.0, 142.0 = 2.23, 144.0 = 2.24, 146.0 = 2.25.
+- Still pointing at staging: the integration host's `PORTAL_URL` (Stripe Checkout and customer-portal returns). A live member who pays or leaves Stripe lands on the staging page. Server change not made.
+
 ## 2 Dec 2026: staff console review fixes (Version 45) and UI v2 rules
 - Schedule and Book re-pasted: Member dropdown no longer under the chevron, phone equipment hint says tap, unit names wrap, toolbar gap removed, shared teal picker style (dropdown, date picker, list box). Published Version 45; rollback Version 43. Other 28 screens byte-identical.
 - Added `apps/staff-powerapps/UI_V2_RULES.md` and `check.py` v2 rule checks (shared picker/toggle style, touch wording, formula-as-text, AM/PM no-break space, flat screens no shadow).
