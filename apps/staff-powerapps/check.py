@@ -68,7 +68,7 @@ ALLOWED_NAV_TARGETS = {f"Screen{i}" for i in range(1, 31)}
 SKIP_NAV_FILES = {"approved-extensions.pa.yaml"}
 
 ALLOWED_POWER_FX_FUNCTIONS = {
-    "AddColumns", "Blank", "Char", "ClearCollect", "Coalesce", "Collect", "Sequence", "Min", "Max", "FirstN", "EncodeUrl",
+    "AddColumns", "Blank", "Char", "ClearCollect", "Coalesce", "Collect", "Sequence", "Select", "Min", "Max", "FirstN", "EncodeUrl",
     "Concat", "CountRows", "Date", "DateAdd", "DateDiff", "DateValue",
     "Day", "Defaults", "Distinct", "Filter", "First", "ForAll", "GUID", "GroupBy", "If", "IfError",
     "IsBlank", "IsMatch", "IsNumeric", "Launch", "Left", "Len", "LookUp",
@@ -93,6 +93,102 @@ UNKNOWN_QUESTION_MAP = {
 
 
 from release import files_on, primary_nav, screens_on
+
+
+V2_FILES = {"dashboard.pa.yaml", "requests.pa.yaml", "approved.pa.yaml", "settings.pa.yaml", "schedule.pa.yaml", "book.pa.yaml", "compliance.pa.yaml", "insights.pa.yaml", "checkins.pa.yaml", "notices.pa.yaml", "checklist.pa.yaml", "members.pa.yaml", "setup.pa.yaml", "more.pa.yaml", "payments.pa.yaml", "sensors.pa.yaml", "support.pa.yaml", "applicants.pa.yaml", "permissions.pa.yaml", "reports.pa.yaml", "events.pa.yaml", "storage.pa.yaml", "memberadmin.pa.yaml", "kosrun.pa.yaml", "foodrun.pa.yaml", "sessions.pa.yaml", "eventchecks.pa.yaml", "onboarding.pa.yaml", "haccp.pa.yaml"}   # UI v2 screens (2 Dec 2026): auto-layout containers, AutoHeight text
+
+
+def v2_controls(lines):
+    """(name, type, indent, line_no, {prop: value}) for every control in a pa.yaml file (properties on one line or as a block)."""
+    out = []
+    for i, line in enumerate(lines):
+        m = re.match(r"^(\s*)-\s*([A-Za-z0-9_]+):\s*$", line)
+        if not m or i + 1 >= len(lines):
+            continue
+        t = re.match(r"^\s*Control:\s*(\S+)", lines[i + 1])
+        if not t:
+            continue
+        ind = len(m.group(1)); props = {}
+        j = i + 2
+        while j < len(lines) and not re.match(r"^\s{%d}Properties:" % (ind + 4), lines[j]) and not re.match(r"^\s{0,%d}-\s" % (ind + 2), lines[j]):
+            j += 1
+        j += 1
+        while j < len(lines):
+            p = re.match(r"^\s{%d}([A-Za-z]+):\s?(.*)$" % (ind + 6), lines[j])
+            if p:
+                v = p.group(2)
+                if v == "|-":
+                    v = ""; k = j + 1
+                    while k < len(lines) and lines[k].startswith(" " * (ind + 8)):
+                        v += lines[k].strip() + " "; k += 1
+                props[p.group(1)] = v.strip()
+            elif not lines[j].startswith(" " * (ind + 8)):
+                break
+            j += 1
+        out.append((m.group(2), t.group(1), ind, i + 1, props))
+    return out
+
+
+# Finished screens whose single-line status messages still use a plain space before AM/PM; left as published (byte-identical rule). New screens get no exemption.
+AMPM_LEGACY = {("approved.pa.yaml", "apAdjMsg"), ("book.pa.yaml", "bCheck"), ("requests.pa.yaml", "rqHeadS"), ("requests.pa.yaml", "rqChkConfTs"), ("requests.pa.yaml", "rqChkOvTs"), ("settings.pa.yaml", "sStripeState")}
+FLAT_FILES = {"schedule.pa.yaml", "book.pa.yaml", "compliance.pa.yaml", "insights.pa.yaml", "checkins.pa.yaml", "notices.pa.yaml", "checklist.pa.yaml", "members.pa.yaml", "setup.pa.yaml", "more.pa.yaml", "payments.pa.yaml", "sensors.pa.yaml", "support.pa.yaml", "applicants.pa.yaml", "permissions.pa.yaml", "reports.pa.yaml", "events.pa.yaml", "storage.pa.yaml", "memberadmin.pa.yaml", "kosrun.pa.yaml", "foodrun.pa.yaml", "sessions.pa.yaml", "eventchecks.pa.yaml", "onboarding.pa.yaml", "haccp.pa.yaml"}   # flat screens: no big background card (rule in UI_V2_RULES.md)
+PICKER_PROPS = {"Classic/DropDown": ["ChevronFill", "ChevronBackground", "SelectionFill", "HoverFill", "BorderColor", "FocusedBorderColor", "PaddingRight"],
+                "Classic/DatePicker": ["IconFill", "IconBackground", "BorderColor", "FocusedBorderColor"],
+                "ListBox": ["SelectionFill", "HoverFill", "BorderColor", "FocusedBorderColor"],
+                "Classic/Toggle": ["TrueFill", "TrueHoverFill", "FalseFill", "FalseHoverFill", "HandleFill"]}
+
+
+def check_v2_rules(filename, lines):
+    """UI v2 rules that can be pinned (see UI_V2_RULES.md): shared picker/toggle style, touch wording, formula text quoted by mistake,
+    AM/PM kept with its time, no big background card on flat screens, and containers that stretch in a vertical parent."""
+    errs = []
+    stack = []      # (indent, properties) of the enclosing controls
+    for name, ctype, ind, ln, p in v2_controls(lines):
+        while stack and stack[-1][0] >= ind:
+            stack.pop()
+        parent = stack[-1][1] if stack else None
+        stack.append((ind, p))
+        if ctype == "GroupContainer@1.3.0" and parent is not None and "Vertical" in parent.get("LayoutDirection", "") \
+                and re.fullmatch(r"=AlignInContainer\.(Start|Center|End)", p.get("AlignInContainer", "")) and "Width" not in p:
+            errs.append(f"[{filename}:{ln}] Container '{name}' sits in a vertical (or conditionally vertical) parent with a fixed AlignInContainer and no Width: it gets the default width and runs past a phone's edge. Stretch it when vertical, e.g. If(<wide>, AlignInContainer.Start, AlignInContainer.Stretch).")
+        for prop in PICKER_PROPS.get(ctype, []):
+            if prop not in p:
+                errs.append(f"[{filename}:{ln}] {ctype} '{name}' lacks {prop}: build pickers and toggles with pick()/tog() so the shared style applies.")
+        txt = p.get("Text", "")
+        if re.search(r"Ctrl|Cmd|right-click|hover", txt, re.I) and not re.search(r"\btap\b", txt, re.I):
+            errs.append(f"[{filename}:{ln}] '{name}' has mouse wording (Ctrl/Cmd/hover) with no touch variant: on a phone it must say 'tap'.")
+        if ctype in ("Label", "Classic/Button") and re.match(r'="(If|Switch|With|Text|Coalesce|Concat)\(', txt):
+            errs.append(f"[{filename}:{ln}] '{name}' shows formula source as literal text (btn()/txt() quoted it): assign the formula to props['Text'] after building.")
+        if ctype == "Label" and "AM/PM" in txt and "Char(160)" not in txt and p.get("Wrap") != "=false" and (filename, name) not in AMPM_LEGACY:
+            errs.append(f"[{filename}:{ln}] Label '{name}' formats AM/PM without a no-break space (Char(160)): AM/PM can wrap alone.")
+        if filename in FLAT_FILES and ctype == "GroupContainer@1.3.0" and ind > 0 and p.get("DropShadow", "=DropShadow.None") not in ("=DropShadow.None", ""):
+            errs.append(f"[{filename}:{ln}] Container '{name}' has a shadow: flat screens use no card.")
+    return errs
+
+
+def check_v2(filename, lines):
+    """Text never overflows: formula text either grows (AutoHeight) or is one measured line (Wrap off); literal button text fits its width;
+    every control sits inside the screen's container tree (only the root container and hidden timers are top level)."""
+    errs = []
+    for name, ctype, ind, ln, p in v2_controls(lines):
+        if ind == 0 and ctype not in ("GroupContainer@1.3.0", "Timer"):
+            errs.append(f"[{filename}:{ln}] '{name}' is outside the screen's container tree (v2 screens: root container and timers only).")
+        if ctype == "Label":
+            txt = p.get("Text", '=""')
+            literal = re.fullmatch(r'="[^"]*"', txt) is not None
+            if txt != '=""' and p.get("AutoHeight") != "=true" and p.get("Wrap") != "=false":
+                errs.append(f"[{filename}:{ln}] Label '{name}' has text but neither AutoHeight nor Wrap off: it can clip.")
+            if not literal and p.get("Wrap") != "=false" and p.get("AutoHeight") != "=true":
+                errs.append(f"[{filename}:{ln}] Label '{name}' shows formula text in a fixed-height box.")
+            size, h = p.get("Size", "=12")[1:], p.get("Height", "")[1:]
+            if p.get("Wrap") == "=false" and re.fullmatch(r"[\d.]+", size) and re.fullmatch(r"\d+", h) and int(h) < float(size) * 4 / 3 * 1.3:
+                errs.append(f"[{filename}:{ln}] Label '{name}' is one line of {size} pt in {h} px: too low for the text.")
+        if ctype == "Classic/Button":
+            m = re.fullmatch(r'="([^"]+)"', p.get("Text", ""))
+            size, w = p.get("Size", "=12")[1:], p.get("Width", "")[1:]
+            if m and re.fullmatch(r"[\d.]+", size) and re.fullmatch(r"\d+", w) and int(w) < len(m.group(1)) * float(size) * 4 / 3 * 0.6 + 8:
+                errs.append(f"[{filename}:{ln}] Button '{name}' text '{m.group(1)}' does not fit its width {w}.")
+    return errs
 
 
 def check_screens(screens_dir):
@@ -207,6 +303,11 @@ def check_screens(screens_dir):
             m = re.match(r"^\s+(X|Width):\s*=(\d+)\s*$", line)
             if m and int(m.group(2)) > 640:
                 errors.append(f"[{filename}:{line_idx}] Hard-coded {m.group(1)} {m.group(2)} above 640: generate it through responsive.layout_page (formula of Parent.Width).")
+
+        # 5c. UI v2 rules (Dashboard, Requests, Approved, Settings, Schedule, Book)
+        if filename in V2_FILES:
+            errors += check_v2(filename, lines)
+            errors += check_v2_rules(filename, lines)
 
         # 6. Check demo screens contain the word 'DEMO' in at least one Label
         if filename in DEMO_SCREENS:

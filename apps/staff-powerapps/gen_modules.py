@@ -38,7 +38,7 @@ def run_screen(p, scr, key, title, fname, operator):
         parts.append(hint(f'{p}OpHint', '"Operator / business for this shift (pick the member)"', 426, 144, 420))
         mine = f'!IsBlank(LookUp({RUN_LISTS}, FacilityId = {FAC} && ChecklistKey.Value = "{key}" && RunDay = {TODAY} && OperatorMemberId = {p}Op.Selected.MemberId && Status.Value = "Open"))'
         ok_start = f'!IsBlank({p}Op.Selected) && !{mine}'
-        extra = f'OperatorMemberId: {p}Op.Selected.MemberId, OperatorName: {p}Op.Selected.BusinessName'
+        extra = f'OperatorMemberId: Lower({p}Op.Selected.MemberId), OperatorName: {p}Op.Selected.BusinessName'
     else:
         parts.append(ctl(f'{p}Fs', 'Classic/DropDown', {'Items': '["Normal Operations", "Restricted", "Maintenance Mode"]', 'X': 36, 'Y': 138, 'Width': 200, 'Height': 36}))
         parts.append(ctl(f'{p}On', 'Classic/TextInput', {'Default': '""', 'HintText': '"Active members on site at shift start"', 'X': 246, 'Y': 138, 'Width': 300, 'Height': 36}))
@@ -185,23 +185,12 @@ write('eventchecks.pa.yaml', parts)
 _DY = 0
 
 # ---------- Onboarding documents per member (Screen29): client's required list, verify / reject with reason ----------
-# Section A = all members, Section B = mobile members only (plan group "Mobile Kitchen"). No CIVICS item (client 29 Nov). DT = AvenueMemberDocuments.DocType value ([PROPOSED] ones marked in the doc).
-OB_TBL = ('Table({Sec: "A", DT: "Government photo ID", Lbl: "A1 Government photo ID (driver licence front and back)", Hint: "Both sides are required."}, '
-          '{Sec: "A", DT: "Workers comp or waiver", Lbl: "A2 Workers compensation: exclusion certificate OR certificate of compliance", Hint: "One of the two options."}, '
-          '{Sec: "A", DT: "Food safety manager", Lbl: "A3 Food Service Manager certificate", Hint: "Certificate and card are two separate uploads."}, '
-          '{Sec: "A", DT: "Food manager card", Lbl: "A3 Food Service Manager card", Hint: "Issued by the local health department."}, '
-          '{Sec: "A", DT: "MD good standing", Lbl: "A4 Good standing screenshot (MD Business Express)", Hint: "Business name, entity ID and Good Standing visible."}, '
-          '{Sec: "A", DT: "Liability insurance", Lbl: "A5 Certificate of insurance, Flavors LLC additional insured", Hint: "Minimums: $2M occurrence, personal and advertising, aggregate, products; $300k fire; $10k medical."}, '
-          '{Sec: "A", DT: "HACCP questionnaire", Lbl: "A6 Completed HACCP intake questionnaire", Hint: "Answers are on the HACCP screen."}, '
-          '{Sec: "A", DT: "Business logo", Lbl: "A7 Business logo", Hint: ""}, '
-          '{Sec: "A", DT: "Menu", Lbl: "A8 Copy of menu", Hint: ""}, '
-          '{Sec: "B", DT: "Vehicle registration", Lbl: "M-1 Food truck or trailer vehicle registration", Hint: "Current and matching the vehicle."}, '
-          '{Sec: "B", DT: "License plate number", Lbl: "M-2 License plate number", Hint: "Typed on the profile or inside the registration document."}, '
-          '{Sec: "B", DT: "Floor plan", Lbl: "M-3 Labeled floor plan of the truck or trailer", Hint: "Equipment, workstations and storage labelled."})')
-def OB_ROWS(mid):
-    mob = f'(LookUp(AvenuePlans, PlanId = LookUp(AvenueMembers, MemberId = {mid}).PlanId).PlanGroup.Value = "Mobile Kitchen")'
+# The required set is the facility's Active AvenueRequiredDocTypes rows, exactly as the member portal counts them (gen.py req_types /
+# doc_on_file / doc_label): Section B types only for a mobile kitchen, documents matched by the stored DocType, e-mails lower-cased.
+def OB_ROWS(m):
     st = 'If(IsBlank(Doc), "Missing", If(Doc.Verified, "Verified", If(!IsBlank(Doc.RejectedAt), "Rejected", If(Doc.DocStatus.Value = "Expired", "Expired", "To verify"))))'
-    return (f'With({{mob: {mob}}}, AddColumns(AddColumns(Filter({OB_TBL}, Sec = "A" || mob), Doc, LookUp(AvenueMemberDocuments, MemberId = {mid} && DocType.Value = DT && IsBlank(SupersededBy))), St, {st}))')
+    return ('SortByColumns(AddColumns(AddColumns(AddColumns(' + req_types(m + '.PlanId') + ', DT, DocType.Value, Sec, If(DocType.Value in ' + SEC_B_TYPES + ' || AppliesTo.Value = "Mobile kitchen only", "B", "A"), '
+            'Lbl, ' + doc_label('DocType.Value') + ', Hint, Coalesce(HelpText, "")), Doc, ' + doc_on_file(m + '.MemberId', 'DT') + '), St, ' + st + '), "Sec", SortOrder.Ascending, "SortOrder", SortOrder.Ascending)')
 parts = nav('ob', 'Screen12', 'Onboarding documents')
 _DY = cy('Screen29') - 60
 parts += _hdr('ob', 'Screen29', 'Onboarding documents per member', 'Refresh(AvenueMemberDocuments); Refresh(AvenueMembers); Refresh(AvenuePlans)')
@@ -209,12 +198,12 @@ OBM = 'obMem.Selected'
 parts.append(gallery('obMem', f'SortByColumns(Filter(AvenueMembers, FacilityId = {FAC}, Status.Value <> "Inactive"), "BusinessName", SortOrder.Ascending)', 20, 104, 400, 640, 60, [
     child('obMemT', 'ThisItem.BusinessName', 8, 4, 380, 26, FontWeight=SEMI),
     child('obMemM', 'ThisItem.Status.Value & " · " & Coalesce(LookUp(AvenuePlans, PlanId = ThisItem.PlanId).PlanGroup.Value, "plan not set")', 8, 30, 380, 22, Size=11, Color=SUBTLE)]))
-OBR = OB_ROWS(f'{OBM}.MemberId')
+OBR = OB_ROWS(OBM)
 parts.append(label('obSelHead', f'If(IsBlank({OBM}), "Select a member", {OBM}.BusinessName & " · " & {OBM}.MemberId)', 440, 104, 890, 28, FontWeight=SEMI))
-parts.append(label('obSum', f'If(IsBlank({OBM}), "", Text(CountRows(Filter(obRows.AllItems, St = "Verified"))) & " of " & Text(CountRows(obRows.AllItems)) & " required documents verified. " & If(CountRows(Filter(obRows.AllItems, St <> "Verified")) = 0, "Document list complete (activation is decided on Applicants).", "Not complete."))', 440, 134, 890, 24, Size=12, FontWeight=SEMI))
-parts.append(hint('obMob', f'If(IsBlank({OBM}), "", If(LookUp(AvenuePlans, PlanId = {OBM}.PlanId).PlanGroup.Value = "Mobile Kitchen", "Mobile kitchen member: Section B (M-1 to M-3) applies.", "Section B (mobile kitchen only) does not apply to this member."))', 440, 158, 890, 20))
+parts.append(label('obSum', f'If(IsBlank({OBM}), "", Text(CountRows(Filter(obRows.AllItems, St <> "Missing"))) & " of " & Text(CountRows(obRows.AllItems)) & " required documents on file, " & Text(CountRows(Filter(obRows.AllItems, St = "Verified"))) & " verified. " & If(CountRows(Filter(obRows.AllItems, St <> "Verified")) = 0, "Document list complete (activation is decided on Applicants).", "Not complete."))', 440, 134, 890, 24, Size=12, FontWeight=SEMI))
+parts.append(hint('obMob', 'If(IsBlank(' + OBM + '), "", If(' + mobile_of(OBM + '.PlanId') + ', "Mobile kitchen member: Section B types count.", "Section B (mobile kitchen only) does not count for this member."))', 440, 158, 890, 20))
 parts.append(gallery('obRows', f'If(IsBlank({OBM}), Blank(), {OBR})', 440, 184, 890, 430, 70, [
-    child('obRL', 'ThisItem.Lbl', 8, 4, 560, 24, Size=12, FontWeight=SEMI),
+    child('obRL', 'ThisItem.Sec & " · " & ThisItem.Lbl', 8, 4, 560, 24, Size=12, FontWeight=SEMI),
     child('obRH', 'If(ThisItem.St = "Rejected", "Rejected: " & Coalesce(ThisItem.Doc.RejectedReason, "") , If(IsBlank(ThisItem.Doc), ThisItem.Hint, "Uploaded by " & Coalesce(ThisItem.Doc.UploadedBy, "-") & If(IsBlank(ThisItem.Doc.ExpiryDate), "", " · expires " & Text(ThisItem.Doc.ExpiryDate, "d mmm yyyy"))))', 8, 30, 560, 36, Size=10, Color=SUBTLE),
     pill('obRS', 'ThisItem.St', 'Switch(ThisItem.St, "Verified", ' + OKTINT + ', "To verify", ' + WAITTINT + ', "Missing", ' + MUTEDTINT + ', ' + BADTINT + ')',
          'Switch(ThisItem.St, "Verified", ' + OKTEXT + ', "To verify", ' + WAIT + ', "Missing", ' + MUTED + ', ' + BAD + ')', 580, 22, 96),

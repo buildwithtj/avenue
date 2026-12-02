@@ -26,7 +26,7 @@ GREY = SUBTLE
 SEMI = 'FontWeight.Semibold'
 
 # Owner logins (client sheet). Defined once; used by the owner override, Permissions and owner-only buttons.
-OWNER_EMAILS = '["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"]'
+OWNER_EMAILS = '["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"]'.lower()   # compared with Lower(User().Email)
 def CAN(cap):
     """Staff capability toggle (AvenueStaffCapabilities, Permissions screen) for button Visible. USABILITY ONLY, NOT SECURITY:
     SharePoint still lets any staff account edit the lists; real enforcement is a flow/list-permission task (Q-15).
@@ -34,7 +34,29 @@ def CAN(cap):
     return ('(Lower(User().Email) in ' + OWNER_EMAILS + ' || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).' + cap + ', true))')
 # The 11 document types (same choices as AvenueMemberDocuments.DocType in schema/lists.v2.json).
 OWNER_SN_EARLY = 'Lower(User().Email) in ' + OWNER_EMAILS
-DOC_TYPES = '["Permit", "Licence", "Insurance", "Certification", "County food permit", "MD good standing", "Liability insurance", "Workers comp or waiver", "Food safety manager", "Food manager card", "Food handler card"]'
+DOC_TYPES = ('["Permit", "Licence", "Insurance", "Certification", "County food permit", "MD good standing", "Liability insurance", "Workers comp or waiver", "Food safety manager", "Food manager card", "Food handler card", '
+             '"Government ID front", "Government ID back", "HACCP questionnaire", "Business logo", "Menu", "Vehicle registration", "License plate number", "Floor plan"]')   # + the 8 values added 30 Nov (schema/lists.v2.json)
+
+# ---------- Required documents: ONE rule, the same as the member portal (apps/member-spfx/src/avenue/onboardingDocs.ts) ----------
+# The set is the Active rows of AvenueRequiredDocTypes for the facility. Section B types count only for a mobile kitchen (plan id, name or
+# group says mobile / truck / trailer). A type is on file when a non-superseded AvenueMemberDocuments row exists for the member
+# (e-mails compared lower-cased) with that stored DocType value. Labels are the portal's checklist wording.
+SEC_B_TYPES = '["Vehicle registration", "License plate number", "Floor plan"]'
+DOC_LABELS = {'Government ID front': "Driver's licence, front", 'Government ID back': "Driver's licence, back", 'Workers comp or waiver': "Worker's compensation",
+              'Food safety manager': 'Food Service Manager (FSM) certificate', 'Food manager card': 'Food Service Manager (FSM) card',
+              'MD good standing': 'Good standing screenshot (MD Business Express)', 'Liability insurance': 'Certificate of insurance (COI)',
+              'Vehicle registration': 'Vehicle registration (food truck or trailer)', 'Floor plan': 'Labeled floor plan', 'Menu': 'Copy of the menu'}
+def doc_label(dt): return 'Switch(' + dt + ', ' + ', '.join(f'"{k}", "{v}"' for k, v in DOC_LABELS.items()) + ', ' + dt + ')'
+def mobile_of(plan_id):
+    return ('With({pp: LookUp(AvenuePlans, PlanId = ' + plan_id + ')}, With({ps: Lower(Coalesce(' + plan_id + ', "") & " " & Coalesce(pp.Title, "") & " " & Coalesce(pp.PlanGroup.Value, ""))}, '
+            '"mobile" in ps || "truck" in ps || "trailer" in ps))')
+def req_types(plan_id):
+    """Required types for a member on plan `plan_id`: active rows; Section B only for a mobile kitchen."""
+    return ('With({mob: ' + mobile_of(plan_id) + '}, Filter(Filter(AvenueRequiredDocTypes, FacilityId = ' + FAC + ', Active = true) As r, '
+            'mob || !(r.DocType.Value in ' + SEC_B_TYPES + ' || r.AppliesTo.Value = "Mobile kitchen only")))')
+def doc_on_file(mid, dt):
+    """The member's non-superseded document of type dt (blank when none). The outer Filter is delegated; the lower-cased match runs on its rows."""
+    return ('LookUp(Filter(AvenueMemberDocuments, MemberId = ' + mid + ') As d, Lower(d.MemberId) = Lower(' + mid + ') && d.DocType.Value = ' + dt + ' && IsBlank(d.SupersededBy))')
 
 # Optional per-section tweaks for top-level controls (used by the tabbed Setup screen): _DY shifts integer Y, _VIS adds a Visible formula.
 _DY, _VIS = 0, None
@@ -49,6 +71,8 @@ def ctl(name, control, props, variant=None, children=None, indent=0):
     if indent == 0:
         if _DY and isinstance(props.get('Y'), int): props['Y'] += _DY
         if _VIS and 'Visible' not in props: props['Visible'] = _VIS
+    if _REC is not None: return Rec(name, control, props, variant, children, _VIS if indent == 0 else None)
+    props = {k: east_text(v) if isinstance(v, str) else v for k, v in props.items()}
     out = [f'{pad}- {name}:', f'{pad}    Control: {control}']
     if variant: out.append(f'{pad}    Variant: {variant}')
     if control.startswith('Form@'): out.append(f'{pad}    Layout: Vertical')  # Studio paste requires it (PA1011)
@@ -123,23 +147,87 @@ def thumb(name, photo, cat, x, y, size):
             (name + 'Tile', 'Label', {'Text': GLYPH.format(c=cat), 'Visible': f'IsBlank({photo})', 'X': x, 'Y': y, 'Width': size, 'Height': size, 'Fill': MUTEDTINT, 'Color': OLIVE,
                                       'Size': max(12, size // 2), 'Align': 'Align.Center', 'VerticalAlign': 'VerticalAlign.Middle'})]
 
-# ---------- Facility (Eastern) time helpers ----------
+# ---------- Time helpers: THE one time rule ----------
+# TIME_RULE = "device" (user, 1 Dec 2026): every time is shown and typed in the time zone of the device in use (India -> IST,
+# USA -> local); stored values stay UTC. "eastern" switches the whole app back to facility time (America/New_York).
+# Everything below (display, typed times, today, month windows, title suffix, hint wording) follows this one switch.
+# Not switched: EPERIOD (the hours-ledger Period key written by the flows) stays the facility (Eastern) month.
+TIME_RULE = 'device'
+DEVICE = TIME_RULE == 'device'
+TZ_TITLE = ' · Times in your time zone' if DEVICE else ' · All times Eastern'
+TZ_WORD = "this device's time zone" if DEVICE else 'facility time (Eastern)'
 # Offset rule copied from EPERIOD (DST: second Sunday of March to first Sunday of November).
 DST_UTC = 'u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours)'
 def f_local(expr, fmt):
-    """Text of an instant in facility (Eastern) time, whatever the device time zone."""
-    return ('With({t: ' + expr + '}, If(IsBlank(t), "Time unavailable", With({u: DateAdd(t, TimeZoneOffset(t), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, '
-            'Text(DateAdd(u, -If(' + DST_UTC + ', 4, 5), TimeUnit.Hours), "' + fmt + '")))))')
+    """Text of an instant under TIME_RULE (device: Power Apps' own local formatting; eastern: facility time). THE one display
+    rule: every Text(<instant>, "<format>") in a generated formula is rewritten to this by east_text() (called from ctl())."""
+    if DEVICE:
+        return 'With({tLocal: ' + expr + '}, If(IsBlank(tLocal), "", TEXTE(tLocal, "' + fmt + '")))'
+    return ('With({t: ' + expr + '}, If(IsBlank(t), "", With({u: DateAdd(t, TimeZoneOffset(t), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, '
+            'TEXTE(DateAdd(u, -If(' + DST_UTC + ', 4, 5), TimeUnit.Hours), "' + fmt + '")))))')
+# Instants: a format with a time of day, or an argument that is a date-time column/now (…Utc, …At, Created, Modified, Now()).
+# Date-only columns (DueDate, ExpiryDate, IssueDate, EventDate) and plain dates (Today(), date pickers) are left alone.
+_INSTANT = re.compile(r'(Utc|At|Created|Modified|Now\(\)|varRefreshed)\)*$')
+def _close(s, i):
+    """Index of the parenthesis closing the one opened at s[i], skipping string literals."""
+    d, q = 0, False
+    for j in range(i, len(s)):
+        c = s[j]
+        if c == '"': q = not q
+        elif not q and c == '(': d += 1
+        elif not q and c == ')':
+            d -= 1
+            if d == 0: return j
+    return -1
+def east_text(v):
+    """Rewrite Text(<instant>, "<fmt>") to f_local(...) so every screen shows times under TIME_RULE (blank instant -> "")."""
+    out, i = [], 0
+    while True:
+        k = v.find('Text(', i)
+        if k < 0: out.append(v[i:]); break
+        if k > 0 and (v[k - 1].isalnum() or v[k - 1] in '_.'):
+            out.append(v[i:k + 5]); i = k + 5; continue
+        e = _close(v, k + 4)
+        inner = v[k + 5:e]
+        m = re.match(r'^(.*), "([^"]*)"$', inner, re.S)
+        if e < 0 or not m:
+            out.append(v[i:k + 5]); i = k + 5; continue
+        arg, fmt = m.group(1), m.group(2)
+        if 'Date(2026' not in arg and arg.count('(') == arg.count(')') and ('h:mm' in fmt or _INSTANT.search(arg.strip())):
+            out.append(v[i:k]); out.append(f_local(east_text(arg), fmt)); i = e + 1
+        else:
+            out.append(v[i:k + 5]); i = k + 5
+    return ''.join(out).replace('TEXTE(', 'Text(')
+# "today" (a date) and the instants of local midnights under TIME_RULE; the typed-time rule is f_day_start(day) + HH:MM.
+def _e_today(): return 'With({tLocal: Today()}, tLocal)' if DEVICE else 'DateValue(' + f_local('Now()', 'yyyy-mm-dd') + ')'
 def f_day_start(d):
-    """The instant of 00:00 facility time on calendar day d (a date value), as a date-time comparable with StartUtc/EndUtc."""
+    """The instant of 00:00 (device-local or facility, per TIME_RULE) on calendar day d (a date value), comparable with StartUtc/EndUtc.
+    Device: a Power Apps date is local midnight, and Patch stores the matching UTC instant."""
+    if DEVICE:
+        return 'With({tLocal: Coalesce(' + d + ', Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal)))'
     return ('With({dd: Coalesce(' + d + ', Today())}, With({d0: Date(Year(dd), Month(dd), Day(dd))}, With({m3: Date(Year(d0), 3, 1), n11: Date(Year(d0), 11, 1)}, '
             'DateAdd(d0, If(d0 > DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days) && d0 <= DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 4, 5) * 60 - TimeZoneOffset(d0), TimeUnit.Minutes))))')
 def _east(start, inner):
-    """Run `inner` (Power Fx using the Eastern shift k, in minutes, of `start`) once per cell instead of once per time shown."""
+    """Run `inner` (Power Fx using the shift k, in minutes, of `start` under TIME_RULE; device: k = 0) once per cell."""
+    if DEVICE:
+        return 'With({s0: ' + start + '}, If(IsBlank(s0), "Time unavailable", With({k: 0, tLocal: s0}, ' + inner + ')))'
     return ('With({s0: ' + start + '}, If(IsBlank(s0), "Time unavailable", With({u: DateAdd(s0, TimeZoneOffset(s0), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, '
             'With({k: TimeZoneOffset(s0) - If(' + DST_UTC + ', 4, 5) * 60}, ' + inner + ')))))')
 def _t(x, plus='', fmt='h:mm AM/PM'):
-    return 'Text(DateAdd(' + x + ', k' + plus + ', TimeUnit.Minutes), "' + fmt + '")'
+    return 'TEXTE(DateAdd(' + x + ', k' + plus + ', TimeUnit.Minutes), "' + fmt + '")'   # already shifted (k): east_text leaves TEXTE alone
+# A screen "shows or accepts a time" when its YAML contains this marker (stamps TZ_TITLE on its title in write()).
+TZ_MARK = 'tLocal' if DEVICE else 'TimeZoneOffset('
+# Self-check of the time rule (runs on every generate).
+assert east_text('Text(ThisItem.DueDate, "d mmm yyyy") & Text(Round(x, 1))') == 'Text(ThisItem.DueDate, "d mmm yyyy") & Text(Round(x, 1))'
+assert 'TEXTE' not in east_text(f_local('x.EndUtc', 'h:mm'))
+if DEVICE:
+    assert east_text('Text(ThisItem.StartUtc, "h:mm AM/PM")') == 'With({tLocal: ThisItem.StartUtc}, If(IsBlank(tLocal), "", Text(tLocal, "h:mm AM/PM")))'
+    assert 'TimeZoneOffset' not in east_text('"a" & Text(Now(), "d mmm yyyy h:mm AM/PM")') + f_day_start('d') + _e_today() + _east('s', '1')
+    assert TZ_MARK in f_day_start('d') and TZ_MARK in _e_today() and TZ_MARK in _east('s', '1') and TZ_MARK in f_local('x', 'h')
+else:
+    assert east_text('Text(ThisItem.StartUtc, "h:mm AM/PM")').count('TimeZoneOffset') == 1
+    assert east_text('"a" & Text(Now(), "d mmm yyyy h:mm AM/PM")').startswith('"a" & With({t: Now()}')
+    assert east_text(f_local('x.EndUtc', 'h:mm')).count('TimeZoneOffset') == 1
 def f_window(start, end, short=False, who=None):
     """'In from <start - EarlyEntryMinutes> · Booked <start>–<end> · Clean-up until <end + CleanupMinutes>' in Eastern time, using the facility row.
     EarlyEntryMinutes and CleanupMinutes come from AvenueFacilities (Setup > Facility rules); an empty value counts as 0."""
@@ -149,6 +237,14 @@ def f_window(start, end, short=False, who=None):
 def f_when(start, end):
     """'Wed 19 Nov · 3:00 PM–6:00 PM' in Eastern time."""
     return _east(start, _t('s0', fmt='ddd d mmm') + ' & " · " & ' + _t('s0') + ' & "–" & ' + _t(end))
+
+E_TODAY = _e_today()
+E_MDAY = 'With({td: ' + E_TODAY + '}, Date(Year(td), Month(td), 1))'                  # first day of the facility month (a date)
+E_MS = f_day_start(E_MDAY)                                                           # its 00:00 Eastern, as an instant
+E_NM = f_day_start('DateAdd(' + E_MDAY + ', 1, TimeUnit.Months)')                    # 00:00 Eastern on the 1st of next month
+def e_at(day, hhmm):
+    """Typed HH:MM (device-local or facility, per TIME_RULE) on calendar day `day` -> the instant written to the lists (stored as UTC)."""
+    return 'DateAdd(' + f_day_start(day) + ', Value(Left(' + hhmm + ', 2)) * 60 + Value(Right(' + hhmm + ', 2)), TimeUnit.Minutes)'
 
 def conflicts(s, e, ids, fac=FAC, exclude=None):
     """Approved bookings that overlap [s, e) and hold any of the equipment ids (a table with a Value column, e.g. Split(...)).
@@ -182,6 +278,10 @@ def top_of(screen):
 def nav(prefix, current, title):
     """Shell: top bar (brand, screen title), primary navigation (top buttons >= 1024 wide, bottom bar below that), tab row of the group.
     Every position is a formula of App.Width / App.Height, so the shell follows rotation and resizing."""
+    global _REC
+    if _REC is None and prefix in CONV_PFX: _REC = {}
+    if _REC is not None:
+        _REC.update(prefix=prefix, screen=current, title=title); return []
     g, items = group_of(current)
     P = primary_nav()
     R = lambda x: f'App.Width - {1366 - x}'
@@ -235,6 +335,10 @@ def child(name, text, x, y, w, h, **extra):
     return (name, 'Label', p)
 
 def write(fname, parts):
+    global _REC
+    if _REC is not None:
+        info, _REC = _REC, None
+        return conv_write(fname, parts, info, **_CONV.pop(fname, {}))
     key = fname.replace('.pa.yaml', '')
     if not on(FILE_MODULE.get(key)) or (key == 'more' and not HUB_ON):
         if os.path.exists(os.path.join('screens', fname)): os.remove(os.path.join('screens', fname))
@@ -257,13 +361,420 @@ def write(fname, parts):
                 '    Children:', '    - pg_' + key.replace('-', '_') + ':', '        Control: GroupContainer@1.3.0', '        Variant: ManualLayout', '        Properties:',
                 f'          Height: ={pgh}', '          Width: =Min(App.Width, 1500)', '          AlignInContainer: =AlignInContainer.Center', '          FillPortions: =0', '          Fill: =RGBA(0, 0, 0, 0)', '          DropShadow: =DropShadow.None',
                 '        Children:'] + shifted
-        timer = ctl(tm, 'Timer', {'Duration': 420, 'AutoStart': 'true', 'Repeat': 'false', 'Visible': 'false', 'X': 0, 'Y': 0, 'Width': 10, 'Height': 10})
+        tp = {'Duration': 420, 'AutoStart': 'true', 'Repeat': 'false', 'Visible': 'false', 'X': 0, 'Y': 0, 'Width': 10, 'Height': 10}
+        if key in ON_SHOW: tp['OnTimerEnd'] = ON_SHOW[key]   # AutoStart timers restart each time the screen is shown: a screen-show refresh without OnVisible
+        timer = ctl(tm, 'Timer', tp)
         parts = shell + [timer, '\n'.join(wrap)]
     _NAVN = None
     text = '\n'.join(parts) + '\n'
+    # Name the zone once per screen that shows or accepts a time (the time helpers all leave TZ_MARK in the formula).
+    if TZ_MARK in text:
+        text = re.sub(r'(- \w+Title:\n    Control: Label\n    Properties:\n      Text: =")([^"]*)"', lambda m: m.group(1) + m.group(2) + TZ_TITLE + '"', text, count=1)
     # A link to a screen outside this release becomes a no-op, so nothing points at a missing screen.
     text = re.sub(r'Navigate\((Screen\d+)\)', lambda m: m.group(0) if m.group(1) in screens_on() else 'false', text)
     open(os.path.join('screens', fname), 'w', encoding='utf-8').write(text)
+
+# ---------- UI v2 builders (2 Dec 2026): Dashboard (Screen3) and Requests (Screen1) only ----------
+# Every v2 control sits inside one auto-layout container tree (GroupContainer AutoLayout); nothing has a design X/Y.
+# A container's Height "hugs" its children (sum for a column, max for a row) by formula, because canvas containers do not size to content.
+# Text: Label with AutoHeight (wraps and grows), or Wrap off with a height measured for one line (single-line list titles only).
+# Sizes are Power Apps points (pt = px * 0.75): body 11 pt = 14.7 px, small 9.5 pt = 12.7 px, title 15 pt = 20 px, figure 21 pt = 28 px.
+# Font: Segoe UI (Fraunces and Manrope cannot load in a canvas app). Icons: Fluent UI System Icons as SVG data URIs (see FLUENT20).
+import math, urllib.parse
+# Fluent UI System Icons (https://github.com/microsoft/fluentui-system-icons), MIT licence, (c) 2020 Microsoft Corporation.
+# 20 px Regular path data copied from assets/<Icon>/SVG/ic_fluent_<name>_20_regular.svg on 2 Dec 2026; only the icons used are kept.
+FLUENT20 = {
+    'apps': 'M4.5 17.0009C3.7203 17.0009 3.07955 16.406 3.00687 15.6454L3 15.5009V4.50092C3 3.72122 3.59489 3.08047 4.35554 3.00778L4.5 3.00092H9C9.7797 3.00092 10.4204 3.5958 10.4931 4.35646L10.5 4.50092V4.75534L12.6886 2.48609C13.2276 1.92691 14.0959 1.8766 14.6956 2.34798L14.8118 2.44922L17.5694 5.17386C18.1219 5.71976 18.1614 6.5886 17.68 7.18505L17.5767 7.30053L15.266 9.50034L15.5 9.50092C16.2797 9.50092 16.9204 10.0958 16.9931 10.8565L17 11.0009V15.5009C17 16.2806 16.4051 16.9214 15.6445 16.994L15.5 17.0009H4.5ZM9.5 10.5009H4V15.5009C4 15.7157 4.13542 15.8988 4.32553 15.9696L4.41012 15.9929L4.5 16.0009H9.5V10.5009ZM15.5 10.5009H10.5V16.0009H15.5C15.7455 16.0009 15.9496 15.824 15.9919 15.5908L16 15.5009V11.0009C16 10.7555 15.8231 10.5513 15.5899 10.509L15.5 10.5009ZM10.5 7.71034V9.50034H12.29L10.5 7.71034ZM9 4.00092H4.5C4.25454 4.00092 4.05039 4.17779 4.00806 4.41104L4 4.50092V9.50092H9.5V4.50092C9.5 4.28614 9.36458 4.10299 9.17447 4.0322L9.08988 4.00897L9 4.00092ZM14.1222 3.17357C13.9396 2.99744 13.6692 2.98247 13.4768 3.12096L13.4086 3.18007L10.7926 5.89421C10.6271 6.06592 10.6086 6.32593 10.7356 6.51736L10.799 6.59475L13.4147 9.21046C13.5826 9.37838 13.8409 9.40226 14.0345 9.28022L14.1131 9.21898L16.8708 6.59231C17.0433 6.4177 17.061 6.14817 16.9248 5.95411L16.8665 5.88521L14.1222 3.17357Z',
+    'arrow_exit': 'M12.5 17C12.7761 17 13 16.7761 13 16.5C13 16.2239 12.7761 16 12.5 16H6C4.89543 16 4 15.1046 4 14V6C4 4.89543 4.89543 4 6 4H12.5C12.7761 4 13 3.77614 13 3.5C13 3.22386 12.7761 3 12.5 3H6C4.34315 3 3 4.34315 3 6V14C3 15.6569 4.34315 17 6 17H12.5ZM13.6464 6.14645C13.8417 5.95118 14.1583 5.95118 14.3536 6.14645L17.8536 9.64645C18.0488 9.84171 18.0488 10.1583 17.8536 10.3536L14.3536 13.8536C14.1583 14.0488 13.8417 14.0488 13.6464 13.8536C13.4512 13.6583 13.4512 13.3417 13.6464 13.1464L16.2929 10.5H7.5C7.22386 10.5 7 10.2761 7 10C7 9.72386 7.22386 9.5 7.5 9.5H16.2929L13.6464 6.85355C13.4512 6.65829 13.4512 6.34171 13.6464 6.14645Z',
+    'arrow_sync': 'M11.4142 3.63503C11.6095 3.43977 11.6095 3.12319 11.4142 2.92792L9.29289 0.806603C9.09763 0.611341 8.78104 0.611341 8.58578 0.806603C8.39052 1.00186 8.39052 1.31845 8.58578 1.51371L9.58264 2.51056C7.80518 2.60911 6.05488 3.33754 4.69671 4.6957C1.76776 7.62463 1.76776 12.3734 4.69671 15.3023C4.95359 15.5592 5.2247 15.7937 5.50757 16.0058C5.72852 16.1714 6.04191 16.1266 6.20756 15.9057C6.3732 15.6847 6.32838 15.3713 6.10743 15.2057C5.86235 15.0219 5.6271 14.8185 5.40382 14.5952C2.8654 12.0568 2.8654 7.94121 5.40382 5.40281C6.68997 4.11666 8.38002 3.48223 10.0664 3.49934C10.0915 3.49959 10.1162 3.49799 10.1404 3.49466L8.58578 5.04924C8.39052 5.24451 8.39052 5.56109 8.58578 5.75635C8.78104 5.95161 9.09763 5.95161 9.29289 5.75635L11.4142 3.63503ZM8.58578 16.363C8.39052 16.5582 8.39052 16.8748 8.58578 17.0701L10.7071 19.1914C10.9024 19.3866 11.219 19.3866 11.4142 19.1914C11.6095 18.9961 11.6095 18.6795 11.4142 18.4843L10.4174 17.4874C12.1948 17.3889 13.9451 16.6605 15.3033 15.3023C18.2322 12.3734 18.2322 7.62462 15.3033 4.69569C15.0464 4.43881 14.7753 4.20428 14.4924 3.99221C14.2715 3.82656 13.9581 3.87139 13.7924 4.09233C13.6268 4.31327 13.6716 4.62667 13.8926 4.79231C14.1377 4.97606 14.3729 5.17952 14.5962 5.40279C17.1346 7.9412 17.1346 12.0568 14.5962 14.5952C13.31 15.8813 11.62 16.5158 9.9336 16.4987C9.90849 16.4984 9.88379 16.5 9.85963 16.5033L11.4142 14.9487C11.6095 14.7535 11.6095 14.4369 11.4142 14.2416C11.219 14.0464 10.9024 14.0464 10.7071 14.2416L8.58578 16.363Z',
+    'calendar_cancel': 'M14.5 3C15.8807 3 17 4.11929 17 5.5V9.59971C16.6832 9.43777 16.3486 9.30564 16 9.20703V7H4V14.5C4 15.3284 4.67157 16 5.5 16H9.20703C9.30564 16.3486 9.43777 16.6832 9.59971 17H5.5C4.11929 17 3 15.8807 3 14.5V5.5C3 4.11929 4.11929 3 5.5 3H14.5ZM14.5 4H5.5C4.67157 4 4 4.67157 4 5.5V6H16V5.5C16 4.67157 15.3284 4 14.5 4ZM19 14.5C19 16.9853 16.9853 19 14.5 19C12.0147 19 10 16.9853 10 14.5C10 12.0147 12.0147 10 14.5 10C16.9853 10 19 12.0147 19 14.5ZM14.5 15.2071L15.6464 16.3536C15.8417 16.5488 16.1583 16.5488 16.3536 16.3536C16.5488 16.1583 16.5488 15.8417 16.3536 15.6464L15.2071 14.5L16.3536 13.3536C16.5488 13.1583 16.5488 12.8417 16.3536 12.6464C16.1583 12.4512 15.8417 12.4512 15.6464 12.6464L14.5 13.7929L13.3536 12.6464C13.1583 12.4512 12.8417 12.4512 12.6464 12.6464C12.4512 12.8417 12.4512 13.1583 12.6464 13.3536L13.7929 14.5L12.6464 15.6464C12.4512 15.8417 12.4512 16.1583 12.6464 16.3536C12.8417 16.5488 13.1583 16.5488 13.3536 16.3536L14.5 15.2071Z',
+    'calendar_clock': 'M17 5.5C17 4.11929 15.8807 3 14.5 3H5.5C4.11929 3 3 4.11929 3 5.5V14.5C3 15.8807 4.11929 17 5.5 17H9.59971C9.43777 16.6832 9.30564 16.3486 9.20703 16H5.5C4.67157 16 4 15.3284 4 14.5V7H16V9.20703C16.3486 9.30564 16.6832 9.43777 17 9.59971V5.5ZM5.5 4H14.5C15.3284 4 16 4.67157 16 5.5V6H4V5.5C4 4.67157 4.67157 4 5.5 4ZM14.5 19C16.9853 19 19 16.9853 19 14.5C19 12.0147 16.9853 10 14.5 10C12.0147 10 10 12.0147 10 14.5C10 16.9853 12.0147 19 14.5 19ZM14 12.5C14 12.2239 14.2239 12 14.5 12C14.7761 12 15 12.2239 15 12.5V14H16C16.2761 14 16.5 14.2239 16.5 14.5C16.5 14.7761 16.2761 15 16 15H14.5C14.2239 15 14 14.7761 14 14.5V12.5Z',
+    'calendar_ltr': 'M7 11C7.55228 11 8 10.5523 8 10C8 9.44771 7.55228 9 7 9C6.44772 9 6 9.44771 6 10C6 10.5523 6.44772 11 7 11ZM8 13C8 13.5523 7.55228 14 7 14C6.44772 14 6 13.5523 6 13C6 12.4477 6.44772 12 7 12C7.55228 12 8 12.4477 8 13ZM10 11C10.5523 11 11 10.5523 11 10C11 9.44771 10.5523 9 10 9C9.44771 9 9 9.44771 9 10C9 10.5523 9.44771 11 10 11ZM11 13C11 13.5523 10.5523 14 10 14C9.44771 14 9 13.5523 9 13C9 12.4477 9.44771 12 10 12C10.5523 12 11 12.4477 11 13ZM13 11C13.5523 11 14 10.5523 14 10C14 9.44771 13.5523 9 13 9C12.4477 9 12 9.44771 12 10C12 10.5523 12.4477 11 13 11ZM17 5.5C17 4.11929 15.8807 3 14.5 3H5.5C4.11929 3 3 4.11929 3 5.5V14.5C3 15.8807 4.11929 17 5.5 17H14.5C15.8807 17 17 15.8807 17 14.5V5.5ZM4 7H16V14.5C16 15.3284 15.3284 16 14.5 16H5.5C4.67157 16 4 15.3284 4 14.5V7ZM5.5 4H14.5C15.3284 4 16 4.67157 16 5.5V6H4V5.5C4 4.67157 4.67157 4 5.5 4Z',
+    'checkmark_circle': 'M10 2C14.4183 2 18 5.58172 18 10C18 14.4183 14.4183 18 10 18C5.58172 18 2 14.4183 2 10C2 5.58172 5.58172 2 10 2ZM10 3C6.13401 3 3 6.13401 3 10C3 13.866 6.13401 17 10 17C13.866 17 17 13.866 17 10C17 6.13401 13.866 3 10 3ZM13.3584 7.64645C13.532 7.82001 13.5513 8.08944 13.4163 8.28431L13.3584 8.35355L9.35355 12.3584C9.17999 12.532 8.91056 12.5513 8.71569 12.4163L8.64645 12.3584L6.64645 10.3584C6.45118 10.1632 6.45118 9.84658 6.64645 9.65131C6.82001 9.47775 7.08944 9.45846 7.28431 9.59346L7.35355 9.65131L9 11.298L12.6513 7.64645C12.8466 7.45118 13.1632 7.45118 13.3584 7.64645Z',
+    'chevron_right': 'M7.64582 4.14708C7.84073 3.95147 8.15731 3.9509 8.35292 4.14582L13.8374 9.6108C14.0531 9.82574 14.0531 10.1751 13.8374 10.39L8.35292 15.855C8.15731 16.0499 7.84073 16.0493 7.64582 15.8537C7.4509 15.6581 7.45147 15.3415 7.64708 15.1466L12.8117 10.0004L7.64708 4.85418C7.45147 4.65927 7.4509 4.34269 7.64582 4.14708Z',
+    'chevron_left': 'M12.3534 15.8537C12.1585 16.0493 11.8419 16.0499 11.6463 15.855L6.16178 10.39C5.94607 10.1751 5.94607 9.82574 6.16178 9.6108L11.6463 4.14582C11.8419 3.9509 12.1585 3.95147 12.3534 4.14708C12.5483 4.34269 12.5477 4.65927 12.3521 4.85418L7.18753 10.0004L12.3521 15.1466C12.5477 15.3415 12.5483 15.6581 12.3534 15.8537Z',
+    'clipboard_error': 'M7.08535 3C7.29127 2.4174 7.84689 2 8.5 2H11.5C12.1531 2 12.7087 2.4174 12.9146 3H14.5C15.3284 3 16 3.67157 16 4.5V9.20703C15.6777 9.11588 15.3434 9.05337 15 9.02242V4.5C15 4.22386 14.7761 4 14.5 4H12.9146C12.7087 4.5826 12.1531 5 11.5 5H8.5C7.84689 5 7.29127 4.5826 7.08535 4H5.5C5.22386 4 5 4.22386 5 4.5V16.5C5 16.7761 5.22386 17 5.5 17H9.59971C9.78261 17.3578 10.0035 17.6929 10.2572 18H5.5C4.67157 18 4 17.3284 4 16.5V4.5C4 3.67157 4.67157 3 5.5 3H7.08535ZM8.5 3C8.22386 3 8 3.22386 8 3.5C8 3.77614 8.22386 4 8.5 4H11.5C11.7761 4 12 3.77614 12 3.5C12 3.22386 11.7761 3 11.5 3H8.5ZM19 14.5C19 16.9853 16.9853 19 14.5 19C12.0147 19 10 16.9853 10 14.5C10 12.0147 12.0147 10 14.5 10C16.9853 10 19 12.0147 19 14.5ZM14.5 12C14.2239 12 14 12.2239 14 12.5V14.5C14 14.7761 14.2239 15 14.5 15C14.7761 15 15 14.7761 15 14.5V12.5C15 12.2239 14.7761 12 14.5 12ZM14.5 17.125C14.8452 17.125 15.125 16.8452 15.125 16.5C15.125 16.1548 14.8452 15.875 14.5 15.875C14.1548 15.875 13.875 16.1548 13.875 16.5C13.875 16.8452 14.1548 17.125 14.5 17.125Z',
+    'clock': 'M10 2C14.4183 2 18 5.58172 18 10C18 14.4183 14.4183 18 10 18C5.58172 18 2 14.4183 2 10C2 5.58172 5.58172 2 10 2ZM10 3C6.13401 3 3 6.13401 3 10C3 13.866 6.13401 17 10 17C13.866 17 17 13.866 17 10C17 6.13401 13.866 3 10 3ZM9.5 5C9.74546 5 9.94961 5.17688 9.99194 5.41012L10 5.5V10H12.5C12.7761 10 13 10.2239 13 10.5C13 10.7455 12.8231 10.9496 12.5899 10.9919L12.5 11H9.5C9.25454 11 9.05039 10.8231 9.00806 10.5899L9 10.5V5.5C9 5.22386 9.22386 5 9.5 5Z',
+    'dismiss_circle': 'M10 2C14.4183 2 18 5.58172 18 10C18 14.4183 14.4183 18 10 18C5.58172 18 2 14.4183 2 10C2 5.58172 5.58172 2 10 2ZM10 3C6.13401 3 3 6.13401 3 10C3 13.866 6.13401 17 10 17C13.866 17 17 13.866 17 10C17 6.13401 13.866 3 10 3ZM7.80943 7.11372L7.87868 7.17157L10 9.29289L12.1213 7.17157C12.2949 6.99801 12.5643 6.97872 12.7592 7.11372L12.8284 7.17157C13.002 7.34514 13.0213 7.61456 12.8863 7.80943L12.8284 7.87868L10.7071 10L12.8284 12.1213C13.002 12.2949 13.0213 12.5643 12.8863 12.7592L12.8284 12.8284C12.6549 13.002 12.3854 13.0213 12.1906 12.8863L12.1213 12.8284L10 10.7071L7.87868 12.8284C7.70511 13.002 7.43569 13.0213 7.24082 12.8863L7.17157 12.8284C6.99801 12.6549 6.97872 12.3854 7.11372 12.1906L7.17157 12.1213L9.29289 10L7.17157 7.87868C6.99801 7.70511 6.97872 7.43569 7.11372 7.24082L7.17157 7.17157C7.34514 6.99801 7.61456 6.97872 7.80943 7.11372Z',
+    'document_checkmark': 'M6 2C4.89543 2 4 2.89543 4 4V9.20703C4.32228 9.11588 4.65659 9.05337 5 9.02242V4C5 3.44772 5.44772 3 6 3H10V6.5C10 7.32843 10.6716 8 11.5 8H15V16C15 16.5523 14.5523 17 14 17H10.4003C10.2174 17.3578 9.99647 17.6929 9.74284 18H14C15.1046 18 16 17.1046 16 16V7.41421C16 7.01639 15.842 6.63486 15.5607 6.35355L11.6464 2.43934C11.3651 2.15804 10.9836 2 10.5858 2H6ZM14.7929 7H11.5C11.2239 7 11 6.77614 11 6.5V3.20711L14.7929 7ZM10 14.5C10 16.9853 7.98528 19 5.5 19C3.01472 19 1 16.9853 1 14.5C1 12.0147 3.01472 10 5.5 10C7.98528 10 10 12.0147 10 14.5ZM7.85355 12.6464C7.65829 12.4512 7.34171 12.4512 7.14645 12.6464L4.5 15.2929L3.85355 14.6464C3.65829 14.4512 3.34171 14.4512 3.14645 14.6464C2.95118 14.8417 2.95118 15.1583 3.14645 15.3536L4.14645 16.3536C4.34171 16.5488 4.65829 16.5488 4.85355 16.3536L7.85355 13.3536C8.04882 13.1583 8.04882 12.8417 7.85355 12.6464Z',
+    'document_error': 'M6 2C4.89543 2 4 2.89543 4 4V9.20703C4.32228 9.11588 4.65659 9.05337 5 9.02242V4C5 3.44772 5.44772 3 6 3H10V6.5C10 7.32843 10.6716 8 11.5 8H15V16C15 16.5523 14.5523 17 14 17H10.4003C10.2174 17.3578 9.99647 17.6929 9.74284 18H14C15.1046 18 16 17.1046 16 16V7.41421C16 7.01639 15.842 6.63486 15.5607 6.35355L11.6464 2.43934C11.3651 2.15804 10.9836 2 10.5858 2H6ZM14.7929 7H11.5C11.2239 7 11 6.77614 11 6.5V3.20711L14.7929 7ZM10 14.5C10 16.9853 7.98528 19 5.5 19C3.01472 19 1 16.9853 1 14.5C1 12.0147 3.01472 10 5.5 10C7.98528 10 10 12.0147 10 14.5ZM5.5 12C5.22386 12 5 12.2239 5 12.5V14.5C5 14.7761 5.22386 15 5.5 15C5.77614 15 6 14.7761 6 14.5V12.5C6 12.2239 5.77614 12 5.5 12ZM5.5 17.125C5.84518 17.125 6.125 16.8452 6.125 16.5C6.125 16.1548 5.84518 15.875 5.5 15.875C5.15482 15.875 4.875 16.1548 4.875 16.5C4.875 16.8452 5.15482 17.125 5.5 17.125Z',
+    'door_arrow_left': 'M6 2C4.89543 2 4 2.89543 4 4V16C4 17.1046 4.89543 18 6 18H10.2572C10.0035 17.6929 9.78261 17.3578 9.59971 17H6C5.44772 17 5 16.5523 5 16V4C5 3.44772 5.44772 3 6 3H14C14.5523 3 15 3.44772 15 4V9.02242C15.3434 9.05337 15.6777 9.11588 16 9.20703V4C16 2.89543 15.1046 2 14 2H6ZM8 10C8 10.5523 7.55228 11 7 11C6.44772 11 6 10.5523 6 10C6 9.44771 6.44772 9 7 9C7.55228 9 8 9.44771 8 10ZM19 14.5C19 16.9853 16.9853 19 14.5 19C12.0147 19 10 16.9853 10 14.5C10 12.0147 12.0147 10 14.5 10C16.9853 10 19 12.0147 19 14.5ZM12.1468 14.146L12.1443 14.1486C12.0974 14.196 12.062 14.2505 12.0379 14.3086C12.0139 14.3667 12.0004 14.4303 12 14.497L12 14.5L12 14.503C12.0004 14.5697 12.0139 14.6333 12.0379 14.6914C12.0623 14.7504 12.0985 14.8056 12.1464 14.8536L14.1464 16.8536C14.3417 17.0488 14.6583 17.0488 14.8536 16.8536C15.0488 16.6583 15.0488 16.3417 14.8536 16.1464L13.7071 15H16.5C16.7761 15 17 14.7761 17 14.5C17 14.2239 16.7761 14 16.5 14H13.7071L14.8536 12.8536C15.0488 12.6583 15.0488 12.3417 14.8536 12.1464C14.6583 11.9512 14.3417 11.9512 14.1464 12.1464L12.1468 14.146Z',
+    'door_arrow_right': 'M6 2C4.89543 2 4 2.89543 4 4V16C4 17.1046 4.89543 18 6 18H10.2572C10.0035 17.6929 9.78261 17.3578 9.59971 17H6C5.44772 17 5 16.5523 5 16V4C5 3.44772 5.44772 3 6 3H14C14.5523 3 15 3.44772 15 4V9.02242C15.3434 9.05337 15.6777 9.11588 16 9.20703V4C16 2.89543 15.1046 2 14 2H6ZM8 10C8 10.5523 7.55228 11 7 11C6.44772 11 6 10.5523 6 10C6 9.44771 6.44772 9 7 9C7.55228 9 8 9.44771 8 10ZM14.5 19C16.9853 19 19 16.9853 19 14.5C19 12.0147 16.9853 10 14.5 10C12.0147 10 10 12.0147 10 14.5C10 16.9853 12.0147 19 14.5 19ZM14.8536 16.8536C14.6583 17.0488 14.3417 17.0488 14.1464 16.8536C13.9512 16.6583 13.9512 16.3417 14.1464 16.1464L15.2929 15H12.5C12.2239 15 12 14.7761 12 14.5C12 14.2239 12.2239 14 12.5 14H15.2929L14.1464 12.8536C13.9512 12.6583 13.9512 12.3417 14.1464 12.1464C14.3417 11.9512 14.6583 11.9512 14.8536 12.1464L16.8536 14.1464C16.9015 14.1944 16.9377 14.2496 16.9621 14.3086C16.9861 14.3667 16.9996 14.4303 17 14.497L17 14.5L17 14.503C16.9996 14.5697 16.9861 14.6333 16.9621 14.6914C16.938 14.7495 16.9026 14.804 16.8557 14.8514L16.8532 14.854L14.8536 16.8536Z',
+    'home': 'M8.9975 2.38811C9.56767 1.87584 10.4323 1.87584 11.0025 2.38811L16.5025 7.32965C16.8191 7.61414 17 8.01977 17 8.44544V15.4996C17 16.328 16.3284 16.9996 15.5 16.9996H13C12.1716 16.9996 11.5 16.328 11.5 15.4996V11.9996C11.5 11.7234 11.2761 11.4996 11 11.4996H9C8.72386 11.4996 8.5 11.7234 8.5 11.9996V15.4996C8.5 16.328 7.82843 16.9996 7 16.9996H4.5C3.67157 16.9996 3 16.328 3 15.4996V8.44544C3 8.01977 3.18086 7.61414 3.4975 7.32965L8.9975 2.38811ZM10.3342 3.13197C10.1441 2.96122 9.85589 2.96122 9.66583 3.13197L4.16583 8.07351C4.06029 8.16834 4 8.30355 4 8.44544V15.4996C4 15.7757 4.22386 15.9996 4.5 15.9996H7C7.27614 15.9996 7.5 15.7757 7.5 15.4996V11.9996C7.5 11.1711 8.17157 10.4996 9 10.4996H11C11.8284 10.4996 12.5 11.1711 12.5 11.9996V15.4996C12.5 15.7757 12.7239 15.9996 13 15.9996H15.5C15.7761 15.9996 16 15.7757 16 15.4996V8.44544C16 8.30355 15.9397 8.16834 15.8342 8.07351L10.3342 3.13197Z',
+    'hourglass_half': 'M13.69 14.6C13.8891 15.0402 13.9947 15.5169 14 16H6C6.00608 15.5159 6.11516 15.0387 6.32 14.6C6.52759 14.1497 6.83544 13.753 7.22 13.44L9.04 11.92C9.32073 11.6855 9.54611 11.3918 9.7 11.06C9.85933 10.7294 9.9414 10.367 9.94 10H10.06C10.0741 10.3709 10.1733 10.7336 10.35 11.06C10.5014 11.3878 10.7234 11.678 11 11.91L12.78 13.44C13.1652 13.7548 13.476 14.1509 13.69 14.6ZM5.19531 17.8438C5.42448 17.9479 5.66667 18 5.92188 18H14.0781C14.3385 17.9948 14.5833 17.9427 14.8125 17.8438C15.0417 17.7448 15.2448 17.6042 15.4219 17.4219C15.599 17.2396 15.7396 17.0339 15.8438 16.8047C15.9479 16.5755 16 16.3333 16 16.0781C16 15.6667 15.9557 15.2682 15.8672 14.8828C15.7786 14.4974 15.6536 14.125 15.4922 13.7656C15.3307 13.4062 15.1302 13.0703 14.8906 12.7578C14.651 12.4453 14.375 12.1589 14.0625 11.8984L12.2422 10.3828C12.1849 10.3359 12.1406 10.2786 12.1094 10.2109C12.0781 10.1432 12.0625 10.0729 12.0625 10C12.0625 9.84896 12.1224 9.72135 12.2422 9.61719L14.0625 8.09375C14.6979 7.5625 15.1797 6.9401 15.5078 6.22656C15.8359 5.51302 16 4.74479 16 3.92188C15.9948 3.66146 15.9427 3.41667 15.8438 3.1875C15.7448 2.95833 15.6042 2.75521 15.4219 2.57812C15.2396 2.40104 15.0339 2.26042 14.8047 2.15625C14.5755 2.05208 14.3333 2 14.0781 2H5.92188C5.66146 2.00521 5.41667 2.05729 5.1875 2.15625C4.95833 2.25521 4.75521 2.39583 4.57812 2.57812C4.40104 2.76042 4.26042 2.96615 4.15625 3.19531C4.05208 3.42448 4 3.66667 4 3.92188C4.00521 4.74479 4.17188 5.51302 4.5 6.22656C4.82812 6.9401 5.30729 7.5625 5.9375 8.09375L7.75781 9.61719C7.8151 9.66406 7.85938 9.72135 7.89062 9.78906C7.92188 9.85677 7.9375 9.92708 7.9375 10C7.9375 10.151 7.8776 10.2786 7.75781 10.3828L5.9375 11.8984C5.625 12.1641 5.34896 12.4531 5.10938 12.7656C4.86979 13.0781 4.66667 13.4141 4.5 13.7734C4.33333 14.1328 4.20833 14.5052 4.125 14.8906C4.04167 15.276 4 15.6719 4 16.0781C4.00521 16.3385 4.05729 16.5833 4.15625 16.8125C4.25521 17.0417 4.39583 17.2448 4.57812 17.4219C4.76042 17.599 4.96615 17.7396 5.19531 17.8438ZM14.4062 16.9297C14.2917 16.9766 14.1693 17 14.0391 17H5.96094C5.82031 16.9948 5.69531 16.9688 5.58594 16.9219C5.47656 16.875 5.375 16.8073 5.28125 16.7188C5.1875 16.6302 5.11719 16.5286 5.07031 16.4141C5.02344 16.2995 5 16.1745 5 16.0391C5.00521 15.3828 5.14323 14.763 5.41406 14.1797C5.6849 13.5964 6.07292 13.0938 6.57812 12.6719L8.39844 11.1484C8.57031 11.0026 8.70312 10.8307 8.79688 10.6328C8.89062 10.4349 8.9375 10.224 8.9375 10C8.9375 9.77604 8.89062 9.5625 8.79688 9.35938C8.70312 9.15625 8.57031 8.98438 8.39844 8.84375L6.57812 7.32812C6.31771 7.11458 6.09375 6.88281 5.90625 6.63281C5.71875 6.38281 5.55469 6.11198 5.41406 5.82031C5.27344 5.52865 5.16927 5.22656 5.10156 4.91406C5.03385 4.60156 5 4.28385 5 3.96094C5.00521 3.82031 5.03125 3.69531 5.07812 3.58594C5.125 3.47656 5.19271 3.375 5.28125 3.28125C5.36979 3.1875 5.47135 3.11719 5.58594 3.07031C5.70052 3.02344 5.82552 3 5.96094 3H14.0391C14.1797 3.01042 14.3047 3.03646 14.4141 3.07812C14.5234 3.11979 14.625 3.1875 14.7188 3.28125C14.8125 3.375 14.8828 3.47917 14.9297 3.59375C14.9766 3.70833 15 3.83073 15 3.96094C14.9948 4.6276 14.8568 5.25 14.5859 5.82812C14.3151 6.40625 13.9271 6.90625 13.4219 7.32812L11.6016 8.84375C11.4297 8.98438 11.2969 9.15625 11.2031 9.35938C11.1094 9.5625 11.0625 9.77604 11.0625 10C11.0625 10.224 11.1094 10.4349 11.2031 10.6328C11.2969 10.8307 11.4297 11.0026 11.6016 11.1484L13.4219 12.6719C13.9323 13.099 14.3229 13.6016 14.5938 14.1797C14.8646 14.7578 15 15.3776 15 16.0391C14.9896 16.1797 14.9635 16.3047 14.9219 16.4141C14.8802 16.5234 14.8125 16.625 14.7188 16.7188C14.625 16.8125 14.5208 16.8828 14.4062 16.9297Z',
+    'lock_closed': 'M10 1C12.2091 1 14 2.79086 14 5V7.0498C15.1411 7.28142 16 8.29051 16 9.5V15.5C16 16.8807 14.8807 18 13.5 18H6.5C5.11929 18 4 16.8807 4 15.5V9.5C4 8.29051 4.85886 7.28142 6 7.0498V5C6 2.79086 7.79086 1 10 1ZM6.5 8C5.67157 8 5 8.67157 5 9.5V15.5C5 16.3284 5.67157 17 6.5 17H13.5C14.3284 17 15 16.3284 15 15.5V9.5C15 8.67157 14.3284 8 13.5 8H6.5ZM10 11.5C10.5523 11.5 11 11.9477 11 12.5C11 13.0523 10.5523 13.5 10 13.5C9.44772 13.5 9 13.0523 9 12.5C9 11.9477 9.44772 11.5 10 11.5ZM10 2C8.34315 2 7 3.34315 7 5V7H13V5C13 3.34315 11.6569 2 10 2Z',
+    'mail_warning': 'M13.6029 1.55356L10.1068 8.55202C9.77438 9.21741 10.2583 10 11.0022 10H17.9978C18.7419 10 19.2258 9.21709 18.893 8.55167L15.3935 1.55322C15.0246 0.815436 13.9716 0.815638 13.6029 1.55356ZM14.9983 3.49509V6.49741C14.9983 6.77376 14.7743 6.99779 14.4979 6.99779C14.2215 6.99779 13.9975 6.77376 13.9975 6.49741V3.49509C13.9975 3.21873 14.2215 2.9947 14.4979 2.9947C14.7743 2.9947 14.9983 3.21873 14.9983 3.49509ZM14.4979 8.99934C14.2215 8.99934 13.9975 8.77531 13.9975 8.49895C13.9975 8.2226 14.2215 7.99857 14.4979 7.99857C14.7743 7.99857 14.9983 8.2226 14.9983 8.49895C14.9983 8.77531 14.7743 8.99934 14.4979 8.99934ZM4.5 4H11.2673L10.7679 5H4.5C3.67157 5 3 5.67157 3 6.5V6.802L10 10.9199L10.1707 10.8195C10.4216 10.9347 10.7037 11 11.0074 11H11.8356L10.2535 11.931C10.1231 12.0077 9.96661 12.0205 9.82751 11.9693L9.74649 11.931L3 7.963V14.5C3 15.3284 3.67157 16 4.5 16H15.5C16.3284 16 17 15.3284 17 14.5V11H18V14.5C18 15.8807 16.8807 17 15.5 17H4.5C3.11929 17 2 15.8807 2 14.5V6.5C2 5.11929 3.11929 4 4.5 4Z',
+    'megaphone': 'M18 4.8016C18 3.81605 17.0658 3.09831 16.1135 3.35225L3.11351 6.81891C2.45688 6.99402 2 7.58869 2 8.26827V10.7792C2 11.4249 2.41315 11.9981 3.02566 12.2023L5 12.8604V13.75C5 15.5449 6.45507 17 8.25 17C9.62112 17 10.7932 16.1513 11.2709 14.9507L16.0257 16.5356C16.997 16.8594 18 16.1364 18 15.1126V4.8016ZM10.32 14.6337C9.97657 15.437 9.17866 16 8.25 16C7.00736 16 6 14.9926 6 13.75V13.1937L10.32 14.6337ZM16.3712 4.31848C16.6886 4.23384 17 4.47309 17 4.8016V15.1126C17 15.4538 16.6657 15.6948 16.3419 15.5869L3.34189 11.2536C3.13771 11.1855 3 10.9944 3 10.7792V8.26827C3 8.04174 3.15229 7.84352 3.37117 7.78515L16.3712 4.31848Z',
+    'people': 'M4.5 6.75C4.5 5.50736 5.50736 4.5 6.75 4.5C7.99264 4.5 9 5.50736 9 6.75C9 7.99264 7.99264 9 6.75 9C5.50736 9 4.5 7.99264 4.5 6.75ZM6.75 3.5C4.95507 3.5 3.5 4.95507 3.5 6.75C3.5 8.54493 4.95507 10 6.75 10C8.54493 10 10 8.54493 10 6.75C10 4.95507 8.54493 3.5 6.75 3.5ZM12.4368 15.1453C12.9748 15.3644 13.6518 15.5 14.4995 15.5C16.381 15.5 17.4213 14.8322 17.9689 14.0656C18.2335 13.6953 18.3653 13.3257 18.4313 13.0486C18.4644 12.9096 18.4814 12.7919 18.4901 12.706C18.4945 12.663 18.4969 12.6277 18.4981 12.6013C18.4987 12.5881 18.4991 12.5771 18.4993 12.5685L18.4995 12.5574L18.4995 12.5533L18.4995 12.5515L18.4995 12.55V12.5C18.4995 11.6716 17.828 11 16.9995 11H12.3711C12.6102 11.2895 12.7912 11.6288 12.8962 12H16.9995C17.2757 12 17.4995 12.2239 17.4995 12.5V12.5462L17.4993 12.5537C17.4988 12.5633 17.4977 12.5806 17.4953 12.6045C17.4904 12.6526 17.48 12.7263 17.4585 12.817C17.4151 12.9993 17.3281 13.2422 17.1552 13.4844C16.8277 13.9428 16.1181 14.5 14.4995 14.5C13.7679 14.5 13.222 14.3862 12.8132 14.219C12.7312 14.4984 12.6116 14.8153 12.4368 15.1453ZM1.5 13C1.5 11.8954 2.39543 11 3.5 11H10C11.1046 11 12 11.8954 12 13V13.0625L12 13.064L12 13.0658L12 13.0705L11.9997 13.0835C11.9995 13.0938 11.9991 13.1074 11.9983 13.1241C11.9968 13.1574 11.9939 13.2031 11.9883 13.2593C11.9772 13.3716 11.9555 13.5272 11.913 13.7118C11.8282 14.08 11.6586 14.5719 11.3176 15.0655C10.6166 16.0801 9.26315 17 6.75 17C4.23685 17 2.8834 16.0801 2.18238 15.0655C1.8414 14.5719 1.67175 14.08 1.58697 13.7118C1.54446 13.5272 1.52278 13.3716 1.5117 13.2593C1.50614 13.2031 1.50322 13.1574 1.50169 13.1241C1.50092 13.1074 1.5005 13.0938 1.50027 13.0835L1.50005 13.0705L1.50001 13.0658L1.5 13.064L1.5 13.0625V13ZM2.5 13.0602L2.50002 13.0612L2.50063 13.0781C2.50141 13.0951 2.50313 13.1233 2.50686 13.1611C2.51433 13.2368 2.52976 13.3497 2.56146 13.4874C2.62512 13.7638 2.75235 14.1312 3.00512 14.497C3.4916 15.2012 4.51315 16 6.75 16C8.98685 16 10.0084 15.2012 10.4949 14.497C10.7477 14.1312 10.8749 13.7638 10.9385 13.4874C10.9702 13.3497 10.9857 13.2368 10.9931 13.1611C10.9969 13.1233 10.9986 13.0951 10.9994 13.0781L11 13.0612L11 13.0602V13C11 12.4477 10.5523 12 10 12H3.5C2.94772 12 2.5 12.4477 2.5 13V13.0602ZM13 7.5C13 6.67157 13.6716 6 14.5 6C15.3284 6 16 6.67157 16 7.5C16 8.32843 15.3284 9 14.5 9C13.6716 9 13 8.32843 13 7.5ZM14.5 5C13.1193 5 12 6.11929 12 7.5C12 8.88071 13.1193 10 14.5 10C15.8807 10 17 8.88071 17 7.5C17 6.11929 15.8807 5 14.5 5Z',
+    'person_add': 'M9 2C6.79086 2 5 3.79086 5 6C5 8.20914 6.79086 10 9 10C11.2091 10 13 8.20914 13 6C13 3.79086 11.2091 2 9 2ZM6 6C6 4.34315 7.34315 3 9 3C10.6569 3 12 4.34315 12 6C12 7.65685 10.6569 9 9 9C7.34315 9 6 7.65685 6 6ZM4.00873 11C2.90315 11 2 11.8869 2 13C2 14.6912 2.83281 15.9663 4.13499 16.7966C5.41697 17.614 7.14526 18 9 18C9.41085 18 9.8155 17.9811 10.2105 17.9427C9.97298 17.6472 9.7654 17.3266 9.59233 16.9855C9.39798 16.9951 9.20041 17 9 17C7.26489 17 5.74318 16.636 4.67262 15.9534C3.62226 15.2837 3 14.3088 3 13C3 12.4467 3.44786 12 4.00873 12L9.59971 12C9.7826 11.6422 10.0035 11.3071 10.2572 11L4.00873 11ZM14.5 19C16.9853 19 19 16.9853 19 14.5C19 12.0147 16.9853 10 14.5 10C12.0147 10 10 12.0147 10 14.5C10 16.9853 12.0147 19 14.5 19ZM14.5 12C14.7761 12 15 12.2239 15 12.5V14H16.5C16.7761 14 17 14.2239 17 14.5C17 14.7761 16.7761 15 16.5 15H15V16.5C15 16.7761 14.7761 17 14.5 17C14.2239 17 14 16.7761 14 16.5V15H12.5C12.2239 15 12 14.7761 12 14.5C12 14.2239 12.2239 14 12.5 14H14V12.5C14 12.2239 14.2239 12 14.5 12Z',
+    'receipt_money': 'M4 5C4 3.89543 4.89543 3 6 3H13C14.1046 3 15 3.89543 15 5V12H18V14C18 15.6569 16.6569 17 15 17H10.95C10.9828 16.8384 11 16.6712 11 16.5V16H14V5C14 4.44772 13.5523 4 13 4H6C5.44772 4 5 4.44772 5 5V11H4V5ZM17 13H15V16C16.1046 16 17 15.1046 17 14V13ZM7 6.5C7 6.22386 7.22386 6 7.5 6H11.5C11.7761 6 12 6.22386 12 6.5C12 6.77614 11.7761 7 11.5 7H7.5C7.22386 7 7 6.77614 7 6.5ZM7 9.5C7 9.22386 7.22386 9 7.5 9H11.5C11.7761 9 12 9.22386 12 9.5C12 9.77614 11.7761 10 11.5 10H7.5C7.22386 10 7 9.77614 7 9.5ZM10 13.5C10 12.6716 9.32843 12 8.5 12H2.5C1.67157 12 1 12.6716 1 13.5V16.5C1 17.3284 1.67157 18 2.5 18H8.5C9.32843 18 10 17.3284 10 16.5V13.5ZM9 15.5V16.5C8.72388 16.5 8.50004 16.7239 8.50004 17H7.50004C7.50004 16.1716 8.17159 15.5 9 15.5ZM8.50004 13C8.50004 13.2761 8.72388 13.5 9 13.5V14.5C8.17159 14.5 7.50004 13.8284 7.50004 13H8.50004ZM2.00004 13.5C2.27619 13.5 2.50004 13.2761 2.50004 13H3.50004C3.50004 13.8284 2.82843 14.5 2 14.5L2.00004 13.5ZM2.50004 17C2.50004 16.7239 2.27614 16.5 2 16.5V15.5C2.82843 15.5 3.50004 16.1716 3.50004 17H2.50004ZM4.00004 15C4.00004 14.1716 4.67162 13.5 5.50004 13.5C6.32847 13.5 7.00004 14.1716 7.00004 15C7.00004 15.8284 6.32847 16.5 5.50004 16.5C4.67162 16.5 4.00004 15.8284 4.00004 15Z',
+    'settings': 'M1.91099 7.38266C2.28028 6.24053 2.88863 5.19213 3.69133 4.30364C3.82707 4.15339 4.04002 4.09984 4.23069 4.16802L6.14897 4.85392C6.66905 5.03977 7.24131 4.76883 7.42716 4.24875C7.44544 4.19762 7.45952 4.14507 7.46925 4.09173L7.83471 2.08573C7.87104 1.88627 8.02422 1.7285 8.22251 1.6863C8.8027 1.5628 9.39758 1.5 10.0003 1.5C10.6026 1.5 11.1971 1.56273 11.7769 1.68607C11.9752 1.72824 12.1284 1.88591 12.1648 2.08529L12.5313 4.09165C12.6303 4.63497 13.1511 4.9951 13.6944 4.89601C13.7479 4.88627 13.8004 4.87219 13.8515 4.85395L15.7698 4.16802C15.9605 4.09984 16.1734 4.15339 16.3092 4.30364C17.1119 5.19213 17.7202 6.24053 18.0895 7.38266C18.1518 7.57534 18.0918 7.78658 17.9374 7.91764L16.3825 9.23773C15.9615 9.5952 15.9101 10.2263 16.2675 10.6473C16.3027 10.6887 16.3411 10.7271 16.3825 10.7623L17.9374 12.0824C18.0918 12.2134 18.1518 12.4247 18.0895 12.6173C17.7202 13.7595 17.1119 14.8079 16.3092 15.6964C16.1734 15.8466 15.9605 15.9002 15.7698 15.832L13.8515 15.1461C13.3315 14.9602 12.7592 15.2312 12.5733 15.7512C12.5551 15.8024 12.541 15.8549 12.5312 15.9085L12.1648 17.9147C12.1284 18.1141 11.9752 18.2718 11.7769 18.3139C11.1971 18.4373 10.6026 18.5 10.0003 18.5C9.39758 18.5 8.8027 18.4372 8.22251 18.3137C8.02422 18.2715 7.87104 18.1137 7.83471 17.9143L7.46926 15.9084C7.37018 15.365 6.8494 15.0049 6.30608 15.104C6.25265 15.1137 6.20011 15.1278 6.14906 15.1461L4.23069 15.832C4.04002 15.9002 3.82707 15.8466 3.69133 15.6964C2.88863 14.8079 2.28028 13.7595 1.91099 12.6173C1.84869 12.4247 1.90876 12.2134 2.06313 12.0824L3.61798 10.7623C4.03897 10.4048 4.09046 9.77373 3.73299 9.35274C3.69784 9.31135 3.65937 9.27288 3.618 9.23775L2.06313 7.91764C1.90876 7.78658 1.84869 7.57534 1.91099 7.38266ZM2.97154 7.37709L4.26523 8.47546C4.34803 8.54576 4.42496 8.62269 4.49526 8.70548C5.2102 9.54746 5.10721 10.8096 4.26521 11.5246L2.97154 12.6229C3.26359 13.4051 3.68504 14.1322 4.21648 14.7751L5.81246 14.2044C5.91473 14.1679 6.01982 14.1397 6.12667 14.1202C7.21332 13.922 8.25487 14.6423 8.45305 15.729L8.75702 17.3975C9.16489 17.4655 9.58024 17.5 10.0003 17.5C10.42 17.5 10.8351 17.4656 11.2427 17.3976L11.5475 15.7289C11.567 15.6221 11.5951 15.517 11.6317 15.4147C12.0034 14.3746 13.1479 13.8327 14.1881 14.2044L15.784 14.7751C16.3155 14.1322 16.7369 13.4051 17.029 12.6229L15.7353 11.5245C15.6525 11.4542 15.5756 11.3773 15.5053 11.2945C14.7903 10.4525 14.8933 9.1904 15.7353 8.47544L17.029 7.37709C16.7369 6.59486 16.3155 5.86783 15.784 5.22494L14.1881 5.79559C14.0858 5.83214 13.9807 5.8603 13.8738 5.87979C12.7872 6.07796 11.7456 5.3577 11.5475 4.27119L11.2427 2.60235C10.8351 2.53443 10.42 2.5 10.0003 2.5C9.58024 2.5 9.16489 2.53448 8.75702 2.60249L8.45304 4.27105C8.43355 4.37791 8.40539 4.48299 8.36884 4.58527C7.99714 5.62542 6.8526 6.1673 5.81237 5.79556L4.21648 5.22494C3.68504 5.86783 3.26359 6.59486 2.97154 7.37709ZM7.50026 10C7.50026 8.61929 8.61954 7.5 10.0003 7.5C11.381 7.5 12.5003 8.61929 12.5003 10C12.5003 11.3807 11.381 12.5 10.0003 12.5C8.61954 12.5 7.50026 11.3807 7.50026 10ZM8.50026 10C8.50026 10.8284 9.17183 11.5 10.0003 11.5C10.8287 11.5 11.5003 10.8284 11.5003 10C11.5003 9.17157 10.8287 8.5 10.0003 8.5C9.17183 8.5 8.50026 9.17157 8.50026 10Z',
+    'shield_error': 'M10 6C10.2761 6 10.5 6.22386 10.5 6.5V11.5C10.5 11.7761 10.2761 12 10 12C9.72386 12 9.5 11.7761 9.5 11.5V6.5C9.5 6.22386 9.72386 6 10 6ZM10 14.5C10.4142 14.5 10.75 14.1642 10.75 13.75C10.75 13.3358 10.4142 13 10 13C9.58579 13 9.25 13.3358 9.25 13.75C9.25 14.1642 9.58579 14.5 10 14.5ZM9.72265 2.08397C9.8906 1.97201 10.1094 1.97201 10.2774 2.08397C12.2155 3.3761 14.3117 4.1823 16.5707 4.50503C16.817 4.54021 17 4.75117 17 5V9.5C17 13.3913 14.693 16.2307 10.1795 17.9667C10.064 18.0111 9.93604 18.0111 9.82051 17.9667C5.30699 16.2307 3 13.3913 3 9.5V5C3 4.75117 3.18297 4.54021 3.42929 4.50503C5.68833 4.1823 7.78446 3.3761 9.72265 2.08397ZM9.59914 3.34583C7.85275 4.39606 5.98541 5.09055 4 5.42787V9.5C4 12.892 5.96795 15.3634 10 16.9632C14.0321 15.3634 16 12.892 16 9.5V5.42787C14.0146 5.09055 12.1473 4.39606 10.4009 3.34583L10 3.09715L9.59914 3.34583Z',
+    'warning': 'M7.37013 3.55566C8.50949 1.48158 11.4895 1.48168 12.629 3.55566L18.1251 13.5605C19.2227 15.5597 17.7759 18.0046 15.4952 18.0049H4.5039C2.22288 18.0048 0.776902 15.5598 1.87498 13.5605L7.37013 3.55566ZM11.753 4.03711C10.9934 2.65441 9.00677 2.65456 8.24709 4.03711L2.75096 14.042C2.01908 15.3748 2.98329 17.0048 4.5039 17.0049H15.4952C17.0156 17.0046 17.9798 15.3747 17.2481 14.042L11.753 4.03711ZM10 12.75C10.4142 12.7501 10.75 13.0858 10.75 13.5C10.75 13.9141 10.4141 14.2499 10 14.25C9.58587 14.25 9.2501 13.9141 9.25003 13.5C9.25003 13.0858 9.58582 12.75 10 12.75ZM10 6.5C10.2761 6.50007 10.5 6.7239 10.5 7V11C10.5 11.276 10.2761 11.4999 10 11.5C9.72394 11.5 9.50011 11.2761 9.50003 11V7C9.50003 6.72386 9.72389 6.5 10 6.5Z',
+}
+V2_FONT = "Font.'Segoe UI'"
+PHONE = 'App.Width < 600'                 # phone: one column, actions under the content
+RQ_ONE = 'App.Width < 900'                # Requests: list and detail as two views (back icon) below this width
+HX = {'teal': '#0F4C5C', 'gold': '#C9A24D', 'white': '#FFFFFF', 'sub': '#5B6370', 'ok': '#1F6B2A', 'bad': '#9B2C2C', 'wait': '#6B4F10', 'text': '#1F1F1F'}
+TINT = {'ok': _c('E1F1E3'), 'bad': BADTINT, 'wait': WAITTINT, 'teal': _c('E3EEF1')}
+LINE, PAGE, TEALSEL, OK2 = _c('E6EBEE'), _c('F4F5F7'), _c('EEF5F7'), _c('1F6B2A')
+PT = dict(title=15, h3=12, body=11, small=9.5, fig=21, tab=8.25, btn=10.5, pill=9)
+
+
+def lh(pt):
+    """Height in px of one line of text at `pt` (line height 1.4)."""
+    return math.ceil(pt * 4 / 3 * 1.4)
+
+
+def tpx(s, pt, bold=False):
+    """Width in px of `s` at `pt` in Segoe UI (average glyph 0.55 em, 0.6 em bold): an upper estimate used to size buttons and pills."""
+    return math.ceil(len(s) * pt * 4 / 3 * (0.6 if bold else 0.55))
+
+
+def icon_uri(key, col):
+    svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><path d='" + FLUENT20[key] + "' fill='" + HX.get(col, col) + "'/></svg>"
+    return '"data:image/svg+xml;utf8,' + urllib.parse.quote(svg, safe='') + '"'
+
+
+class El:
+    """One control. `yaml(indent)` renders it (and its children) through ctl(), so east_text() and the YAML block rules apply."""
+    def __init__(s, name, ctype, props, kids=(), variant=None):
+        s.name, s.ctype, s.props, s.kids, s.variant = name, ctype, dict(props), [k for k in kids if k], variant
+    def yaml(s, ind=0):
+        return ctl(s.name, s.ctype, s.props, variant=s.variant, children=[k.yaml(ind + 6) for k in s.kids] or None, indent=ind)
+
+
+def _place(p, fp=0, w=None, h=None, minw=None, ain=None, vis=None):
+    """Properties a child needs inside an auto-layout parent. fp = FillPortions along the parent's direction (0 = use Width/Height)."""
+    p['FillPortions'] = fp
+    if w is not None: p['Width'] = w
+    if h is not None: p['Height'] = h
+    p['LayoutMinWidth'] = minw if minw is not None else 0      # Studio's defaults (min 100 px, Stretch) would inflate small controls
+    p['LayoutMinHeight'] = 0
+    p['AlignInContainer'] = 'AlignInContainer.' + (ain or 'SetByContainer')
+    if vis is not None: p['Visible'] = vis
+    return p
+
+
+def hug(kids, d, gap, pt, pb):
+    """Height formula of a container from its visible children: sum + gaps for a column, the tallest for a row."""
+    if d == 'v':
+        return f'{pt} + {pb} + Max(0, ' + ' + '.join(f'If({k.name}.Visible, {k.name}.Height + {gap}, 0)' for k in kids) + f' - {gap})'
+    return f'{pt} + {pb} + Max(' + ', '.join(f'If({k.name}.Visible, {k.name}.Height, 0)' for k in kids) + ')'
+
+
+def box(name, kids, d='v', gap=0, pad=0, fill=CLEAR, r=0, border=False, shadow=False, h=None, wrap=False, justify='Start', items=None, scroll=False, **place):
+    """Auto-layout container. d = 'v' (column) or 'h' (row). Height hugs the visible children unless h is given."""
+    kids = [k for k in kids if k]
+    pt, pr, pb, pl = pad if isinstance(pad, tuple) else (pad,) * 4
+    p = {'LayoutDirection': 'LayoutDirection.' + ('Vertical' if d == 'v' else 'Horizontal'), 'LayoutGap': gap,
+         'PaddingTop': pt, 'PaddingRight': pr, 'PaddingBottom': pb, 'PaddingLeft': pl, 'Fill': fill,
+         'LayoutAlignItems': 'LayoutAlignItems.' + (items or ('Stretch' if d == 'v' else 'Center')),
+         'LayoutJustifyContent': 'LayoutJustifyContent.' + justify, 'DropShadow': 'DropShadow.' + ('Light' if shadow else 'None')}
+    if r: p.update(RadiusTopLeft=r, RadiusTopRight=r, RadiusBottomLeft=r, RadiusBottomRight=r)
+    if border: p.update(BorderColor=LINE, BorderThickness=1)
+    if wrap: p['LayoutWrap'] = 'true'
+    if scroll: p['LayoutOverflowY'] = 'LayoutOverflow.Scroll'
+    if h is None: h = hug(kids, d, gap, pt, pb)
+    return El(name, 'GroupContainer@1.3.0', _place(p, h=h, **place), kids, variant='AutoLayout')
+
+
+def card(name, kids, **kw):
+    """White card: radius 16, 1 px line, light shadow; one level only (no cards inside cards)."""
+    return box(name, kids, fill=SURFACE, r=16, border=True, shadow=True, **kw)
+
+
+def txt(name, text, pt=PT['body'], bold=False, color=TEXT, one_line=False, align=None, onselect=None, **place):
+    """Label. Wraps and grows (AutoHeight) unless one_line: then Wrap off and the height of one measured line."""
+    p = {'Text': text, 'Size': pt, 'Font': V2_FONT, 'Color': color, 'FontWeight': 'FontWeight.Semibold' if bold else 'FontWeight.Normal',
+         'PaddingTop': 0, 'PaddingBottom': 0, 'PaddingLeft': 0, 'PaddingRight': 0, 'VerticalAlign': 'VerticalAlign.Middle'}
+    if one_line: p.update(Wrap='false', Height=lh(pt))
+    else: p.update(Wrap='true', AutoHeight='true')
+    if align: p['Align'] = 'Align.' + align
+    if onselect: p['OnSelect'] = onselect
+    return El(name, 'Label', _place(p, **place))
+
+
+def rule(name, **place):
+    """1 px divider line."""
+    return El(name, 'Label', _place({'Text': '""', 'Fill': LINE, 'PaddingTop': 0, 'PaddingBottom': 0}, h=1, **place))
+
+
+def btn(name, text, onselect, kind='pri', label=None, h=40, style=None, **place):
+    """Pill button, width measured from its longest possible label (pass `label` when Text is a formula). kind: pri (gold), out, bad, nav."""
+    sty = {'pri': dict(Fill=CITRUS, Color=TEXT, HoverFill=CITRUS_DK, PressedFill=CITRUS_DK, BorderThickness=0),
+           'out': dict(Fill=SURFACE, Color=INK, HoverFill=PAGE, PressedFill=MUTEDTINT, BorderColor=_c('D5DCE0'), BorderThickness=1),
+           'bad': dict(Fill=SURFACE, Color=BAD, HoverFill=BADTINT, PressedFill=BADTINT, BorderColor=BAD, BorderThickness=1),
+           'nav': dict(Fill=CLEAR, Color='RGBA(255,255,255,0.8)', HoverFill='RGBA(255,255,255,0.12)', PressedFill='RGBA(255,255,255,0.2)', BorderThickness=0)}[kind]
+    longest = label or text
+    p = {'Text': text if text.startswith(('If(', 'Switch(')) else f'"{text}"', 'OnSelect': onselect, 'Size': PT['btn'], 'Font': V2_FONT, 'FontWeight': SEMI,
+         'DisabledFill': MUTEDTINT, 'DisabledColor': _c('8A919C'), 'DisabledBorderColor': MUTEDTINT, 'HoverColor': sty['Color'],
+         'RadiusTopLeft': h // 2, 'RadiusTopRight': h // 2, 'RadiusBottomLeft': h // 2, 'RadiusBottomRight': h // 2, 'PaddingLeft': 0, 'PaddingRight': 0}
+    p.update(sty)
+    p.update(style or {})
+    place.setdefault('w', tpx(longest, PT['btn'], True) + 40)
+    return El(name, 'Classic/Button', _place(p, h=h, **place))
+
+
+def spill(name, text, tone, words, **place):
+    """Status pill (colour + word). tone: ok/bad/wait/mute/gold, or Power Fx text giving one of them. Width fits the longest of `words`."""
+    def pick(m): return m[tone] if tone in m else 'Switch(' + tone + ', ' + ', '.join(f'"{k}", {v}' for k, v in m.items()) + ')'
+    fill = pick({'ok': TINT['ok'], 'bad': BADTINT, 'wait': WAITTINT, 'mute': MUTEDTINT, 'gold': CITRUS})
+    col = pick({'ok': OK2, 'bad': BAD, 'wait': WAIT, 'mute': MUTED, 'gold': TEXT})
+    w = max(tpx(x, PT['pill'], True) for x in words) + 24
+    p = chip_props(text, fill, col, 0, 0, w, 24)
+    for k in ('X', 'Y', 'Width', 'Height'): p.pop(k)
+    p.update(Size=PT['pill'], Font=V2_FONT, FontWeight=SEMI, PaddingLeft=0, PaddingRight=0)
+    return El(name, 'Classic/Button', _place(p, w=w, h=24, **place))
+
+
+def img(name, key, col='teal', size=20, onselect=None, uri=None, **place):
+    """Fluent icon as an Image control (SVG data URI recoloured through the path fill). uri: a Power Fx formula instead of a fixed icon."""
+    p = {'Image': uri or icon_uri(key, col), 'ImagePosition': 'ImagePosition.Fit', 'PaddingTop': 0, 'PaddingBottom': 0, 'PaddingLeft': 0, 'PaddingRight': 0}
+    if onselect: p['OnSelect'] = onselect
+    return El(name, 'Image', _place(p, w=size, h=size, **place))
+
+
+def icirc(name, key, tone='teal', size=40, uri=None, fill=None, **place):
+    """Icon on a tinted circle (colour lives in the circle, not in tile backgrounds)."""
+    return box(name, [img(name + 'I', key, tone if tone in HX else 'teal', 20, uri=uri)], d='h', justify='Center', items='Center', fill=fill or TINT.get(tone, TINT['teal']),
+               r=size // 2, h=size, w=size, **place)
+
+
+# Template children (galleries are not auto-layout): X / Width as formulas of Parent.TemplateWidth, fixed Y.
+def gtxt(name, text, x, y, w, pt=PT['body'], bold=False, color=TEXT, align=None, **extra):
+    """Single-line label in a gallery row: Wrap off, measured height (Segoe UI, one line)."""
+    p = {'Text': text, 'X': x, 'Y': y, 'Width': w, 'Height': lh(pt if not isinstance(pt, str) else PT['body']), 'Size': pt, 'Font': V2_FONT, 'Color': color, 'Wrap': 'false',
+         'FontWeight': 'FontWeight.Semibold' if bold else 'FontWeight.Normal', 'PaddingTop': 0, 'PaddingBottom': 0, 'PaddingLeft': 0, 'PaddingRight': 0,
+         'VerticalAlign': 'VerticalAlign.Middle', 'OnSelect': 'Select(Parent)'}
+    if align: p['Align'] = 'Align.' + align
+    p.update(extra)
+    return El(name, 'Label', p)
+
+
+def gal(name, items, tsize, kids, fill_sel=None, sep=True, onselect=None, **place):
+    """Gallery whose height is all its rows (the page scrolls, not the list). fill_sel: TemplateFill formula for the selected row."""
+    p = {'Items': items, 'TemplateSize': tsize, 'Fill': CLEAR, 'BorderThickness': 0, 'TemplatePadding': 0, 'ShowScrollbar': 'false',
+         'TemplateFill': fill_sel or CLEAR, 'Height': f'CountRows(Self.AllItems) * ({tsize})'}   # not Self.TemplateHeight: it fed back into itself (non-finite height)
+    if onselect: p['OnSelect'] = onselect
+    if sep: kids = list(kids) + [El(name + 'Sep', 'Label', {'Text': '""', 'X': 0, 'Y': 'Parent.TemplateHeight - 1', 'Width': 'Parent.TemplateWidth', 'Height': 1, 'Fill': LINE})]
+    return El(name, 'Gallery@2.15.0', _place(p, **place), kids, variant='BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0')
+
+
+def gpill(name, text, tone, words, x, y):
+    """Status pill inside a gallery template."""
+    e = spill(name, text, tone, words)
+    for k in ('FillPortions', 'LayoutMinWidth', 'LayoutMinHeight', 'AlignInContainer'): e.props.pop(k, None)
+    e.props.update(X=x, Y=y)
+    return e
+
+
+def gcirc(name, uri, fill, x, y):
+    """Icon circle inside a gallery template: a disabled round button (fill) under a 20 px icon."""
+    return [El(name + 'C', 'Classic/Button', {'Text': '""', 'X': x, 'Y': y, 'Width': 40, 'Height': 40, 'DisplayMode': 'DisplayMode.Disabled', 'Fill': fill,
+                                             'DisabledFill': fill, 'BorderThickness': 0, 'RadiusTopLeft': 20, 'RadiusTopRight': 20, 'RadiusBottomLeft': 20, 'RadiusBottomRight': 20}),
+            El(name + 'I', 'Image', {'Image': uri, 'X': x + 10, 'Y': y + 10, 'Width': 20, 'Height': 20, 'ImagePosition': 'ImagePosition.Fit'})]
+
+
+# ---------- UI v2 builders added 2 Dec 2026 for Approved (Screen2) and Settings (Screen10) ----------
+# Same primitives as above (box/txt/btn/spill/rule/img/icirc/hug); nothing is placed by coordinates.
+def pbtn(name, text, onselect, kind='pri', label=None, style=None, **place):
+    """Pill button 40 px high, 44 on a phone (formula height); radius 22 keeps it a full pill at both heights."""
+    st = dict(RadiusTopLeft=22, RadiusTopRight=22, RadiusBottomLeft=22, RadiusBottomRight=22)
+    st.update(style or {})
+    e = btn(name, text, onselect, kind=kind, label=label, h=40, style=st, **place)
+    e.props['Height'] = f'If({PHONE}, 44, 40)'
+    return e
+
+
+def field(name, hint, default='""', h=40, **props):
+    """Text input styled like the Requests decision note (8 px radius, 1 px line, teal focus ring). Layout keywords go to _place."""
+    place = {k: props.pop(k) for k in ('fp', 'w', 'minw', 'ain', 'vis') if k in props}
+    p = {'HintText': hint, 'HoverFill': SURFACE, 'PressedFill': SURFACE, 'Default': default, 'Mode': 'TextMode.SingleLine', 'Size': PT['body'], 'Font': V2_FONT,
+         'BorderColor': _c('D5DCE0'), 'BorderThickness': 1, 'Color': TEXT, 'Fill': SURFACE, 'HoverBorderColor': INK, 'FocusedBorderColor': INK, 'FocusedBorderThickness': 2,
+         'RadiusTopLeft': 8, 'RadiusTopRight': 8, 'RadiusBottomLeft': 8, 'RadiusBottomRight': 8, 'PaddingLeft': 12}
+    p.update(props)
+    return El(name, 'Classic/TextInput', _place(p, h=h, **place))
+
+
+# Classic Toggle colours (property names read from Studio's property list for the control): on = teal track, off = the neutral grey of disabled controls, handle white.
+TOG_GREY = _c('8A919C')
+TOG_STYLE = {'TrueFill': INK, 'TrueHoverFill': INK2, 'FalseFill': TOG_GREY, 'FalseHoverFill': _c('737A86'), 'HandleFill': SURFACE, 'Color': TEXT,
+             'BorderColor': f'If(Self.Value, {INK}, {TOG_GREY})', 'HoverBorderColor': f'If(Self.Value, {INK2}, {_c("737A86")})', 'PressedBorderColor': INK2,
+             'DisabledBorderColor': MUTEDTINT, 'DisabledColor': TOG_GREY}
+
+
+def tog(name, default, onchange, display, w=96, **place):
+    """Toggle with its own state word (On / Off) as the one state indicator; coloured by TOG_STYLE."""
+    p = {**TOG_STYLE, 'Default': default, 'OnChange': onchange, 'TrueText': '"On"', 'FalseText': '"Off"', 'Size': PT['body'], 'Font': V2_FONT, 'DisplayMode': display}
+    return El(name, 'Classic/Toggle', _place(p, w=w, h=32, **place))
+
+
+def rowcol(name, kids, min_w=0, row_if=None, gap=12, gapv=None, pad=0, fill=CLEAR, r=0, items_row='Center', **place):
+    """Container that is a row when `row_if` is true (default: its own Width >= min_w) and a column otherwise. Height hugs the visible children in both forms."""
+    kids = [k for k in kids if k]
+    row_if = row_if or f'{name}.Width >= {min_w}'
+    gapv = gap if gapv is None else gapv
+    pt, pr, pb, pl = pad if isinstance(pad, tuple) else (pad,) * 4
+    c = box(name, kids, d='h', gap=gap, pad=pad, fill=fill, r=r, h=f'If({row_if}, {hug(kids, "h", gap, pt, pb)}, {hug(kids, "v", gapv, pt, pb)})', **place)
+    c.props['LayoutDirection'] = f'If({row_if}, LayoutDirection.Horizontal, LayoutDirection.Vertical)'
+    c.props['LayoutAlignItems'] = f'If({row_if}, LayoutAlignItems.{items_row}, LayoutAlignItems.Stretch)'
+    if gapv != gap: c.props['LayoutGap'] = f'If({row_if}, {gap}, {gapv})'
+    return c
+
+
+def swrow(cn, title, desc, toggle):
+    """Switch row: title and one-line effect on the left (text column takes the rest), the toggle with its state word on the right."""
+    return box(cn + 'Row', [box(cn + 'T', [txt(cn + 'Lbl', f'"{title}"', bold=True), txt(cn + 'Why', f'"{desc}"', pt=PT['small'], color=SUBTLE)], d='v', gap=2, fp=1), toggle],
+               d='h', gap=16, pad=(12, 24, 12, 24))
+
+
+def confirm_strip(cn, text, yes_text, yes, no, vis):
+    """Confirm strip directly under the row that needs it: warning icon + question + Cancel / Yes. A row on desktop, a column (buttons side by side) on a phone."""
+    NP = '!(' + PHONE + ')'
+    bw = tpx('Cancel', PT['btn'], True) + 40 + 8 + tpx(yes_text, PT['btn'], True) + 40
+    inner = rowcol(cn + 'In', [icirc(cn + 'Ic', 'warning', 'wait', size=32, fill=SURFACE, ain='Start', vis=NP),
+                               txt(cn + 'Tx', text, pt=PT['small'], bold=True, color=WAIT, fp=f'If({NP}, 1, 0)'),
+                               box(cn + 'Bt', [pbtn(cn + 'No', 'Cancel', no, kind='out', fp=f'If({PHONE}, 1, 0)'),
+                                               pbtn(cn + 'Yes', 'If(varSwTo, "Yes, turn on", "Yes, turn off")', yes, label=yes_text, fp=f'If({PHONE}, 1, 0)')],
+                                   d='h', gap=8, justify='End', w=bw)],
+                   row_if=NP, gap=12, pad=16, fill=WAITTINT, r=12)
+    return box(cn + 'W', [inner], pad=(0, 12, 12, 12), vis=vis)
+
+
+def sec_tabs(name, items, var, cur, narrow, reset):
+    """Section list: a column of buttons on desktop (selected = teal tint), a tab row with a gold underline below `narrow`. Choosing a section cancels an open confirm (fail closed)."""
+    tabs = []
+    for i, (text, key) in enumerate(items):
+        on_ = f'{cur} = "{key}"'
+        bw = tpx(text, PT['btn'], True) + 16
+        b = btn(f'{name}B{i}', text, f'{reset}; Set({var}, "{key}")', kind='nav', h=41,
+                style=dict(Fill=f'If({on_} && !({narrow}), {TEALSEL}, {CLEAR})', Color=f'If({on_}, {INK}, {SUBTLE})', HoverFill=PAGE, PressedFill=MUTEDTINT, HoverColor=INK,
+                           FontWeight=f'If({on_}, FontWeight.Semibold, FontWeight.Normal)', Align=f'If({narrow}, Align.Center, Align.Left)', PaddingLeft=f'If({narrow}, 0, 16)',
+                           RadiusTopLeft=f'If({narrow}, 0, 22)', RadiusTopRight=f'If({narrow}, 0, 22)', RadiusBottomLeft=f'If({narrow}, 0, 22)', RadiusBottomRight=f'If({narrow}, 0, 22)'))
+        b.props['Width'] = bw
+        b.props['Height'] = f'If({narrow}, 41, 44)'
+        tabs.append(box(f'{name}T{i}', [b, El(f'{name}U{i}', 'Label', _place({'Text': '""', 'Fill': f'If({on_}, {CITRUS}, {CLEAR})'}, h=3, vis=narrow))],
+                        d='v', w=bw, h=44, fp=f'If({narrow}, {bw}, 0)'))
+    return rowcol(name, tabs, row_if=narrow, gap=4, items_row='Stretch', fill=f'If({narrow}, {SURFACE}, {CLEAR})', r=12)
+
+
+
+def nb(x):
+    """Never split a time from its AM/PM: a no-break space (Char(160)) before AM / PM."""
+    return 'Substitute(Substitute(' + x + ', " AM", Char(160) & "AM"), " PM", Char(160) & "PM")'
+
+
+def when2(start, end):
+    """Date on one line, the time range on the next (AM/PM never alone)."""
+    return f_local(start, 'ddd d mmm') + ' & Char(10) & ' + nb(f_local(start, 'h:mm AM/PM') + ' & "–" & ' + f_local(end, 'h:mm AM/PM'))
+
+
+def win2(start, end):
+    """'In from ...' and 'Clean-up until ...' on two lines, AM/PM kept with its time."""
+    return nb('Substitute(' + f_window(start, end, short=True) + ', " · ", Char(10))')
+
+
+def gthumb(name, photo, cat, x, y, size=48):
+    """Unit picture in a gallery row: its PhotoUrl, else a teal tile with the first letter of the category."""
+    return [El(name + 'Img', 'Image', {'Image': f'If(!IsBlank({photo}), {photo}, Blank())', 'Visible': f'!IsBlank({photo})', 'X': x, 'Y': y, 'Width': size, 'Height': size, 'ImagePosition': 'ImagePosition.Fit'}),
+            El(name + 'Tile', 'Label', {'Text': GLYPH.format(c=cat), 'Visible': f'IsBlank({photo})', 'X': x, 'Y': y, 'Width': size, 'Height': size, 'Fill': TINT['teal'], 'Color': INK, 'Size': PT['h3'],
+                                        'Font': V2_FONT, 'Wrap': 'false', 'Align': 'Align.Center', 'VerticalAlign': 'VerticalAlign.Middle', 'FontWeight': SEMI,
+                                        'PaddingTop': 0, 'PaddingBottom': 0, 'PaddingLeft': 0, 'PaddingRight': 0})]
+
+
+# Picker colours (2 Dec, from Studio's property lists): the chevron / calendar button is a light neutral square with a teal icon (like the secondary buttons),
+# focus and hover borders are teal like the text fields, the selected row is the teal tint. Every later screen inherits it through pick().
+PICK_BORDER = {'BorderColor': _c('D5DCE0'), 'BorderThickness': 1, 'HoverBorderColor': INK, 'PressedBorderColor': INK, 'FocusedBorderColor': INK, 'FocusedBorderThickness': 2}
+DD_STYLE = {**PICK_BORDER, 'Color': TEXT, 'Fill': SURFACE, 'HoverColor': TEXT, 'HoverFill': TEALSEL, 'PressedColor': TEXT, 'PressedFill': TEALSEL, 'SelectionColor': INK, 'SelectionFill': TEALSEL,
+            'ChevronBackground': PAGE, 'ChevronFill': INK, 'ChevronHoverBackground': MUTEDTINT, 'ChevronHoverFill': INK, 'ChevronDisabledBackground': PAGE, 'ChevronDisabledFill': TOG_GREY,
+            'PaddingLeft': 12}
+DP_STYLE = {'BorderColor': PICK_BORDER['BorderColor'], 'BorderThickness': 1, 'FocusedBorderColor': INK, 'FocusedBorderThickness': 2, 'Color': TEXT, 'Fill': SURFACE, 'IconBackground': PAGE, 'IconFill': INK, 'PaddingLeft': 12}
+LB_STYLE = {**PICK_BORDER, 'Color': TEXT, 'Fill': SURFACE, 'HoverColor': TEXT, 'HoverFill': TEALSEL, 'PressedColor': TEXT, 'PressedFill': TEALSEL, 'SelectionColor': INK, 'SelectionFill': TEALSEL}
+
+
+def pick(name, ctype, props, h=40, **place):
+    """DropDown / DatePicker styled like the other v2 inputs (DD_STYLE / DP_STYLE). The text keeps clear of the chevron: padding-right = the chevron width (the field height) + 8."""
+    p = {'Font': V2_FONT, 'Size': PT['body'], **(DD_STYLE if 'DropDown' in ctype else DP_STYLE)}
+    if 'DropDown' in ctype: p['PaddingRight'] = f'If({PHONE}, 44, 40) + 8'
+    p.update(props)
+    return El(name, ctype, _place(p, h=h, **place))
+
+
+def flat(name, kids, **kw):
+    """Section with no card (rule for the screens after Settings, 2 Dec): no fill, border, radius or shadow; titles, rows, fields and actions sit on the page background. Same box otherwise."""
+    return box(name, kids, **kw)
+
+
+NAV_ICON = {'Dashboard': 'home', 'Bookings': 'calendar_ltr', 'Members': 'people', 'Notices': 'megaphone', 'Setup': 'settings', 'More': 'apps'}
+NAV_SHORT = {'Dashboard': 'Home'}
+
+
+def shell_v2(px, screen, title, body, right=None, tab_count=None):
+    """Header (brand + primary nav at >= 1024 wide; page title below that), tab row of the group, one scrolling body, bottom tab bar below 1024.
+    Returns the root container: X/Y 0, the size of the app."""
+    g, items = group_of(screen)
+    navs = []
+    for label, its in primary_nav():
+        on_ = label == g
+        navs.append(btn(f'{px}Nav{re.sub("[^A-Za-z]", "", label)}', label, f'Navigate({its[0][1]})', kind='nav', h=36, vis='!(' + COMPACT + ')',
+                        style=dict(Fill='RGBA(255,255,255,0.16)' if on_ else CLEAR, Color='RGBA(255,255,255,1)' if on_ else 'RGBA(255,255,255,0.78)',
+                                   FontWeight='FontWeight.Semibold' if on_ else 'FontWeight.Normal')))
+    head = box(f'{px}Head', [
+        box(f'{px}Brand', [txt(f'{px}Dot', '"◆"', pt=10, color=CITRUS, one_line=True, w=16),
+                           txt(f'{px}BrandT', '"Avenue · Flavors"', pt=12, bold=True, color='RGBA(255,255,255,1)', one_line=True, w=150)],
+            d='h', gap=6, w=200, vis='!(' + COMPACT + ')'),
+        txt(f'{px}Title', f'"{title}"', pt=13, bold=True, color='RGBA(255,255,255,1)', one_line=True, fp=1, vis=COMPACT),
+        *navs,
+        txt(f'{px}Gap', '""', one_line=True, fp=1, vis='!(' + COMPACT + ')'),
+        box(f'{px}Av', [txt(f'{px}AvT', 'Upper(Left(User().FullName, 1))', pt=9, bold=True, color='RGBA(255,255,255,1)', align='Center', one_line=True, w=32)],
+            d='h', justify='Center', fill='RGBA(255,255,255,0.18)', r=16, w=32, h=32)],
+        d='h', gap=4, pad=(0, 24, 0, 24), fill=INK, h=f'If({COMPACT}, 52, 56)')
+    tabs = []
+    for i, (text, scr) in enumerate(items):
+        on_ = scr == screen
+        b = btn(f'{px}Tab{re.sub("[^A-Za-z]", "", text)}', text, f'Navigate({scr})', kind='nav', h=41,
+                style=dict(Fill=CLEAR, HoverFill=PAGE, PressedFill=MUTEDTINT, Color=INK if on_ else SUBTLE, HoverColor=INK,
+                           FontWeight='FontWeight.Semibold' if on_ else 'FontWeight.Normal', RadiusTopLeft=0, RadiusTopRight=0, RadiusBottomLeft=0, RadiusBottomRight=0))
+        b.props['Width'] = tpx(text, PT['btn'], True) + 8
+        bw = b.props['Width']
+        cnt = spill(f'{px}TabN{i}', tab_count, 'gold', ['999'], vis=f'{tab_count} > 0 && !({PHONE})') if (on_ and tab_count) else None   # phone: the count is in the list header
+        w = f'If({PHONE}, {bw}, {bw + cnt.props["Width"] + 6})' if cnt else bw
+        tabs.append(box(f'{px}TabB{i}', [box(f'{px}TabR{i}', [b, cnt], d='h', gap=6, h=41, justify='Center'),
+                                         El(f'{px}TabU{i}', 'Label', _place({'Text': '""', 'Fill': CITRUS if on_ else CLEAR}, h=3))],
+                        d='v', w=w, h=44, fp=f'If({PHONE}, {bw}, 0)'))      # phone: tabs share the row in proportion to their labels
+    tabrow = box(f'{px}Tabs', tabs + [txt(f'{px}TabGap', '""', one_line=True, fp=1, vis='!(' + PHONE + ')')] + (right or []),
+                 d='h', gap=f'If({PHONE}, 8, 24)', pad=(0, f'If({PHONE}, 16, 24)', 0, f'If({PHONE}, 16, 24)'), fill=SURFACE, h=44) if len(items) > 1 or right else None
+    bot = []
+    for label, its in primary_nav():
+        on_ = label == g
+        k = re.sub("[^A-Za-z]", "", label)
+        go = f'Navigate({its[0][1]})'
+        bot.append(box(f'{px}Bot{k}', [img(f'{px}BotI{k}', NAV_ICON[label], 'teal' if on_ else 'sub', 22, onselect=go),
+                        txt(f'{px}BotT{k}', f'"{NAV_SHORT.get(label, label)}"', pt=PT['tab'], bold=on_, color=INK if on_ else SUBTLE, align='Center',
+                            one_line=True, onselect=go, ain='Stretch')], d='v', gap=2, items='Center', justify='Center', fp=1, h=56))
+    root = box(f'sc_{px}', [head, tabrow, rule(f'{px}TabLine', vis='true' if tabrow else 'false'),
+                            box(f'{px}Body', body, d='v', gap=f'If({PHONE}, 16, 24)', pad=('If(' + PHONE + ', 16, 24)',) * 4, fill=PAGE, scroll=True, fp=1, h=0),
+                            rule(f'{px}BotLine', vis=COMPACT),
+                            box(f'{px}Bot', bot, d='h', fill=SURFACE, h=56, vis=COMPACT)],
+               d='v', fill=PAGE, h='App.Height')
+    root.props.update(X=0, Y=0, Width='App.Width')
+    for k in ('FillPortions', 'LayoutMinWidth', 'LayoutMinHeight', 'AlignInContainer'): root.props.pop(k)
+    return root
+
+
+def write_v2(fname, root, timers):
+    """Screen = the root container plus hidden timers. Same release rule as write(): links to screens outside the release become no-ops."""
+    text = '\n'.join([root.yaml(0)] + list(timers)) + '\n'
+    text = re.sub(r'Navigate\((Screen\d+)\)', lambda m: m.group(0) if m.group(1) in screens_on() else 'false', text)
+    open(os.path.join('screens', fname), 'w', encoding='utf-8').write(text)
+
+
+# Screen key -> formula run each time the screen is shown (the page timer's OnTimerEnd; pasted YAML cannot set Screen.OnVisible).
+ON_SHOW = {'dashboard': 'Refresh(AvenueBookings); Refresh(AvenueBookingRequests); Refresh(AvenueHoursLedger); Refresh(AvenueMemberDocuments); Refresh(AvenueCheckIns); Set(varRefreshed, Now())',
+           'requests': 'Refresh(AvenueBookings); Refresh(AvenueBookingRequests); Refresh(AvenueCalendar)',
+           'approved': 'Refresh(AvenueBookings); Refresh(AvenueBookingRequests)',
+           'insights': 'Refresh(AvenueBookings); Refresh(AvenueHoursLedger); Refresh(AvenueMembers)'}
 
 # Open follow-ups. The inner Filter is delegable and small (started/ended recently); blank checks run locally on it.
 MISSED_ITEMS = 'Filter(Filter(AvenueBookings, Status.Value = "Approved", StartUtc <= Now(), EndUtc >= DateAdd(Now(), -12, TimeUnit.Hours)) As b, !IsBlank(b.MissedCheckInAt) && IsBlank(b.OutreachAt) && IsBlank(LookUp(AvenueCheckIns, BookingId = b.BookingId && Kind.Value = "Entry")))'
@@ -277,7 +788,13 @@ EPERIOD = ('With({u: DateAdd(Now(), TimeZoneOffset(Now()), TimeUnit.Minutes)}, W
            'Text(DateAdd(u, -If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5), TimeUnit.Hours), "yyyy-mm")))')
 
 
+_CONV = json.loads(os.environ.get('CONV_TEST', '{}'))   # per screen file: extra arguments for conv_write (pre/post/skip/subs)
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'v2conv.py'), encoding='utf-8').read())
+
 # ---------- Dashboard (Screen3) ----------
+# Member asked to cancel (Approved, under 24 h) or to withdraw a request still waiting (Pending): both set CancelRequestedAt.
+CANCEL_ASKED = 'CountRows(Filter(AvenueBookings, Status.Value = "Approved" || Status.Value = "Pending", !IsBlank(CancelRequestedAt)))'
+REFRESH_BOOKINGS = 'Refresh(AvenueBookings); Refresh(AvenueBookingRequests); Refresh(AvenueCalendar)'
 monthHours = 'With({p: ' + EPERIOD + '}, Coalesce(Sum(Filter(AvenueHoursLedger, Period = p), Hours), 0))'
 Y0 = cy('Screen3')
 # KPI strip. [PROPOSED] windows: "starting soon" = within 2 hours; "ending soon" = within the facility's CheckoutAlertMinutes (empty = 0).
@@ -288,84 +805,140 @@ kpis = [
     ('Conflicts', PENDING_CONFLICTS, '"pending requests that clash"', 'Screen1', None),
     ('Starting soon', 'CountRows(Filter(AvenueBookings, Status.Value = "Approved", StartUtc >= Now(), StartUtc <= DateAdd(Now(), 2, TimeUnit.Hours)))', '"approved, within 2 hours"', 'Screen19', INK),
     ('Ending soon', 'CountRows(Filter(AvenueBookings, Status.Value = "Approved", StartUtc <= Now(), EndUtc >= Now(), EndUtc <= DateAdd(Now(), ' + ENDM + ', TimeUnit.Minutes)))', '"in progress, ending within " & ' + ENDM + ' & " min"', 'Screen2', INK)]
-parts = nav('d', 'Screen3', 'Dashboard')
-for i, (cap, val, sub, target, colr) in enumerate(kpis):
-    x = 24 + i * 332
-    parts.append(button(f'dKpi{i}', '', x, Y0, 316, 104, f'Navigate({target})', Fill=GLASS, HoverFill='RGBA(255,255,255,0.86)', PressedFill=MUTEDTINT, BorderColor=GLASS_EDGE, HoverBorderColor=OLIVE, BorderThickness=1, Text='""', RadiusTopLeft=14, RadiusTopRight=14, RadiusBottomLeft=14, RadiusBottomRight=14))
-    parts.append(label(f'dKpiCap{i}', f'"{cap}"', x + 20, Y0 + 12, 276, 24, Size=12, FontWeight='FontWeight.Bold', Color=SUBTLE, OnSelect=f'Navigate({target})'))
-    parts.append(label(f'dKpiVal{i}', val, x + 20, Y0 + 36, 276, 44, Size=32, FontWeight='FontWeight.Bold',
-                       Color=colr or f'If(Value(Self.Text) > 0, {BAD}, {OKTEXT})', OnSelect=f'Navigate({target})'))
-    parts.append(label(f'dKpiSub{i}', sub, x + 20, Y0 + 76, 276, 22, Size=11, Color=SUBTLE, OnSelect=f'Navigate({target})'))
-# Operations panel: the other counters, one row each.
-ops = [
-    ('Approved, next 7 days', 'CountRows(Filter(AvenueBookings, Status.Value = "Approved", StartUtc >= Now(), StartUtc <= DateAdd(Now(), 7, TimeUnit.Days)))', 'Screen2'),
-    ('Asked to cancel (under 24 h)', 'CountRows(Filter(AvenueBookings, Status.Value = "Approved", !IsBlank(CancelRequestedAt)))', 'Screen2'),
-    ('Hours used this month', f'Text(Round({monthHours}, 1))', 'Screen3'),
-    ('Documents expired (not renewed)', 'CountRows(Filter(AvenueMemberDocuments, DocStatus.Value = "Expired", IsBlank(SupersededBy)))', 'Screen4'),
-    ('Documents expiring (30 days)', 'CountRows(Filter(AvenueMemberDocuments, DocStatus.Value = "Expiring", IsBlank(SupersededBy)))', 'Screen4'),
-    ('Documents to verify', 'CountRows(Filter(AvenueMemberDocuments, Verified = false))', 'Screen4'),
-    ('Failed checklists to follow up (7 days)', 'CountRows(Filter(AvenueCheckIns, AllPassed = false, IsBlank(ResolvedAt), SubmittedAt >= DateAdd(Now(), -7, TimeUnit.Days)))', 'Screen5'),
-    ('Missed entry checklists, open', MISSED_COUNT, 'Screen5'),
-    ('Exit checklists overdue, open', EXITS_COUNT, 'Screen5'),
-    ('Compliance cases to review', 'CountRows(Filter(AvenueComplianceCases, FacilityId = ' + FAC + ', Status.Value = "Open"))', 'Screen4'),
-    ('Booking holds active', 'CountRows(Filter(AvenueComplianceCases, FacilityId = ' + FAC + ', Active = true))', 'Screen4'),
-    ('Active members', 'CountRows(Filter(AvenueMembers, FacilityId = ' + FAC + ', Status.Value = "Active"))', 'Screen8'),
-    ('Applicants waiting (onboarding or invite)', 'CountRows(Filter(AvenueApplicants, FacilityId = ' + FAC + ', Stage.Value = "Onboarding" || Stage.Value = "InviteNeeded"))', 'Screen16'),
-    ('Invoices overdue', 'CountRows(Filter(AvenueInvoices, FacilityId = ' + FAC + ', Status.Value = "open", DueDate < Today()))', 'Screen13'),
-    ('Staff alert e-mail', 'If(IsBlank(' + S_FAC + '.StaffAlertEmail), "Not set", "Set")', 'Screen10'),
-]
-parts.append(panel('dPanelOps', 24, Y0 + 120, 640, 52 + 32 * len(ops) + 8))
-parts.append(head('dOpsHead', '"Operations"', 44, Y0 + 130, 400))
-for i, (cap, val, target) in enumerate(ops):
-    y = Y0 + 120 + 52 + i * 32
-    parts.append(button(f'dOp{i}', '', 32, y, 624, 32, f'Navigate({target})', Fill=CLEAR, HoverFill=_c('f1f3e4'), PressedFill=MUTEDTINT, BorderThickness=0, Text='""', RadiusTopLeft=6, RadiusTopRight=6, RadiusBottomLeft=6, RadiusBottomRight=6))
-    parts.append(label(f'dOpCap{i}', f'"{cap}"', 44, y + 4, 440, 24, Size=12, OnSelect=f'Navigate({target})'))
-    parts.append(label(f'dOpVal{i}', val, 500, y + 4, 148, 24, Size=13, FontWeight='FontWeight.Bold', Align='Align.Right', OnSelect=f'Navigate({target})'))
-yb = Y0 + 120 + 52 + 32 * len(ops) + 24
-parts.append(button('dRefresh', 'Refresh data', 24, yb, 160, 40,
-    'Refresh(AvenueBookings); Refresh(AvenueHoursLedger); Refresh(AvenueMemberDocuments); Refresh(AvenueCheckIns); Refresh(AvenueMembers); Refresh(AvenueFacilities); Refresh(AvenuePlans); Refresh(AvenueApplicants); Refresh(AvenueInvoices); Set(varRefreshed, Now())'))
-parts.append(label('dRefreshed', '"Figures as of " & If(IsBlank(varRefreshed), "when the app was opened (press Refresh data to update)", Text(varRefreshed, "h:mm:ss AM/PM"))', 196, yb + 8, 468, 24, Size=11, Color=SUBTLE))
-parts.append(panel('dPanelHours', 680, Y0 + 120, 662, 200))
-parts.append(head('dHoursHead', '"Hours used this month, by member"', 700, Y0 + 130, 620))
-parts.append(gallery('dHoursGal',
-    'With({p: ' + EPERIOD + '}, SortByColumns(AddColumns(GroupBy(Filter(AvenueHoursLedger, Period = p), MemberId, Rows), Total, Sum(Rows, Hours)), "Total", SortOrder.Descending))',
-    688, Y0 + 172, 646, 140, 40,
-    [child('dHoursMember', 'Coalesce(LookUp(AvenueMembers, MemberId = ThisItem.MemberId).BusinessName, If(IsBlank(Find("@", ThisItem.MemberId)), ThisItem.MemberId, Left(ThisItem.MemberId, Find("@", ThisItem.MemberId) - 1)))', 8, 6, 330, 28),
-     child('dHoursTotal', 'Text(Round(ThisItem.Total, 1)) & " h"', 340, 6, 90, 28, Align='Align.Right'),
-     child('dHoursOver', 'With({pl: LookUp(AvenuePlans, PlanId = LookUp(AvenueMembers, MemberId = ThisItem.MemberId).PlanId)}, If(IsBlank(pl), "plan hours not set", If(ThisItem.Total > pl.MonthlyHours, "about " & Text(Round(ThisItem.Total - pl.MonthlyHours, 1)) & " h over", "within plan")))', 440, 6, 190, 28, Size=11,
-           Color=f'If(Right(Self.Text, 4) = "over", {BAD}, {SUBTLE})')]))
-parts.append(panel('dPanelEq', 680, Y0 + 336, 662, 52 + 32 * len(ops) + 8 - 216))
-parts.append(head('dEquipHead', '"Equipment, booked hours this month"', 700, Y0 + 346, 620))
-# Inner Filter (delegable) = approved bookings this month; the substring match on EquipmentIds runs locally on that set.
-parts.append(gallery('dEquipGal',
-    'ForAll(Filter(AvenueEquipment, FacilityId = ' + FAC + ', Active = true) As q, {Id: q.EquipmentId, Name: q.Title, Cat: q.Category.Value, Photo: q.PhotoUrl, Hours: Sum(Filter(Filter(AvenueBookings, Status.Value = "Approved", StartUtc >= DateValue(Text(Today(), "yyyy-mm") & "-01")), q.EquipmentId in EquipmentIds), DateDiff(StartUtc, EndUtc, TimeUnit.Minutes) / 60)})',
-    688, Y0 + 388, 646, 52 + 32 * len(ops) + 8 - 216 - 60, 40,
-    thumb('dEq', 'ThisItem.Photo', 'ThisItem.Cat', 8, 6, 28) +
-    [child('dEquipId', 'ThisItem.Name', 48, 6, 400, 28), child('dEquipHours', 'Text(Round(ThisItem.Hours, 1)) & " h"', 460, 6, 170, 28, Align='Align.Right')]))
-parts.append(hint('dNote', '"Overage is shown in hours (hours used minus the plan\'s monthly hours), an estimate. Money amounts need the extra-hour rate (Q-04) and Stripe. Month = facility (Eastern) month."', 24, yb + 48, 640, 40))
-# ---- Recent requests (order-list style) ----
-YR = max(Y0 + 692, yb + 100)
-parts.append(panel('dPanelRecent', 24, YR, 1318, 60 + 9 * 46 + 12))
-parts.append(head('dRecentHead', '"Recent requests"', 44, YR + 12, 600))
-parts.append(hint('dRecentSub', '"Latest 8 by request time. Select Bookings to decide or review."', 700, YR + 16, 620, 24, Align='Align.Right'))
-parts.append(label('dRecCol0', '"MEMBER"', 52, YR + 52, 260, 20, Size=10, FontWeight='FontWeight.Bold', Color=SUBTLE))
-parts.append(label('dRecCol1', '"WHEN (EASTERN)"', 332, YR + 52, 300, 20, Size=10, FontWeight='FontWeight.Bold', Color=SUBTLE))
-parts.append(label('dRecCol2', '"SPACE"', 652, YR + 52, 160, 20, Size=10, FontWeight='FontWeight.Bold', Color=SUBTLE))
-parts.append(label('dRecCol3', '"STATUS"', 832, YR + 52, 160, 20, Size=10, FontWeight='FontWeight.Bold', Color=SUBTLE))
-parts.append(gallery('dRecentGal', 'FirstN(SortByColumns(AvenueBookings, "RequestedAt", SortOrder.Descending), 8)', 32, YR + 76, 1294, 8 * 46, 46,
-    [child('dRecMember', 'Coalesce(LookUp(AvenueMembers, MemberId = ThisItem.MemberId).BusinessName, ThisItem.MemberId)', 12, 10, 270, 26, Size=13, FontWeight='FontWeight.Semibold'),
-     child('dRecWhen', f_when('ThisItem.StartUtc', 'ThisItem.EndUtc'), 300, 10, 300, 26, Size=12),
-     child('dRecSpace', 'If(ThisItem.Space.Value = "Whole facility", "Whole kitchen", ThisItem.Space.Value)', 620, 10, 160, 26, Size=12),
-     status_chip('dRecChip', 'ThisItem.Status.Value', 800, 11, 140, 24)]))
-write('dashboard.pa.yaml', parts)
+_DY, _VIS = 0, None
+# v2 layout (2 Dec 2026): four action figures, "Needs attention" (only non-zero items; zero items folded into one "All clear" line),
+# recent requests and hours this month. The counters are the same formulas as before; they are collected once per screen show into colAtt.
+# Not on this screen any more (Insights / Reports show them): approved next 7 days, active members, equipment hours; hours used is in the Hours card header.
+ATT = [  # caption, sub-line, count formula, target screen number, icon, tone
+    ('Asked to cancel or withdraw', 'Members waiting for an answer', CANCEL_ASKED, 1, 'calendar_cancel', 'wait'),
+    ('Documents expired', 'Not renewed · bookings blocked', 'CountRows(Filter(AvenueMemberDocuments, DocStatus.Value = "Expired", IsBlank(SupersededBy)))', 4, 'document_error', 'bad'),
+    ('Documents expiring', 'Within 30 days', 'CountRows(Filter(AvenueMemberDocuments, DocStatus.Value = "Expiring", IsBlank(SupersededBy)))', 4, 'document_error', 'wait'),
+    ('Documents to verify', 'Uploaded, not yet checked', 'CountRows(Filter(AvenueMemberDocuments, Verified = false))', 4, 'document_checkmark', 'wait'),
+    ('Failed checklists to follow up', 'Last 7 days', 'CountRows(Filter(AvenueCheckIns, AllPassed = false, IsBlank(ResolvedAt), SubmittedAt >= DateAdd(Now(), -7, TimeUnit.Days)))', 5, 'clipboard_error', 'bad'),
+    ('Missed entry checklists', 'Staff to follow up', MISSED_COUNT, 5, 'door_arrow_left', 'wait'),
+    ('Exit checklists overdue', 'Staff to follow up', EXITS_COUNT, 5, 'door_arrow_right', 'wait'),
+    ('Compliance cases to review', 'Open cases', 'CountRows(Filter(AvenueComplianceCases, FacilityId = ' + FAC + ', Status.Value = "Open"))', 4, 'shield_error', 'bad'),
+    ('Booking holds active', 'Members who cannot book', 'CountRows(Filter(AvenueComplianceCases, FacilityId = ' + FAC + ', Active = true))', 4, 'lock_closed', 'wait'),
+    ('Applicants waiting', 'Onboarding or invite', 'CountRows(Filter(AvenueApplicants, FacilityId = ' + FAC + ', Stage.Value = "Onboarding" || Stage.Value = "InviteNeeded"))', 16, 'person_add', 'wait'),
+    ('Invoices overdue', 'Past the due date', 'CountRows(Filter(AvenueInvoices, FacilityId = ' + FAC + ', Status.Value = "open", DueDate < Today()))', 13, 'receipt_money', 'bad'),
+    ('Staff alert e-mail not set', 'Settings › E-mail', 'If(IsBlank(' + S_FAC + '.StaffAlertEmail), 1, 0)', 10, 'mail_warning', 'wait')]
+ATT_COLLECT = 'ClearCollect(colAtt, ' + ', '.join('{Cap: "' + c + '", Sub: "' + s + '", N: ' + n + ', T: ' + str(t) + ', Ic: "' + ic + '", Tone: "' + tn + '"}' for c, s, n, t, ic, tn in ATT) + ')'
+ATT_GO = 'Switch(ThisItem.T, ' + ', '.join(f'{t}, Navigate(Screen{t})' for t in sorted({a[3] for a in ATT})) + ')'
+D_REFRESH = ('Refresh(AvenueBookings); Refresh(AvenueHoursLedger); Refresh(AvenueMemberDocuments); Refresh(AvenueCheckIns); Refresh(AvenueMembers); Refresh(AvenueFacilities); '
+             'Refresh(AvenuePlans); Refresh(AvenueApplicants); Refresh(AvenueInvoices); Refresh(AvenueComplianceCases); ' + ATT_COLLECT + '; Set(varRefreshed, Now())')
+ATT_ICON = ('Switch(ThisItem.Ic, ' + ', '.join(f'"{a}", If(ThisItem.Tone = "bad", {icon_uri(a, "bad")}, {icon_uri(a, "wait")})' for a in sorted({x[4] for x in ATT})) + ')')
+ATT_FILL = f'If(ThisItem.Tone = "bad", {BADTINT}, {WAITTINT})'
 
-# ---------- Insights (Screen20): native analytics, no extra licence. Power BI for B Street: docs/POWER_BI.md ----------
-Y1 = cy('Screen20')
-parts = nav('ix', 'Screen20', 'Insights')
-bar = lambda n, mx, w: f'Max(4, Min({w}, ThisItem.N * {w} / Max(1, {mx})))'
-MS = 'Date(Year(Today()), Month(Today()), 1)'
+KP = [  # caption (wide), caption (phone), value, target, icon, tone, value colour rule
+    ('"Waiting for approval"', '"Waiting"', kpis[0][1], 'Screen1', 'hourglass_half', 'wait', None),
+    ('"Conflicts"', '"Conflicts"', kpis[1][1], 'Screen1', 'warning', None, 'conf'),
+    ('"Starting in 2 hours"', '"Starting in 2 h"', kpis[2][1], 'Screen19', 'calendar_clock', 'teal', None),
+    ('"Ending in " & ' + ENDM + ' & " min"', '"Ending soon"', kpis[3][1], 'Screen2', 'clock', 'teal', None)]
+KW = f'If({PHONE}, 150, 240)'
+KPER = f'If(dKpis.Width >= 4 * {KW} + 3 * 16, 4, dKpis.Width >= 2 * {KW} + 16, 2, 1)'        # cards per line: 4, 2 or 1 (never 3 + 1)
+KMIN = f'RoundDown((dKpis.Width - ({KPER} - 1) * 16) / {KPER}, 0) - 1'
+kp_cards = []
+for i, (cw, cp, val, tgt, ic, tone, vc) in enumerate(KP):
+    go = f'Navigate({tgt})'
+    if vc == 'conf':
+        circ = icirc(f'dKc{i}', ic, uri=f'If(Value(dKv{i}.Text) > 0, {icon_uri("warning", "bad")}, {icon_uri("checkmark_circle", "ok")})',
+                     fill=f'If(Value(dKv{i}.Text) > 0, {BADTINT}, {TINT["ok"]})', vis='!(' + PHONE + ')')
+    else:
+        circ = icirc(f'dKc{i}', ic, tone, vis='!(' + PHONE + ')')
+    kp_cards.append(card(f'dK{i}', [
+        circ,
+        box(f'dKt{i}', [txt(f'dKv{i}', val, pt=PT['fig'], bold=True, color=f'If(Value(Self.Text) > 0, {BAD}, {TEXT})' if vc else TEXT, one_line=True, onselect=go),
+                        txt(f'dKl{i}', f'If({PHONE}, {cp}, {cw})', pt=PT['small'], color=SUBTLE, onselect=go)], d='v', fp=1),
+        img(f'dKgo{i}', 'chevron_right', 'teal', 20, onselect=go, vis='!(' + PHONE + f') && Value(dKv{i}.Text) > 0') if i == 0 else None],
+        d='h', gap=16, pad=(f'If({PHONE}, 12, 16)', f'If({PHONE}, 16, 20)', f'If({PHONE}, 12, 16)', f'If({PHONE}, 16, 20)'), fp=1, minw=KMIN,
+        h=f'If({PHONE}, 24, 32) + Max(If(dKc{i}.Visible, 40, 0), dKt{i}.Height' + (f', If(dKgo{i}.Visible, 20, 0)' if i == 0 else '') + ')'))
+    if i == 0: kp_cards[-1].props.update(BorderColor=CITRUS, BorderThickness=2)
+KROW_LINES = f'(4 / {KPER})'
+kpis_row = box('dKpis', kp_cards, d='h', gap=16, wrap=True, items='Start',
+               h=f'{KROW_LINES} * Max(dK0.Height, dK1.Height, dK2.Height, dK3.Height) + ({KROW_LINES} - 1) * 16')
+
+att_card = card('dAtt', [
+    box('dAttH', [txt('dAttT', '"Needs attention"', pt=PT['h3'], bold=True, fp=1),
+                  txt('dAttN', 'CountRows(Filter(colAtt, N > 0)) & If(CountRows(Filter(colAtt, N > 0)) = 1, " item", " items")', pt=PT['small'], color=SUBTLE, one_line=True, w=80, align='Right')],
+        d='h', gap=12, pad=(16, 24, 16, 24)),
+    rule('dAttL'),
+    gal('dAttG', 'Filter(colAtt, N > 0)', 64, [
+        *gcirc('dAttC', ATT_ICON, ATT_FILL, 24, 12),
+        gtxt('dAttCap', 'ThisItem.Cap', 80, 12, 'Parent.TemplateWidth - 80 - 60', bold=True),
+        gtxt('dAttSub', 'ThisItem.Sub', 80, 34, 'Parent.TemplateWidth - 80 - 60', pt=PT['small'], color=SUBTLE),
+        gtxt('dAttVal', 'If(ThisItem.Cap = "Staff alert e-mail not set", "!", Text(ThisItem.N))', 'Parent.TemplateWidth - 56', 18, 32, pt=15, bold=True, align='Right')],
+        onselect=ATT_GO, vis='CountRows(Filter(colAtt, N > 0)) > 0'),
+    box('dAttOk', [icirc('dAttOkC', 'checkmark_circle', 'ok'),
+                   txt('dAttOkT', 'If(CountRows(Filter(colAtt, N > 0)) = 0, "All clear: nothing needs attention.", "All clear: " & Lower(Concat(Filter(colAtt, N = 0), Cap, ", ")) & ".")',
+                       pt=PT['small'], color=SUBTLE, fp=1)],
+        d='h', gap=12, pad=(12, 24, 12, 24), fill=_c('FAFBFC'), vis='CountRows(Filter(colAtt, N = 0)) > 0'),
+    box('dAttLd', [txt('dAttLdT', '"Counting…"', pt=PT['small'], color=SUBTLE)], d='v', pad=(12, 24, 12, 24), vis='CountRows(colAtt) = 0')],
+    d='v', fp=1, minw=f'If({PHONE}, 200, 400)')
+
+RECENT = 'FirstN(SortByColumns(AvenueBookings, "RequestedAt", SortOrder.Descending), 8)'
+NARROW = 'dRec.Width < 600'
+WIDE = f'!({NARROW})'
+TW = 'Parent.TemplateWidth'
+COLW = f'({TW} - 48 - 140 - 32)'
+TN = f'{TW} < 600'
+rec_card = card('dRec', [
+    box('dRecH', [txt('dRecT', '"Recent requests"', pt=PT['h3'], bold=True, fp=1),
+                  btn('dRecGo', 'Open Bookings', 'Navigate(Screen1)', kind='out', h=32)], d='h', gap=12, pad=(12, 24, 12, 24)),
+    rule('dRecL'),
+    box('dRecCols', [txt('dRc0', '"Member"', pt=PT['small'], bold=True, color=SUBTLE, one_line=True, fp=3),
+                     txt('dRc1', '"When"', pt=PT['small'], bold=True, color=SUBTLE, one_line=True, fp=4),
+                     txt('dRc2', '"Status"', pt=PT['small'], bold=True, color=SUBTLE, one_line=True, w=140)],
+        d='h', gap=16, pad=(8, 24, 8, 24), vis=WIDE),
+    rule('dRecL2', vis=WIDE),
+    gal('dRecG', RECENT, f'If({NARROW}, 64, 48)', [
+        gtxt('dRgM', 'Coalesce(LookUp(AvenueMembers, MemberId = ThisItem.MemberId).BusinessName, ThisItem.MemberId)', 24, f'If({TN}, 12, 14)',
+             f'If({TN}, {TW} - 24 - 24 - 140 - 16, Round({COLW} * 3 / 7, 0))', bold=True),
+        gtxt('dRgW', f_when('ThisItem.StartUtc', 'ThisItem.EndUtc'), f'If({TN}, 24, 24 + Round({COLW} * 3 / 7, 0) + 16)', f'If({TN}, 36, 14)',
+             f'If({TN}, {TW} - 48, Round({COLW} * 4 / 7, 0))', pt=f'If({TN}, {PT["small"]}, {PT["body"]})', color=f'If({TN}, {SUBTLE}, {TEXT})'),   # narrow: full width under the name
+        gpill('dRgS', 'Switch(ThisItem.Status.Value, "Pending", "Waiting", ThisItem.Status.Value)',
+              'Switch(ThisItem.Status.Value, "Pending", "wait", "Approved", "ok", "Declined", "bad", "mute")', ['Waiting', 'Approved', 'Declined', 'Cancelled', 'No-show credited'],
+              f'If({TN}, {TW} - 24 - Self.Width, {TW} - 24 - 140)', f'If({TN}, 10, 12)')],
+        onselect='Navigate(Screen1)'),
+    box('dRecEB', [txt('dRecE', '"No requests yet."', pt=PT['small'], color=SUBTLE)], d='v', pad=(12, 24, 12, 24), vis='CountRows(dRecG.AllItems) = 0')],
+    d='v')
+
+HOURS = 'With({p: ' + EPERIOD + '}, SortByColumns(AddColumns(GroupBy(AddColumns(Filter(AvenueHoursLedger, Period = p), Mid, Lower(MemberId)), Mid, Rows), Total, Sum(Rows, Hours)), "Total", SortOrder.Descending))'
+PLAN_OF = 'LookUp(AvenuePlans, PlanId = LookUp(AvenueMembers, MemberId = ThisItem.Mid).PlanId).MonthlyHours'
+BAR_FILL = f'If(IsBlank({PLAN_OF}), {_c("8A919C")}, ThisItem.Total > {PLAN_OF}, {BAD}, {INK})'
+RND4 = dict(RadiusTopLeft=4, RadiusTopRight=4, RadiusBottomLeft=4, RadiusBottomRight=4)
+hrs_card = card('dHrs', [
+    box('dHrsH', [txt('dHrsT', '"Hours this month"', pt=PT['h3'], bold=True, fp=1),
+                  txt('dHrsN', 'Text(Round(' + monthHours + ', 1)) & " h used"', pt=PT['small'], color=SUBTLE, one_line=True, w=110, align='Right')], d='h', gap=12, pad=(12, 24, 12, 24)),
+    rule('dHrsL'),
+    gal('dHrsG', HOURS, 44, [
+        gtxt('dHgM', 'Coalesce(LookUp(AvenueMembers, MemberId = ThisItem.Mid).BusinessName, If(IsBlank(Find("@", ThisItem.Mid)), ThisItem.Mid, Left(ThisItem.Mid, Find("@", ThisItem.Mid) - 1)))',
+             24, 12, f'Round(({TW} - 48) * 0.32, 0)', bold=True),
+        El('dHgTrack', 'Classic/Button', dict({'Text': '""', 'DisplayMode': 'DisplayMode.Disabled', 'X': f'24 + Round(({TW} - 48) * 0.32, 0) + 12', 'Y': 18,
+                                               'Width': f'{TW} - 48 - Round(({TW} - 48) * 0.32, 0) - 12 - 124', 'Height': 8, 'Fill': LINE, 'DisabledFill': LINE, 'BorderThickness': 0}, **RND4)),
+        El('dHgBar', 'Classic/Button', dict({'Text': '""', 'DisplayMode': 'DisplayMode.Disabled', 'X': 'dHgTrack.X', 'Y': 18, 'Height': 8, 'BorderThickness': 0,
+                                             'Width': f'Max(8, Round(dHgTrack.Width * Min(1, ThisItem.Total / Max(0.1, Coalesce({PLAN_OF}, ThisItem.Total))), 0))',
+                                             'Fill': BAR_FILL, 'DisabledFill': BAR_FILL}, **RND4)),
+        gtxt('dHgV', f'Text(Round(ThisItem.Total, 1)) & If(IsBlank({PLAN_OF}), " h · no plan", " of " & {PLAN_OF} & " h")', f'{TW} - 24 - 112', 12, 112,
+             pt=PT['small'], color=f'If(!IsBlank({PLAN_OF}) && ThisItem.Total > {PLAN_OF}, {BAD}, {SUBTLE})', align='Right')]),
+    box('dHrsEB', [txt('dHrsE', '"No hours booked this month."', pt=PT['small'], color=SUBTLE)], d='v', pad=(12, 24, 0, 24), vis='CountRows(dHrsG.AllItems) = 0'),
+    box('dHrsFB', [txt('dHrsF', '"Hours follow the facility month (Eastern). A red bar is over the plan\'s monthly hours."', pt=PT['small'], color=SUBTLE)], d='v', pad=(12, 24, 16, 24))],
+    d='v')
+right_col = box('dRight', [rec_card, hrs_card], d='v', gap=24, fp=1, minw=f'If({PHONE}, 200, 400)')
+TWO = f'dCols.Width >= 2 * If({PHONE}, 200, 400) + 24'
+cols = box('dCols', [att_card, right_col], d='h', gap=24, wrap=True, items='Start',
+           h=f'If({TWO}, Max(dAtt.Height, dRight.Height), dAtt.Height + 24 + dRight.Height)')
+as_of = [txt('dAsOf', '"Your time zone · figures as of " & If(IsBlank(varRefreshed), "opening", Text(varRefreshed, "h:mm AM/PM"))', pt=PT['small'], color=SUBTLE, one_line=True,
+             w=tpx('Your time zone · figures as of 12:59 PM', PT['small']) + 8, align='Right', vis='!(' + PHONE + ')'),
+         box('dRefB', [img('dRefI', 'arrow_sync', 'teal', 18, onselect=D_REFRESH)], d='h', justify='Center', items='Center', fill=SURFACE, border=True, r=16, w=32, h=32)]
+root = shell_v2('d', 'Screen3', 'Dashboard', [kpis_row, cols], right=as_of)
+tmD = ctl('tm_dashboard', 'Timer', {'Duration': 300, 'AutoStart': 'true', 'Repeat': 'false', 'Visible': 'false', 'X': 0, 'Y': 0, 'Width': 10, 'Height': 10,
+                                     'OnTimerEnd': ON_SHOW['dashboard'] + '; ' + ATT_COLLECT})
+write_v2('dashboard.pa.yaml', root, [tmD])
+
+# ---------- Insights (Screen20), UI v2 (2 Dec 2026): flat; figures, then four bar lists. Power BI for B Street: docs/POWER_BI.md ----------
+MS = E_MDAY                                   # facility month, as dates (for date-only columns such as DueDate)
 NM = 'DateAdd(' + MS + ', 1, TimeUnit.Months)'
-MONTH_APPROVED = 'Filter(AvenueBookings, Status.Value = "Approved", StartUtc >= ' + MS + ', StartUtc < ' + NM + ')'
+MONTH_APPROVED = 'With({ms: ' + E_MS + ', nm: ' + E_NM + '}, Filter(AvenueBookings, Status.Value = "Approved", StartUtc >= ms, StartUtc < nm))'
 ACTIVE_M = 'Filter(AvenueMembers, FacilityId = ' + FAC + ', Status.Value = "Active")'
 PLAN_H = 'Sum(ForAll(' + ACTIVE_M + ' As m, {V: Coalesce(LookUp(AvenuePlans, PlanId = m.PlanId).MonthlyHours, 0)}), V)'
 def cnt(st): return 'CountRows(Filter(AvenueBookings, Status.Value = "' + st + '"))'
@@ -377,58 +950,58 @@ ik = [
     ('Plan hours available', 'Text(' + PLAN_H + ') & " h"', 'active members, per month'),
     ('Utilisation', 'With({ph: ' + PLAN_H + '}, If(ph = 0, "n/a", Text(Round(100 * ' + monthHours + ' / ph, 0)) & "%"))', 'hours used / plan hours'),
     ('Active members', 'CountRows(' + ACTIVE_M + ')', 'on a plan today'),
-    ('Members who booked', 'With({p: ' + EPERIOD + '}, Text(CountRows(GroupBy(Filter(AvenueHoursLedger, Period = p), MemberId, Rows))) & " of " & Text(CountRows(' + ACTIVE_M + ')))', 'this month'),
+    # Numerator = active members with a ledger row this facility month (same set as the denominator; e-mails compared lower-cased).
+    ('Members who booked', 'With({p: ' + EPERIOD + '}, With({ids: ForAll(Distinct(Filter(AvenueHoursLedger, Period = p), Lower(MemberId)), Value)}, Text(CountRows(Filter(' + ACTIVE_M + ' As m, Lower(m.MemberId) in ids))) & " of " & Text(CountRows(' + ACTIVE_M + '))))', 'active members, this month'),
     ('Average booking', 'With({r: ' + MONTH_APPROVED + '}, If(CountRows(r) = 0, "n/a", Text(Round(Sum(r, DateDiff(StartUtc, EndUtc, TimeUnit.Minutes)) / 60 / CountRows(r), 1)) & " h"))', 'length this month'),
     ('Approval rate', 'With({a: ' + cnt('Approved') + ', d: ' + cnt('Declined') + '}, If(a + d = 0, "n/a", Text(Round(100 * a / (a + d), 0)) & "%"))', 'approved of decided'),
     ('Cancel rate', 'With({a: CountRows(AvenueBookings), d: ' + cnt('Cancelled') + '}, If(a = 0, "n/a", Text(Round(100 * d / a, 0)) & "%"))', 'of all requests'),
-    ('Late cancel requests', 'CountRows(Filter(AvenueBookings, !IsBlank(CancelRequestedAt)))', 'under 24 h, to decide')]
-for i, (cap, val, sub) in enumerate(ik):
-    x = 24 + (i % 6) * 222
-    y = Y1 + (i // 6) * 96
-    parts.append(panel(f'ixKpiP{i}', x, y, 208, 84))
-    parts.append(label(f'ixKpiCap{i}', f'"{cap}"', x + 14, y + 8, 182, 18, Size=11, FontWeight='FontWeight.Bold', Color=SUBTLE))
-    parts.append(label(f'ixKpiVal{i}', val, x + 14, y + 26, 182, 34, Size=24, FontWeight='FontWeight.Bold', Color=INK))
-    parts.append(label(f'ixKpiSub{i}', f'"{sub}"', x + 14, y + 62, 182, 16, Size=10, Color=SUBTLE))
-Y2 = Y1 + 192 + 12
-PH = 232
-parts.append(panel('ixPanelWeek', 24, Y2, 640, PH))
-parts.append(head('ixWeekHead', '"Approved bookings, next 7 days"', 44, Y2 + 8, 600, size=14))
-parts.append(gallery('ixWeekGal',
-    'ForAll(Sequence(7) As q, {D: DateAdd(Today(), q.Value - 1, TimeUnit.Days), N: CountRows(Filter(AvenueBookings, Status.Value = "Approved", StartUtc >= DateAdd(Today(), q.Value - 1, TimeUnit.Days), StartUtc < DateAdd(Today(), q.Value, TimeUnit.Days)))})',
-    32, Y2 + 40, 624, PH - 48, 25,
-    [child('ixWkDay', 'Text(ThisItem.D, "ddd d mmm")', 8, 2, 110, 20, Size=11, Color=SUBTLE),
-     child('ixWkBar', '""', 128, 6, 20, 12, Width=bar('N', '6', 380), Fill=f'If(ThisItem.N > 0, {OLIVE}, {BORDER})'),
-     child('ixWkN', 'Text(ThisItem.N)', 540, 2, 70, 20, Size=11, FontWeight='FontWeight.Bold', Align='Align.Right')]))
-parts.append(panel('ixPanelMix', 680, Y2, 662, PH))
-parts.append(head('ixMixHead', '"Requests by status"', 700, Y2 + 8, 620, size=14))
-parts.append(gallery('ixMixGal',
+    ('Cancel / withdraw asks', CANCEL_ASKED, 'members asking, to decide')]
+IKW = f'If({PHONE}, 150, 170)'
+IKPER = f'If(ixKp.Width >= 6 * {IKW} + 80, 6, ixKp.Width >= 4 * {IKW} + 48, 4, ixKp.Width >= 3 * {IKW} + 32, 3, ixKp.Width >= 2 * {IKW} + 16, 2, 1)'
+IKMIN = f'RoundDown((ixKp.Width - ({IKPER} - 1) * 16) / {IKPER}, 0) - 1'
+ix_tiles = [box(f'ixKpi{i}', [txt(f'ixKpiCap{i}', f'"{cap}"', pt=PT['small'], bold=True, color=SUBTLE),
+                              txt(f'ixKpiVal{i}', val, pt=PT['fig'], bold=True, color=INK, one_line=True),
+                              txt(f'ixKpiSub{i}', f'"{sub}"', pt=PT['small'], color=SUBTLE)], d='v', gap=2, pad=(12, 16, 12, 16), fill=SURFACE, r=12, border=True, fp=1, minw=IKMIN)
+            for i, (cap, val, sub) in enumerate(ik)]
+ix_kp = box('ixKp', ix_tiles, d='h', gap=16, wrap=True, items='Start',
+            h=f'(12 / {IKPER}) * Max(' + ', '.join(t.name + '.Height' for t in ix_tiles) + f') + (12 / {IKPER} - 1) * 16')
+
+
+def ix_bars(g, title, items, name_f, val_f, mx, fill, words_w=72):
+    """Heading + a list of rows: name (wraps), a bar sized against `mx`, the figure on the right. Items formula as before."""
+    TWV = 'Parent.TemplateWidth'
+    nw = f'Round(({TWV} - 24) * If({PHONE}, 0.42, 0.38), 0)'
+    trk = f'{TWV} - (12 + {nw} + 12) - 12 - {words_w} - 8'
+    bar = El(g + 'Bar', 'Classic/Button', dict({'Text': '""', 'DisplayMode': 'DisplayMode.Disabled', 'X': f'12 + {nw} + 12', 'Y': f'If({PHONE}, 24, 17)', 'Height': 10, 'BorderThickness': 0,
+                                                 'Width': f'Max(4, Min({trk}, ThisItem.N * {trk} / Max(1, {mx})))', 'Fill': fill, 'DisabledFill': fill}, **RND4))
+    rows = gal(g, items, f'If({PHONE}, 60, 44)', [
+        gtxt(g + 'Nm', name_f, 12, 12, nw, Wrap='true', AutoHeight='true', Height=lh(PT['body'])),
+        bar,
+        gtxt(g + 'V', val_f, f'{TWV} - 12 - {words_w}', 12, words_w, bold=True, align='Right')])
+    return flat(g + 'Sec', [txt(g + 'Hd', f'"{title}"', pt=PT['h3'], bold=True), rule(g + 'Ln'), rows,
+                            box(g + 'EB', [txt(g + 'E', '"Nothing to show."', pt=PT['small'], color=SUBTLE)], d='v', pad=(8, 0, 0, 0), vis=f'CountRows({g}.AllItems) = 0')], d='v', gap=8, fp=1, minw=f'If({PHONE}, 200, 300)')
+
+
+ix_wk = ix_bars('ixWeekGal', 'Approved bookings, next 7 days',
+    'With({td: ' + E_TODAY + '}, ForAll(Sequence(7) As q, With({d: DateAdd(td, q.Value - 1, TimeUnit.Days)}, With({s: ' + f_day_start('d') + ', e: ' + f_day_start('DateAdd(d, 1, TimeUnit.Days)') + '}, {D: d, N: CountRows(Filter(AvenueBookings, Status.Value = "Approved", StartUtc >= s, StartUtc < e))}))))',
+    'Text(ThisItem.D, "ddd d mmm")', 'Text(ThisItem.N)', '6', f'If(ThisItem.N > 0, {OLIVE}, {BORDER})')
+ix_mx = ix_bars('ixMixGal', 'Requests by status',
     'ForAll(Table({S: "Pending"}, {S: "Approved"}, {S: "Declined"}, {S: "Cancelled"}) As q, {S: q.S, N: CountRows(Filter(AvenueBookings, Status.Value = q.S))})',
-    688, Y2 + 40, 646, PH - 48, 42,
-    [child('ixMxName', 'ThisItem.S', 8, 8, 150, 26, Size=13),
-     child('ixMxBar', '""', 168, 14, 20, 14, Width=bar('N', '20', 380), Fill=f'If(ThisItem.S = "Approved", {OLIVE}, If(ThisItem.S = "Pending", {CITRUS}, If(ThisItem.S = "Declined", {BAD}, {SUBTLE})))'),
-     child('ixMxN', 'Text(ThisItem.N)', 556, 8, 70, 26, Size=14, FontWeight='FontWeight.Bold', Align='Align.Right')]))
-Y3 = Y2 + PH + 12
-parts.append(panel('ixPanelPlans', 24, Y3, 640, PH))
-parts.append(head('ixPlansHead', '"Active members by plan"', 44, Y3 + 8, 600, size=14))
-parts.append(gallery('ixPlansGal',
+    'ThisItem.S', 'Text(ThisItem.N)', '20', f'If(ThisItem.S = "Approved", {OLIVE}, If(ThisItem.S = "Pending", {CITRUS}, If(ThisItem.S = "Declined", {BAD}, {SUBTLE})))')
+ix_pl = ix_bars('ixPlansGal', 'Active members by plan',
     'ForAll(Filter(AvenuePlans, FacilityId = ' + FAC + ', Active = true) As q, {Name: q.Title, N: CountRows(Filter(AvenueMembers, FacilityId = ' + FAC + ', PlanId = q.PlanId, Status.Value = "Active"))})',
-    32, Y3 + 40, 624, PH - 48, 25,
-    [child('ixPlName', 'ThisItem.Name', 8, 2, 270, 20, Size=10),
-     child('ixPlBar', '""', 288, 6, 20, 12, Width=bar('N', '10', 270), Fill=OLIVE),
-     child('ixPlN', 'Text(ThisItem.N)', 560, 2, 50, 20, Size=11, FontWeight='FontWeight.Bold', Align='Align.Right')]))
-parts.append(panel('ixPanelEq', 680, Y3, 662, PH))
-parts.append(head('ixEqHead', '"Booked hours by equipment, last 30 days"', 700, Y3 + 8, 620, size=14))
-parts.append(gallery('ixEqGal',
-    'ForAll(Filter(AvenueEquipment, FacilityId = ' + FAC + ', Active = true, Kind.Value = "Equipment", Category.Value <> "Fridge") As q, {Name: q.Title, N: Sum(Filter(Filter(AvenueBookings, Status.Value = "Approved", StartUtc >= DateAdd(Today(), -30, TimeUnit.Days)), q.EquipmentId in Split(EquipmentIds, ";")), DateDiff(StartUtc, EndUtc, TimeUnit.Minutes)) / 60})',
-    688, Y3 + 40, 646, PH - 48, 25,
-    [child('ixEqName', 'ThisItem.Name', 8, 2, 320, 20, Size=10),
-     child('ixEqBar', '""', 336, 6, 20, 12, Width=bar('N', '20', 200), Fill=OLIVE),
-     child('ixEqN', 'Text(Round(ThisItem.N, 1)) & " h"', 560, 2, 70, 20, Size=11, FontWeight='FontWeight.Bold', Align='Align.Right')]))
-write('insights.pa.yaml', parts)
+    'ThisItem.Name', 'Text(ThisItem.N)', '10', OLIVE)
+ix_eq = ix_bars('ixEqGal', 'Booked hours by equipment, last 30 days',
+    'ForAll(Filter(AvenueEquipment, FacilityId = ' + FAC + ', Active = true, Kind.Value = "Equipment", Category.Value <> "Fridge") As q, {Name: q.Title, N: Sum(Filter(Filter(AvenueBookings, Status.Value = "Approved", StartUtc >= DateAdd(Now(), -30, TimeUnit.Days), StartUtc < Now()), q.EquipmentId in Split(EquipmentIds, ";")), DateDiff(StartUtc, EndUtc, TimeUnit.Minutes)) / 60})',
+    'ThisItem.Name', 'Text(Round(ThisItem.N, 1)) & " h"', '20', OLIVE)
+ix_r1 = rowcol('ixR1', [ix_wk, ix_mx], row_if='App.Width >= 900', gap=24, items_row='Start')
+ix_r2 = rowcol('ixR2', [ix_pl, ix_eq], row_if='App.Width >= 900', gap=24, items_row='Start')
+finish_v2('insights.pa.yaml', 'insights', 'zix', 'Screen20', 'Insights', [ix_kp, ix_r1, ix_r2])
 
 
 DANGER = dict(Fill=SURFACE, Color=BAD, BorderColor=BAD, BorderThickness=1, HoverFill=BADTINT, HoverColor=BAD, HoverBorderColor=BAD, PressedFill=BADTINT)
 # ---------- Compliance (Screen4): Documents | Cases | Overrides ----------
+
 parts = nav('c', 'Screen4', 'Compliance')
 _DY = cy('Screen4') - 60
 CD_VIS = 'Coalesce(varCmpTab, "docs") = "docs"'
@@ -498,6 +1071,7 @@ write('compliance.pa.yaml', parts)
 _DY = 0
 
 # ---------- Check-ins (Screen5) ----------
+
 parts = nav('k', 'Screen5', 'Check-ins')
 _DY = cy('Screen5') - 60
 parts.append(label('kRecentHead', '"Recent checklists (failed in red)"', 20, 60, 640, 30, FontWeight='FontWeight.Semibold'))
@@ -543,6 +1117,7 @@ _DY = 0
 # Withdrawing copies the notice to AvenueNoticeDrafts (State = Withdrawn) and then removes it from AvenueNotices (SOP-08, fail closed).
 Y0 = cy('Screen6')
 DANGER = dict(Fill=SURFACE, Color=BAD, BorderColor=BAD, BorderThickness=1, HoverFill=BADTINT, HoverColor=BAD, HoverBorderColor=BAD, PressedFill=BADTINT)
+
 parts = nav('n', 'Screen6', 'Notices')
 # Editing: varNEdit holds the draft being edited (a row of AvenueNoticeDrafts). Editing a PUBLISHED notice = withdraw it (the Withdrawn copy is
 # kept as the record) + open a new Draft copy here; Publish then creates a fresh notice. Members see it as a new notice (new id).
@@ -605,6 +1180,7 @@ parts.append(gallery('nDrafts', 'SortByColumns(AvenueNoticeDrafts, "Created", So
 write('notices.pa.yaml', parts)
 
 # ---------- Checklist setup (Screen7) ----------
+
 parts = nav('q', 'Screen7', 'Checklist setup')
 _DY = cy('Screen7') - 60
 parts.append(label('qHelp', '"Flavors\' own entry, exit and team wellness questions (Q-10). Members answer Yes or No to each. Edit a question in place and press Save on its row."', 20, 60, 1300, 30, Size=12, Color='RGBA(96,94,92,1)'))
@@ -626,19 +1202,21 @@ for i, kind in enumerate(['Entry', 'Exit', 'Wellness']):
 write('checklist.pa.yaml', parts)
 _DY = 0
 
-RD_ITEM = 'CountRows(Filter(Filter(AvenueRequiredDocTypes, Active = true) As r, !IsBlank(LookUp(AvenueMemberDocuments, MemberId = ThisItem.MemberId && DocType.Value = r.DocType.Value && IsBlank(SupersededBy) && DocStatus.Value <> "Expired"))))'
-RD_SEL = 'CountRows(Filter(Filter(AvenueRequiredDocTypes, Active = true) As r, !IsBlank(LookUp(AvenueMemberDocuments, MemberId = mList.Selected.MemberId && DocType.Value = r.DocType.Value && IsBlank(SupersededBy) && DocStatus.Value <> "Expired"))))'
+def RD_N(m): return 'CountRows(Filter(' + req_types(m + '.PlanId') + ' As q, !IsBlank(' + doc_on_file(m + '.MemberId', 'q.DocType.Value') + ')))'   # required types on file
+def RD_T(m): return 'CountRows(' + req_types(m + '.PlanId') + ')'                                                                    # required types for this member
+RD_ITEM, RD_SEL = RD_N('ThisItem'), RD_N('mList.Selected')
 def DEACT(sel, reason):
     """Deactivate a member (never delete): Status Inactive with reason, cancel future bookings, ask the host to end the Stripe subscription.
     Shared by Members (Screen8, frozen output) and Member admin (Screen23)."""
-    return ('With({m: ' + sel + '}, IfError(Patch(AvenueMembers, m, {Status: {Value: "Inactive"}, ChangeReason: Trim(' + reason + '.Text) & " (" & User().Email & ", " & Text(Now(), "d mmm yyyy h:mm AM/PM") & ")"}); Reset(' + reason + '); ForAll(Filter(AvenueBookings, MemberId = m.MemberId, StartUtc > Now(), Status.Value = "Approved" || Status.Value = "Pending") As b, Patch(AvenueBookings, b, {Status: {Value: "Cancelled"}, OverlapNote: "Cancelled because the membership was deactivated."})); If(!IsBlank(m.SubscriptionId), Patch(AvenueHostRequests, Defaults(AvenueHostRequests), {Title: "CancelSubscription", FacilityId: ' + FAC + ', RequestId: "cancel-" & Text(GUID()), Kind: {Value: "CancelSubscription"}, Payload: "{""memberEmail"":""" & m.MemberId & """}"})); Notify("Member deactivated; future bookings cancelled and hours returned. Their Stripe subscription ends at the end of the paid period.", NotificationType.Success), Notify("Could not deactivate the member.", NotificationType.Error)))')
+    return ('With({m: ' + sel + '}, IfError(Patch(AvenueMembers, m, {Status: {Value: "Inactive"}, ChangeReason: Trim(' + reason + '.Text) & " (" & User().Email & ", " & Text(Now(), "d mmm yyyy h:mm AM/PM") & ")"}); Reset(' + reason + '); ForAll(Filter(Filter(AvenueBookings, MemberId = m.MemberId, StartUtc > Now()) As b0, Lower(b0.MemberId) = Lower(m.MemberId) && (b0.Status.Value = "Approved" || b0.Status.Value = "Pending")) As b, Patch(AvenueBookings, b, {Status: {Value: "Cancelled"}, OverlapNote: "Cancelled because the membership was deactivated."})); If(!IsBlank(m.SubscriptionId), Patch(AvenueHostRequests, Defaults(AvenueHostRequests), {Title: "CancelSubscription", FacilityId: ' + FAC + ', RequestId: "cancel-" & Text(GUID()), Kind: {Value: "CancelSubscription"}, Payload: "{""memberEmail"":""" & m.MemberId & """}"})); Notify("Member deactivated; future bookings cancelled and hours returned. Their Stripe subscription ends at the end of the paid period.", NotificationType.Success), Notify("Could not deactivate the member.", NotificationType.Error)))')
 # ---------- Members (Screen8) ----------
+
 parts = nav('m', 'Screen8', 'Members')
 _DY = cy('Screen8') - 60
 parts.append(label('mListHead', '"Members"', 20, 60, 640, 30, FontWeight='FontWeight.Semibold'))
 parts.append(gallery('mList', 'SortByColumns(Filter(AvenueMembers, FacilityId = ' + FAC + '), "BusinessName", SortOrder.Ascending)', 20, 95, 640, 650, 60, [
     child('mItemTitle', 'Coalesce(ThisItem.BusinessName, "(no business name)") & " · " & ThisItem.MemberId', 8, 4, 600, 26, FontWeight='FontWeight.Semibold'),
-    child('mItemMeta', 'ThisItem.Status.Value & " · plan " & Coalesce(ThisItem.PlanId, "not set") & If(IsBlank(ThisItem.CollectionDay), "", " · day " & ThisItem.CollectionDay) & " · documents " & '+RD_ITEM+' & " of " & CountRows(Filter(AvenueRequiredDocTypes, Active = true)) & If(IsBlank(ThisItem.PaymentStatus.Value), "", " · payment " & Switch(ThisItem.PaymentStatus.Value, "PastDue", "OVERDUE", "Unpaid", "UNPAID", "OwnerOverride", "owner override", ThisItem.PaymentStatus.Value))', 8, 32, 600, 22, Size=12,
+    child('mItemMeta', 'ThisItem.Status.Value & " · plan " & Coalesce(ThisItem.PlanId, "not set") & If(IsBlank(ThisItem.CollectionDay), "", " · day " & ThisItem.CollectionDay) & " · documents " & '+RD_ITEM+' & " of " & ' + RD_T('ThisItem') + ' & If(IsBlank(ThisItem.PaymentStatus.Value), "", " · payment " & Switch(ThisItem.PaymentStatus.Value, "PastDue", "OVERDUE", "Unpaid", "UNPAID", "OwnerOverride", "owner override", ThisItem.PaymentStatus.Value))', 8, 32, 600, 22, Size=12,
           Color='If(ThisItem.Status.Value = "Inactive" || ThisItem.PaymentStatus.Value = "PastDue" || ThisItem.PaymentStatus.Value = "Unpaid", RGBA(164,38,44,1), RGBA(96,94,92,1))')]))
 parts.append(label('mSel', 'If(IsBlank(mList.Selected), "Select a member", mList.Selected.BusinessName & " · " & mList.Selected.Status.Value)', 690, 60, 640, 30, FontWeight='FontWeight.Semibold'))
 parts.append(ctl('mStatus', 'Classic/DropDown', {'Items': 'If(!IsBlank(mList.Selected) && mList.Selected.Status.Value = "Inactive", ["Inactive", "Invited", "Paid", "Onboarding", "Active"], ["Invited", "Paid", "Onboarding", "Active"])', 'Default': 'If(IsBlank(mList.Selected), "Active", mList.Selected.Status.Value)', 'X': 690, 'Y': 95, 'Width': 200, 'Height': 36}))
@@ -652,7 +1230,7 @@ parts.append(button('mSave', 'Save', 1160, 95, 100, 36,
 parts.append(button('mDeactivate', 'Deactivate and cancel future bookings', 690, 140, 360, 36,
     DEACT('mList.Selected', 'mReason'),
     DisplayMode='If(IsBlank(mList.Selected) || mList.Selected.Status.Value = "Inactive" || IsBlank(Trim(mReason.Text)), DisplayMode.Disabled, DisplayMode.Edit)', Fill='RGBA(164,38,44,1)'))
-parts.append(label('mDeactHelp', 'If(IsBlank(mList.Selected), "", "Onboarding: " & ' + RD_SEL + ' & " of " & CountRows(Filter(AvenueRequiredDocTypes, Active = true)) & " required documents on file. ") & "Removing their sign-in to the site is a SharePoint admin step (guest access); this keeps all history."', 690, 178, 640, 38, Size=11, Color='RGBA(96,94,92,1)'))
+parts.append(label('mDeactHelp', 'If(IsBlank(mList.Selected), "", "Onboarding: " & ' + RD_SEL + ' & " of " & ' + RD_T('mList.Selected') + ' & " required documents on file. ") & "Removing their sign-in to the site is a SharePoint admin step (guest access); this keeps all history."', 690, 178, 640, 38, Size=11, Color='RGBA(96,94,92,1)'))
 parts.append(label('mUpHead', '"Upcoming bookings"', 690, 220, 360, 30, FontWeight='FontWeight.Semibold'))
 # Owner-only override of the overdue booking block (BKG-14). ponytail: a UI gate only (owner logins from the client sheet); SharePoint
 # still lets staff edit AvenueMembers (logged in docs/CLIENT_REVIEW_DEFAULTS.md, Q-15). Move to an owner-write list if staff must be stopped.
@@ -672,108 +1250,248 @@ parts.append(button('mAdd', 'Add member', 690, 635, 200, 40,
 write('members.pa.yaml', parts)
 _DY = 0
 
-# ---------- Book for a member (Screen9) ----------
-Y0 = cy('Screen9')
-B_START = 'DateAdd(bDate.SelectedDate, Value(Left(bStart.Text, 2)) * 60 + Value(Right(bStart.Text, 2)), TimeUnit.Minutes)'
-B_END = 'DateAdd(bDate.SelectedDate, Value(Left(bEnd.Text, 2)) * 60 + Value(Right(bEnd.Text, 2)), TimeUnit.Minutes)'
+# ---------- Book for a member (Screen9), UI v2 (2 Dec 2026): form card, then availability and checks with the Book action at the end ----------
+_DY, _VIS = 0, None
+# Typed times are HH:MM on the picked day under TIME_RULE, converted by e_at(); a start before Now() is refused (B_CHECK).
+B_START = e_at('bDate.SelectedDate', 'bStart.Text')
+B_END = e_at('bDate.SelectedDate', 'bEnd.Text')
 TIME_OK = 'IsMatch(bStart.Text, "([01][0-9]|2[0-3]):[0-5][0-9]") && IsMatch(bEnd.Text, "([01][0-9]|2[0-3]):[0-5][0-9]")'
 # Same availability rule as Requests (conflicts() above): an approved booking holding the same unit at an overlapping time blocks the booking.
 B_IDS = 'Split(Concat(bEquip.SelectedItems, EquipmentId, ";"), ";")'
 B_CONF = 'With({s: ' + B_START + ', e: ' + B_END + '}, ' + conflicts('s', 'e', B_IDS) + ')'
 B_NCONF = 'If(' + TIME_OK + ' && bSpace.Selected.Value = "Kitchen" && CountRows(bEquip.SelectedItems) > 0, CountRows(' + B_CONF + '), 0)'
-parts = nav('b', 'Screen9', 'Book on behalf of a member')
-parts.append(panel('bPanelForm', 24, Y0, 640, 664))
-parts.append(head('bFormHead', '"Booking details"', 44, Y0 + 12, 560, 20))
-parts.append(label('bMemberLbl', '"Member"', 44, Y0 + 52, 300, 20, Size=11, Color=SUBTLE))
-parts.append(ctl('bMember', 'Classic/DropDown', {'Items': 'ForAll(SortByColumns(Filter(AvenueMembers, FacilityId = ' + FAC + ', Status.Value = "Active"), "BusinessName", SortOrder.Ascending), {Value: BusinessName & " · " & MemberId, Id: MemberId})', 'X': 44, 'Y': Y0 + 74, 'Width': 600, 'Height': 36}))
-parts.append(label('bSpaceLbl', '"What"', 44, Y0 + 120, 200, 20, Size=11, Color=SUBTLE))
-parts.append(ctl('bSpace', 'Classic/DropDown', {'Items': '["Kitchen", "Dining", "Whole facility"]', 'Default': '"Kitchen"', 'X': 44, 'Y': Y0 + 142, 'Width': 280, 'Height': 36}))
-parts.append(label('bDateLbl', '"Date, from, to (HH:MM, Eastern device)"', 44, Y0 + 188, 440, 20, Size=11, Color=SUBTLE))
-parts.append(ctl('bDate', 'Classic/DatePicker', {'DefaultDate': 'Today()', 'X': 44, 'Y': Y0 + 210, 'Width': 280, 'Height': 36}))
-parts.append(ctl('bStart', 'Classic/TextInput', {'Default': '"09:00"', 'X': 336, 'Y': Y0 + 210, 'Width': 140, 'Height': 36}))
-parts.append(ctl('bEnd', 'Classic/TextInput', {'Default': '"13:00"', 'X': 488, 'Y': Y0 + 210, 'Width': 156, 'Height': 36}))
-parts.append(label('bEquipLbl', '"Equipment (kitchen; Ctrl/Cmd-click to pick several)"', 44, Y0 + 256, 600, 20, Size=11, Color=SUBTLE, Visible='bSpace.Selected.Value = "Kitchen"'))
-parts.append(ctl('bEquip', 'ListBox', {'Items': 'Filter(AvenueEquipment, FacilityId = ' + FAC + ')', 'SelectMultiple': 'true', 'X': 44, 'Y': Y0 + 278, 'Width': 600, 'Height': 204, 'Visible': 'bSpace.Selected.Value = "Kitchen"'}))
-parts.append(ctl('bPeople', 'Classic/TextInput', {'Default': '""', 'HintText': '"Number of people"', 'Format': 'TextFormat.Number', 'X': 44, 'Y': Y0 + 278, 'Width': 280, 'Height': 36, 'Visible': 'bSpace.Selected.Value = "Dining"'}))
-parts.append(label('bNoteLbl', '"Note to the member (optional)"', 44, Y0 + 498, 440, 20, Size=11, Color=SUBTLE))
-parts.append(ctl('bNote', 'Classic/TextInput', {'Default': '""', 'HintText': '"Shown to the member with the outcome"', 'Mode': 'TextMode.MultiLine', 'X': 44, 'Y': Y0 + 520, 'Width': 600, 'Height': 88}))
 B_CHECK = ('If(IsBlank(bMember.Selected), "Choose a member.", !(' + TIME_OK + '), "Enter times as HH:MM.", ' + B_END + ' <= ' + B_START + ', "The end must be after the start.", '
            + B_START + ' < Now(), "The start is in the past.", bSpace.Selected.Value = "Kitchen" && CountRows(bEquip.SelectedItems) = 0, "Choose the equipment.", '
            + 'bSpace.Selected.Value = "Dining" && !(Value(bPeople.Text) > 0), "Enter the number of people.", '
            + 'With({n: ' + B_NCONF + '}, If(n > 0, "Not available: " & ' + conflict_msg(B_CONF, B_IDS) + ' & If(n > 1, " (and " & (n - 1) & " more)", "") & ". Choose another time or unit.", '
-           + 'If(CountRows(Filter(AvenueMemberDocuments, MemberId = bMember.Selected.Id, DocStatus.Value = "Expired", IsBlank(SupersededBy))) > 0 && IsBlank(LookUp(AvenueComplianceOverrides, MemberId = bMember.Selected.Id && Active = true)), "This member has an expired document that has not been renewed. Only the Flavors owner can override (the flow checks this too).", ""))))')
-parts.append(panel('bPanelCheck', 680, Y0, 662, 664))
-parts.append(head('bCheckHead', '"Availability and checks"', 700, Y0 + 12, 620, 20))
-parts.append(hint('bHelp', '"Sent to the same checks as a member request (active member, documents, equipment, private events). Approved straight away if they pass. Times are in this device\'s time zone; use a device set to Eastern."', 700, Y0 + 50, 622, 52))
-parts.append(label('bAvail', 'If(IsBlank(bCheck.Text), If(bSpace.Selected.Value = "Kitchen" && CountRows(bEquip.SelectedItems) > 0 && ' + TIME_OK + ', "Free: all " & CountRows(bEquip.SelectedItems) & " selected unit(s) are free at this time.", "Ready to book."), "")', 700, Y0 + 112, 622, 28, Size=13, FontWeight='FontWeight.Bold', Color=OKTEXT))
-parts.append(label('bCheck', B_CHECK, 700, Y0 + 112, 622, 84, Size=13, FontWeight='FontWeight.Bold', Color=BAD, Visible='!IsBlank(Self.Text)'))
-parts.append(label('bOverlap', 'If(' + TIME_OK + ', With({s: ' + B_START + ', e: ' + B_END + '}, With({n: CountRows(Filter(AvenueBookings, Status.Value = "Approved", StartUtc < e, EndUtc > s))}, If(n = 0, "No approved bookings at this time.", n & " approved booking(s) overlap this time (any equipment). Check Approved or Schedule before booking."))), "")', 700, Y0 + 204, 622, 44, Size=12, Color=SUBTLE))
-parts.append(button('bCreate', 'Book', 700, Y0 + 268, 220, 48,
-    'With({s: ' + B_START + ', e: ' + B_END + ', rid: "staff-" & Text(GUID())}, IfError(Patch(AvenueBookingRequests, Defaults(AvenueBookingRequests), {Title: "Staff booking", FacilityId: ' + FAC + ', RequestId: rid, Space: {Value: bSpace.Selected.Value}, EquipmentIds: If(bSpace.Selected.Value = "Kitchen", Concat(bEquip.SelectedItems, EquipmentId, ";"), ""), PeopleCount: If(bSpace.Selected.Value = "Dining", Value(bPeople.Text), Blank()), StartUtc: s, EndUtc: e, OnBehalfOf: bMember.Selected.Id, StaffNote: Trim(bNote.Text)}); Set(varLastReq, rid); Reset(bNote); Reset(bEquip); Reset(bPeople); Notify("Sent. Avenue checks it and books it within a minute; the result shows below.", NotificationType.Success), Notify("Could not send the booking request.", NotificationType.Error)))',
-    DisplayMode='If(IsBlank(bCheck.Text), DisplayMode.Edit, DisplayMode.Disabled)', Size=14))
-parts.append(head('bResHead', '"Result"', 700, Y0 + 340, 400, 16))
-parts.append(label('bResult', 'If(IsBlank(varLastReq), "Nothing sent yet.", "Last request: " & Coalesce(LookUp(AvenueBookingRequests, RequestId = varLastReq).Outcome, "being checked (press Refresh in a minute)"))', 700, Y0 + 376, 622, 72, Size=12, Color=SUBTLE))
-parts.append(button2('bRefresh', 'Refresh result', 700, Y0 + 456, 200, 40, 'Refresh(AvenueBookingRequests); Refresh(AvenueBookings)'))
-write('book.pa.yaml', parts)
+           + 'If(CountRows(Filter(Filter(AvenueMemberDocuments, MemberId = bMember.Selected.Id) As d, Lower(d.MemberId) = Lower(bMember.Selected.Id) && d.DocStatus.Value = "Expired" && IsBlank(d.SupersededBy))) > 0 && IsBlank(LookUp(AvenueComplianceOverrides, MemberId = bMember.Selected.Id && Active = true)), "This member has an expired document that has not been renewed. Only the Flavors owner can override (the flow checks this too).", ""))))')
+H40 = f'If({PHONE}, 44, 40)'
 
-# ---------- Settings (Screen10) ----------
+
+def cap(name, text, **kw):
+    return txt(name, text, pt=PT['small'], bold=True, color=SUBTLE, **kw)
+
+
+SPACE_K = 'bSpace.Selected.Value = "Kitchen"'
+dt_row = rowcol('bDtRow', [pick('bDate', 'Classic/DatePicker', {'DefaultDate': E_TODAY}, h=H40, w=200),
+                           field('bStart', '"09:00"', default='"09:00"', h=H40, w=120), field('bEnd', '"13:00"', default='"13:00"', h=H40, w=120)], min_w=472, gap=12)
+form_card = flat('bFormCard', [
+    box('bFormH', [txt('bFormHead', '"Booking details"', pt=PT['h3'], bold=True)], d='v', pad=(0, 0, 12, 0)),
+    rule('bFormL'),
+    box('bFormB', [
+        box('bMemberB', [cap('bMemberLbl', '"Member"'),
+                         pick('bMember', 'Classic/DropDown', {'Items': 'ForAll(SortByColumns(Filter(AvenueMembers, FacilityId = ' + FAC + ', Status.Value = "Active"), "BusinessName", SortOrder.Ascending), {Value: If(' + PHONE + ', Coalesce(BusinessName, MemberId), BusinessName & " · " & MemberId), Id: MemberId})'}, h=H40),
+                         txt('bMemberHint', 'bMember.Selected.Id', pt=PT['small'], color=SUBTLE, vis=PHONE + ' && !IsBlank(bMember.Selected)')], d='v', gap=6),
+        box('bSpaceB', [cap('bSpaceLbl', '"What"'), pick('bSpace', 'Classic/DropDown', {'Items': '["Kitchen", "Dining", "Whole facility"]', 'Default': '"Kitchen"'}, h=H40, w=280, ain='Start')], d='v', gap=6),
+        box('bDateB', [cap('bDateLbl', '"Date, from, to (HH:MM, ' + TZ_WORD + ')"'), dt_row], d='v', gap=6),
+        # A ListBox shows the Value column: AvenueEquipment has none, so the rows rendered blank. Active units by SortOrder, named "Title (category)".
+        box('bEquipB', [cap('bEquipLbl', 'If(' + PHONE + ', "Equipment (kitchen; tap to select several)", "Equipment (kitchen; Ctrl/Cmd-click to pick several)")'),
+                        El('bEquip', 'ListBox', _place({'Items': 'ForAll(SortByColumns(Filter(AvenueEquipment, FacilityId = ' + FAC + ', Active = true), "SortOrder", SortOrder.Ascending), {Value: Title & " (" & Category.Value & ")", EquipmentId: EquipmentId})',
+                                                        'SelectMultiple': 'true', 'Font': V2_FONT, 'Size': PT['body'], **LB_STYLE}, h=204))],
+            d='v', gap=6, vis=SPACE_K),
+        box('bPeopleB', [cap('bPeopleLbl', '"Number of people"'), field('bPeople', '"Number of people"', default='""', h=H40, w=200, ain='Start', Format='TextFormat.Number')], d='v', gap=6, vis='bSpace.Selected.Value = "Dining"'),
+        box('bNoteB', [cap('bNoteLbl', '"Note to the member (optional)"'), field('bNote', '"Shown to the member with the outcome"', default='""', h=88, Mode='TextMode.MultiLine')], d='v', gap=6)],
+        d='v', gap=16, pad=(16, 0, 24, 0))],
+    d='v', fp=f'If(App.Width < 900, 0, 1)')
+BOOK_GO = ('With({s: ' + B_START + ', e: ' + B_END + ', rid: "staff-" & Text(GUID())}, IfError(Patch(AvenueBookingRequests, Defaults(AvenueBookingRequests), {Title: "Staff booking", FacilityId: ' + FAC + ', RequestId: rid, Space: {Value: bSpace.Selected.Value}, EquipmentIds: If(bSpace.Selected.Value = "Kitchen", Concat(bEquip.SelectedItems, EquipmentId, ";"), ""), PeopleCount: If(bSpace.Selected.Value = "Dining", Value(bPeople.Text), Blank()), StartUtc: s, EndUtc: e, OnBehalfOf: Lower(bMember.Selected.Id), StaffNote: Trim(bNote.Text)}); Set(varLastReq, rid); Reset(bNote); Reset(bEquip); Reset(bPeople); Notify("Sent. Avenue checks it and books it within a minute; the result shows below.", NotificationType.Success), Notify("Could not send the booking request.", NotificationType.Error)))')
+check_card = flat('bCheckCard', [
+    box('bCheckH', [txt('bCheckHead', '"Availability and checks"', pt=PT['h3'], bold=True)], d='v', pad=(0, 0, 12, 0)),
+    rule('bCheckL'),
+    box('bCheckB', [
+        txt('bHelp', '"Sent to the same checks as a member request (active member, documents, equipment, private events). Approved straight away if they pass. Times are in ' + TZ_WORD + '; a start in the past cannot be sent."', pt=PT['small'], color=SUBTLE),
+        txt('bAvail', 'If(IsBlank(bCheck.Text), If(bSpace.Selected.Value = "Kitchen" && CountRows(bEquip.SelectedItems) > 0 && ' + TIME_OK + ', "Free: all " & CountRows(bEquip.SelectedItems) & " selected unit(s) are free at this time.", "Ready to book."), "")', bold=True, color=OKTEXT, vis='!IsBlank(Self.Text)'),
+        txt('bCheck', B_CHECK, bold=True, color=BAD, vis='!IsBlank(Self.Text)'),
+        txt('bOverlap', 'If(' + TIME_OK + ', With({s: ' + B_START + ', e: ' + B_END + '}, With({n: CountRows(Filter(AvenueBookings, Status.Value = "Approved", StartUtc < e, EndUtc > s))}, If(n = 0, "No approved bookings at this time.", n & " approved booking(s) overlap this time (any equipment). Check Approved or Schedule before booking."))), "")', pt=PT['small'], color=SUBTLE),
+        pbtn('bCreate', 'Book', BOOK_GO, kind='pri', style={'DisplayMode': 'If(IsBlank(bCheck.Text), DisplayMode.Edit, DisplayMode.Disabled)'}, ain='Start')],
+        d='v', gap=16, pad=(16, 0, 16, 0)),
+    rule('bResL'),
+    box('bResB', [txt('bResHead', '"Result"', pt=PT['h3'], bold=True),
+                  txt('bResult', 'If(IsBlank(varLastReq), "Nothing sent yet.", "Last request: " & Coalesce(LookUp(AvenueBookingRequests, RequestId = varLastReq).Outcome, "being checked (press Refresh in a minute)"))', color=SUBTLE),
+                  pbtn('bRefresh', 'Refresh result', 'Refresh(AvenueBookingRequests); Refresh(AvenueBookings)', kind='out', ain='Start')], d='v', gap=12, pad=(16, 0, 24, 0))],
+    d='v', fp=f'If(App.Width < 900, 0, 1)')
+page = box('bPage', [form_card, check_card], d='h', gap=24, items='Start', h='Max(bFormCard.Height, bCheckCard.Height)')
+page.props['LayoutDirection'] = 'If(App.Width < 900, LayoutDirection.Vertical, LayoutDirection.Horizontal)'
+page.props['LayoutGap'] = 24
+page.props['LayoutAlignItems'] = 'If(App.Width < 900, LayoutAlignItems.Stretch, LayoutAlignItems.Start)'
+page.props['Height'] = 'If(App.Width < 900, bFormCard.Height + 24 + bCheckCard.Height, Max(bFormCard.Height, bCheckCard.Height))'
+b_tz = [txt('bTz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis='!(' + PHONE + ')')]
+root = shell_v2('b', 'Screen9', 'Book on behalf of a member', [page], right=b_tz)
+write_v2('book.pa.yaml', root, [])
+
+# ---------- Settings (Screen10), UI v2 (2 Dec 2026): section list left (tab row on a phone), one card per group, one section shown at a time ----------
+_DY, _VIS = 0, None
 S_FAC = 'LookUp(AvenueFacilities, FacilityId = ' + FAC + ')'
-parts = nav('s', 'Screen10', 'Settings')
-_DY = cy('Screen10') - 60
 SW_CAN = CAN('ManageMembers')   # staff capability (owner always passes); usability only, the list permission is the boundary (Q-15)
-parts.append(panel('sPanelFac', 20, 60, 1310, 400))
-parts.append(head('sFacHead', '"Facility settings"', 40, 72, 600))
-parts.append(label('sHelp', '"Facility settings used by Avenue\'s automations. Defaults are proposals until Flavors confirms them (Q-10)."', 40, 104, 1250, 24, Size=12, Color='RGBA(96,94,92,1)'))
-parts.append(label('sEntryLbl', '"Minutes after the start before a missing entry checklist is chased"', 40, 136, 640, 24, Size=12))
-parts.append(ctl('sEntry', 'Classic/TextInput', {'Default': 'Text(' + S_FAC + '.EntryGraceMinutes)', 'Format': 'TextFormat.Number', 'X': 40, 'Y': 162, 'Width': 160, 'Height': 36}))
-parts.append(label('sExitLbl', '"Minutes after the end before a missing exit checklist is chased"', 40, 206, 640, 24, Size=12))
-parts.append(ctl('sExit', 'Classic/TextInput', {'Default': 'Text(' + S_FAC + '.ExitGraceMinutes)', 'Format': 'TextFormat.Number', 'X': 40, 'Y': 232, 'Width': 160, 'Height': 36}))
-parts.append(label('sEmailLbl', '"Staff alert e-mail (new requests, failed and overdue checklists). Empty = no staff e-mails."', 40, 276, 900, 24, Size=12))
-parts.append(ctl('sEmail', 'Classic/TextInput', {'Default': S_FAC + '.StaffAlertEmail', 'HintText': '"management@example.com"', 'X': 40, 'Y': 302, 'Width': 640, 'Height': 36}))
-parts.append(button('sSave', 'Save settings', 40, 350, 200, 40,
-    'If(!(Value(sEntry.Text) >= 0 && Value(sEntry.Text) <= 240 && Value(sExit.Text) >= 0 && Value(sExit.Text) <= 240), Notify("Minutes must be between 0 and 240.", NotificationType.Warning), !IsBlank(Trim(sEmail.Text)) && !IsMatch(Trim(sEmail.Text), Match.Email), Notify("Enter a valid e-mail or leave it empty.", NotificationType.Warning), IfError(Patch(AvenueFacilities, ' + S_FAC + ', {EntryGraceMinutes: Value(sEntry.Text), ExitGraceMinutes: Value(sExit.Text), StaffAlertEmail: Lower(Trim(sEmail.Text))}); Refresh(AvenueFacilities); Notify("Settings saved.", NotificationType.Success), Notify("Could not save the settings.", NotificationType.Error)))'))
+# ---- Switches: one toggle per column of docs/SWITCHES_CONTRACT.md, saved at once on the AvenueFacilities row. Blank column = contract default
+# (MemberEmailsOn ON, every other switch OFF). The contract's risky changes go through the confirm strip (varSwConfirm = column, varSwTo = new value).
+# A column missing from the list is a Studio formula error, not a runtime blank: create the columns before pasting (no Power Fx guard exists for that).
+#   (control, column, title, what it does when ON, blank default, confirm when: 'on' | 'both' | None)
+# Facility Stripe account (docs/SWITCHES_CONTRACT.md "Self-service setup"): status columns written by the host-request flow; one shared status text.
+_SF = S_FAC
+STRIPE_ACCT_STATE = ('If(IsBlank(' + _SF + '.StripeAccountId), "Not connected yet", !Coalesce(' + _SF + '.StripeChargesEnabled, false), "Details needed: " & Coalesce(' + _SF + '.StripeStatusNote, "finish the Stripe setup"), '
+                     '"Ready to receive payments" & If(Coalesce(' + _SF + '.StripePayoutsEnabled, false), "", ". Payouts not enabled yet")) & '
+                     'If(IsBlank(' + _SF + '.StripeStatusAt), "", " · Checked " & ' + f_local(_SF + '.StripeStatusAt', 'd mmm yyyy h:mm AM/PM') + ')')
+STRIPE_ACCT_BTN = 'If(IsBlank(' + _SF + '.StripeAccountId), "Set up Stripe", !Coalesce(' + _SF + '.StripeChargesEnabled, false), "Continue Stripe setup", "Update Stripe details")'
+HR_STRIPE = 'LookUp(AvenueHostRequests, RequestId = varStripeReq)'
+def host_req(kind, pfx):
+    """Staff host request (same pattern as the other staff kinds): one AvenueHostRequests item; the answer comes back in Outcome / Link."""
+    return ('Set(varStripeReq, "' + pfx + '-" & Text(GUID())); IfError(Patch(AvenueHostRequests, Defaults(AvenueHostRequests), {Title: "' + kind + '", FacilityId: ' + FAC + ', RequestId: varStripeReq, Kind: {Value: "' + kind + '"}, Payload: "{}"}); '
+            'Notify("Asking Stripe. The answer can take up to two minutes; press Check again.", NotificationType.Information), Notify("Could not send the request.", NotificationType.Error))')
+SW_GROUPS = [
+    ('sGrPay', 'Payments', [
+        ('swPay', 'PaymentsRequired', 'Payments required', 'A new member must complete Stripe checkout before onboarding continues.', False, 'on'),
+        ('swBill', 'StripeBillingOn', 'Stripe billing', 'Plans, invoices, checkout and payment actions run through Stripe (test mode until STR-06).', False, 'on'),
+        ('swCoupon', 'DiscountCouponOn', '100% discount coupon', 'The server attaches the 100% coupon to everything it charges, so members pay $0.', False, 'both'),
+        ('swOver', 'OverageBillingOn', 'Bill extra hours', 'Extra hours are billed on the monthly invoice (when off they are only recorded).', False, 'on')]),
+    ('sGrMail', 'E-mail', [
+        ('swMail', 'MemberEmailsOn', 'Member e-mails', 'Flows e-mail members: booking decisions, 3-2-1 h reminders, missed check-in nudges and new notices.', True, 'both'),
+        ('swRenew', 'RenewalRemindersOn', 'Document renewal reminders', 'A daily flow e-mails members whose documents are expiring or expired (also needs Member e-mails).', False, 'on'),
+        ('swStripeMail', 'StripeEmailsOn', 'Stripe receipts and invoices by e-mail', 'Stripe sends its own invoice and receipt e-mails to members.', False, 'on')]),
+    ('sGrOther', 'Other', [
+        ('swSensors', 'SensorsOn', 'Sensors', 'The server polls Swift Sensors and saves the readings.', False, None),
+        ('swTest', 'TestToolsOn', 'Test tools', 'Shows the Reset member (testing) tab on Member admin. Leave OFF on the live site.', False, None)])]
+SW_ALL = [s for _, _, rows in SW_GROUPS for s in rows]
+SW_ASKED = [s for s in SW_ALL if s[5]]
+SW_RESET = '; '.join('Reset(' + s[0] + ')' for s in SW_ASKED)
+def sw_cur(col, dflt): return 'Coalesce(' + S_FAC + '.' + col + ', ' + ('true' if dflt else 'false') + ')'
+SW_ASK = {('PaymentsRequired', True): 'Turn ON Payments required? New members must complete Stripe checkout before onboarding continues. Checkout runs in Stripe TEST mode until the client approves (STR-06).',
+          ('StripeBillingOn', True): 'Turn ON Stripe billing? Plans, invoices, checkout and overage billing will run through Stripe (test mode until STR-06) and the server may create Stripe objects.',
+          ('DiscountCouponOn', True): 'Turn ON the 100% discount coupon? The server attaches it to everything it charges: members pay $0.',
+          ('DiscountCouponOn', False): 'Turn OFF the 100% discount coupon? Members will be charged the plan price from the next charge on.',
+          ('OverageBillingOn', True): 'Turn ON Bill extra hours? Extra hours will be added to members\' monthly invoices.',
+          ('MemberEmailsOn', True): 'Turn ON Member e-mails? Flows will e-mail members again (booking decisions, reminders, nudges, notices).',
+          ('MemberEmailsOn', False): 'Turn OFF Member e-mails? Flows keep working but members get no booking, reminder, nudge or notice e-mails.',
+          ('RenewalRemindersOn', True): 'Turn ON Document renewal reminders? Members with expiring or expired documents will be e-mailed daily.',
+          ('StripeEmailsOn', True): 'Turn ON Stripe receipts and invoices by e-mail? Stripe will e-mail members its own invoices and receipts.'}
 
-# ---- Switches: one toggle per contract setting (docs/CONTRACT_30NOV.md). Saved at once on the AvenueFacilities row; ON for the two money switches asks first. ----
-parts.append(panel('sPanelSw', 20, 476, 1310, 420))
-parts.append(head('sSwHead', '"Switches"', 40, 488, 600))
-parts.append(label('sSwLocked', '"You need the Manage members permission to change switches."', 40, 520, 900, 22, Size=11, Color=BAD, Visible='!' + SW_CAN))
-SWITCHES = [('swPay', 'PaymentsRequired', 'Payments required', 'ON: a new member must complete Stripe checkout before onboarding continues. OFF: join skips payment (applicant and member go to Onboarding with the note Payment not required).', True),
-            ('swBill', 'StripeBillingOn', 'Stripe billing', 'ON: plans, invoices, checkout and overage billing run through Stripe (test mode until STR-06). OFF: members see plans and hours, no payment actions, and the server creates no Stripe objects.', True),
-            ('swTest', 'TestToolsOn', 'Test tools', 'ON: shows the Reset member (testing) tab on Member admin. Leave OFF on the live site.', False)]
-for i, (cn, col, title, desc, ask) in enumerate(SWITCHES):
-    y = 548 + i * 92
-    cur = 'Coalesce(' + S_FAC + '.' + col + ', false)'
-    parts.append(label(cn + 'Lbl', '"' + title + '"', 40, y, 300, 28, Size=14, FontWeight='FontWeight.Bold', Color=INK))
-    parts.append(ctl(cn + 'State', 'Classic/Button', chip_props('If(' + cur + ', "ON", "OFF")', 'If(' + cur + ', ' + OKTINT + ', ' + MUTEDTINT + ')', 'If(' + cur + ', ' + OKTEXT + ', ' + MUTED + ')', 350, y + 2, 70, 26)))
-    on_change = ('If(Self.Value = ' + cur + ', false, ' + ('If(Self.Value, Set(varSwConfirm, "' + col + '"), ' if ask else '(') +
-                 'IfError(Patch(AvenueFacilities, ' + S_FAC + ', {' + col + ': Self.Value}); Refresh(AvenueFacilities); Notify("' + title + ': " & If(Self.Value, "ON", "OFF") & ".", NotificationType.Success), '
-                 'Notify("Could not save the switch.", NotificationType.Error); Reset(' + cn + '))))')
-    parts.append(ctl(cn, 'Classic/Toggle', {'Default': cur, 'OnChange': on_change, 'TrueText': '"ON"', 'FalseText': '"OFF"', 'X': 440, 'Y': y, 'Width': 120, 'Height': 30,
-                                            'DisplayMode': 'If(' + SW_CAN + ', DisplayMode.Edit, DisplayMode.Disabled)'}))
-    parts.append(hint(cn + 'Why', '"' + desc + '"', 40, y + 32, 1240, 40, Size=11))
-SW_ASK = {'PaymentsRequired': 'Turn ON Payments required? New members must complete Stripe checkout before onboarding continues. Checkout runs in Stripe TEST mode until the client approves (STR-06).',
-          'StripeBillingOn': 'Turn ON Stripe billing? Plans, invoices, checkout and overage billing will run through Stripe (test mode until STR-06) and the server may create Stripe objects.'}
-parts.append(panel('sConfirmPanel', 40, 830, 1270, 56, fill='RGBA(244,235,211,0.95)', Visible='!IsBlank(varSwConfirm)'))
-parts.append(label('sConfirmText', 'Switch(varSwConfirm, "PaymentsRequired", "' + SW_ASK['PaymentsRequired'] + '", "StripeBillingOn", "' + SW_ASK['StripeBillingOn'] + '", "")', 52, 832, 700, 52, Size=11, Color=WAIT, Visible='!IsBlank(varSwConfirm)'))
-parts.append(button('sConfirmYes', 'Yes, turn on', 780, 840, 200, 40,
-    'IfError(If(varSwConfirm = "PaymentsRequired", Patch(AvenueFacilities, ' + S_FAC + ', {PaymentsRequired: true}), Patch(AvenueFacilities, ' + S_FAC + ', {StripeBillingOn: true})); Refresh(AvenueFacilities); Set(varSwConfirm, ""); Notify("Switch saved: ON.", NotificationType.Success), '
-    'Notify("Could not save the switch.", NotificationType.Error); Reset(swPay); Reset(swBill); Set(varSwConfirm, ""))', Visible='!IsBlank(varSwConfirm)'))
-parts.append(button2('sConfirmNo', 'Cancel', 990, 840, 140, 40, 'Reset(swPay); Reset(swBill); Set(varSwConfirm, "")', Visible='!IsBlank(varSwConfirm)'))
+SEC = 'Coalesce(varSetSec, "Payments")'
+SEC_ONE = 'App.Width < 900'          # below this the section list becomes a tab row on top
+SW_DISPLAY = 'If(' + SW_CAN + ' && IsBlank(varSwConfirm), DisplayMode.Edit, DisplayMode.Disabled)'
+CAN_MODE = 'If(' + SW_CAN + ', DisplayMode.Edit, DisplayMode.Disabled)'
+RESET_ASK = SW_RESET + '; Set(varSwConfirm, "")'
+PAD_ROW = (12, 24, 12, 24)
+
+
+def sw_unit(cn, col, title, desc, dflt, ask):
+    """One switch: its row, and (when the contract asks for it) its own confirm strip directly under it."""
+    cur = sw_cur(col, dflt)
+    save = ('IfError(Patch(AvenueFacilities, ' + S_FAC + ', {' + col + ': Self.Value}); Refresh(AvenueFacilities); Notify("' + title + ': " & If(Self.Value, "ON", "OFF") & ".", NotificationType.Success), '
+            'Notify("Could not save the switch.", NotificationType.Error); Reset(' + cn + '))')
+    confirm = 'Set(varSwConfirm, "' + col + '"); Set(varSwTo, Self.Value); Notify("Confirm the change in the strip under the switch.", NotificationType.Warning)'
+    if ask == 'both': body = confirm
+    elif ask == 'on': body = 'If(Self.Value, ' + confirm + ', ' + save + ')'
+    else: body = save
+    row = swrow(cn, title, desc, tog(cn, cur, 'If(Self.Value = ' + cur + ', false, ' + body + ')', SW_DISPLAY))
+    kids = [row]
+    if ask:
+        t_on, t_off = SW_ASK.get((col, True)), SW_ASK.get((col, False))
+        text = '"' + t_on + '"' if not t_off else 'If(varSwTo, "' + t_on + '", "' + t_off + '")'
+        yes = ('IfError(Patch(AvenueFacilities, ' + S_FAC + ', {' + col + ': varSwTo}); Refresh(AvenueFacilities); Notify("Switch saved: " & If(varSwTo, "ON", "OFF") & ".", NotificationType.Success); Set(varSwConfirm, ""), '
+               'Notify("Could not save the switch.", NotificationType.Error); ' + RESET_ASK + ')')
+        kids.append(confirm_strip('sCf' + cn[2:], text, 'Yes, turn off', yes, RESET_ASK, f'varSwConfirm = "{col}"'))
+    return box(cn + 'U', kids, d='v')
+
+
+def with_rules(name, kids):
+    """Card children separated by 1 px dividers (a divider shows only when its section above and below it do)."""
+    out = []
+    for i, k in enumerate(kids):
+        if i: out.append(rule(f'{name}R{i}', vis=k.props.get('Visible') or 'true'))
+        out.append(k)
+    return out
+
+
+def card_head(name, title, tag=None):
+    return box(name + 'H', [txt(name, f'"{title}"', pt=PT['h3'], bold=True, fp=1), tag], d='h', gap=12, pad=(16, 24, 16, 24))
+
+
+def labelled(cn, lbl, inp, save=None, hint=None):
+    """Caption, input (and its own Save on the same row), optional hint."""
+    row = box(cn + 'Rw', [inp, save], d='h', gap=12) if save else inp
+    return box(cn + 'B', [txt(cn + 'Lbl', f'"{lbl}"', bold=True), row, txt(cn + 'Hint', f'"{hint}"', pt=PT['small'], color=SUBTLE) if hint else None], d='v', gap=8, pad=PAD_ROW)
+
+
+# ---- Facility timings ----
+t_help = txt('sHelp', '"Facility settings used by Avenue\'s automations. Defaults are proposals until Flavors confirms them (Q-10)."', pt=PT['small'], color=SUBTLE)
+timings = card('sCardTim', with_rules('sCardTim', [
+    card_head('sFacHead', 'Facility timings'),
+    box('sTimB', [t_help,
+                  txt('sEntryLbl', '"Minutes after the start before a missing entry checklist is chased"', bold=True),
+                  field('sEntry', '"0 to 240"', default='Text(' + S_FAC + '.EntryGraceMinutes)', Format='TextFormat.Number', w=160, ain='Start', h=f'If({PHONE}, 44, 40)'),
+                  txt('sExitLbl', '"Minutes after the end before a missing exit checklist is chased"', bold=True),
+                  field('sExit', '"0 to 240"', default='Text(' + S_FAC + '.ExitGraceMinutes)', Format='TextFormat.Number', w=160, ain='Start', h=f'If({PHONE}, 44, 40)'),
+                  pbtn('sSave', 'Save minutes',
+                       'If(!(Value(sEntry.Text) >= 0 && Value(sEntry.Text) <= 240 && Value(sExit.Text) >= 0 && Value(sExit.Text) <= 240), Notify("Minutes must be between 0 and 240.", NotificationType.Warning), IfError(Patch(AvenueFacilities, ' + S_FAC + ', {EntryGraceMinutes: Value(sEntry.Text), ExitGraceMinutes: Value(sExit.Text)}); Refresh(AvenueFacilities); Notify("Settings saved.", NotificationType.Success), Notify("Could not save the settings.", NotificationType.Error)))',
+                       kind='pri', ain='Start')], d='v', gap=8, pad=PAD_ROW)]), d='v', vis=SEC + ' = "Timings"')
+
+# ---- Payments: four switches, then the Stripe account block while Stripe billing is ON ----
+SV = 'Coalesce(' + S_FAC + '.StripeBillingOn, false)'
+gname, gtitle, rows = SW_GROUPS[0]
+stripe_blk = box('sStripeB', [
+    txt('sStripeHead', '"Stripe account"', bold=True),
+    txt('sStripeState', STRIPE_ACCT_STATE, color=INK),
+    rowcol('sStripeBtns', [pbtn('sStripeLink', STRIPE_ACCT_BTN, host_req('AccountLink', 'acct'), kind='pri', label='Continue Stripe setup', style={'DisplayMode': CAN_MODE}),
+                           pbtn('sStripeStatus', 'Refresh status', host_req('ConnectStatus', 'conn'), kind='out', style={'DisplayMode': CAN_MODE}),
+                           pbtn('sStripeCheck', 'Check again', 'Refresh(AvenueHostRequests); Refresh(AvenueFacilities)', kind='out', vis='!IsBlank(varStripeReq)'),
+                           pbtn('sStripeGo', 'Open Stripe', 'Launch(' + HR_STRIPE + '.Link)', kind='pri', vis='!IsBlank(varStripeReq) && !IsBlank(' + HR_STRIPE + '.Link)')], min_w=640, gap=12),
+    txt('sStripeOut', 'If(IsBlank(varStripeReq), "", Coalesce(' + HR_STRIPE + '.Outcome, "Asking Stripe… The answer can take up to two minutes; press Check again."))', pt=PT['small'], color=WAIT, vis='!IsBlank(varStripeReq)'),
+    txt('sStripeWhy', '"Stripe asks for the business and bank details on its own secure page. Avenue never sees them."', pt=PT['small'], color=SUBTLE)],
+    d='v', gap=12, pad=PAD_ROW, vis=SV)
+pay_units = [sw_unit(*r) for r in rows]
+payments = card('sCardPay', with_rules('sCardPay', [card_head(gname, gtitle, spill('sPayTest', '"Stripe test mode (STR-06)"', 'wait', ['Stripe test mode (STR-06)']))] + pay_units + [stripe_blk]),
+                d='v', vis=SEC + ' = "Payments"')
+
+# ---- E-mail: three switches, then the three e-mail fields (each with its own Save) ----
+gname, gtitle, rows = SW_GROUPS[1]
+mail_units = [sw_unit(*r) for r in rows]
+mail_fields = []
+#   (control, column, label, hint text, e-mail?)
+for cn, col, lbl, hnt, is_mail in [('sEmail', 'StaffAlertEmail', 'Staff alerts go to', 'Leave empty for no staff alerts', True),
+                                   ('sReplyTo', 'ReplyToEmail', "Members' replies go to", 'Leave empty to use the sending mailbox', True),
+                                   ('sFromName', 'FromName', 'Name shown in e-mails', 'Flavors Culinary Hub', False)]:
+    v = 'Trim(' + cn + '.Text)'
+    check_ = ('!IsBlank(' + v + ') && !IsMatch(' + v + ', Match.Email), Notify("Enter a valid e-mail or leave it empty.", NotificationType.Warning), ' if is_mail
+              else 'Len(' + v + ') > 80, Notify("Use 80 characters or fewer.", NotificationType.Warning), ')
+    mail_fields.append(labelled(cn, lbl,
+        field(cn, '"' + hnt + '"', default=S_FAC + '.' + col, fp=1, h=f'If({PHONE}, 44, 40)', DisplayMode=CAN_MODE),
+        pbtn(cn + 'Save', 'Save',
+             'If(' + check_ + 'IfError(Patch(AvenueFacilities, ' + S_FAC + ', {' + col + ': ' + ('Lower(' + v + ')' if is_mail else v) + '}); Refresh(AvenueFacilities); Notify("' + lbl + ': saved.", NotificationType.Success), Notify("Could not save.", NotificationType.Error); Reset(' + cn + ')))',
+             kind='out', w=88, style={'DisplayMode': CAN_MODE}),
+        hint=hnt if is_mail else None))
+mail = card('sCardMail', with_rules('sCardMail', [card_head(gname, gtitle)] + mail_units + mail_fields), d='v', vis=SEC + ' = "E-mail"')
+
+# ---- Other ----
+gname, gtitle, rows = SW_GROUPS[2]
+other = card('sCardOth', with_rules('sCardOth', [card_head(gname, gtitle)] + [sw_unit(*r) for r in rows]), d='v', vis=SEC + ' = "Other"')
+
 # ---- Plans and billing ----
-parts.append(panel('sPanelPlans', 20, 912, 1310, 500))
-parts.append(head('sPlHead', '"Plans and billing"', 40, 924, 600))
-parts.append(label('sPlMode', 'If(Coalesce(' + S_FAC + '.StripeBillingOn, false), "Stripe billing is ON (test mode until STR-06): plans below are the ones members can pick.", "Stripe billing is OFF: members see plans and hours but no payment actions.")', 40, 958, 1240, 24, Size=12, Color=SUBTLE))
-parts.append(gallery('sPlanGal', 'SortByColumns(Filter(AvenuePlans, FacilityId = ' + FAC + '), "Active", SortOrder.Descending, "PlanId", SortOrder.Ascending)', 40, 990, 1270, 340, 64, [
-    child('sPlName', 'ThisItem.PlanId & " · " & Coalesce(ThisItem.PlanGroup.Value, "") & " · " & Text(Coalesce(ThisItem.MonthlyHours, 0)) & " h a month"', 8, 6, 640, 26, FontWeight=SEMI),
-    child('sPlMeta', 'If(IsBlank(ThisItem.PriceCents), "price not set", "$" & Text(ThisItem.PriceCents / 100, "0.00") & " a month")', 8, 34, 640, 22, Size=11, Color=SUBTLE),
-    ('sPlActive', 'Classic/Toggle', {'Default': 'Coalesce(ThisItem.Active, false)', 'TrueText': '"Active"', 'FalseText': '"Inactive"', 'X': 700, 'Y': 16, 'Width': 160, 'Height': 32,
-        'DisplayMode': 'If(' + SW_CAN + ', DisplayMode.Edit, DisplayMode.Disabled)',
-        'OnChange': 'If(Self.Value = Coalesce(ThisItem.Active, false), false, IfError(Patch(AvenuePlans, LookUp(AvenuePlans, PlanId = ThisItem.PlanId), {Active: Self.Value}); Refresh(AvenuePlans), Notify("Could not save the plan.", NotificationType.Error)))'}),
-    ('sPlOpen', 'Classic/Toggle', {'Default': 'Coalesce(ThisItem.OpenToNew, false)', 'TrueText': '"Open to new members"', 'FalseText': '"Closed to new members"', 'X': 880, 'Y': 16, 'Width': 220, 'Height': 32,
-        'DisplayMode': 'If(' + SW_CAN + ', DisplayMode.Edit, DisplayMode.Disabled)',
-        'OnChange': 'If(Self.Value = Coalesce(ThisItem.OpenToNew, false), false, IfError(Patch(AvenuePlans, LookUp(AvenuePlans, PlanId = ThisItem.PlanId), {OpenToNew: Self.Value}); Refresh(AvenuePlans), Notify("Could not save the plan.", NotificationType.Error)))'})]))
-parts.append(hint('sPlHelp', '"Hours and prices are edited on Setup > Plans. These toggles only change whether a plan is active and open to new members. Changing a plan does not change Stripe prices or existing subscriptions (STR-06)."', 40, 1344, 1240, 40))
-write('settings.pa.yaml', parts)
+PL_TEMPLATE = f'If({PHONE}, 140, 104)'
+TWp = 'Parent.TemplateWidth'
+def pl_toggle(name, default, true_t, false_t, x, y, w, prop):
+    return El(name, 'Classic/Toggle', {**TOG_STYLE, 'Default': default, 'TrueText': true_t, 'FalseText': false_t, 'X': x, 'Y': y, 'Width': w, 'Height': 32, 'Size': PT['body'], 'Font': V2_FONT,
+                                       'DisplayMode': CAN_MODE,
+                                       'OnChange': 'If(Self.Value = ' + default + ', false, IfError(Patch(AvenuePlans, LookUp(AvenuePlans, PlanId = ThisItem.PlanId), {' + prop + ': Self.Value}); Refresh(AvenuePlans), Notify("Could not save the plan.", NotificationType.Error)))'})
+plans = card('sCardPl', with_rules('sCardPl', [
+    card_head('sPlHead', 'Plans and billing'),
+    box('sPlModeB', [txt('sPlMode', 'If(' + SV + ', "Stripe billing is ON (test mode until STR-06): plans below are the ones members can pick.", "Stripe billing is OFF: members see plans and hours but no payment actions.")', pt=PT['small'], color=SUBTLE)], d='v', pad=(0, 24, 12, 24)),
+    gal('sPlanGal', 'SortByColumns(Filter(AvenuePlans, FacilityId = ' + FAC + '), "Active", SortOrder.Descending, "PlanId", SortOrder.Ascending)', PL_TEMPLATE, [
+        gtxt('sPlName', 'ThisItem.PlanId & " · " & Coalesce(ThisItem.PlanGroup.Value, "") & " · " & Text(Coalesce(ThisItem.MonthlyHours, 0)) & " h a month"', 24, 12, f'{TWp} - 48', bold=True),
+        gtxt('sPlMeta', 'If(IsBlank(ThisItem.PriceCents), "price not set", "$" & Text(ThisItem.PriceCents / 100, "0.00") & " a month")', 24, 34, f'{TWp} - 48', pt=PT['small'], color=SUBTLE),
+        pl_toggle('sPlActive', 'Coalesce(ThisItem.Active, false)', '"Active"', '"Inactive"', 24, 62, 130, 'Active'),
+        pl_toggle('sPlOpen', 'Coalesce(ThisItem.OpenToNew, false)', '"Open to new members"', '"Closed to new members"', f'If({PHONE}, 24, 170)', f'If({PHONE}, 100, 62)', 230, 'OpenToNew')]),
+    box('sPlHelpB', [txt('sPlHelp', '"Hours and prices are edited on Setup > Plans. These toggles only change whether a plan is active and open to new members. Changing a plan does not change Stripe prices or existing subscriptions (STR-06)."', pt=PT['small'], color=SUBTLE)],
+        d='v', pad=PAD_ROW)]), d='v', vis=SEC + ' = "Plans"')
+
+# ---- page: section list + the shown card ----
+sections = [('Timings', 'Timings'), ('Payments', 'Payments'), ('E-mail', 'E-mail'), ('Other', 'Other'), ('Plans', 'Plans')]
+content = box('sContent', [txt('sSwLocked', '"You need the Manage members permission to change switches."', pt=PT['small'], color=BAD, vis='!' + SW_CAN),
+                           timings, payments, mail, other, plans], d='v', gap=16, fp=f'If({SEC_ONE}, 0, 1)')
+secnav = sec_tabs('sSec', sections, 'varSetSec', SEC, SEC_ONE, RESET_ASK)
+secnav.props['Width'] = f'If({SEC_ONE}, 0, 220)'
+page = rowcol('sPage', [secnav, content], row_if=f'!({SEC_ONE})', gap=24, gapv=16, items_row='Start')
+tz = [txt('sTz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis='!(' + PHONE + ')')]
+root = shell_v2('s', 'Screen10', 'Settings', [page], right=tz)
+write_v2('settings.pa.yaml', root, [])
 _DY = 0
 
 
@@ -900,11 +1618,11 @@ PL_MONEY = lambda n: '(IsBlank(Trim(' + n + '.Text)) || (IsNumeric(' + n + '.Tex
 PL_CENTS = lambda n: 'If(IsBlank(Trim(' + n + '.Text)), Blank(), Round(Value(' + n + '.Text) * 100, 0))'
 parts.append(button('uPlanSave', 'Save plan', 20, 387, 160, 36,
     'If(IsBlank(Trim(uPlanId.Text)) || !IsNumeric(uPlanHours.Text), Notify("Enter a plan id and its hours per month.", NotificationType.Warning), !(' + PL_MONEY('uPlanPrice') + ' && ' + PL_MONEY('uPlanCard') + ' && ' + PL_MONEY('uPlanRate') + '), Notify("Prices and the rate must be empty or a number from 0 up.", NotificationType.Warning), '
-    'IfError(Patch(AvenuePlans, Coalesce(LookUp(AvenuePlans, PlanId = Trim(uPlanId.Text)), Defaults(AvenuePlans)), {Title: Trim(uPlanId.Text), FacilityId: ' + FAC + ', PlanId: Trim(uPlanId.Text), MonthlyHours: Value(uPlanHours.Text), ExtraHourRate: If(IsBlank(uPlanRate.Text), Blank(), Value(uPlanRate.Text)), '
-    'PriceCents: ' + PL_CENTS('uPlanPrice') + ', CardPriceCents: ' + PL_CENTS('uPlanCard') + ', PlanGroup: {Value: uPlanGroup.Selected.Value}, OpenToNew: uPlanOpen.Value, Active: true}); Notify("Plan saved. An existing id is updated.", NotificationType.Success), Notify("Could not save the plan.", NotificationType.Error)))',
+    'With({ex: LookUp(AvenuePlans, PlanId = Trim(uPlanId.Text))}, IfError(Patch(AvenuePlans, Coalesce(ex, Defaults(AvenuePlans)), {Title: Coalesce(ex.Title, Trim(uPlanId.Text)), FacilityId: ' + FAC + ', PlanId: Trim(uPlanId.Text), MonthlyHours: Value(uPlanHours.Text), ExtraHourRate: If(IsBlank(uPlanRate.Text), Blank(), Value(uPlanRate.Text)), '
+    'PriceCents: ' + PL_CENTS('uPlanPrice') + ', CardPriceCents: ' + PL_CENTS('uPlanCard') + ', PlanGroup: {Value: uPlanGroup.Selected.Value}, OpenToNew: uPlanOpen.Value, Active: true}); Notify("Plan saved. An existing id is updated; its display name is kept.", NotificationType.Success), Notify("Could not save the plan.", NotificationType.Error))))',
     Visible='(' + P_VIS + ') && ' + CAN('ManageMembers')))
 parts.append(label('uPlanHelp', '"Prices come from the client sheet (card = bank + 3 %, Q-M1). Changing a price here does not change Stripe prices or existing subscriptions (STR-06, Q-R2). Type a new id to add a plan."', 190, 383, 470, 50, Size=10, Color=SUBTLE))
-parts.append(label('uReqHead', '"Required documents (every active member)"', 690, 60, 640, 30, FontWeight='FontWeight.Semibold'))
+parts.append(label('uReqHead', '"Required documents (Section B types: mobile kitchens only)"', 690, 60, 640, 30, FontWeight='FontWeight.Semibold'))
 parts.append(label('uReqHelp', '"Leave empty until Flavors decides (Q-11). Nothing is assumed."', 690, 90, 640, 24, Size=11, Color='RGBA(96,94,92,1)'))
 parts.append(gallery('uReqGal', 'Filter(AvenueRequiredDocTypes, FacilityId = ' + FAC + ', Active = true)', 690, 118, 640, 110, 36, [
     child('uReqItem', 'ThisItem.DocType.Value', 8, 4, 480, 28),
@@ -912,19 +1630,19 @@ parts.append(gallery('uReqGal', 'Filter(AvenueRequiredDocTypes, FacilityId = ' +
 parts.append(ctl('uReqType', 'Classic/DropDown', {'Items': DOC_TYPES, 'X': 690, 'Y': 236, 'Width': 220, 'Height': 36}))
 parts.append(button('uReqAdd', 'Require', 920, 236, 120, 36,
     'If(!IsBlank(LookUp(AvenueRequiredDocTypes, DocType.Value = uReqType.Selected.Value && Active = true)), Notify("Already required.", NotificationType.Warning), IfError(Patch(AvenueRequiredDocTypes, Defaults(AvenueRequiredDocTypes), {Title: uReqType.Selected.Value, FacilityId: ' + FAC + ', DocType: {Value: uReqType.Selected.Value}, Active: true}); Notify("Now required.", NotificationType.Success), Notify("Could not save.", NotificationType.Error)))'))
-REQ_GAP = 'Filter(Filter(AvenueRequiredDocTypes, Active = true) As r, IsBlank(LookUp(AvenueMemberDocuments, MemberId = ThisItem.MemberId && DocType.Value = r.DocType.Value && IsBlank(SupersededBy) && DocStatus.Value <> "Expired")))'
+def REQ_GAP(m): return 'Filter(' + req_types(m + '.PlanId') + ' As q, With({dd: ' + doc_on_file(m + '.MemberId', 'q.DocType.Value') + '}, IsBlank(dd) || dd.DocStatus.Value = "Expired"))'
 parts.append(label('uMissHead', '"Members missing or expired on a required document"', 690, 285, 640, 30, FontWeight='FontWeight.Semibold'))
 parts.append(gallery('uMissGal',
-    'Filter(Filter(AvenueMembers, FacilityId = ' + FAC + ', Status.Value = "Active") As m, CountRows(Filter(Filter(AvenueRequiredDocTypes, Active = true) As r, IsBlank(LookUp(AvenueMemberDocuments, MemberId = m.MemberId && DocType.Value = r.DocType.Value && IsBlank(SupersededBy) && DocStatus.Value <> "Expired")))) > 0)',
+    'Filter(Filter(AvenueMembers, FacilityId = ' + FAC + ', Status.Value = "Active") As m, CountRows(' + REQ_GAP('m') + ') > 0)',
     690, 318, 640, 140, 40, [
     child('uMissName', 'Coalesce(ThisItem.BusinessName, ThisItem.MemberId)', 8, 4, 280, 28, FontWeight='FontWeight.Semibold'),
-    child('uMissWhat', 'Concat(' + REQ_GAP + ', DocType.Value, ", ")', 290, 4, 330, 28, Size=12, Color='RGBA(164,38,44,1)')]))
+    child('uMissWhat', 'Concat(' + REQ_GAP('ThisItem') + ', ' + doc_label('DocType.Value') + ', ", ")', 290, 4, 330, 28, Size=12, Color='RGBA(164,38,44,1)')]))
 parts.append(label('uAdjHead', '"Hours adjustment (staff or owner; recorded with who and why)"', 690, 470, 640, 30, FontWeight='FontWeight.Semibold'))
 parts.append(ctl('uAdjMember', 'Classic/DropDown', {'Items': 'ForAll(SortByColumns(Filter(AvenueMembers, FacilityId = ' + FAC + '), "BusinessName", SortOrder.Ascending), {Value: BusinessName & " · " & MemberId, Id: MemberId})', 'X': 690, 'Y': 505, 'Width': 640, 'Height': 36}))
 parts.append(ctl('uAdjHours', 'Classic/TextInput', {'Default': '""', 'HintText': '"Hours (+ add used, - give back)"', 'Format': 'TextFormat.Number', 'X': 690, 'Y': 550, 'Width': 200, 'Height': 36}))
 parts.append(ctl('uAdjWhy', 'Classic/TextInput', {'Default': '""', 'HintText': '"Reason (required)"', 'X': 900, 'Y': 550, 'Width': 430, 'Height': 36}))
 parts.append(button('uAdjSave', 'Record adjustment', 690, 598, 220, 38,
-    'With({id: "adj-" & Text(GUID())}, IfError(Patch(AvenueHoursLedger, Defaults(AvenueHoursLedger), {Title: "Adjustment", FacilityId: ' + FAC + ', EntryId: id, ChargeKey: id, MemberId: uAdjMember.Selected.Id, BookingId: "", Period: ' + EPERIOD + ', Hours: Value(uAdjHours.Text), Reason: {Value: "Adjustment"}, Note: Trim(uAdjWhy.Text) & " (by " & User().Email & ")"}); Reset(uAdjHours); Reset(uAdjWhy); Notify("Adjustment recorded.", NotificationType.Success), Notify("Could not record the adjustment.", NotificationType.Error)))',
+    'With({id: "adj-" & Text(GUID())}, IfError(Patch(AvenueHoursLedger, Defaults(AvenueHoursLedger), {Title: "Adjustment", FacilityId: ' + FAC + ', EntryId: id, ChargeKey: id, MemberId: Lower(uAdjMember.Selected.Id), BookingId: "", Period: ' + EPERIOD + ', Hours: Value(uAdjHours.Text), Reason: {Value: "Adjustment"}, Note: Trim(uAdjWhy.Text) & " (by " & User().Email & ")"}); Reset(uAdjHours); Reset(uAdjWhy); Notify("Adjustment recorded.", NotificationType.Success), Notify("Could not record the adjustment.", NotificationType.Error)))',
     DisplayMode='If(IsBlank(uAdjMember.Selected) || !IsNumeric(uAdjHours.Text) || Value(uAdjHours.Text) = 0 || IsBlank(Trim(uAdjWhy.Text)), DisplayMode.Disabled, DisplayMode.Edit)'))
 parts.append(label('uAdjHelp', '"Counts in the staff dashboard hours. The member portal counts approved bookings, so it does not show adjustments yet."', 690, 642, 640, 40, Size=11, Color='RGBA(96,94,92,1)'))
 _DY = 0
@@ -980,13 +1698,12 @@ _DY, _VIS = 0, None
 write('setup.pa.yaml', parts)
 
 
-# ---------- Schedule board (Screen19): one day, equipment units down the side, that day's approved bookings per unit ----------
-# Facility time zone is America/New_York (helpers f_local / f_day_start above).
-Y0 = cy('Screen19')
-Y1, H = Y0 + 56, 752 - (Y0 + 56)
+# ---------- Schedule board (Screen19), UI v2 (2 Dec 2026): toolbar, then Day by equipment / 7-day overview / Calendar ----------
+# Times follow TIME_RULE (helpers f_local / f_day_start above).
+_DY, _VIS = 0, None
 WEEK = 'Coalesce(varScheduleWeek, false)'
 MONTH = 'Coalesce(varSchedMonth, false)'
-SCH_DAY = 'Coalesce(varSchedDay, Today())'
+SCH_DAY = 'Coalesce(varSchedDay, ' + E_TODAY + ')'
 # Delegable part: Filter on FacilityId, Status, StartUtc, EndUtc inside With(). The equipment match below it runs locally on that one day.
 SCH_DAY_BOOKINGS = 'With({s: ' + f_day_start(SCH_DAY) + ', e: ' + f_day_start('DateAdd(' + SCH_DAY + ', 1, TimeUnit.Days)') + '}, Filter(AvenueBookings, FacilityId = ' + FAC + ', Status.Value = "Approved", StartUtc < e, EndUtc > s))'
 SCH_ON_UNIT = 'Filter(' + SCH_DAY_BOOKINGS + ' As b, b.Space.Value = "Whole facility" || CountRows(Filter(Split(b.EquipmentIds, ";"), Trim(Value) = schUnits.Selected.Id)) > 0)'
@@ -994,77 +1711,136 @@ MSTART = 'DateAdd(' + SCH_DAY + ', 1 - Day(' + SCH_DAY + '), TimeUnit.Days)'
 GSTART = 'DateAdd(' + MSTART + ', -(Weekday(' + MSTART + ') - 1), TimeUnit.Days)'
 # The grid shows 42 days from GSTART; the data covers 42 days either side too, so a click on a next- or last-month day shows real counts.
 LOADM = 'ClearCollect(colMonth, With({s: ' + f_day_start(GSTART) + ', e: ' + f_day_start('DateAdd(' + GSTART + ', 42, TimeUnit.Days)') + '}, Filter(AvenueBookings, FacilityId = ' + FAC + ', Status.Value = "Approved", StartUtc < DateAdd(e, 42, TimeUnit.Days), EndUtc > DateAdd(s, -42, TimeUnit.Days))))'
-parts = nav('sch', 'Screen19', 'Schedule')
-parts.append(ctl('schDate', 'Classic/DatePicker', {'DefaultDate': SCH_DAY, 'OnChange': 'Set(varSchedDay, schDate.SelectedDate); If(' + MONTH + ', ' + LOADM + ')', 'X': 24, 'Y': Y0, 'Width': 200, 'Height': 40}))
-parts.append(button2('schPrev', 'x', 232, Y0, 88, 40, 'Set(varSchedDay, If(' + MONTH + ', DateAdd(' + SCH_DAY + ', -1, TimeUnit.Months), DateAdd(' + SCH_DAY + ', If(' + WEEK + ', -7, -1), TimeUnit.Days))); If(' + MONTH + ', ' + LOADM + ')', Text='If(' + MONTH + ', "← Month", If(' + WEEK + ', "← Week", "← Day"))'))
-parts.append(button2('schToday', 'Today', 328, Y0, 88, 40, 'Set(varSchedDay, Today()); If(' + MONTH + ', ' + LOADM + ')'))
-parts.append(button2('schNextDay', 'x', 424, Y0, 88, 40, 'Set(varSchedDay, If(' + MONTH + ', DateAdd(' + SCH_DAY + ', 1, TimeUnit.Months), DateAdd(' + SCH_DAY + ', If(' + WEEK + ', 7, 1), TimeUnit.Days))); If(' + MONTH + ', ' + LOADM + ')', Text='If(' + MONTH + ', "Month →", If(' + WEEK + ', "Week →", "Day →"))'))
-parts.append(button2('schRefresh', 'Refresh', 520, Y0, 96, 40, 'Refresh(AvenueBookings); Refresh(AvenueEquipment); Refresh(AvenueMembers); Refresh(AvenueFacilities); If(' + MONTH + ', ' + LOADM + ')'))
-parts.append(label('schDayHead', 'If(' + MONTH + ', Text(' + SCH_DAY + ', "mmmm yyyy"), If(' + WEEK + ', "Seven days from " & Text(' + SCH_DAY + ', "ddd d mmm"), Text(' + SCH_DAY + ', "dddd d mmmm yyyy"))) & "  ·  Eastern time"', 632, Y0, 220, 40, Size=14, FontWeight='FontWeight.Bold', Color=INK, VerticalAlign='VerticalAlign.Middle'))
-parts.append(button('schMonthView', 'Calendar', 862, Y0, 150, 40, 'Set(varSchedMonth, true); Set(varScheduleWeek, false); ' + LOADM, Fill=f'If({MONTH}, {OLIVE}, {SURFACE})', Color=f'If({MONTH}, {CREAM}, {OLIVE})', BorderColor=OLIVE, BorderThickness=1, HoverFill=CREAM, HoverColor=OLIVE))
-parts.append(button('schDayView', 'Day by equipment', 1022, Y0, 160, 40, 'Set(varScheduleWeek, false); Set(varSchedMonth, false)', Fill=f'If({WEEK} || {MONTH}, {SURFACE}, {OLIVE})', Color=f'If({WEEK} || {MONTH}, {OLIVE}, {CREAM})', BorderColor=OLIVE, BorderThickness=1, HoverFill=CREAM, HoverColor=OLIVE))
-parts.append(button('schWeekView', '7-day overview', 1182, Y0, 160, 40, 'Set(varScheduleWeek, true); Set(varSchedMonth, false)', Fill=f'If({WEEK} && !{MONTH}, {OLIVE}, {SURFACE})', Color=f'If({WEEK} && !{MONTH}, {CREAM}, {OLIVE})', BorderColor=OLIVE, BorderThickness=1, HoverFill=CREAM, HoverColor=OLIVE))
-_VIS = '!' + WEEK + ' && !' + MONTH
-parts.append(panel('schPanelUnits', 24, Y1, 520, H))
-parts.append(head('schUnitHead', '"Equipment"', 44, Y1 + 12, 300, 16))
-parts.append(hint('schUnitHelp', '"Select a unit. The tag shows how many approved bookings it has that day."', 44, Y1 + 40, 480, 20, Size=10))
-# Rows = active units by SortOrder (delegable). N counts that day's bookings per unit locally.
-parts.append(gallery('schUnits',
-    'With({day: ' + SCH_DAY_BOOKINGS + '}, ForAll(SortByColumns(Filter(AvenueEquipment, FacilityId = ' + FAC + ', Active = true), "SortOrder", SortOrder.Ascending) As q, {Id: q.EquipmentId, Name: q.Title, Cat: q.Category.Value, Photo: q.PhotoUrl, N: CountRows(Filter(day As b, b.Space.Value = "Whole facility" || CountRows(Filter(Split(b.EquipmentIds, ";"), Trim(Value) = q.EquipmentId)) > 0))}))',
-    32, Y1 + 68, 504, H - 76, 64,
-    thumb('schUnit', 'ThisItem.Photo', 'ThisItem.Cat', 8, 8, 48) + [
-     child('schUnitName', 'ThisItem.Name', 68, 8, 310, 24, FontWeight='FontWeight.Bold', Size=13),
-     child('schUnitCat', 'Coalesce(ThisItem.Cat, "Equipment")', 68, 34, 310, 20, Size=11, Color=SUBTLE),
-     pill('schUnitN', 'If(ThisItem.N = 0, "Free", ThisItem.N & If(ThisItem.N = 1, " booking", " bookings"))', 'If(ThisItem.N = 0, ' + OKTINT + ', ' + WAITTINT + ')', 'If(ThisItem.N = 0, ' + OKTEXT + ', ' + WAIT + ')', 384, 18, 108)]))
-parts.append(panel('schPanelBook', 560, Y1, 782, H))
-parts.append(head('schBookHead', 'If(IsBlank(schUnits.Selected), "Select a unit", schUnits.Selected.Name)', 580, Y1 + 12, 740, 16))
-parts.append(hint('schBookSub', '"Approved bookings that day: when the member may come in, the booked time, and the free clean-up window."', 580, Y1 + 40, 740, 20, Size=10))
-parts.append(gallery('schBookings', 'SortByColumns(' + SCH_ON_UNIT + ', "StartUtc", SortOrder.Ascending)', 568, Y1 + 68, 766, H - 68 - 76, 96, [
-    child('schWho', 'Coalesce(LookUp(AvenueMembers, MemberId = ThisItem.MemberId).BusinessName, ThisItem.MemberId)', 8, 8, 560, 28, FontWeight='FontWeight.Bold', Size=14),
-    status_chip('schChip', 'ThisItem.Status.Value', 620, 10, 128),
-    child('schWhen', f_window('ThisItem.StartUtc', 'Coalesce(ThisItem.ActualEndUtc, ThisItem.EndUtc)') + ' & If(IsBlank(ThisItem.ActualEndUtc), "", " (departure corrected)")', 8, 40, 740, 24, Size=12),
-    child('schStatus', 'If(Now() < ThisItem.StartUtc, "Upcoming", If(Now() < Coalesce(ThisItem.ActualEndUtc, ThisItem.EndUtc), "In progress", "Finished")) & " · " & ThisItem.Space.Value & If(IsBlank(ThisItem.CancelRequestedAt), "", " · cancel requested") & If(ThisItem.ExtensionDecision = "Pending", " · extra time requested", "")', 8, 66, 740, 22, Size=11, Color=SUBTLE)]))
-parts.append(label('schEmpty', 'If(!IsBlank(schUnits.Selected) && CountRows(schBookings.AllItems) = 0, "No approved bookings for this unit on this day.", "")', 580, Y1 + H - 68, 740, 28, Size=12, Color=SUBTLE))
-parts.append(hint('schNote', '"Whole-facility bookings show on every unit. Times are facility time. Pending requests are not shown here; they are on Requests."', 580, Y1 + H - 36, 740, 28, Size=10))
-_VIS = WEEK + ' && !' + MONTH
-parts.append(panel('schPanelWeek', 24, Y1, 1318, H))
-parts.append(head('schWeekHead', '"The week at a glance"', 44, Y1 + 12, 900, 20))
-parts.append(hint('schWeekHelp', '"Approved bookings · select a date for the equipment view · Eastern time"', 44, Y1 + 46, 1240, 22))
+DV = '!' + WEEK + ' && !' + MONTH          # day by equipment
+WV = WEEK + ' && !' + MONTH                # 7-day overview
+TW = 'Parent.TemplateWidth'
+NP = '!(' + PHONE + ')'
+ONE = 'App.Width < 900'                    # day view: units and bookings stacked below this width
+STATUS_T = 'Switch(ThisItem.Status.Value, "Pending", "Waiting", "Approved", "Approved", "Declined", "Declined", "Cancelled", "Cancelled", ThisItem.Status.Value)'
+STATUS_TONE = 'Switch(ThisItem.Status.Value, "Pending", "wait", "Approved", "ok", "Declined", "bad", "mute")'
+WHO = 'Coalesce(LookUp(AvenueMembers, MemberId = ThisItem.MemberId).BusinessName, ThisItem.MemberId)'
+WHAT = 'ThisItem.Space.Value & If(IsBlank(ThisItem.EquipmentIds), "", " · " & CountRows(Filter(Split(ThisItem.EquipmentIds, ";"), !IsBlank(Trim(Value)))) & " items")'
+END_I = 'Coalesce(ThisItem.ActualEndUtc, ThisItem.EndUtc)'
+
+# ---- toolbar ----
+PREV_GO = 'Set(varSchedDay, If(' + MONTH + ', DateAdd(' + SCH_DAY + ', -1, TimeUnit.Months), DateAdd(' + SCH_DAY + ', If(' + WEEK + ', -7, -1), TimeUnit.Days))); If(' + MONTH + ', ' + LOADM + ')'
+NEXT_GO = 'Set(varSchedDay, If(' + MONTH + ', DateAdd(' + SCH_DAY + ', 1, TimeUnit.Months), DateAdd(' + SCH_DAY + ', If(' + WEEK + ', 7, 1), TimeUnit.Days))); If(' + MONTH + ', ' + LOADM + ')'
+PH1 = f'If({PHONE}, 1, 0)'
+b_prev = pbtn('schPrev', 'If(' + MONTH + ', "← Month", If(' + WEEK + ', "← Week", "← Day"))', PREV_GO, kind='out', label='← Month', fp=PH1)
+b_today = pbtn('schToday', 'Today', 'Set(varSchedDay, ' + E_TODAY + '); If(' + MONTH + ', ' + LOADM + ')', kind='out', fp=PH1)
+b_next = pbtn('schNextDay', 'If(' + MONTH + ', "Month →", If(' + WEEK + ', "Week →", "Day →"))', NEXT_GO, kind='out', label='Month →', fp=PH1)
+b_ref = pbtn('schRefresh', 'Refresh', 'Refresh(AvenueBookings); Refresh(AvenueEquipment); Refresh(AvenueMembers); Refresh(AvenueFacilities); If(' + MONTH + ', ' + LOADM + ')', kind='out', fp=PH1)
+navb = box('schNavB', [b_prev, b_today, b_next, b_ref], d='h', gap=8, w=sum(b.props['Width'] for b in (b_prev, b_today, b_next, b_ref)) + 24)
+date = pick('schDate', 'Classic/DatePicker', {'DefaultDate': SCH_DAY, 'OnChange': 'Set(varSchedDay, schDate.SelectedDate); If(' + MONTH + ', ' + LOADM + ')'}, h=f'If({PHONE}, 44, 40)', w=200)
+navt = rowcol('schNavT', [date, navb], row_if=NP, gap=8, w=200 + 8 + navb.props['Width'])
+
+
+def vbtn(name, text, label, go, on_):
+    return pbtn(name, text, go, kind='out', label=label, fp=PH1,
+                style=dict(Fill=f'If({on_}, {INK}, {SURFACE})', Color=f'If({on_}, RGBA(255,255,255,1), {INK})', HoverFill=f'If({on_}, {INK2}, {PAGE})', HoverColor=f'If({on_}, RGBA(255,255,255,1), {INK})',
+                           PressedFill=INK2, BorderColor=f'If({on_}, {INK}, {_c("D5DCE0")})'))
+v_cal = vbtn('schMonthView', 'Calendar', 'Calendar', 'Set(varSchedMonth, true); Set(varScheduleWeek, false); ' + LOADM, MONTH)
+v_day = vbtn('schDayView', f'If({PHONE}, "By equipment", "Day by equipment")', 'Day by equipment', 'Set(varScheduleWeek, false); Set(varSchedMonth, false)', DV)
+v_week = vbtn('schWeekView', f'If({PHONE}, "7 days", "7-day overview")', '7-day overview', 'Set(varScheduleWeek, true); Set(varSchedMonth, false)', WV)
+views = box('schViews', [v_cal, v_day, v_week], d='h', gap=8, w=sum(b.props['Width'] for b in (v_cal, v_day, v_week)) + 16)
+BARW = navt.props['Width'] + views.props['Width'] + 16
+bar = flat('schBar', [rowcol('schBarR', [navt, txt('schBarGap', '""', one_line=True, fp=f'If(schBarR.Width >= {BARW}, 1, 0)', vis=f'schBarR.Width >= {BARW}'), views], min_w=BARW, gap=16)])
+dayhead = txt('schDayHead', 'If(' + MONTH + ', Text(' + SCH_DAY + ', "mmmm yyyy"), If(' + WEEK + ', "Seven days from " & Text(' + SCH_DAY + ', "ddd d mmm"), Text(' + SCH_DAY + ', "dddd d mmmm yyyy")))', pt=PT['title'], bold=True, color=INK)
+
+# ---- day by equipment: units, and the selected unit's bookings ----
+PW = max(tpx(x, PT['pill'], True) for x in ['Free', '99 bookings']) + 24
+units_card = flat('schUnitsCard', [
+    box('schUnitH', [txt('schUnitHead', '"Equipment"', pt=PT['h3'], bold=True),
+                     txt('schUnitHelp', '"Select a unit. The tag shows how many approved bookings it has that day."', pt=PT['small'], color=SUBTLE)], d='v', gap=4, pad=(16, 12, 12, 12)),
+    rule('schUnitL'),
+    gal('schUnits',
+        'With({day: ' + SCH_DAY_BOOKINGS + '}, ForAll(SortByColumns(Filter(AvenueEquipment, FacilityId = ' + FAC + ', Active = true), "SortOrder", SortOrder.Ascending) As q, {Id: q.EquipmentId, Name: q.Title, Cat: q.Category.Value, Photo: q.PhotoUrl, N: CountRows(Filter(day As b, b.Space.Value = "Whole facility" || CountRows(Filter(Split(b.EquipmentIds, ";"), Trim(Value) = q.EquipmentId)) > 0))}))',
+        80, gthumb('schUnit', 'ThisItem.Photo', 'ThisItem.Cat', 12, 12) + [
+            gtxt('schUnitName', 'ThisItem.Name', 72, 10, f'{TW} - 72 - 12', bold=True, Wrap='true', AutoHeight='true', Height=lh(PT['body']), OnSelect='Select(Parent)'),
+            gtxt('schUnitCat', 'Coalesce(ThisItem.Cat, "Equipment")', 72, 'schUnitName.Y + schUnitName.Height + 2', f'{TW} - 72 - 12 - {PW} - 8', pt=PT['small'], color=SUBTLE),
+            gpill('schUnitN', 'If(ThisItem.N = 0, "Free", ThisItem.N & If(ThisItem.N = 1, " booking", " bookings"))', 'If(ThisItem.N = 0, "ok", "wait")', ['Free', '99 bookings'], f'{TW} - 12 - {PW}', 'schUnitName.Y + schUnitName.Height - 1')],
+        fill_sel=f'If(ThisItem.IsSelected, {TEALSEL}, {CLEAR})')],
+    d='v', w='If(App.Width < 1200, 340, 400)', fp=0)
+book_card = flat('schBookCard', [
+    box('schBookH', [txt('schBookHead', 'If(IsBlank(schUnits.Selected), "Select a unit", schUnits.Selected.Name)', pt=PT['h3'], bold=True),
+                     txt('schBookSub', '"Approved bookings that day: when the member may come in, the booked time, and the free clean-up window."', pt=PT['small'], color=SUBTLE)], d='v', gap=4, pad=(16, 12, 12, 12)),
+    rule('schBookL'),
+    gal('schBookings', 'SortByColumns(' + SCH_ON_UNIT + ', "StartUtc", SortOrder.Ascending)', 104, [
+        gtxt('schWho', WHO, 12, 10, f'{TW} - 12 - 12 - 124 - 8', bold=True),
+        gpill('schChip', STATUS_T, STATUS_TONE, ['Waiting', 'Approved', 'Declined', 'Cancelled'], f'{TW} - 12 - 124', 10),
+        gtxt('schWhen', f_when('ThisItem.StartUtc', END_I) + ' & If(IsBlank(ThisItem.ActualEndUtc), "", " (departure corrected)")', 12, 34, f'{TW} - 12 - 12'),
+        gtxt('schWin', 'Substitute(' + f_window('ThisItem.StartUtc', END_I, short=True) + ', " · ", "  ·  ")', 12, 56, f'{TW} - 12 - 12', pt=PT['small'], color=SUBTLE),
+        gtxt('schStatus', 'If(Now() < ThisItem.StartUtc, "Upcoming", If(Now() < ' + END_I + ', "In progress", "Finished")) & " · " & ThisItem.Space.Value & If(IsBlank(ThisItem.CancelRequestedAt), "", " · cancel requested") & If(ThisItem.ExtensionDecision = "Pending", " · extra time requested", "")', 12, 76, f'{TW} - 12 - 12', pt=PT['small'], color=SUBTLE)]),
+    box('schEmptyB', [txt('schEmpty', 'If(!IsBlank(schUnits.Selected) && CountRows(schBookings.AllItems) = 0, "No approved bookings for this unit on this day.", "")', pt=PT['small'], color=SUBTLE)],
+        d='v', pad=(12, 12, 4, 12), vis='!IsBlank(schUnits.Selected) && CountRows(schBookings.AllItems) = 0'),
+    box('schNoteB', [txt('schNote', '"Whole-facility bookings show on every unit. Times are in ' + TZ_WORD + '. Pending requests are not shown here; they are on Requests."', pt=PT['small'], color=SUBTLE)], d='v', pad=(8, 12, 16, 12))],
+    d='v', fp=f'If({ONE}, 0, 1)')
+day_row = rowcol('schDayRow', [units_card, book_card], row_if='!(' + ONE + ')', gap=24, items_row='Start', vis=DV)
+
+# ---- 7-day overview ----
+blocks = []
 for i in range(7):
     week_day = 'DateAdd(' + SCH_DAY + ', ' + str(i) + ', TimeUnit.Days)'
     week_next = 'DateAdd(' + SCH_DAY + ', ' + str(i + 1) + ', TimeUnit.Days)'
     week_items = 'With({s: ' + f_day_start(week_day) + ', e: ' + f_day_start(week_next) + '}, Filter(AvenueBookings, FacilityId = ' + FAC + ', Status.Value = "Approved", StartUtc < e, EndUtc > s))'
-    x = 40 + 184 * i
-    parts.append(button('schWeekDay' + str(i), 'x', x, Y1 + 76, 176, 40, 'Set(varSchedDay, ' + week_day + '); Set(varScheduleWeek, false)', Text='Text(' + week_day + ', "ddd d mmm")', Fill=OLIVE, Color=CREAM, HoverFill=INK2, Size=12))
-    parts.append(gallery('schWeekBookings' + str(i), 'SortByColumns(' + week_items + ', "StartUtc", SortOrder.Ascending)', x, Y1 + 124, 176, H - 124 - 48, 100, [
-        child('schWeekTime' + str(i), f_local('ThisItem.StartUtc', 'h:mm AM/PM') + ' & " – " & ' + f_local('Coalesce(ThisItem.ActualEndUtc, ThisItem.EndUtc)', 'h:mm AM/PM'), 6, 4, 150, 22, Size=10, FontWeight='FontWeight.Bold'),
-        child('schWeekMember' + str(i), 'Coalesce(LookUp(AvenueMembers, MemberId = ThisItem.MemberId).BusinessName, ThisItem.MemberId)', 6, 28, 150, 22, Size=10),
-        child('schWeekDetails' + str(i), 'ThisItem.Space.Value & If(IsBlank(ThisItem.EquipmentIds), "", " · " & Substitute(ThisItem.EquipmentIds, ";", ", "))', 6, 52, 150, 44, Size=9, Color=SUBTLE)]))
-parts.append(hint('schWeekNote', '"Showing approved bookings only. Pending requests remain in Requests. Verify large-list limits before operational use."', 44, Y1 + H - 36, 1240, 24, Size=10))
-_VIS = MONTH
-parts.append(panel('schPanelMonth', 24, Y1, 1318, H))
-parts.append(head('schMonthHead', '"Shared calendar"', 44, Y1 + 12, 600, 20))
-parts.append(hint('schMonthHelp', '"Approved bookings only. Select a day to see who has what. Eastern time."', 44, Y1 + 46, 860, 22, Size=10))
-for c, nm in enumerate(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']):
-    parts.append(label('schMonthDow' + str(c), '"' + nm + '"', 44 + 126 * c, Y1 + 76, 122, 22, Size=11, FontWeight='FontWeight.Bold', Color=SUBTLE, Align='Align.Center'))
+    wd = pbtn('schWeekDay' + str(i), 'x', 'Set(varSchedDay, ' + week_day + '); Set(varScheduleWeek, false)', kind='pri', label='Wed 30 Nov',
+              style=dict(Fill=INK, Color='RGBA(255,255,255,1)', HoverFill=INK2, PressedFill=INK2, HoverColor='RGBA(255,255,255,1)'))
+    wd.props['Text'] = 'Text(' + week_day + ', "ddd d mmm")'      # btn() quotes plain text, so the formula is set here
+    blocks.append(box(f'schWk{i}', [
+        wd,
+        gal('schWeekBookings' + str(i), 'SortByColumns(' + week_items + ', "StartUtc", SortOrder.Ascending)', 78, [
+            gtxt('schWeekTime' + str(i), f_local('ThisItem.StartUtc', 'h:mm AM/PM') + ' & Char(160) & "–" & Char(160) & ' + f_local(END_I, 'h:mm AM/PM'), 8, 6, f'{TW} - 16', pt=PT['small'], bold=True),
+            gtxt('schWeekMember' + str(i), WHO, 8, 28, f'{TW} - 16', pt=PT['small']),
+            gtxt('schWeekDetails' + str(i), WHAT, 8, 50, f'{TW} - 16', pt=PT['small'], color=SUBTLE)])],
+        d='v', gap=8, fp=f'If(schWeekRow.Width >= 980, 1, 0)'))
+week_row = rowcol('schWeekRow', blocks, min_w=980, gap=12, gapv=24, items_row='Start')
+week_card = flat('schWeekCard', [
+    box('schWeekH', [txt('schWeekHead', '"The week at a glance"', pt=PT['h3'], bold=True),
+                     txt('schWeekHelp', '"Approved bookings · select a date for the equipment view · times in ' + TZ_WORD + '"', pt=PT['small'], color=SUBTLE)], d='v', gap=4, pad=(16, 12, 12, 12)),
+    rule('schWeekL'),
+    box('schWeekBody', [week_row], d='v', pad=(16, 0, 8, 0)),
+    box('schWeekNoteB', [txt('schWeekNote', '"Showing approved bookings only. Pending requests remain in Requests. Verify large-list limits before operational use."', pt=PT['small'], color=SUBTLE)], d='v', pad=(4, 12, 16, 12))],
+    d='v', vis=WV)
+
+# ---- calendar ----
+rows = []
 for r in range(6):
+    cells = []
     for c in range(7):
         d = 'DateAdd(' + GSTART + ', ' + str(r * 7 + c) + ', TimeUnit.Days)'
         n = 'CountRows(Filter(colMonth, StartUtc < ' + f_day_start('DateAdd(' + d + ', 1, TimeUnit.Days)') + ', EndUtc > ' + f_day_start(d) + '))'
         sel = 'Text(' + d + ', "yyyymmdd") = Text(' + SCH_DAY + ', "yyyymmdd")'
-        parts.append(button('schMonthCell' + str(r * 7 + c), 'x', 44 + 126 * c, Y1 + 102 + 74 * r, 122, 68, 'Set(varSchedDay, ' + d + ')',
-            Text='Text(Day(' + d + ')) & If(' + n + ' > 0, Char(10) & ' + n + ' & If(' + n + ' = 1, " booking", " bookings"), "")',
-            Fill='If(' + sel + ', ' + OLIVE + ', If(' + n + ' > 0, ' + OKTINT + ', ' + SURFACE + '))',
-            Color='If(' + sel + ', ' + CREAM + ', If(Month(' + d + ') <> Month(' + SCH_DAY + '), ' + SUBTLE + ', ' + TEXT + '))',
-            BorderColor=BORDER, BorderThickness=1, HoverFill=CREAM, HoverColor=OLIVE, Size=11))
-parts.append(head('schMonthDayHead', 'Text(' + SCH_DAY + ', "dddd d mmmm")', 944, Y1 + 76, 380, 16))
-parts.append(gallery('schMonthDay', 'SortByColumns(' + SCH_DAY_BOOKINGS + ', "StartUtc", SortOrder.Ascending)', 944, Y1 + 108, 386, H - 108 - 60, 92, [
-    child('schMonthWho', 'Coalesce(LookUp(AvenueMembers, MemberId = ThisItem.MemberId).BusinessName, ThisItem.MemberId)', 8, 6, 360, 24, FontWeight='FontWeight.Bold', Size=13),
-    child('schMonthWhen', f_window('ThisItem.StartUtc', 'Coalesce(ThisItem.ActualEndUtc, ThisItem.EndUtc)'), 8, 32, 360, 22, Size=11),
-    child('schMonthWhat', 'ThisItem.Space.Value & If(IsBlank(ThisItem.EquipmentIds), "", " · " & Substitute(ThisItem.EquipmentIds, ";", ", "))', 8, 56, 360, 30, Size=10, Color=SUBTLE)]))
-parts.append(label('schMonthEmpty', 'If(CountRows(schMonthDay.AllItems) = 0, "No approved bookings this day. The kitchen is free.", "")', 944, Y1 + H - 52, 380, 28, Size=11, Color=SUBTLE))
-_VIS = None
-write('schedule.pa.yaml', parts)
+        e = pbtn('schMonthCell' + str(r * 7 + c), f'Text(Day({d})) & If({n} > 0, Char(10) & {n} & If({PHONE}, "", If({n} = 1, " booking", " bookings")), "")', 'Set(varSchedDay, ' + d + ')', kind='out', label='99 bookings', fp=1,
+                 style=dict(Fill='If(' + sel + ', ' + INK + ', If(' + n + ' > 0, ' + TINT['ok'] + ', ' + SURFACE + '))',
+                            Color='If(' + sel + ', RGBA(255,255,255,1), If(Month(' + d + ') <> Month(' + SCH_DAY + '), ' + SUBTLE + ', ' + TEXT + '))',
+                            HoverFill=TEALSEL, HoverColor=INK, Size=PT['small'], RadiusTopLeft=8, RadiusTopRight=8, RadiusBottomLeft=8, RadiusBottomRight=8))
+        e.props['Height'] = f'If({PHONE}, 52, 64)'
+        e.props['Text'] = f'Text(Day({d})) & If({n} > 0, Char(10) & {n} & If({PHONE}, "", If({n} = 1, " booking", " bookings")), "")'
+        cells.append(e)
+    rows.append(box(f'schMonthR{r}', cells, d='h', gap=4))
+dow = box('schDow', [txt('schMonthDow' + str(c), '"' + nm + '"', pt=PT['small'], bold=True, color=SUBTLE, align='Center', fp=1) for c, nm in enumerate(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])], d='h', gap=4)
+cal_card = flat('schCalCard', [
+    box('schMonthH', [txt('schMonthHead', '"Shared calendar"', pt=PT['h3'], bold=True),
+                      txt('schMonthHelp', '"Approved bookings only. Select a day to see who has what. Times in ' + TZ_WORD + '."', pt=PT['small'], color=SUBTLE)], d='v', gap=4, pad=(16, 12, 12, 12)),
+    rule('schMonthL'),
+    box('schGrid', [dow] + rows, d='v', gap=4, pad=(12, 0, 16, 0))],
+    d='v', fp='If(!(App.Width < 1000), 1, 0)')
+day_card = flat('schDayCard', [
+    box('schMonthDayH', [txt('schMonthDayHead', 'Text(' + SCH_DAY + ', "dddd d mmmm")', pt=PT['h3'], bold=True)], d='v', pad=(16, 12, 12, 12)),
+    rule('schMonthDayL'),
+    gal('schMonthDay', 'SortByColumns(' + SCH_DAY_BOOKINGS + ', "StartUtc", SortOrder.Ascending)', 100, [
+        gtxt('schMonthWho', WHO, 12, 10, f'{TW} - 12 - 12', bold=True),
+        gtxt('schMonthWhen', f_when('ThisItem.StartUtc', END_I), 12, 34, f'{TW} - 12 - 12'),
+        gtxt('schMonthWin', 'Substitute(' + f_window('ThisItem.StartUtc', END_I, short=True) + ', " · ", "  ·  ")', 12, 56, f'{TW} - 12 - 12', pt=PT['small'], color=SUBTLE),
+        gtxt('schMonthWhat', WHAT, 12, 76, f'{TW} - 12 - 12', pt=PT['small'], color=SUBTLE)]),
+    box('schMonthEmptyB', [txt('schMonthEmpty', 'If(CountRows(schMonthDay.AllItems) = 0, "No approved bookings this day. The kitchen is free.", "")', pt=PT['small'], color=SUBTLE)],
+        d='v', pad=(12, 12, 16, 12), vis='CountRows(schMonthDay.AllItems) = 0')],
+    d='v', w='If(App.Width < 1200, 320, 380)')
+month_row = rowcol('schMonthRow', [cal_card, day_card], row_if='!(App.Width < 1000)', gap=24, items_row='Start', vis=MONTH)
+
+sch_tz = [txt('schTz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis='!(' + PHONE + ')')]
+root = shell_v2('sch', 'Screen19', 'Schedule', [bar, dayhead, day_row, week_card, month_row], right=sch_tz)
+write_v2('schedule.pa.yaml', root, [])
 
 
 # ---------- Requests (Screen1): waiting requests left, details and decision right ----------
@@ -1087,120 +1863,268 @@ RQ_WHY = ('If(past, "This request\'s start time has passed. Decline it.", clash,
           'wantFridge && CountRows(freeFridge) = 0, "Both refrigerators are in use then.", "")')
 RQ_N = 'CountRows(' + RQ_CONF + ')'
 BIZ = 'Coalesce(LookUp(AvenueMembers, MemberId = {m}).BusinessName, {m})'
-parts = nav('rq', 'Screen1', 'Requests · waiting for approval')
-parts.append(panel('rqPanelList', 24, Y0, 520, 664))
-parts.append(label('lblQueueHead', '"Waiting for approval · " & CountRows(Filter(AvenueBookings, Status.Value = "Pending"))', 44, Y0 + 10, 380, 32, Size=16, FontWeight='FontWeight.Bold', Color=INK, VerticalAlign='VerticalAlign.Middle'))
-parts.append(button2('btnRefresh', 'Refresh', 440, Y0 + 10, 88, 32, 'Refresh(AvenueBookings); Refresh(AvenueCalendar); Refresh(AvenueEquipment); Refresh(AvenueFacilities)', Size=11))
-parts.append(gallery('galQueue', 'SortByColumns(Filter(AvenueBookings, Status.Value = "Pending"), "StartUtc", SortOrder.Ascending)', 32, Y0 + 52, 504, 604, 88, [
-    child('lblRowMember', BIZ.format(m='ThisItem.MemberId'), 8, 6, 350, 24, FontWeight='FontWeight.Bold', Size=13),
-    status_chip('rqRowChip', 'ThisItem.Status.Value', 366, 8, 128),
-    child('lblRowWhen', f_when('ThisItem.StartUtc', 'ThisItem.EndUtc') + ' & " · " & ThisItem.Space.Value & If(ThisItem.Space.Value = "Dining", " · " & ThisItem.PeopleCount & " people", "")', 8, 32, 486, 20, Size=11),
-    child('lblRowWin', f_window('ThisItem.StartUtc', 'ThisItem.EndUtc', short=True), 8, 56, 486, 20, Size=10, Color=SUBTLE)]))
-parts.append(panel('rqPanelDetail', 560, Y0, 782, 664))
-parts.append(label('rqEmpty', '"Select a request on the left to see the details and decide."', 580, Y0 + 260, 742, 60, Size=16, Color=SUBTLE, Align='Align.Center', Visible='IsBlank(' + SEL + ')'))
+# The member's note sent with "Ask to cancel / Withdraw" (their own AvenueBookingRequests item, CancelBookingId = the booking).
+CANCEL_MSG = lambda b: 'Coalesce(LookUp(AvenueBookingRequests, CancelBookingId = ' + b + '.BookingId && !IsBlank(Message)).Message, "no message")'
+W = '!IsBlank(' + SEL + '.CancelRequestedAt)'   # a waiting request the member asked to withdraw
+_DY, _VIS = 0, None
+# v2 layout (2 Dec 2026): list left, detail right; below 900 px wide the list and the detail are two views (back icon).
+# The decision (note, Decline, Approve / Withdraw) sits in the detail header (below 600 px: under the checks). All decision formulas are unchanged.
 V = '!IsBlank(' + SEL + ')'
-parts.append(label('lblDetailHead', BIZ.format(m=SEL + '.MemberId'), 580, Y0 + 14, 590, 36, Size=20, FontWeight='FontWeight.Bold', Color=INK, Visible=V))
-parts.append(ctl('rqDetChip', 'Classic/Button', dict(status_chip('x', SEL + '.Status.Value', 1194, Y0 + 20, 128)[2], Visible=V)))
-parts.append(label('lblDetail', '"Space: " & ' + SEL + '.Space.Value & If(' + SEL + '.Space.Value = "Dining", " · " & ' + SEL + '.PeopleCount & " people", "") & Char(10) & "When: " & ' + f_when(SEL + '.StartUtc', SEL + '.EndUtc') +
-                   ' & Char(10) & "Entry and clean-up: " & ' + f_window(SEL + '.StartUtc', SEL + '.EndUtc') + ' & Char(10) & "Equipment: " & Concat(Split(' + SEL + '.EquipmentIds, ";"), Coalesce(LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Title, Value), ", ") & Char(10) & "Member: " & ' + SEL + '.MemberId',
-                   580, Y0 + 56, 742, 108, Size=12, Visible=V, VerticalAlign='VerticalAlign.Top'))
-parts.append(head('lblOverlapHead', '"Approved bookings at the same time (you decide whether an overlap is acceptable)"', 580, Y0 + 172, 742, 12, Visible=V))
-parts.append(gallery('galOverlap', 'Filter(AvenueCalendar, FacilityId = ' + SEL + '.FacilityId, StartUtc < ' + SEL + '.EndUtc, EndUtc > ' + SEL + '.StartUtc)', 580, Y0 + 204, 742, 96, 48, [
-    child('lblOverlapRow', 'ThisItem.MemberDisplayName & " · " & ThisItem.Space.Value & If(!IsBlank(ThisItem.EquipmentIds), " · " & Concat(Split(ThisItem.EquipmentIds, ";"), Coalesce(LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Title, Value), ", "), "") & " · " & ' + f_local('ThisItem.StartUtc', 'h:mm AM/PM') + ' & "–" & ' + f_local('ThisItem.EndUtc', 'h:mm AM/PM') +
-          ' & If(ThisItem.Space.Value = "Whole facility" || ' + SEL + '.Space.Value = "Whole facility" || CountRows(Filter(Split(ThisItem.EquipmentIds, ";"), Trim(Value) in Split(' + SEL + '.EquipmentIds, ";"))) > 0, "  ◄ same equipment or whole facility", "")', 8, 4, 722, 40, Size=11)], Visible=V))
-parts.append(label('lblConflictHead', 'With({n: ' + RQ_N + '}, If(n = 0, "No equipment conflict with an approved booking", n & " conflict(s) with approved bookings: resolve before approving"))', 580, Y0 + 308, 742, 26, Size=13, FontWeight='FontWeight.Bold',
-                   Color='If(' + RQ_N + ' = 0, ' + OKTEXT + ', ' + BAD + ')', Visible=V))
-parts.append(gallery('galConflicts', RQ_CONF, 580, Y0 + 336, 742, 72, 36, [
-    child('lblConflictRow', 'Concat(Filter(Split(ThisItem.EquipmentIds, ";"), Trim(Value) in ' + RQ_FIXED + '), Coalesce(LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Title, Trim(Value)), ", ") & " is booked by " & Coalesce(LookUp(AvenueCalendar, BookingId = ThisItem.BookingId).MemberDisplayName, ThisItem.MemberId) & " until " & ' + f_local('ThisItem.EndUtc', 'h:mm AM/PM'),
-          8, 2, 722, 32, Size=12, Color=BAD)], Visible=V))
-parts.append(ctl('txtNote', 'Classic/TextInput', {'Visible': V, 'HintText': '"Note about this decision (recorded with the booking)"', 'Mode': 'TextMode.MultiLine', 'Default': '""', 'X': 580, 'Y': Y0 + 420, 'Width': 742, 'Height': 80}))
-parts.append(button('btnApprove', 'Approve', 580, Y0 + 516, 200, 48,
-    rq_with('If(' + RQ_N + ' > 0 || past || clash || CountRows(freePrep) < nPrep || (wantFridge && CountRows(freeFridge) = 0), Notify("This request cannot be approved as it stands. Decline it with a reason.", NotificationType.Warning), '
-            'IfError(Patch(AvenueBookings, ' + SEL + ', {Status: {Value: "Approved"}, DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: txtNote.Text, '
-            'EquipmentIds: With({ids: Concat(' + RQ_FIXED + ', Trim(Value) & ";") & Concat(FirstN(freePrep, nPrep), EquipmentId & ";") & If(wantFridge, First(freeFridge).EquipmentId, "")}, If(Right(ids, 1) = ";", Left(ids, Len(ids) - 1), ids))}); '
-            'Reset(txtNote); Notify("Approved. It appears on the shared calendar shortly.", NotificationType.Success), Notify("Could not approve the request. Try again.", NotificationType.Error)))'),
-    Visible=V, DisplayMode=rq_with('If(' + RQ_N + ' > 0 || past || clash || CountRows(freePrep) < nPrep || (wantFridge && CountRows(freeFridge) = 0), DisplayMode.Disabled, DisplayMode.Edit)'), Size=14))
-parts.append(button2('btnDecline', 'Decline', 792, Y0 + 516, 160, 48,
-    'Patch(AvenueBookings, ' + SEL + ', {Status: {Value: "Declined"}, DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: txtNote.Text}); Reset(txtNote); Notify("Declined.", NotificationType.Information)',
-    Visible=V, Size=14, Color=BAD, BorderColor=BAD, HoverFill=BADTINT, HoverColor=BAD, HoverBorderColor=BAD, PressedFill=BADTINT))
-parts.append(label('lblConflictMsg', 'With({n: ' + RQ_N + '}, If(n = 0, ' + rq_with(RQ_WHY) + ', "Resolve the conflict first: " & ' + conflict_msg(RQ_CONF, RQ_FIXED) + ' & If(n > 1, " (and " & (n - 1) & " more)", "")))', 964, Y0 + 512, 358, 56, Size=12, FontWeight='FontWeight.Bold', Color=BAD, Visible=V))
-parts.append(ctl('tmrQueueRefresh', 'Timer', {'AutoStart': 'true', 'AutoPause': 'true', 'Duration': 15000, 'Repeat': 'true', 'Visible': 'false', 'OnTimerEnd': 'Refresh(AvenueBookings); Refresh(AvenueCalendar)'}))
-write('requests.pa.yaml', parts)
+N_WAIT = 'CountRows(Filter(AvenueBookings, Status.Value = "Pending"))'
+SHOW_LIST = f'!({RQ_ONE}) || !Coalesce(varRqDetail, false)'
+SHOW_DET = f'!({RQ_ONE}) || Coalesce(varRqDetail, false)'
+BACK = 'Set(varRqDetail, false)'
+EQ_NAMES = 'Concat(Split(' + SEL + '.EquipmentIds, ";"), Coalesce(LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Title, Value), " · ")'
+EQ_N = 'CountRows(Filter(Split(' + SEL + '.EquipmentIds, ";"), !IsBlank(Trim(Value))))'
+OVERLAPS = 'Filter(AvenueCalendar, FacilityId = ' + SEL + '.FacilityId, StartUtc < ' + SEL + '.EndUtc, EndUtc > ' + SEL + '.StartUtc)'
+APPROVE_GO = rq_with('If(' + RQ_N + ' > 0 || past || clash || CountRows(freePrep) < nPrep || (wantFridge && CountRows(freeFridge) = 0), Notify("This request cannot be approved as it stands. Decline it with a reason.", NotificationType.Warning), '
+                     'IfError(Patch(AvenueBookings, ' + SEL + ', {Status: {Value: "Approved"}, DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: txtNote.Text, '
+                     'EquipmentIds: With({ids: Concat(' + RQ_FIXED + ', Trim(Value) & ";") & Concat(FirstN(freePrep, nPrep), EquipmentId & ";") & If(wantFridge, First(freeFridge).EquipmentId, "")}, If(Right(ids, 1) = ";", Left(ids, Len(ids) - 1), ids))}); '
+                     'Reset(txtNote); ' + REFRESH_BOOKINGS + '; Set(varRqDetail, false); Notify("Approved. It appears on the shared calendar shortly.", NotificationType.Success), Notify("Could not approve the request. Try again.", NotificationType.Error)))')
+APPROVE_MODE = rq_with('If(' + RQ_N + ' > 0 || past || clash || CountRows(freePrep) < nPrep || (wantFridge && CountRows(freeFridge) = 0), DisplayMode.Disabled, DisplayMode.Edit)')
+DECLINE_GO = ('Patch(AvenueBookings, ' + SEL + ', {Status: {Value: "Declined"}, DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: txtNote.Text}); Reset(txtNote); ' + REFRESH_BOOKINGS +
+              '; Set(varRqDetail, false); Notify("Declined.", NotificationType.Information)')
+WITHDRAW_GO = ('IfError(Patch(AvenueBookings, ' + SEL + ', {Status: {Value: "Cancelled"}, CancelRequestedAt: Blank(), DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: Coalesce(Trim(txtNote.Text), "Withdrawn at the member\'s request")}); Reset(txtNote); ' + REFRESH_BOOKINGS + '; '
+               'Set(varRqDetail, false); Notify("Request withdrawn. The member sees it as cancelled.", NotificationType.Success), Notify("Could not update the request.", NotificationType.Error))')
 
-# ---------- Approved (Screen2): approved bookings left, details, cancel, no-show, adjust departure right ----------
-Y0 = cy('Screen2')
+
+def rq_actions(sfx, vis, h=40, fp=0):
+    """Decline + Approve (or Withdraw when the member asked to withdraw). sfx keeps control names unique (header / phone row)."""
+    return [btn('btnDecline' + sfx, 'Decline', DECLINE_GO, kind='bad', h=h, vis=f'{vis} && !{W}', fp=fp),
+            btn('btnApprove' + sfx, 'Approve', APPROVE_GO, h=h, vis=f'{vis} && !{W}', fp=fp, style={'DisplayMode': APPROVE_MODE}),
+            btn('btnWithdraw' + sfx, 'Withdraw request', WITHDRAW_GO, h=h, vis=f'{vis} && {W}', fp=fp)]
+
+
+# ---- list ----
+TW = 'Parent.TemplateWidth'
+q_list = card('rqList', [
+    box('rqListH', [txt('lblQueueHead', '"Waiting for approval"', pt=PT['h3'], bold=True, fp=1),
+                    spill('rqListN', N_WAIT, 'gold', ['999']),
+                    box('rqRefB', [img('rqRefI', 'arrow_sync', 'teal', 18, onselect='Refresh(AvenueBookings); Refresh(AvenueCalendar); Refresh(AvenueEquipment); Refresh(AvenueFacilities)')],
+                        d='h', justify='Center', items='Center', fill=SURFACE, border=True, r=20, w=40, h=40)],
+        d='h', gap=12, pad=(12, 16, 12, 24)),
+    rule('rqListL'),
+    gal('galQueue', 'SortByColumns(Filter(AvenueBookings, Status.Value = "Pending"), "StartUtc", SortOrder.Ascending)', 80, [
+        El('rqRowBar', 'Label', {'Text': '""', 'X': 0, 'Y': 0, 'Width': 4, 'Height': 'Parent.TemplateHeight', 'Fill': INK, 'Visible': f'ThisItem.IsSelected && !({RQ_ONE})'}),
+        gtxt('lblRowMember', BIZ.format(m='ThisItem.MemberId'), 24, 12, f'{TW} - 24 - 16 - 124 - 12', bold=True),
+        gpill('rqRowChip', 'If(IsBlank(ThisItem.CancelRequestedAt), "Waiting", "Withdraw asked")', 'If(IsBlank(ThisItem.CancelRequestedAt), "wait", "bad")', ['Waiting', 'Withdraw asked'],
+              f'{TW} - 16 - Self.Width', 12),
+        gtxt('lblRowWhen', nb(f_when('ThisItem.StartUtc', 'ThisItem.EndUtc')), 24, 34, f'{TW} - 24 - 16'),
+        gtxt('lblRowWin', 'If(ThisItem.Space.Value = "Whole facility", "Whole kitchen", ThisItem.Space.Value) & If(ThisItem.Space.Value = "Dining", " · " & ThisItem.PeopleCount & " people", '
+             '" · " & CountRows(Filter(Split(ThisItem.EquipmentIds, ";"), !IsBlank(Trim(Value)))) & " items")', 24, 56, f'{TW} - 24 - 16', pt=PT['small'], color=SUBTLE)],
+        fill_sel=f'If(ThisItem.IsSelected && !({RQ_ONE}), {TEALSEL}, {CLEAR})', onselect='Set(varRqDetail, true)'),
+    box('rqListF', [txt('rqListFT', f'If({N_WAIT} = 0, "Nothing is waiting for approval.", "That is everything waiting. New requests appear here within a minute.")', pt=PT['small'], color=SUBTLE)],
+        d='v', pad=(12, 24, 16, 24))],
+    d='v', fp=f'If({RQ_ONE}, 1, 0)', w=f'If(App.Width < 1200, 340, 400)', vis=SHOW_LIST)
+
+
+# ---- detail ----
+def fact(name, cap, val):
+    return box(name, [txt(name + 'C', f'"{cap}"', pt=PT['small'], bold=True, color=SUBTLE), txt(name + 'V', val, pt=PT['body'])], d='v', gap=2, fp=1)
+
+
+FACTS_ROW = 'rqFacts.Width >= 4 * 150 + 3 * 24'
+facts = box('rqFacts', [
+    box('rqFa', [fact('rqF1', 'When · your time zone', when2(SEL + '.StartUtc', SEL + '.EndUtc')),
+                 fact('rqF2', 'Entry and clean-up', win2(SEL + '.StartUtc', SEL + '.EndUtc'))], d='h', gap=24, items='Start', fp=f'If({FACTS_ROW}, 1, 0)'),
+    box('rqFb', [fact('rqF3', 'Space', 'If(' + SEL + '.Space.Value = "Whole facility", "Whole kitchen", ' + SEL + '.Space.Value) & If(' + SEL + '.Space.Value = "Dining", " · " & ' + SEL + '.PeopleCount & " people", "")'),
+                 fact('rqF4', 'Length', 'Text(Round(DateDiff(' + SEL + '.StartUtc, ' + SEL + '.EndUtc, TimeUnit.Minutes) / 60, 1)) & " h"')], d='h', gap=24, items='Start', fp=f'If({FACTS_ROW}, 1, 0)')],
+    d='h', gap=24, items='Start', h=f'If({FACTS_ROW}, Max(rqFa.Height, rqFb.Height), rqFa.Height + 16 + rqFb.Height)')
+facts.props['LayoutDirection'] = f'If({FACTS_ROW}, LayoutDirection.Horizontal, LayoutDirection.Vertical)'
+facts.props['LayoutGap'] = f'If({FACTS_ROW}, 24, 16)'
+facts.props['LayoutAlignItems'] = f'If({FACTS_ROW}, LayoutAlignItems.Start, LayoutAlignItems.Stretch)'
+
+
+def check(name, title, sub, tone_formula, ic_ok, ic_bad, vis=None):
+    """One check line: icon circle (tone by formula: ok / bad / wait / teal), title and an explanation that wraps."""
+    uri = f'Switch({tone_formula}, "ok", {icon_uri(ic_ok, "ok")}, "bad", {icon_uri(ic_bad, "bad")}, "wait", {icon_uri(ic_bad, "wait")}, {icon_uri(ic_ok, "teal")})'
+    fill = f'Switch({tone_formula}, "ok", {TINT["ok"]}, "bad", {BADTINT}, "wait", {WAITTINT}, {TINT["teal"]})'
+    return box(name, [icirc(name + 'Ic', ic_ok, uri=uri, fill=fill),
+                      box(name + 'T', [txt(name + 'Tt', title, bold=True), txt(name + 'Ts', sub, pt=PT['small'], color=SUBTLE)], d='v', gap=2, fp=1)],
+               d='h', gap=12, items='Start', vis=vis)
+
+
+checks = box('rqChecks', [
+    txt('rqChkCap', '"Checks"', pt=PT['small'], bold=True, color=SUBTLE),
+    check('rqChkConf', f'With({{n: {RQ_N}}}, If(n = 0, "No equipment conflict", n & If(n = 1, " equipment conflict", " equipment conflicts")))',
+          f'With({{n: {RQ_N}}}, If(n = 0, "No approved booking uses these units at that time.", "Resolve before approving: " & {conflict_msg(RQ_CONF, RQ_FIXED)} & If(n > 1, " (and " & (n - 1) & " more)", "")))',
+          f'If({RQ_N} = 0, "ok", "bad")', 'checkmark_circle', 'dismiss_circle'),
+    check('rqChkWhy', '"Cannot be approved as it stands"', rq_with(RQ_WHY), '"bad"', 'checkmark_circle', 'dismiss_circle', vis=rq_with(RQ_WHY) + ' <> ""'),
+    check('rqChkWd', '"Member asked to withdraw"', CANCEL_MSG(SEL), '"wait"', 'checkmark_circle', 'calendar_cancel', vis=W),
+    check('rqChkOv', f'With({{n: CountRows({OVERLAPS})}}, If(n = 0, "Nothing else booked at the same time", n & If(n = 1, " approved booking", " approved bookings") & " at the same time"))',
+          f'With({{o: {OVERLAPS}}}, If(CountRows(o) = 0, "Overlapping approved bookings would be listed here.", "You decide whether an overlap is acceptable." & Concat(o, Char(10) & "• " & MemberDisplayName & " · " & '
+          + f_local('StartUtc', 'h:mm AM/PM') + ' & "–" & ' + f_local('EndUtc', 'h:mm AM/PM') + ' & " · " & Space.Value & If(Space.Value = "Whole facility" || ' + SEL + '.Space.Value = "Whole facility" || '
+          'CountRows(Filter(Split(EquipmentIds, ";"), Trim(Value) in Split(' + SEL + '.EquipmentIds, ";"))) > 0, " · same equipment or whole facility", ""))))',
+          f'If(CountRows({OVERLAPS}) = 0, "teal", "wait")', 'clock', 'warning')],
+    d='v', gap=12)
+equip = box('rqEq', [txt('rqEqC', '"Equipment · " & ' + EQ_N, pt=PT['small'], bold=True, color=SUBTLE), txt('rqEqV', EQ_NAMES)], d='v', gap=4, vis=EQ_N + ' > 0')
+txtNote = El('txtNote', 'Classic/TextInput', _place({'HintText': f'If({PHONE}, "Decision note (optional)", "Decision note (optional, saved with the booking)")', 'HoverFill': SURFACE, 'PressedFill': SURFACE, 'Default': '""', 'Mode': 'TextMode.SingleLine', 'Size': PT['body'], 'Font': V2_FONT,
+                                                     'BorderColor': _c('D5DCE0'), 'BorderThickness': 1, 'Color': TEXT, 'Fill': SURFACE, 'HoverBorderColor': INK, 'FocusedBorderColor': INK, 'FocusedBorderThickness': 2,
+                                                     'RadiusTopLeft': 8, 'RadiusTopRight': 8, 'RadiusBottomLeft': 8, 'RadiusBottomRight': 8, 'PaddingLeft': 12}, h=f'If({PHONE}, 44, 40)'))
+GAP = f'If({PHONE}, 16, 24)'
+body_kids = [txtNote, facts, equip, checks, box('rqActP', rq_actions('P', PHONE, h=44, fp=1), d='h', gap=12, vis=PHONE, h=44)]
+detail = card('rqDetail', [
+    box('rqBack', [img('rqBackI', 'chevron_left', 'teal', 20, onselect=BACK), txt('rqBackT', '"All requests"', bold=True, color=INK, one_line=True, w=110, onselect=BACK)],
+        d='h', gap=8, pad=(12, 16, 12, 16), vis=RQ_ONE),
+    rule('rqBackL', vis=RQ_ONE),
+    box('rqEmpty', [txt('rqEmptyT', f'If({N_WAIT} = 0, "Nothing to decide right now.", "Select a request to see the details and decide.")', color=SUBTLE, align='Center')],
+        d='v', pad=(48, 24, 48, 24), vis='!' + V),
+    box('rqDHead', [box('rqHeadT', [txt('lblDetailHead', BIZ.format(m=SEL + '.MemberId'), pt=PT['title'], bold=True),
+                                    txt('rqHeadS', '"Requested " & ' + f_local(SEL + '.RequestedAt', 'ddd d mmm, h:mm AM/PM') + ' & " · " & ' + SEL + '.MemberId', pt=PT['small'], color=SUBTLE)],
+                       d='v', gap=2, fp=1),
+                   spill('rqDetChip', f'If({W}, "Withdraw asked", "Waiting")', f'If({W}, "bad", "wait")', ['Waiting', 'Withdraw asked'], vis=f'!({PHONE})'),   # phone: the title takes the full width
+                   *rq_actions('', '!(' + PHONE + ')')],
+        d='h', gap=12, pad=(16, 24, 16, 24), vis=V),
+    rule('rqHeadL', vis=V),
+    box('rqDBody', body_kids, d='v', gap=GAP, pad=(GAP,) * 4, vis=V,
+        h=f'2 * {GAP} + Max(0, ' + ' + '.join(f'If({k.name}.Visible, {k.name}.Height + {GAP}, 0)' for k in body_kids) + f' - {GAP})')],
+    d='v', fp=1, vis=SHOW_DET)
+page = box('rqPage', [q_list, detail], d='h', gap=24, items='Start', h='Max(If(rqList.Visible, rqList.Height, 0), If(rqDetail.Visible, rqDetail.Height, 0))')
+tz = [txt('rqTz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis='!(' + PHONE + ')')]
+root = shell_v2('rq', 'Screen1', 'Requests', [page], right=tz, tab_count=N_WAIT)
+tmR = ctl('tm_requests', 'Timer', {'Duration': 300, 'AutoStart': 'true', 'Repeat': 'false', 'Visible': 'false', 'X': 0, 'Y': 0, 'Width': 10, 'Height': 10, 'OnTimerEnd': ON_SHOW['requests']})
+tmQ = ctl('tmrQueueRefresh', 'Timer', {'AutoStart': 'true', 'AutoPause': 'true', 'Duration': 15000, 'Repeat': 'true', 'Visible': 'false', 'X': 0, 'Y': 0, 'Width': 10, 'Height': 10,
+                                        'OnTimerEnd': 'Refresh(AvenueBookings); Refresh(AvenueCalendar)'})
+write_v2('requests.pa.yaml', root, [tmR, tmQ])
+
+# ---------- Approved (Screen2), UI v2 (2 Dec 2026): approved bookings left, details and actions right; below 900 px wide list and detail are two views ----------
+_DY, _VIS = 0, None
 SA = 'galApproved.Selected'
 VA = '!IsBlank(' + SA + ')'
 ADJ_OK_TIME = 'IsMatch(apAdjTime.Text, "([01][0-9]|2[0-3]):[0-5][0-9]")'
-# The corrected departure is a time on the booking's (Eastern) end day: 00:00 Eastern of that day + HH:MM. [PROPOSED] same-day only.
+# The corrected departure is a time on the booking's end day under TIME_RULE: f_day_start(that day) + HH:MM. [PROPOSED] same-day only.
 ADJ_AT = 'With({d: DateValue(' + f_local(SA + '.EndUtc', 'yyyy-mm-dd') + ')}, DateAdd(' + f_day_start('d') + ', Value(Left(apAdjTime.Text, 2)) * 60 + Value(Right(apAdjTime.Text, 2)), TimeUnit.Minutes))'
 ADJ_OK = VA + ' && ' + ADJ_OK_TIME + ' && !IsBlank(Trim(apAdjWhy.Text)) && ' + ADJ_AT + ' > ' + SA + '.StartUtc'
-parts = nav('ap', 'Screen2', 'Approved bookings')
-parts.append(panel('apPanelList', 24, Y0, 520, 664))
-parts.append(label('lblApprovedHead', '"Approved · " & CountRows(Filter(AvenueBookings, Status.Value = "Approved"))', 44, Y0 + 10, 380, 32, Size=16, FontWeight='FontWeight.Bold', Color=INK, VerticalAlign='VerticalAlign.Middle'))
-parts.append(button2('btnRefresh2', 'Refresh', 440, Y0 + 10, 88, 32, 'Refresh(AvenueBookings); Refresh(AvenueFacilities)', Size=11))
-parts.append(gallery('galApproved', 'SortByColumns(Filter(AvenueBookings, Status.Value = "Approved"), "StartUtc", SortOrder.Ascending)', 32, Y0 + 52, 504, 604, 88, [
-    child('lblAppRow1', BIZ.format(m='ThisItem.MemberId'), 8, 6, 330, 24, FontWeight='FontWeight.Bold', Size=13),
-    pill('apRowChip', 'If(!IsBlank(ThisItem.CancelRequestedAt), "Cancel requested", "Approved")', 'If(!IsBlank(ThisItem.CancelRequestedAt), ' + WAITTINT + ', ' + OKTINT + ')', 'If(!IsBlank(ThisItem.CancelRequestedAt), ' + WAIT + ', ' + OKTEXT + ')', 346, 8, 148),
-    child('lblAppRow2', f_when('ThisItem.StartUtc', 'Coalesce(ThisItem.ActualEndUtc, ThisItem.EndUtc)') + ' & " · " & ThisItem.Space.Value', 8, 32, 486, 20, Size=11),
-    child('lblAppRow3', f_window('ThisItem.StartUtc', 'Coalesce(ThisItem.ActualEndUtc, ThisItem.EndUtc)', short=True) + ' & If(IsBlank(ThisItem.ActualEndUtc), "", " · departure corrected")', 8, 56, 486, 20, Size=10, Color=SUBTLE)]))
-parts.append(panel('apPanelDetail', 560, Y0, 782, 664))
-parts.append(label('apEmpty', '"Select a booking on the left."', 580, Y0 + 120, 742, 40, Size=16, Color=SUBTLE, Align='Align.Center', Visible='IsBlank(' + SA + ')'))
-parts.append(label('apDetHead', BIZ.format(m=SA + '.MemberId'), 580, Y0 + 14, 590, 36, Size=20, FontWeight='FontWeight.Bold', Color=INK, Visible=VA))
-parts.append(ctl('apDetChip', 'Classic/Button', dict(status_chip('x', SA + '.Status.Value', 1194, Y0 + 20, 128)[2], Visible=VA)))
-parts.append(label('lblSel', '"Space: " & ' + SA + '.Space.Value & Char(10) & "When: " & ' + f_when(SA + '.StartUtc', 'Coalesce(' + SA + '.ActualEndUtc, ' + SA + '.EndUtc)') + ' & Char(10) & "Entry and clean-up: " & ' + f_window(SA + '.StartUtc', 'Coalesce(' + SA + '.ActualEndUtc, ' + SA + '.EndUtc)') + ' & Char(10) & If(!IsBlank(' + SA + '.CancelRequestedAt), "Cancel request: " & Coalesce(LookUp(AvenueBookingRequests, CancelBookingId = ' + SA + '.BookingId && !IsBlank(Message)).Message, "no message"), "Member: " & ' + SA + '.MemberId)',
-                   580, Y0 + 56, 742, 88, Size=12, Visible=VA, VerticalAlign='VerticalAlign.Top'))
-parts.append(ctl('txtNote2', 'Classic/TextInput', {'Visible': VA, 'HintText': '"Note (recorded with the booking)"', 'Mode': 'TextMode.MultiLine', 'Default': '""', 'X': 580, 'Y': Y0 + 152, 'Width': 742, 'Height': 56}))
-parts.append(button2('btnCancel', 'Cancel booking (hours return)', 580, Y0 + 220, 260, 44,
-    'Patch(AvenueBookings, ' + SA + ', {Status: {Value: "Cancelled"}, DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: txtNote2.Text}); Reset(txtNote2); Notify("Cancelled. Hours are returned and the calendar entry is removed shortly.", NotificationType.Success)',
-    Visible=VA, Color=BAD, BorderColor=BAD, HoverFill=BADTINT, HoverColor=BAD, HoverBorderColor=BAD, PressedFill=BADTINT))
+CR = '!IsBlank(' + SA + '.CancelRequestedAt)'
+N_APP = 'CountRows(Filter(AvenueBookings, Status.Value = "Approved"))'
+N_EXT = 'CountRows(Filter(AvenueBookings, ExtensionDecision = "Pending"))'
+AP_LIST = f'!({RQ_ONE}) || !Coalesce(varApDetail, false)'
+AP_DET = f'!({RQ_ONE}) || Coalesce(varApDetail, false)'
+AP_BACK = 'Set(varApDetail, false)'
+A_END = 'Coalesce(' + SA + '.ActualEndUtc, ' + SA + '.EndUtc)'
+# Actions: formulas as before; Set(varApDetail, false) added where the booking leaves the list (narrow widths return to the list).
+CANCEL_GO = ('Patch(AvenueBookings, ' + SA + ', {Status: {Value: "Cancelled"}, DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: txtNote2.Text}); Reset(txtNote2); ' + REFRESH_BOOKINGS +
+             '; Set(varApDetail, false); Notify("Cancelled. Hours are returned and the calendar entry is removed shortly.", NotificationType.Success)')
 # One button, two jobs (as live): no-show credit, or, on an under-24 h cancel request, cancel without returning hours
 # ("Cancelled (hours kept)" is not credited by the hours-ledger flow).
-CR = '!IsBlank(' + SA + '.CancelRequestedAt)'
-parts.append(button2('btnNoShow', '', 852, Y0 + 220, 260, 44,
-    'If(' + CR + ', If(IsBlank(Trim(txtNote2.Text)), Notify("Write the reason for the member in the note first.", NotificationType.Warning), IfError(Patch(AvenueBookings, ' + SA + ', {Status: {Value: "Cancelled (hours kept)"}, CancelRequestedAt: Blank(), DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: Trim(txtNote2.Text)}); Reset(txtNote2); Notify("Cancelled. The hours stay used.", NotificationType.Success), Notify("Could not update the booking.", NotificationType.Error))), Patch(AvenueBookings, ' + SA + ', {Status: {Value: "No-show credited"}, DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: txtNote2.Text}); Reset(txtNote2); Notify("No-show credited. Hours are returned.", NotificationType.Success))',
-    Visible=VA, Text='If(' + CR + ', "Cancel, keep hours", "No-show: credit hours back")'))
+NOSHOW_GO = ('If(' + CR + ', If(IsBlank(Trim(txtNote2.Text)), Notify("Write the reason for the member in the note first.", NotificationType.Warning), IfError(Patch(AvenueBookings, ' + SA + ', {Status: {Value: "Cancelled (hours kept)"}, CancelRequestedAt: Blank(), DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: Trim(txtNote2.Text)}); Reset(txtNote2); Set(varApDetail, false); Notify("Cancelled. The hours stay used.", NotificationType.Success), Notify("Could not update the booking.", NotificationType.Error))), '
+             'Patch(AvenueBookings, ' + SA + ', {Status: {Value: "No-show credited"}, DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: txtNote2.Text}); Reset(txtNote2); Set(varApDetail, false); Notify("No-show credited. Hours are returned.", NotificationType.Success))')
 # Refuse an under-24 h cancel request (live control name: Button1): clears CancelRequestedAt; the echo flow then shows the member "Approved · Note: <reason>".
-parts.append(button2('btnKeep', 'Keep booking', 1124, Y0 + 220, 198, 44,
-    'If(IsBlank(Trim(txtNote2.Text)), Notify("Write the reason for the member in the note first.", NotificationType.Warning), IfError(Patch(AvenueBookings, ' + SA + ', {CancelRequestedAt: Blank(), OverlapNote: Trim(txtNote2.Text)}); Reset(txtNote2); Notify("Booking kept. The member sees your note.", NotificationType.Success), Notify("Could not update the booking.", NotificationType.Error)))',
-    Visible=VA + ' && !IsBlank(' + SA + '.CancelRequestedAt)', Size=13))
-parts.append(label('apDiv1', '""', 580, Y0 + 276, 742, 1, Fill=BORDER))
-parts.append(head('apAdjHead', '"Adjust departure"', 580, Y0 + 284, 742, 14, Visible=VA))
-parts.append(hint('apAdjHelp', '"When a member leaves later or earlier than booked, record the real departure (same day as the booked end, Eastern HH:MM). The hours ledger then uses it instead of the booked end."', 580, Y0 + 312, 742, 36, Visible=VA))
-parts.append(ctl('apAdjTime', 'Classic/TextInput', {'Visible': VA, 'HintText': '"HH:MM"', 'Default': '""', 'X': 580, 'Y': Y0 + 352, 'Width': 100, 'Height': 36}))
-parts.append(ctl('apAdjWhy', 'Classic/TextInput', {'Visible': VA, 'HintText': '"Reason (required), e.g. left 6:40 PM per camera"', 'Default': '""', 'X': 690, 'Y': Y0 + 352, 'Width': 470, 'Height': 36}))
-parts.append(button('apAdjBtn', 'Adjust departure', 1170, Y0 + 352, 152, 36,
-    'With({tt: ' + ADJ_AT + ', b: ' + SA + '}, IfError(Patch(AvenueBookings, b, {ActualEndUtc: tt, OverlapNote: Trim(Coalesce(b.OverlapNote, "") & " · Departure corrected to " & ' + f_local('tt', 'h:mm AM/PM') + ' & " by " & User().Email & ": " & Trim(apAdjWhy.Text))}); Reset(apAdjTime); Reset(apAdjWhy); Refresh(AvenueBookings); Notify("Departure recorded. The hours ledger uses it.", NotificationType.Success), Notify("Could not record the departure.", NotificationType.Error)))',
-    Visible=VA, DisplayMode='If(' + ADJ_OK + ', DisplayMode.Edit, DisplayMode.Disabled)', Size=11))
-parts.append(label('apAdjMsg', 'If(' + VA + ' && ' + ADJ_OK_TIME + ', "Will be recorded as " & ' + f_local(ADJ_AT, 'h:mm AM/PM') + ' & " (booked end " & ' + f_local(SA + '.EndUtc', 'h:mm AM/PM') + ' & ")", "") & If(' + VA + ' && !IsBlank(' + SA + '.ActualEndUtc), "  ·  currently corrected to " & ' + f_local(SA + '.ActualEndUtc', 'h:mm AM/PM') + ', "")', 580, Y0 + 392, 742, 22, Size=11, Color=SUBTLE))
-parts.append(label('apDiv2', '""', 580, Y0 + 420, 742, 1, Fill=BORDER))
-# ---------- Extra time (BKG-08), lower part of the Approved detail panel, inside its scrolling page so it follows any window size ----------
-X_END = 'DateAdd(DateValue(Text(galApproved.Selected.EndUtc, "yyyy-mm-dd")), Value(Left(xNewEnd.Text, 2)) * 60 + Value(Right(xNewEnd.Text, 2)), TimeUnit.Minutes)'
-X_OK = '!IsBlank(galApproved.Selected) && IsMatch(xNewEnd.Text, "([01][0-9]|2[0-3]):[0-5][0-9]") && ' + X_END + ' > galApproved.Selected.EndUtc && galApproved.Selected.ExtensionDecision <> "Pending"'
-parts.append(head('xHead', '"Extra time requests (members)"', 580, Y0 + 428, 742, 14))
-parts.append(gallery('xGal', 'SortByColumns(Filter(AvenueBookings, ExtensionDecision = "Pending"), "ExtensionRequestedAt", SortOrder.Ascending)', 580, Y0 + 456, 742, 84, 56, [
-    child('xRow1', 'ThisItem.MemberId & " · " & ThisItem.Space.Value & " · ends " & Text(ThisItem.EndUtc, "ddd d mmm, h:mm AM/PM") & " → " & Text(ThisItem.ExtensionTo, "h:mm AM/PM")', 8, 4, 722, 26, FontWeight='FontWeight.Bold'),
-    child('xRow2', 'ThisItem.ExtensionConflict', 8, 30, 722, 24, Size=11, Color='If(StartsWith(ThisItem.ExtensionConflict, "No other"), ' + SUBTLE + ', ' + BAD + ')')]))
-parts.append(button('xApprove', 'Approve extra time', 580, Y0 + 546, 220, 36,
-    'Patch(AvenueBookings, xGal.Selected, {ExtensionDecision: "Approved", ExtendedBy: User().Email, ExtendedAt: Now()}); Notify("Approved. The booking, calendar and hours update and the member is e-mailed within a minute.", NotificationType.Success)',
-    DisplayMode='If(IsBlank(xGal.Selected), DisplayMode.Disabled, DisplayMode.Edit)'))
-parts.append(button2('xDecline', 'Decline', 812, Y0 + 546, 140, 36,
-    'Patch(AvenueBookings, xGal.Selected, {ExtensionDecision: "Declined", ExtendedBy: User().Email, ExtendedAt: Now()}); Notify("Declined. The member is e-mailed.", NotificationType.Information)',
-    DisplayMode='If(IsBlank(xGal.Selected), DisplayMode.Disabled, DisplayMode.Edit)', Color=BAD, BorderColor=BAD, HoverFill=BADTINT, HoverColor=BAD, HoverBorderColor=BAD, PressedFill=BADTINT))
-parts.append(label('xStaffHead', '"Extend the selected booking (staff or owner): new end, HH:MM, same day"', 580, Y0 + 590, 742, 20, Size=12, FontWeight='FontWeight.Bold'))
-parts.append(ctl('xNewEnd', 'Classic/TextInput', {'Default': '""', 'HintText': '"HH:MM"', 'X': 580, 'Y': Y0 + 612, 'Width': 100, 'Height': 36}))
-parts.append(button2('xExtendNow', 'Extend now', 690, Y0 + 612, 140, 36,
-    'With({e: ' + X_END + ', b: galApproved.Selected}, Patch(AvenueBookings, b, {ExtensionTo: e, ExtensionRequestedAt: Now(), ExtensionRequestId: "staff-" & Text(GUID()), ExtensionConflict: If(CountRows(Filter(AvenueBookings, Status.Value = "Approved", BookingId <> b.BookingId, StartUtc < e, EndUtc > b.EndUtc)) > 0, "Extended by staff over an overlapping booking", "No other approved booking in the extra time"), ExtensionDecision: "Approved", ExtendedBy: User().Email, ExtendedAt: Now()}); Reset(xNewEnd); Notify("Extended. The calendar and hours update and the member is e-mailed within a minute.", NotificationType.Success))',
-    DisplayMode='If(' + X_OK + ', DisplayMode.Edit, DisplayMode.Disabled)'))
-parts.append(label('xExtOverlap', 'If(' + X_OK + ', With({e: ' + X_END + ', b: galApproved.Selected}, With({n: CountRows(Filter(AvenueBookings, Status.Value = "Approved", BookingId <> b.BookingId, StartUtc < e, EndUtc > b.EndUtc))}, If(n = 0, "No other approved booking in the extra time.", n & " approved booking(s) overlap the extra time."))), "")', 842, Y0 + 612, 480, 36, Size=11, Color=SUBTLE))
-write('approved.pa.yaml', parts)
+KEEP_GO = ('If(IsBlank(Trim(txtNote2.Text)), Notify("Write the reason for the member in the note first.", NotificationType.Warning), IfError(Patch(AvenueBookings, ' + SA + ', {CancelRequestedAt: Blank(), OverlapNote: Trim(txtNote2.Text)}); Reset(txtNote2); ' + REFRESH_BOOKINGS + '; Notify("Booking kept. The member sees your note.", NotificationType.Success), Notify("Could not update the booking.", NotificationType.Error)))')
+ADJ_GO = ('With({tt: ' + ADJ_AT + ', b: ' + SA + '}, IfError(Patch(AvenueBookings, b, {ActualEndUtc: tt, OverlapNote: Trim(Coalesce(b.OverlapNote, "") & " · Departure corrected to " & ' + f_local('tt', 'h:mm AM/PM') + ' & " by " & User().Email & ": " & Trim(apAdjWhy.Text))}); Reset(apAdjTime); Reset(apAdjWhy); Refresh(AvenueBookings); Notify("Departure recorded. The hours ledger uses it.", NotificationType.Success), Notify("Could not record the departure.", NotificationType.Error)))')
+# Why "Adjust departure" is disabled (shown under the row); the "Will be recorded" line is the old text.
+ADJ_MSG = ('If(' + VA + ', If(!' + ADJ_OK_TIME + ', "Enter the new departure as HH:MM.", IsBlank(Trim(apAdjWhy.Text)), "Write the reason for the change.", !(' + ADJ_AT + ' > ' + SA + '.StartUtc), "The departure must be after the booking starts.", '
+           '"Will be recorded as " & ' + f_local(ADJ_AT, 'h:mm AM/PM') + ' & " (booked end " & ' + f_local(SA + '.EndUtc', 'h:mm AM/PM') + ' & ")"), "") & If(' + VA + ' && !IsBlank(' + SA + '.ActualEndUtc), "  ·  currently corrected to " & ' + f_local(SA + '.ActualEndUtc', 'h:mm AM/PM') + ', "")')
+# ---------- Extra time (BKG-08) ----------
+X_END = 'With({d: DateValue(' + f_local('galApproved.Selected.EndUtc', 'yyyy-mm-dd') + ')}, ' + e_at('d', 'xNewEnd.Text') + ')'
+X_TIME = 'IsMatch(xNewEnd.Text, "([01][0-9]|2[0-3]):[0-5][0-9]")'
+X_OK = '!IsBlank(galApproved.Selected) && ' + X_TIME + ' && ' + X_END + ' > galApproved.Selected.EndUtc && galApproved.Selected.ExtensionDecision <> "Pending"'
+X_MSG = ('If(' + X_OK + ', With({e: ' + X_END + ', b: galApproved.Selected}, With({n: CountRows(Filter(AvenueBookings, Status.Value = "Approved", BookingId <> b.BookingId, StartUtc < e, EndUtc > b.EndUtc))}, If(n = 0, "No other approved booking in the extra time.", n & " approved booking(s) overlap the extra time."))), '
+         'If(IsBlank(galApproved.Selected), "", !' + X_TIME + ', "Enter the new end as HH:MM.", ' + X_END + ' <= galApproved.Selected.EndUtc, "The new end must be after the booked end.", "A member request for this booking is waiting: decide it above."))')
+
+TW = 'Parent.TemplateWidth'
+def nb(x):
+    """Never split a time from its AM/PM: a no-break space (Char(160)) before AM / PM."""
+    return 'Substitute(Substitute(' + x + ', " AM", Char(160) & "AM"), " PM", Char(160) & "PM")'
+HAS_NAME = '!IsBlank(LookUp(AvenueMembers, MemberId = {m}).BusinessName)'
+# list title: business name; else the part of the e-mail before "@" (the full e-mail is in the detail)
+ROW_TITLE = 'Coalesce(LookUp(AvenueMembers, MemberId = ThisItem.MemberId).BusinessName, If(IsBlank(Find("@", ThisItem.MemberId)), ThisItem.MemberId, Left(ThisItem.MemberId, Find("@", ThisItem.MemberId) - 1)))'
+CW = max(tpx(x, PT['pill'], True) for x in ['Approved', 'Cancel requested']) + 24
+SPACE_TXT = 'If(ThisItem.Space.Value = "Whole facility", "Whole kitchen", ThisItem.Space.Value)'
+# ---- list ----
+ap_list = card('apList', [
+    box('apListH', [txt('lblApprovedHead', '"Approved"', pt=PT['h3'], bold=True, fp=1),
+                    spill('apListN', N_APP, 'gold', ['999']),
+                    box('apRefB', [img('btnRefresh2', 'arrow_sync', 'teal', 18, onselect='Refresh(AvenueBookings); Refresh(AvenueFacilities)')],
+                        d='h', justify='Center', items='Center', fill=SURFACE, border=True, r=20, w=40, h=40)],
+        d='h', gap=12, pad=(12, 16, 12, 24)),
+    rule('apListL'),
+    gal('galApproved', 'SortByColumns(Filter(AvenueBookings, Status.Value = "Approved"), "StartUtc", SortOrder.Ascending)', 80, [
+        El('apRowBar', 'Label', {'Text': '""', 'X': 0, 'Y': 0, 'Width': 4, 'Height': 'Parent.TemplateHeight', 'Fill': INK, 'Visible': f'ThisItem.IsSelected && !({RQ_ONE})'}),
+        gtxt('lblAppRow1', ROW_TITLE, 24, 12, f'{TW} - 24 - 16 - {CW} - 12', bold=True),
+        gpill('apRowChip', 'If(!IsBlank(ThisItem.CancelRequestedAt), "Cancel requested", "Approved")', 'If(!IsBlank(ThisItem.CancelRequestedAt), "wait", "ok")', ['Approved', 'Cancel requested'],
+              f'{TW} - 16 - {CW}', 12),
+        gtxt('lblAppRow2', f_when('ThisItem.StartUtc', 'Coalesce(ThisItem.ActualEndUtc, ThisItem.EndUtc)'), 24, 34, f'{TW} - 24 - 16'),
+        gtxt('lblAppRow3', SPACE_TXT + ' & If(IsBlank(ThisItem.ActualEndUtc), "", " · departure corrected")', 24, 56, f'{TW} - 24 - 16', pt=PT['small'], color=SUBTLE)],
+        fill_sel=f'If(ThisItem.IsSelected && !({RQ_ONE}), {TEALSEL}, {CLEAR})', onselect='Set(varApDetail, true)'),
+    box('apListF', [txt('apListFT', f'If({N_APP} = 0, "No approved bookings.", "That is everything approved.")', pt=PT['small'], color=SUBTLE)], d='v', pad=(12, 24, 16, 24))],
+    d='v', fp=f'If({RQ_ONE}, 1, 0)', w='If(App.Width < 1200, 340, 400)', vis=AP_LIST)
+
+# ---- detail ----
+AP_FACTS_ROW = 'apFacts.Width >= 4 * 150 + 3 * 24'
+apfacts = box('apFacts', [
+    box('apFa', [fact('apF1', 'When · your time zone', f_local(SA + '.StartUtc', 'ddd d mmm') + ' & Char(10) & ' + nb(f_local(SA + '.StartUtc', 'h:mm AM/PM') + ' & "–" & ' + f_local(A_END, 'h:mm AM/PM'))),
+                 fact('apF2', 'Entry and clean-up', nb('Substitute(' + f_window(SA + '.StartUtc', A_END, short=True) + ', " · ", Char(10))'))], d='h', gap=24, items='Start', fp=f'If({AP_FACTS_ROW}, 1, 0)'),
+    box('apFb', [fact('apF3', 'Space', 'If(' + SA + '.Space.Value = "Whole facility", "Whole kitchen", ' + SA + '.Space.Value)'),
+                 fact('apF4', 'Length', 'Text(Round(DateDiff(' + SA + '.StartUtc, ' + A_END + ', TimeUnit.Minutes) / 60, 1)) & " h"')], d='h', gap=24, items='Start', fp=f'If({AP_FACTS_ROW}, 1, 0)')],
+    d='h', gap=24, items='Start', h=f'If({AP_FACTS_ROW}, Max(apFa.Height, apFb.Height), apFa.Height + 16 + apFb.Height)')
+apfacts.props['LayoutDirection'] = f'If({AP_FACTS_ROW}, LayoutDirection.Horizontal, LayoutDirection.Vertical)'
+apfacts.props['LayoutGap'] = f'If({AP_FACTS_ROW}, 24, 16)'
+apfacts.props['LayoutAlignItems'] = f'If({AP_FACTS_ROW}, LayoutAlignItems.Start, LayoutAlignItems.Stretch)'
+chk_cr = check('apChkCr', '"Member asked to cancel"', '"Their note: " & ' + CANCEL_MSG(SA), '"wait"', 'checkmark_circle', 'calendar_cancel', vis=CR)
+note2 = field('txtNote2', '"Note (recorded with the booking)"', h=f'If({PHONE}, 72, 64)', Mode='TextMode.MultiLine')
+acts = rowcol('apAct', [pbtn('btnCancel', 'Cancel booking (hours return)', CANCEL_GO, kind='bad'),
+                        pbtn('btnNoShow', 'If(' + CR + ', "Cancel, keep hours", "No-show: credit hours back")', NOSHOW_GO, kind='out', label='No-show: credit hours back'),
+                        pbtn('btnKeep', 'Keep booking', KEEP_GO, kind='pri', vis=CR)], min_w=708, gap=12, items_row='Center')
+adj = box('apAdj', [
+    txt('apAdjHead', '"Adjust departure"', pt=PT['h3'], bold=True),
+    txt('apAdjHelp', '"When a member leaves earlier or later than booked, record the real departure (same day as the booked end, HH:MM in ' + TZ_WORD + '). The hours ledger then uses it instead of the booked end."', pt=PT['small'], color=SUBTLE),
+    rowcol('apAdjRow', [field('apAdjTime', '"HH:MM"', w=100), field('apAdjWhy', '"Reason (required), e.g. left 6:40 PM per camera"', fp='If(apAdjRow.Width >= 500, 1, 0)'),
+                        pbtn('apAdjBtn', 'Adjust departure', ADJ_GO, kind='pri', style={'DisplayMode': 'If(' + ADJ_OK + ', DisplayMode.Edit, DisplayMode.Disabled)'})], min_w=500, gap=12),
+    txt('apAdjMsg', ADJ_MSG, pt=PT['small'], color=SUBTLE)], d='v', gap=12)
+EXT_ROW = 'apXRow.Width >= 460'
+ext1 = box('apXt', [
+    txt('xStaffHead', '"Extend this booking"', pt=PT['h3'], bold=True),
+    txt('xStaffHelp', '"Staff or owner: the new end as HH:MM, on the same day."', pt=PT['small'], color=SUBTLE),
+    rowcol('apXRow', [field('xNewEnd', '"HH:MM"', w=100),
+                      pbtn('xExtendNow', 'Extend now',
+                           'With({e: ' + X_END + ', b: galApproved.Selected}, Patch(AvenueBookings, b, {ExtensionTo: e, ExtensionRequestedAt: Now(), ExtensionRequestId: "staff-" & Text(GUID()), ExtensionConflict: If(CountRows(Filter(AvenueBookings, Status.Value = "Approved", BookingId <> b.BookingId, StartUtc < e, EndUtc > b.EndUtc)) > 0, "Extended by staff over an overlapping booking", "No other approved booking in the extra time"), ExtensionDecision: "Approved", ExtendedBy: User().Email, ExtendedAt: Now()}); Reset(xNewEnd); Notify("Extended. The calendar and hours update and the member is e-mailed within a minute.", NotificationType.Success))',
+                           kind='out', style={'DisplayMode': 'If(' + X_OK + ', DisplayMode.Edit, DisplayMode.Disabled)'}),
+                      txt('xExtOverlap', X_MSG, pt=PT['small'], color=SUBTLE, fp=f'If({EXT_ROW}, 1, 0)')], min_w=460, gap=12)], d='v', gap=12)
+GAP = f'If({PHONE}, 16, 24)'
+ap_body = [apfacts, chk_cr, note2, acts, rule('apDiv1'), adj, rule('apDiv2'), ext1]
+ap_detail = card('apDetail', [
+    box('apBack', [img('apBackI', 'chevron_left', 'teal', 20, onselect=AP_BACK), txt('apBackT', '"All approved"', bold=True, color=INK, one_line=True, w=100, onselect=AP_BACK)],
+        d='h', gap=8, pad=(12, 16, 12, 16), vis=RQ_ONE),
+    rule('apBackL', vis=RQ_ONE),
+    box('apEmpty', [txt('apEmptyT', f'If({N_APP} = 0, "No approved bookings.", "Select a booking to see the details.")', color=SUBTLE, align='Center')], d='v', pad=(48, 24, 48, 24), vis='!' + VA),
+    box('apDHead', [box('apHeadT', [txt('apDetHead', BIZ.format(m=SA + '.MemberId'), pt=PT['title'], bold=True),
+                                    txt('apHeadS', SA + '.MemberId', pt=PT['small'], color=SUBTLE, vis=HAS_NAME.format(m=SA + '.MemberId'))], d='v', gap=2, fp=1),
+                    spill('apDetChip', f'If({CR}, "Cancel requested", Switch({SA}.Status.Value, "Pending", "Waiting", {SA}.Status.Value))',
+                          f'If({CR}, "wait", Switch({SA}.Status.Value, "Pending", "wait", "Declined", "bad", "Approved", "ok", "mute"))', ['Approved', 'Cancel requested'], vis=f'!({PHONE})')],
+        d='h', gap=12, pad=(16, 24, 16, 24), vis=VA),
+    rule('apHeadL', vis=VA),
+    box('apDBody', ap_body, d='v', gap=GAP, pad=(GAP,) * 4, vis=VA)],
+    d='v', fp=1, vis=AP_DET)
+ap_page = box('apPage', [ap_list, ap_detail], d='h', gap=24, items='Start', h='Max(If(apList.Visible, apList.Height, 0), If(apDetail.Visible, apDetail.Height, 0))')
+
+# ---- extra time requests from members (all bookings) ----
+ext_card = card('apExtCard', [
+    box('xHeadB', [txt('xHead', '"Extra time requests (members)"', pt=PT['h3'], bold=True, fp=1), spill('xN', N_EXT, 'gold', ['999'])], d='h', gap=12, pad=(12, 16, 12, 24)),
+    rule('xHeadL'),
+    gal('xGal', 'SortByColumns(Filter(AvenueBookings, ExtensionDecision = "Pending"), "ExtensionRequestedAt", SortOrder.Ascending)', 80, [
+        gtxt('xRow1', 'ThisItem.MemberId', 24, 12, f'{TW} - 24 - 16', bold=True),
+        gtxt('xRow2', 'ThisItem.Space.Value & " · ends " & Text(ThisItem.EndUtc, "ddd d mmm, h:mm AM/PM") & " → " & Text(ThisItem.ExtensionTo, "h:mm AM/PM")', 24, 34, f'{TW} - 24 - 16'),
+        gtxt('xRow3', 'ThisItem.ExtensionConflict', 24, 56, f'{TW} - 24 - 16', pt=PT['small'], color='If(StartsWith(ThisItem.ExtensionConflict, "No other"), ' + SUBTLE + ', ' + BAD + ')')],
+        fill_sel=f'If(ThisItem.IsSelected, {TEALSEL}, {CLEAR})'),
+    box('xEmptyB', [txt('xEmpty', '"No extra-time requests are waiting."', pt=PT['small'], color=SUBTLE)], d='v', pad=(12, 24, 16, 24), vis=N_EXT + ' = 0'),
+    box('xActB', [pbtn('xApprove', 'Approve extra time',
+                       'Patch(AvenueBookings, xGal.Selected, {ExtensionDecision: "Approved", ExtendedBy: User().Email, ExtendedAt: Now()}); Notify("Approved. The booking, calendar and hours update and the member is e-mailed within a minute.", NotificationType.Success)',
+                       kind='pri', style={'DisplayMode': 'If(IsBlank(xGal.Selected), DisplayMode.Disabled, DisplayMode.Edit)'}),
+                  pbtn('xDecline', 'Decline',
+                       'Patch(AvenueBookings, xGal.Selected, {ExtensionDecision: "Declined", ExtendedBy: User().Email, ExtendedAt: Now()}); Notify("Declined. The member is e-mailed.", NotificationType.Information)',
+                       kind='bad', style={'DisplayMode': 'If(IsBlank(xGal.Selected), DisplayMode.Disabled, DisplayMode.Edit)'})],
+        d='h', gap=12, pad=(12, 24, 16, 24), vis=N_EXT + ' > 0')],
+    d='v', vis=AP_LIST)
+ap_tz = [txt('apTz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis='!(' + PHONE + ')')]
+root = shell_v2('ap', 'Screen2', 'Approved bookings', [ap_page, ext_card], right=ap_tz)
+tmA = ctl('tm_approved', 'Timer', {'Duration': 300, 'AutoStart': 'true', 'Repeat': 'false', 'Visible': 'false', 'X': 0, 'Y': 0, 'Width': 10, 'Height': 10, 'OnTimerEnd': ON_SHOW['approved']})
+write_v2('approved.pa.yaml', root, [tmA])
 
 
 
 # ---------- More Hub (Screen12) ----------
-Y0 = cy('Screen12')
-parts = nav('mor', 'Screen12', 'More')
-parts.append(head('morHead', '"More features and administration"', 24, Y0, 800, 20))
+# More hub, UI v2 (2 Dec 2026): one row per feature (title, one line, chevron); two columns from 900 wide
 hub_cards = [
     ('Setup (Screen11)', 'Navigate(Screen11)', 'Equipment, facility rules, plans, required documents, and hours adjustments.'),
     ('Payments (Screen13)', 'Navigate(Screen13)', 'Review member invoices, payment statuses, and billing records.'),
@@ -1221,13 +2145,17 @@ hub_cards = [
     ('HACCP answers (Screen30)', 'Navigate(Screen30)', 'Read the HACCP questionnaire answers members submitted.')
 ]
 hub_cards = [c for c in hub_cards if on(HUB_MODULE[re.search(r'Screen\d+', c[1]).group()])]
+hub_rows = []
 for i, (title, target, desc) in enumerate(hub_cards):
-    col, row = i % 3, i // 3
-    x, y = 24 + col * 436, Y0 + 52 + row * 120
-    parts.append(button(f'morBtn{i}', '', x, y, 420, 104, target, Fill=SURFACE, HoverFill=CREAM, PressedFill=MUTEDTINT, BorderColor=BORDER, HoverBorderColor=OLIVE, BorderThickness=1, Text='""', RadiusTopLeft=12, RadiusTopRight=12, RadiusBottomLeft=12, RadiusBottomRight=12))
-    parts.append(label(f'morTitle{i}', f'"{title}"', x + 20, y + 14, 380, 28, Size=15, FontWeight='FontWeight.Bold', Color=INK, OnSelect=target))
-    parts.append(label(f'morDesc{i}', f'"{desc}"', x + 20, y + 46, 380, 48, Size=11, Color=SUBTLE, OnSelect=target))
-write('more.pa.yaml', parts)
+    title = f"{i + 1}. " + re.sub(r' \(Screen\d+\)', '', title)  # staff see 1..N, never internal screen names
+    hub_rows.append(box(f'morRow{i}', [box(f'morTx{i}', [txt(f'morTitle{i}', f'"{title}"', bold=True, onselect=target), txt(f'morDesc{i}', f'"{desc}"', pt=PT['small'], color=SUBTLE, onselect=target)], d='v', gap=2, fp=1),
+                                       img(f'morGo{i}', 'chevron_right', 'teal', 20, onselect=target)], d='h', gap=12, pad=(14, 0, 14, 0)))
+    hub_rows.append(rule(f'morLn{i}'))
+half = (len(hub_rows) // 2 + 1) // 2 * 2
+hub_l = box('morColL', hub_rows[:half], d='v', fp=1)
+hub_r = box('morColR', hub_rows[half:], d='v', fp=1)
+finish_v2('more.pa.yaml', 'more', 'zmor', 'Screen12', 'More', [txt('morHead', '"More features and administration"', pt=PT['title'], bold=True, color=INK),
+          rowcol('morCols', [hub_l, hub_r], row_if='App.Width >= 900', gap=32, items_row='Start')])
 
 
 # ---------- Payments (Screen13): Invoices (Stripe mirror, test mode) | Expected (from plans and hours) ----------
@@ -1237,7 +2165,7 @@ PAY_ROWS = ('With({p: ' + EPERIOD + '}, ForAll(' + ACTIVE_M + ' As m, With({pl: 
             'Monthly: If(IsBlank(pr), 0, pr.P * If(pr.F || m.PayMethod.Value = "Bank", 1, 1.03)), FeeIn: !IsBlank(pr) && pr.F, Used: used, Allow: Coalesce(pl.MonthlyHours, 0), Over: Max(0, used - Coalesce(pl.MonthlyHours, 0)), '
             'Rate: Coalesce(pl.ExtraHourRate, 0), Extra: Max(0, used - Coalesce(pl.MonthlyHours, 0)) * Coalesce(pl.ExtraHourRate, 0) * If(m.PayMethod.Value = "Bank", 1, 1.03)})))) ')
 INV = 'Filter(AvenueInvoices, FacilityId = ' + FAC + ')'
-OVERDUE = 'Status.Value = "open" && !IsBlank(DueDate) && DueDate < Today()'
+OVERDUE = 'Status.Value = "open" && !IsBlank(DueDate) && DueDate < ' + E_TODAY
 MONEY = lambda cents: '"$" & Text(' + cents + ' / 100, "#,##0.00")'
 PI_VIS = 'Coalesce(varPayTab, "inv") = "inv"'
 PE_VIS = 'Coalesce(varPayTab, "inv") = "exp"'
@@ -1271,15 +2199,15 @@ parts.append(gallery('piGal', INV_ROWS, 20, 296, 780, 430, 64, [
     pill('piRowPill', INV_SHOWN, f'Switch({INV_SHOWN}, "Paid", {OKTINT}, "Overdue", {BADTINT}, "Open", {WAITTINT}, {MUTEDTINT})', f'Switch({INV_SHOWN}, "Paid", {OKTEXT}, "Overdue", {BAD}, "Open", {WAIT}, {MUTED})', 640, 18, 120)]))
 parts.append(label('piSel', 'If(IsBlank(piGal.Selected), "Select an invoice", "Invoice " & Coalesce(piGal.Selected.Number, "draft"))', 830, 262, 500, 30, FontWeight='FontWeight.Semibold'))
 parts.append(label('piDetail', 'If(IsBlank(piGal.Selected), "", "Member: " & piGal.Selected.MemberId & Char(10) & "Amount due: " & ' + MONEY('piGal.Selected.AmountDueCents') + ' & " · paid: " & ' + MONEY('Coalesce(piGal.Selected.AmountPaidCents, 0)') + ' & Char(10) & "Lines: " & Coalesce(piGal.Selected.Lines, "-"))', 830, 296, 500, 110, Size=12))
-parts.append(button('piOpen', 'Open in Stripe page', 830, 410, 200, 36, 'Launch(piGal.Selected.HostedUrl)', Visible='(' + PI_VIS + ') && !IsBlank(piGal.Selected) && !IsBlank(piGal.Selected.HostedUrl)'))
-# Connect the facility's Stripe account (STR-03): the server mints a fresh Stripe-hosted onboarding link.
-HR_ACCT = 'LookUp(AvenueHostRequests, RequestId = varAcctReq)'
-parts.append(head('piAcctHead', '"Flavors Stripe account"', 830, 462, 500, 14))
-parts.append(button('piAcct', 'Connect / update Stripe account', 830, 490, 260, 36,
-    'Set(varAcctReq, "acct-" & Text(GUID())); IfError(Patch(AvenueHostRequests, Defaults(AvenueHostRequests), {Title: "AccountLink", FacilityId: ' + FAC + ', RequestId: varAcctReq, Kind: {Value: "AccountLink"}, Payload: "{}"}); Notify("Asked the server for a Stripe link. Press Check again in a few seconds.", NotificationType.Information), Notify("Could not send the request.", NotificationType.Error))'))
-parts.append(button2('piAcctRefresh', 'Check again', 1100, 490, 120, 36, 'Refresh(AvenueHostRequests)', Visible='(' + PI_VIS + ') && !IsBlank(varAcctReq)'))
-parts.append(button('piAcctGo', 'Open Stripe', 1230, 490, 100, 36, 'Launch(' + HR_ACCT + '.Link)', Visible='(' + PI_VIS + ') && !IsBlank(varAcctReq) && !IsBlank(' + HR_ACCT + '.Link)'))
-parts.append(label('piAcctOut', 'If(IsBlank(varAcctReq), "Opens Stripe\'s own onboarding page; Avenue never sees bank details. The link works once and expires within minutes.", Coalesce(' + HR_ACCT + '.Outcome, "Waiting for the server..."))', 830, 530, 500, 40, Size=11, Color=SUBTLE))
+STRIPE_ON = 'Coalesce(' + S_FAC + '.StripeBillingOn, false)'   # contract switch (Settings); blank = off. Stripe actions are hidden while it is off.
+parts.append(button('piOpen', 'Open in Stripe page', 830, 410, 200, 36, 'Launch(piGal.Selected.HostedUrl)', Visible='(' + PI_VIS + ') && ' + STRIPE_ON + ' && !IsBlank(piGal.Selected) && !IsBlank(piGal.Selected.HostedUrl)'))
+parts.append(label('piStripeOff', '"Online payments are switched off (Settings > Stripe billing). Stripe actions are hidden; invoices already copied here stay readable."', 830, 410, 500, 44, Size=12, FontWeight=SEMI, Color=WAIT,
+                   Visible='(' + PI_VIS + ') && !' + STRIPE_ON))
+_VIS = '(' + PI_VIS + ') && ' + STRIPE_ON
+# Facility Stripe account (STR-03): set up and explained only on Settings > Payments > Stripe account (one place); this links there.
+parts.append(head('piAcctHead', '"Flavors Stripe account"', 830, 462, 500, 14, Visible=_VIS))
+parts.append(label('piAcctState', STRIPE_ACCT_STATE, 830, 490, 340, 36, Size=12, Color=SUBTLE, Visible=_VIS))
+parts.append(button2('piAcctGo', 'Open in Settings', 1180, 490, 150, 36, 'Navigate(Screen10)', Visible=_VIS))
 # Private event invoice (sheet "Dining & Event Pricing"): $500 deposit now, package balance 30 days before the event.
 HR_EVT = 'LookUp(AvenueHostRequests, RequestId = varEvtReq)'
 parts.append(head('piEvtHead', '"Private event invoice"', 830, 580, 500, 14))
@@ -1293,6 +2221,7 @@ parts.append(button('piEvtGo', 'Create event invoice', 1090, 650, 240, 34,
     'Payload: "{""memberEmail"":""" & Lower(Trim(piEvtWho.Text)) & """,""packageName"":""" & piEvtPkg.Selected.Value & """,""eventDate"":""" & Text(piEvtDate.SelectedDate, "yyyy-mm-dd") & """,""member"":" & If(piEvtMem.Value, "true", "false") & "}"}); '
     'Notify("Sent to the server. The invoices appear in the list once Stripe confirms.", NotificationType.Information), Notify("Could not send the request.", NotificationType.Error)))'))
 parts.append(label('piEvtOut', 'If(IsBlank(varEvtReq), "$500 refundable deposit due now; the package balance is due 30 days before the event (now if sooner). Refunds are done by the owner in Stripe.", Coalesce(' + HR_EVT + '.Outcome, "Waiting for the server... (press Check again)"))', 830, 690, 500, 40, Size=11, Color=SUBTLE))
+_VIS = PI_VIS
 # ----- Tab 2: expected from plans and hours (unchanged rules, 40 px lower) -----
 _VIS = PE_VIS
 _DY += 40
@@ -1338,18 +2267,37 @@ SN_LAST = lambda: ('With({u: LookUp(AvenueSensors, SensorId = varSenUnit)}, Trim
 SN_NAME = lambda sid: 'Coalesce(LookUp(AvenueSensors, SensorId = ' + sid + ').UnitName, ' + sid + ')'
 
 def sen_tile(sfx):
-    """Children of one unit tile (name, big temperature, range bar with marker, state pill, age)."""
+    """Children of one unit tile (name, big temperature, range bar with marker, state pill, age). Every child selects the unit
+    (pasted labels have no OnSelect, so a click on the tile did nothing); the name wraps on two lines instead of clipping."""
     mark_x = '8 + Round(ThisItem.Pos * 262, 0)'
+    sel = {'OnSelect': 'Set(varSenUnit, ThisItem.SensorId)'}
     return [
-        child('senTName' + sfx, 'ThisItem.UnitName', 8, 6, 240, 26, FontWeight='FontWeight.Semibold', Size=13, Color='RGBA(31,31,31,' + SN_FADE + ')'),
-        child('senTTemp' + sfx, 'If(IsBlank(ThisItem.ValF), "–", Text(ThisItem.ValF, "0.0") & "°F")', 232, 2, 140, 36, Size=22, FontWeight='FontWeight.Bold', Align='Align.Right', Color=SN_COL(SN_FADE)),
-        child('senTTrack' + sfx, '""', 8, 52, 270, 6, Fill=MUTEDTINT),
-        child('senTMark' + sfx, '""', mark_x, 46, 8, 18, Fill=SN_COL(), Visible='!IsBlank(ThisItem.ValF)'),
-        pill('senTPill' + sfx, 'ThisItem.St', SN_FILL, SN_COL(), 286, 46, 86, 22),
-        child('senTMin' + sfx, 'Text(ThisItem.MinF) & "°"', 8, 64, 80, 14, Size=10, Color=SUBTLE),
-        child('senTMax' + sfx, 'Text(ThisItem.MaxF) & "°"', 198, 64, 80, 14, Size=10, Color=SUBTLE, Align='Align.Right'),
-        child('senTAge' + sfx, 'If(ThisItem.AgeMin >= 99999, "No reading yet", "Updated " & If(ThisItem.AgeMin < 1, "just now", Text(ThisItem.AgeMin) & " min ago"))', 8, 78, 364, 14, Size=10, Color=SUBTLE)]
+        child('senTName' + sfx, 'ThisItem.UnitName', 8, 4, 220, 42, FontWeight='FontWeight.Semibold', Size=12, VerticalAlign='VerticalAlign.Top', Color='RGBA(31,31,31,' + SN_FADE + ')', **sel),
+        child('senTTemp' + sfx, 'If(IsBlank(ThisItem.ValF), "–", Text(ThisItem.ValF, "0.0") & "°F")', 232, 2, 140, 36, Size=20, FontWeight='FontWeight.Bold', Align='Align.Right', Color=SN_COL(SN_FADE), **sel),
+        child('senTTrack' + sfx, '""', 8, 56, 270, 6, Fill=MUTEDTINT, **sel),
+        child('senTMark' + sfx, '""', mark_x, 50, 8, 18, Fill=SN_COL(), Visible='!IsBlank(ThisItem.ValF)', **sel),
+        pill('senTPill' + sfx, 'ThisItem.St', SN_FILL, SN_COL(), 286, 48, 86, 22),
+        child('senTMin' + sfx, 'Text(ThisItem.MinF) & "°"', 8, 68, 80, 18, Size=10, Color=SUBTLE, **sel),
+        child('senTMax' + sfx, 'Text(ThisItem.MaxF) & "°"', 198, 68, 80, 18, Size=10, Color=SUBTLE, Align='Align.Right', **sel),
+        child('senTAge' + sfx, 'If(ThisItem.AgeMin >= 99999, "No reading yet", "Updated " & If(ThisItem.AgeMin < 1, "just now", Text(ThisItem.AgeMin) & " min ago"))', 8, 88, 364, 18, Size=10, Color=SUBTLE, **sel)]
 
+def sen_gal(r):
+    """Unit tile rows (name, temperature, range bar with marker, state, age): same data and colours as before, sized to the row width. Every part selects the unit."""
+    TWV = 'Parent.TemplateWidth'; sel = {'OnSelect': 'Set(varSenUnit, ThisItem.SensorId)'}
+    trk = f'({TWV} - 24 - 98)'
+    def tx(name, text, x, y, w, pt=PT['small'], bold=False, color=SUBTLE, align=None, **kw):
+        e = gtxt(name, text, x, y, w, pt=pt, bold=bold, color=color, align=align, **kw); e.props.update(sel); return e
+    sfx = r.name[-1]
+    els = [tx('senTName' + sfx, 'ThisItem.UnitName', 12, 8, f'{TWV} - 24 - 110', pt=PT['body'], bold=True, color='RGBA(31,31,31,' + SN_FADE + ')', Wrap='true', AutoHeight='true', Height=lh(PT['body'])),
+           tx('senTTemp' + sfx, 'If(IsBlank(ThisItem.ValF), "–", Text(ThisItem.ValF, "0.0") & "°F")', f'{TWV} - 12 - 100', 6, 100, pt=PT['title'], bold=True, color=SN_COL(SN_FADE), align='Right'),
+           El('senTTrack' + sfx, 'Label', {'Text': '""', 'X': 12, 'Y': 56, 'Width': trk, 'Height': 6, 'Fill': MUTEDTINT, **sel}),
+           El('senTMark' + sfx, 'Label', {'Text': '""', 'X': f'12 + Round(ThisItem.Pos * ({trk} - 8), 0)', 'Y': 50, 'Width': 8, 'Height': 18, 'Fill': SN_COL(), 'Visible': '!IsBlank(ThisItem.ValF)', **sel}),
+           gpill('senTPill' + sfx, 'ThisItem.St', 'Switch(ThisItem.St, "Normal", "ok", "Out of range", "bad", "mute")', ['Normal', 'Out of range', 'Stale', 'Offline'], f'{TWV} - 12 - Self.Width', 48),
+           tx('senTMin' + sfx, 'Text(ThisItem.MinF) & "°"', 12, 68, 80),
+           tx('senTMax' + sfx, 'Text(ThisItem.MaxF) & "°"', f'12 + {trk} - 80', 68, 80, align='Right'),
+           tx('senTAge' + sfx, 'If(ThisItem.AgeMin >= 99999, "No reading yet", "Updated " & If(ThisItem.AgeMin < 1, "just now", Text(ThisItem.AgeMin) & " min ago"))', 12, 88, f'{TWV} - 24', Wrap='true', AutoHeight='true', Height=lh(PT['small']))]
+    return _gal(r.name, r.props['Items'], 112, els, fill_sel=f'If(ThisItem.IsSelected, {TEALSEL}, {CLEAR})', onselect=r.props.get('OnSelect'))
+_CONV['sensors.pa.yaml'] = {'galx': {'senGalA': sen_gal, 'senGalB': sen_gal}}
 parts = nav('sen', 'Screen12', 'Sensors')
 _DY = cy('Screen14') - 60
 parts.append(button('senBack', 'Back to More', 20, 60, 140, 34, 'Navigate(Screen12)'))
@@ -1369,8 +2317,8 @@ _tile('sn', 3, 'Open excursions', 'Text(CountRows(Filter(AvenueTempExcursions, S
 _VIS = SN_U
 parts.append(head('senRoomA', '"Sink Room"', 20, 284, 380, 14))
 parts.append(head('senRoomB', '"Storage Room"', 410, 284, 380, 14))
-parts.append(gallery('senGalA', 'SortByColumns(Filter(colSen, Trim(Room) = "Sink Room"), "UnitName", SortOrder.Ascending)', 20, 316, 380, 414, 96, sen_tile('A'), OnSelect='Set(varSenUnit, ThisItem.SensorId)'))
-parts.append(gallery('senGalB', 'SortByColumns(Filter(colSen, Trim(Room) = "Storage Room"), "UnitName", SortOrder.Ascending)', 410, 316, 380, 414, 96, sen_tile('B'), OnSelect='Set(varSenUnit, ThisItem.SensorId)'))
+parts.append(gallery('senGalA', 'SortByColumns(Filter(colSen, Trim(Room) = "Sink Room"), "UnitName", SortOrder.Ascending)', 20, 316, 380, 414, 112, sen_tile('A'), OnSelect='Set(varSenUnit, ThisItem.SensorId)'))
+parts.append(gallery('senGalB', 'SortByColumns(Filter(colSen, Trim(Room) = "Storage Room"), "UnitName", SortOrder.Ascending)', 410, 316, 380, 414, 112, sen_tile('B'), OnSelect='Set(varSenUnit, ThisItem.SensorId)'))
 parts.append(label('senEmpty', '"No sensors loaded yet. They are added from the client sheet by the sensor load script (Q-E1: confirm the two units that share one name)."', 20, 240, 770, 40, Size=12, Color=SUBTLE,
                    Visible='(' + SN_U + ') && CountRows(AvenueSensors) = 0'))
 parts.append(head('senSel', 'If(IsBlank(varSenUnit), "Select a unit", ' + SN_NAME('varSenUnit') + ')', 810, 248, 520, 14))
@@ -1410,8 +2358,8 @@ parts.append(hint('senAckHelp', '"The note is kept with the record for the healt
 _VIS = SN_L
 DAY_A = f_day_start('senLogDate.SelectedDate')
 DAY_B = f_day_start('DateAdd(Coalesce(senLogDate.SelectedDate, Today()), 1, TimeUnit.Days)')
-parts.append(head('senLogHead', '"Daily log (facility time)"', 20, 248, 400, 14))
-parts.append(ctl('senLogDate', 'Classic/DatePicker', {'DefaultDate': 'Today()', 'X': 20, 'Y': 284, 'Width': 220, 'Height': 34}))
+parts.append(head('senLogHead', '"Daily log (' + TZ_WORD + ')"', 20, 248, 400, 14))
+parts.append(ctl('senLogDate', 'Classic/DatePicker', {'DefaultDate': E_TODAY, 'X': 20, 'Y': 284, 'Width': 220, 'Height': 34}))
 parts.append(hint('senLogHelp', '"Hourly minimum, average and maximum per unit. To give an inspector a file, open the list AvenueSensorHourly in SharePoint, use Export to Excel and filter this date. A one-click export button is not in this app yet."', 260, 282, 1070, 40))
 for i, (cap, x, w) in enumerate([('Unit', 28, 300), ('Hour', 340, 120), ('Min', 480, 80), ('Avg', 570, 80), ('Max', 660, 80), ('Out of range', 750, 120)]):
     parts.append(label(f'senLgCap{i}', f'"{cap}"', x, 330, w, 20, Size=11, FontWeight='FontWeight.Bold', Color=SUBTLE))
@@ -1481,7 +2429,7 @@ SUP_WHO = 'User().Email & ", " & Text(Now(), "d mmm yyyy h:mm AM/PM")'
 # Owner hard delete of a case and its member thread is a flow, specified in flows/expressions.md (not built, no button here).
 parts.append(button('supBack', 'Back to More', 20, 60, 140, 34, 'Navigate(Screen12)'))
 parts.append(head('supHead', '"Messages from members"', 180, 60, 400, 20))
-parts.append(ctl('supCatFilter', 'Classic/DropDown', {'Items': 'ForAll(SortByColumns(Filter(AvenueSupportCategories, FacilityId = ' + FAC + '), "SortOrder", SortOrder.Ascending), {Value: Title})', 'Default': '""', 'AllowEmptySelection': 'true',
+parts.append(ctl('supCatFilter', 'Classic/DropDown', {'Items': 'ForAll(SortByColumns(Filter(AvenueSupportCategories, FacilityId = ' + FAC + '), "SortOrder", SortOrder.Ascending), {Value: Title})', 'Default': 'Blank()', 'AllowEmptySelection': 'true',
                                                        'X': 880, 'Y': 60, 'Width': 290, 'Height': 34}))
 parts.append(hint('supCatHint', '"Topic filter (empty = all topics)"', 660, 64, 214, 28, Visible='IsBlank(supCatFilter.Selected.Value)'))
 parts.append(button2('supRefresh', 'Refresh', 1190, 60, 140, 34, 'Refresh(AvenueSupportCases); Refresh(AvenueSupportMessages); Refresh(AvenueSupportFiles)'))
@@ -1493,9 +2441,10 @@ for i, (key, cap) in enumerate([('All', 'All'), ('Open', 'Open'), ('Answered', '
                         HoverFill=f'If({on_}, {OLIVE}, {CREAM})', HoverColor=f'If({on_}, {CREAM}, {OLIVE})', PressedFill=INK2, Size=12,
                         RadiusTopLeft=15, RadiusTopRight=15, RadiusBottomLeft=15, RadiusBottomRight=15))
 # No OR inside Filter (Studio delegation rule): one Filter per status/topic combination.
-SUP_ROWS = ('With({st: Coalesce(varSupStage, "All"), ct: Coalesce(supCatFilter.Selected.Value, "")}, SortByColumns(AddColumns('
-            'If(st = "All", If(ct = "", Filter(' + SUP_L + ', Status.Value <> "Archived"), Filter(' + SUP_L + ', Status.Value <> "Archived", Category = ct)), '
-            'If(ct = "", Filter(' + SUP_L + ', Status.Value = st), Filter(' + SUP_L + ', Status.Value = st, Category = ct))), '
+# Blank topic = all topics: IsBlank covers both no selection and an empty value (Coalesce(x, "") returns Blank, and Blank = "" is not true).
+SUP_ROWS = ('With({st: Coalesce(varSupStage, "All"), ct: supCatFilter.Selected.Value}, SortByColumns(AddColumns('
+            'If(st = "All", If(IsBlank(ct), Filter(' + SUP_L + ', Status.Value <> "Archived"), Filter(' + SUP_L + ', Status.Value <> "Archived", Category = ct)), '
+            'If(IsBlank(ct), Filter(' + SUP_L + ', Status.Value = st), Filter(' + SUP_L + ', Status.Value = st, Category = ct))), '
             'Rank, Switch(Status.Value, "Open", 0, "Answered", 1, "Closed", 2, 3)), "Rank", SortOrder.Ascending, "CreatedAt", SortOrder.Descending))')
 parts.append(gallery('supGal', SUP_ROWS, 20, 150, 640, 580, 66, [
     child('supItemTitle', 'Coalesce(ThisItem.Subject, "(no subject)")', 8, 4, 480, 28, FontWeight='FontWeight.Semibold'),
@@ -1795,7 +2744,7 @@ _DY = cy('Screen17') - 60
 parts.append(button('perBack', 'Back to More', 20, 60, 140, 34, 'Navigate(Screen12)'))
 parts.append(head('perHead', '"Staff permissions"', 180, 60, 400, 20))
 parts.append(label('perNote', '"These switches hide buttons for each staff member; they do not stop a staff account from changing data directly in SharePoint. Real enforcement is a flow and list-permission task, and the list of capabilities is not decided (Q-15)."', 20, 100, 1310, 40, Size=11, Color=SUBTLE))
-parts.append(label('perDenied', '"Only the Flavors owner can change permissions."', 20, 150, 700, 30, Size=13, FontWeight='FontWeight.Semibold', Visible='!(' + OWNER_SN + ')'))
+parts.append(label('perDenied', '"Only the Flavors owner accounts (" & Concat(' + OWNER_EMAILS + ', Value, ", ") & ") can change permissions. You are signed in as " & Lower(User().Email) & "."', 20, 150, 700, 30, Size=13, FontWeight='FontWeight.Semibold', Visible='!(' + OWNER_SN + ')'))
 _VIS = OWNER_SN
 parts.append(gallery('perGal', 'SortByColumns(Filter(AvenueStaffCapabilities, FacilityId = ' + FAC + '), "StaffEmail", SortOrder.Ascending)', 20, 150, 640, 420, 56, [
     child('perRowEmail', 'ThisItem.StaffEmail', 8, 4, 600, 26, FontWeight='FontWeight.Semibold'),
@@ -1829,14 +2778,14 @@ _DY = 0
 REP_BUILD = ('ClearCollect(colRepB, AddColumns(Filter(AvenueBookings, FacilityId = ' + FAC + ', Status.Value = "Approved", StartUtc >= DateAdd(Now(), -190, TimeUnit.Days)), '
              'Mon, Text(StartUtc, "yyyy-mm"), Hrs, DateDiff(StartUtc, EndUtc, TimeUnit.Minutes) / 60)); '
              'ClearCollect(colRepM, AddColumns(GroupBy(colRepB, Mon, Rows), N, CountRows(Rows), H, Sum(Rows, Hrs)))')
-REP_NOW = 'With({p: Text(Today(), "yyyy-mm")}, '
+REP_NOW = 'With({p: ' + EPERIOD + '}, '
 parts = nav('rpt', 'Screen12', 'Reports')
 _DY = cy('Screen18') - 60
 parts.append(button('rptBack', 'Back to More', 20, 60, 140, 34, 'Navigate(Screen12)'))
 parts.append(head('rptHead', '"Reports"', 180, 60, 300, 20))
 parts.append(button2('rptRefresh', 'Refresh', 1190, 60, 140, 34, 'Refresh(AvenueBookings); Refresh(AvenueInvoices); Refresh(AvenueMemberDocuments); ' + REP_BUILD))
 parts.append(ctl('rptInit', 'Timer', {'Duration': 600, 'AutoStart': 'true', 'Repeat': 'false', 'Visible': 'false', 'OnTimerEnd': REP_BUILD, 'X': 0, 'Y': 0, 'Width': 10, 'Height': 10}))
-parts.append(label('rptNote', '"Booked hours are the hours on approved bookings, not hours attended. Months follow this device\'s clock, so a booking near midnight on the 1st can count in the neighbouring month. What each report should measure is not final (Q-16)."', 20, 98, 1310, 40, Size=11, Color=SUBTLE))
+parts.append(label('rptNote', '"Booked hours are the hours on approved bookings, not hours attended. Booking months use ' + TZ_WORD + '; hours-ledger months are facility (Eastern) months. What each report should measure is not final (Q-16)."', 20, 98, 1310, 40, Size=11, Color=SUBTLE))
 _tile('rpt', 0, 'Documents current', 'Text(CountRows(Filter(AvenueMemberDocuments, DocStatus.Value = "Current", IsBlank(SupersededBy))))', 'newest upload per type, in date', y=140)
 _tile('rpt', 1, 'Documents expiring', 'Text(CountRows(Filter(AvenueMemberDocuments, DocStatus.Value = "Expiring", IsBlank(SupersededBy))))', 'inside the 30-day warning window', y=140)
 _tile('rpt', 2, 'Documents expired', 'Text(CountRows(Filter(AvenueMemberDocuments, DocStatus.Value = "Expired", IsBlank(SupersededBy))))', 'not renewed: bookings are blocked', y=140)
@@ -1854,16 +2803,16 @@ parts.append(gallery('rptMonGal', 'SortByColumns(colRepM, "Mon", SortOrder.Desce
     child('rptMonH', 'Text(Round(ThisItem.H, 1)) & " h"', 280, 4, 130, 24),
     child('rptMonAvg', 'If(ThisItem.N = 0, "–", Text(Round(ThisItem.H / Max(1, ThisItem.N), 1)) & " h")', 430, 4, 190, 24)]))
 parts.append(head('rptH1Head', '"Hours used this month by member (facility month)"', 690, 366, 640, 14))
-parts.append(gallery('rptH1Gal', 'With({p: ' + EPERIOD + '}, SortByColumns(AddColumns(GroupBy(Filter(AvenueHoursLedger, Period = p), MemberId, Rows), Total, Sum(Rows, Hours)), "Total", SortOrder.Descending))', 690, 396, 640, 222, 32, [
-    child('rptH1Member', 'ThisItem.MemberId', 8, 4, 440, 24),
+parts.append(gallery('rptH1Gal', 'With({p: ' + EPERIOD + '}, SortByColumns(AddColumns(GroupBy(AddColumns(Filter(AvenueHoursLedger, Period = p), Mid, Lower(MemberId)), Mid, Rows), Total, Sum(Rows, Hours)), "Total", SortOrder.Descending))', 690, 396, 640, 222, 32, [
+    child('rptH1Member', 'ThisItem.Mid', 8, 4, 440, 24),
     child('rptH1Total', 'Text(Round(ThisItem.Total, 1)) & " h"', 460, 4, 160, 24, Align='Align.Right')]))
 parts.append(head('rptEqHead', '"Equipment booked hours this month (approved bookings)"', 20, 640, 640, 14))
-parts.append(gallery('rptEqGal', 'ForAll(Filter(AvenueEquipment, FacilityId = ' + FAC + ', Active = true) As q, {Name: q.Title, Hours: Sum(Filter(Filter(AvenueBookings, Status.Value = "Approved", StartUtc >= DateValue(Text(Today(), "yyyy-mm") & "-01")), q.EquipmentId in EquipmentIds), DateDiff(StartUtc, EndUtc, TimeUnit.Minutes) / 60)})', 20, 670, 640, 300, 32, [
+parts.append(gallery('rptEqGal', 'With({ms: ' + E_MS + ', nm: ' + E_NM + '}, ForAll(Filter(AvenueEquipment, FacilityId = ' + FAC + ', Active = true) As q, {Name: q.Title, Hours: Sum(Filter(Filter(AvenueBookings, Status.Value = "Approved", StartUtc >= ms, StartUtc < nm), q.EquipmentId in EquipmentIds), DateDiff(StartUtc, EndUtc, TimeUnit.Minutes) / 60)}))', 20, 670, 640, 300, 32, [
     child('rptEqName', 'ThisItem.Name', 8, 4, 440, 24),
     child('rptEqHours', 'Text(Round(ThisItem.Hours, 1)) & " h"', 460, 4, 160, 24, Align='Align.Right')]))
 parts.append(head('rptH2Head', '"Hours used last month by member (facility month)"', 690, 640, 640, 14))
-parts.append(gallery('rptH2Gal', 'With({p: ' + PREV_EPERIOD + '}, SortByColumns(AddColumns(GroupBy(Filter(AvenueHoursLedger, Period = p), MemberId, Rows), Total, Sum(Rows, Hours)), "Total", SortOrder.Descending))', 690, 670, 640, 300, 32, [
-    child('rptH2Member', 'ThisItem.MemberId', 8, 4, 440, 24),
+parts.append(gallery('rptH2Gal', 'With({p: ' + PREV_EPERIOD + '}, SortByColumns(AddColumns(GroupBy(AddColumns(Filter(AvenueHoursLedger, Period = p), Mid, Lower(MemberId)), Mid, Rows), Total, Sum(Rows, Hours)), "Total", SortOrder.Descending))', 690, 670, 640, 300, 32, [
+    child('rptH2Member', 'ThisItem.Mid', 8, 4, 440, 24),
     child('rptH2Total', 'Text(Round(ThisItem.Total, 1)) & " h"', 460, 4, 160, 24, Align='Align.Right')]))
 write('reports.pa.yaml', parts)
 
@@ -1975,7 +2924,7 @@ parts.append(gallery('maLgGal', 'If(IsBlank(' + MA_SEL + '), Blank(), SortByColu
     child('maLgNote', 'Coalesce(ThisItem.Note, "") & " · " & ThisItem.EntryId', 8, 26, 600, 22, Size=10, Color=SUBTLE)]))
 parts.append(ctl('maLgWhy', 'Classic/TextInput', {'Default': '""', 'HintText': '"Reason for the counter-adjustment (required)"', 'X': 690, 'Y': 526, 'Width': 440, 'Height': 36}))
 parts.append(button('maLgReverse', 'Counter-adjust selected', 1140, 526, 190, 36,
-    'With({r: maLgGal.Selected, id: "adj-" & Text(GUID())}, IfError(Patch(AvenueHoursLedger, Defaults(AvenueHoursLedger), {Title: "Adjustment", FacilityId: ' + FAC + ', EntryId: id, ChargeKey: id, MemberId: r.MemberId, BookingId: "", Period: r.Period, Hours: -r.Hours, '
+    'With({r: maLgGal.Selected, id: "adj-" & Text(GUID())}, IfError(Patch(AvenueHoursLedger, Defaults(AvenueHoursLedger), {Title: "Adjustment", FacilityId: ' + FAC + ', EntryId: id, ChargeKey: id, MemberId: Lower(r.MemberId), BookingId: "", Period: r.Period, Hours: -r.Hours, '
     'Reason: {Value: "Adjustment"}, Note: "Reverses " & r.EntryId & ": " & Trim(maLgWhy.Text) & " (by " & User().Email & ")"}); Reset(maLgWhy); Notify("Counter-adjustment recorded in the same month.", NotificationType.Success), Notify("Could not record it.", NotificationType.Error)))',
     DisplayMode='If(IsBlank(maLgGal.Selected) || IsBlank(Trim(maLgWhy.Text)) || Coalesce(maLgGal.Selected.Hours, 0) = 0, DisplayMode.Disabled, DisplayMode.Edit)', Visible=MV['ledger'] + ' && ' + CANM))
 parts.append(hint('maLgHelp', '"Select a row, give a reason and press Counter-adjust: a new Adjustment row with the opposite hours is added to the same month. Rows are never edited or deleted. Other adjustments: Setup > Plans, documents, hours."', 690, 570, 640, 40))
@@ -1997,7 +2946,7 @@ parts.append(ctl('maExpiry', 'Classic/DatePicker', {'DefaultDate': 'Blank()', 'I
 MA_DOC_OK = '!IsBlank(' + MA_SEL + ') && !IsBlank(maDocType.Selected.Value) && !IsBlank(maExpiry.SelectedDate) && (IsBlank(maIssue.SelectedDate) || maExpiry.SelectedDate > maIssue.SelectedDate)'
 parts.append(button('maDocStart', '1. Start upload', 690, 488, 200, 38,
     'With({sid: "staff-doc-" & Text(GUID())}, IfError(Set(varMaDoc, Patch(AvenueDocumentSubmissions, Defaults(AvenueDocumentSubmissions), {Title: sid, FacilityId: ' + FAC + ', SubmissionId: sid, DocType: {Value: maDocType.Selected.Value}, '
-    'IssueDate: maIssue.SelectedDate, ExpiryDate: maExpiry.SelectedDate, OnBehalfOf: ' + MA_SEL + '.MemberId, Outcome: "Uploading"})); EditForm(maDocForm); Notify("Now attach the file(s) below and press 2. Upload and send.", NotificationType.Information), '
+    'IssueDate: maIssue.SelectedDate, ExpiryDate: maExpiry.SelectedDate, OnBehalfOf: Lower(' + MA_SEL + '.MemberId), Outcome: "Uploading"})); EditForm(maDocForm); Notify("Now attach the file(s) below and press 2. Upload and send.", NotificationType.Information), '
     'Notify("Could not start the upload.", NotificationType.Error)))',
     DisplayMode='If(' + MA_DOC_OK + ' && IsBlank(varMaDoc), DisplayMode.Edit, DisplayMode.Disabled)', Visible=MV['docs'] + ' && ' + CAND))
 # maDocForm is generated (Form with Layout Vertical pastes); its Attachments card is still added in Studio (STAFF_CRUD_GUIDE step 6).

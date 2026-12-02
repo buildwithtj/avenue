@@ -418,28 +418,37 @@ def layout_page(body_parts, top):
     for it in items: parts.setdefault(section_key(it.node.get('Visible')), []).append(it)
     secs = [k for k in parts if k is not None]
     base = parts.get(None, [])
-    ymin = min((i.y for k in secs for i in parts[k]), default=None)
-    head = [i for i in base if ymin is None or i.y < ymin - 2]
-    foot = [i for i in base if i not in head]             # shared controls drawn below the tab content: placed after the tallest tab
-    groups = [('head', head)] + [(k, parts[k]) for k in secs] + [('foot', foot)]
-    trees = {k: build(attach(its)) for k, its in groups if its}
-    res = {}
-    heights = []
-    for mi, mode in enumerate(MODES):
-        env = Env(mode, mode[1], 'Parent.Width', res)
-        Wf = L(-2 * mode[2], 1)
-        yb = 8 if mode[3] else 0
-        y0 = yb; hsec = yb
-        for key, its in groups:
-            if not its: continue
-            h, pls = render(trees[key], Wf, DESIGN_X0, DESIGN_W, env)
-            if key == 'foot': y0 = hsec + 12
+    # Each tab/view is laid out TOGETHER with the shared controls (one XY-cut per section), so a tab's content sits where the design puts it,
+    # e.g. beside a member list instead of below it (the old head/section/foot split left a gap the height of that list). Shared controls take
+    # their place from the tallest section of each mode, so nothing they share a column with can overlap them.
+    runs = []      # (section key, res, heights)
+    for k in (secs or [None]):
+        its = base + (parts[k] if k is not None else [])
+        tree = build(attach(its))
+        rk, hk = {}, []
+        for mi, mode in enumerate(MODES):
+            env = Env(mode, mode[1], 'Parent.Width', rk)
+            Wf = L(-2 * mode[2], 1)
+            yb = 8 if mode[3] else 0
+            h, pls = render(tree, Wf, DESIGN_X0, DESIGN_W, env)
             for it, x, y, w, hh in pls:
-                res.setdefault(id(it), {})[mi] = (x + mode[2], y + y0, w, hh, 'Parent.Width', mode[1], mode[2])
-            if key == 'head': y0 = yb + h + 12; hsec = yb + h
-            elif key == 'foot': hsec = y0 + h
-            else: hsec = max(hsec, y0 + h)
-        heights.append(hsec + 32)
+                rk.setdefault(id(it), {})[mi] = (x + mode[2], y + yb, w, hh, 'Parent.Width', mode[1], mode[2])
+            hk.append(yb + h)
+        runs.append((k, rk, hk))
+    owner = {id(i): k for k in secs for i in parts[k]}
+    res = {}
+    heights = [max(r[2][mi] for r in runs) + 32 for mi in range(len(MODES))]
+    tallest = [max(runs, key=lambda r: r[2][mi])[1] for mi in range(len(MODES))]
+    keys = set(); [keys.update(r[1].keys()) for r in runs]
+    for key in keys:
+        for mi in range(len(MODES)):
+            src = next((r[1] for r in runs if r[0] == owner[key]), None) if key in owner else tallest[mi]
+            if src is None or key not in src or mi not in src[key]:
+                src = next((r[1] for r in runs if key in r[1] and mi in r[1][key]), None)
+            if src is None: continue
+            res.setdefault(key, {})[mi] = src[key][mi]
+            ts = src[key].get('ts', {})
+            if mi in ts: res[key].setdefault('ts', {})[mi] = ts[mi]
     # write the formulas
     def fxs(i, idx):
         r = res[id(i)]

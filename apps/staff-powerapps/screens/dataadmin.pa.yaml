@@ -53,7 +53,7 @@
 - daTitle:
     Control: Label
     Properties:
-      Text: ="Data admin"
+      Text: ="Data admin · Times in your time zone"
       X: =If(App.Width < 1024, 168, 232)
       Y: =0
       Width: =If(App.Width < 1024, App.Width - 180, 380)
@@ -251,7 +251,7 @@
         Control: GroupContainer@1.3.0
         Variant: ManualLayout
         Properties:
-          Height: =If(App.Width < 600, Max(App.Height - 48 - 56, 1321), App.Width < 1024, Max(App.Height - 48 - 56, 795), Max(App.Height - 64, 734))
+          Height: =If(App.Width < 600, Max(App.Height - 48 - 56, 1263), App.Width < 1024, Max(App.Height - 48 - 56, 737), Max(App.Height - 64, 682))
           Width: =Min(App.Width, 1500)
           AlignInContainer: =AlignInContainer.Center
           FillPortions: =0
@@ -327,7 +327,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueApplicants, FacilityId = "flavors-hyattsville"), Filter(AvenueApplicants, FacilityId = "flavors-hyattsville", StartsWith(ApplicantId, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -373,7 +373,7 @@
               Item: =daGalApplicants.Selected
               DefaultMode: =If(varDaNew, FormMode.New, FormMode.Edit)
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =380
               OnSuccess: |-
@@ -386,7 +386,7 @@
             Properties:
               Text: ="New"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, true); NewForm(daFormApplicants)
@@ -410,7 +410,7 @@
             Properties:
               Text: ="Save"
               X: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) + 4, App.Width < 1024, Round(Parent.Width * 0.75, 0) - 2, Round(Parent.Width * 0.5, 0) + 142)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =SubmitForm(daFormApplicants)
@@ -435,7 +435,7 @@
             Properties:
               Text: ="Cancel"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 272)
-              Y: =If(App.Width < 600, 1088, App.Width < 1024, 562, 482)
+              Y: =If(App.Width < 600, 1086, App.Width < 1024, 560, 480)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, false); ResetForm(daFormApplicants)
@@ -462,9 +462,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 1142, App.Width < 1024, 616, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 1140, App.Width < 1024, 614, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueApplicants, LookUp(AvenueApplicants, ID = daGalApplicants.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -489,7 +489,7 @@
             Properties:
               Text: ="Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1194, App.Width < 1024, 668, 588)
+              Y: =If(App.Width < 600, 1192, App.Width < 1024, 666, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -502,7 +502,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueMembers, FacilityId = "flavors-hyattsville"), Filter(AvenueMembers, FacilityId = "flavors-hyattsville", StartsWith(MemberId, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -544,9 +544,9 @@
             Control: Label
             Properties:
               Text: |-
-                =If(IsBlank(daGalMembers.Selected), "Select a row", Coalesce(daGalMembers.Selected.MemberId, daGalMembers.Selected.Title) & Char(10) & With({r: daGalMembers.Selected}, "Created " & Text(r.Created, "d mmm yyyy h:mm AM/PM") & " · modified " & Text(r.Modified, "d mmm yyyy h:mm AM/PM")))
+                =If(IsBlank(daGalMembers.Selected), "Select a row", Coalesce(daGalMembers.Selected.MemberId, daGalMembers.Selected.Title) & Char(10) & With({r: daGalMembers.Selected}, "Created " & With({tLocal: r.Created}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & " · modified " & With({tLocal: r.Modified}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM")))))
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 600, 104, App.Width < 1024, 124, 60)
               Color: =RGBA(31,31,31,1)
@@ -556,7 +556,7 @@
             Properties:
               Text: ="Edit and deactivate members on Member admin; members are never deleted."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 754, App.Width < 1024, 248, 158)
+              Y: =If(App.Width < 600, 752, App.Width < 1024, 246, 156)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =40
               Color: =RGBA(91,99,112,1)
@@ -567,7 +567,7 @@
             Properties:
               Text: ="Open Member admin"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 798, App.Width < 1024, 292, 202)
+              Y: =If(App.Width < 600, 796, App.Width < 1024, 290, 200)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 200)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Navigate(Screen23)
@@ -593,7 +593,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenuePlans, FacilityId = "flavors-hyattsville"), Filter(AvenuePlans, FacilityId = "flavors-hyattsville", StartsWith(PlanId, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -639,7 +639,7 @@
               Item: =daGalPlans.Selected
               DefaultMode: =If(varDaNew, FormMode.New, FormMode.Edit)
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =380
               OnSuccess: |-
@@ -652,7 +652,7 @@
             Properties:
               Text: ="New"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, true); NewForm(daFormPlans)
@@ -676,7 +676,7 @@
             Properties:
               Text: ="Save"
               X: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) + 4, App.Width < 1024, Round(Parent.Width * 0.75, 0) - 2, Round(Parent.Width * 0.5, 0) + 142)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =SubmitForm(daFormPlans)
@@ -701,7 +701,7 @@
             Properties:
               Text: ="Cancel"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 272)
-              Y: =If(App.Width < 600, 1088, App.Width < 1024, 562, 482)
+              Y: =If(App.Width < 600, 1086, App.Width < 1024, 560, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.4444, 0) - 14, App.Width < 1024, Round(Parent.Width * 0.2222, 0) - 12, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, false); ResetForm(daFormPlans)
@@ -729,7 +729,7 @@
             Properties:
               Text: =If(daGalPlans.Selected.Active, "Deactivate", "Reactivate")
               X: =If(App.Width < 600, Round(Parent.Width * 0.4444, 0) + 6, App.Width < 1024, Round(Parent.Width * 0.7222, 0), App.Width < 1280, Min(Round(Parent.Width * 0.5, 0) + 402, Parent.Width - (150) - 20), Round(Parent.Width * 0.5, 0) + 402)
-              Y: =If(App.Width < 600, 1088, App.Width < 1024, 562, 482)
+              Y: =If(App.Width < 600, 1086, App.Width < 1024, 560, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5556, 0) - 18, App.Width < 1024, Round(Parent.Width * 0.2778, 0) - 16, 150)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
@@ -758,9 +758,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 1142, App.Width < 1024, 616, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 1140, App.Width < 1024, 614, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenuePlans, LookUp(AvenuePlans, ID = daGalPlans.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -785,7 +785,7 @@
             Properties:
               Text: ="Deletes this one row. Prefer Deactivate if it was ever used."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1194, App.Width < 1024, 668, 588)
+              Y: =If(App.Width < 600, 1192, App.Width < 1024, 666, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -798,7 +798,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueEquipment, FacilityId = "flavors-hyattsville"), Filter(AvenueEquipment, FacilityId = "flavors-hyattsville", StartsWith(EquipmentId, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -844,7 +844,7 @@
               Item: =daGalEquipment.Selected
               DefaultMode: =If(varDaNew, FormMode.New, FormMode.Edit)
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =380
               OnSuccess: |-
@@ -857,7 +857,7 @@
             Properties:
               Text: ="New"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, true); NewForm(daFormEquipment)
@@ -881,7 +881,7 @@
             Properties:
               Text: ="Save"
               X: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) + 4, App.Width < 1024, Round(Parent.Width * 0.75, 0) - 2, Round(Parent.Width * 0.5, 0) + 142)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =SubmitForm(daFormEquipment)
@@ -906,7 +906,7 @@
             Properties:
               Text: ="Cancel"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 272)
-              Y: =If(App.Width < 600, 1088, App.Width < 1024, 562, 482)
+              Y: =If(App.Width < 600, 1086, App.Width < 1024, 560, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.4444, 0) - 14, App.Width < 1024, Round(Parent.Width * 0.2222, 0) - 12, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, false); ResetForm(daFormEquipment)
@@ -934,7 +934,7 @@
             Properties:
               Text: =If(daGalEquipment.Selected.Active, "Deactivate", "Reactivate")
               X: =If(App.Width < 600, Round(Parent.Width * 0.4444, 0) + 6, App.Width < 1024, Round(Parent.Width * 0.7222, 0), App.Width < 1280, Min(Round(Parent.Width * 0.5, 0) + 402, Parent.Width - (150) - 20), Round(Parent.Width * 0.5, 0) + 402)
-              Y: =If(App.Width < 600, 1088, App.Width < 1024, 562, 482)
+              Y: =If(App.Width < 600, 1086, App.Width < 1024, 560, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5556, 0) - 18, App.Width < 1024, Round(Parent.Width * 0.2778, 0) - 16, 150)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
@@ -963,9 +963,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 1142, App.Width < 1024, 616, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 1140, App.Width < 1024, 614, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueEquipment, LookUp(AvenueEquipment, ID = daGalEquipment.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -990,7 +990,7 @@
             Properties:
               Text: ="Deletes this one row. Prefer Deactivate if it was ever used."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1194, App.Width < 1024, 668, 588)
+              Y: =If(App.Width < 600, 1192, App.Width < 1024, 666, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -1003,7 +1003,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueDiningTables, FacilityId = "flavors-hyattsville"), Filter(AvenueDiningTables, FacilityId = "flavors-hyattsville", StartsWith(TableId, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -1049,7 +1049,7 @@
               Item: =daGalDiningtables.Selected
               DefaultMode: =If(varDaNew, FormMode.New, FormMode.Edit)
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =380
               OnSuccess: |-
@@ -1062,7 +1062,7 @@
             Properties:
               Text: ="New"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, true); NewForm(daFormDiningtables)
@@ -1086,7 +1086,7 @@
             Properties:
               Text: ="Save"
               X: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) + 4, App.Width < 1024, Round(Parent.Width * 0.75, 0) - 2, Round(Parent.Width * 0.5, 0) + 142)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =SubmitForm(daFormDiningtables)
@@ -1111,7 +1111,7 @@
             Properties:
               Text: ="Cancel"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 272)
-              Y: =If(App.Width < 600, 1088, App.Width < 1024, 562, 482)
+              Y: =If(App.Width < 600, 1086, App.Width < 1024, 560, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.4444, 0) - 14, App.Width < 1024, Round(Parent.Width * 0.2222, 0) - 12, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, false); ResetForm(daFormDiningtables)
@@ -1139,7 +1139,7 @@
             Properties:
               Text: =If(daGalDiningtables.Selected.Active, "Deactivate", "Reactivate")
               X: =If(App.Width < 600, Round(Parent.Width * 0.4444, 0) + 6, App.Width < 1024, Round(Parent.Width * 0.7222, 0), App.Width < 1280, Min(Round(Parent.Width * 0.5, 0) + 402, Parent.Width - (150) - 20), Round(Parent.Width * 0.5, 0) + 402)
-              Y: =If(App.Width < 600, 1088, App.Width < 1024, 562, 482)
+              Y: =If(App.Width < 600, 1086, App.Width < 1024, 560, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5556, 0) - 18, App.Width < 1024, Round(Parent.Width * 0.2778, 0) - 16, 150)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
@@ -1168,9 +1168,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 1142, App.Width < 1024, 616, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 1140, App.Width < 1024, 614, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueDiningTables, LookUp(AvenueDiningTables, ID = daGalDiningtables.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -1195,7 +1195,7 @@
             Properties:
               Text: ="Deletes this one row. Prefer Deactivate if it was ever used."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1194, App.Width < 1024, 668, 588)
+              Y: =If(App.Width < 600, 1192, App.Width < 1024, 666, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -1208,7 +1208,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueRequiredDocTypes, FacilityId = "flavors-hyattsville"), Filter(AvenueRequiredDocTypes, FacilityId = "flavors-hyattsville", StartsWith(Title, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -1254,7 +1254,7 @@
               Item: =daGalRequireddocuments.Selected
               DefaultMode: =If(varDaNew, FormMode.New, FormMode.Edit)
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =380
               OnSuccess: |-
@@ -1267,7 +1267,7 @@
             Properties:
               Text: ="New"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, true); NewForm(daFormRequireddocuments)
@@ -1291,7 +1291,7 @@
             Properties:
               Text: ="Save"
               X: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) + 4, App.Width < 1024, Round(Parent.Width * 0.75, 0) - 2, Round(Parent.Width * 0.5, 0) + 142)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =SubmitForm(daFormRequireddocuments)
@@ -1316,7 +1316,7 @@
             Properties:
               Text: ="Cancel"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 272)
-              Y: =If(App.Width < 600, 1088, App.Width < 1024, 562, 482)
+              Y: =If(App.Width < 600, 1086, App.Width < 1024, 560, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.4444, 0) - 14, App.Width < 1024, Round(Parent.Width * 0.2222, 0) - 12, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, false); ResetForm(daFormRequireddocuments)
@@ -1344,7 +1344,7 @@
             Properties:
               Text: =If(daGalRequireddocuments.Selected.Active, "Deactivate", "Reactivate")
               X: =If(App.Width < 600, Round(Parent.Width * 0.4444, 0) + 6, App.Width < 1024, Round(Parent.Width * 0.7222, 0), App.Width < 1280, Min(Round(Parent.Width * 0.5, 0) + 402, Parent.Width - (150) - 20), Round(Parent.Width * 0.5, 0) + 402)
-              Y: =If(App.Width < 600, 1088, App.Width < 1024, 562, 482)
+              Y: =If(App.Width < 600, 1086, App.Width < 1024, 560, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5556, 0) - 18, App.Width < 1024, Round(Parent.Width * 0.2778, 0) - 16, 150)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
@@ -1373,9 +1373,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 1142, App.Width < 1024, 616, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 1140, App.Width < 1024, 614, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueRequiredDocTypes, LookUp(AvenueRequiredDocTypes, ID = daGalRequireddocuments.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -1400,7 +1400,7 @@
             Properties:
               Text: ="Deletes this one row. Prefer Deactivate if it was ever used."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1194, App.Width < 1024, 668, 588)
+              Y: =If(App.Width < 600, 1192, App.Width < 1024, 666, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -1413,7 +1413,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueChecklistQuestions, FacilityId = "flavors-hyattsville"), Filter(AvenueChecklistQuestions, FacilityId = "flavors-hyattsville", StartsWith(Title, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -1459,7 +1459,7 @@
               Item: =daGalChecklistquestions.Selected
               DefaultMode: =If(varDaNew, FormMode.New, FormMode.Edit)
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =380
               OnSuccess: |-
@@ -1472,7 +1472,7 @@
             Properties:
               Text: ="New"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, true); NewForm(daFormChecklistquestions)
@@ -1496,7 +1496,7 @@
             Properties:
               Text: ="Save"
               X: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) + 4, App.Width < 1024, Round(Parent.Width * 0.75, 0) - 2, Round(Parent.Width * 0.5, 0) + 142)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =SubmitForm(daFormChecklistquestions)
@@ -1521,7 +1521,7 @@
             Properties:
               Text: ="Cancel"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 272)
-              Y: =If(App.Width < 600, 1088, App.Width < 1024, 562, 482)
+              Y: =If(App.Width < 600, 1086, App.Width < 1024, 560, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.4444, 0) - 14, App.Width < 1024, Round(Parent.Width * 0.2222, 0) - 12, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, false); ResetForm(daFormChecklistquestions)
@@ -1549,7 +1549,7 @@
             Properties:
               Text: =If(daGalChecklistquestions.Selected.Active, "Deactivate", "Reactivate")
               X: =If(App.Width < 600, Round(Parent.Width * 0.4444, 0) + 6, App.Width < 1024, Round(Parent.Width * 0.7222, 0), App.Width < 1280, Min(Round(Parent.Width * 0.5, 0) + 402, Parent.Width - (150) - 20), Round(Parent.Width * 0.5, 0) + 402)
-              Y: =If(App.Width < 600, 1088, App.Width < 1024, 562, 482)
+              Y: =If(App.Width < 600, 1086, App.Width < 1024, 560, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5556, 0) - 18, App.Width < 1024, Round(Parent.Width * 0.2778, 0) - 16, 150)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
@@ -1578,9 +1578,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 1142, App.Width < 1024, 616, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 1140, App.Width < 1024, 614, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueChecklistQuestions, LookUp(AvenueChecklistQuestions, ID = daGalChecklistquestions.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -1605,7 +1605,7 @@
             Properties:
               Text: ="Deletes this one row. Prefer Deactivate if it was ever used."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1194, App.Width < 1024, 668, 588)
+              Y: =If(App.Width < 600, 1192, App.Width < 1024, 666, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -1618,7 +1618,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueSupportCategories, FacilityId = "flavors-hyattsville"), Filter(AvenueSupportCategories, FacilityId = "flavors-hyattsville", StartsWith(Title, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -1664,7 +1664,7 @@
               Item: =daGalSupporttopics.Selected
               DefaultMode: =If(varDaNew, FormMode.New, FormMode.Edit)
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =380
               OnSuccess: |-
@@ -1677,7 +1677,7 @@
             Properties:
               Text: ="New"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, true); NewForm(daFormSupporttopics)
@@ -1701,7 +1701,7 @@
             Properties:
               Text: ="Save"
               X: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) + 4, App.Width < 1024, Round(Parent.Width * 0.75, 0) - 2, Round(Parent.Width * 0.5, 0) + 142)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =SubmitForm(daFormSupporttopics)
@@ -1726,7 +1726,7 @@
             Properties:
               Text: ="Cancel"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 272)
-              Y: =If(App.Width < 600, 1088, App.Width < 1024, 562, 482)
+              Y: =If(App.Width < 600, 1086, App.Width < 1024, 560, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.4444, 0) - 14, App.Width < 1024, Round(Parent.Width * 0.2222, 0) - 12, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, false); ResetForm(daFormSupporttopics)
@@ -1754,7 +1754,7 @@
             Properties:
               Text: =If(daGalSupporttopics.Selected.Active, "Deactivate", "Reactivate")
               X: =If(App.Width < 600, Round(Parent.Width * 0.4444, 0) + 6, App.Width < 1024, Round(Parent.Width * 0.7222, 0), App.Width < 1280, Min(Round(Parent.Width * 0.5, 0) + 402, Parent.Width - (150) - 20), Round(Parent.Width * 0.5, 0) + 402)
-              Y: =If(App.Width < 600, 1088, App.Width < 1024, 562, 482)
+              Y: =If(App.Width < 600, 1086, App.Width < 1024, 560, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5556, 0) - 18, App.Width < 1024, Round(Parent.Width * 0.2778, 0) - 16, 150)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
@@ -1783,9 +1783,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 1142, App.Width < 1024, 616, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 1140, App.Width < 1024, 614, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueSupportCategories, LookUp(AvenueSupportCategories, ID = daGalSupporttopics.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -1810,7 +1810,7 @@
             Properties:
               Text: ="Deletes this one row. Prefer Deactivate if it was ever used."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1194, App.Width < 1024, 668, 588)
+              Y: =If(App.Width < 600, 1192, App.Width < 1024, 666, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -1823,7 +1823,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueSensors, FacilityId = "flavors-hyattsville"), Filter(AvenueSensors, FacilityId = "flavors-hyattsville", StartsWith(SensorId, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -1869,7 +1869,7 @@
               Item: =daGalSensors.Selected
               DefaultMode: =If(varDaNew, FormMode.New, FormMode.Edit)
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =380
               OnSuccess: |-
@@ -1882,7 +1882,7 @@
             Properties:
               Text: ="New"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, true); NewForm(daFormSensors)
@@ -1906,7 +1906,7 @@
             Properties:
               Text: ="Save"
               X: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) + 4, App.Width < 1024, Round(Parent.Width * 0.75, 0) - 2, Round(Parent.Width * 0.5, 0) + 142)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =SubmitForm(daFormSensors)
@@ -1931,7 +1931,7 @@
             Properties:
               Text: ="Cancel"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 272)
-              Y: =If(App.Width < 600, 1088, App.Width < 1024, 562, 482)
+              Y: =If(App.Width < 600, 1086, App.Width < 1024, 560, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.4444, 0) - 14, App.Width < 1024, Round(Parent.Width * 0.2222, 0) - 12, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, false); ResetForm(daFormSensors)
@@ -1959,7 +1959,7 @@
             Properties:
               Text: =If(daGalSensors.Selected.Active, "Deactivate", "Reactivate")
               X: =If(App.Width < 600, Round(Parent.Width * 0.4444, 0) + 6, App.Width < 1024, Round(Parent.Width * 0.7222, 0), App.Width < 1280, Min(Round(Parent.Width * 0.5, 0) + 402, Parent.Width - (150) - 20), Round(Parent.Width * 0.5, 0) + 402)
-              Y: =If(App.Width < 600, 1088, App.Width < 1024, 562, 482)
+              Y: =If(App.Width < 600, 1086, App.Width < 1024, 560, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5556, 0) - 18, App.Width < 1024, Round(Parent.Width * 0.2778, 0) - 16, 150)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
@@ -1988,9 +1988,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 1142, App.Width < 1024, 616, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 1140, App.Width < 1024, 614, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueSensors, LookUp(AvenueSensors, ID = daGalSensors.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -2015,7 +2015,7 @@
             Properties:
               Text: ="Deletes this one row. Prefer Deactivate if it was ever used."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1194, App.Width < 1024, 668, 588)
+              Y: =If(App.Width < 600, 1192, App.Width < 1024, 666, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -2028,7 +2028,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueBookings, FacilityId = "flavors-hyattsville"), Filter(AvenueBookings, FacilityId = "flavors-hyattsville", StartsWith(BookingId, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -2050,7 +2050,8 @@
               - daGalBookingsMeta:
                   Control: Label
                   Properties:
-                    Text: =ThisItem.MemberId & " · " & ThisItem.Status.Value & " · " & Text(ThisItem.StartUtc, "d mmm yyyy h:mm AM/PM")
+                    Text: |-
+                      =ThisItem.MemberId & " · " & ThisItem.Status.Value & " · " & With({tLocal: ThisItem.StartUtc}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM")))
                     X: =If(App.Width < 1024, 8, Round(Parent.TemplateWidth * 0.0125, 0))
                     Y: =If(App.Width < 1024, 48, App.Width < 1280, 42, 26)
                     Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, Round(Parent.TemplateWidth * 0.9375, 0))
@@ -2070,9 +2071,9 @@
             Control: Label
             Properties:
               Text: |-
-                =If(IsBlank(daGalBookings.Selected), "Select a row", Coalesce(daGalBookings.Selected.BookingId, daGalBookings.Selected.Title) & Char(10) & With({r: daGalBookings.Selected}, "Created " & Text(r.Created, "d mmm yyyy h:mm AM/PM") & " · modified " & Text(r.Modified, "d mmm yyyy h:mm AM/PM")))
+                =If(IsBlank(daGalBookings.Selected), "Select a row", Coalesce(daGalBookings.Selected.BookingId, daGalBookings.Selected.Title) & Char(10) & With({r: daGalBookings.Selected}, "Created " & With({tLocal: r.Created}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & " · modified " & With({tLocal: r.Modified}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM")))))
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 600, 104, App.Width < 1024, 124, 60)
               Color: =RGBA(31,31,31,1)
@@ -2082,7 +2083,7 @@
             Properties:
               Text: ="Approve, decline, cancel and extend on Requests / Approved (keeps calendar and hours correct)."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 754, App.Width < 1024, 248, 158)
+              Y: =If(App.Width < 600, 752, App.Width < 1024, 246, 156)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =40
               Color: =RGBA(91,99,112,1)
@@ -2092,9 +2093,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 804, App.Width < 1024, 298, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 802, App.Width < 1024, 296, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueBookings, LookUp(AvenueBookings, ID = daGalBookings.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -2119,7 +2120,7 @@
             Properties:
               Text: ="Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 856, App.Width < 1024, 350, 588)
+              Y: =If(App.Width < 600, 854, App.Width < 1024, 348, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -2132,7 +2133,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueBookingRequests, FacilityId = "flavors-hyattsville"), Filter(AvenueBookingRequests, FacilityId = "flavors-hyattsville", StartsWith(RequestId, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -2174,9 +2175,9 @@
             Control: Label
             Properties:
               Text: |-
-                =If(IsBlank(daGalBookingrequests.Selected), "Select a row", Coalesce(daGalBookingrequests.Selected.RequestId, daGalBookingrequests.Selected.Title) & Char(10) & With({r: daGalBookingrequests.Selected}, "Created " & Text(r.Created, "d mmm yyyy h:mm AM/PM") & " · modified " & Text(r.Modified, "d mmm yyyy h:mm AM/PM")))
+                =If(IsBlank(daGalBookingrequests.Selected), "Select a row", Coalesce(daGalBookingrequests.Selected.RequestId, daGalBookingrequests.Selected.Title) & Char(10) & With({r: daGalBookingrequests.Selected}, "Created " & With({tLocal: r.Created}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & " · modified " & With({tLocal: r.Modified}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM")))))
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 600, 104, App.Width < 1024, 124, 60)
               Color: =RGBA(31,31,31,1)
@@ -2187,7 +2188,7 @@
               Text: |-
                 ="Edit on its own screen; here: read, and delete test rows."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 754, App.Width < 1024, 248, 158)
+              Y: =If(App.Width < 600, 752, App.Width < 1024, 246, 156)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 77, 40)
               Color: =RGBA(91,99,112,1)
@@ -2197,9 +2198,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 841, App.Width < 1024, 335, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 839, App.Width < 1024, 333, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueBookingRequests, LookUp(AvenueBookingRequests, ID = daGalBookingrequests.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -2224,7 +2225,7 @@
             Properties:
               Text: ="Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 893, App.Width < 1024, 387, 588)
+              Y: =If(App.Width < 600, 891, App.Width < 1024, 385, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -2237,7 +2238,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueHoursLedger, FacilityId = "flavors-hyattsville"), Filter(AvenueHoursLedger, FacilityId = "flavors-hyattsville", StartsWith(EntryId, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -2279,9 +2280,9 @@
             Control: Label
             Properties:
               Text: |-
-                =If(IsBlank(daGalHoursledger.Selected), "Select a row", Coalesce(daGalHoursledger.Selected.EntryId, daGalHoursledger.Selected.Title) & Char(10) & With({r: daGalHoursledger.Selected}, "Created " & Text(r.Created, "d mmm yyyy h:mm AM/PM") & " · modified " & Text(r.Modified, "d mmm yyyy h:mm AM/PM")))
+                =If(IsBlank(daGalHoursledger.Selected), "Select a row", Coalesce(daGalHoursledger.Selected.EntryId, daGalHoursledger.Selected.Title) & Char(10) & With({r: daGalHoursledger.Selected}, "Created " & With({tLocal: r.Created}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & " · modified " & With({tLocal: r.Modified}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM")))))
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 600, 104, App.Width < 1024, 124, 60)
               Color: =RGBA(31,31,31,1)
@@ -2291,7 +2292,7 @@
             Properties:
               Text: ="Real rows are corrected by a counter-adjustment on Member admin > Hours ledger."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 754, App.Width < 1024, 248, 158)
+              Y: =If(App.Width < 600, 752, App.Width < 1024, 246, 156)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =40
               Color: =RGBA(91,99,112,1)
@@ -2301,9 +2302,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 804, App.Width < 1024, 298, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 802, App.Width < 1024, 296, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueHoursLedger, LookUp(AvenueHoursLedger, ID = daGalHoursledger.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -2328,7 +2329,7 @@
             Properties:
               Text: ="Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 856, App.Width < 1024, 350, 588)
+              Y: =If(App.Width < 600, 854, App.Width < 1024, 348, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -2341,7 +2342,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueCheckIns, FacilityId = "flavors-hyattsville"), Filter(AvenueCheckIns, FacilityId = "flavors-hyattsville", StartsWith(SubmissionId, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -2383,9 +2384,9 @@
             Control: Label
             Properties:
               Text: |-
-                =If(IsBlank(daGalCheckins.Selected), "Select a row", Coalesce(daGalCheckins.Selected.SubmissionId, daGalCheckins.Selected.Title) & Char(10) & With({r: daGalCheckins.Selected}, "Created " & Text(r.Created, "d mmm yyyy h:mm AM/PM") & " · modified " & Text(r.Modified, "d mmm yyyy h:mm AM/PM")))
+                =If(IsBlank(daGalCheckins.Selected), "Select a row", Coalesce(daGalCheckins.Selected.SubmissionId, daGalCheckins.Selected.Title) & Char(10) & With({r: daGalCheckins.Selected}, "Created " & With({tLocal: r.Created}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & " · modified " & With({tLocal: r.Modified}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM")))))
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 600, 104, App.Width < 1024, 124, 60)
               Color: =RGBA(31,31,31,1)
@@ -2396,7 +2397,7 @@
               Text: |-
                 ="Edit on its own screen; here: read, and delete test rows."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 754, App.Width < 1024, 248, 158)
+              Y: =If(App.Width < 600, 752, App.Width < 1024, 246, 156)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 77, 40)
               Color: =RGBA(91,99,112,1)
@@ -2406,9 +2407,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 841, App.Width < 1024, 335, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 839, App.Width < 1024, 333, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueCheckIns, LookUp(AvenueCheckIns, ID = daGalCheckins.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -2433,7 +2434,7 @@
             Properties:
               Text: ="Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 893, App.Width < 1024, 387, 588)
+              Y: =If(App.Width < 600, 891, App.Width < 1024, 385, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -2446,7 +2447,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueInvoices, FacilityId = "flavors-hyattsville"), Filter(AvenueInvoices, FacilityId = "flavors-hyattsville", StartsWith(InvoiceId, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -2488,9 +2489,9 @@
             Control: Label
             Properties:
               Text: |-
-                =If(IsBlank(daGalInvoices.Selected), "Select a row", Coalesce(daGalInvoices.Selected.InvoiceId, daGalInvoices.Selected.Title) & Char(10) & With({r: daGalInvoices.Selected}, "Created " & Text(r.Created, "d mmm yyyy h:mm AM/PM") & " · modified " & Text(r.Modified, "d mmm yyyy h:mm AM/PM")))
+                =If(IsBlank(daGalInvoices.Selected), "Select a row", Coalesce(daGalInvoices.Selected.InvoiceId, daGalInvoices.Selected.Title) & Char(10) & With({r: daGalInvoices.Selected}, "Created " & With({tLocal: r.Created}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & " · modified " & With({tLocal: r.Modified}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM")))))
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 600, 104, App.Width < 1024, 124, 60)
               Color: =RGBA(31,31,31,1)
@@ -2500,7 +2501,7 @@
             Properties:
               Text: ="Invoices mirror Stripe (test mode); void or refund them in Stripe, never here."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 754, App.Width < 1024, 248, 158)
+              Y: =If(App.Width < 600, 752, App.Width < 1024, 246, 156)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =40
               Color: =RGBA(91,99,112,1)
@@ -2510,9 +2511,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 804, App.Width < 1024, 298, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 802, App.Width < 1024, 296, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueInvoices, LookUp(AvenueInvoices, ID = daGalInvoices.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -2537,7 +2538,7 @@
             Properties:
               Text: ="Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 856, App.Width < 1024, 350, 588)
+              Y: =If(App.Width < 600, 854, App.Width < 1024, 348, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -2550,7 +2551,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueMemberDocuments, FacilityId = "flavors-hyattsville"), Filter(AvenueMemberDocuments, FacilityId = "flavors-hyattsville", StartsWith(Title, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -2596,7 +2597,7 @@
               Item: =daGalMemberdocuments.Selected
               DefaultMode: =If(varDaNew, FormMode.New, FormMode.Edit)
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =380
               OnSuccess: |-
@@ -2609,7 +2610,7 @@
             Properties:
               Text: ="New"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, true); NewForm(daFormMemberdocuments)
@@ -2633,7 +2634,7 @@
             Properties:
               Text: ="Save"
               X: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) + 4, App.Width < 1024, Round(Parent.Width * 0.75, 0) - 2, Round(Parent.Width * 0.5, 0) + 142)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =SubmitForm(daFormMemberdocuments)
@@ -2658,7 +2659,7 @@
             Properties:
               Text: ="Cancel"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 272)
-              Y: =If(App.Width < 600, 1088, App.Width < 1024, 562, 482)
+              Y: =If(App.Width < 600, 1086, App.Width < 1024, 560, 480)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, false); ResetForm(daFormMemberdocuments)
@@ -2685,9 +2686,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 1142, App.Width < 1024, 616, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 1140, App.Width < 1024, 614, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueMemberDocuments, LookUp(AvenueMemberDocuments, ID = daGalMemberdocuments.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -2712,7 +2713,7 @@
             Properties:
               Text: ="Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1194, App.Width < 1024, 668, 588)
+              Y: =If(App.Width < 600, 1192, App.Width < 1024, 666, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -2725,7 +2726,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueDocumentSubmissions, FacilityId = "flavors-hyattsville"), Filter(AvenueDocumentSubmissions, FacilityId = "flavors-hyattsville", StartsWith(SubmissionId, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -2767,9 +2768,9 @@
             Control: Label
             Properties:
               Text: |-
-                =If(IsBlank(daGalDocumentsubmissions.Selected), "Select a row", Coalesce(daGalDocumentsubmissions.Selected.SubmissionId, daGalDocumentsubmissions.Selected.Title) & Char(10) & With({r: daGalDocumentsubmissions.Selected}, "Created " & Text(r.Created, "d mmm yyyy h:mm AM/PM") & " · modified " & Text(r.Modified, "d mmm yyyy h:mm AM/PM")))
+                =If(IsBlank(daGalDocumentsubmissions.Selected), "Select a row", Coalesce(daGalDocumentsubmissions.Selected.SubmissionId, daGalDocumentsubmissions.Selected.Title) & Char(10) & With({r: daGalDocumentsubmissions.Selected}, "Created " & With({tLocal: r.Created}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & " · modified " & With({tLocal: r.Modified}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM")))))
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 600, 104, App.Width < 1024, 124, 60)
               Color: =RGBA(31,31,31,1)
@@ -2780,7 +2781,7 @@
               Text: |-
                 ="Edit on its own screen; here: read, and delete test rows."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 754, App.Width < 1024, 248, 158)
+              Y: =If(App.Width < 600, 752, App.Width < 1024, 246, 156)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 77, 40)
               Color: =RGBA(91,99,112,1)
@@ -2790,9 +2791,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 841, App.Width < 1024, 335, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 839, App.Width < 1024, 333, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueDocumentSubmissions, LookUp(AvenueDocumentSubmissions, ID = daGalDocumentsubmissions.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -2817,7 +2818,7 @@
             Properties:
               Text: ="Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 893, App.Width < 1024, 387, 588)
+              Y: =If(App.Width < 600, 891, App.Width < 1024, 385, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -2830,7 +2831,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueComplianceCases, FacilityId = "flavors-hyattsville"), Filter(AvenueComplianceCases, FacilityId = "flavors-hyattsville", StartsWith(Title, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -2872,9 +2873,9 @@
             Control: Label
             Properties:
               Text: |-
-                =If(IsBlank(daGalCompliancecases.Selected), "Select a row", Coalesce(daGalCompliancecases.Selected.Title, daGalCompliancecases.Selected.Title) & Char(10) & With({r: daGalCompliancecases.Selected}, "Created " & Text(r.Created, "d mmm yyyy h:mm AM/PM") & " · modified " & Text(r.Modified, "d mmm yyyy h:mm AM/PM")))
+                =If(IsBlank(daGalCompliancecases.Selected), "Select a row", Coalesce(daGalCompliancecases.Selected.Title, daGalCompliancecases.Selected.Title) & Char(10) & With({r: daGalCompliancecases.Selected}, "Created " & With({tLocal: r.Created}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & " · modified " & With({tLocal: r.Modified}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM")))))
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 600, 104, App.Width < 1024, 124, 60)
               Color: =RGBA(31,31,31,1)
@@ -2885,7 +2886,7 @@
               Text: |-
                 ="Edit on its own screen; here: read, and delete test rows."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 754, App.Width < 1024, 248, 158)
+              Y: =If(App.Width < 600, 752, App.Width < 1024, 246, 156)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 77, 40)
               Color: =RGBA(91,99,112,1)
@@ -2895,9 +2896,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 841, App.Width < 1024, 335, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 839, App.Width < 1024, 333, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueComplianceCases, LookUp(AvenueComplianceCases, ID = daGalCompliancecases.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -2922,7 +2923,7 @@
             Properties:
               Text: ="Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 893, App.Width < 1024, 387, 588)
+              Y: =If(App.Width < 600, 891, App.Width < 1024, 385, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -2935,7 +2936,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueComplianceOverrides, FacilityId = "flavors-hyattsville"), Filter(AvenueComplianceOverrides, FacilityId = "flavors-hyattsville", StartsWith(Title, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -2977,9 +2978,9 @@
             Control: Label
             Properties:
               Text: |-
-                =If(IsBlank(daGalComplianceoverrides.Selected), "Select a row", Coalesce(daGalComplianceoverrides.Selected.Title, daGalComplianceoverrides.Selected.Title) & Char(10) & With({r: daGalComplianceoverrides.Selected}, "Created " & Text(r.Created, "d mmm yyyy h:mm AM/PM") & " · modified " & Text(r.Modified, "d mmm yyyy h:mm AM/PM")))
+                =If(IsBlank(daGalComplianceoverrides.Selected), "Select a row", Coalesce(daGalComplianceoverrides.Selected.Title, daGalComplianceoverrides.Selected.Title) & Char(10) & With({r: daGalComplianceoverrides.Selected}, "Created " & With({tLocal: r.Created}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & " · modified " & With({tLocal: r.Modified}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM")))))
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 600, 104, App.Width < 1024, 124, 60)
               Color: =RGBA(31,31,31,1)
@@ -2990,7 +2991,7 @@
               Text: |-
                 ="Edit on its own screen; here: read, and delete test rows."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 754, App.Width < 1024, 248, 158)
+              Y: =If(App.Width < 600, 752, App.Width < 1024, 246, 156)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 77, 40)
               Color: =RGBA(91,99,112,1)
@@ -3000,9 +3001,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 841, App.Width < 1024, 335, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 839, App.Width < 1024, 333, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueComplianceOverrides, LookUp(AvenueComplianceOverrides, ID = daGalComplianceoverrides.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -3027,7 +3028,7 @@
             Properties:
               Text: ="Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 893, App.Width < 1024, 387, 588)
+              Y: =If(App.Width < 600, 891, App.Width < 1024, 385, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -3040,7 +3041,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueSupportCases, FacilityId = "flavors-hyattsville"), Filter(AvenueSupportCases, FacilityId = "flavors-hyattsville", StartsWith(CaseId, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -3082,9 +3083,9 @@
             Control: Label
             Properties:
               Text: |-
-                =If(IsBlank(daGalSupportcases.Selected), "Select a row", Coalesce(daGalSupportcases.Selected.CaseId, daGalSupportcases.Selected.Title) & Char(10) & With({r: daGalSupportcases.Selected}, "Created " & Text(r.Created, "d mmm yyyy h:mm AM/PM") & " · modified " & Text(r.Modified, "d mmm yyyy h:mm AM/PM")))
+                =If(IsBlank(daGalSupportcases.Selected), "Select a row", Coalesce(daGalSupportcases.Selected.CaseId, daGalSupportcases.Selected.Title) & Char(10) & With({r: daGalSupportcases.Selected}, "Created " & With({tLocal: r.Created}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & " · modified " & With({tLocal: r.Modified}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM")))))
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 600, 104, App.Width < 1024, 124, 60)
               Color: =RGBA(31,31,31,1)
@@ -3094,7 +3095,7 @@
             Properties:
               Text: ="Reply, close and archive on Support."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 754, App.Width < 1024, 248, 158)
+              Y: =If(App.Width < 600, 752, App.Width < 1024, 246, 156)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =40
               Color: =RGBA(91,99,112,1)
@@ -3104,9 +3105,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 804, App.Width < 1024, 298, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 802, App.Width < 1024, 296, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueSupportCases, LookUp(AvenueSupportCases, ID = daGalSupportcases.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -3131,7 +3132,7 @@
             Properties:
               Text: ="Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 856, App.Width < 1024, 350, 588)
+              Y: =If(App.Width < 600, 854, App.Width < 1024, 348, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -3144,7 +3145,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueEventCases, FacilityId = "flavors-hyattsville"), Filter(AvenueEventCases, FacilityId = "flavors-hyattsville", StartsWith(CaseId, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -3190,7 +3191,7 @@
               Item: =daGalEventcases.Selected
               DefaultMode: =If(varDaNew, FormMode.New, FormMode.Edit)
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =380
               OnSuccess: |-
@@ -3203,7 +3204,7 @@
             Properties:
               Text: ="New"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, true); NewForm(daFormEventcases)
@@ -3227,7 +3228,7 @@
             Properties:
               Text: ="Save"
               X: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) + 4, App.Width < 1024, Round(Parent.Width * 0.75, 0) - 2, Round(Parent.Width * 0.5, 0) + 142)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =SubmitForm(daFormEventcases)
@@ -3252,7 +3253,7 @@
             Properties:
               Text: ="Cancel"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 272)
-              Y: =If(App.Width < 600, 1088, App.Width < 1024, 562, 482)
+              Y: =If(App.Width < 600, 1086, App.Width < 1024, 560, 480)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, false); ResetForm(daFormEventcases)
@@ -3279,9 +3280,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 1142, App.Width < 1024, 616, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 1140, App.Width < 1024, 614, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueEventCases, LookUp(AvenueEventCases, ID = daGalEventcases.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -3306,7 +3307,7 @@
             Properties:
               Text: ="Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1194, App.Width < 1024, 668, 588)
+              Y: =If(App.Width < 600, 1192, App.Width < 1024, 666, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -3319,7 +3320,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueStorageCases, FacilityId = "flavors-hyattsville"), Filter(AvenueStorageCases, FacilityId = "flavors-hyattsville", StartsWith(CaseId, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -3365,7 +3366,7 @@
               Item: =daGalStoragecases.Selected
               DefaultMode: =If(varDaNew, FormMode.New, FormMode.Edit)
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =380
               OnSuccess: |-
@@ -3378,7 +3379,7 @@
             Properties:
               Text: ="New"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, true); NewForm(daFormStoragecases)
@@ -3402,7 +3403,7 @@
             Properties:
               Text: ="Save"
               X: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) + 4, App.Width < 1024, Round(Parent.Width * 0.75, 0) - 2, Round(Parent.Width * 0.5, 0) + 142)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =SubmitForm(daFormStoragecases)
@@ -3427,7 +3428,7 @@
             Properties:
               Text: ="Cancel"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 272)
-              Y: =If(App.Width < 600, 1088, App.Width < 1024, 562, 482)
+              Y: =If(App.Width < 600, 1086, App.Width < 1024, 560, 480)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, false); ResetForm(daFormStoragecases)
@@ -3454,9 +3455,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 1142, App.Width < 1024, 616, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 1140, App.Width < 1024, 614, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueStorageCases, LookUp(AvenueStorageCases, ID = daGalStoragecases.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -3481,7 +3482,7 @@
             Properties:
               Text: ="Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1194, App.Width < 1024, 668, 588)
+              Y: =If(App.Width < 600, 1192, App.Width < 1024, 666, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -3494,7 +3495,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueNotices, FacilityId = "flavors-hyattsville"), Filter(AvenueNotices, FacilityId = "flavors-hyattsville", StartsWith(Title, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -3516,7 +3517,8 @@
               - daGalNoticesMeta:
                   Control: Label
                   Properties:
-                    Text: =Text(ThisItem.Created, "d mmm yyyy")
+                    Text: |-
+                      =With({tLocal: ThisItem.Created}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy")))
                     X: =If(App.Width < 1024, 8, Round(Parent.TemplateWidth * 0.0125, 0))
                     Y: =If(App.Width < 1024, 48, App.Width < 1280, 42, 26)
                     Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, Round(Parent.TemplateWidth * 0.9375, 0))
@@ -3540,7 +3542,7 @@
               Item: =daGalNotices.Selected
               DefaultMode: =If(varDaNew, FormMode.New, FormMode.Edit)
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =380
               OnSuccess: |-
@@ -3553,7 +3555,7 @@
             Properties:
               Text: ="New"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, true); NewForm(daFormNotices)
@@ -3577,7 +3579,7 @@
             Properties:
               Text: ="Save"
               X: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) + 4, App.Width < 1024, Round(Parent.Width * 0.75, 0) - 2, Round(Parent.Width * 0.5, 0) + 142)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =SubmitForm(daFormNotices)
@@ -3602,7 +3604,7 @@
             Properties:
               Text: ="Cancel"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 272)
-              Y: =If(App.Width < 600, 1088, App.Width < 1024, 562, 482)
+              Y: =If(App.Width < 600, 1086, App.Width < 1024, 560, 480)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, false); ResetForm(daFormNotices)
@@ -3629,9 +3631,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 1142, App.Width < 1024, 616, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 1140, App.Width < 1024, 614, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueNotices, LookUp(AvenueNotices, ID = daGalNotices.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -3656,7 +3658,7 @@
             Properties:
               Text: ="Deletes this one row. Prefer Deactivate if it was ever used."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1194, App.Width < 1024, 668, 588)
+              Y: =If(App.Width < 600, 1192, App.Width < 1024, 666, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -3669,7 +3671,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueStaffCapabilities, FacilityId = "flavors-hyattsville"), Filter(AvenueStaffCapabilities, FacilityId = "flavors-hyattsville", StartsWith(StaffEmail, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -3715,7 +3717,7 @@
               Item: =daGalStaffaccess.Selected
               DefaultMode: =If(varDaNew, FormMode.New, FormMode.Edit)
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =380
               OnSuccess: |-
@@ -3728,7 +3730,7 @@
             Properties:
               Text: ="New"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, true); NewForm(daFormStaffaccess)
@@ -3752,7 +3754,7 @@
             Properties:
               Text: ="Save"
               X: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) + 4, App.Width < 1024, Round(Parent.Width * 0.75, 0) - 2, Round(Parent.Width * 0.5, 0) + 142)
-              Y: =If(App.Width < 600, 1034, App.Width < 1024, 508, 482)
+              Y: =If(App.Width < 600, 1032, App.Width < 1024, 506, 480)
               Width: =If(App.Width < 600, Round(Parent.Width * 0.5, 0) - 16, App.Width < 1024, Round(Parent.Width * 0.25, 0) - 14, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =SubmitForm(daFormStaffaccess)
@@ -3777,7 +3779,7 @@
             Properties:
               Text: ="Cancel"
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 272)
-              Y: =If(App.Width < 600, 1088, App.Width < 1024, 562, 482)
+              Y: =If(App.Width < 600, 1086, App.Width < 1024, 560, 480)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 120)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: =Set(varDaNew, false); ResetForm(daFormStaffaccess)
@@ -3804,9 +3806,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 1142, App.Width < 1024, 616, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 1140, App.Width < 1024, 614, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueStaffCapabilities, LookUp(AvenueStaffCapabilities, ID = daGalStaffaccess.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -3831,7 +3833,7 @@
             Properties:
               Text: ="Deletes this one row. Prefer Deactivate if it was ever used."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 1194, App.Width < 1024, 668, 588)
+              Y: =If(App.Width < 600, 1192, App.Width < 1024, 666, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -3844,7 +3846,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueStaffChecklistRuns, FacilityId = "flavors-hyattsville"), Filter(AvenueStaffChecklistRuns, FacilityId = "flavors-hyattsville", StartsWith(RunId, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -3886,9 +3888,9 @@
             Control: Label
             Properties:
               Text: |-
-                =If(IsBlank(daGalStaffchecklistruns.Selected), "Select a row", Coalesce(daGalStaffchecklistruns.Selected.RunId, daGalStaffchecklistruns.Selected.Title) & Char(10) & With({r: daGalStaffchecklistruns.Selected}, "Created " & Text(r.Created, "d mmm yyyy h:mm AM/PM") & " · modified " & Text(r.Modified, "d mmm yyyy h:mm AM/PM")))
+                =If(IsBlank(daGalStaffchecklistruns.Selected), "Select a row", Coalesce(daGalStaffchecklistruns.Selected.RunId, daGalStaffchecklistruns.Selected.Title) & Char(10) & With({r: daGalStaffchecklistruns.Selected}, "Created " & With({tLocal: r.Created}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & " · modified " & With({tLocal: r.Modified}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM")))))
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 600, 104, App.Width < 1024, 124, 60)
               Color: =RGBA(31,31,31,1)
@@ -3899,7 +3901,7 @@
               Text: |-
                 ="Edit on its own screen; here: read, and delete test rows."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 754, App.Width < 1024, 248, 158)
+              Y: =If(App.Width < 600, 752, App.Width < 1024, 246, 156)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 77, 40)
               Color: =RGBA(91,99,112,1)
@@ -3909,9 +3911,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 841, App.Width < 1024, 335, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 839, App.Width < 1024, 333, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueStaffChecklistRuns, LookUp(AvenueStaffChecklistRuns, ID = daGalStaffchecklistruns.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -3936,7 +3938,7 @@
             Properties:
               Text: ="Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 893, App.Width < 1024, 387, 588)
+              Y: =If(App.Width < 600, 891, App.Width < 1024, 385, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -3949,7 +3951,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueStaffChecklistAnswers, FacilityId = "flavors-hyattsville"), Filter(AvenueStaffChecklistAnswers, FacilityId = "flavors-hyattsville", StartsWith(RunId, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -3991,9 +3993,9 @@
             Control: Label
             Properties:
               Text: |-
-                =If(IsBlank(daGalStaffchecklistanswers.Selected), "Select a row", Coalesce(daGalStaffchecklistanswers.Selected.RunId, daGalStaffchecklistanswers.Selected.Title) & Char(10) & With({r: daGalStaffchecklistanswers.Selected}, "Created " & Text(r.Created, "d mmm yyyy h:mm AM/PM") & " · modified " & Text(r.Modified, "d mmm yyyy h:mm AM/PM")))
+                =If(IsBlank(daGalStaffchecklistanswers.Selected), "Select a row", Coalesce(daGalStaffchecklistanswers.Selected.RunId, daGalStaffchecklistanswers.Selected.Title) & Char(10) & With({r: daGalStaffchecklistanswers.Selected}, "Created " & With({tLocal: r.Created}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & " · modified " & With({tLocal: r.Modified}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM")))))
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 600, 104, App.Width < 1024, 124, 60)
               Color: =RGBA(31,31,31,1)
@@ -4004,7 +4006,7 @@
               Text: |-
                 ="Edit on its own screen; here: read, and delete test rows."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 754, App.Width < 1024, 248, 158)
+              Y: =If(App.Width < 600, 752, App.Width < 1024, 246, 156)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 77, 40)
               Color: =RGBA(91,99,112,1)
@@ -4014,9 +4016,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 841, App.Width < 1024, 335, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 839, App.Width < 1024, 333, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueStaffChecklistAnswers, LookUp(AvenueStaffChecklistAnswers, ID = daGalStaffchecklistanswers.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -4041,7 +4043,7 @@
             Properties:
               Text: ="Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 893, App.Width < 1024, 387, 588)
+              Y: =If(App.Width < 600, 891, App.Width < 1024, 385, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -4054,7 +4056,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueEventChecklists, FacilityId = "flavors-hyattsville"), Filter(AvenueEventChecklists, FacilityId = "flavors-hyattsville", StartsWith(CaseId, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -4096,9 +4098,9 @@
             Control: Label
             Properties:
               Text: |-
-                =If(IsBlank(daGalEventchecklists.Selected), "Select a row", Coalesce(daGalEventchecklists.Selected.CaseId, daGalEventchecklists.Selected.Title) & Char(10) & With({r: daGalEventchecklists.Selected}, "Created " & Text(r.Created, "d mmm yyyy h:mm AM/PM") & " · modified " & Text(r.Modified, "d mmm yyyy h:mm AM/PM")))
+                =If(IsBlank(daGalEventchecklists.Selected), "Select a row", Coalesce(daGalEventchecklists.Selected.CaseId, daGalEventchecklists.Selected.Title) & Char(10) & With({r: daGalEventchecklists.Selected}, "Created " & With({tLocal: r.Created}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & " · modified " & With({tLocal: r.Modified}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM")))))
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 600, 104, App.Width < 1024, 124, 60)
               Color: =RGBA(31,31,31,1)
@@ -4109,7 +4111,7 @@
               Text: |-
                 ="Edit on its own screen; here: read, and delete test rows."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 754, App.Width < 1024, 248, 158)
+              Y: =If(App.Width < 600, 752, App.Width < 1024, 246, 156)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 77, 40)
               Color: =RGBA(91,99,112,1)
@@ -4119,9 +4121,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 841, App.Width < 1024, 335, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 839, App.Width < 1024, 333, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueEventChecklists, LookUp(AvenueEventChecklists, ID = daGalEventchecklists.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -4146,7 +4148,7 @@
             Properties:
               Text: ="Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 893, App.Width < 1024, 387, 588)
+              Y: =If(App.Width < 600, 891, App.Width < 1024, 385, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -4159,7 +4161,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueHaccpAnswers, FacilityId = "flavors-hyattsville"), Filter(AvenueHaccpAnswers, FacilityId = "flavors-hyattsville", StartsWith(MemberId, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -4201,9 +4203,9 @@
             Control: Label
             Properties:
               Text: |-
-                =If(IsBlank(daGalHACCPanswers.Selected), "Select a row", Coalesce(daGalHACCPanswers.Selected.MemberId, daGalHACCPanswers.Selected.Title) & Char(10) & With({r: daGalHACCPanswers.Selected}, "Created " & Text(r.Created, "d mmm yyyy h:mm AM/PM") & " · modified " & Text(r.Modified, "d mmm yyyy h:mm AM/PM")))
+                =If(IsBlank(daGalHACCPanswers.Selected), "Select a row", Coalesce(daGalHACCPanswers.Selected.MemberId, daGalHACCPanswers.Selected.Title) & Char(10) & With({r: daGalHACCPanswers.Selected}, "Created " & With({tLocal: r.Created}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & " · modified " & With({tLocal: r.Modified}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM")))))
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 600, 104, App.Width < 1024, 124, 60)
               Color: =RGBA(31,31,31,1)
@@ -4214,7 +4216,7 @@
               Text: |-
                 ="Edit on its own screen; here: read, and delete test rows."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 754, App.Width < 1024, 248, 158)
+              Y: =If(App.Width < 600, 752, App.Width < 1024, 246, 156)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 77, 40)
               Color: =RGBA(91,99,112,1)
@@ -4224,9 +4226,9 @@
             Control: Classic/Button
             Properties:
               Text: ="Delete selected"
-              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Parent.Width - 200)
-              Y: =If(App.Width < 600, 841, App.Width < 1024, 335, 542)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, 180)
+              X: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 43, App.Width < 1024, Round(Parent.Width * 0.8877, 0) - 48, Parent.Width - 200)
+              Y: =If(App.Width < 600, 839, App.Width < 1024, 333, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.2246, 0) + 31, App.Width < 1024, Round(Parent.Width * 0.1123, 0) + 32, 180)
               Height: =If(App.Width < 1024, 44, 38)
               OnSelect: |-
                 =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueHaccpAnswers, LookUp(AvenueHaccpAnswers, ID = daGalHACCPanswers.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
@@ -4251,7 +4253,7 @@
             Properties:
               Text: ="Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 893, App.Width < 1024, 387, 588)
+              Y: =If(App.Width < 600, 891, App.Width < 1024, 385, 586)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 39, 22)
               Color: =RGBA(91,99,112,1)
@@ -4264,7 +4266,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueCalendar, FacilityId = "flavors-hyattsville"), Filter(AvenueCalendar, FacilityId = "flavors-hyattsville", StartsWith(BookingId, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -4286,7 +4288,8 @@
               - daGalCalendarreadonlyMeta:
                   Control: Label
                   Properties:
-                    Text: =Coalesce(ThisItem.MemberDisplayName, "") & " · " & Text(ThisItem.StartUtc, "d mmm yyyy h:mm AM/PM")
+                    Text: |-
+                      =Coalesce(ThisItem.MemberDisplayName, "") & " · " & With({tLocal: ThisItem.StartUtc}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM")))
                     X: =If(App.Width < 1024, 8, Round(Parent.TemplateWidth * 0.0125, 0))
                     Y: =If(App.Width < 1024, 48, App.Width < 1280, 42, 26)
                     Width: =If(App.Width < 1024, Parent.TemplateWidth - 16, Round(Parent.TemplateWidth * 0.9375, 0))
@@ -4306,9 +4309,9 @@
             Control: Label
             Properties:
               Text: |-
-                =If(IsBlank(daGalCalendarreadonly.Selected), "Select a row", Coalesce(daGalCalendarreadonly.Selected.BookingId, daGalCalendarreadonly.Selected.Title) & Char(10) & With({r: daGalCalendarreadonly.Selected}, "Created " & Text(r.Created, "d mmm yyyy h:mm AM/PM") & " · modified " & Text(r.Modified, "d mmm yyyy h:mm AM/PM")))
+                =If(IsBlank(daGalCalendarreadonly.Selected), "Select a row", Coalesce(daGalCalendarreadonly.Selected.BookingId, daGalCalendarreadonly.Selected.Title) & Char(10) & With({r: daGalCalendarreadonly.Selected}, "Created " & With({tLocal: r.Created}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & " · modified " & With({tLocal: r.Modified}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM")))))
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 600, 104, App.Width < 1024, 124, 60)
               Color: =RGBA(31,31,31,1)
@@ -4319,7 +4322,7 @@
               Text: |-
                 ="Edit on its own screen; here: read, and delete test rows."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 754, App.Width < 1024, 248, 158)
+              Y: =If(App.Width < 600, 752, App.Width < 1024, 246, 156)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 77, 40)
               Color: =RGBA(91,99,112,1)
@@ -4332,7 +4335,7 @@
               Items: |-
                 =With({s: Trim(daSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueHostRequests, FacilityId = "flavors-hyattsville"), Filter(AvenueHostRequests, FacilityId = "flavors-hyattsville", StartsWith(RequestId, s))), "ID", SortOrder.Descending))
               X: =If(App.Width < 600, 12, App.Width < 1024, 16, 20)
-              Y: =If(App.Width < 600, 194, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 192, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 440, 560)
               TemplateSize: =If(App.Width < 1024, 93, App.Width < 1280, 85, 58)
@@ -4374,9 +4377,9 @@
             Control: Label
             Properties:
               Text: |-
-                =If(IsBlank(daGalHostrequestsreadonly.Selected), "Select a row", Coalesce(daGalHostrequestsreadonly.Selected.RequestId, daGalHostrequestsreadonly.Selected.Title) & Char(10) & With({r: daGalHostrequestsreadonly.Selected}, "Created " & Text(r.Created, "d mmm yyyy h:mm AM/PM") & " · modified " & Text(r.Modified, "d mmm yyyy h:mm AM/PM")))
+                =If(IsBlank(daGalHostrequestsreadonly.Selected), "Select a row", Coalesce(daGalHostrequestsreadonly.Selected.RequestId, daGalHostrequestsreadonly.Selected.Title) & Char(10) & With({r: daGalHostrequestsreadonly.Selected}, "Created " & With({tLocal: r.Created}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & " · modified " & With({tLocal: r.Modified}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM")))))
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 644, App.Width < 1024, 118, 92)
+              Y: =If(App.Width < 600, 642, App.Width < 1024, 116, 90)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 600, 104, App.Width < 1024, 124, 60)
               Color: =RGBA(31,31,31,1)
@@ -4387,7 +4390,7 @@
               Text: |-
                 ="Edit on its own screen; here: read, and delete test rows."
               X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
-              Y: =If(App.Width < 600, 754, App.Width < 1024, 248, 158)
+              Y: =If(App.Width < 600, 752, App.Width < 1024, 246, 156)
               Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Round(Parent.Width * 0.5, 0) - 20, Round(Parent.Width * 0.5, 0) - 32)
               Height: =If(App.Width < 1024, 77, 40)
               Color: =RGBA(91,99,112,1)
@@ -4398,9 +4401,9 @@
             Properties:
               Default: =""
               HintText: ="Type delete to confirm a delete"
-              X: =If(App.Width < 600, 12, App.Width < 1024, 16, Parent.Width - 676)
-              Y: =If(App.Width < 600, 1245, App.Width < 1024, 719, 664)
-              Width: =If(App.Width < 600, Parent.Width - 24, App.Width < 1024, Parent.Width - 32, 450)
+              X: =If(App.Width < 600, 12, App.Width < 1024, Round(Parent.Width * 0.5, 0) + 4, Round(Parent.Width * 0.5, 0) + 12)
+              Y: =If(App.Width < 600, 1140, App.Width < 1024, 614, 540)
+              Width: =If(App.Width < 600, Round(Parent.Width * 0.7754, 0) - 63, App.Width < 1024, Round(Parent.Width * 0.3877, 0) - 60, Round(Parent.Width * 0.5, 0) - 222)
               Height: =If(App.Width < 1024, 44, 38)
               BorderColor: =RGBA(225,228,233,1)
               BorderThickness: =1
