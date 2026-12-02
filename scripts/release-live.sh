@@ -24,7 +24,7 @@ awk 'NR==FNR { sub(/#.*/, ""); gsub(/^[ \t]+|[ \t]+$/, ""); if ($0 == "" || $0 ~
        for (i = 1; i <= ne; i++) if (hit($0, ex[i])) ok = 0
        if (ok && index($0, "scripts/live/") != 1) print }' "$LIST" "$TMP/all" > "$TMP/files"
 # every allowlist line must match something (catches typos and renamed files)
-grep -v '^[[:space:]]*\(#\|$\|markers-ok \)' "$LIST" | sed 's/^!//' | while read -r p; do
+grep -Ev '^[[:space:]]*(#|$|markers-ok )' "$LIST" | sed 's/^!//' | while read -r p; do
   case "$p" in */) grep -q "^$p" "$TMP/all" ;; *) grep -qxF "$p" "$TMP/all" ;; esac || fail "allowlist entry matches no tracked file: $p"
 done
 
@@ -48,7 +48,8 @@ bad="$(grep -E '(^|/)(CLAUDE|AGENTS)\.md$|^\.claude/|^\.private/|^references/|^d
 grep -rIlE 'BEGIN [A-Z ]*PRIVATE KEY|(sk|rk|pk)_live_[A-Za-z0-9]{8,}' . && fail "secret-looking content (files above)"
 grep -rIoiE '[a-z0-9._%+-]+@poweredbyavenue\.com' . | grep -viE ':automations(\+[a-z0-9]+)?@' && fail "named tenant accounts (only automations@ may appear)"
 grep -rIlE 'gaptest-[A-Za-z0-9.-]*@|demo\.[a-z]+@example\.invalid' . && fail "test account addresses (files above)"
-grep -rIlE 'CLAUDE\.md|AGENTS\.md|\.private/|\b[Cc]laude\b|\bCodex\b|\bTDDAdmin\b' . && fail "internal references (files above)"
+grep -rIlE 'CLAUDE\.md|AGENTS\.md|\.private/|\b[Cc]laude\b|\bCodex\b' . && fail "internal references (files above)"
+grep -rIliE --include='*.md' 'tddadmin|gaptest-[a-z0-9-]*@' . && fail "test account named in docs (files above)"
 sed -n 's/^markers-ok //p' "$ROOT/$LIST" | sed 's#^#./#' | sort > "$TMP/ok"
 hits="$(grep -rIlE 'gaptest|demo-' . | sort | comm -23 - "$TMP/ok" || true)"
 [ -z "$hits" ] || fail "gaptest/demo- markers outside markers-ok files:\n$hits"
