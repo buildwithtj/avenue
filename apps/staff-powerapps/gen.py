@@ -2972,7 +2972,7 @@ write('memberadmin.pa.yaml', parts)
 _DY = 0
 
 # ---------- Data admin (Screen24): read / create / update / delete for every workflow list (one data set at a time) ----------
-# Delete rules (CLAUDE.md, REDESIGN plan section 5): ONE selected record per action, typed "delete" confirm, never a filter delete.
+# Delete rules: ONE selected record per action, typed "delete" confirm, never a filter delete.
 #   hard = config rows (plans, equipment, doc types, checklist, topics, tables, sensors, staff access): delete or deactivate.
 #   test = money/audit/history rows (bookings, ledger, check-ins, invoices, documents, cases...): delete ONLY gaptest-/demo- rows;
 #          real rows are cancelled/archived/counter-adjusted on their own screens. none = read only here (members: Member admin deactivates).

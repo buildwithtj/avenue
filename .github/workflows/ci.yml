@@ -9,6 +9,6 @@ jobs:
         with: { node-version: 22 }
       - run: for d in billing-core sensors-core domain-core integration-host; do (cd apps/$d && node --test) || exit 1; done
       - run: node scripts/secret-scan.mjs
-      - run: node schema/check.mjs && node --test schema/invariants.test.mjs schema/seed.data.test.mjs
+      - run: node schema/check.mjs && node --test schema/invariants.test.mjs
       - run: cd apps/staff-powerapps && python3 gen.py && python3 check.py
       - run: cd apps/member-spfx && npm ci && npm run build

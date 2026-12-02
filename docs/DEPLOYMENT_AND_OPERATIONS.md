@@ -1,69 +1,69 @@
 # Deployment and operations
 
-Owner of: environments, configuration, build/release, monitoring, recovery, ownership. Facts below are **reported or locally verified, never inferred from files**; the tenant itself was last observed through the developer's signed-in browser on 11–13 Nov 2026 ([evidence/](evidence/)).
+Environments, configuration, release, rollback and monitoring for Avenue Phase 1.
 
 ## Environments
 
-| Environment | What is there | Evidence |
-|---|---|---|
-| Microsoft tenant (domain `poweredbyavenue.com`; SharePoint host `bstreethq.sharepoint.com`) | Owned by B Street HQ. Accounts by role: `admin@` (B Street admin, Samia), `developer@` (Power BI Pro), `automations@` (Power Automate Premium; owns flows and connections; owner of the Avenue site). Passwords are not in the repository. | call 11 Nov; evidence/day2 |
-| Site `https://bstreethq.sharepoint.com/sites/Avenue` | Team site without a Microsoft 365 group, created 11 Nov by the developer on instruction ("no test site"). 20 lists/libraries, 3 Avenue groups. | evidence/day2; read back 13 Nov |
-| Power Platform | Default environment "B Street HQ (default)". **No Dataverse, so no Solutions**: flows and the app are unmanaged and not exportable as a solution. | evidence/day2, ARCHITECTURE |
-| Staff app | "Avenue Staff Console", saved, **not published or shared**. | evidence/day7-8 |
-| Member portal | Package builds locally; **not uploaded to any app catalog, not on a page**. | no deployment evidence |
-| Stripe, Swift Sensors, host | Nothing configured. | — |
-
-There is **no separate development, test and production split**. Tests run on the real site using `gaptest-` ids and explicit cleanup. Practice, staging and production configuration must stay separate once an environment split exists (needs an admin).
+| Part | Where |
+|---|---|
+| Microsoft tenant | Owned by B Street HQ (SharePoint host `bstreethq.sharepoint.com`). Accounts by role: a B Street administrator, a Power BI Pro account, and the service account `automations@` (Power Automate Premium; owns the flows and connections; owner of the Avenue site). Passwords are never in the repository. |
+| SharePoint site | `https://bstreethq.sharepoint.com/sites/Avenue`: the Avenue lists and libraries and the three groups Avenue Members, Avenue Flavors Staff and Avenue Flavors Owner. Field-level truth: `schema/lists.v2.json`. |
+| Member portal | Tenant app catalog `https://bstreethq.sharepoint.com/sites/appcatalog`, package `member-spfx.sppkg` (solution "Avenue member portal", id `6a7c7ab4-da56-4cca-b6eb-8f52994dbe6f`, web part id `b292e3a9-7ad0-45e8-a4a3-20c131737313`), on the page `SitePages/Member-portal.aspx` (facility id `flavors-hyattsville`). |
+| Staff console | Power Apps canvas app "Avenue Staff Console" in the environment "B Street HQ (default)". |
+| Power Platform | Default environment. No Dataverse, so flows and the app are unmanaged and cannot be exported as a solution; [flows/expressions.md](../flows/expressions.md) is the record of every flow. |
+| Integration host | Ubuntu server running `apps/integration-host` under systemd with Caddy for HTTPS (`apps/integration-host/deploy/`). Secrets only in `/etc/avenue/host.env` on the server. |
+| Power BI | Semantic model "Avenue Booking Data" and report "Avenue — B Street overview" ([POWER_BI.md](POWER_BI.md)). |
 
 ## Configuration
 
-`.env.example` holds placeholders only (tenant domain for local work). Facility settings (`EntryGraceMinutes`, `ExitGraceMinutes` = 15 [PROPOSED], `StaffAlertEmail`) live in `AvenueFacilities` and are edited on the staff Settings screen. `StaffAlertEmail` is **empty**, so staff e-mails are skipped. Secrets: none are used locally; the production secret store is UNKNOWN (Q-01).
+- `.env.example` holds placeholders for local work only (tenant domain for `npm start`).
+- Facility settings and staff switches are columns on the `AvenueFacilities` row `flavors-hyattsville`, edited on the staff Settings screen ([SWITCHES_CONTRACT.md](SWITCHES_CONTRACT.md)).
+- `release/release.json` lists the modules a release contains; the portal build and the staff generator both read it.
+- Host secrets (Stripe key and webhook secret, bridge flow URLs, Swift Sensors credentials) are set on the server with `scripts/set-host-secrets.sh`, which prompts without echoing and never writes them to the local disk.
 
-## Build and verify (commands run on 13 Nov 2026)
+## Build and verify
 
-| Command (from repo root) | Result |
-|---|---|
-| `cd apps/member-spfx && npm run build` (Node 22; on this Mac `PATH="$HOME/.nvm/versions/node/v22.23.2/bin:$PATH"`) | lint, 47 Jest tests passed, package built, exit 0 |
-| `cd apps/billing-core && node --test` | 9 passed |
-| `node schema/check.mjs` | OK: 20 lists, 157 fields |
-| `cd apps/staff-powerapps && python3 gen.py` | writes `screens/*.pa.yaml` (parse-checked); pasted into Studio by hand |
+```sh
+cd apps/member-spfx && npm ci && npm run build     # lint, unit tests, sharepoint/solution/member-spfx.sppkg
+cd apps/billing-core && node --test                 # also sensors-core, domain-core, integration-host
+node schema/check.mjs && node --test schema/invariants.test.mjs
+cd apps/staff-powerapps && python3 gen.py && python3 check.py
+node scripts/secret-scan.mjs
+```
 
-No CI exists and the folder is **not a git repository**.
+Node 22 is required. Never run `npm run build` while `npm start` is running: the production build replaces the dev server's bundle.
 
-## Staging member portal (separate package beside the live one)
-The client reviews changes on a STAGING portal; the live portal is never edited for review. One source tree builds both (developer decision 24 Nov 2026).
-- **Live:** `cd apps/member-spfx && npm run build` gives `sharepoint/solution/member-spfx.sppkg` (solution "Avenue member portal", id `6a7c7ab4-da56-4cca-b6eb-8f52994dbe6f`, web part id `b292e3a9-7ad0-45e8-a4a3-20c131737313`). Same behaviour as staging since 2 Dec 2026.
-- **Staging:** `cd apps/member-spfx && npm run build:staging` (runs `scripts/build-staging.mjs`) gives `sharepoint/solution/member-spfx-staging.sppkg`: solution "Avenue member portal (staging)", id `d5270044-328c-4f85-a99d-5e985562c6a9`, feature id `3536ace4-8cb5-41b7-b17b-a190ea119886`, web part "Avenue Portal (Staging)" id `b7cbec8a-2b76-4c3d-82ce-a8a3448b8e4f`, alias `AvenuePortalStagingWebPart`, version 1.0.0.0. The script rewrites `config/package-solution.json` and the web part manifest only for the build and restores both afterwards (also on failure), so the two packages never collide in the tenant app catalog.
-- Never build while `npm start` runs. Neither command uploads or deploys anything. Staging upload: same catalog steps as live, with the staging file; add the staging app only to the staging site.
+## Release model
 
-## Member portal branches and release model (since 2 Dec 2026)
-- Branches on GitHub (buildwithtj/avenue): `staging` (renamed from `v1` on 2 Dec 2026) and `main` = live. Renaming `main` to `live` needs a repository admin (the developer's accounts got HTTP 403); until then read `main` as `live`.
-- `staging` = staging work. Build with `npm run build:staging`, deploy to the staging entry, test on the staging page.
-- `main` = live. When a feature is tested on staging: open a pull request `staging` → `main` (CI in `.github/workflows/ci.yml` must pass), merge it, raise the live version in `config/package-solution.json` AND `package.json` (the component manifest version comes from `package.json`; the auto-update check below needs it to go up), `npm run build`, upload `member-spfx.sppkg` to the tenant App Catalog (overwrite), Deploy, check the live page, then tag `live-x.y.z.w` on `main` and bring `main` back into `staging` so both stay equal. Raise the live version on `staging` before the pull request so the merge is the whole release.
-- Live and staging builds behave the same: `build-staging.mjs` changes only identity (solution/feature/web part ids, names, version). Behaviour flags (`MOCK_PAYMENTS` false, `SUPPORT_ATTACHMENTS_ENABLED` true) are source defaults.
-- **No cache clearing needed after a deploy.** SharePoint's own service worker (`/_layouts/15/odspserviceworkerproxy.aspx`, tenant-wide, not ours) keeps serving the page with the old manifest for a few minutes after a deploy (measured about 4 minutes on 2 Dec). From 2.24 on, the portal checks on every load (`src/avenue/freshness.ts`): it asks the site's component registry (`/_api/web/GetClientSideComponentsById`, no-store) for its own web part's version; when the registry's version is higher than the running one it unregisters the worker, deletes the origin's caches and reloads, at most once a minute per tab (no loop, never toward an older version). A member gets the new version on first open or after one automatic reload. A browser that still runs a build older than 2.24 has no check and shows the old build until SharePoint's worker catches up.
-- Live rollback: in the App Catalog restore the previous file version by label (`GetFileByServerRelativeUrl('/sites/appcatalog/AppCatalog/member-spfx.sppkg')/versions/restoreByLabel('<label>')`), then Deploy again.
+Changes are built and tested on a separate staging copy (staging portal package and staging staff app) before they reach members. The flow is: staging → test → release script → PR into `live` → deploy live → tag → PR `live` → `main`.
 
-## Release procedure (manual, current)
+1. **Test on staging** until the change is accepted.
+2. **Release script:** a script on the staging copy builds the release tree (product files only), every build and test is run on that tree, and it is committed to a branch `release/<date>` cut from `live`.
+3. **Pull request into `live`.** CI (`.github/workflows/ci.yml`) must pass; merge it.
+4. **Deploy live** from `live`: raise the version in `apps/member-spfx/config/package-solution.json` and `apps/member-spfx/package.json` (the auto-update check needs it to go up), `npm run build`, upload `sharepoint/solution/member-spfx.sppkg` to the tenant App Catalog (replace), choose Deploy, and check the live page. Flows, schema and the staff app follow the steps below.
+5. **Tag** the deployed commit `live-<version>`.
+6. **Pull request `live` → `main`** and merge, so `main` always equals `live`.
 
-1. **Schema:** edit `schema/lists.v2.json`, run `node schema/check.mjs`, then apply to the site with `schema/reconcile.browser.js` (dry run first; additive; read back with a second dry run). `schema/provision.mjs` (m365 CLI) has never been run against the tenant.
-2. **Flows:** edit in the Power Automate designer; copy the exact expressions into [../flows/expressions.md](../flows/expressions.md); array inputs must be pure `@expr` (not `@{expr}`). Save, then live-test.
-3. **Staff app:** regenerate YAML, paste each screen in Studio (Classic controls), add new data sources, check the app checker, save. Publishing/sharing needs licence confirmation (L-20, Q-15).
-4. **Portal:** `npm run build`; upload `sharepoint/solution/member-spfx.sppkg` to a site-collection or tenant app catalog and add the web part to a page — **blocked on admin rights** (app catalog, guest sharing). See [../apps/member-spfx/README.md](../apps/member-spfx/README.md).
-5. **Evidence:** record what was tested, as which account, in [evidence/](evidence/) and [STATUS.md](STATUS.md).
+## Deploying each part
+
+1. **Schema:** edit `schema/lists.v2.json`, run `node schema/check.mjs`, then apply it to the site from a signed-in browser tab with `schema/reconcile.browser.js` (dry run first; changes are additive; a second dry run reads them back).
+2. **Flows:** edit in the Power Automate designer through the expression editor, then re-read Code view to confirm the stored form. A true/false or date value must be a bare `@expr`; `@{...}` always yields text. Record the exact expressions in [flows/expressions.md](../flows/expressions.md). After saving, check the run history: a failed run leaves the member without an outcome.
+3. **Staff app:** `python3 gen.py && python3 check.py`, paste each changed `screens/*.pa.yaml` into Studio (see `apps/staff-powerapps/README.md`), add any new data sources, run the App checker, save and publish.
+4. **Member portal:** step 4 of the release model. Members get the new version on their next visit without clearing anything: on every load the portal compares its version with the site's component registry and reloads once (at most once a minute) when a newer one is deployed.
+5. **Integration host:** `KEY=<ssh key path> HOST=<server> apps/integration-host/deploy/deploy.sh` (re-runnable; sends no secrets). Stripe stays in test mode until the client approves the demonstrated flow.
 
 ## Rollback
 
-Schema is additive: unused fields can stay. Flows: turn off, or restore a previous version from the flow's version history (not exercised). Staff app: restore a previous version in Studio. Test data: move explicit item ids to the SharePoint recycle bin (never bulk deletes). Portal: remove the web part, retract the package. Member deactivation: deactivate, never delete members (recycling a member row before the membership-card flow had run caused a temporary trigger error on 12 Nov).
+- **Member portal:** in the App Catalog restore the previous file version by its label (`GetFileByServerRelativeUrl('/sites/appcatalog/AppCatalog/member-spfx.sppkg')/versions/restoreByLabel('<label>')`), then Deploy again.
+- **Flows:** turn the flow off, or restore a previous version from its version history.
+- **Staff app:** restore the previous published version in Studio.
+- **Schema:** additive; unused fields can stay.
+- **Data:** never bulk-delete; move explicit item ids to the recycle bin. Deactivate members, never delete them.
 
 ## Monitoring and recovery
 
-Monitoring: **none configured** (no run-failure alerts; needs a mailbox decision). Run history is checked by hand. Backup and recovery targets: UNKNOWN (Q-14). The SharePoint recycle bin is the only restore path used so far; retention behaviour is not verified.
+Flow run history is checked by hand; there are no run-failure alerts yet. E-mail flows mark an item before sending, so a failed send is not retried. The host writes a daily backup of its SQLite store (`deploy/avenue-backup.timer`) and reports its state at `/api/health`. Backup and recovery targets for SharePoint are an open client decision.
 
 ## Ownership
 
-Flows and connections are owned by one account (`automations@`); co-owners and a service account/principal are an admin task. Tenant, app catalog, guest settings and licences belong to B Street. Handover to a client-owned set-up is not designed (REL-02).
-
-## Admin work that blocks verification
-
-App catalog access; external sharing for the site; three or more test identities (two unrelated guest members, staff, owner); licence confirmation for staff and flows; Entra rights for the developer (L-28). Until then privacy tests P1–P9 in [DAY2_RUNBOOK.md](DAY2_RUNBOOK.md) are **not run**.
+Flows and connections are owned by the service account. Tenant, app catalog, guest settings and licences belong to B Street. Adding co-owners for the flows is an administrator task.
