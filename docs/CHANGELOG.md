@@ -1,5 +1,10 @@
 # Changelog
 
+## 2 Dec 2026: clean release to `live` and `main` (product files only)
+- `scripts/release-live.sh` + `scripts/live-allowlist.txt` + cleaned client copies in `scripts/live/` (staging only) build the live tree from committed staging; it refuses forbidden paths/content and runs the secret scan.
+- PR #3 `release/2026-12-02` -> `live` merged (d1ae3b0), PR #4 `live` -> `main` merged by fast-forward: `main` == `live` == d1ae3b0. Portal compiled source unchanged (2.27.0.0 already deployed; nothing redeployed; tag `live-2.27.0.0` stays on 0cd2f93).
+- Checks on the release tree: portal build 586 tests, billing-core 34, sensors-core 10, domain-core 48, integration-host 170, schema check + invariants 11, staff check.py, check_tmdl, secret scan; CI passed on both PRs.
+
 ## 2 Dec 2026: document renewal reminders at 30/15/10 days, switched ON (CMP-03)
 - Developer approved ("Yes, switch on"); timing from the client sheet. New Number column `RenewalReminderStage` on `AvenueMemberDocuments` (created as automations@ via REST; `schema/lists.v2.json`).
 - Flow "Avenue - Document renewal reminder" edited as automations@: Days_left (facility date), Stage_due (30/15/10, -1 = expired notice), stage and time marked before the e-mail, body says "expires in N days" / "has expired". Guard skips `demo-`, `gaptest-` and `@example.invalid` rows (seed doc 9 would otherwise have been mailed). Before-copy `flows/r6-before/Document-renewal-reminder.json`; exact expressions in `flows/expressions.md`.
