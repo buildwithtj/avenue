@@ -1,0 +1,685 @@
+FLAVORS CULINARY HUB
+Pre-Operation Food Safety Compliance Checklist
+Avenue Platform by B Street HQ  |  To be completed before any food activity begins each shift
+C = Compliant
+NC = Non-Compliant
+NA = Not Applicable
+COS = Corrected On-Site before operation
+● CRITICAL items are flagged in red. A Critical Non-Compliant finding must be corrected on-site before any food preparation begins. If it cannot be corrected, the operator must not proceed with food activity and must notify Flavors staff immediately.
+⚠  This checklist is independent of the Entry/Exit Checklist. It does not replace those requirements — both must be completed.
+OPERATOR INFORMATION
+Operator / Business Name:
+_________________________________
+Date:
+_________________________________
+Shift Start Time:
+_________________________________
+Food Service Manager on Duty:
+_________________________________
+FSM Cert #:
+_________________________________
+Cert Expiration:
+_________________________________
+Menu / Product Being Prepared Today:
+_________________________________
+HACCP Plan on File:
+☐ Yes   ☐ No   ☐ N/A
+Permit / License #:
+_________________________________
+Permit Expiration:
+_________________________________
+Compliance Status (Avenue):
+☐ Good Standing  ☐ At Risk  ☐ Restricted
+SECTION 1 — FOOD HANDLER HEALTH & PERSONAL HYGIENE
+These items go beyond dress code. They verify that food handlers are free from illness, injury, or conditions that could contaminate food — a primary health department focus.
+1A
+ILLNESS & INJURY EXCLUSION POLICY
+#
+Inspection Item
+C
+NC
+NA
+COS
+Notes / COS Action
+⭐
+● CRITICAL  No food handler is presenting symptoms of vomiting, diarrhea, jaundice, or sore throat with fever.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  No food handler has been diagnosed with a reportable foodborne illness (Salmonella, E. coli O157:H7, Shigella, Hepatitis A, Norovirus) within the past 7 days.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  Any food handler with an infected cut, wound, or skin lesion on hands/arms has it properly bandaged AND covered with a single-use glove.
+☐
+☐
+☐
+☐
+___________
+4
+Operator confirms no employee has been excluded or restricted from food handling duties per prior Flavors or health department directive.
+☐
+☐
+☐
+☐
+___________
+1B
+HANDWASHING PRACTICES VERIFICATION
+#
+Inspection Item
+C
+NC
+NA
+COS
+Notes / COS Action
+⭐
+● CRITICAL  Handwashing sink is accessible, unobstructed, and stocked with soap and single-use paper towels prior to beginning food prep.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  All food handlers have washed hands using proper technique (20+ seconds, soap, warm water) before touching food, equipment, or food-contact surfaces.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  Handwashing is performed after handling raw meat/poultry/seafood, using the restroom, handling trash, touching face/hair, and changing tasks.
+☐
+☐
+☐
+☐
+___________
+8
+Hand sanitizer is available but NOT used as a substitute for handwashing.
+☐
+☐
+☐
+☐
+___________
+1C
+GLOVE & BARE-HAND CONTACT CONTROLS
+#
+Inspection Item
+C
+NC
+NA
+COS
+Notes / COS Action
+⭐
+● CRITICAL  Single-use gloves are worn when handling ready-to-eat (RTE) foods — foods that will not be cooked before serving.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  Gloves are changed between tasks, after touching raw proteins, after breaks, and whenever contamination may have occurred.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  No bare-hand contact with ready-to-eat food without an approved Alternative Operating Procedure (AOP) on file.
+☐
+☐
+☐
+☐
+___________
+SECTION 2 — FOOD TEMPERATURES, COLD HOLDING & HOT HOLDING
+Temperature control is the single most common cause of foodborne illness. All temperature readings must be logged below. Use a calibrated probe thermometer — not the unit's built-in display.
+⚠  Critical temperature violations must be corrected before food prep begins. Food held at unsafe temps for more than 4 hours (total time) must be discarded.
+2A
+THERMOMETER CALIBRATION
+#
+Inspection Item
+C
+NC
+NA
+COS
+Notes / COS Action
+⭐
+● CRITICAL  Probe thermometer is present, accessible, and clean.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  Probe thermometer has been calibrated using the ice-water method (32°F / 0°C) or boiling-water method (212°F / 100°C) today.
+☐
+☐
+☐
+☐
+___________
+14
+Calibration result: _______ °F   ☐ Within acceptable range (±2°F)   ☐ Recalibrated and corrected
+☐
+☐
+☐
+☐
+___________
+2B
+COLD HOLDING — REQUIRED TEMPERATURE LOG
+Record actual temperature for each unit/item. Cold holding must be maintained at 41°F or below at all times.
+Unit / Food Item
+Required Temp
+Actual Temp
+Pass
+Fail
+Reach-In Cooler / Refrigerator #1
+41°F or below
+_______ °F
+☐ Pass
+☐ Fail
+Reach-In Cooler / Refrigerator #2 (if applicable)
+41°F or below
+_______ °F
+☐ Pass
+☐ Fail
+Walk-In Cooler (if applicable)
+41°F or below
+_______ °F
+☐ Pass
+☐ Fail
+Cold-held TCS food #1: ___________________
+41°F or below
+_______ °F
+☐ Pass
+☐ Fail
+Cold-held TCS food #2: ___________________
+41°F or below
+_______ °F
+☐ Pass
+☐ Fail
+Cold-held TCS food #3: ___________________
+41°F or below
+_______ °F
+☐ Pass
+☐ Fail
+Freezer / Frozen Storage Unit
+0°F or below
+_______ °F
+☐ Pass
+☐ Fail
+2C
+HOT HOLDING — REQUIRED TEMPERATURE LOG (IF APPLICABLE)
+Hot-held TCS foods must be maintained at 135°F or above. Log all hot-held items prior to service.
+Hot-Held Food Item
+Required Temp
+Actual Temp
+Pass
+Fail
+Hot-held item #1: ___________________
+135°F or above
+_______ °F
+☐ Pass
+☐ Fail
+Hot-held item #2: ___________________
+135°F or above
+_______ °F
+☐ Pass
+☐ Fail
+Hot-held item #3: ___________________
+135°F or above
+_______ °F
+☐ Pass
+☐ Fail
+Hot box / warmer (if in use)
+135°F or above
+_______ °F
+☐ Pass
+☐ Fail
+2D
+DATE MARKING & TIME/TEMPERATURE CONTROL
+#
+Inspection Item
+C
+NC
+NA
+COS
+Notes / COS Action
+⭐
+● CRITICAL  All TCS (Time/Temperature Control for Safety) ready-to-eat foods prepared or opened more than 24 hours ago are date-marked with preparation date and use-by date.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  Use-by dates do not exceed 7 days from the date of preparation (Day 1 = date of prep).
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  No TCS foods are past their use-by date — expired items are discarded before prep begins.
+☐
+☐
+☐
+☐
+___________
+18
+Time as a Public Health Control (TPHC) written procedure is on file and being followed (if applicable).
+☐
+☐
+☐
+☐
+___________
+SECTION 3 — FOOD SOURCE, RECEIVING & STORAGE
+All food used at Flavors must come from approved, licensed sources. Home-prepared food is not permitted under any circumstances.
+⚠  Homemade or uninspected food brought into the facility is a critical violation and will result in immediate removal and may trigger a compliance review.
+3A
+APPROVED FOOD SOURCES
+#
+Inspection Item
+C
+NC
+NA
+COS
+Notes / COS Action
+⭐
+● CRITICAL  All food products are from approved, licensed commercial sources (no home-prepared, uninspected, or foraged food).
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  Shellfish tags (oysters, clams, mussels, scallops) are present and retained for 90 days if shellfish is in use.
+☐
+☐
+☐
+☐
+___________
+21
+Wild-harvested mushrooms are from a licensed supplier with documentation on file (if applicable).
+☐
+☐
+☐
+☐
+___________
+3B
+FOOD STORAGE COMPLIANCE
+#
+Inspection Item
+C
+NC
+NA
+COS
+Notes / COS Action
+⭐
+● CRITICAL  All food is stored at least 6 inches off the floor on shelving — no food stored directly on the floor.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  Raw proteins (meat, poultry, seafood) are stored BELOW and AWAY from ready-to-eat foods in all refrigeration units.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  Raw protein storage order is correctly maintained: ready-to-eat foods on top, then whole cuts of beef/pork, then ground meat/seafood, then poultry on the bottom shelf.
+☐
+☐
+☐
+☐
+___________
+25
+All food items are stored in food-grade, covered containers — no uncovered or improperly wrapped food.
+☐
+☐
+☐
+☐
+___________
+26
+Dry storage area is clean, dry, pest-free, and food is stored away from chemicals and cleaning products.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  No food is stored under exposed pipes, in locker rooms, restrooms, or other contamination-risk areas.
+☐
+☐
+☐
+☐
+___________
+SECTION 4 — CROSS-CONTAMINATION & FOOD CONTACT SURFACE CONTROLS
+Cross-contamination between raw and ready-to-eat foods is a leading cause of foodborne illness outbreaks. These controls must be verified before any food prep begins.
+4A
+CUTTING BOARDS, UTENSILS & EQUIPMENT DESIGNATION
+#
+Inspection Item
+C
+NC
+NA
+COS
+Notes / COS Action
+⭐
+● CRITICAL  Cutting boards are designated and used by food type (raw meat vs. produce vs. ready-to-eat) — color-coded boards are preferred.
+☐
+☐
+☐
+☐
+___________
+29
+Cutting boards are free of deep cuts, grooves, or cracks that cannot be sanitized effectively.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  Knives, tongs, and utensils used for raw proteins are not used for ready-to-eat foods without washing, rinsing, and sanitizing first.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  Separate prep areas or time-separation protocols are in place when preparing raw and ready-to-eat foods in the same space.
+☐
+☐
+☐
+☐
+___________
+4B
+SANITIZER CONCENTRATION VERIFICATION
+Sanitizer must be verified by test strip before food-contact surfaces are wiped down. Correct concentration is critical — too weak fails to sanitize, too strong can contaminate food.
+#
+Inspection Item
+C
+NC
+NA
+COS
+Notes / COS Action
+⭐
+● CRITICAL  Sanitizer solution (chlorine or quaternary ammonium) is prepared and concentration tested with appropriate test strips before use.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  Chlorine sanitizer concentration: 50–100 ppm   OR   Quaternary ammonium: 200–400 ppm (per manufacturer).  Actual reading: _______ ppm
+☐
+☐
+☐
+☐
+___________
+34
+Sanitizer buckets and wiping cloths are set up for food-contact surface sanitation — cloths are stored in sanitizer solution between uses.
+☐
+☐
+☐
+☐
+___________
+35
+Sanitizer solution is changed at least every 2 hours or when visibly soiled.
+☐
+☐
+☐
+☐
+___________
+4C
+WAREWASHING — 3-COMPARTMENT SINK SETUP
+#
+Inspection Item
+C
+NC
+NA
+COS
+Notes / COS Action
+⭐
+● CRITICAL  Three-compartment sink is set up in correct order: Wash (soapy water) → Rinse (clean water) → Sanitize (proper concentration).
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  Wash water is hot (at least 110°F) and soapy. Rinse water is clean. Sanitize compartment is at correct concentration.
+☐
+☐
+☐
+☐
+___________
+38
+Air-drying rack is available — no towel-drying of dishes or utensils after sanitizing.
+☐
+☐
+☐
+☐
+___________
+SECTION 5 — ALLERGEN AWARENESS & MANAGEMENT
+The FDA recognizes 9 major food allergens: Milk, Eggs, Fish, Shellfish, Tree Nuts, Peanuts, Wheat, Soybeans, and Sesame. Operators must be aware of allergens present in their menu today.
+⚠  Operators must be able to identify which allergens are present in each menu item and communicate this to consumers.
+#
+Inspection Item
+C
+NC
+NA
+COS
+Notes / COS Action
+⭐
+● CRITICAL  Operator can identify all major allergens present in today's menu items.
+☐
+☐
+☐
+☐
+___________
+40
+Allergen-containing ingredients are clearly labeled in storage and prep areas.
+☐
+☐
+☐
+☐
+___________
+41
+Dedicated allergen-free prep tools (cutting boards, utensils) are available and clearly identified if preparing allergen-free items.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  Procedures are in place to prevent cross-contact between allergen-containing and allergen-free foods during prep.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  No shared fryer oil, shared prep surfaces, or shared utensils between allergen-containing and allergen-free items without thorough cleaning in between.
+☐
+☐
+☐
+☐
+___________
+SECTION 6 — HACCP PLAN & FOOD SAFETY MANAGEMENT SYSTEM
+HACCP (Hazard Analysis Critical Control Points) plans are required for operations involving certain high-risk processes. The Avenue system references the HACCP plan on file — this section confirms active implementation.
+#
+Inspection Item
+C
+NC
+NA
+COS
+Notes / COS Action
+⭐
+● CRITICAL  HACCP plan on file in Avenue is current, reflects today's menu processes, and has been reviewed by the operator.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  Critical Control Points (CCPs) identified in the HACCP plan are being actively monitored today (e.g., cook temps, cooling protocols, receiving temps).
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  Corrective action procedures are known and available to all food handlers for any CCP deviation.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  Required cooking temperatures are posted or accessible to all food handlers: Poultry 165°F | Ground meat 155°F | Whole cuts 145°F | Produce/RTE 135°F.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  Cooling procedures comply with the 2-stage rule: cooked food cooled from 135°F to 70°F within 2 hours, then to 41°F within an additional 4 hours.
+☐
+☐
+☐
+☐
+___________
+49
+Approved rapid-cooling methods are available (ice baths, blast chiller, shallow pans, ice paddles) — no cooling of large volumes in deep covered containers.
+☐
+☐
+☐
+☐
+___________
+50
+Variance or consumer advisory (e.g., serving undercooked items) is on file and posted if required by menu.
+☐
+☐
+☐
+☐
+___________
+SECTION 7 — PEST ACTIVITY, FACILITY CONDITIONS & FOOD SAFETY ENVIRONMENT
+These items are verified before prep begins and must not be confused with general cleaning covered by the Entry Checklist. These focus specifically on food safety hazards in the environment.
+7A
+PEST ACTIVITY INDICATORS
+#
+Inspection Item
+C
+NC
+NA
+COS
+Notes / COS Action
+⭐
+● CRITICAL  No evidence of rodent activity (droppings, gnaw marks, nesting material, tracks) observed in food prep or storage areas.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  No evidence of cockroach or other insect infestation (live insects, egg casings, fecal spots) in food prep or storage areas.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  No flies or flying insects present at food prep surfaces, open food, or food-contact equipment.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  Any pest activity observed is immediately reported to Flavors staff — do NOT proceed with food prep if active pest evidence is found.
+☐
+☐
+☐
+☐
+___________
+7B
+FOOD SAFETY ENVIRONMENT HAZARDS
+#
+Inspection Item
+C
+NC
+NA
+COS
+Notes / COS Action
+⭐
+● CRITICAL  No toxic materials, cleaning chemicals, or pesticides are stored above, near, or in contact with food or food-contact surfaces.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  All chemicals are in original labeled containers or properly labeled secondary containers — no unlabeled chemical bottles.
+☐
+☐
+☐
+☐
+___________
+57
+Food contact surfaces show no signs of rust, chipping paint, peeling coatings, or exposed raw wood that could physically contaminate food.
+☐
+☐
+☐
+☐
+___________
+58
+Light shields or shatterproof bulbs are in place over food prep and storage areas.
+☐
+☐
+☐
+☐
+___________
+⭐
+● CRITICAL  No condensation or water drip from overhead pipes, HVAC units, or cooling equipment is falling onto food prep surfaces or food.
+☐
+☐
+☐
+☐
+___________
+60
+Outdoor waste/dumpster area is not attracting pests into the facility — doors and windows to exterior are sealed or screened.
+☐
+☐
+☐
+☐
+___________
+SECTION 8 — PRE-OPERATION CERTIFICATION & SIGN-OFF
+PRE-OPERATION COMPLIANCE RESULT
+☐  CLEARED TO OPERATE   —   All critical items compliant. No unresolved NC findings. Operator may begin food preparation.
+☐  CLEARED WITH CONDITIONS   —   Non-critical NC items noted. Operator may proceed but must correct noted items during shift.
+☐  NOT CLEARED — DO NOT OPERATE   —   One or more critical NC items could not be corrected on-site. Flavors staff notified. Food prep must not begin.
+Critical NC Items Preventing Operation (if applicable):
+________________________________________________________________________________________________________________________________
+________________________________________________________________________________________________________________________________
+Operator Name:
+_________________________________
+Food Service Manager on Duty:
+_________________________________
+Operator Signature:
+_________________________________
+FSM Signature:
+_________________________________
+Checklist Completion Time:
+_________________________________
+Flavors Staff Notified (if NC):
+☐ Yes — Name: _____________________   ☐ N/A
+This completed checklist must be retained on-site and submitted to the Avenue platform compliance record for the operator's shift.
+Flavors Culinary Hub  |  Avenue Platform by B Street HQ  |  Prince George's County, MD  |  flavorsculinaryhub.com

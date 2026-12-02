@@ -1,0 +1,6 @@
+{
+  // Same as the SPFx rig's Jest config, plus one global setup: the test process runs on a device in America/New_York
+  // (the facility's zone), so tests written before 1.17.14 keep their meaning. Tests for other device zones mock the zone.
+  "extends": "@microsoft/spfx-web-build-rig/profiles/default/config/jest.config.json",
+  "globalSetup": "<rootDir>/config/jest.globalSetup.js"
+}

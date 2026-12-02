@@ -1,0 +1,53 @@
+// Book "Your equipment" (1.17.17): one list, rows in words first, an optional 24-hour bar on wide screens under ONE shared scale.
+// Rows carry no horizontal padding, so the scale at the top and every bar span exactly the same width (they line up by construction).
+$ink: #0f4c5c;
+$text: #14262e;
+$quiet: #5b6370;
+$hair: #e6ebee;
+$ok: #0e5a45;
+$okBg: #dcefe9;
+$bad: #8a2c2c;
+$badBg: #f8e7e9;
+$busy: #9aa5b1;
+$gold: #c9a24d;
+
+.eq { display: grid; gap: 24px; min-width: 0; }
+.head { display: grid; gap: 8px; min-width: 0; }
+.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; line-height: 20px; color: $quiet;
+  li { display: inline-flex; align-items: center; gap: 8px; }
+  i { display: inline-block; width: 16px; height: 8px; border-radius: 999px; } }
+.keyBusy { background: $busy; }
+.keyMine { background: $gold; }
+// The shared scale: 8 ticks every 3 hours; the labels sit on their tick (first left-aligned, the rest centred on it).
+.scale { position: relative; height: 20px; margin: 0; padding: 0; list-style: none; border-bottom: 1px solid $hair; font-size: 12px; line-height: 16px; color: $quiet; font-variant-numeric: tabular-nums;
+  li { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+  li:first-child { transform: none; } }
+
+.group { display: grid; gap: 0; min-width: 0; }
+.groupHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 4px; padding-bottom: 8px; border-bottom: 1px solid $hair;
+  h3 { margin: 0; font-family: var(--av-font); font-size: 13px; line-height: 20px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: $text; }
+  span { font-size: 13px; line-height: 20px; color: $quiet; white-space: nowrap; } }
+.rows { list-style: none; margin: 0; padding: 0; }
+.row { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 12px 0; min-width: 0; }
+.row + .row { border-top: 1px solid $hair; }
+// A picked unit is marked by a gold rule just outside the row, so its columns and its bar keep the same width as every other row
+// and as the scale (1.17.17 padded the row instead and its bar sat 12 px off the scale).
+.row[data-on='1']::before { content: ''; position: absolute; left: -12px; top: 12px; bottom: 12px; width: 3px; border-radius: 999px; background: $gold; }
+.text { display: grid; gap: 4px; min-width: 0; }
+.name { font-size: 16px; line-height: 22px; font-weight: 600; color: $text; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.status { justify-self: start; max-width: 100%; padding: 2px 10px; border-radius: 999px; font-style: normal; font-size: 13px; line-height: 20px; font-weight: 600; color: $quiet; background: #eef2f4; overflow-wrap: anywhere; }
+.status[data-tone='ok'] { color: $ok; background: $okBg; }
+.status[data-tone='bad'] { color: $bad; background: $badBg; }
+.add { width: 44px; height: 44px; flex: none; display: inline-grid; place-items: center; padding: 0; border: 1.5px solid $ink; border-radius: 50%; background: #fff; color: $ink; font: inherit; font-size: 20px; line-height: 1; cursor: pointer; transition: transform .14s cubic-bezier(.22, 1, .36, 1), background-color .14s; }
+.add[aria-pressed='true'] { background: $ink; color: #fff; }
+.add:disabled { border-color: transparent; background: #e3e8eb; color: $quiet; cursor: not-allowed; }
+.add:active:not(:disabled) { transform: scale(.96); }
+.add:focus-visible { outline: 2px solid $gold; outline-offset: 2px; }
+.move { grid-column: 2 / -1; justify-self: start; min-height: 44px; padding: 0 16px; border: 1.5px solid $ink; border-radius: 999px; background: #fff; color: $ink; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.move:active { transform: scale(.96); }
+.none { grid-column: 2 / -1; font-size: 13px; color: $quiet; }
+// The 24-hour bar (wide only): full row width, same as the scale. Busy segments are grey, the member's time gold.
+.bar { grid-column: 1 / -1; position: relative; height: 8px; border-radius: 999px; background: #eef2f4; overflow: hidden; }
+.seg { position: absolute; top: 0; bottom: 0; background: $busy; }
+.mine { position: absolute; top: 0; bottom: 0; background: $gold; opacity: .9; }
+@media (prefers-reduced-motion: reduce) { .add, .move { transition: none; } }

@@ -1,0 +1,76 @@
+// Flagship design rules, written once. Home and My bookings (Flagship.*.module.scss, FlagshipUi.module.scss, DateSelect .bare) are built only from these and _flagship.scss.
+// Round 3 (developer, flagship language) supersedes the Surfaces/Corners/Type lines below: content layer (canvas, photos, text) under a
+// glass control layer (navigation, primary actions, at most four bento modules, 20px); type = title, display numerals, body, label.
+// Surfaces: one surface per page; sections are split by spacing and a 1px hairline. A card exists only for an item tapped as a whole
+//   (a booking row) and never inside another card. No shadow on resting content; one soft level for things that float.
+// Corners: photos 0; controls 10px; tappable booking rows 12px; nothing else is rounded (6px status dots excepted).
+// Type: three sizes per screen (headline number/title, body, small label) and one emphasis weight. Brand fonts are inherited.
+// Colour: ink teal is the single accent; gold marks ONE thing per screen; status colour only on status text or a 6px dot.
+// Motion: one curve; 160 ms press/hover, 260 ms enter, 360 ms sheet; transform and opacity only; 30 ms stagger, 8 rows at most.
+
+$ink: #0f4c5c;
+$gold: #c9a24d;
+$text: #14262e;
+$muted: #5b6370;                       // 5.9:1 on white, 5.4:1 on the page canvas
+$hair: rgba(20, 38, 46, .14);
+$ok: #1b6b45;                          // status text and dots (>= 4.5:1 on white and on the canvas)
+$warn: #8a5a00;
+$bad: #b3261e;
+$surface: var(--av-canvas, #f4f5f7);
+
+$ease: cubic-bezier(.22, 1, .36, 1);
+$t-press: 160ms;
+$t-enter: 260ms;
+$t-sheet: 360ms;
+$stagger: 30ms;
+
+// Spacing scale (px): every margin, padding and gap on Home and My bookings is one of these. Page gutter = the shell's content padding (see Flagship .hero offsets).
+$sp-4: 4px; $sp-8: 8px; $sp-12: 12px; $sp-16: 16px; $sp-24: 24px; $sp-32: 32px; $sp-48: 48px;
+$section-gap: $sp-32;     // between sections
+$label-gap: $sp-12;       // section label to its content
+$row-pad: $sp-16;         // inside rows
+
+$r-control: 10px;
+$r-row: 12px;
+
+$fs-head: var(--fs-head, 24px);        // headline number or title (28px on wide screens, set by the page)
+$fs-body: 15px;
+$fs-label: 13px;
+$w-strong: 650;
+$touch: 44px;
+$h-compact: 36px;                      // compact button: 36px drawn, still a 44px hit area
+// Buttons: three kinds only (Flagship .btn primary, .btn2 secondary, .compact size). Primary = ink fill; secondary = 1px ink outline,
+// transparent; both 10px corners. Navigation to another page is a row with a chevron, never a button. The hero's gold Book is the one gold mark.
+
+$shadow-float: 0 8px 28px rgba(8, 24, 30, .14);   // sheets, popovers, the phone tab bar: the only shadow
+
+@mixin still {
+  @media (prefers-reduced-motion: reduce) { transition: none; animation: none; }
+  [data-motion='reduce'] & { transition: none; animation: none; }
+}
+// Press feedback: scale .98 on tap, 160 ms.
+@mixin press {
+  transition: transform $t-press $ease;
+  &:active { transform: scale(.98); }
+  @include still;
+}
+@mixin hov { @media (hover: hover) { &:hover { @content; } } }
+@mixin ring($offset: 2px, $color: $ink) { &:focus-visible { outline: 2px solid $color; outline-offset: $offset; } }
+
+// ---- Flagship language (round 3): two layers, ambient canvas, glass control layer, type-first. Values only; mixins live in _flagship.scss. ----
+$fs-title: 34px;            // page title, phone (left-aligned, 700, -0.02em)
+$fs-title-wide: 44px;       // page title, mid/wide
+$fs-display: 44px;          // display numerals, phone
+$fs-display-wide: 56px;     // display numerals, mid/wide
+$w-title: 700;
+$track-title: -.02em;
+$r-module: 20px;            // bento modules, the tab-bar capsule, the sidebar panel
+$r-chip: 999px;             // sticky day chip, segmented control
+$shadow-ambient: 0 12px 32px rgba(8, 24, 30, .10), 0 2px 6px rgba(8, 24, 30, .06);   // the one soft shadow under glass
+$t-fade-reduced: 120ms;     // reduced motion: everything becomes this fade
+$rise: 12px;                // page enter: content rises this far
+$stagger-module: 40ms;      // module stagger, six at most
+$ok-glow: rgba(27, 107, 69, .2);
+$warn-glow: rgba(138, 90, 0, .2);
+$bad-glow: rgba(179, 38, 30, .2);
+$ink-glow: rgba(15, 76, 92, .2);

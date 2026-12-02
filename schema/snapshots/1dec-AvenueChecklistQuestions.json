@@ -1,0 +1,1539 @@
+{
+ "list": "AvenueChecklistQuestions",
+ "site": "https://bstreethq.sharepoint.com/sites/Avenue",
+ "takenUtc": "2026-12-01T16:11:13.789Z",
+ "takenBy": "TDDAdmin (Tech DoubleKlick Designs), REST GET",
+ "note": "State BEFORE the 1 Dec 2026 change. Question of rows 24-177 was verified (hash) equal to schema/checklist.v2.data.json Question for its QuestionKey, so rollback text = that file. Rows 6-23 Question unchanged by the change.",
+ "rows": [
+  {
+   "Id": 6,
+   "Key": "Kitchen Clean?",
+   "Kind": "Exit",
+   "ChecklistId": null,
+   "Active": true,
+   "QuestionBefore": "unchanged"
+  },
+  {
+   "Id": 7,
+   "Key": "Sample: (Entry 1)",
+   "Kind": "Entry",
+   "ChecklistId": null,
+   "Active": true,
+   "QuestionBefore": "unchanged"
+  },
+  {
+   "Id": 8,
+   "Key": "Sample: (Entry 2)",
+   "Kind": "Entry",
+   "ChecklistId": null,
+   "Active": true,
+   "QuestionBefore": "unchanged"
+  },
+  {
+   "Id": 9,
+   "Key": "Sample: (Entry 3)",
+   "Kind": "Entry",
+   "ChecklistId": null,
+   "Active": true,
+   "QuestionBefore": "unchanged"
+  },
+  {
+   "Id": 10,
+   "Key": "Sample: (Entry 4)",
+   "Kind": "Entry",
+   "ChecklistId": null,
+   "Active": true,
+   "QuestionBefore": "unchanged"
+  },
+  {
+   "Id": 11,
+   "Key": "Sample: (Entry 5)",
+   "Kind": "Entry",
+   "ChecklistId": null,
+   "Active": true,
+   "QuestionBefore": "unchanged"
+  },
+  {
+   "Id": 12,
+   "Key": "Sample: (Entry 6)",
+   "Kind": "Entry",
+   "ChecklistId": null,
+   "Active": true,
+   "QuestionBefore": "unchanged"
+  },
+  {
+   "Id": 13,
+   "Key": "demo-md-q-exit-1",
+   "Kind": "Exit",
+   "ChecklistId": null,
+   "Active": true,
+   "QuestionBefore": "unchanged"
+  },
+  {
+   "Id": 14,
+   "Key": "demo-md-q-exit-2",
+   "Kind": "Exit",
+   "ChecklistId": null,
+   "Active": true,
+   "QuestionBefore": "unchanged"
+  },
+  {
+   "Id": 15,
+   "Key": "demo-md-q-exit-3",
+   "Kind": "Exit",
+   "ChecklistId": null,
+   "Active": true,
+   "QuestionBefore": "unchanged"
+  },
+  {
+   "Id": 16,
+   "Key": "demo-md-q-exit-4",
+   "Kind": "Exit",
+   "ChecklistId": null,
+   "Active": true,
+   "QuestionBefore": "unchanged"
+  },
+  {
+   "Id": 17,
+   "Key": "demo-md-q-exit-5",
+   "Kind": "Exit",
+   "ChecklistId": null,
+   "Active": true,
+   "QuestionBefore": "unchanged"
+  },
+  {
+   "Id": 18,
+   "Key": "demo-md-q-exit-6",
+   "Kind": "Exit",
+   "ChecklistId": null,
+   "Active": true,
+   "QuestionBefore": "unchanged"
+  },
+  {
+   "Id": 19,
+   "Key": "demo-md-q-wellness-1",
+   "Kind": "Wellness",
+   "ChecklistId": null,
+   "Active": true,
+   "QuestionBefore": "unchanged"
+  },
+  {
+   "Id": 20,
+   "Key": "demo-md-q-wellness-2",
+   "Kind": "Wellness",
+   "ChecklistId": null,
+   "Active": true,
+   "QuestionBefore": "unchanged"
+  },
+  {
+   "Id": 21,
+   "Key": "demo-md-q-wellness-3",
+   "Kind": "Wellness",
+   "ChecklistId": null,
+   "Active": true,
+   "QuestionBefore": "unchanged"
+  },
+  {
+   "Id": 22,
+   "Key": "demo-md-q-wellness-4",
+   "Kind": "Wellness",
+   "ChecklistId": null,
+   "Active": true,
+   "QuestionBefore": "unchanged"
+  },
+  {
+   "Id": 23,
+   "Key": "demo-md-q-wellness-5",
+   "Kind": "Wellness",
+   "ChecklistId": null,
+   "Active": true,
+   "QuestionBefore": "unchanged"
+  },
+  {
+   "Id": 24,
+   "Key": "mc-q002",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 20,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 25,
+   "Key": "mc-q001",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 10,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 26,
+   "Key": "mc-q003",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 30,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 27,
+   "Key": "mc-q004",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 40,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 28,
+   "Key": "mc-q005",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 50,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 29,
+   "Key": "mc-q006",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 60,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 30,
+   "Key": "mc-q007",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 70,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 31,
+   "Key": "mc-q009",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 90,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 32,
+   "Key": "mc-q010",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 100,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 33,
+   "Key": "mc-q008",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 80,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 34,
+   "Key": "mc-q011",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 110,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 35,
+   "Key": "mc-q012",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 120,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 36,
+   "Key": "mc-q013",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 130,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 37,
+   "Key": "mc-q014",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 140,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 38,
+   "Key": "mc-q015",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 150,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 39,
+   "Key": "mc-q016",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 160,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 40,
+   "Key": "mc-q017",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 170,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 41,
+   "Key": "mc-q018",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 180,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 42,
+   "Key": "mc-q019",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 190,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 43,
+   "Key": "mc-q020",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 200,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 44,
+   "Key": "mc-q022",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 220,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 45,
+   "Key": "mc-q021",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 210,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 46,
+   "Key": "mc-q023",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 230,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 47,
+   "Key": "mc-q024",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 240,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 48,
+   "Key": "mc-q025",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 250,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 49,
+   "Key": "mc-q026",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 260,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 50,
+   "Key": "mc-q027",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 270,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 51,
+   "Key": "mc-q028",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 280,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 52,
+   "Key": "mc-q029",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 290,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 53,
+   "Key": "mc-q030",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 300,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 54,
+   "Key": "mc-q031",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 310,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 55,
+   "Key": "mc-q032",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 320,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 56,
+   "Key": "mc-q033",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 330,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 57,
+   "Key": "mc-q034",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 340,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 58,
+   "Key": "mc-q035",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 350,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 59,
+   "Key": "mc-q036",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 360,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 60,
+   "Key": "mc-q037",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 370,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 61,
+   "Key": "mc-q038",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 380,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 62,
+   "Key": "mc-q039",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 390,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 63,
+   "Key": "mc-q040",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 400,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 64,
+   "Key": "mc-q041",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 410,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 65,
+   "Key": "mc-q043",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 430,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 66,
+   "Key": "mc-q044",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 440,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 67,
+   "Key": "mc-q042",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 420,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 68,
+   "Key": "mc-q045",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 450,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 69,
+   "Key": "mc-q046",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 460,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 70,
+   "Key": "mc-q047",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 470,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 71,
+   "Key": "mc-q048",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 480,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 72,
+   "Key": "mc-q049",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 490,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 73,
+   "Key": "mc-q050",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 500,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 74,
+   "Key": "mc-q051",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 510,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 75,
+   "Key": "mc-q052",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 520,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 76,
+   "Key": "mc-q053",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 530,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 77,
+   "Key": "mc-q054",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 540,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 78,
+   "Key": "mc-q055",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 550,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 79,
+   "Key": "mc-q056",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 560,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 80,
+   "Key": "mc-q057",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 570,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 81,
+   "Key": "mc-q058",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 580,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 82,
+   "Key": "mc-q060",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 600,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 83,
+   "Key": "mc-q061",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 610,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 84,
+   "Key": "mc-q059",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 590,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 85,
+   "Key": "mc-q062",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 620,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 86,
+   "Key": "mc-q063",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 630,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 87,
+   "Key": "mc-q064",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 640,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 88,
+   "Key": "mc-q065",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 650,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 89,
+   "Key": "mc-q066",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 660,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 90,
+   "Key": "mc-q067",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 670,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 91,
+   "Key": "mc-q069",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 690,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 92,
+   "Key": "mc-q068",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 680,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 93,
+   "Key": "mc-q070",
+   "Kind": "Entry",
+   "ChecklistId": "member-session",
+   "SortOrder": 700,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 94,
+   "Key": "mc-q071",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 10,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 95,
+   "Key": "mc-q072",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 20,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 96,
+   "Key": "mc-q074",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 40,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 97,
+   "Key": "mc-q073",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 30,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 98,
+   "Key": "mc-q075",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 50,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 99,
+   "Key": "mc-q076",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 60,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 100,
+   "Key": "mc-q077",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 70,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 101,
+   "Key": "mc-q078",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 80,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 102,
+   "Key": "mc-q079",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 90,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 103,
+   "Key": "mc-q080",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 100,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 104,
+   "Key": "mc-q082",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 120,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 105,
+   "Key": "mc-q081",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 110,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 106,
+   "Key": "mc-q083",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 130,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 107,
+   "Key": "mc-q084",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 140,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 108,
+   "Key": "mc-q085",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 150,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 109,
+   "Key": "mc-q087",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 170,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 110,
+   "Key": "mc-q086",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 160,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 111,
+   "Key": "mc-q088",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 180,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 112,
+   "Key": "mc-q089",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 190,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 113,
+   "Key": "mc-q090",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 200,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 114,
+   "Key": "mc-q092",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 220,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 115,
+   "Key": "mc-q093",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 230,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 116,
+   "Key": "mc-q094",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 240,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 117,
+   "Key": "mc-q095",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 250,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 118,
+   "Key": "mc-q091",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 210,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 119,
+   "Key": "mc-q096",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 260,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 120,
+   "Key": "mc-q097",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 270,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 121,
+   "Key": "mc-q098",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 280,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 122,
+   "Key": "mc-q099",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 290,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 123,
+   "Key": "mc-q100",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 300,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 124,
+   "Key": "mc-q101",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 310,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 125,
+   "Key": "mc-q102",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 320,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 126,
+   "Key": "mc-q103",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 330,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 127,
+   "Key": "mc-q104",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 340,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 128,
+   "Key": "mc-q105",
+   "Kind": "Exit",
+   "ChecklistId": "member-session",
+   "SortOrder": 350,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 129,
+   "Key": "ev-A-1",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 10,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 130,
+   "Key": "ev-A-2",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 20,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 131,
+   "Key": "ev-A-3",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 30,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 132,
+   "Key": "ev-B-1",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 40,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 133,
+   "Key": "ev-B-2",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 50,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 134,
+   "Key": "ev-B-3",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 60,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 135,
+   "Key": "ev-B-4",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 70,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 136,
+   "Key": "ev-B-5",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 80,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 137,
+   "Key": "ev-B-6",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 90,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 138,
+   "Key": "ev-B-7",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 100,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 139,
+   "Key": "ev-B-8",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 110,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 140,
+   "Key": "ev-B-9",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 120,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 141,
+   "Key": "ev-C-01",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 130,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 142,
+   "Key": "ev-C-02",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 140,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 143,
+   "Key": "ev-C-03",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 150,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 144,
+   "Key": "ev-C-04",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 160,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 145,
+   "Key": "ev-C-05",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 170,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 146,
+   "Key": "ev-C-06",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 180,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 147,
+   "Key": "ev-C-07",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 190,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 148,
+   "Key": "ev-C-08",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 200,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 149,
+   "Key": "ev-C-10",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 220,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 150,
+   "Key": "ev-C-09",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 210,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 151,
+   "Key": "ev-C-12",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 240,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 152,
+   "Key": "ev-C-11",
+   "Kind": "Arrival",
+   "ChecklistId": "event",
+   "SortOrder": 230,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 153,
+   "Key": "ev-E-1",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 10,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 154,
+   "Key": "ev-E-3",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 30,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 155,
+   "Key": "ev-E-4",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 40,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 156,
+   "Key": "ev-E-2",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 20,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 157,
+   "Key": "ev-E-5",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 50,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 158,
+   "Key": "ev-E-6",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 60,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 159,
+   "Key": "ev-E-7",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 70,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 160,
+   "Key": "ev-F-01",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 90,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 161,
+   "Key": "ev-F-02",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 100,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 162,
+   "Key": "ev-F-03",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 110,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 163,
+   "Key": "ev-E-8",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 80,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 164,
+   "Key": "ev-F-05",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 130,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 165,
+   "Key": "ev-F-06",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 140,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 166,
+   "Key": "ev-F-04",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 120,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 167,
+   "Key": "ev-F-07",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 150,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 168,
+   "Key": "ev-F-08",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 160,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 169,
+   "Key": "ev-F-10",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 180,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 170,
+   "Key": "ev-F-09",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 170,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 171,
+   "Key": "ev-F-11",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 190,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 172,
+   "Key": "ev-F-12",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 200,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 173,
+   "Key": "ev-F-13",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 210,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 174,
+   "Key": "ev-G-1",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 220,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 175,
+   "Key": "ev-G-2",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 230,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 176,
+   "Key": "ev-H-2",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 250,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  },
+  {
+   "Id": 177,
+   "Key": "ev-H-1",
+   "Kind": "Departure",
+   "ChecklistId": "event",
+   "SortOrder": 240,
+   "Active": false,
+   "QuestionBefore": "= checklist.v2.data.json Question (Mode A, plain text)"
+  }
+ ]
+}

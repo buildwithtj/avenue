@@ -1,0 +1,101 @@
+# Staging staff app paste checkpoint, 1 Dec 2026 (paused). App 2637a8df "Avenue Staff Console (Staging)", Studio account automations@.
+# Rule: a screen is current in Studio only if its file still has the sha1 below AND the flag is PASTED.
+# Re-check with: shasum screens/*.pa.yaml (after python3 gen.py). Any changed hash = repaste that screen.
+# Flags: PASTED = this exact file is in Studio (draft) | REPASTE = pasted from an older file, must be pasted again
+#        TODO = not pasted with the device rule yet | SKIP = never paste (hand-made forms) | KEEP = unchanged, no paste needed
+# file                  screen    sha1                                      flag
+requests.pa.yaml        Screen1   719ef6d606eca954b4e30cc64e3fc2df8ab543ff  PASTED (UI v2, 2 Dec, two-line date/time fix)
+dashboard.pa.yaml       Screen3   c5257fbf8ec921d1a15278728c3ab6a5dd5fbe82  PASTED (UI v2, 2 Dec, published Version 38)
+approved.pa.yaml        Screen2   6a0537fc72b1909d7baab819e685db77d8081376  PASTED (UI v2, 2 Dec, published Version 41)
+book.pa.yaml            Screen9   1a3b75f034cfed5a1c984a08fc92b82d2f25c4e0  PASTED (UI v2 flat, 2 Dec)
+support.pa.yaml         Screen15  320f0daa54251a7998784e03f2d93302b4176e00  PASTED
+payments.pa.yaml        Screen13  b27bf403542d6612d3554df3a2ae9a5b76dbb7ea  PASTED
+setup.pa.yaml           Screen11  c5fa46a725f3bbf5c5127531c77d87315856d84f  PASTED
+onboarding.pa.yaml      Screen29  946b3df15ccf6e3df5350a0aa6e38fe11e459f74  PASTED (unaffected by the time rule; pasted before it)
+members.pa.yaml         Screen8   a9f8b386b70697ce1451090b27947ed8ae18531e  PASTED
+sensors.pa.yaml         Screen14  e6ea6fe34b49f103687d763e4b7224c8375e891f  PASTED
+memberadmin.pa.yaml     Screen23  6737fae02f520a6e64dcc41b183a744df7ad48af  PASTED (+ Attachments re-added to maDocForm by hand)
+insights.pa.yaml        Screen20  fae0b71a07b523d7a9014a3a64c94407892109ff  PASTED
+permissions.pa.yaml     Screen17  d17ab2688d5ceb9bac412368fc3b07271a20ab4d  PASTED (unaffected by the time rule; pasted before it)
+reports.pa.yaml         Screen18  79b3c7e8f7b52f603945bcc55a925ed8584f0757  PASTED
+schedule.pa.yaml        Screen19  8010728f333df89b0379b488fd3af47f9c347ee1  PASTED (UI v2 flat, 2 Dec, published Version 43)
+compliance.pa.yaml      Screen4   d2ff0023be94d5bb30faad3b269ae7eff8b6d13c  PASTED
+checkins.pa.yaml        Screen5   123235e672a36aa365cbca1a07033282a6f358bc  PASTED
+notices.pa.yaml         Screen6   f33d163195bfbd7a2f01d24bac54c9dfc39f24c8  PASTED
+applicants.pa.yaml      Screen16  333a8c36a9c1789ae028e9e4639ff3c80bd59835  PASTED
+events.pa.yaml          Screen21  bd871d681767fd6a62a4e67d53bc125e2a199c83  PASTED
+storage.pa.yaml         Screen22  9a6d6c47f6a8b68ba90df6bf020718377035df8d  PASTED
+kosrun.pa.yaml          Screen25  7d215243dcd109b402e27c8c1be1dc9708a87586  PASTED
+foodrun.pa.yaml         Screen26  79f18593fd4e62b47e0e60781b402a36ffda6a83  PASTED
+sessions.pa.yaml        Screen27  f9991b660342d964db92e9c75dee75ae36a6f6a8  PASTED
+eventchecks.pa.yaml     Screen28  4e7bd7a1a11a052b709467607797aa4e556efa5d  PASTED
+haccp.pa.yaml           Screen30  d8d58f4cfc0b93ab26053bf36fb0e659d9a91702  PASTED
+settings.pa.yaml        Screen10  ef3f16879a3b0e53028646c19246606136ef9137  PASTED (UI v2, 2 Dec, published Version 41)
+more.pa.yaml            Screen12  54b52292536e7e924ac5084b3c9d97fa880b83a6  PASTED
+checklist.pa.yaml       Screen7   36c9060f1b19ebc7ce30c03c017170acf0668a22  KEEP (unchanged)
+dataadmin.pa.yaml       Screen24  d8b8406b908ffd11ba65d428feca2bc06c8cb6ed  SKIP (hand-made form fields)
+# 1 Dec evening: all TODO/REPASTE rows pasted (saved every 2-3 screens), App checker 0 errors, PUBLISHED 15:25:42Z (20:55:42 IST).
+# 2 Dec: UI v2 pilot. Only Screen1 and Screen3 re-pasted (cleared, pasted from the files above); the other 28 files are byte-identical to the 1 Dec rows. Published Version 38 at 13:58:59 IST (08:28:59Z). Rollback = Version 30 (01/12/2026 20:54:08 IST).
+# 2 Dec (later): Screen2 and Screen10 rebuilt to UI v2 and re-pasted (cleared, pasted from the files above). The other 28 files are byte-identical to the Version 38 rows (proof: .private/staff-ui/next2/screens-before.sha1 = 28 OK, only approved and settings differ). Published Version 40 at 14:30:21 IST (09:00:21Z; the publish started 14:29:30). Rollback = Version 38 (published 02/12/2026 13:58:59 IST), then Version 30.
+# 2 Dec (fixes): Screen2 and Screen10 re-pasted with the three fixes (teal toggles, member shown once, date and time on separate lines). Published Version 41 at 14:43:03 IST (09:13:03Z). Rollback = Version 40.
+# 2 Dec (Schedule, Book): Screen19, Screen9 rebuilt flat (no outer card) and Screen1 re-pasted with the two-line date/time fix; Screen18 (Reports) cleared by mistake and restored with undo, then re-pasted from the unchanged file (sha1 79b3c7e8...). Published Version 43 (Start publishing 15:16:39 IST). Rollback = Version 41 (14:43:03 IST). The other 27 files are byte-identical to the Version 41 rows.
+# 2 Dec (review of v43): Screen19 (schedule sha1 7380b30d...) and Screen9 (book sha1 0db73833...) re-pasted only (picker style, phone fixes); other 28 files byte-identical to the Version 43 rows. Published Version 45 (save-version 44 at 15:30:23; publish started ~15:36 IST, Live). Rollback = Version 43.
+# 2 Dec (remaining screens, PAUSED on the developer's instruction; not published; rollback = Version 45). Staging app 2637a8df only. Saved in Studio after each paste (last Cmd+S confirmed, save icon greyed).
+# PASTED AND SAVED (14 of 23): file, screen, root name in Studio, sha1 of the file pasted
+insights.pa.yaml  Screen20  sc_zix  441be02ed5c284ec560e5643b5d14653fe31512b  PASTED v2 (2 Dec)
+members.pa.yaml  Screen8  sc_zm  b30d1f163006c0bd37662b8ca95d7054298c7e2e  PASTED v2 (2 Dec)
+compliance.pa.yaml  Screen4  sc_zc  4bf6c1717d5d96c456d86602e398310349917336  PASTED v2 (2 Dec)
+checkins.pa.yaml  Screen5  sc_zk  a2ab08bbd9928f1d5805cf07d7fff03598dd0a27  PASTED v2 (2 Dec)
+checklist.pa.yaml  Screen7  sc_zq  a459c67685ec382f4380e1251cef5b55a9f4d123  PASTED v2 (2 Dec)
+notices.pa.yaml  Screen6  sc_zn  c5b664d2eb11c27aab13917e9c83dbbb41439e0f  PASTED v2 (2 Dec)
+setup.pa.yaml  Screen11  sc_zu  d65132b3d15bdb0ee9ddb249a7ce5948498c1cf6  PASTED v2 (2 Dec)
+more.pa.yaml  Screen12  sc_zmor  f4af25b388da7c3596062afe082b047e951fb3f9  PASTED v2 (2 Dec)
+payments.pa.yaml  Screen13  sc_zpay  4382332f3f378ae9b7ecfa6af3f7c26cc77e19eb  PASTED v2 (2 Dec)
+sensors.pa.yaml  Screen14  sc_zsen  dc35c23057c9e76e7eab93ac26e4ea633a9dda93  PASTED v2 (2 Dec)
+support.pa.yaml  Screen15  sc_zsup  2cb67a4bc30683918577d6802bebaa5d4b243fbc  PASTED v2 (2 Dec)
+applicants.pa.yaml  Screen16  sc_zapp  4b4128dfdeec96a62e73d5d509d25f311e7a12af  PASTED v2 (2 Dec)
+permissions.pa.yaml  Screen17  sc_zper  7c5d710f717b91f99ec785de431f71130140d485  PASTED v2 (2 Dec)
+reports.pa.yaml  Screen18  sc_zrpt  550130900d580c1be32bffb2f4b9979fbda1666d  PASTED v2 (2 Dec)
+# NOTE: Sensors (Screen14): its save overlapped the paste still finishing; re-verify the tree shows sc_zsen with its controls. Checkins and Permissions each needed a second paste after a transient PA1001 error; both then pasted cleanly.
+# HALF-DONE: none. Screen21 (Events) was only selected (old sc_events still in place, nothing deleted).
+# LEFT (9): events.pa.yaml Screen21 (old root sc_events), storage Screen22 (sc_storage), memberadmin Screen23 (sc_memberadmin; re-add Attachments field to maDocForm after paste), kosrun Screen25 (sc_kosrun), foodrun Screen26 (sc_foodrun), sessions Screen27 (sc_sessions), eventchecks Screen28 (sc_eventchecks), onboarding Screen29 (sc_onboarding), haccp Screen30 (sc_haccp). Never Screen24.
+# Hashes of the LEFT files as generated now:
+events.pa.yaml  0da40276df95026e6365c5a231208f391eb7f179
+storage.pa.yaml  82d5b917df7f1b73ea382450f16dd02e5de15581
+memberadmin.pa.yaml  bb93c2accc9d848802f1191a42e99bbf066d070f
+kosrun.pa.yaml  1304d39b4384108e4328e580baa9d3486e62be8e
+foodrun.pa.yaml  489cf2bf2f900435870a8e302663e22b62d18724
+sessions.pa.yaml  560c216da98a70d741ccb964b0a08966e1c9fb28
+eventchecks.pa.yaml  62754de94f03fdfe8f4aae8ce58062dcd3beaca4
+onboarding.pa.yaml  53c76545f0cb5d86b330c4ca8380431f6988d2eb
+haccp.pa.yaml  11041a68e8a8fac25c6388f86b5538bbe6c77d5a
+# 2 Dec (column-width fix, files only): v2conv.py _colbox: side-by-side columns stretch when the row is vertical (AlignInContainer If(wide, Start, Stretch)); check.py rule added. Regenerated; the pasted versions of these 12 are now OUTDATED and need a repaste:
+# members compliance checkins checklist notices setup payments sensors support applicants permissions reports
+# Not yet pasted and changed by the fix (paste the current file): events storage memberadmin. Unchanged by the fix: insights more kosrun foodrun sessions eventchecks onboarding haccp; reference screens (dashboard requests approved settings schedule book) and dataadmin byte-identical, no such bug.
+# Current sha1 of the files that need the repaste or are still to paste:
+members.pa.yaml  9fc2d1964850657114bb1de55542c72dfdfa802d
+compliance.pa.yaml  efdf8d6a81155e730ff199accf4b6909753f2a8c
+checkins.pa.yaml  67f1d315a5c38bc975b05ac13cb86bfcb6446c7d
+checklist.pa.yaml  1b7db2ed7382e6c50b434802098ca0f6b15b1c4d
+notices.pa.yaml  fe0d51074d1bebf669105e4f670945275f99194d
+setup.pa.yaml  a44dc09c54ad5127efd31017ba910096c3709b6c
+payments.pa.yaml  0a3b83dccce487047a527874c977cc6520f053f0
+sensors.pa.yaml  1b3158a16ab3640d5b7e503c98b11c5e8861f6e8
+support.pa.yaml  260e807741d47afff36acff0b0ed062e63ba7d35
+applicants.pa.yaml  179073c6912c2b9eb8cc3c63c13b895363264e33
+permissions.pa.yaml  86e6bd4a4501dd96755864c2e46dc7b50d143700
+reports.pa.yaml  0face06be0c09f0aa27411b95162ec095ac76d0b
+events.pa.yaml  fa6f58d016343f7083ca80b29800d2cb5e723a13
+storage.pa.yaml  d571806d28e0f0cb22f9a38e8e2af6f708b78fce
+memberadmin.pa.yaml  a405e8ec59e5ed98f7bc9f22c779e13e5fc34a45
+# 2 Dec (STOPPED on the developer's order; developer publishes the current state themselves). Last Cmd+S confirmed. Nothing half-pasted.
+# FIXED (current file pasted incl. column-width fix, saved): compliance(4) checkins(5) checklist(7) notices(6) members(8) setup(11) payments(13) sensors(14); insights(20) and more(12) need no fix and are current.
+# NOT YET REPASTED (Studio holds older content): support(15) applicants(16) permissions(17) reports(18) events(21) storage(22); memberadmin(23) holds the MEMBERS file (sc_zm_1) and must get memberadmin.pa.yaml + Attachments on maDocForm; old layouts still on kosrun(25) foodrun(26) sessions(27) eventchecks(28) onboarding(29) haccp(30). Not done: overflow pass at 390/1366.
+compliance.pa.yaml efdf8d6a81155e730ff199accf4b6909753f2a8c FIXED+PASTED
+checkins.pa.yaml 67f1d315a5c38bc975b05ac13cb86bfcb6446c7d FIXED+PASTED
+checklist.pa.yaml 1b7db2ed7382e6c50b434802098ca0f6b15b1c4d FIXED+PASTED
+notices.pa.yaml fe0d51074d1bebf669105e4f670945275f99194d FIXED+PASTED
+members.pa.yaml 9fc2d1964850657114bb1de55542c72dfdfa802d FIXED+PASTED
+setup.pa.yaml a44dc09c54ad5127efd31017ba910096c3709b6c FIXED+PASTED
+payments.pa.yaml 0a3b83dccce487047a527874c977cc6520f053f0 FIXED+PASTED
+sensors.pa.yaml 1b3158a16ab3640d5b7e503c98b11c5e8861f6e8 FIXED+PASTED

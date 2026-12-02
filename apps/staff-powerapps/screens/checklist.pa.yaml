@@ -1,0 +1,1971 @@
+- sc_zq:
+    Control: GroupContainer@1.3.0
+    Variant: AutoLayout
+    Properties:
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =0
+      PaddingTop: =0
+      PaddingRight: =0
+      PaddingBottom: =0
+      PaddingLeft: =0
+      Fill: =RGBA(244,245,247,1)
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutJustifyContent: =LayoutJustifyContent.Start
+      DropShadow: =DropShadow.None
+      Height: =App.Height
+      X: =0
+      Y: =28
+      Width: =App.Width
+    Children:
+      - zqHead:
+          Control: GroupContainer@1.3.0
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =4
+            PaddingTop: =0
+            PaddingRight: =24
+            PaddingBottom: =0
+            PaddingLeft: =24
+            Fill: =RGBA(15,76,92,1)
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutJustifyContent: =LayoutJustifyContent.Start
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            Height: =If(App.Width < 1024, 52, 56)
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.SetByContainer
+          Children:
+            - zqBrand:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =6
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutJustifyContent: =LayoutJustifyContent.Start
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Width: =200
+                  Height: =0 + 0 + Max(If(zqDot.Visible, zqDot.Height, 0), If(zqBrandT.Visible, zqBrandT.Height, 0))
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                  Visible: =!(App.Width < 1024)
+                Children:
+                  - zqDot:
+                      Control: Label
+                      Properties:
+                        Text: ="◆"
+                        Size: =10
+                        Font: =Font.'Segoe UI'
+                        Color: =RGBA(201,162,77,1)
+                        FontWeight: =FontWeight.Normal
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        VerticalAlign: =VerticalAlign.Middle
+                        Wrap: =false
+                        Height: =19
+                        FillPortions: =0
+                        Width: =16
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                  - zqBrandT:
+                      Control: Label
+                      Properties:
+                        Text: ="Avenue · Flavors"
+                        Size: =12
+                        Font: =Font.'Segoe UI'
+                        Color: =RGBA(255,255,255,1)
+                        FontWeight: =FontWeight.Semibold
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        VerticalAlign: =VerticalAlign.Middle
+                        Wrap: =false
+                        Height: =23
+                        FillPortions: =0
+                        Width: =150
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+            - zqTitle:
+                Control: Label
+                Properties:
+                  Text: ="Checklist setup"
+                  Size: =13
+                  Font: =Font.'Segoe UI'
+                  Color: =RGBA(255,255,255,1)
+                  FontWeight: =FontWeight.Semibold
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  VerticalAlign: =VerticalAlign.Middle
+                  Wrap: =false
+                  Height: =25
+                  FillPortions: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                  Visible: =App.Width < 1024
+            - zqNavDashboard:
+                Control: Classic/Button
+                Properties:
+                  Text: ="Dashboard"
+                  OnSelect: =Navigate(Screen3)
+                  Size: =10.5
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Normal
+                  DisabledFill: =RGBA(229,231,235,1)
+                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledBorderColor: =RGBA(229,231,235,1)
+                  HoverColor: =RGBA(255,255,255,0.8)
+                  RadiusTopLeft: =18
+                  RadiusTopRight: =18
+                  RadiusBottomLeft: =18
+                  RadiusBottomRight: =18
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  Fill: =RGBA(0,0,0,0)
+                  Color: =RGBA(255,255,255,0.78)
+                  HoverFill: =RGBA(255,255,255,0.12)
+                  PressedFill: =RGBA(255,255,255,0.2)
+                  BorderThickness: =0
+                  FillPortions: =0
+                  Width: =116
+                  Height: =36
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                  Visible: =!(App.Width < 1024)
+            - zqNavBookings:
+                Control: Classic/Button
+                Properties:
+                  Text: ="Bookings"
+                  OnSelect: =Navigate(Screen1)
+                  Size: =10.5
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Normal
+                  DisabledFill: =RGBA(229,231,235,1)
+                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledBorderColor: =RGBA(229,231,235,1)
+                  HoverColor: =RGBA(255,255,255,0.8)
+                  RadiusTopLeft: =18
+                  RadiusTopRight: =18
+                  RadiusBottomLeft: =18
+                  RadiusBottomRight: =18
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  Fill: =RGBA(0,0,0,0)
+                  Color: =RGBA(255,255,255,0.78)
+                  HoverFill: =RGBA(255,255,255,0.12)
+                  PressedFill: =RGBA(255,255,255,0.2)
+                  BorderThickness: =0
+                  FillPortions: =0
+                  Width: =108
+                  Height: =36
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                  Visible: =!(App.Width < 1024)
+            - zqNavMembers:
+                Control: Classic/Button
+                Properties:
+                  Text: ="Members"
+                  OnSelect: =Navigate(Screen8)
+                  Size: =10.5
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  DisabledFill: =RGBA(229,231,235,1)
+                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledBorderColor: =RGBA(229,231,235,1)
+                  HoverColor: =RGBA(255,255,255,0.8)
+                  RadiusTopLeft: =18
+                  RadiusTopRight: =18
+                  RadiusBottomLeft: =18
+                  RadiusBottomRight: =18
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  Fill: =RGBA(255,255,255,0.16)
+                  Color: =RGBA(255,255,255,1)
+                  HoverFill: =RGBA(255,255,255,0.12)
+                  PressedFill: =RGBA(255,255,255,0.2)
+                  BorderThickness: =0
+                  FillPortions: =0
+                  Width: =99
+                  Height: =36
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                  Visible: =!(App.Width < 1024)
+            - zqNavNotices:
+                Control: Classic/Button
+                Properties:
+                  Text: ="Notices"
+                  OnSelect: =Navigate(Screen6)
+                  Size: =10.5
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Normal
+                  DisabledFill: =RGBA(229,231,235,1)
+                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledBorderColor: =RGBA(229,231,235,1)
+                  HoverColor: =RGBA(255,255,255,0.8)
+                  RadiusTopLeft: =18
+                  RadiusTopRight: =18
+                  RadiusBottomLeft: =18
+                  RadiusBottomRight: =18
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  Fill: =RGBA(0,0,0,0)
+                  Color: =RGBA(255,255,255,0.78)
+                  HoverFill: =RGBA(255,255,255,0.12)
+                  PressedFill: =RGBA(255,255,255,0.2)
+                  BorderThickness: =0
+                  FillPortions: =0
+                  Width: =99
+                  Height: =36
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                  Visible: =!(App.Width < 1024)
+            - zqNavSetup:
+                Control: Classic/Button
+                Properties:
+                  Text: ="Setup"
+                  OnSelect: =Navigate(Screen11)
+                  Size: =10.5
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Normal
+                  DisabledFill: =RGBA(229,231,235,1)
+                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledBorderColor: =RGBA(229,231,235,1)
+                  HoverColor: =RGBA(255,255,255,0.8)
+                  RadiusTopLeft: =18
+                  RadiusTopRight: =18
+                  RadiusBottomLeft: =18
+                  RadiusBottomRight: =18
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  Fill: =RGBA(0,0,0,0)
+                  Color: =RGBA(255,255,255,0.78)
+                  HoverFill: =RGBA(255,255,255,0.12)
+                  PressedFill: =RGBA(255,255,255,0.2)
+                  BorderThickness: =0
+                  FillPortions: =0
+                  Width: =82
+                  Height: =36
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                  Visible: =!(App.Width < 1024)
+            - zqNavMore:
+                Control: Classic/Button
+                Properties:
+                  Text: ="More"
+                  OnSelect: =Navigate(Screen12)
+                  Size: =10.5
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Normal
+                  DisabledFill: =RGBA(229,231,235,1)
+                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledBorderColor: =RGBA(229,231,235,1)
+                  HoverColor: =RGBA(255,255,255,0.8)
+                  RadiusTopLeft: =18
+                  RadiusTopRight: =18
+                  RadiusBottomLeft: =18
+                  RadiusBottomRight: =18
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  Fill: =RGBA(0,0,0,0)
+                  Color: =RGBA(255,255,255,0.78)
+                  HoverFill: =RGBA(255,255,255,0.12)
+                  PressedFill: =RGBA(255,255,255,0.2)
+                  BorderThickness: =0
+                  FillPortions: =0
+                  Width: =74
+                  Height: =36
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                  Visible: =!(App.Width < 1024)
+            - zqGap:
+                Control: Label
+                Properties:
+                  Text: =""
+                  Size: =11
+                  Font: =Font.'Segoe UI'
+                  Color: =RGBA(31,31,31,1)
+                  FontWeight: =FontWeight.Normal
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  VerticalAlign: =VerticalAlign.Middle
+                  Wrap: =false
+                  Height: =21
+                  FillPortions: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                  Visible: =!(App.Width < 1024)
+            - zqAv:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =0
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(255,255,255,0.18)
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  DropShadow: =DropShadow.None
+                  RadiusTopLeft: =16
+                  RadiusTopRight: =16
+                  RadiusBottomLeft: =16
+                  RadiusBottomRight: =16
+                  FillPortions: =0
+                  Width: =32
+                  Height: =32
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - zqAvT:
+                      Control: Label
+                      Properties:
+                        Text: =Upper(Left(User().FullName, 1))
+                        Size: =9
+                        Font: =Font.'Segoe UI'
+                        Color: =RGBA(255,255,255,1)
+                        FontWeight: =FontWeight.Semibold
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        VerticalAlign: =VerticalAlign.Middle
+                        Wrap: =false
+                        Height: =17
+                        Align: =Align.Center
+                        FillPortions: =0
+                        Width: =32
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+      - zqTabs:
+          Control: GroupContainer@1.3.0
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =If(App.Width < 600, 8, 24)
+            PaddingTop: =0
+            PaddingRight: =If(App.Width < 600, 16, 24)
+            PaddingBottom: =0
+            PaddingLeft: =If(App.Width < 600, 16, 24)
+            Fill: =RGBA(255,255,255,1)
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutJustifyContent: =LayoutJustifyContent.Start
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            Height: =44
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.SetByContainer
+          Children:
+            - zqTabB0:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =0
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutJustifyContent: =LayoutJustifyContent.Start
+                  DropShadow: =DropShadow.None
+                  FillPortions: =If(App.Width < 600, 67, 0)
+                  Width: =67
+                  Height: =44
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - zqTabR0:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =6
+                        PaddingTop: =0
+                        PaddingRight: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutJustifyContent: =LayoutJustifyContent.Center
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =41
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                      Children:
+                        - zqTabMembers:
+                            Control: Classic/Button
+                            Properties:
+                              Text: ="Members"
+                              OnSelect: =Navigate(Screen8)
+                              Size: =10.5
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Normal
+                              DisabledFill: =RGBA(229,231,235,1)
+                              DisabledColor: =RGBA(138,145,156,1)
+                              DisabledBorderColor: =RGBA(229,231,235,1)
+                              HoverColor: =RGBA(15,76,92,1)
+                              RadiusTopLeft: =0
+                              RadiusTopRight: =0
+                              RadiusBottomLeft: =0
+                              RadiusBottomRight: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Fill: =RGBA(0,0,0,0)
+                              Color: =RGBA(91,99,112,1)
+                              HoverFill: =RGBA(244,245,247,1)
+                              PressedFill: =RGBA(229,231,235,1)
+                              BorderThickness: =0
+                              FillPortions: =0
+                              Width: =67
+                              Height: =41
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                  - zqTabU0:
+                      Control: Label
+                      Properties:
+                        Text: =""
+                        Fill: =RGBA(0,0,0,0)
+                        FillPortions: =0
+                        Height: =3
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+            - zqTabB1:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =0
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutJustifyContent: =LayoutJustifyContent.Start
+                  DropShadow: =DropShadow.None
+                  FillPortions: =If(App.Width < 600, 92, 0)
+                  Width: =92
+                  Height: =44
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - zqTabR1:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =6
+                        PaddingTop: =0
+                        PaddingRight: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutJustifyContent: =LayoutJustifyContent.Center
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =41
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                      Children:
+                        - zqTabCompliance:
+                            Control: Classic/Button
+                            Properties:
+                              Text: ="Compliance"
+                              OnSelect: =Navigate(Screen4)
+                              Size: =10.5
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Normal
+                              DisabledFill: =RGBA(229,231,235,1)
+                              DisabledColor: =RGBA(138,145,156,1)
+                              DisabledBorderColor: =RGBA(229,231,235,1)
+                              HoverColor: =RGBA(15,76,92,1)
+                              RadiusTopLeft: =0
+                              RadiusTopRight: =0
+                              RadiusBottomLeft: =0
+                              RadiusBottomRight: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Fill: =RGBA(0,0,0,0)
+                              Color: =RGBA(91,99,112,1)
+                              HoverFill: =RGBA(244,245,247,1)
+                              PressedFill: =RGBA(229,231,235,1)
+                              BorderThickness: =0
+                              FillPortions: =0
+                              Width: =92
+                              Height: =41
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                  - zqTabU1:
+                      Control: Label
+                      Properties:
+                        Text: =""
+                        Fill: =RGBA(0,0,0,0)
+                        FillPortions: =0
+                        Height: =3
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+            - zqTabB2:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =0
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutJustifyContent: =LayoutJustifyContent.Start
+                  DropShadow: =DropShadow.None
+                  FillPortions: =If(App.Width < 600, 84, 0)
+                  Width: =84
+                  Height: =44
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - zqTabR2:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =6
+                        PaddingTop: =0
+                        PaddingRight: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutJustifyContent: =LayoutJustifyContent.Center
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =41
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                      Children:
+                        - zqTabCheckins:
+                            Control: Classic/Button
+                            Properties:
+                              Text: ="Check-ins"
+                              OnSelect: =Navigate(Screen5)
+                              Size: =10.5
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Normal
+                              DisabledFill: =RGBA(229,231,235,1)
+                              DisabledColor: =RGBA(138,145,156,1)
+                              DisabledBorderColor: =RGBA(229,231,235,1)
+                              HoverColor: =RGBA(15,76,92,1)
+                              RadiusTopLeft: =0
+                              RadiusTopRight: =0
+                              RadiusBottomLeft: =0
+                              RadiusBottomRight: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Fill: =RGBA(0,0,0,0)
+                              Color: =RGBA(91,99,112,1)
+                              HoverFill: =RGBA(244,245,247,1)
+                              PressedFill: =RGBA(229,231,235,1)
+                              BorderThickness: =0
+                              FillPortions: =0
+                              Width: =84
+                              Height: =41
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                  - zqTabU2:
+                      Control: Label
+                      Properties:
+                        Text: =""
+                        Fill: =RGBA(0,0,0,0)
+                        FillPortions: =0
+                        Height: =3
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+            - zqTabB3:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =0
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutJustifyContent: =LayoutJustifyContent.Start
+                  DropShadow: =DropShadow.None
+                  FillPortions: =If(App.Width < 600, 84, 0)
+                  Width: =84
+                  Height: =44
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - zqTabR3:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =6
+                        PaddingTop: =0
+                        PaddingRight: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutJustifyContent: =LayoutJustifyContent.Center
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =41
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                      Children:
+                        - zqTabChecklist:
+                            Control: Classic/Button
+                            Properties:
+                              Text: ="Checklist"
+                              OnSelect: =Navigate(Screen7)
+                              Size: =10.5
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              DisabledFill: =RGBA(229,231,235,1)
+                              DisabledColor: =RGBA(138,145,156,1)
+                              DisabledBorderColor: =RGBA(229,231,235,1)
+                              HoverColor: =RGBA(15,76,92,1)
+                              RadiusTopLeft: =0
+                              RadiusTopRight: =0
+                              RadiusBottomLeft: =0
+                              RadiusBottomRight: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Fill: =RGBA(0,0,0,0)
+                              Color: =RGBA(15,76,92,1)
+                              HoverFill: =RGBA(244,245,247,1)
+                              PressedFill: =RGBA(229,231,235,1)
+                              BorderThickness: =0
+                              FillPortions: =0
+                              Width: =84
+                              Height: =41
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                  - zqTabU3:
+                      Control: Label
+                      Properties:
+                        Text: =""
+                        Fill: =RGBA(201,162,77,1)
+                        FillPortions: =0
+                        Height: =3
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+            - zqTabGap:
+                Control: Label
+                Properties:
+                  Text: =""
+                  Size: =11
+                  Font: =Font.'Segoe UI'
+                  Color: =RGBA(31,31,31,1)
+                  FontWeight: =FontWeight.Normal
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  VerticalAlign: =VerticalAlign.Middle
+                  Wrap: =false
+                  Height: =21
+                  FillPortions: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                  Visible: =!(App.Width < 600)
+      - zqTabLine:
+          Control: Label
+          Properties:
+            Text: =""
+            Fill: =RGBA(230,235,238,1)
+            PaddingTop: =0
+            PaddingBottom: =0
+            FillPortions: =0
+            Height: =1
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.SetByContainer
+            Visible: =true
+      - zqBody:
+          Control: GroupContainer@1.3.0
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =If(App.Width < 600, 16, 24)
+            PaddingTop: =If(App.Width < 600, 16, 24)
+            PaddingRight: =If(App.Width < 600, 16, 24)
+            PaddingBottom: =If(App.Width < 600, 16, 24)
+            PaddingLeft: =If(App.Width < 600, 16, 24)
+            Fill: =RGBA(244,245,247,1)
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutJustifyContent: =LayoutJustifyContent.Start
+            DropShadow: =DropShadow.None
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            FillPortions: =1
+            Height: =0
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.SetByContainer
+          Children:
+            - qHelp:
+                Control: Label
+                Properties:
+                  Text: ="Flavors' own entry, exit and team wellness questions (Q-10). Members answer Yes or No to each. Edit a question in place and press Save on its row."
+                  Size: =9.5
+                  Font: =Font.'Segoe UI'
+                  Color: =RGBA(91,99,112,1)
+                  FontWeight: =FontWeight.Normal
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  VerticalAlign: =VerticalAlign.Middle
+                  Wrap: =true
+                  AutoHeight: =true
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+            - zqCR34:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =If(App.Width >= 900, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutGap: =24
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =If(App.Width >= 900, LayoutAlignItems.Start, LayoutAlignItems.Stretch)
+                  LayoutJustifyContent: =LayoutJustifyContent.Start
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =If(App.Width >= 900, 0 + 0 + Max(If(zqC32.Visible, zqC32.Height, 0), If(zqC33.Visible, zqC33.Height, 0)), 0 + 0 + Max(0, If(zqC32.Visible, zqC32.Height + 24, 0) + If(zqC33.Visible, zqC33.Height + 24, 0) - 24))
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - zqC32:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =12
+                        PaddingTop: =0
+                        PaddingRight: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutJustifyContent: =LayoutJustifyContent.Start
+                        DropShadow: =DropShadow.None
+                        FillPortions: =If(App.Width >= 900, 1, 0)
+                        Height: =0 + 0 + Max(0, If(zqR27.Visible, zqR27.Height + 12, 0) + If(zqR28.Visible, zqR28.Height + 12, 0) + If(qEntryList.Visible, qEntryList.Height + 12, 0) + If(qExitList.Visible, qExitList.Height + 12, 0) + If(zqR29.Visible, zqR29.Height + 12, 0) - 12)
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =If(App.Width >= 900, AlignInContainer.Start, AlignInContainer.Stretch)
+                      Children:
+                        - zqR27:
+                            Control: GroupContainer@1.3.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =If(true, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                              LayoutGap: =12
+                              PaddingTop: =0
+                              PaddingRight: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              Fill: =RGBA(0,0,0,0)
+                              LayoutAlignItems: =If(true, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
+                              LayoutJustifyContent: =LayoutJustifyContent.Start
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =If(true, 0 + 0 + Max(If(qKind.Visible, qKind.Height, 0), If(qText.Visible, qText.Height, 0)), 0 + 0 + Max(0, If(qKind.Visible, qKind.Height + 12, 0) + If(qText.Visible, qText.Height + 12, 0) - 12))
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                            Children:
+                              - qKind:
+                                  Control: Classic/DropDown
+                                  Properties:
+                                    Font: =Font.'Segoe UI'
+                                    Size: =11
+                                    BorderColor: =RGBA(213,220,224,1)
+                                    BorderThickness: =1
+                                    HoverBorderColor: =RGBA(15,76,92,1)
+                                    PressedBorderColor: =RGBA(15,76,92,1)
+                                    FocusedBorderColor: =RGBA(15,76,92,1)
+                                    FocusedBorderThickness: =2
+                                    Color: =RGBA(31,31,31,1)
+                                    Fill: =RGBA(255,255,255,1)
+                                    HoverColor: =RGBA(31,31,31,1)
+                                    HoverFill: =RGBA(238,245,247,1)
+                                    PressedColor: =RGBA(31,31,31,1)
+                                    PressedFill: =RGBA(238,245,247,1)
+                                    SelectionColor: =RGBA(15,76,92,1)
+                                    SelectionFill: =RGBA(238,245,247,1)
+                                    ChevronBackground: =RGBA(244,245,247,1)
+                                    ChevronFill: =RGBA(15,76,92,1)
+                                    ChevronHoverBackground: =RGBA(229,231,235,1)
+                                    ChevronHoverFill: =RGBA(15,76,92,1)
+                                    ChevronDisabledBackground: =RGBA(244,245,247,1)
+                                    ChevronDisabledFill: =RGBA(138,145,156,1)
+                                    PaddingLeft: =12
+                                    PaddingRight: =If(App.Width < 600, 44, 40) + 8
+                                    Items: =["Entry", "Exit", "Wellness"]
+                                    Default: ="Entry"
+                                    FillPortions: =0
+                                    Height: =If(App.Width < 600, 44, 40)
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                                    Width: =160
+                              - qText:
+                                  Control: Classic/TextInput
+                                  Properties:
+                                    HintText: ="Question"
+                                    HoverFill: =RGBA(255,255,255,1)
+                                    PressedFill: =RGBA(255,255,255,1)
+                                    Default: =""
+                                    Mode: =TextMode.SingleLine
+                                    Size: =11
+                                    Font: =Font.'Segoe UI'
+                                    BorderColor: =RGBA(213,220,224,1)
+                                    BorderThickness: =1
+                                    Color: =RGBA(31,31,31,1)
+                                    Fill: =RGBA(255,255,255,1)
+                                    HoverBorderColor: =RGBA(15,76,92,1)
+                                    FocusedBorderColor: =RGBA(15,76,92,1)
+                                    FocusedBorderThickness: =2
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    PaddingLeft: =12
+                                    FillPortions: =1
+                                    Height: =If(App.Width < 600, 44, 40)
+                                    LayoutMinWidth: =160
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                                    Width: =0
+                        - zqR28:
+                            Control: GroupContainer@1.3.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =If(true, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                              LayoutGap: =12
+                              PaddingTop: =0
+                              PaddingRight: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              Fill: =RGBA(0,0,0,0)
+                              LayoutAlignItems: =If(true, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
+                              LayoutJustifyContent: =LayoutJustifyContent.Start
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =If(true, 0 + 0 + Max(If(qEntryHead.Visible, qEntryHead.Height, 0), If(qExitHead.Visible, qExitHead.Height, 0)), 0 + 0 + Max(0, If(qEntryHead.Visible, qEntryHead.Height + 12, 0) + If(qExitHead.Visible, qExitHead.Height + 12, 0) - 12))
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                            Children:
+                              - qEntryHead:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="Entry checklist"
+                                    Size: =12
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(31,31,31,1)
+                                    FontWeight: =FontWeight.Semibold
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =true
+                                    AutoHeight: =true
+                                    FillPortions: =1
+                                    LayoutMinWidth: =160
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                              - qExitHead:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="Exit checklist"
+                                    Size: =12
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(31,31,31,1)
+                                    FontWeight: =FontWeight.Semibold
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =true
+                                    AutoHeight: =true
+                                    FillPortions: =1
+                                    LayoutMinWidth: =160
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                        - qEntryList:
+                            Control: Gallery@2.15.0
+                            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                            Properties:
+                              Items: =SortByColumns(Filter(AvenueChecklistQuestions, Active = true, Kind.Value = "Entry"), "SortOrder", SortOrder.Ascending)
+                              TemplateSize: =92
+                              Fill: =RGBA(0,0,0,0)
+                              BorderThickness: =0
+                              TemplatePadding: =0
+                              ShowScrollbar: =false
+                              TemplateFill: =If(ThisItem.IsSelected, RGBA(238,245,247,1), RGBA(0,0,0,0))
+                              Height: =CountRows(Self.AllItems) * (92)
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                            Children:
+                              - qEntryOrd:
+                                  Control: Classic/TextInput
+                                  Properties:
+                                    HintText: =""
+                                    HoverFill: =RGBA(255,255,255,1)
+                                    PressedFill: =RGBA(255,255,255,1)
+                                    Default: =Text(ThisItem.SortOrder)
+                                    Mode: =TextMode.SingleLine
+                                    Size: =11
+                                    Font: =Font.'Segoe UI'
+                                    BorderColor: =RGBA(213,220,224,1)
+                                    BorderThickness: =1
+                                    Color: =RGBA(31,31,31,1)
+                                    Fill: =RGBA(255,255,255,1)
+                                    HoverBorderColor: =RGBA(15,76,92,1)
+                                    FocusedBorderColor: =RGBA(15,76,92,1)
+                                    FocusedBorderThickness: =2
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    PaddingLeft: =12
+                                    Height: =36
+                                    Format: =TextFormat.Number
+                                    X: =8
+                                    Y: =6
+                                    Width: =Min(52, Parent.TemplateWidth - 20)
+                              - qEntryQ:
+                                  Control: Classic/TextInput
+                                  Properties:
+                                    HintText: =""
+                                    HoverFill: =RGBA(255,255,255,1)
+                                    PressedFill: =RGBA(255,255,255,1)
+                                    Default: =ThisItem.Question
+                                    Mode: =TextMode.MultiLine
+                                    Size: =11
+                                    Font: =Font.'Segoe UI'
+                                    BorderColor: =RGBA(213,220,224,1)
+                                    BorderThickness: =1
+                                    Color: =RGBA(31,31,31,1)
+                                    Fill: =RGBA(255,255,255,1)
+                                    HoverBorderColor: =RGBA(15,76,92,1)
+                                    FocusedBorderColor: =RGBA(15,76,92,1)
+                                    FocusedBorderThickness: =2
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    PaddingLeft: =12
+                                    Height: =44
+                                    X: =66
+                                    Y: =6
+                                    Width: =Min(340, Parent.TemplateWidth - 78)
+                              - qEntrySave:
+                                  Control: Classic/Button
+                                  Properties:
+                                    Text: ="Save"
+                                    OnSelect: |-
+                                      =If(IsBlank(Trim(qEntryQ.Text)) || !IsNumeric(qEntryOrd.Text), Notify("Enter the question and a number for its order.", NotificationType.Warning), IfError(Patch(AvenueChecklistQuestions, LookUp(AvenueChecklistQuestions, ID = ThisItem.ID), {Title: Left(Trim(qEntryQ.Text), 255), Question: Trim(qEntryQ.Text), SortOrder: Value(qEntryOrd.Text)}); Notify("Question saved.", NotificationType.Success), Notify("Could not save the question.", NotificationType.Error)))
+                                    Size: =10.5
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    DisabledFill: =RGBA(229,231,235,1)
+                                    DisabledColor: =RGBA(138,145,156,1)
+                                    DisabledBorderColor: =RGBA(229,231,235,1)
+                                    HoverColor: =RGBA(31,31,31,1)
+                                    RadiusTopLeft: =22
+                                    RadiusTopRight: =22
+                                    RadiusBottomLeft: =22
+                                    RadiusBottomRight: =22
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    Fill: =RGBA(201,162,77,1)
+                                    Color: =RGBA(31,31,31,1)
+                                    HoverFill: =RGBA(179,141,60,1)
+                                    PressedFill: =RGBA(179,141,60,1)
+                                    BorderThickness: =0
+                                    Width: =90
+                                    Height: =36
+                                    X: =66
+                                    Y: =54
+                              - qEntryRemove:
+                                  Control: Classic/Button
+                                  Properties:
+                                    Text: ="Remove"
+                                    OnSelect: |-
+                                      =IfError(Patch(AvenueChecklistQuestions, LookUp(AvenueChecklistQuestions, ID = ThisItem.ID), {Active: false}); Notify("Question removed (kept as inactive).", NotificationType.Information), Notify("Could not remove it.", NotificationType.Error))
+                                    Size: =10.5
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    DisabledFill: =RGBA(229,231,235,1)
+                                    DisabledColor: =RGBA(138,145,156,1)
+                                    DisabledBorderColor: =RGBA(229,231,235,1)
+                                    HoverColor: =RGBA(31,31,31,1)
+                                    RadiusTopLeft: =22
+                                    RadiusTopRight: =22
+                                    RadiusBottomLeft: =22
+                                    RadiusBottomRight: =22
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    Fill: =RGBA(201,162,77,1)
+                                    Color: =RGBA(31,31,31,1)
+                                    HoverFill: =RGBA(179,141,60,1)
+                                    PressedFill: =RGBA(179,141,60,1)
+                                    BorderThickness: =0
+                                    Width: =91
+                                    Height: =36
+                                    X: =166
+                                    Y: =54
+                              - qEntryListSep:
+                                  Control: Label
+                                  Properties:
+                                    Text: =""
+                                    X: =0
+                                    Y: =Parent.TemplateHeight - 1
+                                    Width: =Parent.TemplateWidth
+                                    Height: =1
+                                    Fill: =RGBA(230,235,238,1)
+                        - qExitList:
+                            Control: Gallery@2.15.0
+                            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                            Properties:
+                              Items: =SortByColumns(Filter(AvenueChecklistQuestions, Active = true, Kind.Value = "Exit"), "SortOrder", SortOrder.Ascending)
+                              TemplateSize: =92
+                              Fill: =RGBA(0,0,0,0)
+                              BorderThickness: =0
+                              TemplatePadding: =0
+                              ShowScrollbar: =false
+                              TemplateFill: =If(ThisItem.IsSelected, RGBA(238,245,247,1), RGBA(0,0,0,0))
+                              Height: =CountRows(Self.AllItems) * (92)
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                            Children:
+                              - qExitOrd:
+                                  Control: Classic/TextInput
+                                  Properties:
+                                    HintText: =""
+                                    HoverFill: =RGBA(255,255,255,1)
+                                    PressedFill: =RGBA(255,255,255,1)
+                                    Default: =Text(ThisItem.SortOrder)
+                                    Mode: =TextMode.SingleLine
+                                    Size: =11
+                                    Font: =Font.'Segoe UI'
+                                    BorderColor: =RGBA(213,220,224,1)
+                                    BorderThickness: =1
+                                    Color: =RGBA(31,31,31,1)
+                                    Fill: =RGBA(255,255,255,1)
+                                    HoverBorderColor: =RGBA(15,76,92,1)
+                                    FocusedBorderColor: =RGBA(15,76,92,1)
+                                    FocusedBorderThickness: =2
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    PaddingLeft: =12
+                                    Height: =36
+                                    Format: =TextFormat.Number
+                                    X: =8
+                                    Y: =6
+                                    Width: =Min(52, Parent.TemplateWidth - 20)
+                              - qExitQ:
+                                  Control: Classic/TextInput
+                                  Properties:
+                                    HintText: =""
+                                    HoverFill: =RGBA(255,255,255,1)
+                                    PressedFill: =RGBA(255,255,255,1)
+                                    Default: =ThisItem.Question
+                                    Mode: =TextMode.MultiLine
+                                    Size: =11
+                                    Font: =Font.'Segoe UI'
+                                    BorderColor: =RGBA(213,220,224,1)
+                                    BorderThickness: =1
+                                    Color: =RGBA(31,31,31,1)
+                                    Fill: =RGBA(255,255,255,1)
+                                    HoverBorderColor: =RGBA(15,76,92,1)
+                                    FocusedBorderColor: =RGBA(15,76,92,1)
+                                    FocusedBorderThickness: =2
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    PaddingLeft: =12
+                                    Height: =44
+                                    X: =66
+                                    Y: =6
+                                    Width: =Min(340, Parent.TemplateWidth - 78)
+                              - qExitSave:
+                                  Control: Classic/Button
+                                  Properties:
+                                    Text: ="Save"
+                                    OnSelect: |-
+                                      =If(IsBlank(Trim(qExitQ.Text)) || !IsNumeric(qExitOrd.Text), Notify("Enter the question and a number for its order.", NotificationType.Warning), IfError(Patch(AvenueChecklistQuestions, LookUp(AvenueChecklistQuestions, ID = ThisItem.ID), {Title: Left(Trim(qExitQ.Text), 255), Question: Trim(qExitQ.Text), SortOrder: Value(qExitOrd.Text)}); Notify("Question saved.", NotificationType.Success), Notify("Could not save the question.", NotificationType.Error)))
+                                    Size: =10.5
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    DisabledFill: =RGBA(229,231,235,1)
+                                    DisabledColor: =RGBA(138,145,156,1)
+                                    DisabledBorderColor: =RGBA(229,231,235,1)
+                                    HoverColor: =RGBA(31,31,31,1)
+                                    RadiusTopLeft: =22
+                                    RadiusTopRight: =22
+                                    RadiusBottomLeft: =22
+                                    RadiusBottomRight: =22
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    Fill: =RGBA(201,162,77,1)
+                                    Color: =RGBA(31,31,31,1)
+                                    HoverFill: =RGBA(179,141,60,1)
+                                    PressedFill: =RGBA(179,141,60,1)
+                                    BorderThickness: =0
+                                    Width: =90
+                                    Height: =36
+                                    X: =66
+                                    Y: =54
+                              - qExitRemove:
+                                  Control: Classic/Button
+                                  Properties:
+                                    Text: ="Remove"
+                                    OnSelect: |-
+                                      =IfError(Patch(AvenueChecklistQuestions, LookUp(AvenueChecklistQuestions, ID = ThisItem.ID), {Active: false}); Notify("Question removed (kept as inactive).", NotificationType.Information), Notify("Could not remove it.", NotificationType.Error))
+                                    Size: =10.5
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    DisabledFill: =RGBA(229,231,235,1)
+                                    DisabledColor: =RGBA(138,145,156,1)
+                                    DisabledBorderColor: =RGBA(229,231,235,1)
+                                    HoverColor: =RGBA(31,31,31,1)
+                                    RadiusTopLeft: =22
+                                    RadiusTopRight: =22
+                                    RadiusBottomLeft: =22
+                                    RadiusBottomRight: =22
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    Fill: =RGBA(201,162,77,1)
+                                    Color: =RGBA(31,31,31,1)
+                                    HoverFill: =RGBA(179,141,60,1)
+                                    PressedFill: =RGBA(179,141,60,1)
+                                    BorderThickness: =0
+                                    Width: =91
+                                    Height: =36
+                                    X: =166
+                                    Y: =54
+                              - qExitListSep:
+                                  Control: Label
+                                  Properties:
+                                    Text: =""
+                                    X: =0
+                                    Y: =Parent.TemplateHeight - 1
+                                    Width: =Parent.TemplateWidth
+                                    Height: =1
+                                    Fill: =RGBA(230,235,238,1)
+                        - zqR29:
+                            Control: GroupContainer@1.3.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =If(true, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                              LayoutGap: =12
+                              PaddingTop: =0
+                              PaddingRight: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              Fill: =RGBA(0,0,0,0)
+                              LayoutAlignItems: =If(true, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
+                              LayoutJustifyContent: =LayoutJustifyContent.Start
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =If(true, 0 + 0 + Max(If(qEntryListEmpty.Visible, qEntryListEmpty.Height, 0), If(qExitListEmpty.Visible, qExitListEmpty.Height, 0)), 0 + 0 + Max(0, If(qEntryListEmpty.Visible, qEntryListEmpty.Height + 12, 0) + If(qExitListEmpty.Visible, qExitListEmpty.Height + 12, 0) - 12))
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                            Children:
+                              - qEntryListEmpty:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="Nothing to show."
+                                    Size: =9.5
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(91,99,112,1)
+                                    FontWeight: =FontWeight.Normal
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =true
+                                    AutoHeight: =true
+                                    FillPortions: =1
+                                    LayoutMinWidth: =160
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                                    Visible: =CountRows(qEntryList.AllItems) = 0
+                              - qExitListEmpty:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="Nothing to show."
+                                    Size: =9.5
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(91,99,112,1)
+                                    FontWeight: =FontWeight.Normal
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =true
+                                    AutoHeight: =true
+                                    FillPortions: =1
+                                    LayoutMinWidth: =160
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                                    Visible: =CountRows(qExitList.AllItems) = 0
+                  - zqC33:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =12
+                        PaddingTop: =0
+                        PaddingRight: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutJustifyContent: =LayoutJustifyContent.Start
+                        DropShadow: =DropShadow.None
+                        FillPortions: =If(App.Width >= 900, 1, 0)
+                        Height: =0 + 0 + Max(0, If(zqR30.Visible, zqR30.Height + 12, 0) + If(zqH31.Visible, zqH31.Height + 12, 0) + If(qWellnessList.Visible, qWellnessList.Height + 12, 0) + If(qWellnessListEmpty.Visible, qWellnessListEmpty.Height + 12, 0) - 12)
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =If(App.Width >= 900, AlignInContainer.Start, AlignInContainer.Stretch)
+                      Children:
+                        - zqR30:
+                            Control: GroupContainer@1.3.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =If(true, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                              LayoutGap: =12
+                              PaddingTop: =0
+                              PaddingRight: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              Fill: =RGBA(0,0,0,0)
+                              LayoutAlignItems: =If(true, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
+                              LayoutJustifyContent: =LayoutJustifyContent.Start
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =If(true, 0 + 0 + Max(If(qOrder.Visible, qOrder.Height, 0), If(qAdd.Visible, qAdd.Height, 0)), 0 + 0 + Max(0, If(qOrder.Visible, qOrder.Height + 12, 0) + If(qAdd.Visible, qAdd.Height + 12, 0) - 12))
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                            Children:
+                              - qOrder:
+                                  Control: Classic/TextInput
+                                  Properties:
+                                    HintText: ="Order"
+                                    HoverFill: =RGBA(255,255,255,1)
+                                    PressedFill: =RGBA(255,255,255,1)
+                                    Default: ="1"
+                                    Mode: =TextMode.SingleLine
+                                    Size: =11
+                                    Font: =Font.'Segoe UI'
+                                    BorderColor: =RGBA(213,220,224,1)
+                                    BorderThickness: =1
+                                    Color: =RGBA(31,31,31,1)
+                                    Fill: =RGBA(255,255,255,1)
+                                    HoverBorderColor: =RGBA(15,76,92,1)
+                                    FocusedBorderColor: =RGBA(15,76,92,1)
+                                    FocusedBorderThickness: =2
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    PaddingLeft: =12
+                                    FillPortions: =0
+                                    Height: =If(App.Width < 600, 44, 40)
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                                    Format: =TextFormat.Number
+                                    Width: =90
+                              - qAdd:
+                                  Control: Classic/Button
+                                  Properties:
+                                    Text: ="Add question"
+                                    OnSelect: |-
+                                      =If(IsBlank(Trim(qText.Text)), Notify("Enter the question.", NotificationType.Warning), Patch(AvenueChecklistQuestions, Defaults(AvenueChecklistQuestions), {Title: Left(Trim(qText.Text), 255), FacilityId: "flavors-hyattsville", Kind: {Value: qKind.Selected.Value}, Question: Trim(qText.Text), SortOrder: Value(qOrder.Text), Active: true}); Reset(qText); Notify("Question added.", NotificationType.Success))
+                                    Size: =10.5
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    DisabledFill: =RGBA(229,231,235,1)
+                                    DisabledColor: =RGBA(138,145,156,1)
+                                    DisabledBorderColor: =RGBA(229,231,235,1)
+                                    HoverColor: =RGBA(31,31,31,1)
+                                    RadiusTopLeft: =22
+                                    RadiusTopRight: =22
+                                    RadiusBottomLeft: =22
+                                    RadiusBottomRight: =22
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    Fill: =RGBA(201,162,77,1)
+                                    Color: =RGBA(31,31,31,1)
+                                    HoverFill: =RGBA(179,141,60,1)
+                                    PressedFill: =RGBA(179,141,60,1)
+                                    BorderThickness: =0
+                                    FillPortions: =0
+                                    Width: =Min(141, Parent.Width)
+                                    Height: =If(App.Width < 600, 44, 40)
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                        - zqH31:
+                            Control: GroupContainer@1.3.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =0
+                              PaddingTop: =12
+                              PaddingRight: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              Fill: =RGBA(0,0,0,0)
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutJustifyContent: =LayoutJustifyContent.Start
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =12 + 0 + Max(0, If(qWellnessHead.Visible, qWellnessHead.Height + 0, 0) - 0)
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                            Children:
+                              - qWellnessHead:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="Wellness checklist"
+                                    Size: =12
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(31,31,31,1)
+                                    FontWeight: =FontWeight.Semibold
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =true
+                                    AutoHeight: =true
+                                    FillPortions: =0
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                        - qWellnessList:
+                            Control: Gallery@2.15.0
+                            Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                            Properties:
+                              Items: =SortByColumns(Filter(AvenueChecklistQuestions, Active = true, Kind.Value = "Wellness"), "SortOrder", SortOrder.Ascending)
+                              TemplateSize: =92
+                              Fill: =RGBA(0,0,0,0)
+                              BorderThickness: =0
+                              TemplatePadding: =0
+                              ShowScrollbar: =false
+                              TemplateFill: =If(ThisItem.IsSelected, RGBA(238,245,247,1), RGBA(0,0,0,0))
+                              Height: =CountRows(Self.AllItems) * (92)
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                            Children:
+                              - qWellnessOrd:
+                                  Control: Classic/TextInput
+                                  Properties:
+                                    HintText: =""
+                                    HoverFill: =RGBA(255,255,255,1)
+                                    PressedFill: =RGBA(255,255,255,1)
+                                    Default: =Text(ThisItem.SortOrder)
+                                    Mode: =TextMode.SingleLine
+                                    Size: =11
+                                    Font: =Font.'Segoe UI'
+                                    BorderColor: =RGBA(213,220,224,1)
+                                    BorderThickness: =1
+                                    Color: =RGBA(31,31,31,1)
+                                    Fill: =RGBA(255,255,255,1)
+                                    HoverBorderColor: =RGBA(15,76,92,1)
+                                    FocusedBorderColor: =RGBA(15,76,92,1)
+                                    FocusedBorderThickness: =2
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    PaddingLeft: =12
+                                    Height: =36
+                                    Format: =TextFormat.Number
+                                    X: =8
+                                    Y: =6
+                                    Width: =Min(52, Parent.TemplateWidth - 20)
+                              - qWellnessQ:
+                                  Control: Classic/TextInput
+                                  Properties:
+                                    HintText: =""
+                                    HoverFill: =RGBA(255,255,255,1)
+                                    PressedFill: =RGBA(255,255,255,1)
+                                    Default: =ThisItem.Question
+                                    Mode: =TextMode.MultiLine
+                                    Size: =11
+                                    Font: =Font.'Segoe UI'
+                                    BorderColor: =RGBA(213,220,224,1)
+                                    BorderThickness: =1
+                                    Color: =RGBA(31,31,31,1)
+                                    Fill: =RGBA(255,255,255,1)
+                                    HoverBorderColor: =RGBA(15,76,92,1)
+                                    FocusedBorderColor: =RGBA(15,76,92,1)
+                                    FocusedBorderThickness: =2
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
+                                    PaddingLeft: =12
+                                    Height: =44
+                                    X: =66
+                                    Y: =6
+                                    Width: =Min(340, Parent.TemplateWidth - 78)
+                              - qWellnessSave:
+                                  Control: Classic/Button
+                                  Properties:
+                                    Text: ="Save"
+                                    OnSelect: |-
+                                      =If(IsBlank(Trim(qWellnessQ.Text)) || !IsNumeric(qWellnessOrd.Text), Notify("Enter the question and a number for its order.", NotificationType.Warning), IfError(Patch(AvenueChecklistQuestions, LookUp(AvenueChecklistQuestions, ID = ThisItem.ID), {Title: Left(Trim(qWellnessQ.Text), 255), Question: Trim(qWellnessQ.Text), SortOrder: Value(qWellnessOrd.Text)}); Notify("Question saved.", NotificationType.Success), Notify("Could not save the question.", NotificationType.Error)))
+                                    Size: =10.5
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    DisabledFill: =RGBA(229,231,235,1)
+                                    DisabledColor: =RGBA(138,145,156,1)
+                                    DisabledBorderColor: =RGBA(229,231,235,1)
+                                    HoverColor: =RGBA(31,31,31,1)
+                                    RadiusTopLeft: =22
+                                    RadiusTopRight: =22
+                                    RadiusBottomLeft: =22
+                                    RadiusBottomRight: =22
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    Fill: =RGBA(201,162,77,1)
+                                    Color: =RGBA(31,31,31,1)
+                                    HoverFill: =RGBA(179,141,60,1)
+                                    PressedFill: =RGBA(179,141,60,1)
+                                    BorderThickness: =0
+                                    Width: =90
+                                    Height: =36
+                                    X: =66
+                                    Y: =54
+                              - qWellnessRemove:
+                                  Control: Classic/Button
+                                  Properties:
+                                    Text: ="Remove"
+                                    OnSelect: |-
+                                      =IfError(Patch(AvenueChecklistQuestions, LookUp(AvenueChecklistQuestions, ID = ThisItem.ID), {Active: false}); Notify("Question removed (kept as inactive).", NotificationType.Information), Notify("Could not remove it.", NotificationType.Error))
+                                    Size: =10.5
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    DisabledFill: =RGBA(229,231,235,1)
+                                    DisabledColor: =RGBA(138,145,156,1)
+                                    DisabledBorderColor: =RGBA(229,231,235,1)
+                                    HoverColor: =RGBA(31,31,31,1)
+                                    RadiusTopLeft: =22
+                                    RadiusTopRight: =22
+                                    RadiusBottomLeft: =22
+                                    RadiusBottomRight: =22
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    Fill: =RGBA(201,162,77,1)
+                                    Color: =RGBA(31,31,31,1)
+                                    HoverFill: =RGBA(179,141,60,1)
+                                    PressedFill: =RGBA(179,141,60,1)
+                                    BorderThickness: =0
+                                    Width: =91
+                                    Height: =36
+                                    X: =166
+                                    Y: =54
+                              - qWellnessListSep:
+                                  Control: Label
+                                  Properties:
+                                    Text: =""
+                                    X: =0
+                                    Y: =Parent.TemplateHeight - 1
+                                    Width: =Parent.TemplateWidth
+                                    Height: =1
+                                    Fill: =RGBA(230,235,238,1)
+                        - qWellnessListEmpty:
+                            Control: Label
+                            Properties:
+                              Text: ="Nothing to show."
+                              Size: =9.5
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(91,99,112,1)
+                              FontWeight: =FontWeight.Normal
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                              Visible: =CountRows(qWellnessList.AllItems) = 0
+      - zqBotLine:
+          Control: Label
+          Properties:
+            Text: =""
+            Fill: =RGBA(230,235,238,1)
+            PaddingTop: =0
+            PaddingBottom: =0
+            FillPortions: =0
+            Height: =1
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.SetByContainer
+            Visible: =App.Width < 1024
+      - zqBot:
+          Control: GroupContainer@1.3.0
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =0
+            PaddingTop: =0
+            PaddingRight: =0
+            PaddingBottom: =0
+            PaddingLeft: =0
+            Fill: =RGBA(255,255,255,1)
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutJustifyContent: =LayoutJustifyContent.Start
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            Height: =56
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            AlignInContainer: =AlignInContainer.SetByContainer
+            Visible: =App.Width < 1024
+          Children:
+            - zqBotDashboard:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =2
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  Height: =56
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - zqBotIDashboard:
+                      Control: Image
+                      Properties:
+                        Image: ="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2020%2020%27%3E%3Cpath%20d%3D%27M8.9975%202.38811C9.56767%201.87584%2010.4323%201.87584%2011.0025%202.38811L16.5025%207.32965C16.8191%207.61414%2017%208.01977%2017%208.44544V15.4996C17%2016.328%2016.3284%2016.9996%2015.5%2016.9996H13C12.1716%2016.9996%2011.5%2016.328%2011.5%2015.4996V11.9996C11.5%2011.7234%2011.2761%2011.4996%2011%2011.4996H9C8.72386%2011.4996%208.5%2011.7234%208.5%2011.9996V15.4996C8.5%2016.328%207.82843%2016.9996%207%2016.9996H4.5C3.67157%2016.9996%203%2016.328%203%2015.4996V8.44544C3%208.01977%203.18086%207.61414%203.4975%207.32965L8.9975%202.38811ZM10.3342%203.13197C10.1441%202.96122%209.85589%202.96122%209.66583%203.13197L4.16583%208.07351C4.06029%208.16834%204%208.30355%204%208.44544V15.4996C4%2015.7757%204.22386%2015.9996%204.5%2015.9996H7C7.27614%2015.9996%207.5%2015.7757%207.5%2015.4996V11.9996C7.5%2011.1711%208.17157%2010.4996%209%2010.4996H11C11.8284%2010.4996%2012.5%2011.1711%2012.5%2011.9996V15.4996C12.5%2015.7757%2012.7239%2015.9996%2013%2015.9996H15.5C15.7761%2015.9996%2016%2015.7757%2016%2015.4996V8.44544C16%208.30355%2015.9397%208.16834%2015.8342%208.07351L10.3342%203.13197Z%27%20fill%3D%27%235B6370%27%2F%3E%3C%2Fsvg%3E"
+                        ImagePosition: =ImagePosition.Fit
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Navigate(Screen3)
+                        FillPortions: =0
+                        Width: =22
+                        Height: =22
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                  - zqBotTDashboard:
+                      Control: Label
+                      Properties:
+                        Text: ="Home"
+                        Size: =8.25
+                        Font: =Font.'Segoe UI'
+                        Color: =RGBA(91,99,112,1)
+                        FontWeight: =FontWeight.Normal
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        VerticalAlign: =VerticalAlign.Middle
+                        Wrap: =false
+                        Height: =16
+                        Align: =Align.Center
+                        OnSelect: =Navigate(Screen3)
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+            - zqBotBookings:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =2
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  Height: =56
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - zqBotIBookings:
+                      Control: Image
+                      Properties:
+                        Image: ="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2020%2020%27%3E%3Cpath%20d%3D%27M7%2011C7.55228%2011%208%2010.5523%208%2010C8%209.44771%207.55228%209%207%209C6.44772%209%206%209.44771%206%2010C6%2010.5523%206.44772%2011%207%2011ZM8%2013C8%2013.5523%207.55228%2014%207%2014C6.44772%2014%206%2013.5523%206%2013C6%2012.4477%206.44772%2012%207%2012C7.55228%2012%208%2012.4477%208%2013ZM10%2011C10.5523%2011%2011%2010.5523%2011%2010C11%209.44771%2010.5523%209%2010%209C9.44771%209%209%209.44771%209%2010C9%2010.5523%209.44771%2011%2010%2011ZM11%2013C11%2013.5523%2010.5523%2014%2010%2014C9.44771%2014%209%2013.5523%209%2013C9%2012.4477%209.44771%2012%2010%2012C10.5523%2012%2011%2012.4477%2011%2013ZM13%2011C13.5523%2011%2014%2010.5523%2014%2010C14%209.44771%2013.5523%209%2013%209C12.4477%209%2012%209.44771%2012%2010C12%2010.5523%2012.4477%2011%2013%2011ZM17%205.5C17%204.11929%2015.8807%203%2014.5%203H5.5C4.11929%203%203%204.11929%203%205.5V14.5C3%2015.8807%204.11929%2017%205.5%2017H14.5C15.8807%2017%2017%2015.8807%2017%2014.5V5.5ZM4%207H16V14.5C16%2015.3284%2015.3284%2016%2014.5%2016H5.5C4.67157%2016%204%2015.3284%204%2014.5V7ZM5.5%204H14.5C15.3284%204%2016%204.67157%2016%205.5V6H4V5.5C4%204.67157%204.67157%204%205.5%204Z%27%20fill%3D%27%235B6370%27%2F%3E%3C%2Fsvg%3E"
+                        ImagePosition: =ImagePosition.Fit
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Navigate(Screen1)
+                        FillPortions: =0
+                        Width: =22
+                        Height: =22
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                  - zqBotTBookings:
+                      Control: Label
+                      Properties:
+                        Text: ="Bookings"
+                        Size: =8.25
+                        Font: =Font.'Segoe UI'
+                        Color: =RGBA(91,99,112,1)
+                        FontWeight: =FontWeight.Normal
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        VerticalAlign: =VerticalAlign.Middle
+                        Wrap: =false
+                        Height: =16
+                        Align: =Align.Center
+                        OnSelect: =Navigate(Screen1)
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+            - zqBotMembers:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =2
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  Height: =56
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - zqBotIMembers:
+                      Control: Image
+                      Properties:
+                        Image: ="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2020%2020%27%3E%3Cpath%20d%3D%27M4.5%206.75C4.5%205.50736%205.50736%204.5%206.75%204.5C7.99264%204.5%209%205.50736%209%206.75C9%207.99264%207.99264%209%206.75%209C5.50736%209%204.5%207.99264%204.5%206.75ZM6.75%203.5C4.95507%203.5%203.5%204.95507%203.5%206.75C3.5%208.54493%204.95507%2010%206.75%2010C8.54493%2010%2010%208.54493%2010%206.75C10%204.95507%208.54493%203.5%206.75%203.5ZM12.4368%2015.1453C12.9748%2015.3644%2013.6518%2015.5%2014.4995%2015.5C16.381%2015.5%2017.4213%2014.8322%2017.9689%2014.0656C18.2335%2013.6953%2018.3653%2013.3257%2018.4313%2013.0486C18.4644%2012.9096%2018.4814%2012.7919%2018.4901%2012.706C18.4945%2012.663%2018.4969%2012.6277%2018.4981%2012.6013C18.4987%2012.5881%2018.4991%2012.5771%2018.4993%2012.5685L18.4995%2012.5574L18.4995%2012.5533L18.4995%2012.5515L18.4995%2012.55V12.5C18.4995%2011.6716%2017.828%2011%2016.9995%2011H12.3711C12.6102%2011.2895%2012.7912%2011.6288%2012.8962%2012H16.9995C17.2757%2012%2017.4995%2012.2239%2017.4995%2012.5V12.5462L17.4993%2012.5537C17.4988%2012.5633%2017.4977%2012.5806%2017.4953%2012.6045C17.4904%2012.6526%2017.48%2012.7263%2017.4585%2012.817C17.4151%2012.9993%2017.3281%2013.2422%2017.1552%2013.4844C16.8277%2013.9428%2016.1181%2014.5%2014.4995%2014.5C13.7679%2014.5%2013.222%2014.3862%2012.8132%2014.219C12.7312%2014.4984%2012.6116%2014.8153%2012.4368%2015.1453ZM1.5%2013C1.5%2011.8954%202.39543%2011%203.5%2011H10C11.1046%2011%2012%2011.8954%2012%2013V13.0625L12%2013.064L12%2013.0658L12%2013.0705L11.9997%2013.0835C11.9995%2013.0938%2011.9991%2013.1074%2011.9983%2013.1241C11.9968%2013.1574%2011.9939%2013.2031%2011.9883%2013.2593C11.9772%2013.3716%2011.9555%2013.5272%2011.913%2013.7118C11.8282%2014.08%2011.6586%2014.5719%2011.3176%2015.0655C10.6166%2016.0801%209.26315%2017%206.75%2017C4.23685%2017%202.8834%2016.0801%202.18238%2015.0655C1.8414%2014.5719%201.67175%2014.08%201.58697%2013.7118C1.54446%2013.5272%201.52278%2013.3716%201.5117%2013.2593C1.50614%2013.2031%201.50322%2013.1574%201.50169%2013.1241C1.50092%2013.1074%201.5005%2013.0938%201.50027%2013.0835L1.50005%2013.0705L1.50001%2013.0658L1.5%2013.064L1.5%2013.0625V13ZM2.5%2013.0602L2.50002%2013.0612L2.50063%2013.0781C2.50141%2013.0951%202.50313%2013.1233%202.50686%2013.1611C2.51433%2013.2368%202.52976%2013.3497%202.56146%2013.4874C2.62512%2013.7638%202.75235%2014.1312%203.00512%2014.497C3.4916%2015.2012%204.51315%2016%206.75%2016C8.98685%2016%2010.0084%2015.2012%2010.4949%2014.497C10.7477%2014.1312%2010.8749%2013.7638%2010.9385%2013.4874C10.9702%2013.3497%2010.9857%2013.2368%2010.9931%2013.1611C10.9969%2013.1233%2010.9986%2013.0951%2010.9994%2013.0781L11%2013.0612L11%2013.0602V13C11%2012.4477%2010.5523%2012%2010%2012H3.5C2.94772%2012%202.5%2012.4477%202.5%2013V13.0602ZM13%207.5C13%206.67157%2013.6716%206%2014.5%206C15.3284%206%2016%206.67157%2016%207.5C16%208.32843%2015.3284%209%2014.5%209C13.6716%209%2013%208.32843%2013%207.5ZM14.5%205C13.1193%205%2012%206.11929%2012%207.5C12%208.88071%2013.1193%2010%2014.5%2010C15.8807%2010%2017%208.88071%2017%207.5C17%206.11929%2015.8807%205%2014.5%205Z%27%20fill%3D%27%230F4C5C%27%2F%3E%3C%2Fsvg%3E"
+                        ImagePosition: =ImagePosition.Fit
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Navigate(Screen8)
+                        FillPortions: =0
+                        Width: =22
+                        Height: =22
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                  - zqBotTMembers:
+                      Control: Label
+                      Properties:
+                        Text: ="Members"
+                        Size: =8.25
+                        Font: =Font.'Segoe UI'
+                        Color: =RGBA(15,76,92,1)
+                        FontWeight: =FontWeight.Semibold
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        VerticalAlign: =VerticalAlign.Middle
+                        Wrap: =false
+                        Height: =16
+                        Align: =Align.Center
+                        OnSelect: =Navigate(Screen8)
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+            - zqBotNotices:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =2
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  Height: =56
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - zqBotINotices:
+                      Control: Image
+                      Properties:
+                        Image: ="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2020%2020%27%3E%3Cpath%20d%3D%27M18%204.8016C18%203.81605%2017.0658%203.09831%2016.1135%203.35225L3.11351%206.81891C2.45688%206.99402%202%207.58869%202%208.26827V10.7792C2%2011.4249%202.41315%2011.9981%203.02566%2012.2023L5%2012.8604V13.75C5%2015.5449%206.45507%2017%208.25%2017C9.62112%2017%2010.7932%2016.1513%2011.2709%2014.9507L16.0257%2016.5356C16.997%2016.8594%2018%2016.1364%2018%2015.1126V4.8016ZM10.32%2014.6337C9.97657%2015.437%209.17866%2016%208.25%2016C7.00736%2016%206%2014.9926%206%2013.75V13.1937L10.32%2014.6337ZM16.3712%204.31848C16.6886%204.23384%2017%204.47309%2017%204.8016V15.1126C17%2015.4538%2016.6657%2015.6948%2016.3419%2015.5869L3.34189%2011.2536C3.13771%2011.1855%203%2010.9944%203%2010.7792V8.26827C3%208.04174%203.15229%207.84352%203.37117%207.78515L16.3712%204.31848Z%27%20fill%3D%27%235B6370%27%2F%3E%3C%2Fsvg%3E"
+                        ImagePosition: =ImagePosition.Fit
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Navigate(Screen6)
+                        FillPortions: =0
+                        Width: =22
+                        Height: =22
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                  - zqBotTNotices:
+                      Control: Label
+                      Properties:
+                        Text: ="Notices"
+                        Size: =8.25
+                        Font: =Font.'Segoe UI'
+                        Color: =RGBA(91,99,112,1)
+                        FontWeight: =FontWeight.Normal
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        VerticalAlign: =VerticalAlign.Middle
+                        Wrap: =false
+                        Height: =16
+                        Align: =Align.Center
+                        OnSelect: =Navigate(Screen6)
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+            - zqBotSetup:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =2
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  Height: =56
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - zqBotISetup:
+                      Control: Image
+                      Properties:
+                        Image: ="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2020%2020%27%3E%3Cpath%20d%3D%27M1.91099%207.38266C2.28028%206.24053%202.88863%205.19213%203.69133%204.30364C3.82707%204.15339%204.04002%204.09984%204.23069%204.16802L6.14897%204.85392C6.66905%205.03977%207.24131%204.76883%207.42716%204.24875C7.44544%204.19762%207.45952%204.14507%207.46925%204.09173L7.83471%202.08573C7.87104%201.88627%208.02422%201.7285%208.22251%201.6863C8.8027%201.5628%209.39758%201.5%2010.0003%201.5C10.6026%201.5%2011.1971%201.56273%2011.7769%201.68607C11.9752%201.72824%2012.1284%201.88591%2012.1648%202.08529L12.5313%204.09165C12.6303%204.63497%2013.1511%204.9951%2013.6944%204.89601C13.7479%204.88627%2013.8004%204.87219%2013.8515%204.85395L15.7698%204.16802C15.9605%204.09984%2016.1734%204.15339%2016.3092%204.30364C17.1119%205.19213%2017.7202%206.24053%2018.0895%207.38266C18.1518%207.57534%2018.0918%207.78658%2017.9374%207.91764L16.3825%209.23773C15.9615%209.5952%2015.9101%2010.2263%2016.2675%2010.6473C16.3027%2010.6887%2016.3411%2010.7271%2016.3825%2010.7623L17.9374%2012.0824C18.0918%2012.2134%2018.1518%2012.4247%2018.0895%2012.6173C17.7202%2013.7595%2017.1119%2014.8079%2016.3092%2015.6964C16.1734%2015.8466%2015.9605%2015.9002%2015.7698%2015.832L13.8515%2015.1461C13.3315%2014.9602%2012.7592%2015.2312%2012.5733%2015.7512C12.5551%2015.8024%2012.541%2015.8549%2012.5312%2015.9085L12.1648%2017.9147C12.1284%2018.1141%2011.9752%2018.2718%2011.7769%2018.3139C11.1971%2018.4373%2010.6026%2018.5%2010.0003%2018.5C9.39758%2018.5%208.8027%2018.4372%208.22251%2018.3137C8.02422%2018.2715%207.87104%2018.1137%207.83471%2017.9143L7.46926%2015.9084C7.37018%2015.365%206.8494%2015.0049%206.30608%2015.104C6.25265%2015.1137%206.20011%2015.1278%206.14906%2015.1461L4.23069%2015.832C4.04002%2015.9002%203.82707%2015.8466%203.69133%2015.6964C2.88863%2014.8079%202.28028%2013.7595%201.91099%2012.6173C1.84869%2012.4247%201.90876%2012.2134%202.06313%2012.0824L3.61798%2010.7623C4.03897%2010.4048%204.09046%209.77373%203.73299%209.35274C3.69784%209.31135%203.65937%209.27288%203.618%209.23775L2.06313%207.91764C1.90876%207.78658%201.84869%207.57534%201.91099%207.38266ZM2.97154%207.37709L4.26523%208.47546C4.34803%208.54576%204.42496%208.62269%204.49526%208.70548C5.2102%209.54746%205.10721%2010.8096%204.26521%2011.5246L2.97154%2012.6229C3.26359%2013.4051%203.68504%2014.1322%204.21648%2014.7751L5.81246%2014.2044C5.91473%2014.1679%206.01982%2014.1397%206.12667%2014.1202C7.21332%2013.922%208.25487%2014.6423%208.45305%2015.729L8.75702%2017.3975C9.16489%2017.4655%209.58024%2017.5%2010.0003%2017.5C10.42%2017.5%2010.8351%2017.4656%2011.2427%2017.3976L11.5475%2015.7289C11.567%2015.6221%2011.5951%2015.517%2011.6317%2015.4147C12.0034%2014.3746%2013.1479%2013.8327%2014.1881%2014.2044L15.784%2014.7751C16.3155%2014.1322%2016.7369%2013.4051%2017.029%2012.6229L15.7353%2011.5245C15.6525%2011.4542%2015.5756%2011.3773%2015.5053%2011.2945C14.7903%2010.4525%2014.8933%209.1904%2015.7353%208.47544L17.029%207.37709C16.7369%206.59486%2016.3155%205.86783%2015.784%205.22494L14.1881%205.79559C14.0858%205.83214%2013.9807%205.8603%2013.8738%205.87979C12.7872%206.07796%2011.7456%205.3577%2011.5475%204.27119L11.2427%202.60235C10.8351%202.53443%2010.42%202.5%2010.0003%202.5C9.58024%202.5%209.16489%202.53448%208.75702%202.60249L8.45304%204.27105C8.43355%204.37791%208.40539%204.48299%208.36884%204.58527C7.99714%205.62542%206.8526%206.1673%205.81237%205.79556L4.21648%205.22494C3.68504%205.86783%203.26359%206.59486%202.97154%207.37709ZM7.50026%2010C7.50026%208.61929%208.61954%207.5%2010.0003%207.5C11.381%207.5%2012.5003%208.61929%2012.5003%2010C12.5003%2011.3807%2011.381%2012.5%2010.0003%2012.5C8.61954%2012.5%207.50026%2011.3807%207.50026%2010ZM8.50026%2010C8.50026%2010.8284%209.17183%2011.5%2010.0003%2011.5C10.8287%2011.5%2011.5003%2010.8284%2011.5003%2010C11.5003%209.17157%2010.8287%208.5%2010.0003%208.5C9.17183%208.5%208.50026%209.17157%208.50026%2010Z%27%20fill%3D%27%235B6370%27%2F%3E%3C%2Fsvg%3E"
+                        ImagePosition: =ImagePosition.Fit
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Navigate(Screen11)
+                        FillPortions: =0
+                        Width: =22
+                        Height: =22
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                  - zqBotTSetup:
+                      Control: Label
+                      Properties:
+                        Text: ="Setup"
+                        Size: =8.25
+                        Font: =Font.'Segoe UI'
+                        Color: =RGBA(91,99,112,1)
+                        FontWeight: =FontWeight.Normal
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        VerticalAlign: =VerticalAlign.Middle
+                        Wrap: =false
+                        Height: =16
+                        Align: =Align.Center
+                        OnSelect: =Navigate(Screen11)
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+            - zqBotMore:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =2
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  Height: =56
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - zqBotIMore:
+                      Control: Image
+                      Properties:
+                        Image: ="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2020%2020%27%3E%3Cpath%20d%3D%27M4.5%2017.0009C3.7203%2017.0009%203.07955%2016.406%203.00687%2015.6454L3%2015.5009V4.50092C3%203.72122%203.59489%203.08047%204.35554%203.00778L4.5%203.00092H9C9.7797%203.00092%2010.4204%203.5958%2010.4931%204.35646L10.5%204.50092V4.75534L12.6886%202.48609C13.2276%201.92691%2014.0959%201.8766%2014.6956%202.34798L14.8118%202.44922L17.5694%205.17386C18.1219%205.71976%2018.1614%206.5886%2017.68%207.18505L17.5767%207.30053L15.266%209.50034L15.5%209.50092C16.2797%209.50092%2016.9204%2010.0958%2016.9931%2010.8565L17%2011.0009V15.5009C17%2016.2806%2016.4051%2016.9214%2015.6445%2016.994L15.5%2017.0009H4.5ZM9.5%2010.5009H4V15.5009C4%2015.7157%204.13542%2015.8988%204.32553%2015.9696L4.41012%2015.9929L4.5%2016.0009H9.5V10.5009ZM15.5%2010.5009H10.5V16.0009H15.5C15.7455%2016.0009%2015.9496%2015.824%2015.9919%2015.5908L16%2015.5009V11.0009C16%2010.7555%2015.8231%2010.5513%2015.5899%2010.509L15.5%2010.5009ZM10.5%207.71034V9.50034H12.29L10.5%207.71034ZM9%204.00092H4.5C4.25454%204.00092%204.05039%204.17779%204.00806%204.41104L4%204.50092V9.50092H9.5V4.50092C9.5%204.28614%209.36458%204.10299%209.17447%204.0322L9.08988%204.00897L9%204.00092ZM14.1222%203.17357C13.9396%202.99744%2013.6692%202.98247%2013.4768%203.12096L13.4086%203.18007L10.7926%205.89421C10.6271%206.06592%2010.6086%206.32593%2010.7356%206.51736L10.799%206.59475L13.4147%209.21046C13.5826%209.37838%2013.8409%209.40226%2014.0345%209.28022L14.1131%209.21898L16.8708%206.59231C17.0433%206.4177%2017.061%206.14817%2016.9248%205.95411L16.8665%205.88521L14.1222%203.17357Z%27%20fill%3D%27%235B6370%27%2F%3E%3C%2Fsvg%3E"
+                        ImagePosition: =ImagePosition.Fit
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        OnSelect: =Navigate(Screen12)
+                        FillPortions: =0
+                        Width: =22
+                        Height: =22
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                  - zqBotTMore:
+                      Control: Label
+                      Properties:
+                        Text: ="More"
+                        Size: =8.25
+                        Font: =Font.'Segoe UI'
+                        Color: =RGBA(91,99,112,1)
+                        FontWeight: =FontWeight.Normal
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        VerticalAlign: =VerticalAlign.Middle
+                        Wrap: =false
+                        Height: =16
+                        Align: =Align.Center
+                        OnSelect: =Navigate(Screen12)
+                        FillPortions: =0
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.Stretch
+- tm_checklist:
+    Control: Timer
+    Properties:
+      Duration: =420
+      AutoStart: =true
+      Repeat: =false
+      Visible: =false
+      X: =0
+      Y: =28
+      Width: =10
+      Height: =10
