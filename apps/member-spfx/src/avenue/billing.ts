@@ -27,9 +27,9 @@ export interface IInvoice {
   pdfUrl?: string;
 }
 
-/** Pilot preview: no one pays yet (STR-06, client decision pending). Join and Billing keep their screens but never ask for a Stripe page.
- * Set to false once the client approves the demonstrated Stripe test-mode flow. */
-export const MOCK_PAYMENTS: boolean = true;
+/** true = UI-only mock payment (Join and Billing never ask the host). false = the real Join path (host request; the facility
+ * switches decide whether a payment is needed; Stripe stays in test mode, STR-06). Live and staging both use false since 2 Dec 2026. */
+export const MOCK_PAYMENTS: boolean = false;
 
 /** Stripe still runs in test mode (STR-06). One short notice per payments screen; set to false at live go-live. */
 export const PAYMENTS_TEST_MODE: boolean = true;
