@@ -1,11 +1,18 @@
 # Changelog
 
+## 2 Dec 2026: member portal completion pass (staging 1.17.20.0, live 2.27.0.0)
+- CHK-06: the Leaving (exit) checklist offers "Need more time? Ask Flavors to extend instead of leaving." with an Extend button that opens the existing extension request for that booking in My bookings. Asking never extends by itself (BKG-08 approval); the overdue-exit flow still flags a missing exit. 3 new tests in `CheckInView.test.tsx` (585 pass in the staging build).
+- Staging 1.17.20.0 uploaded (Overwrite) and deployed as TDDAdmin: AppCatalogVersion 1.17.20.0, file label 107.0 (rollback label 105.0 = 1.17.18.0); page loads bundle `avenue-portal-web-part_8cce8a16d3dd9efb08c3.js` after one reload. Seen on screen as TDDAdmin on the started booking (Wed 2 Dec 7:30 PM): Extend row above the 35-item exit checklist at 1470 px, 768 px and 390 px (same-origin iframe; no horizontal scroll, button 44 px); Extend opens "Extend your booking" for that booking; closed without sending.
+- Re-triage against the client sheet (19 Nov): BKG-15, BKG-16, BKG-17 and CMP-01 already built with the client's answers, now Done. Decisions doc rows Q-04, Q-07, Q-11, Q-22, Q-25, Q-M1 annotated with what the sheet answers and what is still open; Q-E3 closed (ledger already in facility time).
+- Developer decision 2 Dec: no rollover of plan hours for anyone, new members included. No rollover logic existed; one code comment updated.
+- Live version raised to 2.27.0.0 (`config/package-solution.json`, `package.json`).
+
 ## 2 Dec 2026: live member portal now equals staging (2.26.0.0), branches main = live, v1 = staging
 - On the developer's word the live page (Member-portal.aspx) got the staging portal: source of staging 1.17.18.0 built as live. Parity: live used to keep the UI-only mock payment and hide support attachments; both are now source defaults (real Join path, attachments on), so staging and live differ only in ids/names/version.
 - Branches: all work committed on `v1` (tag `staging-1.17.18.0`), merged into `main` (live). Release model in DEPLOYMENT_AND_OPERATIONS.md.
 - Auto-update after a deploy (developer request): SharePoint's own service worker served the old page for about 4 minutes after each deploy. New `src/avenue/freshness.ts` checks the component registry on load and reloads once onto a newer version (guarded, never downgrades). Seen in TDDAdmin's normal browser profile, plain URL, no clearing: the 2.26 deploy reached the page after one automatic reload; a second load within the guard minute still showed the old build. 582 tests.
 - Deployed as TDDAdmin to the live App Catalog entry: 2.19.0.0 -> 2.23.0.0 -> 2.24.0.0 -> 2.25.0.0 -> 2.26.0.0 (2.24 added the check; 2.25 limited reloads to one per minute; 2.26 compares versions because the registry lags a minute or two after a deploy). Staging entry untouched (1.17.18.0). Rollback labels for `AppCatalog/member-spfx.sppkg`: 140.0 = 2.19.0.0, 142.0 = 2.23, 144.0 = 2.24, 146.0 = 2.25.
-- Still pointing at staging: the integration host's `PORTAL_URL` (Stripe Checkout and customer-portal returns). A live member who pays or leaves Stripe lands on the staging page. Server change not made.
+- Integration host `PORTAL_URL` switched from the staging page to the live page (`Member-portal.aspx`) on 2 Dec 2026, on the developer's word; service restarted, active, health ok. Backup on the server: `/etc/avenue/host.env.bak-20261202`. Revert: `sudo cp -p /etc/avenue/host.env.bak-20261202 /etc/avenue/host.env && sudo systemctl restart avenue-host`. No staging URL remains in the server code.
 
 ## 2 Dec 2026: staff console review fixes (Version 45) and UI v2 rules
 - Schedule and Book re-pasted: Member dropdown no longer under the chevron, phone equipment hint says tap, unit names wrap, toolbar gap removed, shared teal picker style (dropdown, date picker, list box). Published Version 45; rollback Version 43. Other 28 screens byte-identical.
