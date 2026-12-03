@@ -3,11 +3,11 @@
   "name": "compliance_expiry",
   "position": {
     "x": 24,
-    "y": 254,
-    "z": 11000,
+    "y": 300,
+    "z": 22000,
     "width": 810,
-    "height": 414,
-    "tabOrder": 11000
+    "height": 368,
+    "tabOrder": 22000
   },
   "visual": {
     "visualType": "tableEx",

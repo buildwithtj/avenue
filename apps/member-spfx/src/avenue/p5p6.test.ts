@@ -48,7 +48,7 @@ describe('required documents', () => {
   it('one set for Home, Documents and the profile: the list\'s active rows; the bundled checklist only when the read failed', () => {
     const member = { planName: 'Emerging-10' };
     expect(requiredTypesFor(seven, member)).toEqual(seven);                          // the live list today: 7, on every screen
-    expect(requiredDocs(seven).filter(d => d.type === 'Liability insurance')[0].label).toBe('Certificate of insurance (COI)');
+    expect(requiredDocs(seven).filter(d => d.type === 'Liability insurance')[0].label).toBe('Business Insurance — Certificate of Insurance (COI) with Flavors, LLC as Additional Insured');
     expect(requiredDocs(seven).filter(d => d.type === 'County food permit')[0]).toMatchObject({ section: 'A', label: 'County food permit' });
     expect(requiredTypesFor(undefined, member)).toHaveLength(10);                    // read failed: bundled Section A
     expect(requiredTypesFor(undefined, { planName: 'Mobile Kitchen-10' })).toHaveLength(12); // + Section B for a mobile kitchen

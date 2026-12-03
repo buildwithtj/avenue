@@ -9,6 +9,7 @@ import StorageView from './StorageView';
 import TeamView from './TeamView';
 import WellnessCheck from './WellnessCheck';
 import ProfileDrawer from './ProfileDrawer';
+import OnboardingInfo from './OnboardingInfo';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const flush = async (): Promise<void> => { await act(async () => { await new Promise(resolve => setTimeout(resolve, 30)); }); };
@@ -119,20 +120,23 @@ describe('EventsView', () => {
 
 describe('StorageView', () => {
   const src = (sent: unknown[][], mine: object[] = []): never => ({ listMyStorageRequests: async () => mine, submitStorageRequest: async (...a: unknown[]) => { sent.push(a); } }) as never;
-  it('prices only stated items and says price on request for the rest', async () => {
+  it('prices every item from the 3 Dec onboarding document and shows the unit price notes', async () => {
     await draw(<StorageView source={src([])} facilityId="f" />);
     const opts = Array.from(host.querySelectorAll('option')).map(o => o.textContent || '');
-    expect(opts.filter(o => /Half-door fridge/.test(o))[0]).toContain('$250');
-    expect(opts.filter(o => /Dry storage shelf, single/.test(o))[0]).toContain('price on request');
+    expect(opts.filter(o => /Half door refrigerator/.test(o))[0]).toContain('$250');
+    expect(opts.filter(o => /single lockable unit/.test(o))[0]).toContain('$135');
+    expect(opts.some(o => /price on request/.test(o))).toBe(false);
+    expect(host.textContent).toContain('bundled rate');
     await set(field(/What do you need/), 'Half-door freezer'); await set(field(/Quantity/), '2');
     expect(host.querySelector('[aria-live="polite"]')!.textContent).toContain('$500.00');
     await set(field(/What do you need/), 'Dry shelf double');
-    expect(host.querySelector('[aria-live="polite"]')!.textContent).toContain('Price on request');
+    expect(host.querySelector('[aria-live="polite"]')!.textContent).toContain('$470.00');
+    expect(host.querySelector('[aria-live="polite"]')!.textContent).toContain('$450 a month for the whole double lockable unit');
   });
   it('sends the request and shows earlier ones', async () => {
     const sent: unknown[][] = [];
     await draw(<StorageView source={src(sent, [{ id: 1, requestId: 's1', item: 'Daily cold shelf', quantity: 3, outcome: 'Received.', reply: 'Shelf A' }])} facilityId="f" />);
-    expect(host.textContent).toContain('Daily cold storage × 3'); expect(host.textContent).toContain('Shelf A');
+    expect(host.textContent).toContain('Cold storage, daily × 3'); expect(host.textContent).toContain('Shelf A');
     await set(field(/What do you need/), 'Daily dry shelf'); await click(btn(/Send request/));
     expect(sent[0][0]).toEqual({ facilityId: 'f', item: 'Daily dry shelf', quantity: 1, notes: '' });
   });
@@ -200,5 +204,19 @@ describe('profile drawer: new entries', () => {
     // Follows the real release list: an entry is shown only when its module is listed in release/release.json.
     expect(t.includes('My team')).toBe((RELEASE_MODULES || []).indexOf('team') >= 0);
     expect(t.includes('Book the dining room')).toBe((RELEASE_MODULES || []).indexOf('events') >= 0);
+  });
+});
+
+describe('OnboardingInfo (New Member Onboarding, 3 Dec 2026)', () => {
+  it('shows fees with who is paid, the permit fee for the plan kind, and storage rates when asked', async () => {
+    await draw(<OnboardingInfo group="Mobile Kitchen" steps storage />);
+    const text = host.textContent || '';
+    ['Step 1: Membership and fees', 'Annual Membership Admin & Technology Fee', '$500', '$508.20', 'Prince George\'s County', 'WSSC', 'Membership rates will be increasing on 1/1/2027.', 'Half door refrigerator', 'bundled rate'].forEach(t => expect(text).toContain(t));
+    expect(text).not.toContain('$1,003');
+    expect(Array.from(host.querySelectorAll('td[data-h]')).length).toBeGreaterThan(20);   // labels for the stacked phone layout
+    await draw(<OnboardingInfo group="Emerging" />);
+    expect(host.textContent).toContain('$1,003');
+    expect(host.textContent).toContain('High-Priority Food Service Facility: typically a healthcare facility');
+    expect(host.textContent).not.toContain('Half door refrigerator');
   });
 });

@@ -3,8 +3,8 @@ import s from './Site.module.scss';
 import type { Answer } from '../../../avenue/checkin';
 import type { IChecklistQuestion } from '../../../avenue/contracts';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
-import { useReducedMotion } from './motion';
 import { WaveLoader } from './Loaders';
+import t from './ChecklistTable.module.scss';
 
 export interface IWellnessCheckProps {
   source: AvenueReadSource;
@@ -24,26 +24,19 @@ type Phase = 'names' | 'cards' | 'sending' | 'done';
 // their own phone; each person is sent as a separate Wellness submission. Answers are private to the member and Flavors.
 export default function WellnessCheck(props: IWellnessCheckProps): React.ReactElement {
   const { source, questions } = props;
-  const reduced: boolean = useReducedMotion();
   const [phase, setPhase] = React.useState<Phase>('names');
   const [names, setNames] = React.useState<string[]>(props.roster || []);
   const [draft, setDraft] = React.useState<string>('');
   const [answers, setAnswers] = React.useState<Record<number, Answer>[]>([]);
-  const [pos, setPos] = React.useState<number>(0);
-  const [dir, setDir] = React.useState<1 | -1>(1);
   const [sent, setSent] = React.useState<string[]>([]);
   const [error, setError] = React.useState<string | undefined>();
   const [at, setAt] = React.useState<Date | undefined>();
-  const heading = React.useRef<HTMLHeadingElement>(null);
-  React.useEffect(() => { if (phase === 'cards' && heading.current) { heading.current.focus(); } }, [pos, phase]);
 
   if (questions.length === 0) {
     return <p className={s.wlQuiet}>Flavors has not added wellness questions yet. Nothing to do here for now.</p>;
   }
 
   const total: number = names.length * questions.length;
-  const person: number = Math.floor(pos / questions.length);
-  const q: IChecklistQuestion | undefined = questions[pos % questions.length];
 
   const add = (): void => {
     const n: string = draft.trim();
@@ -64,14 +57,6 @@ export default function WellnessCheck(props: IWellnessCheckProps): React.ReactEl
         .catch((e: Error) => { setSent(done.slice()); setError(`${e.message} ${done.length} of ${names.length} sent; press Send again for the rest.`); setPhase('cards'); });
     };
     next(0);
-  };
-
-  const answer = (a: Answer): void => {
-    if (!q) { return; }
-    const all: Record<number, Answer>[] = names.map((_n, k) => ({ ...(answers[k] || {}) }));
-    all[person][q.id] = a;
-    setAnswers(all);
-    if (pos + 1 < total) { setDir(1); setPos(pos + 1); } else { sendAll(all); }
   };
 
   if (phase === 'done') {
@@ -101,32 +86,47 @@ export default function WellnessCheck(props: IWellnessCheckProps): React.ReactEl
           </ul>
         )}
         {error && <p className={s.cwErr} role="alert">{error}</p>}
-        <div className={s.cwActions}><button type="button" className={s.cwYes} disabled={names.length === 0} onClick={() => { setAnswers(names.map(() => ({}))); setPos(0); setPhase('cards'); }}>Start wellness check</button></div>
+        <div className={s.cwActions}><button type="button" className={s.cwYes} disabled={names.length === 0} onClick={() => { setAnswers(prev => names.map((_n, k) => prev[k] || {})); setPhase('cards'); }}>Start wellness check</button></div>
       </section>
     );
   }
 
-  const lastAnswered: boolean = sent.length > 0 || (!!q && answers[person] && answers[person][q.id] !== undefined && pos === total - 1);
+  // Table like the paper checklists (developer, 3 Dec): one row per question, one YES / NO column per person, all on one page.
+  const allDone: boolean = names.every((_n, k) => questions.every(x => answers[k] && answers[k][x.id] !== undefined));
+  const answeredCount: number = names.reduce((n, _x, k) => n + questions.filter(x => answers[k] && answers[k][x.id] !== undefined).length, 0);
+  const setOne = (k: number, id: number, a: Answer): void => setAnswers(prev => names.map((_n, i) => (i === k ? { ...(prev[i] || {}), [id]: a } : { ...(prev[i] || {}) })));
   return (
-    <section className={s.wl} aria-label="Team wellness">
-      <div className={s.wlDots} aria-hidden="true">{Array.from({ length: total }, (_x, k) => <i key={k} data-state={k < pos ? 'done' : k === pos ? 'on' : 'todo'} />)}</div>
-      <p className={s.cwEyebrow}>Person {person + 1} of {names.length}: {names[person]} · question {(pos % questions.length) + 1} of {questions.length}</p>
-      <div className={s.cwStage}>
-        <div key={pos} className={`${s.wlCard} ${reduced ? s.jnFade : dir === 1 ? s.cwInFwd : s.cwInBack}`}>
-          <h3 ref={heading} tabIndex={-1}>{q ? q.text : ''}</h3>
-          <div className={s.wlYesNo} role="group" aria-label={`Answer for ${names[person]}`}>
-            {(['Yes', 'No'] as Answer[]).map(a => (
-              <button key={a} type="button" disabled={phase === 'sending'} aria-pressed={!!q && answers[person] && answers[person][q.id] === a} className={a === 'Yes' ? s.wlYes : s.wlNo} onClick={() => answer(a)}>{a}</button>
-            ))}
-          </div>
-        </div>
+    <section className={t.wrap} aria-label="Team wellness">
+      <div className={t.bar}><span className={t.count} role="status">{answeredCount} of {total} answered</span><span className={t.meter} aria-hidden="true"><i style={{ transform: `scaleX(${total ? answeredCount / total : 0})` }} /></span></div>
+      <table className={`${t.table} ${t.wellTable}`}>
+        <thead><tr><th scope="col" className={t.cNum}>#</th><th scope="col">Question</th>{names.map(n => <th key={n} scope="col">{n}</th>)}</tr></thead>
+        <tbody>
+          {questions.map((x, qi) => (
+            <tr key={x.id} className={t.wellRow}>
+              <td className={t.num}>{qi + 1}</td>
+              <td className={t.q} id={`wl-q-${x.id}`}>{x.text}</td>
+              {names.map((n, k) => (
+                <td key={n} className={t.ans} data-person={n}>
+                  <span className={t.opts} role="radiogroup" aria-label={`${n}: ${x.text}`}>
+                    {(['Yes', 'No'] as Answer[]).map(a => (
+                      <label key={a} className={`${t.opt} ${a === 'No' ? t.optNo : t.optYes}`}>
+                        <input type="radio" name={`wl-${k}-${x.id}`} disabled={phase === 'sending' || sent.indexOf(n) >= 0} checked={!!answers[k] && answers[k][x.id] === a} onChange={() => setOne(k, x.id, a)} />
+                        <span>{a.toUpperCase()}</span>
+                      </label>
+                    ))}
+                  </span>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {error && <p className={t.err} role="alert">{error}</p>}
+      <div className={t.actions}>
+        <button type="button" className={s.cwSkip} disabled={phase === 'sending'} onClick={() => setPhase('names')}>Change names</button>
+        <button type="button" className={t.send} disabled={phase === 'sending' || !allDone} onClick={() => sendAll(answers)}>{phase === 'sending' ? <><WaveLoader />Sending…</> : error ? 'Send again' : `Send for ${names.length} ${names.length === 1 ? 'person' : 'people'}`}</button>
       </div>
-      {phase === 'sending' && <p className={s.cwHelp} role="status"><WaveLoader />Sending…</p>}
-      {error && <p className={s.cwErr} role="alert">{error}</p>}
-      <div className={s.cwNav}>
-        <button type="button" className={s.cwSkip} disabled={pos === 0 || phase === 'sending'} onClick={() => { setDir(-1); setPos(pos - 1); }}>Back</button>
-        {error && lastAnswered && <button type="button" className={s.cwYes} onClick={() => sendAll(answers)}>Send again</button>}
-      </div>
+      {!allDone && <p className={t.note}>Answer every question for every person to send.</p>}
     </section>
   );
 }

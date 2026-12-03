@@ -143,10 +143,15 @@ describe('team wellness', () => {
     await type(input, 'Ana'); await click(/^Add$/);
     await type(input, 'Ben'); await click(/^Add$/);
     await click(/Start wellness check/);
-    expect(host.textContent).toContain('Person 1 of 2: Ana');
-    await click(/^Yes$/);
-    expect(host.textContent).toContain('Person 2 of 2: Ben');
-    await click(/^No$/);
+    // One table: a row per question, a YES / NO column per person; Send stays off until every cell is answered.
+    expect(host.querySelector('table')?.textContent).toContain('Feeling well today?');
+    expect(Array.from(host.querySelectorAll('th')).map(t => t.textContent)).toEqual(['#', 'Question', 'Ana', 'Ben']);
+    const send = (): HTMLButtonElement => Array.from(host.querySelectorAll('button')).filter(b => /^Send for 2 people$/.test(b.textContent || ''))[0] as HTMLButtonElement;
+    expect(send().disabled).toBe(true);
+    await act(async () => { (host.querySelectorAll('input[name="wl-0-7"]')[0] as HTMLInputElement).click(); });
+    await act(async () => { (host.querySelectorAll('input[name="wl-1-7"]')[1] as HTMLInputElement).click(); });
+    expect(host.textContent).toContain('2 of 2 answered');
+    await act(async () => { send().click(); });
     await wait();
     expect(calls.map(c => [c.personName, c.kind, (c.answers as Record<number, string>)[7]])).toEqual([['Ana', 'Wellness', 'Yes'], ['Ben', 'Wellness', 'No']]);
     expect(host.textContent).toContain('Wellness sent for 2 people');

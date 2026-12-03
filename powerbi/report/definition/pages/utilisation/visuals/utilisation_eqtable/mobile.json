@@ -144,7 +144,7 @@
           }
         },
         "selector": {
-          "metadata": "Measures.Equipment utilisation %"
+          "metadata": "Measures.Equipment in use %"
         }
       }
     ],
@@ -221,7 +221,7 @@
           "text": {
             "expr": {
               "Literal": {
-                "Value": "'Which equipment was booked?'"
+                "Value": "'Which equipment is booked?'"
               }
             }
           },
@@ -280,7 +280,7 @@
           "text": {
             "expr": {
               "Literal": {
-                "Value": "'Hours each item was booked; blank means not used.'"
+                "Value": "'Blank means not booked in these dates.'"
               }
             }
           },
@@ -499,7 +499,7 @@
           "text": {
             "expr": {
               "Literal": {
-                "Value": "'Hours from approved bookings that list the item. In use = hours / (days in range x 24 h).'"
+                "Value": "'Hours from approved bookings that list the item. In use = hours / (days so far x 24 h).'"
               }
             }
           },
@@ -674,10 +674,10 @@
   },
   "position": {
     "x": 0,
-    "y": 527,
-    "z": 13000,
+    "y": 520,
+    "z": 22000,
     "width": 320,
-    "height": 353,
-    "tabOrder": 13000
+    "height": 331,
+    "tabOrder": 22000
   }
 }

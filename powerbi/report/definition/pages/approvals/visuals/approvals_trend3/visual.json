@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "approvals_trend3",
   "position": {
-    "x": 795,
-    "y": 212,
-    "z": 12000,
-    "width": 193,
-    "height": 18,
-    "tabOrder": 12000
+    "x": 978,
+    "y": 234,
+    "z": 20000,
+    "width": 260,
+    "height": 20,
+    "tabOrder": 20000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -23,11 +23,11 @@
                       "Entity": "Measures"
                     }
                   },
-                  "Property": "Check-ins recorded trend"
+                  "Property": "Check-in completion vs a month ago"
                 }
               },
-              "queryRef": "Measures.Check-ins recorded trend",
-              "nativeQueryRef": "Check-ins recorded trend"
+              "queryRef": "Measures.Check-in completion vs a month ago",
+              "nativeQueryRef": "Check-in completion vs a month ago"
             }
           ]
         }
@@ -75,7 +75,7 @@
                           "Entity": "Measures"
                         }
                       },
-                      "Property": "Check-ins recorded trend colour"
+                      "Property": "Check-in completion vs a month ago colour"
                     }
                   }
                 }

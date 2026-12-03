@@ -3,11 +3,11 @@
   "name": "approvals_status",
   "position": {
     "x": 24,
-    "y": 254,
-    "z": 13000,
+    "y": 300,
+    "z": 22000,
     "width": 810,
-    "height": 414,
-    "tabOrder": 13000
+    "height": 368,
+    "tabOrder": 22000
   },
   "visual": {
     "visualType": "columnChart",
@@ -42,11 +42,11 @@
                       "Entity": "Measures"
                     }
                   },
-                  "Property": "Bookings"
+                  "Property": "Booking requests"
                 }
               },
-              "queryRef": "Measures.Bookings",
-              "nativeQueryRef": "Bookings",
+              "queryRef": "Measures.Booking requests",
+              "nativeQueryRef": "Booking requests",
               "displayName": "Requests"
             }
           ]
@@ -80,12 +80,12 @@
                       "Entity": "Measures"
                     }
                   },
-                  "Property": "Decline rate"
+                  "Property": "Approval rate"
                 }
               },
-              "queryRef": "Measures.Decline rate",
-              "nativeQueryRef": "Decline rate",
-              "displayName": "Share declined"
+              "queryRef": "Measures.Approval rate",
+              "nativeQueryRef": "Approval rate",
+              "displayName": "Approval rate"
             },
             {
               "field": {
@@ -95,12 +95,12 @@
                       "Entity": "Measures"
                     }
                   },
-                  "Property": "Cancel rate"
+                  "Property": "Cancellation rate"
                 }
               },
-              "queryRef": "Measures.Cancel rate",
-              "nativeQueryRef": "Cancel rate",
-              "displayName": "Share cancelled"
+              "queryRef": "Measures.Cancellation rate",
+              "nativeQueryRef": "Cancellation rate",
+              "displayName": "Cancellation rate"
             }
           ]
         }
@@ -443,7 +443,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#EF4444'"
+                      "Value": "'#64748B'"
                     }
                   }
                 }
@@ -484,7 +484,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#EF4444'"
+                      "Value": "'#64748B'"
                     }
                   }
                 }
@@ -510,6 +510,47 @@
                     "Right": {
                       "Literal": {
                         "Value": "'Cancelled (hours kept)'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#8B5CF6'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "AvenueBookings"
+                          }
+                        },
+                        "Property": "Status"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'No-show credited'"
                       }
                     }
                   }

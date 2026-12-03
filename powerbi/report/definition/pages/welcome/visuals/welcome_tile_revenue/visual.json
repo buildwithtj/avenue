@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "welcome_tile_revenue",
   "position": {
-    "x": 816,
-    "y": 484,
-    "z": 13000,
-    "width": 320,
-    "height": 96,
-    "tabOrder": 13000
+    "x": 368,
+    "y": 336,
+    "z": 5000,
+    "width": 264,
+    "height": 88,
+    "tabOrder": 5000
   },
   "visual": {
     "visualType": "textbox",
@@ -31,7 +31,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Invoices, payments",
+                    "value": "Recurring, extra, collected",
                     "textStyle": {
                       "fontFamily": "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif",
                       "fontSize": "11pt",

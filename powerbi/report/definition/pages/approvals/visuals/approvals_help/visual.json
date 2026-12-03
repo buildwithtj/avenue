@@ -4,10 +4,10 @@
   "position": {
     "x": 1226,
     "y": 10,
-    "z": 4000,
+    "z": 2000,
     "width": 30,
     "height": 30,
-    "tabOrder": 4000
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "actionButton",
@@ -260,21 +260,21 @@
             "tooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Approvals. Requests are booking requests from members, shown by their outcome. Check-ins are the safety and cleanliness checklists members submit at the kitchen.'"
+                  "Value": "'Bookings. Requests are booking requests by the date they start. A missed check-in is an approved booking with no entry check-in in time; completion is the share of started bookings that checked in.'"
                 }
               }
             },
             "enabledTooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Approvals. Requests are booking requests from members, shown by their outcome. Check-ins are the safety and cleanliness checklists members submit at the kitchen.'"
+                  "Value": "'Bookings. Requests are booking requests by the date they start. A missed check-in is an approved booking with no entry check-in in time; completion is the share of started bookings that checked in.'"
                 }
               }
             },
             "disabledTooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Approvals. Requests are booking requests from members, shown by their outcome. Check-ins are the safety and cleanliness checklists members submit at the kitchen.'"
+                  "Value": "'Bookings. Requests are booking requests by the date they start. A missed check-in is an approved booking with no entry check-in in time; completion is the share of started bookings that checked in.'"
                 }
               }
             }

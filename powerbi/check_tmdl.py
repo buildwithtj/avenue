@@ -122,7 +122,7 @@ for t, td in tables.items():
         if m in td['columns']:
             err(f'measure name {m} clashes with column {t}.{m}')
 for m, md in measures.items():
-    is_text = md.get('dax', '').lstrip().startswith('"') or m.endswith((' trend', ' colour', ' status', 'Document status'))
+    is_text = md.get('dax', '').lstrip().startswith('"') or m.endswith((' trend', ' colour', ' status', 'Document status', ' vs a month ago', 'Busiest time', 'Data note', 'KPI now', 'KPI a month ago', 'KPI change'))
     if 'formatString' not in md and not is_text:  # text measures need none
         err(f'measure {m}: no formatString')
 

@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "revenue_trend0",
   "position": {
-    "x": 46,
-    "y": 212,
-    "z": 11000,
-    "width": 256,
-    "height": 18,
-    "tabOrder": 11000
+    "x": 42,
+    "y": 234,
+    "z": 12000,
+    "width": 260,
+    "height": 20,
+    "tabOrder": 12000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -23,11 +23,11 @@
                       "Entity": "Measures"
                     }
                   },
-                  "Property": "Invoiced amount trend"
+                  "Property": "Monthly recurring revenue vs a month ago"
                 }
               },
-              "queryRef": "Measures.Invoiced amount trend",
-              "nativeQueryRef": "Invoiced amount trend"
+              "queryRef": "Measures.Monthly recurring revenue vs a month ago",
+              "nativeQueryRef": "Monthly recurring revenue vs a month ago"
             }
           ]
         }
@@ -75,7 +75,7 @@
                           "Entity": "Measures"
                         }
                       },
-                      "Property": "Invoiced amount trend colour"
+                      "Property": "Monthly recurring revenue vs a month ago colour"
                     }
                   }
                 }

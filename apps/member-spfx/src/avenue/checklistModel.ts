@@ -11,6 +11,7 @@
 
 import type { Answer } from './checkin';
 import type { IChecklistQuestion } from './contracts';
+import { ATTEST, sectionDoc } from './checklistDoc';
 
 export type ItemType = 'yn' | 'pf' | 'tf';
 
@@ -65,31 +66,25 @@ export function sectionsOf(questions: IChecklistQuestion[]): ISection[] {
 
 // ---- Header and sign-off fields -------------------------------------------------------------------------------------
 
-export interface ISessionField { key: string; label: string; kind: 'text' | 'long' | 'select'; required: boolean; options?: string[]; max?: number; hint?: string }
+export interface ISessionField { key: string; label: string; /** The document's own label, shown on screen (label stays the stored name). */ docLabel?: string; kind: 'text' | 'long' | 'select'; required: boolean; options?: string[]; max?: number; hint?: string }
 export interface IStructuredConfig { head: ISessionField[]; foot: ISessionField[]; attest?: string[] }
 
-const SIGN: ISessionField = { key: 'signedName', label: 'Type your full name as your signature', kind: 'text', required: true, max: 80 };
+const SIGN: ISessionField = { key: 'signedName', label: 'Type your full name as your signature', docLabel: 'Member Signature (type your full name)', kind: 'text', required: true, max: 80 };
 
 export const STRUCTURED: Record<'Entry' | 'Exit' | 'EventArrival' | 'EventDeparture', IStructuredConfig> = {
   Entry: {
     head: [
-      { key: 'fsmName', label: 'Food Service Manager on duty', kind: 'text', required: true, max: 80 },
-      { key: 'fsmCert', label: 'FSM certificate number', kind: 'text', required: true, max: 40 },
-      { key: 'permitNo', label: 'Permit or licence number', kind: 'text', required: true, max: 40 },
-      { key: 'products', label: 'Menu or products being prepared today', kind: 'long', required: true, max: 300 }
+      { key: 'fsmName', label: 'Food Service Manager on duty', docLabel: 'Food Service Manager on Duty', kind: 'text', required: true, max: 80 },
+      { key: 'fsmCert', label: 'FSM certificate number', docLabel: 'FSM Cert #', kind: 'text', required: true, max: 40 },
+      { key: 'permitNo', label: 'Permit or licence number', docLabel: 'Permit / License #', kind: 'text', required: true, max: 40 },
+      { key: 'products', label: 'Menu or products being prepared today', docLabel: 'Menu / Products Being Prepared Today', kind: 'long', required: true, max: 300 }
     ],
     foot: []
   },
   Exit: {
     head: [],
-    foot: [SIGN, { key: 'fsmSignedName', label: 'FSM name as signature, if different from yours', kind: 'text', required: false, max: 80 }],
-    attest: [
-      'I have completed every item on this checklist truthfully and to the best of my ability.',
-      'I have left the kitchen in a clean and sanitary condition, following the Flavors standard operating procedures.',
-      'I have reported accurate check-in and check-out times in Avenue.',
-      'All food safety protocols were followed during my session, with no critical violation left unresolved.',
-      'I understand that inaccurate reporting, skipped items, or failure to maintain the facility may affect my membership standing and compliance record.'
-    ]
+    foot: [SIGN, { key: 'fsmSignedName', label: 'FSM name as signature, if different from yours', docLabel: 'FSM Signature (if different)', kind: 'text', required: false, max: 80 }],
+    attest: ATTEST
   },
   EventArrival: {
     head: [
@@ -121,6 +116,10 @@ export interface IStructuredState {
 const MAX_NOTE: number = 500;
 const MAX_VALUE: number = 8;
 
+/** 3G "IF YOU ARE THE LAST PERSON ON-SITE": asked only when the member ticks that they are (session.lastPerson = 'yes'). */
+export const LAST_PERSON_LABEL: string = 'Last person on-site';
+export const applies = (p: IParsedQuestion, st: IStructuredState): boolean => !sectionDoc(p.section).lastPerson || st.session.lastPerson === 'yes';
+
 /** True when the item is answered (and, if it takes a reading, the reading is a number unless N/A). */
 export function itemDone(p: IParsedQuestion, st: IStructuredState): boolean {
   const a: Answer | undefined = st.answers[p.id];
@@ -136,9 +135,10 @@ export const criticalFailed = (p: IParsedQuestion, st: IStructuredState): boolea
 export interface ISectionProgress { answered: number; total: number; blocked: number; complete: boolean }
 
 export function sectionProgress(sec: ISection, st: IStructuredState): ISectionProgress {
-  const answered: number = sec.items.filter(p => itemDone(p, st)).length;
-  const blocked: number = sec.items.filter(p => criticalNeedsNote(p, st)).length;
-  return { answered, total: sec.items.length, blocked, complete: answered === sec.items.length && blocked === 0 };
+  const items: IParsedQuestion[] = sec.items.filter(p => applies(p, st));
+  const answered: number = items.filter(p => itemDone(p, st)).length;
+  const blocked: number = items.filter(p => criticalNeedsNote(p, st)).length;
+  return { answered, total: items.length, blocked, complete: answered === items.length && blocked === 0 };
 }
 
 export function fieldErrors(fields: ISessionField[], session: Record<string, string>): string[] {
@@ -156,8 +156,9 @@ export function fieldErrors(fields: ISessionField[], session: Record<string, str
 export function validateStructured(kind: StructuredKind, questions: IChecklistQuestion[], st: IStructuredState): string[] {
   const cfg: IStructuredConfig = STRUCTURED[kind];
   const errors: string[] = [];
-  const parsed: IParsedQuestion[] = questions.filter(q => q.kind === kind).map(parseQuestion);
-  if (parsed.length === 0) { return ['This checklist is not set up yet.']; }
+  const all: IParsedQuestion[] = questions.filter(q => q.kind === kind).map(parseQuestion);
+  if (all.length === 0) { return ['This checklist is not set up yet.']; }
+  const parsed: IParsedQuestion[] = all.filter(p => applies(p, st));
   if (parsed.some(p => !itemDone(p, st))) { errors.push('Answer every item, with a reading where one is asked.'); }
   if (parsed.some(p => criticalNeedsNote(p, st))) { errors.push('Add a note to every critical item answered No.'); }
   if (parsed.some(p => (st.notes[p.id] || '').length > MAX_NOTE || (st.values[p.id] || '').length > MAX_VALUE)) { errors.push('A note or reading is too long.'); }
@@ -169,7 +170,8 @@ export function validateStructured(kind: StructuredKind, questions: IChecklistQu
 /** The answers array stored in the intake item. Plain entries keep the old shape {q, a}; extras are n (note), v (reading), c (critical), s (section). */
 export function toAnswerEntries(kind: StructuredKind, questions: IChecklistQuestion[], st: IStructuredState): Record<string, unknown>[] {
   const cfg: IStructuredConfig = STRUCTURED[kind];
-  const rows: Record<string, unknown>[] = questions.filter(q => q.kind === kind).sort((a, b) => a.order - b.order).map(parseQuestion).map(p => {
+  const all: IParsedQuestion[] = questions.filter(q => q.kind === kind).sort((a, b) => a.order - b.order).map(parseQuestion);
+  const rows: Record<string, unknown>[] = all.filter(p => applies(p, st)).map(p => {
     const a: Answer = st.answers[p.id];
     const note: string = (st.notes[p.id] || '').trim();
     const val: string = (st.values[p.id] || '').trim();
@@ -178,7 +180,8 @@ export function toAnswerEntries(kind: StructuredKind, questions: IChecklistQuest
   // [PROPOSED] header and sign-off values travel as Info entries (a = "Info") so the Answers column keeps one shape.
   const info: Record<string, unknown>[] = cfg.head.concat(cfg.foot).concat(cfg.attest ? [{ key: 'attested', label: 'Attestation confirmed', kind: 'text' as const, required: true }] : [])
     .filter(f => (st.session[f.key] || '').trim()).map(f => ({ q: f.label, a: 'Info', v: (st.session[f.key] || '').trim() }));
-  const fixed: Record<string, unknown>[] = (FIXED_INFO[kind] || []).map(f => ({ q: f.q, a: 'Info', v: f.v }));
+  const fixed: Record<string, unknown>[] = (FIXED_INFO[kind] || []).map(f => ({ q: f.q, a: 'Info', v: f.v }))
+    .concat(all.some(p => sectionDoc(p.section).lastPerson) ? [{ q: LAST_PERSON_LABEL, a: 'Info', v: st.session.lastPerson === 'yes' ? 'Yes' : 'No' }] : []);
   return info.filter(x => cfg.head.some(f => f.label === x.q)).concat(fixed, rows, info.filter(x => !cfg.head.some(f => f.label === x.q)));
 }
 

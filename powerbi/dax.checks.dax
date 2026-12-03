@@ -42,7 +42,11 @@ EVALUATE
     ("Members without a plan", COUNTROWS(FILTER(AvenueMembers, ISBLANK(RELATED(AvenuePlans[PlanId]))))),
     ("Equipment links without equipment", COUNTROWS(FILTER(BookingEquipment, ISBLANK(RELATED(AvenueEquipment[EquipmentId]))))),
     ("Bookings outside the Date table", COUNTROWS(FILTER(AvenueBookings, NOT ISBLANK(AvenueBookings[StartDate]) && ISBLANK(RELATED('Date'[Date]))))),
-    ("Demo or test bookings", COUNTROWS(FILTER(AvenueBookings, AvenueBookings[IsDemo])))
+    ("Test bookings", COUNTROWS(FILTER(AvenueBookings, AvenueBookings[DataKind] = "Test data"))),
+    ("Test members", COUNTROWS(FILTER(AvenueMembers, AvenueMembers[DataKind] = "Test data"))),
+    ("Applicants", COUNTROWS(AvenueApplicants)),
+    ("Event cases", COUNTROWS(AvenueEventCases)),
+    ("Storage cases", COUNTROWS(AvenueStorageCases))
 }
 
 // 4. Date ranges (Eastern local).
@@ -69,12 +73,17 @@ TOPN(
     [StartLocal], DESC
 )
 
-// 6. Bookings by status (should match the staff app's Requests by status).
+// 6. Bookings by status: count and hours of every status (must equal the list: count of items, sum of End - Start).
 EVALUATE
-SUMMARIZECOLUMNS(AvenueBookings[Status], "Bookings", [Bookings], "Booked hours (if approved)", [Booked hours])
+SUMMARIZECOLUMNS(AvenueBookings[Status], AvenueBookings[DataKind], "Requests", [Booking requests], "Hours (any status)", SUM(AvenueBookings[DurationHours]), "Missed check-ins", [Missed check-ins])
 ORDER BY AvenueBookings[Status]
 
-// 7. Hours by month: booked (bookings) vs used (ledger) should reconcile for approved, uncancelled bookings.
+// 6b. Bookings per Eastern start day (must equal the list per day, StartUtc converted to Eastern).
+EVALUATE
+SUMMARIZECOLUMNS('Date'[Date], "Requests", [Booking requests], "Approved", [Approved bookings], "Booked hours", [Booked hours])
+ORDER BY 'Date'[Date]
+
+// 7. Hours by month: booked (bookings) vs used (ledger), plan hours and extra hours.
 EVALUATE
 SUMMARIZECOLUMNS(
     'Date'[MonthKey],
@@ -82,39 +91,33 @@ SUMMARIZECOLUMNS(
     "Booked hours", [Booked hours],
     "Hours used", [Hours used],
     "Plan hours", [Plan hours],
-    "Utilisation %", [Utilisation %],
+    "Plan hours used %", [Plan hours used %],
     "Extra hours", [Extra hours],
-    "Extra hours value", [Extra hours value]
+    "Extra-hour revenue", [Extra-hour revenue],
+    "Active members (month end)", [Active members],
+    "Recurring revenue (month end)", [Monthly recurring revenue]
 )
 ORDER BY 'Date'[MonthKey]
 
-// 8. Members and adoption this month.
+// 8. Every KPI: this month so far, same days last month, change (the Scorecard page).
 EVALUATE
-ROW(
-    "Active", [Active members],
-    "Onboarding", [Onboarding members],
-    "Total", [Total members],
-    "With a booking this month", CALCULATE([Members with a booking], 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM")),
-    "Adoption this month", CALCULATE([Adoption %], 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM"))
+SUMMARIZECOLUMNS('KPI list'[Order], 'KPI list'[KPI], "Now", [KPI now], "A month ago", [KPI a month ago], "Change", [KPI change])
+ORDER BY 'KPI list'[Order]
+
+// 9. Same, live data only (test data hidden by the Data shown slicer).
+EVALUATE
+CALCULATETABLE(
+    SUMMARIZECOLUMNS('KPI list'[Order], 'KPI list'[KPI], "Now", [KPI now], "A month ago", [KPI a month ago]),
+    'Data source'[Kind] = "Live data"
 )
+ORDER BY 'KPI list'[Order]
 
-// 9. Compliance and check-ins (all time).
+// 10. Helpers and text measures.
 EVALUATE
-ROW(
-    "Documents current", [Documents current],
-    "Expiring in 30 days", [Documents expiring in 30 days],
-    "Expired", [Documents expired],
-    "Check-ins recorded", [Check-ins recorded],
-    "Check-ins failed", [Check-ins failed],
-    "Critical fails", [Check-ins with a critical fail],
-    "Average approval wait (h)", [Average approval wait (h)]
-)
+ROW("Now (ET)", [Now (ET)], "Today (ET)", [Today (ET)], "Data start", [Data start], "Busiest time", [Busiest time], "Data note", [Data note],
+    "Members blocked (today)", [Members blocked], "Applicants in pipeline", [Applicants in pipeline])
 
-// 10. Revenue by month (Stripe TEST MODE data until STR-06) and equipment usage.
+// 11. Equipment usage.
 EVALUATE
-SUMMARIZECOLUMNS('Date'[MonthKey], "Invoiced", [Invoiced amount], "Paid", [Paid amount], "Outstanding", [Outstanding amount])
-ORDER BY 'Date'[MonthKey]
-
-EVALUATE
-SUMMARIZECOLUMNS(AvenueEquipment[EquipmentName], AvenueEquipment[Category], "Equipment hours", [Equipment hours], "Utilisation (24 h basis)", [Equipment utilisation %])
+SUMMARIZECOLUMNS(AvenueEquipment[EquipmentName], AvenueEquipment[Active], "Equipment hours", [Equipment hours], "In use (24 h basis)", [Equipment in use %])
 ORDER BY [Equipment hours] DESC

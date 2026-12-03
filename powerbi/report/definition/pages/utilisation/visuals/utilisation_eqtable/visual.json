@@ -3,11 +3,11 @@
   "name": "utilisation_eqtable",
   "position": {
     "x": 850,
-    "y": 254,
-    "z": 13000,
+    "y": 300,
+    "z": 22000,
     "width": 406,
-    "height": 414,
-    "tabOrder": 13000
+    "height": 368,
+    "tabOrder": 22000
   },
   "visual": {
     "visualType": "tableEx",
@@ -53,11 +53,11 @@
                       "Entity": "Measures"
                     }
                   },
-                  "Property": "Equipment utilisation %"
+                  "Property": "Equipment in use %"
                 }
               },
-              "queryRef": "Measures.Equipment utilisation %",
-              "nativeQueryRef": "Equipment utilisation %",
+              "queryRef": "Measures.Equipment in use %",
+              "nativeQueryRef": "Equipment in use %",
               "displayName": "In use"
             }
           ],
@@ -247,7 +247,7 @@
             }
           },
           "selector": {
-            "metadata": "Measures.Equipment utilisation %"
+            "metadata": "Measures.Equipment in use %"
           }
         }
       ],
@@ -324,7 +324,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Which equipment was booked?'"
+                  "Value": "'Which equipment is booked?'"
                 }
               }
             },
@@ -383,7 +383,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Hours each item was booked; blank means not used.'"
+                  "Value": "'Blank means not booked in these dates.'"
                 }
               }
             },
@@ -602,7 +602,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Hours from approved bookings that list the item. In use = hours / (days in range x 24 h).'"
+                  "Value": "'Hours from approved bookings that list the item. In use = hours / (days so far x 24 h).'"
                 }
               }
             },

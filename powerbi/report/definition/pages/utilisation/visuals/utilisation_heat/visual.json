@@ -3,11 +3,11 @@
   "name": "utilisation_heat",
   "position": {
     "x": 24,
-    "y": 254,
-    "z": 12000,
+    "y": 300,
+    "z": 21000,
     "width": 810,
-    "height": 414,
-    "tabOrder": 12000
+    "height": 368,
+    "tabOrder": 21000
   },
   "visual": {
     "visualType": "pivotTable",
@@ -265,7 +265,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Rows are weekdays, columns are start hours; darker = more hours booked.'"
+                  "Value": "'Darker = more hours booked at that weekday and start hour.'"
                 }
               }
             },
