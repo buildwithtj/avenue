@@ -31,39 +31,57 @@ const booking = { requestId: 'r1', space: 'Kitchen', startUtc: new Date(Date.now
 const facility = { facilityId: 'f', title: 'F', timeZone: 'America/New_York' };
 
 describe('check-in from the client document (bundled fallback)', () => {
-  it('walks the header and the first section, blocks a critical No until a note is given, and sends notes and header', async () => {
+  it('shows the document as tables: session information, parts, sections with ✓ # Item Response Notes; a critical NO needs a note before sending', async () => {
     const sent: { input: Record<string, unknown>; qs: unknown[] }[] = [];
     const source = { listMyRequests: async () => [booking], listChecklistQuestions: async () => [], listMyCheckIns: async () => [], submitCheckIn: async (input: Record<string, unknown>, qs: unknown[]) => { sent.push({ input, qs }); } } as never;
     const { host, unmount } = await mount(<CheckInView source={source} facility={facility} />);
-    expect(host.textContent).toContain('Session information');
-    expect(btn(host, /^Next$/)?.disabled).toBe(true);
+    const text = host.textContent || '';
+    ['MEMBER SESSION INFORMATION', 'Food Service Manager on Duty', 'FSM Cert #', 'Permit / License #', 'Menu / Products Being Prepared Today', 'Avenue Check-In Time (auto-logged)',
+      'PART 1 — FACILITY ENTRY & CONDITION CHECK', 'PART 2 — FOOD SAFETY COMPLIANCE (BEFORE FOOD PREP BEGINS)', 'DRESS CODE & PERSONAL READINESS', 'Flavors 3-Step Cleaning Protocol'].forEach(t => expect(text).toContain(t));
+    expect(host.querySelector('#sc-haccp')).toBeNull();                          // client 2 Dec: a HACCP plan is always required, not asked
+    expect(text).not.toContain('Arrived at Flavors and checked in via the Avenue app');   // item 1: left out (Avenue records it)
+    expect(Array.from(host.querySelector('table thead')!.querySelectorAll('th')).map(t => t.textContent)).toEqual(['✓Done', '#', 'Item / Question', 'Response', 'Notes']);
+    expect(Array.from(host.querySelectorAll('thead th:nth-child(4)')).map(t => t.textContent)).toContain('Temperature');   // 1D
+    expect(Array.from(host.querySelectorAll('thead th:nth-child(4)')).map(t => t.textContent)).toContain('Result');        // 1C
+    const rows = Array.from(host.querySelectorAll('tr[data-item]'));
+    expect(rows.length).toBe(67);
+    expect(rows[0].querySelector('td:nth-child(2)')!.textContent).toBe('4');      // the document's own item numbers
+    const crit = rows.find(r => (r.textContent || '').indexOf('● CRITICAL') >= 0)!;
+    await click(crit.querySelectorAll('input[type="radio"]')[1]);                // critical item: NO
+    expect(crit.querySelector('td:last-child input')!.getAttribute('aria-invalid')).toBe('true');
+    expect(host.textContent).toContain('tell Flavors staff now');
+    await click(btn(host, /^Send checklist$/));
+    expect(sent.length).toBe(0);
+    expect(Array.from(host.querySelectorAll('[role="alert"]')).map(a => a.textContent).join(' ')).toMatch(/Answer every item/);
+    // Everything answered, header filled and a note on the critical NO: it sends, with the note and the header values.
+    for (const r of rows) { if (r !== crit) { await click(r.querySelectorAll('input[type="radio"]')[0]); } }
+    for (const r of rows) { const v = r.querySelector('td:nth-child(4) input[type="text"]'); if (v) { await typeInto(v, '38'); } }
     await typeInto(host.querySelector('#sc-fsmName'), 'Ana');
     await typeInto(host.querySelector('#sc-fsmCert'), 'C1');
     await typeInto(host.querySelector('#sc-permitNo'), 'P1');
     await typeInto(host.querySelector('#sc-products'), 'Rice bowls');
-    expect(host.querySelector('#sc-haccp')).toBeNull();                          // client 2 Dec: a HACCP plan is always required, not asked
-    await click(btn(host, /^Next$/));
-    expect(host.textContent).toContain('1A Sign-in and Avenue check-in');
-    expect(host.textContent).toContain('Section 1 of 12');
-    const items = Array.from(host.querySelectorAll('[data-item]'));
-    expect(items.length).toBe(3);
-    await click(items[0].querySelectorAll('[role="radio"]')[0]);
-    await click(items[1].querySelectorAll('[role="radio"]')[0]);
-    await click(items[2].querySelectorAll('[role="radio"]')[1]);                  // critical item: No
-    expect(host.textContent).toContain('Tell Flavors staff now');
-    expect(btn(host, /^Next$/)?.disabled).toBe(true);
-    await typeInto(host.querySelector('textarea'), 'Status shows At Risk');
-    expect(btn(host, /^Next$/)?.disabled).toBe(false);
-    expect(btn(host, /^Send checklist$/)).toBeUndefined();                         // sending is only on the last step
+    expect(host.textContent).toContain('67 of 67 items answered');
+    await click(btn(host, /^Send checklist$/));
+    expect(sent.length).toBe(0);                                                   // the critical NO still has no note
+    await typeInto(crit.querySelector('td:last-child input'), 'Found a problem');
+    await click(btn(host, /^Send checklist$/));
+    await flush();
+    expect(sent.length).toBe(1);
+    expect(sent[0].input).toMatchObject({ kind: 'Entry', session: { fsmName: 'Ana', products: 'Rice bowls' } });
+    expect(JSON.stringify(sent[0].input.notes)).toContain('Found a problem');
     unmount();
-    expect(sent.length).toBe(0);
   });
   it('exit: the exit part at the end of the session uses its own bundled questions', async () => {
     const started = { ...booking, startUtc: new Date(Date.now() - 3600000).toISOString() };   // Exit opens once the booking has started
     const source = { listMyRequests: async () => [started], listChecklistQuestions: async () => [], listMyCheckIns: async () => [{ submissionId: 's', bookingId: 'r1', kind: 'Entry', outcome: 'Recorded' }], submitCheckIn: async () => undefined } as never;
     const { host, unmount } = await mount(<CheckInView source={source} facility={facility} />);
-    expect(host.textContent).toContain('3A Secure and label all food items');
-    expect(host.textContent).toContain('Section 1 of 8');
+    expect(host.textContent).toContain('SECURE & LABEL ALL FOOD ITEMS');
+    expect(host.textContent).toContain('PART 3 — EXIT, CLEANING & FACILITY SHUTDOWN');
+    expect(host.textContent).toContain('MEMBER ATTESTATION & SESSION SIGN-OFF');
+    expect(host.querySelectorAll('tr[data-item]').length).toBe(29);             // 3G (100-101) waits for "I am the last person on-site"
+    const last = Array.from(host.querySelectorAll('label')).find(l => /I am the last person on-site/.test(l.textContent || ''))!;
+    await click(last.querySelector('input'));
+    expect(host.querySelectorAll('tr[data-item]').length).toBe(31);
     unmount();
   });
 });
@@ -74,7 +92,7 @@ describe('Documents page', () => {
   it('lists the client documents; Section B is closed for an unknown plan and has no CIVICS item', async () => {
     const { host, unmount } = await mount(<DocumentsView source={mk({ status: 'Active' })} timeZone="America/New_York" userEmail="m@x" />);
     const text = host.textContent || '';
-    ['Driver\'s licence, front', 'Driver\'s licence, back', 'Worker\'s compensation', 'Food Service Manager (FSM) certificate', 'Food Service Manager (FSM) card', 'Business logo', 'Copy of your menu', 'HACCP questionnaire', 'Section B: mobile kitchen members only (only for food trucks and trailers)'].forEach(l => expect(text).toContain(l));
+    ['Driver\'s License (Front)', 'Driver\'s License (Back)', 'Worker\'s Compensation — Exclusion Certificate OR Certificate of Compliance', 'Food Service Manager (FSM) Certificate', 'Food Service Manager (FSM) Card', 'Business Logo', 'Copy of Menu', 'Completed HACCP Intake Questionnaire', 'Section B: mobile kitchen members only (only for food trucks and trailers)'].forEach(l => expect(text).toContain(l));
     expect(text).not.toMatch(/civics/i);
     expect((host.querySelector('details[class*="sectionB"]') as HTMLDetailsElement).open).toBe(false);
     expect(host.querySelectorAll('button[aria-expanded][id^="dc-"]').length).toBe(12);
@@ -87,7 +105,7 @@ describe('Documents page', () => {
     expect(host.textContent).toContain('0 of 12 required documents current');   // the sent menu is not verified yet: waiting, not current
     expect(host.textContent).toContain('1 waiting');
     expect(host.textContent).toContain('$2,000,000');
-    expect(host.textContent).toContain('Fire damage legal liability');
+    expect(host.textContent).toContain('Fire Damage Legal Liability');
     unmount();
   });
 });

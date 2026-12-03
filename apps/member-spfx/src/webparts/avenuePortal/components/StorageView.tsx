@@ -2,7 +2,7 @@ import * as React from 'react';
 import s from './Site.module.scss';
 import { STORAGE_ITEMS, type IMyStorageRequest, type StorageItem } from '../../../avenue/contracts';
 import { formatCents, formatPrice } from '../../../avenue/billing';
-import { estimateCents, offerFor, OFFERS, validateStorage } from '../../../avenue/storage';
+import { BUNDLE_NOTE, estimateCents, offerFor, OFFERS, validateStorage } from '../../../avenue/storage';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
 import { toast, celebrate } from './feedback';
 import rx from './Ref.module.scss';
@@ -38,7 +38,7 @@ export default function StorageView(props: IStorageViewProps): React.ReactElemen
   return (
     <section className={s.nm} aria-label="Storage request">
       <ModuleCard ariaLabel="New storage request">
-        <p className={rx['module-lede']}>Flavors confirms availability and the price before anything is billed.</p>
+        <p className={rx['module-lede']}>{BUNDLE_NOTE} Flavors confirms availability and the price before anything is billed.</p>
       <form className={s.nmForm} onSubmit={submit}>
         <label>What do you need?
           <select value={item} onChange={e => setItem(e.target.value as StorageItem | '')}>

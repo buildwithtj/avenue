@@ -9,10 +9,12 @@ import { hoursUsed } from '../../../avenue/booking';
 import { localDay } from '../../../avenue/calendar';
 import { formatCents, formatPrice, PAYMENTS_OFF_NOTE } from '../../../avenue/billing';
 import { dueInfo } from '../../../avenue/payments';
-import { firstOfNextMonth, memberPlan, planChangeMessage, planChoices, recommendPlan, usageState } from '../../../avenue/plans';
+import { firstOfNextMonth, memberPlan, offerGroup, planChangeMessage, planChoices, recommendPlan, usageState } from '../../../avenue/plans';
 import { Sheet } from './Sheet';
 import { Empty, formatDate, LoadError, useLoad } from './ui';
 import { Skeleton, WaveLoader } from './Loaders';
+import OnboardingInfo from './OnboardingInfo';
+import { CUSTOM_RULE, isCustomPlan } from '../../../avenue/onboardingFees';
 
 export interface IMembershipViewProps {
   source: AvenueReadSource;
@@ -150,6 +152,12 @@ export default function MembershipView(props: IMembershipViewProps): React.React
           </div>
         </ModuleCard>
       )}
+
+      {plan && isCustomPlan(plan.planId, plan.name) && <p className={s.mbNote}>{CUSTOM_RULE}</p>}
+
+      <ModuleCard title="Fees and storage rates" ariaLabel="Fees and storage rates">
+        <OnboardingInfo group={plan ? (offerGroup(plan) === 'Mobile Kitchen' ? 'Mobile Kitchen' : 'Emerging') : undefined} storage />
+      </ModuleCard>
 
       {plan && target && (
         <Sheet title="Change plan" onClose={() => { if (!busy) { setTarget(undefined); } }} footer={

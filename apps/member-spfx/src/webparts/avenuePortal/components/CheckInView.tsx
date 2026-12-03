@@ -32,6 +32,9 @@ export interface ICheckInViewProps {
   initialBookingId?: string;
   /** CHK-06: from the Leaving checklist, open this booking's Extend request (My bookings) instead of leaving. */
   onExtend?: (bookingId: string) => void;
+  /** For the checklist's session information (Member / Business Name). Optional: without it the line is left out. */
+  userEmail?: string;
+  userName?: string;
 }
 
 interface ICheckInData {
@@ -40,6 +43,7 @@ interface ICheckInData {
   history: IMyCheckIn[];
   /** Active team names for the wellness check; empty when the roster is off or unreadable. */
   roster: string[];
+  businessName?: string;
 }
 
 // Entry and exit checklists (CHK-01). Answers are private to the member and Flavors. The flow records a checklist only
@@ -48,11 +52,12 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
   const { source, facility } = props;
   const tz: string = displayTimeZone(facility);
   const data = useLoad<ICheckInData>(async () => {
-    const [bookings, questions, history, roster] = await Promise.all([
+    const [bookings, questions, history, roster, membership] = await Promise.all([
       source.listMyRequests(), source.listChecklistQuestions(), source.listMyCheckIns(),
-      props.rosterOn && typeof source.listMyTeam === 'function' ? source.listMyTeam().then(wellnessNames).catch((): string[] => []) : Promise.resolve<string[]>([])
+      props.rosterOn && typeof source.listMyTeam === 'function' ? source.listMyTeam().then(wellnessNames).catch((): string[] => []) : Promise.resolve<string[]>([]),
+      props.userEmail && typeof source.getMyMembership === 'function' ? source.getMyMembership(props.userEmail).catch(() => undefined) : Promise.resolve(undefined)
     ]);
-    return { bookings, questions, history, roster };
+    return { bookings, questions, history, roster, businessName: membership ? membership.businessName : undefined };
   }, [source]);
   const [bookingId, setBookingId] = React.useState<string>('');
   const [kind, setKind] = React.useState<CheckInKind | undefined>();
@@ -136,6 +141,15 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
     setError(undefined);
   };
 
+  // Session facts the document asks for and Avenue already knows (times are logged by Avenue when the checklist is sent).
+  const today: string = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(now));
+  const who: string = [props.userName, data.data.businessName].filter(Boolean).join(' / ');
+  const entrySent = sentFor(history, bookingId, 'Entry').sent;
+  const facts: { label: string; value: string }[] = (who ? [{ label: 'Member / Business Name', value: who }] : []).concat(
+    activeKind === 'Exit'
+      ? [{ label: 'Check-In Time (Avenue)', value: entrySent && entrySent.createdUtc ? sentWhen(entrySent) : 'Not sent yet' }, { label: 'Check-Out Time (Avenue)', value: 'Logged when you send' }]
+      : [{ label: 'Date', value: today }, { label: 'Avenue Check-In Time (auto-logged)', value: 'Logged when you send' }]);
+
   const send = (st?: IStructuredState): void => {
     if (inFlight.current || sending || !bookingId || (!st && !prog.complete) || (activeKind === 'Exit' && chosen && Date.parse(chosen.startUtc) > Date.now())) { return; }
     inFlight.current = true;
@@ -209,7 +223,7 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
                   </div>)}
               {refusedNow && <p className={rx['module-lede']} role="status">{recordState(refusedNow).text.replace(/[.\s]*$/, '')}. Please send it again.</p>}
               {structured && structuredKind(activeKind)
-                ? <SectionChecklist key={`${bookingId}-${activeKind}`} kind={activeKind} questions={questions} onSend={send} sending={sending} canSend={!!bookingId} />
+                ? <SectionChecklist key={`${bookingId}-${activeKind}`} kind={activeKind} questions={questions} onSend={send} sending={sending} canSend={!!bookingId} facts={facts} />
                 : <ChecklistStepper key={`${bookingId}-${activeKind}`} questions={questions} answers={answers} onAnswer={(id, a) => setAnswers(prev => ({ ...prev, [id]: a }))} onSend={() => send()} sending={sending} canSend={!!bookingId && prog.complete} />}
             </>
           )}

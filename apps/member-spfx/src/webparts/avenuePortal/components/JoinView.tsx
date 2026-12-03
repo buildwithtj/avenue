@@ -7,6 +7,8 @@ import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSour
 import { formatDate, ordinal, useLoad } from './ui';
 import { WaveLoader } from './Loaders';
 import { useReducedMotion } from './motion';
+import OnboardingInfo from './OnboardingInfo';
+import o from './OnboardingInfo.module.scss';
 
 export interface IJoinViewProps {
   source: AvenueReadSource;
@@ -29,6 +31,8 @@ export interface IJoinViewProps {
   nowMs?: number;
 }
 
+/** Client document 3 Dec 2026: paid before onboarding begins, by a link Flavors sends; not part of this payment (Q-D4). */
+const ADMIN_FEE_LINE: string = 'Annual Admin & Technology Fee $500, by a separate link from Flavors (not in this payment)';
 const STEPS: string[] = ['Plan', 'Business', 'Payment day', 'Review and pay'];
 const STEPS_FREE: string[] = ['Plan', 'Business', 'Review'];
 const GROUPS: PlanGroup[] = ['Emerging', 'Mobile Kitchen'];
@@ -211,6 +215,10 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
                 })}
               </div>
               <p className={s.cwHelp}>Bank payments are at this price; card payments add 3%. Hours reset on the 1st and do not roll over.</p>
+              <details className={o.more}>
+                <summary>How joining works, fees and storage rates</summary>
+                <OnboardingInfo group={group === 'Mobile Kitchen' ? 'Mobile Kitchen' : 'Emerging'} steps storage />
+              </details>
             </>
           )}
           {step === 1 && (
@@ -246,6 +254,7 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
                 <dl className={s.jnSum}>
                   <div><dt>Plan</dt><dd>{plan.name}{plan.monthlyHours !== undefined ? ` · ${plan.monthlyHours} h a month` : ''}</dd></div>
                   <div><dt>Business</dt><dd>{input.businessName.trim()}</dd></div>
+                  <div><dt>Also to Flavors</dt><dd>{ADMIN_FEE_LINE}</dd></div>
                 </dl>
               )}
               <p className={s.jnNote} role="status">{NO_PAYMENT_NOTE} Send your request and Flavors takes you to onboarding.</p>
@@ -273,6 +282,7 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
                   <div><dt>Plan</dt><dd>{plan.name}{plan.monthlyHours !== undefined ? ` · ${plan.monthlyHours} h a month` : ''}</dd></div>
                   <div><dt>Business</dt><dd>{input.businessName.trim()}</dd></div>
                   <div><dt>Payment day</dt><dd>{ordinal(input.collectionDay)} of each month</dd></div>
+                  <div><dt>Also to Flavors</dt><dd>{ADMIN_FEE_LINE}</dd></div>
                   {input.payMethod === 'Card' && price !== undefined && plan.priceCents !== undefined && price > plan.priceCents && <div><dt>Card fee (3%)</dt><dd>{formatCents(price - plan.priceCents)} a month</dd></div>}
                   {preview && input.payMethod && discount && <div><dt>Discount (100%)</dt><dd>{`-${formatCents(preview.prorationCents)}`}</dd></div>}
                   {preview && input.payMethod && <div className={s.jnTotal}><dt>Due today (estimate)</dt><dd>{formatCents(discount ? 0 : preview.prorationCents)}</dd></div>}

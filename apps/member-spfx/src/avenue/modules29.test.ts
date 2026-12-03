@@ -15,13 +15,22 @@ function fill(qs: IChecklistQuestion[], base: IStructuredState = emptyState()): 
 const head = { fsmName: 'Ana', fsmCert: 'C1', permitNo: 'P1', products: 'Rice' };
 
 describe('structured checklists', () => {
-  it('bundles the client entry (70 items) and exit (35 items) with sections and critical flags', () => {
-    expect(FALLBACK_ENTRY.length).toBe(70);
-    expect(FALLBACK_EXIT.length).toBe(35);
-    expect(sectionsOf(FALLBACK_ENTRY).map(s => s.title.slice(0, 2))).toEqual(['1A', '1B', '1C', '1D', '2A', '2B', '2C', '2D', '2E', '2F', '2G', '2H']);
-    expect(sectionsOf(FALLBACK_ENTRY).filter(s => s.part === 'Part 1').length).toBe(4);
-    expect(FALLBACK_ENTRY.map(parseQuestion).filter(p => p.critical).length).toBeGreaterThan(30);
-    expect(new Set(FALLBACK_ENTRY.concat(FALLBACK_EXIT, EVENT_ARRIVAL, EVENT_DEPARTURE).map(q => q.id)).size).toBe(70 + 35 + EVENT_ARRIVAL.length + EVENT_DEPARTURE.length);
+  it('bundles the 3 Dec client entry (67 of items 1-70) and exit (31 of 71-105) in the document\'s words, numbered as the document', () => {
+    expect(FALLBACK_ENTRY.length).toBe(67);
+    expect(FALLBACK_EXIT.length).toBe(31);
+    expect(sectionsOf(FALLBACK_ENTRY).map(s => s.title.slice(0, 2))).toEqual(['1B', '1C', '1D', '2A', '2B', '2C', '2D', '2E', '2F', '2G', '2H']);
+    expect(sectionsOf(FALLBACK_EXIT).map(s => s.title.slice(0, 2))).toEqual(['3A', '3B', '3C', '3D', '3E', '3F', '3G']);
+    expect(sectionsOf(FALLBACK_ENTRY).filter(s => s.part === 'PART 1').length).toBe(3);
+    // Left out (Avenue records or enforces them): 1, 2, 3, 102-105 (CHECKLIST_ITEMS_TO_REVIEW.md).
+    const nos = FALLBACK_ENTRY.concat(FALLBACK_EXIT).map(q => q.order / 10);
+    expect(nos[0]).toBe(4);
+    expect(nos[nos.length - 1]).toBe(101);
+    [1, 2, 3, 102, 103, 104, 105].forEach(n => expect(nos).not.toContain(n));
+    // Exact document wording: dashes and capitals kept.
+    expect(parseQuestion(FALLBACK_ENTRY[0]).text).toBe('You and all team members are wearing clean clothes and non-slip, closed-toe shoes (no open-toed shoes or Crocs).');
+    expect(sectionsOf(FALLBACK_ENTRY)[1].title).toBe('1C PRE-SESSION WALK-THROUGH — FACILITY SURFACES & CLEANLINESS');
+    expect(FALLBACK_ENTRY.concat(FALLBACK_EXIT).map(parseQuestion).filter(p => p.critical).length).toBe(44 - 4);   // 3, 103, 104, 105 were critical
+    expect(new Set(FALLBACK_ENTRY.concat(FALLBACK_EXIT, EVENT_ARRIVAL, EVENT_DEPARTURE).map(q => q.id)).size).toBe(67 + 31 + EVENT_ARRIVAL.length + EVENT_DEPARTURE.length);
     expect(JSON.stringify([FALLBACK_ENTRY, FALLBACK_EXIT])).not.toContain('3124');
   });
   it('parses the question encoding, keeps "|" in the text, and treats plain text as a legacy Yes/No question', () => {
@@ -91,6 +100,20 @@ describe('structured checklists', () => {
     expect(rows.find(r => r.v === '38 °F')).toBeTruthy();
     expect(toCheckInItem({ ...input, answers: { ...done.answers, [FALLBACK_EXIT[1].id]: 'No' } }, FALLBACK_EXIT, 'chk-2').AllPassed).toBe(false);
   });
+  it('3G (last person on-site) is asked only when ticked; the record says which, and the 3G answers travel only then', () => {
+    const g = FALLBACK_EXIT.filter(q => parseQuestion(q).section.indexOf('3G') === 0);
+    expect(g.map(q => q.order / 10)).toEqual([100, 101]);
+    const others = fill(FALLBACK_EXIT.filter(q => g.indexOf(q) < 0));
+    const base: IStructuredState = { ...others, session: { signedName: 'Ana Diaz', attested: 'yes' } };
+    expect(validateStructured('Exit', FALLBACK_EXIT, base)).toEqual([]);                                   // not last: 3G not needed
+    expect(validateStructured('Exit', FALLBACK_EXIT, { ...base, session: { ...base.session, lastPerson: 'yes' } }).length).toBeGreaterThan(0);
+    const rowsOf = (st: IStructuredState): Record<string, unknown>[] => JSON.parse(toCheckInItem({ facilityId: 'f', bookingId: 'b', kind: 'Exit', answers: st.answers, values: st.values, session: st.session }, FALLBACK_EXIT, 'x').Answers as string);
+    expect(rowsOf(base).find(r => r.q === 'Last person on-site')).toMatchObject({ a: 'Info', v: 'No' });
+    expect(rowsOf(base).some(r => String(r.s || '').indexOf('3G') === 0)).toBe(false);
+    const last: IStructuredState = { ...fill(FALLBACK_EXIT), session: { signedName: 'Ana Diaz', attested: 'yes', lastPerson: 'yes' } };
+    expect(rowsOf(last).filter(r => String(r.s || '').indexOf('3G') === 0).length).toBe(2);
+    expect(rowsOf(last).find(r => r.q === 'Last person on-site')).toMatchObject({ v: 'Yes' });
+  });
   it('event checklists: arrival needs attendant, alcohol status and signature; open only for approved requests', () => {
     expect(eventChecklistsOpen('Approved · invoices follow')).toBe(true);
     expect(eventChecklistsOpen('Declined')).toBe(false);
@@ -107,7 +130,7 @@ describe('structured checklists', () => {
 
 describe('required documents and HACCP', () => {
   it('lists the client documents: A for all, B for mobile, no CIVICS, FSM and licence as two uploads each', () => {
-    expect(docsFor('A').map(d => d.label)).toEqual(['Driver\'s licence, front', 'Driver\'s licence, back', 'Worker\'s compensation', 'Food Service Manager (FSM) certificate', 'Food Service Manager (FSM) card', 'Good standing screenshot (MD Business Express)', 'Certificate of insurance (COI)', 'HACCP questionnaire', 'Business logo', 'Copy of your menu']);
+    expect(docsFor('A').map(d => d.label)).toEqual(['Government-Issued Photo ID — Driver\'s License (Front)', 'Government-Issued Photo ID — Driver\'s License (Back)', 'Worker\'s Compensation — Exclusion Certificate OR Certificate of Compliance', 'Food Service Manager (FSM) Certificate', 'Food Service Manager (FSM) Card', 'Good Standing Screenshot — MD Business Express', 'Business Insurance — Certificate of Insurance (COI) with Flavors, LLC as Additional Insured', 'Completed HACCP Intake Questionnaire', 'Business Logo', 'Copy of Menu']);
     expect(docsFor('B').map(d => d.type)).toEqual(['Vehicle registration', 'Floor plan']);
     expect(JSON.stringify(ONB_DOCS)).not.toMatch(/civics/i);
     expect(onbByType('Menu')?.noExpiry).toBe(true);

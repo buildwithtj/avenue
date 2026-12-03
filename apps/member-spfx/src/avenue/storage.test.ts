@@ -2,16 +2,20 @@ import { estimateCents, offerFor, OFFERS, toStorageItem, validateStorage } from 
 import { STORAGE_ITEMS } from './contracts';
 
 describe('storage', () => {
-  it('has an offer for every item and prices only what the sheet states', () => {
+  it('has an offer for every item, priced from the 3 Dec onboarding document', () => {
     expect(OFFERS.map(o => o.item)).toEqual(STORAGE_ITEMS);
     expect(offerFor('Half-door fridge')?.cents).toBe(25000);
     expect(offerFor('Daily cold shelf')?.cents).toBe(7500);
-    expect(offerFor('Dry shelf single')?.cents).toBeUndefined();
-    expect(offerFor('Dry shelf double')?.cents).toBeUndefined();
+    expect(offerFor('Dry shelf single')?.cents).toBe(13500);
+    expect(offerFor('Dry shelf double')?.cents).toBe(23500);
+    expect(offerFor('Dry shelf single')?.note).toContain('$250');
+    expect(offerFor('Dry shelf double')?.note).toContain('$450');
+    expect(offerFor('Full-door fridge')?.note).toContain('$700');
+    expect(OFFERS.every(o => o.cents !== undefined)).toBe(true);
   });
-  it('estimates priced items and says nothing for price on request', () => {
+  it('estimates priced items and says nothing for an unknown item', () => {
     expect(estimateCents('Full-door freezer', 2)).toBe(80000);
-    expect(estimateCents('Dry shelf double', 1)).toBeUndefined();
+    expect(estimateCents('Dry shelf double', 2)).toBe(47000);
     expect(estimateCents('nonsense', 1)).toBeUndefined();
   });
   it('validates item and quantity', () => {

@@ -1,0 +1,884 @@
+[
+ {
+  "Title": "mc3-q004",
+  "QuestionKey": "mc3-q004",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 40,
+  "Active": true,
+  "Question": "PART 1|1B DRESS CODE & PERSONAL READINESS|yn|-|You and all team members are wearing clean clothes and non-slip, closed-toe shoes (no open-toed shoes or Crocs)."
+ },
+ {
+  "Title": "mc3-q005",
+  "QuestionKey": "mc3-q005",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 50,
+  "Active": true,
+  "Question": "PART 1|1B DRESS CODE & PERSONAL READINESS|yn|-|You and all team members are wearing hairnets and/or beard nets as required."
+ },
+ {
+  "Title": "mc3-q006",
+  "QuestionKey": "mc3-q006",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 60,
+  "Active": true,
+  "Question": "PART 1|1B DRESS CODE & PERSONAL READINESS|yn|-|No jewelry is worn — plain band rings only. No bracelets, watches, or dangling earrings."
+ },
+ {
+  "Title": "mc3-q007",
+  "QuestionKey": "mc3-q007",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 70,
+  "Active": true,
+  "Question": "PART 1|1B DRESS CODE & PERSONAL READINESS|yn|c|You and all team members are free of illness — no vomiting, diarrhea, jaundice, or sore throat with fever."
+ },
+ {
+  "Title": "mc3-q008",
+  "QuestionKey": "mc3-q008",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 80,
+  "Active": true,
+  "Question": "PART 1|1B DRESS CODE & PERSONAL READINESS|yn|c|No team member has been diagnosed with a reportable foodborne illness (Salmonella, E. coli O157:H7, Shigella, Hepatitis A, Norovirus) within the past 7 days."
+ },
+ {
+  "Title": "mc3-q009",
+  "QuestionKey": "mc3-q009",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 90,
+  "Active": true,
+  "Question": "PART 1|1B DRESS CODE & PERSONAL READINESS|yn|c|No team member is showing signs of being under the influence of drugs or alcohol. (Any member presenting signs will be asked to leave immediately.)"
+ },
+ {
+  "Title": "mc3-q010",
+  "QuestionKey": "mc3-q010",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 100,
+  "Active": true,
+  "Question": "PART 1|1B DRESS CODE & PERSONAL READINESS|yn|-|Any infected cuts or wounds on hands/arms are properly bandaged AND covered with a single-use glove."
+ },
+ {
+  "Title": "mc3-q011",
+  "QuestionKey": "mc3-q011",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 110,
+  "Active": true,
+  "Question": "PART 1|1C PRE-SESSION WALK-THROUGH — FACILITY SURFACES & CLEANLINESS|pf|-|Tables and all prep surfaces — clean, free of food debris, grease, or residue from prior use."
+ },
+ {
+  "Title": "mc3-q012",
+  "QuestionKey": "mc3-q012",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 120,
+  "Active": true,
+  "Question": "PART 1|1C PRE-SESSION WALK-THROUGH — FACILITY SURFACES & CLEANLINESS|pf|-|Walls at your workstation — clean of spills, splashes, or food buildup."
+ },
+ {
+  "Title": "mc3-q013",
+  "QuestionKey": "mc3-q013",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 130,
+  "Active": true,
+  "Question": "PART 1|1C PRE-SESSION WALK-THROUGH — FACILITY SURFACES & CLEANLINESS|pf|-|Floors — clean, dry, and free of standing water, food debris, or slip hazards."
+ },
+ {
+  "Title": "mc3-q014",
+  "QuestionKey": "mc3-q014",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 140,
+  "Active": true,
+  "Question": "PART 1|1C PRE-SESSION WALK-THROUGH — FACILITY SURFACES & CLEANLINESS|pf|-|Drains — clear of food scraps, odor-free, and not blocked."
+ },
+ {
+  "Title": "mc3-q015",
+  "QuestionKey": "mc3-q015",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 150,
+  "Active": true,
+  "Question": "PART 1|1C PRE-SESSION WALK-THROUGH — FACILITY SURFACES & CLEANLINESS|pf|-|Triple/3-compartment sink — clean, unstopped, odor-free, and not blocked."
+ },
+ {
+  "Title": "mc3-q016",
+  "QuestionKey": "mc3-q016",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 160,
+  "Active": true,
+  "Question": "PART 1|1C PRE-SESSION WALK-THROUGH — FACILITY SURFACES & CLEANLINESS|pf|-|Prep sink(s) — clean, unstopped, and odor-free."
+ },
+ {
+  "Title": "mc3-q017",
+  "QuestionKey": "mc3-q017",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 170,
+  "Active": true,
+  "Question": "PART 1|1C PRE-SESSION WALK-THROUGH — FACILITY SURFACES & CLEANLINESS|pf|c|Handwash sink(s) — clean, stocked with soap, and stocked with single-use paper towels."
+ },
+ {
+  "Title": "mc3-q018",
+  "QuestionKey": "mc3-q018",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 180,
+  "Active": true,
+  "Question": "PART 1|1C PRE-SESSION WALK-THROUGH — FACILITY SURFACES & CLEANLINESS|pf|c|Reach-in cooler / refrigerator — clean, empty of prior operator food, and free of spills or leftover food."
+ },
+ {
+  "Title": "mc3-q019",
+  "QuestionKey": "mc3-q019",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 190,
+  "Active": true,
+  "Question": "PART 1|1C PRE-SESSION WALK-THROUGH — FACILITY SURFACES & CLEANLINESS|pf|-|Ovens — clean inside, free of spills or leftover food from prior use."
+ },
+ {
+  "Title": "mc3-q020",
+  "QuestionKey": "mc3-q020",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 200,
+  "Active": true,
+  "Question": "PART 1|1C PRE-SESSION WALK-THROUGH — FACILITY SURFACES & CLEANLINESS|pf|-|Range top — clean, free of grease buildup or leftover food."
+ },
+ {
+  "Title": "mc3-q021",
+  "QuestionKey": "mc3-q021",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 210,
+  "Active": true,
+  "Question": "PART 1|1C PRE-SESSION WALK-THROUGH — FACILITY SURFACES & CLEANLINESS|pf|-|Countertop grill — clean, free of grease, spills, or leftover food. Remember: pilot is always on — use caution when cleaning as grill may still be warm."
+ },
+ {
+  "Title": "mc3-q022",
+  "QuestionKey": "mc3-q022",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 220,
+  "Active": true,
+  "Question": "PART 1|1C PRE-SESSION WALK-THROUGH — FACILITY SURFACES & CLEANLINESS|pf|-|Wok station — clean, free of leftover oil or food. Oil pans in place near refrigerator."
+ },
+ {
+  "Title": "mc3-q023",
+  "QuestionKey": "mc3-q023",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 230,
+  "Active": true,
+  "Question": "PART 1|1C PRE-SESSION WALK-THROUGH — FACILITY SURFACES & CLEANLINESS|pf|-|All other kitchen equipment assigned to your use — clean and ready."
+ },
+ {
+  "Title": "mc3-q024",
+  "QuestionKey": "mc3-q024",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 240,
+  "Active": true,
+  "Question": "PART 1|1C PRE-SESSION WALK-THROUGH — FACILITY SURFACES & CLEANLINESS|pf|-|Overall kitchen access area — clean, tidy, and organized."
+ },
+ {
+  "Title": "mc3-q025",
+  "QuestionKey": "mc3-q025",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 250,
+  "Active": true,
+  "Question": "PART 1|1C PRE-SESSION WALK-THROUGH — FACILITY SURFACES & CLEANLINESS|pf|-|Appliance cords — not dangling or lying across traffic/walkway areas."
+ },
+ {
+  "Title": "mc3-q026",
+  "QuestionKey": "mc3-q026",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 260,
+  "Active": true,
+  "Question": "PART 1|1C PRE-SESSION WALK-THROUGH — FACILITY SURFACES & CLEANLINESS|pf|c|Cleaning products and chemicals are stored in the correct location (not near food, not on food prep surfaces)."
+ },
+ {
+  "Title": "mc3-q027",
+  "QuestionKey": "mc3-q027",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 270,
+  "Active": true,
+  "Question": "PART 1|1C PRE-SESSION WALK-THROUGH — FACILITY SURFACES & CLEANLINESS|pf|-|Garbage cans in your area are lined with fresh, clean trash bags."
+ },
+ {
+  "Title": "mc3-q028",
+  "QuestionKey": "mc3-q028",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 280,
+  "Active": true,
+  "Question": "PART 1|1D EQUIPMENT & TEMPERATURE — PRE-SESSION VERIFICATION|tf+°F|c|Reach-in refrigerator / cooler temperature — must be 40°F or below before any food is stored."
+ },
+ {
+  "Title": "mc3-q029",
+  "QuestionKey": "mc3-q029",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 290,
+  "Active": true,
+  "Question": "PART 1|1D EQUIPMENT & TEMPERATURE — PRE-SESSION VERIFICATION|tf+°F|c|Freezer temperature — must be 0°F or below."
+ },
+ {
+  "Title": "mc3-q030",
+  "QuestionKey": "mc3-q030",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 300,
+  "Active": true,
+  "Question": "PART 1|1D EQUIPMENT & TEMPERATURE — PRE-SESSION VERIFICATION|yn|-|Lighting at your workstation is fully functional — any burned-out bulbs are noted for the Kitchen Operations Specialist."
+ },
+ {
+  "Title": "mc3-q031",
+  "QuestionKey": "mc3-q031",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 310,
+  "Active": true,
+  "Question": "PART 1|1D EQUIPMENT & TEMPERATURE — PRE-SESSION VERIFICATION|yn|c|No equipment at your station is showing visible damage, unusual sounds, gas odor, or electrical hazards."
+ },
+ {
+  "Title": "mc3-q032",
+  "QuestionKey": "mc3-q032",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 320,
+  "Active": true,
+  "Question": "PART 2|2A HANDWASHING — PRE-PREP VERIFICATION|yn|c|You and all team members have washed hands using correct technique — soap, warm water, minimum 20 seconds — before touching any food or food-contact surface."
+ },
+ {
+  "Title": "mc3-q033",
+  "QuestionKey": "mc3-q033",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 330,
+  "Active": true,
+  "Question": "PART 2|2A HANDWASHING — PRE-PREP VERIFICATION|yn|c|You understand and will enforce handwashing: after handling raw meat/poultry/seafood, after restroom use, after handling trash, after touching face or hair, and between tasks."
+ },
+ {
+  "Title": "mc3-q034",
+  "QuestionKey": "mc3-q034",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 340,
+  "Active": true,
+  "Question": "PART 2|2A HANDWASHING — PRE-PREP VERIFICATION|yn|-|Hand sanitizer is available but will NOT be used as a substitute for handwashing."
+ },
+ {
+  "Title": "mc3-q035",
+  "QuestionKey": "mc3-q035",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 350,
+  "Active": true,
+  "Question": "PART 2|2B GLOVE USE & BARE-HAND CONTACT|yn|c|Single-use gloves are on hand and will be worn when handling any ready-to-eat (RTE) food — food that will not be cooked before serving."
+ },
+ {
+  "Title": "mc3-q036",
+  "QuestionKey": "mc3-q036",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 360,
+  "Active": true,
+  "Question": "PART 2|2B GLOVE USE & BARE-HAND CONTACT|yn|c|Gloves will be changed between tasks, after touching raw proteins, after breaks, and any time contamination may have occurred."
+ },
+ {
+  "Title": "mc3-q037",
+  "QuestionKey": "mc3-q037",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 370,
+  "Active": true,
+  "Question": "PART 2|2B GLOVE USE & BARE-HAND CONTACT|yn|c|No bare-hand contact with ready-to-eat foods (unless an approved Alternative Operating Procedure is on file in Avenue)."
+ },
+ {
+  "Title": "mc3-q038",
+  "QuestionKey": "mc3-q038",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 380,
+  "Active": true,
+  "Question": "PART 2|2C PROBE THERMOMETER & TEMPERATURE CONTROL|pf|c|Probe thermometer is present, clean, and accessible for use during food prep."
+ },
+ {
+  "Title": "mc3-q039",
+  "QuestionKey": "mc3-q039",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 390,
+  "Active": true,
+  "Question": "PART 2|2C PROBE THERMOMETER & TEMPERATURE CONTROL|pf|c|Thermometer has been calibrated today using the ice-water method (32°F ±2°F) or boiling-water method (212°F ±2°F)."
+ },
+ {
+  "Title": "mc3-q040",
+  "QuestionKey": "mc3-q040",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 400,
+  "Active": true,
+  "Question": "PART 2|2C PROBE THERMOMETER & TEMPERATURE CONTROL|pf+°F|-|Calibration reading confirmed: _______ °F   ☐ Within ±2°F range   ☐ Recalibrated and corrected before use"
+ },
+ {
+  "Title": "mc3-q041",
+  "QuestionKey": "mc3-q041",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 410,
+  "Active": true,
+  "Question": "PART 2|2C PROBE THERMOMETER & TEMPERATURE CONTROL|pf|c|All TCS (Time/Temperature Control for Safety) ready-to-eat foods prepared or opened more than 24 hours ago are date-marked with prep date and use-by date."
+ },
+ {
+  "Title": "mc3-q042",
+  "QuestionKey": "mc3-q042",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 420,
+  "Active": true,
+  "Question": "PART 2|2C PROBE THERMOMETER & TEMPERATURE CONTROL|pf|c|No TCS food exceeds 7 days from date of preparation. Expired items are discarded before prep begins — Day 1 = date of prep."
+ },
+ {
+  "Title": "mc3-q043",
+  "QuestionKey": "mc3-q043",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 430,
+  "Active": true,
+  "Question": "PART 2|2C PROBE THERMOMETER & TEMPERATURE CONTROL|pf|-|Required cooking temperatures are confirmed and accessible to all team members: Poultry 165°F | Ground meat 155°F | Whole cuts 145°F | Produce & RTE 135°F."
+ },
+ {
+  "Title": "mc3-q044",
+  "QuestionKey": "mc3-q044",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 440,
+  "Active": true,
+  "Question": "PART 2|2C PROBE THERMOMETER & TEMPERATURE CONTROL|pf|-|If using Time as a Public Health Control (TPHC): written procedure is on file in Avenue and is being actively followed today."
+ },
+ {
+  "Title": "mc3-q045",
+  "QuestionKey": "mc3-q045",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 450,
+  "Active": true,
+  "Question": "PART 2|2D FOOD SOURCE & PROPER STORAGE|yn|c|All food brought into Flavors today is from approved, licensed commercial sources. No home-prepared, uninspected, or foraged food is present."
+ },
+ {
+  "Title": "mc3-q046",
+  "QuestionKey": "mc3-q046",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 460,
+  "Active": true,
+  "Question": "PART 2|2D FOOD SOURCE & PROPER STORAGE|yn|c|All food is stored at least 6 inches off the floor on proper shelving — nothing stored directly on the floor."
+ },
+ {
+  "Title": "mc3-q047",
+  "QuestionKey": "mc3-q047",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 470,
+  "Active": true,
+  "Question": "PART 2|2D FOOD SOURCE & PROPER STORAGE|yn|c|Raw proteins are stored BELOW and AWAY from ready-to-eat foods in the refrigerator. Storage order from top to bottom: ready-to-eat → whole beef/pork → ground meat/seafood → raw poultry (bottom shelf only)."
+ },
+ {
+  "Title": "mc3-q048",
+  "QuestionKey": "mc3-q048",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 480,
+  "Active": true,
+  "Question": "PART 2|2D FOOD SOURCE & PROPER STORAGE|yn|-|All food items are in food-grade, covered containers — no uncovered or improperly wrapped food in storage."
+ },
+ {
+  "Title": "mc3-q049",
+  "QuestionKey": "mc3-q049",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 490,
+  "Active": true,
+  "Question": "PART 2|2D FOOD SOURCE & PROPER STORAGE|yn|-|Shellfish tags (oysters, clams, mussels, scallops) are present and will be retained for 90 days — if shellfish is in use today."
+ },
+ {
+  "Title": "mc3-q050",
+  "QuestionKey": "mc3-q050",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 500,
+  "Active": true,
+  "Question": "PART 2|2E CROSS-CONTAMINATION & SANITIZER CONTROLS|pf|c|Cutting boards are designated by food type (raw meat vs. produce vs. ready-to-eat). Color-coded boards are in use and correctly assigned."
+ },
+ {
+  "Title": "mc3-q051",
+  "QuestionKey": "mc3-q051",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 510,
+  "Active": true,
+  "Question": "PART 2|2E CROSS-CONTAMINATION & SANITIZER CONTROLS|pf|-|Cutting boards are free of deep cuts, cracks, or grooves that cannot be properly sanitized."
+ },
+ {
+  "Title": "mc3-q052",
+  "QuestionKey": "mc3-q052",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 520,
+  "Active": true,
+  "Question": "PART 2|2E CROSS-CONTAMINATION & SANITIZER CONTROLS|pf|c|Knives, tongs, and utensils used for raw proteins will not be used on ready-to-eat foods without washing, rinsing, and sanitizing first."
+ },
+ {
+  "Title": "mc3-q053",
+  "QuestionKey": "mc3-q053",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 530,
+  "Active": true,
+  "Question": "PART 2|2E CROSS-CONTAMINATION & SANITIZER CONTROLS|pf|c|Three-compartment sink is set up in correct order: Wash (soapy water, 110°F+) → Rinse (clean water) → Sanitize (correct concentration). Confirm before use."
+ },
+ {
+  "Title": "mc3-q054",
+  "QuestionKey": "mc3-q054",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 540,
+  "Active": true,
+  "Question": "PART 2|2E CROSS-CONTAMINATION & SANITIZER CONTROLS|pf+ppm|c|Sanitizer solution is prepared and tested with test strips. Chlorine: 50–100 ppm  OR  Quaternary ammonium: 200–400 ppm. Actual reading: _______ ppm"
+ },
+ {
+  "Title": "mc3-q055",
+  "QuestionKey": "mc3-q055",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 550,
+  "Active": true,
+  "Question": "PART 2|2E CROSS-CONTAMINATION & SANITIZER CONTROLS|pf|-|Sanitizer wiping cloths are stored in sanitizer solution between uses — not left on prep surfaces."
+ },
+ {
+  "Title": "mc3-q056",
+  "QuestionKey": "mc3-q056",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 560,
+  "Active": true,
+  "Question": "PART 2|2E CROSS-CONTAMINATION & SANITIZER CONTROLS|pf|-|Air-drying rack is available and in use — dishes and utensils will not be towel-dried after sanitizing."
+ },
+ {
+  "Title": "mc3-q057",
+  "QuestionKey": "mc3-q057",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 570,
+  "Active": true,
+  "Question": "PART 2|2F ALLERGEN AWARENESS|yn|c|You can identify all 9 major FDA food allergens present in today's menu: Milk, Eggs, Fish, Shellfish, Tree Nuts, Peanuts, Wheat, Soybeans, Sesame."
+ },
+ {
+  "Title": "mc3-q058",
+  "QuestionKey": "mc3-q058",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 580,
+  "Active": true,
+  "Question": "PART 2|2F ALLERGEN AWARENESS|yn|-|Allergen-containing ingredients are clearly labeled in your storage and prep area."
+ },
+ {
+  "Title": "mc3-q059",
+  "QuestionKey": "mc3-q059",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 590,
+  "Active": true,
+  "Question": "PART 2|2F ALLERGEN AWARENESS|yn|-|If preparing allergen-free items: dedicated tools (cutting boards, utensils) are available, clearly identified, and will not contact allergen-containing foods."
+ },
+ {
+  "Title": "mc3-q060",
+  "QuestionKey": "mc3-q060",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 600,
+  "Active": true,
+  "Question": "PART 2|2G HACCP PLAN & FOOD SAFETY SYSTEMS (IF APPLICABLE)|yn|-|HACCP plan on file in Avenue is current and reflects today's menu processes."
+ },
+ {
+  "Title": "mc3-q061",
+  "QuestionKey": "mc3-q061",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 610,
+  "Active": true,
+  "Question": "PART 2|2G HACCP PLAN & FOOD SAFETY SYSTEMS (IF APPLICABLE)|yn|c|Critical Control Points (CCPs) identified in your HACCP plan will be actively monitored throughout today's session."
+ },
+ {
+  "Title": "mc3-q062",
+  "QuestionKey": "mc3-q062",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 620,
+  "Active": true,
+  "Question": "PART 2|2G HACCP PLAN & FOOD SAFETY SYSTEMS (IF APPLICABLE)|yn|-|Corrective action procedures are known by all food handlers in case a CCP is exceeded."
+ },
+ {
+  "Title": "mc3-q063",
+  "QuestionKey": "mc3-q063",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 630,
+  "Active": true,
+  "Question": "PART 2|2G HACCP PLAN & FOOD SAFETY SYSTEMS (IF APPLICABLE)|yn|-|If serving undercooked items or items requiring a consumer advisory: variance is on file and posted as required."
+ },
+ {
+  "Title": "mc3-q064",
+  "QuestionKey": "mc3-q064",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 640,
+  "Active": true,
+  "Question": "PART 2|2H PEST ACTIVITY & FOOD SAFETY ENVIRONMENT|yn|c|No evidence of rodent activity (droppings, gnaw marks, nesting, tracks) observed in your work area or storage area."
+ },
+ {
+  "Title": "mc3-q065",
+  "QuestionKey": "mc3-q065",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 650,
+  "Active": true,
+  "Question": "PART 2|2H PEST ACTIVITY & FOOD SAFETY ENVIRONMENT|yn|c|No evidence of cockroach or insect infestation (live insects, egg casings, fecal spots) in your work area."
+ },
+ {
+  "Title": "mc3-q066",
+  "QuestionKey": "mc3-q066",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 660,
+  "Active": true,
+  "Question": "PART 2|2H PEST ACTIVITY & FOOD SAFETY ENVIRONMENT|yn|c|No flies or flying insects present at food prep surfaces or open food."
+ },
+ {
+  "Title": "mc3-q067",
+  "QuestionKey": "mc3-q067",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 670,
+  "Active": true,
+  "Question": "PART 2|2H PEST ACTIVITY & FOOD SAFETY ENVIRONMENT|yn|c|No toxic chemicals, cleaning products, or pesticides are stored above, near, or in contact with food or food-contact surfaces."
+ },
+ {
+  "Title": "mc3-q068",
+  "QuestionKey": "mc3-q068",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 680,
+  "Active": true,
+  "Question": "PART 2|2H PEST ACTIVITY & FOOD SAFETY ENVIRONMENT|yn|c|All chemicals are in original labeled containers or properly labeled secondary containers — no unlabeled bottles."
+ },
+ {
+  "Title": "mc3-q069",
+  "QuestionKey": "mc3-q069",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 690,
+  "Active": true,
+  "Question": "PART 2|2H PEST ACTIVITY & FOOD SAFETY ENVIRONMENT|yn|-|Food contact surfaces show no rust, chipping, peeling, or exposed raw wood that could physically contaminate food."
+ },
+ {
+  "Title": "mc3-q070",
+  "QuestionKey": "mc3-q070",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Entry",
+  "SortOrder": 700,
+  "Active": true,
+  "Question": "PART 2|2H PEST ACTIVITY & FOOD SAFETY ENVIRONMENT|yn|-|Light shields or shatterproof bulbs are in place over your food prep and storage areas."
+ },
+ {
+  "Title": "mc3-q071",
+  "QuestionKey": "mc3-q071",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 710,
+  "Active": true,
+  "Question": "PART 3|3A SECURE & LABEL ALL FOOD ITEMS|yn|c|All food items are properly stored at correct temperatures before you leave. Cold items are back in the refrigerator at 40°F or below."
+ },
+ {
+  "Title": "mc3-q072",
+  "QuestionKey": "mc3-q072",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 720,
+  "Active": true,
+  "Question": "PART 3|3A SECURE & LABEL ALL FOOD ITEMS|yn|c|All stored food items are labeled with the product name, your business name, and today's date. (Overnight storage for next-day use only — permitted at this time.)"
+ },
+ {
+  "Title": "mc3-q073",
+  "QuestionKey": "mc3-q073",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 730,
+  "Active": true,
+  "Question": "PART 3|3A SECURE & LABEL ALL FOOD ITEMS|yn|-|Any food not being stored is properly discarded — nothing left out uncovered on surfaces."
+ },
+ {
+  "Title": "mc3-q074",
+  "QuestionKey": "mc3-q074",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 740,
+  "Active": true,
+  "Question": "PART 3|3A SECURE & LABEL ALL FOOD ITEMS|yn|-|Wok oil: cooled oil is placed in the large oil pans near the refrigerator. Wok is clean and empty."
+ },
+ {
+  "Title": "mc3-q075",
+  "QuestionKey": "mc3-q075",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 750,
+  "Active": true,
+  "Question": "PART 3|3B EQUIPMENT SHUTDOWN|yn|c|All stoves are turned OFF. All 4 pilot lights remain lit — use the lighter to re-light any that have gone out."
+ },
+ {
+  "Title": "mc3-q076",
+  "QuestionKey": "mc3-q076",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 760,
+  "Active": true,
+  "Question": "PART 3|3B EQUIPMENT SHUTDOWN|yn|c|All grills are turned to OFF — knobs are in the vertical position with the red line aligned. Note: the pilot is ALWAYS ON, use care when cleaning as the grill surface will still be warm."
+ },
+ {
+  "Title": "mc3-q077",
+  "QuestionKey": "mc3-q077",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 770,
+  "Active": true,
+  "Question": "PART 3|3B EQUIPMENT SHUTDOWN|yn|-|Oven is OFF. Oven fan is OFF. Oven light is OFF."
+ },
+ {
+  "Title": "mc3-q078",
+  "QuestionKey": "mc3-q078",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 780,
+  "Active": true,
+  "Question": "PART 3|3B EQUIPMENT SHUTDOWN|yn|-|Hot box / food warmer is OFF and contains no leftover food."
+ },
+ {
+  "Title": "mc3-q079",
+  "QuestionKey": "mc3-q079",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 790,
+  "Active": true,
+  "Question": "PART 3|3B EQUIPMENT SHUTDOWN|yn|-|Hood fan / ventilation and light is OFF."
+ },
+ {
+  "Title": "mc3-q080",
+  "QuestionKey": "mc3-q080",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 800,
+  "Active": true,
+  "Question": "PART 3|3B EQUIPMENT SHUTDOWN|yn|-|All small appliance cords are unplugged and put away neatly — not left dangling or across walkways."
+ },
+ {
+  "Title": "mc3-q081",
+  "QuestionKey": "mc3-q081",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 810,
+  "Active": true,
+  "Question": "PART 3|3C CLEANING — SURFACES, EQUIPMENT & SINKS|pf|-|All food prep surfaces have been cleaned using the 3-step protocol (soap scrub → clean rinse → sanitize). All food debris removed."
+ },
+ {
+  "Title": "mc3-q082",
+  "QuestionKey": "mc3-q082",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 820,
+  "Active": true,
+  "Question": "PART 3|3C CLEANING — SURFACES, EQUIPMENT & SINKS|pf|-|Walls at your workstation are clean of spills or splashes."
+ },
+ {
+  "Title": "mc3-q083",
+  "QuestionKey": "mc3-q083",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 830,
+  "Active": true,
+  "Question": "PART 3|3C CLEANING — SURFACES, EQUIPMENT & SINKS|pf|-|Work surfaces and shelves are clear and clean of all food debris."
+ },
+ {
+  "Title": "mc3-q084",
+  "QuestionKey": "mc3-q084",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 840,
+  "Active": true,
+  "Question": "PART 3|3C CLEANING — SURFACES, EQUIPMENT & SINKS|pf|-|Range top, range drip pan, and inside of oven are clean — all food material removed, scrubbed with soap and scouring pad, rinsed, wiped. Aluminum foil replaced on drip pans."
+ },
+ {
+  "Title": "mc3-q085",
+  "QuestionKey": "mc3-q085",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 850,
+  "Active": true,
+  "Question": "PART 3|3C CLEANING — SURFACES, EQUIPMENT & SINKS|pf|-|Countertop grill is clean — grease and food removed."
+ },
+ {
+  "Title": "mc3-q086",
+  "QuestionKey": "mc3-q086",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 860,
+  "Active": true,
+  "Question": "PART 3|3C CLEANING — SURFACES, EQUIPMENT & SINKS|pf|-|All other kitchen equipment used (mixer, Robocoupe, etc.) is clean — food material removed, scrubbed, rinsed."
+ },
+ {
+  "Title": "mc3-q087",
+  "QuestionKey": "mc3-q087",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 870,
+  "Active": true,
+  "Question": "PART 3|3C CLEANING — SURFACES, EQUIPMENT & SINKS|pf|-|All sinks (prep, triple/3-compartment, and handwash) are clean — food scraps removed, scrubbed with green scouring pad and soapy water, rinsed."
+ },
+ {
+  "Title": "mc3-q088",
+  "QuestionKey": "mc3-q088",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 880,
+  "Active": true,
+  "Question": "PART 3|3C CLEANING — SURFACES, EQUIPMENT & SINKS|pf|-|Reach-in cooler / refrigerator is cleaned — all your food removed or properly stored, inside wiped down with soap and scouring pad, rinsed, and wiped with paper towels."
+ },
+ {
+  "Title": "mc3-q089",
+  "QuestionKey": "mc3-q089",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 890,
+  "Active": true,
+  "Question": "PART 3|3D FLOOR CLEANING|pf|-|Floors are swept — all food debris removed with broom and dustpan. DO NOT sweep food debris into the floor drains."
+ },
+ {
+  "Title": "mc3-q090",
+  "QuestionKey": "mc3-q090",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 900,
+  "Active": true,
+  "Question": "PART 3|3D FLOOR CLEANING|pf|c|Floors are mopped — using chlorinated degreaser from the mop sink dispenser (press the YELLOW button). Applied with mop, worked with deck brush as needed, squeegeed into drains. NO standing water left."
+ },
+ {
+  "Title": "mc3-q091",
+  "QuestionKey": "mc3-q091",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 910,
+  "Active": true,
+  "Question": "PART 3|3D FLOOR CLEANING|pf|-|Final sanitizer mist applied to all surfaces, food-contact areas, and sinks."
+ },
+ {
+  "Title": "mc3-q092",
+  "QuestionKey": "mc3-q092",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 920,
+  "Active": true,
+  "Question": "PART 3|3E TRASH, LINENS & SHARED SUPPLIES|yn|-|All trash bags are tied closed and removed from cans. Taken to the dumpster next to Carolina Kitchen — use keypad code (ask Flavors staff) for entry."
+ },
+ {
+  "Title": "mc3-q093",
+  "QuestionKey": "mc3-q093",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 930,
+  "Active": true,
+  "Question": "PART 3|3E TRASH, LINENS & SHARED SUPPLIES|yn|c|DO NOT use the dumpster in the Flavors loading dock — it does not belong to Flavors and use will result in fines."
+ },
+ {
+  "Title": "mc3-q094",
+  "QuestionKey": "mc3-q094",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 940,
+  "Active": true,
+  "Question": "PART 3|3E TRASH, LINENS & SHARED SUPPLIES|yn|-|Recycling (clean cardboard) is placed in the recycling container — NEVER in the trash."
+ },
+ {
+  "Title": "mc3-q095",
+  "QuestionKey": "mc3-q095",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 950,
+  "Active": true,
+  "Question": "PART 3|3E TRASH, LINENS & SHARED SUPPLIES|yn|-|Trash cans are re-lined with fresh trash bags — bags available in the back storage room."
+ },
+ {
+  "Title": "mc3-q096",
+  "QuestionKey": "mc3-q096",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 960,
+  "Active": true,
+  "Question": "PART 3|3E TRASH, LINENS & SHARED SUPPLIES|yn|-|All dirty linens are placed in the laundry container."
+ },
+ {
+  "Title": "mc3-q097",
+  "QuestionKey": "mc3-q097",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 970,
+  "Active": true,
+  "Question": "PART 3|3E TRASH, LINENS & SHARED SUPPLIES|yn|-|Cleaning products and chemicals are returned to their correct storage location."
+ },
+ {
+  "Title": "mc3-q098",
+  "QuestionKey": "mc3-q098",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 980,
+  "Active": true,
+  "Question": "PART 3|3F EXIT TEMPERATURE VERIFICATION|tf+°F|c|Refrigerator / reach-in cooler temperature at exit — must be 40°F or below. Record actual temperature."
+ },
+ {
+  "Title": "mc3-q099",
+  "QuestionKey": "mc3-q099",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 990,
+  "Active": true,
+  "Question": "PART 3|3F EXIT TEMPERATURE VERIFICATION|tf+°F|-|Freezer temperature at exit — must be 0°F or below. Record actual temperature."
+ },
+ {
+  "Title": "mc3-q100",
+  "QuestionKey": "mc3-q100",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 1000,
+  "Active": true,
+  "Question": "PART 3|3G IF YOU ARE THE LAST PERSON ON-SITE|yn|-|All lights are OFF (except required emergency/exit lighting)."
+ },
+ {
+  "Title": "mc3-q101",
+  "QuestionKey": "mc3-q101",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 1010,
+  "Active": true,
+  "Question": "PART 3|3G IF YOU ARE THE LAST PERSON ON-SITE|yn|c|Back door lock is pulled close- please leave the sliding lock in the UNLOCKED position at all times to ensure access from loading dock."
+ }
+]

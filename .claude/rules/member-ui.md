@@ -12,6 +12,9 @@ Source: the developer's instructions, 30 Nov to 1 Dec 2026, and the design galle
 - **Loaders:** a five-bar wave for small waits and busy buttons; skeleton blocks that fade in and out for sections and pages. No spinners, no static placeholders.
 - **Bottom tab bar (phone):** 56px plus the safe area. **Footer:** one slim row (two on phone).
 
+## Exception: checklists (developer, 3 Dec 2026)
+- Arriving, Leaving, Wellness and the event checklists are laid out like the client's paper document: compact tables (✓, #, Item / Question, Response / Result / Temperature, Notes), the document's own headings and wording, small 16px square answer boxes in 32px-tall labels (36px on phones), 14px text, a 36px pill Send button, no cards. This overrides the 44px button, card and type-scale rules above for those screens only (`ChecklistTable.module.scss`, pinned in `styleRules.test.ts`). Below 600px each row stacks (number and text, then answers, then notes); no horizontal page scroll.
+
 ## Layout and engineering
 - Every photo goes through the one shared image component, which reserves its box. No absolute positioning, no `height: auto` without a sized wrapper.
 - Every list row has a text column with `min-width: 0` and fixed media and action columns. Nothing relies on content size to stay inside its card.
