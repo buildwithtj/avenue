@@ -91,4 +91,5 @@ markers-ok apps/staff-powerapps/screens/dataadmin.pa.yaml
 markers-ok schema/lists.v2.json
 markers-ok flows/expressions.md
 markers-ok powerbi/avenue.model.tmdl
+markers-ok powerbi/apply_measures.tmdl
 markers-ok powerbi/build_report.py
