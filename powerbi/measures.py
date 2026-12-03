@@ -108,10 +108,10 @@ RETURN IF(NOT ISBLANK(S), COUNTROWS(FILTER(VALUES('Date'[Date]), 'Date'[Date] >=
      'Bookings whose Status is not Pending.', True),
     ('Approval rate', 'DIVIDE([Decided requests] - [Declined bookings], [Decided requests])', 'pct', 'Bookings',
      '(Decided - Declined) / Decided. Cancelled and no-show bookings count as approved (they were accepted first).', False),
-    ('Decline rate', 'DIVIDE([Declined bookings], [Booking requests])', 'pct', 'Bookings', 'Declined / all requests.', False),
+    ('Decline rate', 'DIVIDE([Declined bookings] + 0, [Booking requests])', 'pct', 'Bookings', 'Declined / all requests.', False),
     ('Cancellations', 'CALCULATE(COUNTROWS(AvenueBookings), KEEPFILTERS(AvenueBookings[Status] IN {"Cancelled", "Cancelled (hours kept)"}))',
      'count', 'Bookings', 'Bookings whose Status is Cancelled or Cancelled (hours kept).', False),
-    ('Cancellation rate', 'DIVIDE([Cancellations], [Booking requests])', 'pct', 'Bookings', 'Cancellations / all requests.', False),
+    ('Cancellation rate', 'DIVIDE([Cancellations] + 0, [Booking requests])', 'pct', 'Bookings', 'Cancellations / all requests.', False),
     ('Average time to decide (min)', 'AVERAGEX(FILTER(AvenueBookings, NOT ISBLANK(AvenueBookings[ApprovalWaitHours])), AvenueBookings[ApprovalWaitHours] * 60)',
      'min', 'Bookings', 'Average minutes from RequestedAt to DecidedAt over bookings that have both.', False),
     ('Past approved bookings', '''VAR N = [Now (ET)]
@@ -119,13 +119,13 @@ RETURN CALCULATE(COUNTROWS(AvenueBookings), KEEPFILTERS(AvenueBookings[Status] I
      'count', 'Bookings', 'Approved or No-show credited bookings whose start is before now (Eastern).', True),
     ('Missed check-ins', '''CALCULATE(COUNTROWS(AvenueBookings), KEEPFILTERS(AvenueBookings[Status] IN {"Approved", "No-show credited"}), KEEPFILTERS(AvenueBookings[MissedCheckIn] = TRUE()))''',
      'count', 'Bookings', 'Approved or No-show credited bookings with MissedCheckInAt set (the missed check-in flow flagged them).', False),
-    ('Missed check-in rate', 'DIVIDE([Missed check-ins], [Past approved bookings])', 'pct', 'Bookings',
+    ('Missed check-in rate', 'DIVIDE([Missed check-ins] + 0, [Past approved bookings])', 'pct', 'Bookings',
      'Missed check-ins / approved bookings that have started.', False),
     ('Bookings with an entry check-in', '''VAR N = [Now (ET)]
 VAR Done = CALCULATETABLE(VALUES(AvenueCheckIns[BookingId]), REMOVEFILTERS(AvenueCheckIns), REMOVEFILTERS('Date'), AvenueCheckIns[Kind] = "Entry")
 RETURN COUNTROWS(FILTER(AvenueBookings, AvenueBookings[Status] IN {"Approved", "No-show credited"} && AvenueBookings[StartLocal] <= N && AvenueBookings[BookingId] IN Done))''',
      'count', 'Bookings', 'Started approved bookings that have an Entry check-in (any submission date).', True),
-    ('Check-in completion', 'DIVIDE([Bookings with an entry check-in], [Past approved bookings])', 'pct', 'Bookings',
+    ('Check-in completion', 'DIVIDE([Bookings with an entry check-in] + 0, [Past approved bookings])', 'pct', 'Bookings',
      'Started approved bookings with an Entry check-in / started approved bookings.', False),
     ('Check-ins recorded', 'COUNTROWS(AvenueCheckIns)', 'count', 'Check-ins', 'Check-in rows, by Eastern submission date.', False),
     ('Check-ins failed', 'CALCULATE(COUNTROWS(AvenueCheckIns), KEEPFILTERS(AvenueCheckIns[AllPassed] = FALSE()))', 'count', 'Check-ins',
@@ -150,7 +150,7 @@ RETURN SUMX(
      'hours', 'Hours', 'Plan hours divided by the months they cover: the monthly target line on the hours chart.', False),
     ('Hours used on plans', 'CALCULATE([Hours used], FILTER(AvenueMembers, NOT ISBLANK(RELATED(AvenuePlans[MonthlyHours]))))', 'hours', 'Hours',
      'Hours used by members who have a plan.', True),
-    ('Plan hours used %', 'DIVIDE([Hours used on plans], [Plan hours])', 'pct', 'Hours', 'Hours used by members on a plan / their plan hours.', False),
+    ('Plan hours used %', 'DIVIDE([Hours used on plans] + 0, [Plan hours])', 'pct', 'Hours', 'Hours used by members on a plan / their plan hours.', False),
     ('Extra hours', '''SUMX(
 	VALUES('Date'[MonthKey]),
 	SUMX(
@@ -179,15 +179,15 @@ RETURN IF(NOT ISBLANK(A), CALCULATE(COUNTROWS(FILTER(AvenueMembers,
      'count', 'Hours', 'Active members on a plan whose hours used in the month of the As of date are under 25% of MonthlyHours.', False),
     ('Kitchen capacity hours', '[Days in period] * 24 * MAX(AvenueFacilities[MaxCompaniesInKitchen])', 'hours', 'Utilisation',
      'Days in period x 24 h x MaxCompaniesInKitchen (2): the kitchen is open 24 hours and takes two companies at once.', True),
-    ('Kitchen occupancy', 'DIVIDE([Booked hours], [Kitchen capacity hours])', 'pct', 'Utilisation', 'Booked hours / kitchen capacity hours.', False),
+    ('Kitchen occupancy', 'DIVIDE([Booked hours] + 0, [Kitchen capacity hours])', 'pct', 'Utilisation', 'Booked hours / kitchen capacity hours.', False),
     ('Equipment hours', 'CALCULATE(SUMX(BookingEquipment, RELATED(AvenueBookings[DurationHours])), KEEPFILTERS(AvenueBookings[Status] = "Approved"))',
      'hours', 'Utilisation', 'Hours of Approved bookings, counted once for each equipment id the booking lists.', False),
-    ('Equipment in use %', 'DIVIDE([Equipment hours], CALCULATE(COUNTROWS(AvenueEquipment), AvenueEquipment[Active] = TRUE()) * [Days in period] * 24)',
+    ('Equipment in use %', 'DIVIDE([Equipment hours] + 0, CALCULATE(COUNTROWS(AvenueEquipment), AvenueEquipment[Active] = TRUE()) * [Days in period] * 24)',
      'pct', 'Utilisation', 'Equipment hours / (active equipment items x 24 h x days in period).', False),
     ('Busiest time', '''VAR T = [Today (ET)]
 RETURN CALCULATE(
-	VAR Top = TOPN(1, SUMMARIZE(FILTER(AvenueBookings, AvenueBookings[Status] = "Approved"), AvenueBookings[Weekday], AvenueBookings[StartHour]), [Booked hours], DESC)
-	RETURN MAXX(Top, LEFT(AvenueBookings[Weekday], 3) & " " & FORMAT(TIME(AvenueBookings[StartHour], 0, 0), "h AM/PM")),
+	VAR TopSlot = TOPN(1, SUMMARIZE(FILTER(AvenueBookings, AvenueBookings[Status] = "Approved"), AvenueBookings[Weekday], AvenueBookings[StartHour]), [Booked hours], DESC)
+	RETURN MAXX(TopSlot, LEFT(AvenueBookings[Weekday], 3) & " " & FORMAT(TIME(AvenueBookings[StartHour], 0, 0), "h AM/PM")),
 	REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], T - 89, T))''', None, 'Utilisation',
      'Weekday and start hour with the most approved hours booked in the last 90 days (Eastern).', False),
     # ---- members
@@ -212,12 +212,12 @@ RETURN IF(NOT ISBLANK(A), [Active members] - CALCULATE([Active members], REMOVEF
     ('Members being onboarded', 'CALCULATE(COUNTROWS(AvenueMembers), KEEPFILTERS(AvenueMembers[Status] IN {"Invited", "Paid", "Onboarding"}), ' + TEST + ') + 0',
      'count', 'Members', 'Members whose Status is Invited, Paid or Onboarding.', False),
     ('Total members', 'CALCULATE(COUNTROWS(AvenueMembers), ' + TEST + ')', 'count', 'Members', 'All member rows.', False),
-    ('Applicants in pipeline', '''VAR Members = CALCULATETABLE(VALUES(AvenueMembers[MemberKey]), REMOVEFILTERS(AvenueMembers), AvenueMembers[Status] = "Active")
-RETURN COUNTROWS(FILTER(AvenueApplicants, AvenueApplicants[Stage] IN {"PaymentPending", "Paid", "InviteNeeded", "Onboarding"} && NOT (AvenueApplicants[ApplicantKey] IN Members))) + 0''',
+    ('Applicants in pipeline', '''VAR ActiveKeys = CALCULATETABLE(VALUES(AvenueMembers[MemberKey]), REMOVEFILTERS(AvenueMembers), AvenueMembers[Status] = "Active")
+RETURN COUNTROWS(FILTER(AvenueApplicants, AvenueApplicants[Stage] IN {"PaymentPending", "Paid", "InviteNeeded", "Onboarding"} && NOT (AvenueApplicants[ApplicantKey] IN ActiveKeys))) + 0''',
      'count', 'Members', 'Applicants at PaymentPending, Paid, InviteNeeded or Onboarding whose e-mail is not an active member.', False),
     ('Members with a booking', 'CALCULATE(DISTINCTCOUNT(AvenueBookings[MemberKey]), KEEPFILTERS(AvenueBookings[Status] = "Approved"), KEEPFILTERS(AvenueMembers[Status] = "Active"))',
      'count', 'Members', 'Active members with at least one Approved booking in the selection.', False),
-    ('Adoption %', 'DIVIDE([Members with a booking], [Active members])', 'pct', 'Members', 'Members with a booking / active members.', False),
+    ('Adoption %', 'DIVIDE([Members with a booking] + 0, [Active members])', 'pct', 'Members', 'Members with a booking / active members.', False),
     # ---- revenue (Stripe test mode until STR-06)
     ('Invoiced amount', 'DIVIDE(CALCULATE(SUM(AvenueInvoices[AmountDueCents]), KEEPFILTERS(NOT AvenueInvoices[Status] IN {"draft", "void"})), 100)',
      'money', 'Revenue', 'AmountDueCents / 100 of invoices not draft or void, by invoice date (Stripe test mode until STR-06).', False),
@@ -304,7 +304,7 @@ def card_vs(m):
     head = (f"VAR T = [Today (ET)]\nVAR P = EDATE(T, -1)\n"
             f"VAR Cur = CALCULATE([{m}], REMOVEFILTERS('Date'), {MTD})\n"
             f"VAR Prev = CALCULATE([{m}], REMOVEFILTERS('Date'), {PREV})\n"
-            f"VAR D = Cur - Prev\n")
+            f"VAR D = Cur + 0 - (Prev + 0)\n")
     blank_ok = u in ('pct', 'min')
     text = head + 'RETURN ' + delta_text(u, 'D', 'Cur', 'Prev')
     col = head + 'RETURN ' + (f'IF(ISBLANK(Cur) || ISBLANK(Prev), "#667085", {colour(b, "D")})' if blank_ok else colour(b, 'D'))
@@ -331,7 +331,7 @@ def scorecard():
          'Same days last month (point-in-time KPIs: the same day last month), formatted.', False),
         ('KPI change', head + '''VAR C = [KPI value now]
 VAR P = [KPI value a month ago]
-VAR D = C - P
+VAR D = C + 0 - (P + 0)
 VAR Arrow = IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● "))
 RETURN IF(HASONEVALUE('KPI list'[KPI]), SWITCH(U,
 	"money", Arrow & FORMAT(ABS(D), "$#,0"),

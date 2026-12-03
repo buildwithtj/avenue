@@ -3,10 +3,10 @@
   "name": "overview_status",
   "position": {
     "x": 850,
-    "y": 492,
+    "y": 456,
     "z": 24000,
     "width": 406,
-    "height": 176,
+    "height": 212,
     "tabOrder": 24000
   },
   "visual": {
@@ -136,7 +136,7 @@
             "innerPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "40L"
+                  "Value": "20L"
                 }
               }
             }
@@ -427,7 +427,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#EF4444'"
+                      "Value": "'#64748B'"
                     }
                   }
                 }
@@ -468,7 +468,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#EF4444'"
+                      "Value": "'#64748B'"
                     }
                   }
                 }
@@ -509,7 +509,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#EF4444'"
+                      "Value": "'#8B5CF6'"
                     }
                   }
                 }
@@ -618,7 +618,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Green went ahead, amber waiting, red did not.'"
+                  "Value": "'Green went ahead, red declined, grey cancelled.'"
                 }
               }
             },

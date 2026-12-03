@@ -85,7 +85,7 @@ createOrReplace
 			displayFolder: Bookings
 
 		/// Declined / all requests.
-		measure 'Decline rate' = DIVIDE([Declined bookings], [Booking requests])
+		measure 'Decline rate' = DIVIDE([Declined bookings] + 0, [Booking requests])
 			formatString: 0.0%
 			displayFolder: Bookings
 
@@ -95,7 +95,7 @@ createOrReplace
 			displayFolder: Bookings
 
 		/// Cancellations / all requests.
-		measure 'Cancellation rate' = DIVIDE([Cancellations], [Booking requests])
+		measure 'Cancellation rate' = DIVIDE([Cancellations] + 0, [Booking requests])
 			formatString: 0.0%
 			displayFolder: Bookings
 
@@ -119,7 +119,7 @@ createOrReplace
 			displayFolder: Bookings
 
 		/// Missed check-ins / approved bookings that have started.
-		measure 'Missed check-in rate' = DIVIDE([Missed check-ins], [Past approved bookings])
+		measure 'Missed check-in rate' = DIVIDE([Missed check-ins] + 0, [Past approved bookings])
 			formatString: 0.0%
 			displayFolder: Bookings
 
@@ -134,7 +134,7 @@ createOrReplace
 			displayFolder: Bookings
 
 		/// Started approved bookings with an Entry check-in / started approved bookings.
-		measure 'Check-in completion' = DIVIDE([Bookings with an entry check-in], [Past approved bookings])
+		measure 'Check-in completion' = DIVIDE([Bookings with an entry check-in] + 0, [Past approved bookings])
 			formatString: 0.0%
 			displayFolder: Bookings
 
@@ -189,7 +189,7 @@ createOrReplace
 			displayFolder: Hours
 
 		/// Hours used by members on a plan / their plan hours.
-		measure 'Plan hours used %' = DIVIDE([Hours used on plans], [Plan hours])
+		measure 'Plan hours used %' = DIVIDE([Hours used on plans] + 0, [Plan hours])
 			formatString: 0.0%
 			displayFolder: Hours
 
@@ -248,7 +248,7 @@ createOrReplace
 			displayFolder: Utilisation
 
 		/// Booked hours / kitchen capacity hours.
-		measure 'Kitchen occupancy' = DIVIDE([Booked hours], [Kitchen capacity hours])
+		measure 'Kitchen occupancy' = DIVIDE([Booked hours] + 0, [Kitchen capacity hours])
 			formatString: 0.0%
 			displayFolder: Utilisation
 
@@ -258,7 +258,7 @@ createOrReplace
 			displayFolder: Utilisation
 
 		/// Equipment hours / (active equipment items x 24 h x days in period).
-		measure 'Equipment in use %' = DIVIDE([Equipment hours], CALCULATE(COUNTROWS(AvenueEquipment), AvenueEquipment[Active] = TRUE()) * [Days in period] * 24)
+		measure 'Equipment in use %' = DIVIDE([Equipment hours] + 0, CALCULATE(COUNTROWS(AvenueEquipment), AvenueEquipment[Active] = TRUE()) * [Days in period] * 24)
 			formatString: 0.0%
 			displayFolder: Utilisation
 
@@ -266,8 +266,8 @@ createOrReplace
 		measure 'Busiest time' = ```
 				VAR T = [Today (ET)]
 				RETURN CALCULATE(
-					VAR Top = TOPN(1, SUMMARIZE(FILTER(AvenueBookings, AvenueBookings[Status] = "Approved"), AvenueBookings[Weekday], AvenueBookings[StartHour]), [Booked hours], DESC)
-					RETURN MAXX(Top, LEFT(AvenueBookings[Weekday], 3) & " " & FORMAT(TIME(AvenueBookings[StartHour], 0, 0), "h AM/PM")),
+					VAR TopSlot = TOPN(1, SUMMARIZE(FILTER(AvenueBookings, AvenueBookings[Status] = "Approved"), AvenueBookings[Weekday], AvenueBookings[StartHour]), [Booked hours], DESC)
+					RETURN MAXX(TopSlot, LEFT(AvenueBookings[Weekday], 3) & " " & FORMAT(TIME(AvenueBookings[StartHour], 0, 0), "h AM/PM")),
 					REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], T - 89, T))
 				```
 			displayFolder: Utilisation
@@ -332,8 +332,8 @@ createOrReplace
 
 		/// Applicants at PaymentPending, Paid, InviteNeeded or Onboarding whose e-mail is not an active member.
 		measure 'Applicants in pipeline' = ```
-				VAR Members = CALCULATETABLE(VALUES(AvenueMembers[MemberKey]), REMOVEFILTERS(AvenueMembers), AvenueMembers[Status] = "Active")
-				RETURN COUNTROWS(FILTER(AvenueApplicants, AvenueApplicants[Stage] IN {"PaymentPending", "Paid", "InviteNeeded", "Onboarding"} && NOT (AvenueApplicants[ApplicantKey] IN Members))) + 0
+				VAR ActiveKeys = CALCULATETABLE(VALUES(AvenueMembers[MemberKey]), REMOVEFILTERS(AvenueMembers), AvenueMembers[Status] = "Active")
+				RETURN COUNTROWS(FILTER(AvenueApplicants, AvenueApplicants[Stage] IN {"PaymentPending", "Paid", "InviteNeeded", "Onboarding"} && NOT (AvenueApplicants[ApplicantKey] IN ActiveKeys))) + 0
 				```
 			formatString: #,0
 			displayFolder: Members
@@ -344,7 +344,7 @@ createOrReplace
 			displayFolder: Members
 
 		/// Members with a booking / active members.
-		measure 'Adoption %' = DIVIDE([Members with a booking], [Active members])
+		measure 'Adoption %' = DIVIDE([Members with a booking] + 0, [Active members])
 			formatString: 0.0%
 			displayFolder: Members
 
@@ -487,7 +487,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Monthly recurring revenue], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Monthly recurring revenue], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "$#,0") & " vs a month ago"
 				```
 			displayFolder: Cards
@@ -498,7 +498,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Monthly recurring revenue], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Monthly recurring revenue], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085"))
 				```
 			isHidden
@@ -518,7 +518,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Active members], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Active members], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "#,0") & " vs a month ago"
 				```
 			displayFolder: Cards
@@ -529,7 +529,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Active members], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Active members], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085"))
 				```
 			isHidden
@@ -549,7 +549,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Booked hours], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Booked hours], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "#,0.0") & " h" & " vs a month ago"
 				```
 			displayFolder: Cards
@@ -560,7 +560,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Booked hours], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Booked hours], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085"))
 				```
 			isHidden
@@ -580,7 +580,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Kitchen occupancy], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Kitchen occupancy], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "No figure a month ago", IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D) * 100, "#,0.0") & " pts" & " vs a month ago")
 				```
 			displayFolder: Cards
@@ -591,7 +591,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Kitchen occupancy], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Kitchen occupancy], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "#667085", IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085")))
 				```
 			isHidden
@@ -611,7 +611,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Extra-hour revenue], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Extra-hour revenue], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "$#,0") & " vs a month ago"
 				```
 			displayFolder: Cards
@@ -622,7 +622,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Extra-hour revenue], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Extra-hour revenue], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085"))
 				```
 			isHidden
@@ -642,7 +642,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Paid amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Paid amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "$#,0") & " vs a month ago"
 				```
 			displayFolder: Cards
@@ -653,7 +653,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Paid amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Paid amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085"))
 				```
 			isHidden
@@ -673,7 +673,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Outstanding amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Outstanding amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "$#,0") & " vs a month ago"
 				```
 			displayFolder: Cards
@@ -684,7 +684,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Outstanding amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Outstanding amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D < 0, "#067647", IF(D > 0, "#B42318", "#667085"))
 				```
 			isHidden
@@ -704,7 +704,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([New members], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([New members], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "#,0") & " vs a month ago"
 				```
 			displayFolder: Cards
@@ -715,7 +715,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([New members], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([New members], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085"))
 				```
 			isHidden
@@ -735,7 +735,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Adoption %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Adoption %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "No figure a month ago", IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D) * 100, "#,0.0") & " pts" & " vs a month ago")
 				```
 			displayFolder: Cards
@@ -746,7 +746,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Adoption %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Adoption %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "#667085", IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085")))
 				```
 			isHidden
@@ -766,7 +766,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Plan hours used %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Plan hours used %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "No figure a month ago", IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D) * 100, "#,0.0") & " pts" & " vs a month ago")
 				```
 			displayFolder: Cards
@@ -777,7 +777,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Plan hours used %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Plan hours used %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "#667085", IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085")))
 				```
 			isHidden
@@ -797,7 +797,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Booking requests], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Booking requests], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "#,0") & " vs a month ago"
 				```
 			displayFolder: Cards
@@ -808,7 +808,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Booking requests], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Booking requests], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085"))
 				```
 			isHidden
@@ -828,7 +828,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Approval rate], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Approval rate], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "No figure a month ago", IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D) * 100, "#,0.0") & " pts" & " vs a month ago")
 				```
 			displayFolder: Cards
@@ -839,7 +839,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Approval rate], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Approval rate], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "#667085", IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085")))
 				```
 			isHidden
@@ -859,7 +859,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Missed check-in rate], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Missed check-in rate], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "No figure a month ago", IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D) * 100, "#,0.0") & " pts" & " vs a month ago")
 				```
 			displayFolder: Cards
@@ -870,7 +870,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Missed check-in rate], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Missed check-in rate], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "#667085", IF(D < 0, "#067647", IF(D > 0, "#B42318", "#667085")))
 				```
 			isHidden
@@ -890,7 +890,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Check-in completion], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Check-in completion], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "No figure a month ago", IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D) * 100, "#,0.0") & " pts" & " vs a month ago")
 				```
 			displayFolder: Cards
@@ -901,7 +901,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Check-in completion], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Check-in completion], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "#667085", IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085")))
 				```
 			isHidden
@@ -921,7 +921,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Members blocked], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Members blocked], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "#,0") & " vs a month ago"
 				```
 			displayFolder: Cards
@@ -932,7 +932,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Members blocked], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Members blocked], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D < 0, "#067647", IF(D > 0, "#B42318", "#667085"))
 				```
 			isHidden
@@ -952,7 +952,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Compliant members %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Compliant members %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "No figure a month ago", IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D) * 100, "#,0.0") & " pts" & " vs a month ago")
 				```
 			displayFolder: Cards
@@ -963,7 +963,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Compliant members %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Compliant members %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "#667085", IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085")))
 				```
 			isHidden
@@ -983,7 +983,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Documents expired], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Documents expired], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "#,0") & " vs a month ago"
 				```
 			displayFolder: Cards
@@ -994,7 +994,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Documents expired], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Documents expired], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D < 0, "#067647", IF(D > 0, "#B42318", "#667085"))
 				```
 			isHidden
@@ -1014,7 +1014,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Documents expiring in 30 days], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Documents expiring in 30 days], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "#,0") & " vs a month ago"
 				```
 			displayFolder: Cards
@@ -1025,7 +1025,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Documents expiring in 30 days], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Documents expiring in 30 days], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D < 0, "#067647", IF(D > 0, "#B42318", "#667085"))
 				```
 			isHidden
@@ -1045,7 +1045,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Invoiced amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Invoiced amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "$#,0") & " vs a month ago"
 				```
 			displayFolder: Cards
@@ -1056,7 +1056,7 @@ createOrReplace
 				VAR P = EDATE(T, -1)
 				VAR Cur = CALCULATE([Invoiced amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
 				VAR Prev = CALCULATE([Invoiced amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
-				VAR D = Cur - Prev
+				VAR D = Cur + 0 - (Prev + 0)
 				RETURN IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085"))
 				```
 			isHidden
@@ -1152,7 +1152,7 @@ createOrReplace
 				VAR U = SELECTEDVALUE('KPI list'[Unit])
 				VAR C = [KPI value now]
 				VAR P = [KPI value a month ago]
-				VAR D = C - P
+				VAR D = C + 0 - (P + 0)
 				VAR Arrow = IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● "))
 				RETURN IF(HASONEVALUE('KPI list'[KPI]), SWITCH(U,
 					"money", Arrow & FORMAT(ABS(D), "$#,0"),

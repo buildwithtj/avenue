@@ -42,8 +42,8 @@ STYLE = dict(
     title_pt=20, sub_pt=11, visual_title_pt=12, visual_sub_pt=10, label_pt=10, kpi_label_pt=11, callout_pt=28,
     radius=12,
 )
-STATUS = {'Approved': 'green', 'Pending': 'amber', 'Declined': 'red', 'Cancelled': 'red', 'Cancelled (hours kept)': 'red',
-          'No-show credited': 'red'}
+STATUS = {'Approved': 'green', 'Pending': 'amber', 'Declined': 'red', 'Cancelled': 'slate', 'Cancelled (hours kept)': 'slate',
+          'No-show credited': 'violet'}
 W, H, M, G = 1280, 720, 24, 16
 INNER = W - 2 * M                                    # 1232
 GRID = dict(nav_y=10, nav_h=30, help_w=30, title_y=46, slicer_y=44, slicer_h=84,
@@ -224,7 +224,7 @@ def kpi_chunk(page, vid, items, box, phone, title=None, rows=1, pad=None, value_
     pad = pad or KPI_PAD
     n = len(items); cols = -(-n // rows)
     objects = {
-        'layout': props(DEFAULT, style='Cards', orientation=Int(2 if rows == 1 else 0), columnCount=Int(cols), rowCount=Int(rows),
+        'layout': props(DEFAULT, style='Cards', orientation=Int(2), columnCount=Int(cols), rowCount=Int(rows),
                         maxTiles=Int(n), alignment='left', columnPadding=G, rowPadding=8 if rows > 1 else 0, backgroundShow=False),
         'value': props(DEFAULT, fontFamily=FONT_SB, fontSize=value_pt or STYLE['callout_pt'], fontColor=color('text'), horizontalAlignment='left'),
         'label': props(DEFAULT, show=True, position='aboveValue', fontFamily=FONT, fontSize=STYLE['kpi_label_pt'],
@@ -241,18 +241,20 @@ def kpi_chunk(page, vid, items, box, phone, title=None, rows=1, pad=None, value_
     page.kpi_kinds[f'{page.pid}_{vid}'] = [kind for *_, kind in items]
 
 def mini_cards(page, vid, box, items, title, subtitle=None, phone=None):
-    """Four supporting figures in a 2 x 2 grid inside one white tile (no tiles inside the tile)."""
-    v = kpi_chunk(page, vid, items, box, phone, title=title, rows=2, pad=dict(top=4, bottom=4, left=0, right=0), value_pt=20)
-    vis = page.visuals[-1]['visual']
-    vis['objects']['fillCustom'] = props(DEFAULT, show=False)
-    if subtitle:
-        vis['visualContainerObjects']['subTitle'] = props(show=True, text=subtitle, fontFamily=FONT, fontSize=STYLE['visual_sub_pt'],
-                                                          fontColor=color('muted'), alignment='left', titleWrap=False)
-        TEXT_CHECKS.append((f'{page.pid}_{vid} subtitle', subtitle, STYLE['visual_sub_pt'], False, box[2] - 40))
-    TEXT_CHECKS.append((f'{page.pid}_{vid} title', title, STYLE['visual_title_pt'], True, box[2] - 40))
-    for m, label, kind in items:
-        TEXT_CHECKS.append((f'{page.pid}_{vid} {m}', label, STYLE['kpi_label_pt'], False, (box[2] - 40 - G) / 2))
-        TEXT_CHECKS.append((f'{page.pid}_{vid} {m} value', SAMPLE[kind], 20, True, (box[2] - 40 - G) / 2))
+    """Four supporting figures, 2 x 2, in one white tile: a text box card with the title, then two borderless rows of two
+    (one cardVisual ignored columnCount and drew 4 across, cutting the labels; v14.1)."""
+    x, y, w, h = box
+    lines = [[(title, FONT_SB, STYLE['visual_title_pt'], 'text')]] + ([[(subtitle, FONT, STYLE['visual_sub_pt'], 'muted')]] if subtitle else [])
+    textbox(page, vid, box, lines, card=True, phone=phone)
+    top = y + 64; rh = (y + h - 12 - top) // 2
+    for r in range(2):
+        row = items[2 * r:2 * r + 2]
+        kpi_chunk(page, f'{vid}_row{r}', row, (x + 20, top + r * rh, w - 40, rh),
+                  None if phone is None else (phone[0] + (r + 1) / 10, 0), pad=dict(top=0, bottom=0, left=0, right=0), value_pt=20)
+        page.visuals[-1]['visual']['objects']['fillCustom'] = props(DEFAULT, show=False)
+        for m, label, kind in row:
+            TEXT_CHECKS.append((f'{page.pid}_{vid} {m}', label, STYLE['kpi_label_pt'], False, (w - 40 - G) / 2))
+            TEXT_CHECKS.append((f'{page.pid}_{vid} {m} value', SAMPLE[kind], 20, True, (w - 40 - G) / 2))
 
 # ---- charts and tables -----------------------------------------------------------------
 def axes(start_zero=True, sec_zero=False, pad=40):
@@ -350,8 +352,8 @@ def header(page, dates=True):
                       'text': props(DEFAULT, show=False)},
              link=dict(show=True, type='PageNavigation', navigationSection=page.pid, tooltip=page.help,
                        enabledTooltip=page.help, disabledTooltip=page.help))
-    textbox(page, 'title', (M, GRID['title_y'], LEFT_W, 34), [[(page.name, FONT_SB, STYLE['title_pt'], 'text')]], phone=(0, 40))
-    textbox(page, 'purpose', (M, GRID['title_y'] + 36, LEFT_W, 40), [[(page.question, FONT, STYLE['sub_pt'], 'muted')]], phone=(1, 0))
+    textbox(page, 'title', (M, GRID['title_y'], LEFT_W, 40), [[(page.name, FONT_SB, STYLE['title_pt'], 'text')]], phone=(0, 40))
+    textbox(page, 'purpose', (M, GRID['title_y'] + 40, LEFT_W, 40), [[(page.question, FONT, STYLE['sub_pt'], 'muted')]], phone=(1, 0))
     y, h = GRID['slicer_y'], GRID['slicer_h']
     st = lambda: {'header': props(show=True, fontFamily=FONT_SB, textSize=STYLE['label_pt'], fontColor=color('muted')),
                   'items': props(fontFamily=FONT, textSize=STYLE['label_pt']),
@@ -453,9 +455,9 @@ def build():
               'Point-in-time KPIs compare today with the same day last month.')]
 
     # Welcome: wordmark, one line, seven section tiles, how-to strip, footnote
-    wel.add('wordmark', 'tableEx', (W // 2 - 460, 56, 920, 210), card=False, phone=(0, 120),
+    wel.add('wordmark', 'tableEx', (W // 2 - 460, 44, 920, 226), card=False, phone=(0, 120),
             query={'Values': [mea('Avenue wordmark', label=' ')]}, objects={
-                'grid': props(imageHeight=Int(176), imageWidth=Int(774), gridHorizontal=False, gridVertical=False,
+                'grid': props(imageHeight=Int(160), imageWidth=Int(704), gridHorizontal=False, gridVertical=False,
                               outlineWeight=Int(0), rowPadding=0),
                 'columnHeaders': props(fontColor=color('page'), backColor=color('page'), outlineStyle=Int(0)),
                 'values': props(backColorPrimary=color('page'), backColorSecondary=color('page'), outlineStyle=Int(0)),
@@ -497,6 +499,7 @@ def build():
     # Overview
     kpi_band(ov, [('Is revenue growing?', [K['mrr'], K['active']]), ('Is the kitchen used?', [K['hours'], K['occupancy']])])
     a, b, c = body()
+    b, c = (b[0], b[1], b[2], 140), (c[0], b[1] + 140 + G, c[2], b[3] + c[3] - 140)   # four outcome bars need ~210 px (v14.1)
     ov.add('growth', 'lineClusteredColumnComboChart', a, phone=(20, 260),
            query={'Category': [D('MonthLabel', 'Month')], 'Y': [mea('Monthly recurring revenue', label='Recurring revenue a month')],
                   'Y2': [mea('Active members', label='Active members')], 'Tooltips': [mea('New members', label='New members')]},
@@ -513,8 +516,8 @@ def build():
     ov.add('status', 'clusteredBarChart', c, phone=(22, 220),
            query={'Category': [col('AvenueBookings', 'Status', 'Outcome')], 'Y': [mea('Booking requests', label='Requests')],
                   'Tooltips': [mea('Booked hours', label='Hours booked (approved only)')]},
-           objects=status_points(chart(legend=False, pad=40)), sort=DESC('Booking requests'),
-           title='What happened to booking requests?', subtitle='Green went ahead, amber waiting, red did not.',
+           objects=status_points(chart(legend=False, pad=20)), sort=DESC('Booking requests'),
+           title='What happened to booking requests?', subtitle='Green went ahead, red declined, grey cancelled.',
            help_text='Every booking request in the chart dates, by its current outcome.')
 
     # Revenue
@@ -550,12 +553,10 @@ def build():
            objects=series(chart(legend=False, pad=50), (('Active members', 'green'),)), sort=DESC('Active members'),
            filters=PLAN_NAMED, title='Which plans are members on?',
            help_text='Members whose status is Active, by their membership plan.')
-    me.add('trend', 'clusteredColumnChart', c, phone=(22, 220),
-           query={'Category': [D('MonthLabel', 'Month')], 'Y': [mea('Active members', label='Active members')],
-                  'Tooltips': [mea('New members', label='New members'), mea('Net member growth', label='Net growth')]},
-           objects=series(chart(legend=False, pad=50), (('Active members', 'green'),)),
-           title='Active members at each month end',
-           help_text='Active members at the end of each month (today for this month). Members who left have no date, so they are not shown.')
+    mini_cards(me, 'risk', c, [('Members over their plan', 'Over their plan', 'count'),
+                               ('Members under a quarter of plan', 'Under 25% of plan', 'count'),
+                               ('Members being onboarded', 'Being onboarded', 'count'), ('Members who left', 'Members who left', 'count')],
+               'Who may grow or leave?', 'Plan use in the chart dates.', phone=(22, 0))
 
     # Utilisation
     kpi_band(ut, [('How full is the kitchen?', [K['hours'], K['occupancy']]), ('Do members use their plans?', [K['planused'], K['busiest']])])
@@ -595,7 +596,7 @@ def build():
                   'Y': [mea('Check-ins recorded', label='Submitted'), mea('Check-ins failed', label='Failed')],
                   'Tooltips': [mea('Check-ins with a critical fail', label='Critical fails')]},
            objects=series(chart(pad=70), (('Check-ins recorded', 'blue'), ('Check-ins failed', 'red'))),
-           title='Do check-ins pass?', subtitle='Submitted and failed, by check-in type.',
+           title='Do check-ins pass?',
            help_text='A check-in fails when any answer is No; critical fails are a No on a critical question.')
     mini_cards(ap, 'handling', c, [('Average time to decide (min)', 'Time to decide', 'min'), ('Declined bookings', 'Declined', 'count'),
                                    ('Cancellations', 'Cancellations', 'count'), ('Check-ins with a critical fail', 'Critical fails', 'count')],
@@ -616,13 +617,13 @@ def build():
                mea('Documents current', label='Current'), mea('Documents expiring in 30 days', label='Expiring in 30 days'),
                mea('Documents expired', label='Expired')]},
            objects=series(chart(pad=50), (('Documents current', 'green'), ('Documents expiring in 30 days', 'amber'), ('Documents expired', 'red'))),
-           title='Which types need attention?', subtitle='Green current, amber expiring soon, red expired.',
+           title='Which types need attention?',
            help_text='Live documents by type and status at the end of the chart dates (today if they run to today).')
     co.add('renew', 'clusteredBarChart', c, phone=(22, 220),
            query={'Category': [DOC_MEMBER()], 'Y': [mea('Documents expired', label='Expired'),
                   mea('Documents expiring in 30 days', label='Expiring in 30 days')]},
            objects=series(chart(pad=50), (('Documents expired', 'red'), ('Documents expiring in 30 days', 'amber'))),
-           sort=DESC('Documents expired'), title='Who needs to renew?', subtitle='Expired or expiring documents per member.',
+           sort=DESC('Documents expired'), title='Who needs to renew?',
            help_text='Counts of each member’s expired and expiring live documents.')
 
     # Scorecard: every KPI in one table
@@ -778,7 +779,7 @@ def parts(pages):
 def overlaps(a, b):
     return a['x'] < b['x'] + b['width'] and b['x'] < a['x'] + a['width'] and a['y'] < b['y'] + b['height'] and b['y'] < a['y'] + a['height']
 
-LIMITS = dict(objects=25, data=15)
+LIMITS = dict(objects=26, data=15)   # 26: v14.1 mini cards = text box + two rows
 DATA_TYPES = {'cardVisual', 'card', 'slicer', 'tableEx', 'pivotTable', 'clusteredBarChart', 'clusteredColumnChart', 'columnChart',
               'barChart', 'lineChart', 'lineClusteredColumnComboChart', 'donutChart'}
 
@@ -796,7 +797,7 @@ def check(pages):
             m = 8 if p.pid.startswith('tt_') else M
             assert pos['x'] >= m and pos['x'] + pos['width'] <= pw - m, (n, pos)
             assert pos['y'] >= 8 and pos['y'] + pos['height'] <= ph - 8, (n, pos)
-        boxes = [(v['name'], v['position']) for v in p.visuals if '_trend' not in v['name'] and '_desc' not in v['name'] and '_pair' not in v]   # comparison and description lines sit on the KPI cards
+        boxes = [(v['name'], v['position']) for v in p.visuals if '_trend' not in v['name'] and '_desc' not in v['name'] and '_row' not in v['name'] and '_pair' not in v]   # comparison and description lines sit on the KPI cards
         for i, (n1, a) in enumerate(boxes):
             for n2, b in boxes[i + 1:]:
                 assert not overlaps(a, b), (n1, n2)

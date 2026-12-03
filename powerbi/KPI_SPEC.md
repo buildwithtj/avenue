@@ -77,21 +77,27 @@ Columns: formula (lists/columns, filters, time basis), unit, comparison, busines
 - Staff daily checklist (KOS) completion: `AvenueStaffChecklistRuns` is empty and not in the model.
 
 ## Reconciliation: model vs SharePoint
-SharePoint read 3 Dec 2026 by REST GET (read only) in the shared Chrome, signed in as **automations@** (the developer@ SharePoint session was not open). Expected values below are computed from that read; "model" is filled from the DAX query view after the apply and refresh.
+SharePoint read 3 Dec 2026 by REST GET (read only): first pass as automations@, re-check of applicants, plans, equipment, bookings as TDDAdmin@ (both see every item). Model: applied in the web TMDL view and refreshed 3 Dec 2026 ~15:01–15:06 service time (IST) as **developer@**, numbers from the DAX query view as developer@ at 04:36 ET (`dax.checks.dax` 8 and a combined reconciliation query).
 
-| Check | SharePoint (3 Dec read) | Model | Match |
+| Check | SharePoint | Model (developer@) | Match |
 |---|---|---|---|
-| Bookings by status | 9: Approved 5, Declined 2, Cancelled 1, No-show credited 1 | | |
-| Hours by status (End − Start) | Approved 8.0, Declined 12.5, Cancelled 2.5, No-show credited 1.5 (total 24.5) | | |
-| Bookings per Eastern start day | 29 Nov 1, 30 Nov 4, 1 Dec 2, 3 Dec 2 | | |
-| Booked hours by month (approved) | Nov 3.5, Dec 4.5 | | |
-| Missed check-ins | 4 (on-a, on-b, off-a, off-b) | | |
-| Hours used (ledger) | Nov 15.5 (incl. 12.0 for a booking no longer in the list), Dec 4.5 | | |
-| Active members / test members | 2 / 2 (automations@, tddadmin@ are internal accounts) | | |
-| MRR today | $800 (tddadmin@, Emerging-10; automations@ has no plan) | | |
-| Plans | 18, all with prices | | |
-| Invoices | 1, Membership, paid, $0 / $0 | | |
-| Check-ins | 3 Entry, all passed, no critical No | | |
-| Documents (today) | current 2, expiring 0, expired 2 | | |
-| Applicants | 2, both Onboarding | | |
-| Event / storage cases | 0 / 0 | | |
+| Bookings by status (count / End − Start hours) | Approved 5 / 8.0, Declined 2 / 12.5, Cancelled 1 / 2.5, No-show credited 1 / 1.5 (9 / 24.5) | same | match |
+| Bookings per Eastern start day | 29 Nov 1, 30 Nov 4, 1 Dec 2, 3 Dec 2 | same | match |
+| Approved hours by month | Nov 3.5, Dec 4.5 | same | match |
+| Missed check-ins (all) | 4 | 4 | match |
+| Hours used (ledger) | Nov 15.5, Dec 4.5 | same | match |
+| Active members / test members | 2 / 2 | 2 / 2 | match |
+| MRR today | $800 | $800 | match |
+| Plans (priced) | 19 (19): Custom Emerging-15 $1,175 added 3 Dec 09:13 UTC | 19 (19) | match |
+| Equipment (active) | 25 (19) | 25 (19) | match |
+| Invoices | 1, $0 due / $0 paid | 1, $0 / $0 | match |
+| Check-ins | 3 | 3 | match |
+| Documents current / expiring / expired | 2 / 0 / 2 | 2 / 0 / 2 | match |
+| Applicants | 2 (Onboarding; both internal accounts that are active members) | **0 rows** | **no: developer@ cannot read AvenueApplicants** (the list loads empty by design). The KPI value (0 in pipeline) is right only because both applicants are already members. |
+| Event / storage cases | 0 / 0 | 0 / 0 | match (read access for developer@ UNKNOWN, lists empty) |
+| Live data only | 0 bookings, 0 members | 0 / 0 | match |
+| Time to decide | req-mx7acrnl: 08:21:57 → 08:22:04 UTC = 7 s | 1.0 min | **no**: the SharePoint connector returns these times to the minute (03:21:00 → 03:22:00), so short waits round to whole minutes |
+
+Scorecard as built (all data, this month so far vs same days last month, 3 Dec 04:36 ET): recurring revenue $800 (▲ $800); revenue per member $800; extra-hour revenue $0; joining fees due $500; invoiced / collected / still to collect $0; collection rate n/a; storage $0; event quotes $0; active members 2 (▲ 2); new members 1; net growth 2; left 0; onboarding 0; applicants 0; members who booked 100%; hours booked 4.5 h (▲ 4.5 h); kitchen occupancy 3.1%; hours used 4.5 h (▼ 11.0 h: ledger months are whole months); plan hours used 20.0%; over plan 0; under 25% 1; equipment hours 12.0 h; equipment in use 0.9%; booking requests 4; approval rate 75.0%; time to decide 1.0 min; declined 1; cancellations 0; missed check-ins 2; missed check-in rate 66.7%; check-in completion 33.3%; check-in pass rate 100%; critical fails 0; members blocked 1; fully compliant 50.0%; documents expired 2 (▲ 2), expiring 0 (▼ 1), current 2. All of it is test data.
+
+To fix (owner decisions, not done): grant developer@ Read on AvenueApplicants, AvenueEventCases and AvenueStorageCases (same method as 1 Dec in `docs/POWER_BI.md`), then refresh.

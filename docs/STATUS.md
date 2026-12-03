@@ -1,7 +1,7 @@
 # Status
 
-## 3 Dec 2026 — Power BI KPI rework v14 built (files), NOT applied
-Model, measures and report bundle regenerated (`powerbi/KPI_SPEC.md`, `measures.py`, `build_report.py`). Next: as developer@ in Power BI, apply `powerbi/avenue.model.tmdl`, refresh, run `dax.checks.dax` 6–11 and fill the Model column of KPI_SPEC.md, then push `report_bundle.full.json` and check every page (desktop + phone). Blocked today: no browser signed in to Power BI as developer@. New questions Q-R1..Q-R3.
+## 3 Dec 2026 — Power BI KPI rework v14 applied and pushed
+Model "Avenue Booking Data" re-applied from `powerbi/avenue.model.tmdl` as developer@ and refreshed; DAX checks match SharePoint (bookings 9 by status, hours and per day, ledger, MRR $800, 2 active members, plans, invoices, check-ins, documents; table in `powerbi/KPI_SPEC.md`). Report v14 pushed by the coordinator and checked on screen as developer@ (desktop every page; phone canvas, not saved); v14.1 fixes layout nits found there. Not matched: AvenueApplicants (developer@ cannot read the list: 0 vs 2) and time-to-decide (minute precision). Open: Q-R1..Q-R3, refresh account read on Applicants/Event/Storage lists. Not shared; refresh schedule unchanged.
 
 ## 3 Dec 2026 — client documents of 3 Dec applied to the member side: checklists in the document's exact words and table layout (Entry 67 / Exit 31 active, Ids 178-275; old 24-128 off), Custom Emerging-15 plan row (Id 21), onboarding fees and storage rates shown on Join and Membership (not charged). Staging 1.17.24.0 deployed as TDDAdmin and seen loading by itself (592 tests); Arriving and Join not seen on screen (see CHANGELOG). The LIVE page 2.27 reads the same checklist rows now (document wording; it still asks 3G of everyone). Open: Q-D1..Q-D11 (2027 prices, $500 admin fee charging, HACCP fee, EIN letter, storage readings, seven checklist items not asked). Note: references/client-2026-12-03/NOTES.md.
 

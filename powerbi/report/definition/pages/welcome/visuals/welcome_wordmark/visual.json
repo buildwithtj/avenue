@@ -3,10 +3,10 @@
   "name": "welcome_wordmark",
   "position": {
     "x": 180,
-    "y": 56,
+    "y": 44,
     "z": 1000,
     "width": 920,
-    "height": 210,
+    "height": 226,
     "tabOrder": 1000
   },
   "visual": {
@@ -41,14 +41,14 @@
             "imageHeight": {
               "expr": {
                 "Literal": {
-                  "Value": "176L"
+                  "Value": "160L"
                 }
               }
             },
             "imageWidth": {
               "expr": {
                 "Literal": {
-                  "Value": "774L"
+                  "Value": "704L"
                 }
               }
             },

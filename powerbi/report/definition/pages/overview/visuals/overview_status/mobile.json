@@ -73,7 +73,7 @@
           "text": {
             "expr": {
               "Literal": {
-                "Value": "'Green went ahead, amber waiting, red did not.'"
+                "Value": "'Green went ahead, red declined, grey cancelled.'"
               }
             }
           },
