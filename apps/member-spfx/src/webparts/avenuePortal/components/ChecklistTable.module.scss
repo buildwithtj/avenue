@@ -1,6 +1,6 @@
 @use 'tokens' as *;
 // Checklists laid out like the client's paper document (developer, 3 Dec 2026): compact tables, small square answer boxes,
-// tight spacing, no cards, no big buttons. This is the recorded exception to the 44px pill rule (.claude/rules/member-ui.md).
+// tight spacing, no cards, no big buttons. This is the recorded exception to the 44px pill rule (member portal UI rules, developer 3 Dec 2026).
 // Colours have fallbacks because a Sheet renders in document.body, outside the portal's variable scope.
 $line: #d5dbdf;
 $head: #eef2f3;
