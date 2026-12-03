@@ -4,7 +4,7 @@
 // client decision.
 
 import { type BookingMode, type BusyMap, type IBusyRange, unitBusyRanges, unitStatus, type IDayTimeline, type ITimelineSegment, DEFAULT_MIN_PREP_TABLES, assignPrepTables, cookingUnits, dayTimeline, prepTables } from './availability';
-import { addDays, displayTimeZone, localDay, localTime } from './calendar';
+import { addDays, displayTimeZone, localDay, localTime, zonedToUtc } from './calendar';
 import { approvalNote, cleaningLine, earlyEntryLine, phaseLine } from './copy';
 import { EQUIPMENT_CATEGORIES, type EquipmentCategory, type ICalendarEntry, type IFacility, type IMyRequest, type IResource } from './contracts';
 import { type IWindowBooking, bookingPhase, bookingWindows, endsInText, startsInText } from './windows';
@@ -401,4 +401,50 @@ export function unitAtTime(unitId: string, startUtc: string, endUtc: string, bus
 /** Category header count: "2 of 3 free" at the picked time, "2 of 3 free all day" before one is picked. */
 export function categoryFreeText(free: number, total: number, timed: boolean): string {
   return `${free} of ${total} free${timed ? '' : ' all day'}`;
+}
+/** Home "Upcoming Reservations" card (client wording, 3 Dec 2026): "Starts in 2 h 1 min", "Entry opens 2:30 PM", "Today, 3:00 PM – 6:00 PM".
+ *  While the reservation runs the first line is "Ends in …". `when` uses the device clock (tz); entry is the facility's early-entry time. */
+export function nextReservationLines(b: IWindowBooking, f: IFacility, tz: string, nowMs: number): { countdown: string; entry: string; when: string } {
+  const st: number = Date.parse(b.startUtc);
+  const s: string = startsInText(b, nowMs);
+  const e: string = endsInText(b, nowMs);
+  const cap = (x: string): string => x.charAt(0).toUpperCase() + x.slice(1);
+  const today: string = localDay(new Date(nowMs), tz);
+  const day: string = localDay(b.startUtc, tz);
+  const diff: number = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
+  const dayLabel: string = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(st));
+  return {
+    countdown: s ? cap(s) : e ? cap(e) : 'Finished',
+    entry: `Entry opens ${localTime(bookingWindows(b, f).entryOpensUtc, tz)}`,
+    when: `${dayLabel}, ${localTime(b.startUtc, tz)} – ${localTime(b.endUtc, tz)}`
+  };
+}
+
+export interface IOpenDay { ymd: string; text: string; state: 'free' | 'part' | 'busy' }
+
+/**
+ * Home "Open calendar" (client, 3 Dec 2026): can a reservation be made on this day, in words. Checked in `stepMinutes` slots over the
+ * cooking equipment (prep tables come with every reservation): "Free all day" when nothing is booked; "Busy 2:00 – 4:00 PM" for the
+ * times when every piece is taken (or a private event holds the facility); otherwise "Open all day · some equipment busy 9:00 AM – 1:00 PM".
+ * [PROPOSED] wording and the 30-minute check. Today starts from the current slot, so past hours are not reported.
+ */
+export function openDayText(units: IResource[], busy: BusyMap, ymd: string, tz: string, nowMs: number, stepMinutes: number = 30): IOpenDay {
+  const cooking: IResource[] = cookingUnits(units);
+  const a: number = Date.parse(zonedToUtc(ymd, '00:00', tz));
+  const b: number = Date.parse(zonedToUtc(addDays(ymd, 1), '00:00', tz));
+  const step: number = stepMinutes * 60000;
+  const from: number = Math.max(a, Math.floor(nowMs / step) * step);
+  const full: IBusyRange[] = [];
+  const part: IBusyRange[] = [];
+  const push = (list: IBusyRange[], t: number): void => { const last: IBusyRange | undefined = list[list.length - 1]; if (last && last.endMs === t) { last.endMs = t + step; } else { list.push({ startMs: t, endMs: t + step }); } };
+  for (let t: number = from; t < b && cooking.length > 0; t += step) {
+    const x: string = new Date(t).toISOString(); const y: string = new Date(Math.min(t + step, b)).toISOString();
+    const taken: number = cooking.filter(u => !unitStatus(u.resourceId, x, y, busy).free).length;
+    if (taken === cooking.length) { push(full, t); } else if (taken > 0) { push(part, t); }
+  }
+  const dayA: string = new Date(a).toISOString(); const dayB: string = new Date(b).toISOString();
+  const list = (rs: IBusyRange[]): string => `${rs.slice(0, 2).map(r => busyRangeText({ startMs: r.startMs, endMs: Math.min(r.endMs, b) }, dayA, dayB, tz)).join(', ')}${rs.length > 2 ? ` +${rs.length - 2} more` : ''}`;
+  if (full.length > 0) { return { ymd, text: `Busy ${list(full)}`, state: 'busy' }; }
+  if (part.length > 0) { return { ymd, text: `Open all day · some equipment busy ${list(part)}`, state: 'part' }; }
+  return { ymd, text: 'Free all day', state: 'free' };
 }

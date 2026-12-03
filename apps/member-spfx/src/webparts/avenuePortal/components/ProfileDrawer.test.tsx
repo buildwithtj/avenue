@@ -72,7 +72,7 @@ describe('profile drawer', () => {
     await draw(true, [{ submissionId: 'f', docType: 'County food permit', reason: 'Other', outcome: 'Booking hold: call us' }]);
     const t = text();
     expect(t.indexOf('Needs attention')).toBeLessThan(t.indexOf('At a glance'));
-    expect(t).toContain('Bookings are paused');
+    expect(t).toContain('Reservations are paused');
     expect(dlg()!.querySelector('[data-tone="bad"]')).not.toBeNull();
   });
   it('Tab stays inside the sheet', async () => {

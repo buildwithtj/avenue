@@ -59,7 +59,7 @@ export default function MonthCalendar(props: IMonthCalendarProps): React.ReactEl
           <button type="button" className={s.iconBtn} aria-label="Previous month" onClick={() => shift(-1)}>‹</button>
           <button type="button" className={`${s.btn} ${s.btnTonal}`} onClick={() => { setMonth(`${today.slice(0, 7)}-01`); setSel(today); }}>Today</button>
           <button type="button" className={s.iconBtn} aria-label="Next month" onClick={() => shift(1)}>›</button>
-          {props.onBook && <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={props.onBook}>Book</button>}
+          {props.onBook && <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={props.onBook}>Reserve</button>}
         </div>
       </div>
       {cal.failed && <div className={s.errorPanel} role="alert"><strong>We could not load the calendar.</strong><button type="button" className={s.btn} onClick={cal.reload}>Try again</button></div>}

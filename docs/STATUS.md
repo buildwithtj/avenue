@@ -1,5 +1,7 @@
 # Status
 
+## 3 Dec 2026 (client feedback) — member portal staging 1.17.25.0 built on `staging`, NOT deployed: client "Portal Feedback #1" (logo in sidebar, Home in the client's wording with Upcoming Reservations and Open calendar, Book renamed Reservations with four types and no whole kitchen, equipment-clash warning with Request assistance). 595 tests pass in both builds. Seen at 343/768/1440 px with the local bundle; clash panel and Client Tasting not seen. Open: Q-P1..Q-P7. Next: deploy to staging on the developer's word. Note: references/client-2026-12-03/FEEDBACK_PORTAL_1.md.
+
 ## 3 Dec 2026 (live) — LIVE member portal is 2.28.0.0 (= staging 1.17.24.0: checklist tables, onboarding fees, storage rates), deployed as TDDAdmin on the developer's word; App Catalog label 151.0, rollback label 150.0 (= 2.27.0.0). Seen on the live page at 1470/768/390 px (Leaving, Membership); Arriving and Join not seen. PR #5 (`release/2026-12-03` -> `live`) and PR #6 (`live` -> `main`) merged, tag `live-2.28.0.0`; `live` == `main` == 466a286. See CHANGELOG.
 
 ## 3 Dec 2026 — Power BI KPI rework v14 applied and pushed

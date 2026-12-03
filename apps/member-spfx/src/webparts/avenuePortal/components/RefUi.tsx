@@ -173,20 +173,18 @@ export function EmptyState(props: { icon?: string; title: string; sub?: string; 
 
 /** Home hero: the kitchen photo at the very top with the greeting and the primary action over a dark-to-clear scrim (white text on the scrim is AA).
  *  Fixed aspect ratio (no layout shift); the photo is the page's first paint so it loads eagerly. Same constant as HomeImageCard (assets: homeImage). */
-export function HomeHero(props: { facility: string; eyebrow: string; title: string; lede?: string; pill?: string; onBook?: () => void; children?: React.ReactNode }): React.ReactElement {
-  const ref = React.useRef<HTMLElement>(null);
-  // No scroll listener: the phone photo is pinned (CSS sticky) and never transforms while scrolling; --hero-p was written every frame and nothing used it.
+/** Home hero (3 Dec 2026, client wording): the greeting line, the page title, one line under it and the two actions, over the one photo. */
+export function HomeHero(props: { facility: string; greeting?: string; title: string; lede?: string; children?: React.ReactNode }): React.ReactElement {
+  // No scroll listener: the phone photo is pinned (CSS sticky) and never transforms while scrolling.
   return (
-    <section ref={ref} className={r.hero} aria-label={`Your kitchen at ${props.facility}`}>
+    <section className={r.hero} aria-label={`Your workspace at ${props.facility}`}>
       <Media src={homeImage} size="fill" tone="dark" eager alt={`The dining room at ${props.facility}`} />
       <div className={r['hero-blur']} aria-hidden="true" />
       <div className={r['hero-scrim']} aria-hidden="true" />
       <div className={r['hero-copy']}>
-        {props.pill && <span className={r['hero-pill']}><i aria-hidden="true" />{props.pill}</span>}
-        <div className={`${r.eyebrow} ${r['hero-eyebrow']}`}>{props.eyebrow}</div>
-        <h1>{props.title}<span aria-hidden="true">.</span></h1>
+        {props.greeting && <p className={r['hero-greet']} data-testid="home-greeting">{props.greeting}</p>}
+        <h1>{props.title}</h1>
         {props.lede && <p>{props.lede}</p>}
-        {props.onBook && <button type="button" className={r['hero-cta']} aria-label="Book kitchen time" onClick={props.onBook}><span className={r['cta-plus']} aria-hidden="true"><RefIcon name="plus" size={15} /></span>Book kitchen time</button>}
         {props.children}
       </div>
     </section>

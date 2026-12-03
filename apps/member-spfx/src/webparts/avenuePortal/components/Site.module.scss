@@ -3407,3 +3407,41 @@ dl.pdDetails { padding: 0; }
 .site[data-size='phone'] .footSlim .footCopy { flex: 1 1 100%; }
 .site[data-size='phone'] .footSite { display: none; } // 1.17.18: one line on phone (the facility name made it wrap to two at 440 px)
 .site[data-size='phone'] .footSlim .footLinks { margin-left: 0; width: 100%; justify-content: space-between; }
+
+// 3 Dec 2026 Home (client feedback): hero actions, Upcoming Reservations (one card), Open calendar (rows split by hairlines, no cards).
+.heroActs { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.site .heroActs .btn.btnCitrus { background: #c9a24d !important; border-color: #c9a24d !important; color: #14262e !important; }
+.site .heroActs .btn.heroBtn2 { background: none; color: #fff; border: 1px solid rgba(255, 255, 255, .72); }
+@media (hover: hover) { .site .heroActs .btn.heroBtn2:hover { background: rgba(255, 255, 255, .12); } }
+.site[data-size='phone'] .heroActs { width: 100%; }
+.site[data-size='phone'] .heroActs .btn { flex: 1 1 0; min-width: 0; padding: 0 12px; white-space: nowrap; }
+.homeSec { margin-top: 32px; min-width: 0; }
+.homeSecHead { margin: 0 0 12px; font-family: var(--av-heading-font); font-size: 20px; line-height: 28px; font-weight: 600; color: #14262e; }
+.site .homeSec .homeEmpty { padding: 0; font-size: 16px; line-height: 24px; }
+.nextRes { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 24px; background: #fff; border: 1px solid #e6ebee; border-radius: 16px; }
+.nextResText { min-width: 0; display: grid; gap: 4px; }
+.nextResText p { margin: 0; font-size: 16px; line-height: 24px; color: #14262e; }
+.nextResText .nextResCount { font-family: var(--av-heading-font); font-size: 28px; line-height: 36px; font-weight: 600; }
+.nextResText .nextResWait { font-size: 13px; line-height: 20px; font-weight: 600; color: #8a5a00; }
+.nextResSide { display: flex; align-items: center; gap: 16px; flex: none; }
+.nextResMore { font-family: var(--av-heading-font); font-size: 20px; line-height: 28px; font-weight: 600; color: #0f4c5c; }
+.site[data-size='phone'] .nextRes { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+.site[data-size='phone'] .nextResSide { justify-content: space-between; }
+.openCal { list-style: none; margin: 0; padding: 0; border-top: 1px solid #e6ebee; }
+.openCal li { border-bottom: 1px solid #e6ebee; }
+.site .openDay { width: 100%; min-height: 56px; display: grid; grid-template-columns: 120px minmax(0, 1fr) 16px; align-items: center; gap: 16px; padding: 8px 4px; border: 0; border-radius: 0; background: none; text-align: left; font: inherit; color: #14262e; cursor: pointer; }
+.openDay b { font-size: 16px; line-height: 24px; font-weight: 600; }
+.openDay span { min-width: 0; font-size: 16px; line-height: 24px; color: #5b6370; }
+.openDay svg { color: #5b6370; }
+.openDay[data-state='free'] span { color: #1b6b45; }
+.openDay[data-state='busy'] span { color: #b3261e; }
+@media (hover: hover) { .site .openDay:hover { background: #f4f7f8; } }
+.site[data-size='phone'] .openDay { grid-template-columns: 88px minmax(0, 1fr) 16px; gap: 12px; }
+.site[data-size='phone'] .openDay b, .site[data-size='phone'] .openDay span { font-size: 15px; line-height: 22px; }
+
+// 3 Dec 2026 Reservations: picked equipment someone already has. Text and three choices under a hairline, no box (it sits in the cart).
+.clash { margin: 12px 0; padding-top: 12px; border-top: 1px solid #e6ebee; }
+.clash p { margin: 0 0 12px; font-size: 15px; line-height: 22px; color: #14262e; }
+.clash strong { color: #8a5a00; }
+.clashActs { display: flex; flex-wrap: wrap; gap: 8px; }
+.site .clashActs .btn { flex: 1 1 auto; }

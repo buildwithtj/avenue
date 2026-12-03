@@ -90,9 +90,9 @@ export function profileModel(i: IProfileInput): IProfileModel {
   add('membership', { key: 'membership', label: 'Membership', detail: m && m.planName ? `${m.planName}${m.collectionDay !== undefined ? ` · payment day: the ${ord(m.collectionDay)}` : ''}` : undefined });
   add('documents', { key: 'documents', label: 'Documents', detail: `${reqN.current} of ${reqRows.length} current`, tone: docsNeed ? 'warn' : undefined });
   add('billing', { key: 'billing', label: 'Billing', detail: m && m.collectionDay !== undefined ? `Payment day: the ${ord(m.collectionDay)}` : 'Payment day not set yet' });
-  add('bookings', { key: 'bookings', label: 'My bookings', detail: next ? `Next: ${next}` : undefined });
+  add('bookings', { key: 'bookings', label: 'My reservations', detail: next ? `Next: ${next}` : undefined });
   add('checkin', { key: 'checkin', label: 'Check in' });
-  add('events', { key: 'events', label: 'Events', detail: 'Book the dining room for a private event' });
+  add('events', { key: 'events', label: 'Events', detail: 'Reserve the dining room for a private event' });
   add('storage', { key: 'storage', label: 'Storage', detail: 'Fridge, freezer and dry storage on request' });
   add('team', { key: 'team', label: 'My team', detail: 'Names for the wellness check' });
   const help: IProfileRow[] = [];

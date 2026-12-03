@@ -1092,3 +1092,10 @@ $ds-press: transform .14s cubic-bezier(.22, 1, .36, 1), background-color .14s, b
 .hero > * { grid-area: 1 / 1; }
 [data-size='wide'] .hero, [data-size='mid'] .hero { --media-focus: 50% 58%; }
 [data-size='phone'] .hero { --media-focus: 50% 38%; }
+
+/* ---- 3 Dec 2026: the client's logo at the top of the sidebar (no box, no tint behind it) ---- */
+.app-shell .sidebar .workspace-switch { background: none; border: 0; padding: 4px 2px; gap: 8px; }
+.workspace-logo { flex: 1 1 auto; min-width: 0; display: block; }
+/* 3 Dec 2026 Home hero (client wording): greeting line over the title; the client's full line under it, never clamped on phones. */
+.hero-copy .hero-greet { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: #fff; }
+[data-size='phone'] .hero-copy p { display: block; -webkit-line-clamp: unset; max-width: none; overflow: visible; }

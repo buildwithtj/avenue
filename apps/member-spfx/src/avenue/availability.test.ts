@@ -2,7 +2,7 @@ import type { ICalendarEntry, IFacility, IResource } from './contracts';
 import {
   type IDayTimeline, type ITimelineSegment, assignPrepTables, buildBusyMap, cookingEquipmentFree, dayTimeline, fridgeUnits, hoursPreview, nextFreeSlots, unitHolders, unitStatus, validateSelection
 } from './availability';
-import { selectionToRequest } from './bookingFlow';
+import { RESERVATION_TYPES, assistanceMessage, equipmentClash, selectionToRequest } from './bookingFlow';
 import { toIntakeItem } from './booking';
 
 const TZ: string = 'America/New_York';
@@ -129,15 +129,28 @@ describe('validateSelection', () => {
 });
 
 describe('selectionToRequest', () => {
-  const common = { facilityId: 'f', startUtc: A, endUtc: B, kitchenUnitIds: ['s1', 's2', 'p1'] };
-  it('maps each mode and keeps the ";" joined EquipmentIds format', () => {
-    const eq = selectionToRequest({ ...common, mode: 'equipment', resolvedUnitIds: ['s1', 'p1', 'p2'] });
+  const common = { facilityId: 'f', startUtc: A, endUtc: B };
+  it('maps each reservation type (client, 3 Dec 2026), keeps the ";" joined EquipmentIds and names the type in the Title', () => {
+    const eq = selectionToRequest({ ...common, kind: 'cook-station', resolvedUnitIds: ['s1', 'p1', 'p2'] });
     expect(eq.space).toBe('Kitchen');
-    expect(toIntakeItem(eq, 'r1').EquipmentIds).toBe('s1;p1;p2');
-    const wk = selectionToRequest({ ...common, mode: 'whole-kitchen', resolvedUnitIds: [] });
-    expect([wk.space, wk.equipmentIds]).toEqual(['Kitchen', ['s1', 's2', 'p1']]);
-    expect(selectionToRequest({ ...common, mode: 'private-event', resolvedUnitIds: [] })).toMatchObject({ space: 'Whole facility', equipmentIds: [] });
-    expect(selectionToRequest({ ...common, mode: 'dining', resolvedUnitIds: [], peopleCount: 4 })).toMatchObject({ space: 'Dining', peopleCount: 4 });
+    expect(toIntakeItem(eq, 'r1')).toMatchObject({ EquipmentIds: 's1;p1;p2', Title: 'Cook Station request' });
+    expect(selectionToRequest({ ...common, kind: 'private-event', resolvedUnitIds: ['s1'] })).toMatchObject({ space: 'Whole facility', equipmentIds: [] });
+    const tasting = selectionToRequest({ ...common, kind: 'client-tasting', resolvedUnitIds: ['s1', 'p1'], peopleCount: 4 });
+    expect(tasting).toMatchObject({ space: 'Dining', peopleCount: 4, equipmentIds: ['s1', 'p1'] });
+    expect(toIntakeItem(tasting, 'r2')).toMatchObject({ Title: 'Client Tasting request', PeopleCount: 4, EquipmentIds: 's1;p1' });
+    expect(selectionToRequest({ ...common, kind: 'inspection', resolvedUnitIds: ['s1'] })).toMatchObject({ space: 'Kitchen', reservationType: 'Annual Food Safety Inspection' });
+  });
+  it('offers members no whole-kitchen type', () => {
+    expect(RESERVATION_TYPES.map(t => t.title)).toEqual(['Cook Station', 'Private Event', 'Client Tasting', 'Annual Food Safety Inspection']);
+    expect(RESERVATION_TYPES.some(t => (t.mode as string) === 'whole-kitchen')).toBe(false);
+  });
+  it('equipmentClash keeps only picked pieces; assistanceMessage names the equipment, never the other member', () => {
+    expect(equipmentClash([{ unitId: 's1', title: 'Stove 1' }, { unitId: 'p1', title: 'Prep 1' }], ['s1'])).toEqual([{ unitId: 's1', title: 'Stove 1' }]);
+    const m = assistanceMessage({ requestId: 'req-1', type: 'Cook Station', when: 'Thu, Dec 3 · 3:00 PM - 6:00 PM', equipment: ['Stove 1'] });
+    expect(m.subject).toBe('Request assistance: shared equipment');
+    expect(m.body).toContain('req-1');
+    expect(m.body).toContain('Stove 1 is already booked');
+    expect(m.body.length).toBeLessThan(4001); // the support flow refuses longer messages
   });
 });
 

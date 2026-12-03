@@ -12,7 +12,7 @@ describe('profile model', () => {
   it('puts a booking hold first, then expired, then expiring, capped at three', () => {
     const m = profileModel(base({ flags: [hold], required: ['MD good standing', 'Liability insurance'], documents: [doc('Food manager card', '2026-11-01'), doc('Workers comp or waiver', '2026-12-01')] }));
     expect(m.attention.map(a => a.tone)).toEqual(['bad', 'bad', 'warn']);
-    expect(m.attention[0].label).toContain('Bookings are paused');
+    expect(m.attention[0].label).toContain('Reservations are paused');
     expect(m.attention.length).toBeLessThanOrEqual(3);
   });
   it('shows nothing under attention when all is well', () => {

@@ -24,7 +24,7 @@ const DESTS: IDest[] = [
   { key: 'documents', label: 'Documents', hint: 'Permits and insurance', icon: 'file-text', tone: 'rose' },
   { key: 'notices', label: 'Notices', hint: 'News and schedule changes', icon: 'bell', tone: 'gold' },
   { key: 'support', label: 'Messages', hint: 'Ask a question or report a problem', icon: 'message-square', tone: 'teal' },
-  { key: 'events', label: 'Events', hint: 'Book the dining room for a private event', icon: 'sparkles', tone: 'slate' },
+  { key: 'events', label: 'Events', hint: 'Reserve the dining room for a private event', icon: 'sparkles', tone: 'slate' },
   { key: 'storage', label: 'Storage', hint: 'Fridge, freezer and dry storage on request', icon: 'archive', tone: 'sky' },
   { key: 'team', label: 'My team', hint: 'Names for the wellness check', icon: 'users', tone: 'teal' },
   { key: 'policies', label: 'Policies and help', hint: 'How things work', icon: 'shield-check', tone: 'slate' }

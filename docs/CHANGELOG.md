@@ -1,5 +1,13 @@
 # Changelog
 
+## 3 Dec 2026: client feedback "Portal Feedback #1" in the member portal (staging 1.17.25.0, built, NOT deployed)
+- Note: `references/client-2026-12-03/FEEDBACK_PORTAL_1.md` (every point, interpretation, code; no names). Originals in `.private/` (untracked). Questions Q-P1 to Q-P7.
+- Logo in the desktop sidebar via `Media` size `logo` (SVG from the client `.ai`, `clientLogo.generated.ts`); switcher kept.
+- Home: client wording (greeting, "Your Business. Your Workspace.", lede, Make a Reservation / View My Reservations), Upcoming Reservations card (Starts in, Entry opens, when, +N, View Booking), Open calendar (7 days in words, [PROPOSED]). Removed: date/pill/eyebrow, shortcuts, Your month figures, My plan, notice rail and card, Coming up, Kitchen right now tiles, live ring card.
+- "Book" -> "Reservations" for members (internal names kept; phone tabs "Reserve"/"Upcoming"); types Cook Station, Private Event, Client Tasting, Annual Food Safety Inspection; whole kitchen and dining-only removed; unused `BookBoard.tsx` deleted. Type sent in the intake Title.
+- Equipment clash: busy units can be added; panel with Pick another time / Pick other equipment / Request assistance (sends a Booking support message naming the equipment only). Flows checked, none changed.
+- Tests: 595 pass in `npm run build:staging` and `npm run build`. Seen as TDDAdmin with the local bundle: Home at 343 px; sidebar logo, Home, Reservations at 1440/768 px (same-origin frame). Not seen: clash panel, Client Tasting, final phone tab label.
+
 ## 3 Dec 2026: LIVE member portal 2.28.0.0 (= staging 1.17.24.0), on the developer's word
 - Version raised on `staging` (package-solution.json, package.json, package-lock.json; f8c736a). Release checks fixed on staging: ChecklistTable.module.scss comment named an internal path (9a8d9d4); `powerbi/apply_measures.tmdl` added to `markers-ok` (labels the demo-/gaptest- test-data rule; df08a9b).
 - `scripts/release-live.sh` from df08a9b: 600 files. In that tree: portal `npm ci && npm run build` 592 tests, billing-core 34, sensors-core 10, domain-core 48, integration-host 170, schema check + invariants 11, staff gen.py (screens identical) + check.py, check_tmdl, secret scan. Warning left open: `scripts/live/docs/POWER_BI.md` is older than docs/POWER_BI.md (v14 section not in the client copy).

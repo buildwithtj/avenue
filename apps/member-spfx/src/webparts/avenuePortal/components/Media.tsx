@@ -1,8 +1,8 @@
 import * as React from 'react';
 import m from './Media.module.scss';
 
-/** Named photo slots (Media.module.scss): thumb 96x72 (64x48 phone), small 64x48, mini 36x28, icon 36x36, card full width 4:3, fill = a sized .stack cell. */
-export type MediaSize = 'thumb' | 'small' | 'mini' | 'icon' | 'card' | 'fill';
+/** Named photo slots (Media.module.scss): thumb 96x72 (64x48 phone), small 64x48, mini 36x28, icon 36x36, card full width 4:3, fill = a sized .stack cell, logo = full width at the client logo's ratio, no backdrop. */
+export type MediaSize = 'thumb' | 'small' | 'mini' | 'icon' | 'card' | 'fill' | 'logo';
 
 export interface IMediaProps {
   src?: string;

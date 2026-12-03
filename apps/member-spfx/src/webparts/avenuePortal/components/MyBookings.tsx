@@ -211,13 +211,13 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
       ? (r.equipmentIds || []).map(id => { const u = artOf(id); return { key: id, title: (u || { title: id }).title, sub: u && u.category, unit: u, hint: id }; })
       : equipmentChips(r.space, r.equipmentIds, resources).map(c => ({ key: c, title: c, hint: c }));
     return (
-      <Sheet title="Booking details" onClose={() => setOpenId(undefined)}
+      <Sheet title="Reservation details" onClose={() => setOpenId(undefined)}
         footer={(
           <div className={s.mbdActs}>
             {extendable(r) && <button type="button" className={`${s.mbdAct} ${s.mbdPrimary}`} onClick={() => openExtend(r)}>Extend</button>}
             {props.onCheckIn && tabOn('checkin') && eligibleBookings([r], Date.now()).length > 0 && <button type="button" className={`${s.mbdAct} ${extendable(r) ? '' : s.mbdPrimary}`} onClick={() => { setOpenId(undefined); props.onCheckIn!(r.requestId); }}><RefIcon name="clipboard-check" size={17} />Check in</button>}
             <button type="button" className={s.mbdAct} aria-label="Add to calendar" onClick={() => addToCalendar(r)}><RefIcon name="calendar-plus" size={17} />Calendar</button>
-            {cancellable(r) && <button type="button" className={s.mbdAct} onClick={() => { setDone(undefined); setCancelMsg(''); setConfirm(r); }} aria-label={cancelLabel(r) === 'Cancel' ? 'Cancel booking' : cancelLabel(r)}><RefIcon name="x-circle" size={17} />{cancelLabel(r)}</button>}
+            {cancellable(r) && <button type="button" className={s.mbdAct} onClick={() => { setDone(undefined); setCancelMsg(''); setConfirm(r); }} aria-label={cancelLabel(r) === 'Cancel' ? 'Cancel reservation' : cancelLabel(r)}><RefIcon name="x-circle" size={17} />{cancelLabel(r)}</button>}
           </div>
         )}>
         <div className={s.mbd}>
@@ -268,10 +268,10 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
   const monthHours: number = Math.round(hoursThisMonth(all, facility.timeZone, new Date(now)) * 10) / 10;
 
   return (
-    <section aria-label="My bookings" className={s.mb}>
+    <section aria-label="My reservations" className={s.mb}>
       <div className={s.pageHead}>
         <div className={`${s.container} ${s.headRow}`}>
-          <div className={rf['head-copy']}><h1 className={s.srOnly}>My bookings</h1>
+          <div className={rf['head-copy']}><h1 className={s.srOnly}>My reservations</h1>
             <dl className={s.factRow}>
               <div><dt>{liveNow ? 'Now' : 'Next'}</dt><dd>{liveNow ? `In the kitchen until ${localTime(liveNow.endUtc, tz)}` : nextUp ? `${facilityDayLabel(localDay(nextUp.startUtc, tz), todayYmd)}, ${localTime(nextUp.startUtc, tz)}` : 'Nothing booked'}</dd></div>
               <div><dt>Waiting</dt><dd>{waitingCount}</dd></div>
@@ -290,7 +290,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
       <div className={s.container}>
         {done && <div className={s.okBar} role="status">{done}<button type="button" className={s.linkBtn} onClick={() => setDone(undefined)}>Dismiss</button></div>}
         {error && <div className={s.errorPanel} role="alert">{error}</div>}
-        {requests.error && <div className={s.errorPanel} role="alert">{`Could not load your bookings. ${requests.error}`}</div>}
+        {requests.error && <div className={s.errorPanel} role="alert">{`Could not load your reservations. ${requests.error}`}</div>}
 
         <div key={view} className={s.pane} data-dir={pdir}>
         {size === 'phone' && <div className={s.stripHead}><b>{new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(`${stripValue}T12:00:00Z`))}</b><button type="button" onClick={() => pickStripDay(todayYmd)}>Today</button></div>}
@@ -303,7 +303,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
           const describe = (ymd: string): string => {
             const d = byDay.get(ymd);
             const what: string = !d || !d.booked ? '' : d.status === 'Approved' ? 'approved' : d.status === 'Pending' ? 'waiting for approval' : 'approved and waiting';
-            return `${d && d.booked ? `, ${d.count} ${d.count === 1 ? 'booking' : 'bookings'} ${what}${d.firstStartUtc ? ` from ${localTime(d.firstStartUtc, tz)}` : ', continues overnight'}` : ''}${view === 'upcoming' && ymd === anchorYmd ? ', next booking' : ''}`;
+            return `${d && d.booked ? `, ${d.count} ${d.count === 1 ? 'reservation' : 'reservations'} ${what}${d.firstStartUtc ? ` from ${localTime(d.firstStartUtc, tz)}` : ', continues overnight'}` : ''}${view === 'upcoming' && ymd === anchorYmd ? ', next reservation' : ''}`;
           };
           const cell = (ymd: string): React.ReactNode => {
             const d = byDay.get(ymd);
@@ -321,16 +321,16 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
             : <DateStrip days={days} value={stripValue} onChange={pickStripDay} renderDay={cell} markers={marker} describe={describe} label={stripLabel} today={todayYmd} disabled={past} horizonDays={view === 'past' ? 0 : 365} showToday />;
         })()}
 
-        {!requests.data && !requests.error && <Skeleton label="Loading your bookings" shape="rows" />}
+        {!requests.data && !requests.error && <Skeleton label="Loading your reservations" shape="rows" />}
         {requests.data && groups.length === 0 && (
-          <div className={s.mbEmpty}><EquipmentArt hint="Stove" size="md" /><div><strong>{view === 'upcoming' ? 'No upcoming bookings' : 'No past bookings yet'}</strong><p>{view === 'upcoming' ? 'Pick a day and your hours.' : 'Finished bookings appear here.'}</p></div>{view === 'upcoming' && <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={onBook}>Book kitchen time</button>}</div>
+          <div className={s.mbEmpty}><EquipmentArt hint="Stove" size="md" /><div><strong>{view === 'upcoming' ? 'No upcoming reservations' : 'No past reservations yet'}</strong><p>{view === 'upcoming' ? 'Pick a day and your hours.' : 'Finished reservations appear here.'}</p></div>{view === 'upcoming' && <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={onBook}>Make a Reservation</button>}</div>
         )}
         {/* 1.17.15: one card per date (device clock); inside it each booking is a block under its time, split by hairlines. */}
         <div className={`${s.mbList} ${s.mbDays}`}>
           {groups.slice(0, view === 'past' ? 20 : 60).map(g => {
             return (
               <section key={g.day} id={`day-${g.day}`} className={s.mbDay} aria-label={facilityDayLabel(g.day, todayYmd)} data-testid="booking-day">
-                <h2 className={s.mbDayHead}><b>{agendaDayHeader(g.day, todayYmd)}</b>{g.requests.length > 1 && <em className={s.mbDayCount}>{g.requests.length} bookings</em>}</h2>
+                <h2 className={s.mbDayHead}><b>{agendaDayHeader(g.day, todayYmd)}</b>{g.requests.length > 1 && <em className={s.mbDayCount}>{g.requests.length} reservations</em>}</h2>
                 <ul className={s.mbTickets}>
                   {g.requests.map(r => {
                     const st: number = Date.parse(r.startUtc); const en: number = Date.parse(r.endUtc);
@@ -366,8 +366,8 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
 
       {open && drawer(open)}
       {confirm && (
-        <Sheet title={isPending(confirm) ? 'Withdraw this request?' : canSelfCancel(confirm.startUtc, now) ? 'Cancel this booking?' : 'Ask Flavors to cancel?'} side="center" onClose={() => !busy && setConfirm(undefined)}
-          footer={<div className={s.row}><button type="button" className={`${s.btn} ${s.btnInk}`} onClick={sendCancel} disabled={busy}>{busy ? <><WaveLoader />Sending…</> : isPending(confirm) ? 'Yes, withdraw' : 'Yes, send'}</button><button type="button" className={s.btn} onClick={() => setConfirm(undefined)} disabled={busy}>{isPending(confirm) ? 'Keep request' : 'Keep booking'}</button></div>}>
+        <Sheet title={isPending(confirm) ? 'Withdraw this request?' : canSelfCancel(confirm.startUtc, now) ? 'Cancel this reservation?' : 'Ask Flavors to cancel?'} side="center" onClose={() => !busy && setConfirm(undefined)}
+          footer={<div className={s.row}><button type="button" className={`${s.btn} ${s.btnInk}`} onClick={sendCancel} disabled={busy}>{busy ? <><WaveLoader />Sending…</> : isPending(confirm) ? 'Yes, withdraw' : 'Yes, send'}</button><button type="button" className={s.btn} onClick={() => setConfirm(undefined)} disabled={busy}>{isPending(confirm) ? 'Keep request' : 'Keep reservation'}</button></div>}>
           <p>{`${confirm.space}, ${formatWhen(confirm.startUtc, confirm.endUtc, tz)}. `}{isPending(confirm)
             ? (canSelfCancel(confirm.startUtc, now) ? 'Flavors has not approved it yet. It will be withdrawn.' : 'Flavors has not approved it yet. It starts in less than 24 hours, so Flavors staff confirm the withdrawal.')
             : canSelfCancel(confirm.startUtc, now) ? 'It is 24 hours or more away, so it will be cancelled and your hours returned.' : 'It is less than 24 hours away, so Flavors staff review it. They decide whether to cancel it and whether your hours are returned.'}</p>
@@ -379,7 +379,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
         </Sheet>
       )}
       {extend && (
-        <Sheet title="Extend your booking" side="center" onClose={() => !busy && setExtend(undefined)}
+        <Sheet title="Extend your reservation" side="center" onClose={() => !busy && setExtend(undefined)}
           footer={<div className={s.row}><button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={sendExtend} disabled={busy}>{busy ? <><WaveLoader />Sending…</> : 'Send request'}</button><button type="button" className={s.btn} onClick={() => setExtend(undefined)} disabled={busy}>Close</button></div>}>
           <p>{`${extend.space}, ${formatWhen(extend.startUtc, extend.endUtc, tz)}. Flavors approves every extension.`}</p>
           <label className={s.inline}><span>{`New end time (${tz})`}</span><input type="time" value={newEnd} onChange={e => setNewEnd(e.target.value)} required /></label>

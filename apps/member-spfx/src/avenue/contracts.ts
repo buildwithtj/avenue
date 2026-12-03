@@ -83,6 +83,8 @@ export interface IBookingRequestInput {
   peopleCount?: number;
   startUtc: string;
   endUtc: string;
+  /** Reservation type the member chose ("Cook Station", "Client Tasting", ...). Written only to the intake item's Title, which no flow reads. */
+  reservationType?: string;
 }
 
 /** Booking status as Avenue's flows record it (AvenueBookings.Status). */

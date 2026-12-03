@@ -82,7 +82,7 @@ export function overlapHints(input: IBookingRequestInput, entries: ICalendarEntr
 /** The SharePoint item written to AvenueBookingRequests. There is deliberately no member identifier. */
 export function toIntakeItem(input: IBookingRequestInput, requestId: string): Record<string, unknown> {
   const item: Record<string, unknown> = {
-    Title: `${input.space} request`,
+    Title: `${input.reservationType || input.space} request`,
     FacilityId: input.facilityId,
     RequestId: requestId,
     Space: input.space,

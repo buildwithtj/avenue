@@ -7,14 +7,14 @@ import {
 } from '../../../avenue/availability';
 import { formatPrice } from '../../../avenue/billing';
 import { hoursUsed, monthPhrase } from '../../../avenue/booking';
-import { selectionToRequest, sentOutcome } from '../../../avenue/bookingFlow';
+import { type ReservationKind, RESERVATION_TYPES, assistanceMessage, equipmentClash, reservationType, selectionToRequest, sentOutcome } from '../../../avenue/bookingFlow';
 import { addDays, displayTimeZone, localDay, localTime, sameClock, zoneOffsetLabel } from '../../../avenue/calendar';
 import type { IBookingRequestInput, IDiningTable, IFacility, IMyMembership, IMyRequest, IResource } from '../../../avenue/contracts';
-import { CANCEL_NOTICE_HOURS, selectionMessages } from '../../../avenue/copy';
+import { CANCEL_NOTICE_HOURS } from '../../../avenue/copy';
 import { bookingWindows } from '../../../avenue/windows';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
 import { hoursLabel, lengthBounds, lengthLabel, minuteToUtc } from '../../../avenue/ui-helpers';
-import { categoryGroups, unitAtTime } from '../../../avenue/ui-view';
+import { categoryGroups } from '../../../avenue/ui-view';
 import { EquipmentArt } from './EquipmentArt';
 import { EquipmentList } from './EquipmentList';
 import { formatWhen, useCalendarDay, useLoad } from './ui';
@@ -37,19 +37,15 @@ export interface IBookFlowProps {
   userEmail?: string;
   /** Equipment picked on the Schedule: starts the request with this piece ticked. */
   preselectUnit?: string;
-  preselectMode?: BookingMode;
+  /** Reservation type chosen before opening (e.g. from Home). */
+  preselectKind?: ReservationKind;
+  /** Day picked on Home's Open calendar (YYYY-MM-DD, device clock). */
+  preselectDay?: string;
   /** Opens another portal tab ("How booking works" goes to Policies and help). */
   onNavigate?: (tab: 'policies') => void;
 }
 
-const WHAT: { mode: BookingMode; title: string; sub: string; art: string }[] = [
-  { mode: 'equipment', title: 'Equipment', sub: 'Choose the stoves, ovens and tables you need', art: 'Stove' },
-  { mode: 'whole-kitchen', title: 'Whole kitchen', sub: 'Every station and prep table', art: 'Oven' },
-  { mode: 'dining', title: 'Dining room', sub: 'Tables and chairs for a group', art: 'dining' },
-  { mode: 'private-event', title: 'Private event', sub: 'Kitchen and dining room together', art: 'dining' }
-];
-const MODE_ICON: Record<BookingMode, string> = { equipment: 'cooking-pot', 'whole-kitchen': 'house', dining: 'utensils', 'private-event': 'sparkles' };
-const SUMMARY: Record<BookingMode, string> = { equipment: 'Equipment', 'whole-kitchen': 'Whole kitchen', dining: 'Dining room', 'private-event': 'Private event' };
+const KIND_ICON: Record<ReservationKind, string> = { 'cook-station': 'cooking-pot', 'private-event': 'sparkles', 'client-tasting': 'utensils', inspection: 'clipboard-check' };
 
 type MarkState = 'sending' | 'checking' | 'approved' | 'waiting' | 'declined' | 'cancelled';
 /** Loader ring while sending, then the ring draws closed and a tick draws in; gold burst on approval, shake on decline. */
@@ -92,10 +88,12 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   const reviewRef: React.RefObject<HTMLDivElement> = React.useRef<HTMLDivElement>(null);
   const cartRef: React.RefObject<HTMLUListElement> = React.useRef<HTMLUListElement>(null);
   const closeSheet = useSheetMotion(reviewRef, reviewOpen, size === 'phone');
-  const [mode, setMode] = React.useState<BookingMode>(props.preselectMode || 'equipment');
+  const [kind, setKind] = React.useState<ReservationKind>(props.preselectKind || 'cook-station');
+  const rt = reservationType(kind);
+  const mode: BookingMode = rt.mode;
   // Client sheet (19 Nov 2026): private events are booked as 4 / 6 / 8 / 12-hour packages, so the shortest is 4 hours (UI limit; further hours are extra).
   const bounds = mode === 'private-event' ? { ...baseBounds, min: Math.max(baseBounds.min, 240), max: Math.max(baseBounds.max, 240) } : baseBounds;
-  const [day, setDay] = React.useState<string>(today);
+  const [day, setDay] = React.useState<string>(props.preselectDay && props.preselectDay >= today ? props.preselectDay : today);
   const [startMin, setStartMin] = React.useState<number | undefined>();
   const [endMin, setEndMin] = React.useState<number | undefined>();
   const [unitIds, setUnitIds] = React.useState<string[]>(pre && props.preselectUnit ? [props.preselectUnit] : []);
@@ -143,7 +141,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
     const st: string | undefined = sentRequest && sentRequest.status;
     if (!sentId || !st || finalSeen.current === `${sentId}|${st}`) { return; }
     finalSeen.current = `${sentId}|${st}`;
-    if (st === 'Approved') { toast('Approved. Your booking is confirmed.'); } else if (st === 'Declined') { toast('Flavors did not accept this request.', 'bad'); } else if (st === 'Pending') { toast('Sent to Flavors for a decision.', 'info'); }
+    if (st === 'Approved') { toast('Approved. Your reservation is confirmed.'); } else if (st === 'Declined') { toast('Flavors did not accept this request.', 'bad'); } else if (st === 'Pending') { toast('Sent to Flavors for a decision.', 'info'); }
   }, [sentId, sentRequest]);
   const title = (id: string): string => (resources.filter(r => r.resourceId === id)[0] || { title: id }).title;
   const peopleNum: number = people === '' ? NaN : Number(people);
@@ -164,8 +162,13 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   for (let m: number = 0; m <= timeline.totalMinutes - bounds.min; m += bounds.step) { if (Date.parse(minuteToUtc(timeline, m)) > nowMs) { starts.push(m); } }
   const timed: boolean = startMin !== undefined && endMin !== undefined;
   const result: ISelectionResult | undefined = timed && startMin !== undefined ? validateSelection(sel(unitIds, startMin)) : undefined;
-  const problems: string[] = result ? result.problems.slice() : [];
-  if (mode === 'dining' && !peopleOk) { problems.push(totalSeats !== undefined && peopleNum > totalSeats ? `The dining room seats ${totalSeats}.` : 'Enter how many people are coming.'); }
+  // Client, 3 Dec 2026: a picked piece someone already has at this time is a warning with three choices, not a removal or a block.
+  const clash = result && mode === 'equipment' ? equipmentClash(result.unavailable, unitIds) : [];
+  const [assist, setAssist] = React.useState<boolean>(false);
+  const clashKey: string = clash.map(c => c.unitId).join('|');
+  React.useEffect(() => { setAssist(false); }, [clashKey, startMin, endMin, day]);
+  const problems: string[] = result ? result.problems.filter(p => !clash.some(c => p.indexOf(`${c.title} is booked until`) === 0)) : [];
+  if (rt.dining && !peopleOk) { problems.push(totalSeats !== undefined && peopleNum > totalSeats ? `The dining room seats ${totalSeats}.` : 'Enter how many people are coming.'); }
   const startUtc: string | undefined = timed && startMin !== undefined ? minuteToUtc(timeline, startMin) : undefined;
   const endUtc: string | undefined = timed && endMin !== undefined ? minuteToUtc(timeline, endMin) : undefined;
 
@@ -196,10 +199,10 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   // What is in "Your booking": picked pieces (removable), then what comes with them.
   // `included` pieces come with the booking (prep tables, the fridge): shown with a small "included" tag, not in brackets.
   const rows: { id: string; label: string; group: string; removable: boolean; included?: boolean }[] = mode === 'equipment'
-    ? unitIds.map((id): { id: string; label: string; group: string; removable: boolean; included?: boolean } => ({ id, label: title(id), group: groupOf(id), removable: true }))
+    ? (rt.dining ? [{ id: DINING_KEY, label: `Dining room${peopleOk ? ` · ${peopleNum} people` : ''}`, group: 'Dining room', removable: false }] : []).concat(unitIds.map((id): { id: string; label: string; group: string; removable: boolean; included?: boolean } => ({ id, label: title(id), group: groupOf(id), removable: true }))
       .concat(prepShown > 0 ? [{ id: 'prep', label: `${prepShown} prep ${prepShown === 1 ? 'table' : 'tables'}`, group: 'Included', removable: false, included: true }] : [])
-      .concat(fridge ? [{ id: fridge, label: title(fridge), group: 'Included', removable: false, included: true }] : [])
-    : [{ id: mode, label: mode === 'dining' ? `Dining room${peopleOk ? ` · ${peopleNum} people` : ''}` : mode === 'whole-kitchen' ? 'All kitchen equipment and prep tables' : 'Kitchen and dining room', group: SUMMARY[mode], removable: false }];
+      .concat(fridge ? [{ id: fridge, label: title(fridge), group: 'Included', removable: false, included: true }] : []))
+    : [{ id: mode, label: 'Kitchen and dining room', group: rt.title, removable: false }];
   const inclTag = (x: { included?: boolean }): React.ReactNode => (x.included ? <em className={s.rvTag}>included</em> : undefined);
   const itemCount: number = mode === 'equipment' ? rows.length : 1;
 
@@ -209,23 +212,14 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   const mStatus: string | undefined = me.data && me.data.membership ? me.data.membership.status : undefined;
   const notActive: boolean = !!mStatus && mStatus !== 'Active';
   const settingUp: boolean = mStatus === 'Onboarding' || mStatus === 'Invited' || mStatus === 'Paid';
-  const missing: string | undefined = notActive ? 'Booking opens once Flavors approves your account'
+  const missing: string | undefined = notActive ? 'Reservations open once Flavors approves your account'
     : !timed ? 'Pick your hours'
     : itemCount === 0 ? 'Add at least one item'
     : problems.length > 0 ? problems[0]
-    : startMin !== undefined && !slotOk(startMin) ? 'Those hours are no longer free. Pick other hours.' : undefined;
+    : startMin !== undefined && !slotOk(startMin) ? 'Those hours are no longer free. Pick other hours.'
+    : clash.length > 0 && !assist ? 'Pick another time, other equipment, or request assistance' : undefined;
   const ready: boolean = missing === undefined;
   const capture = useFlipList(cartRef, rows.map(x => x.id).join('|'));
-  // A picked unit that is busy at the picked time is taken out at once, with the reason, instead of failing after Send (1.17.17).
-  const [dropped, setDropped] = React.useState<string | undefined>();
-  React.useEffect(() => {
-    if (!startUtc || !endUtc || mode !== 'equipment') { return; }
-    const gone = unitIds.map(id => ({ id, at: unitAtTime(id, startUtc, endUtc, busy, tz) })).filter(x => !x.at.free);
-    if (gone.length === 0) { return; }
-    setUnitIds(unitIds.filter(id => !gone.some(g => g.id === id)));
-    setDropped(`Removed ${gone.map(g => `${title(g.id)} (${g.at.text.replace('Busy at your time · ', '')})`).join(', ')}: busy at your time.`);
-  }, [startUtc, endUtc, busy, mode]);
-  React.useEffect(() => { if (!startUtc) { setDropped(undefined); } }, [day, mode]);
   const removeUnit = (id: string): void => { buzz('tap'); capture(); setUnitIds(unitIds.filter(x => x !== id)); };
   const openReview = (): void => { if (!ready) { return; } buzz('tap'); setErrors([]); setReviewOpen(true); };
   // Closing after a send starts a fresh booking, so the same request is not sent twice. Stable, so the Sheet does not
@@ -242,14 +236,23 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
     if (inFlight.current || sending || !result || startUtc === undefined || endUtc === undefined) { return; }
     if (problems.length > 0) { setErrors(problems); return; }
     const body: IBookingRequestInput = selectionToRequest({
-      mode, facilityId: facility.facilityId, resolvedUnitIds: result.resolvedUnitIds, kitchenUnitIds: cooking.concat(prep).map(u => u.resourceId),
-      peopleCount: mode === 'dining' ? peopleNum : undefined, startUtc, endUtc
+      kind, facilityId: facility.facilityId, resolvedUnitIds: result.resolvedUnitIds,
+      peopleCount: rt.dining ? peopleNum : undefined, startUtc, endUtc
     });
     const id: string = newSubmissionId('req');
+    const when: string = formatWhen(startUtc, endUtc, tz);
     inFlight.current = true;
     setSending(true);
+    // Request assistance: the reservation goes as usual (Flavors decides every request) and a message asks staff to check with the holder.
+    const help = (): Promise<void> => {
+      if (!(assist && clash.length > 0)) { return Promise.resolve(); }
+      const m = assistanceMessage({ requestId: id, type: rt.title, when, equipment: clash.map(c => c.title) });
+      return source.submitSupportMessage({ facilityId: facility.facilityId, category: 'Booking', subject: m.subject, body: m.body }, newSubmissionId('msg'))
+        .catch(() => { toast('Reservation sent, but the note to Flavors was not. Please message Flavors.', 'bad'); });
+    };
     source.submitRequest(body, id, catalog, Date.now())
-      .then(() => { setSentSummary(`${SUMMARY[mode]} · ${formatWhen(startUtc, endUtc, tz)}`); setSentId(id); toast('Request sent to Flavors'); celebrate('Request sent'); })
+      .then(help)
+      .then(() => { setSentSummary(`${rt.title} · ${when}`); setSentId(id); toast('Request sent to Flavors'); celebrate('Request sent'); })
       .catch((err: Error) => { setErrors([`${err.message} Your choices are kept; you can send again.`]); toast('Could not send. Your choices are kept.', 'bad'); })
       .then(() => { inFlight.current = false; setSending(false); }, () => { inFlight.current = false; setSending(false); });
   };
@@ -266,7 +269,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   );
   const okStarts: number[] = starts.filter(m => slotOk(m, bounds.min));
   const pickDay = (d: string): void => { buzz('tap'); setDay(d); setStartMin(undefined); setEndMin(undefined); };
-  const pickMode = (m: BookingMode): void => { buzz('tap'); setMode(m); setUnitIds([]); setStartMin(undefined); setEndMin(undefined); };
+  const pickKind = (k: ReservationKind): void => { buzz('tap'); setKind(k); setUnitIds([]); setStartMin(undefined); setEndMin(undefined); };
   // Taken piece: offer the first start (on the step) when it is free again, keeping the chosen length if the day allows it.
   const moveTo = (untilUtc: string, unitId: string): number | undefined => {
     const raw: number = (Date.parse(untilUtc) - Date.parse(timeline.dayStartUtc)) / 60000;
@@ -309,11 +312,23 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
       {usage.extra && <p className={s.bk7Extra}>{usage.extra}</p>}
     </div>
   );
-  // Desktop: the "Your booking" cart column, always in view next to the equipment.
+  // Equipment someone already has at the picked time: say so before sending and offer the client's three choices (3 Dec 2026).
+  const clashNames: string = clash.map(c => c.title).join(', ');
+  const clashPanel: React.ReactElement | undefined = clash.length === 0 ? undefined : (
+    <div className={s.clash} role="status" data-testid="clash">
+      <p><strong>{clashNames} {clash.length === 1 ? 'is' : 'are'} already booked at this time.</strong>{assist ? ' Flavors will ask the member who has it about sharing, then confirm.' : ''}</p>
+      <div className={s.clashActs}>
+        <button type="button" className={s.btn} onClick={() => setClock('start')}>Pick another time</button>
+        <button type="button" className={s.btn} onClick={() => { capture(); setUnitIds(unitIds.filter(id => !clash.some(c => c.unitId === id))); }}>Pick other equipment</button>
+        <button type="button" className={`${s.btn} ${assist ? s.btnInk : ''}`} aria-pressed={assist} onClick={() => { buzz('tap'); setAssist(true); }}>{assist ? 'Assistance requested' : 'Request assistance'}</button>
+      </div>
+    </div>
+  );
+  // Desktop: the "Your reservation" cart column, always in view next to the equipment.
   const cart: React.ReactElement = (
-    <aside className={s.bk7Cart} aria-label="Your booking">
-      <h2>Your booking</h2>
-      <p className={s.bk7When}>{whenText ? <><strong>{whenText}</strong><span>{lengthLabel(lengthMin)}</span></> : <span>{SUMMARY[mode]} · no hours picked yet</span>}</p>
+    <aside className={s.bk7Cart} aria-label="Your reservation">
+      <h2>Your reservation</h2>
+      <p className={s.bk7When}>{whenText ? <><strong>{whenText}</strong><span>{lengthLabel(lengthMin)}</span></> : <span>{rt.title} · no hours picked yet</span>}</p>
       <ul ref={cartRef} className={s.bk7Items}>
         {rows.map(x => (
           <li key={x.id} data-flip-id={x.id}>
@@ -323,7 +338,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
         ))}
       </ul>
       {usageLines}
-      {dropped && <p className={s.bk7Missing} role="status" data-testid="dropped">{dropped}</p>}
+      {clashPanel}
       {missing && <p id="bk-why" className={s.bk7Missing} role="status">{missing}</p>}
       <button type="button" className={`${s.btn} ${s.btnCitrus} ${s.bk7Go}`} disabled={!ready} aria-describedby={missing ? 'bk-why' : undefined} title={missing} onClick={openReview}>Review request</button>
       <p className={s.bfFine}>Nothing to pay now.</p>
@@ -350,13 +365,13 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
         {outcome.detail && <p>{outcome.detail}</p>}
         <p className={s.muted}>{sentSummary}</p>
         {!outcome.final && <p className={s.muted}><WaveLoader />Checking with Flavors</p>}
-        {!outcome.final && <p className={s.muted}>You can close this; the result also appears in My bookings.</p>}
+        {!outcome.final && <p className={s.muted}>You can close this; the result also appears in My reservations.</p>}
       </section>
     );
     sheetFoot = (
       <div className={s.row}>
-        <button type="button" className={`${s.btn} ${s.btnInk}`} onClick={props.onSent}>View my bookings</button>
-        <button type="button" className={s.btn} onClick={closeReview}>Book again</button>
+        <button type="button" className={`${s.btn} ${s.btnInk}`} onClick={props.onSent}>View my reservations</button>
+        <button type="button" className={s.btn} onClick={closeReview}>New reservation</button>
       </div>
     );
   } else {
@@ -377,8 +392,8 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
             </ol>
           </>
         )}
-        <section className={s.rvSec} aria-label={mode === 'equipment' ? 'Equipment' : SUMMARY[mode]}>
-          <div className={s.rvSecHead}><h3 className={s.rvLabel}>{mode === 'equipment' ? 'Equipment' : SUMMARY[mode]}</h3><button type="button" className={s.linkBtn} onClick={closeReview}>Edit</button></div>
+        <section className={s.rvSec} aria-label={rt.title}>
+          <div className={s.rvSecHead}><h3 className={s.rvLabel}>{rt.title}</h3><button type="button" className={s.linkBtn} onClick={closeReview}>Edit</button></div>
           <ul className={s.rvList}>
             {rows.map(x => (
               <li key={x.id}>
@@ -388,6 +403,12 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
             ))}
           </ul>
         </section>
+        {assist && clash.length > 0 && (
+          <section className={s.rvSec} aria-label="Shared equipment" data-testid="review-assist">
+            <h3 className={s.rvLabel}>Shared equipment</h3>
+            <p>{clash.map(c => c.title).join(', ')} {clash.length === 1 ? 'is' : 'are'} already booked for part of this time. Flavors will ask the member who has {clash.length === 1 ? 'it' : 'them'} about sharing, then confirm.</p>
+          </section>
+        )}
         {usage && (
           <section className={s.rvSec} aria-label="Plan hours" data-testid="review-hours">
             <h3 className={s.rvLabel}>Plan hours {usage.month}</h3>
@@ -412,23 +433,23 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   }
 
   return (
-    <section className={s.bf} aria-label="Book kitchen time">
+    <section className={s.bf} aria-label="Make a reservation">
       <div className={s.container}>
-        <PageHead eyebrow={props.facility.title} title="Book" />
+        <PageHead eyebrow={props.facility.title} title="Reservations" />
         <div className={s.flowRow}>
-        <ol className={s.steps} aria-label="Booking steps">
+        <ol className={s.steps} aria-label="Reservation steps">
           {steps.map((n, i) => <li key={n} className={i < at ? s.stepDone : i === at ? s.stepNow : ''} aria-current={i === at ? 'step' : undefined}><b>{i < at ? '✓' : i + 1}</b>{n}</li>)}
         </ol>
-        <span className={s.srOnly}>Pick a day, your hours and the equipment.</span>
-          {props.onNavigate && <button type="button" className={s.flowHow} onClick={() => { if (props.onNavigate) { props.onNavigate('policies'); } }}><RefIcon name="circle-question-mark" size={16} />How booking works</button>}
+        <span className={s.srOnly}>Pick the type, a day, your hours and the equipment.</span>
+          {props.onNavigate && <button type="button" className={s.flowHow} onClick={() => { if (props.onNavigate) { props.onNavigate('policies'); } }}><RefIcon name="circle-question-mark" size={16} />How reservations work</button>}
         </div>
         <div className={`${s.bk} ${size === 'wide' ? s.bk7Wide : ''}`}>
             <div className={s.bkSide} role="group" aria-label="When">
               
-              <div className={`${s.bkModes} ${s.modeRow}`} role="group" aria-label="What you need">
-                {WHAT.map(w => (
-                  <button key={w.mode} type="button" aria-pressed={mode === w.mode} className={`${s.modeCard} ${mode === w.mode ? s.bkModeOn : ''}`} onClick={e => { pickMode(w.mode); const b: HTMLElement = e.currentTarget; if (b.scrollIntoView) { b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } }}>
-                    <span className={`${s.ico3d} ${s.ico44}`} data-tone={w.mode === 'dining' ? 'sky' : w.mode === 'private-event' ? 'gold' : 'teal'}><RefIcon name={MODE_ICON[w.mode]} size={20} /></span>
+              <div className={`${s.bkModes} ${s.modeRow}`} role="group" aria-label="Reservation type">
+                {RESERVATION_TYPES.map(w => (
+                  <button key={w.kind} type="button" aria-pressed={kind === w.kind} className={`${s.modeCard} ${kind === w.kind ? s.bkModeOn : ''}`} onClick={e => { pickKind(w.kind); const b: HTMLElement = e.currentTarget; if (b.scrollIntoView) { b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } }}>
+                    <span className={`${s.ico3d} ${s.ico44}`} data-tone={w.dining ? 'sky' : w.kind === 'private-event' ? 'gold' : 'teal'}><RefIcon name={KIND_ICON[w.kind]} size={20} /></span>
                     <span className={s.modeLabel}>{w.title}</span>
                     <i className={s.modeCheck} aria-hidden="true"><RefIcon name="check" size={12} /></i>
                   </button>
@@ -438,7 +459,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
               {notActive && (
                 <p className={s.bkHold} role="status" data-testid="book-hold">
                   <strong>{settingUp ? 'Your membership is being set up.' : 'Your membership is not active.'}</strong>{' '}
-                  {settingUp ? 'You can look at the kitchen and the schedule now. Booking opens once Flavors approves your account; sending your documents is the next step.' : 'Booking is closed for this account. Please contact Flavors.'}
+                  {settingUp ? 'You can look at the kitchen and the schedule now. Reservations open once Flavors approves your account; sending your documents is the next step.' : 'Reservations are closed for this account. Please contact Flavors.'}
                 </p>
               )}
               <div className={s.bkDateHead}>
@@ -460,7 +481,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
               <h2 className={s.bkLabel}>2 · Pick your time</h2>
               {zoneLine(startUtc || timeline.dayStartUtc)}
               {!cal.ready ? <Skeleton label="Checking what is booked" height={120} />
-                : windows.length === 0 ? <p className={s.bfEmpty}>Nothing is free on this day for {SUMMARY[mode].toLowerCase()}. Try another day.</p> : (
+                : windows.length === 0 ? <p className={s.bfEmpty}>Nothing is free on this day for a {rt.title}. Try another day.</p> : (
                   <>
                     <div className={s.bkTimes}>
                       <button type="button" className={s.bkField} aria-haspopup="dialog" onClick={() => setClock('start')}>
@@ -488,18 +509,18 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
 
             <div className={s.bkMain}>
               <div className={s.bkHead}>
-                <h2>{mode === 'equipment' ? 'Your equipment' : SUMMARY[mode]}</h2>
+                <h2>{mode === 'equipment' ? (kind === 'cook-station' ? 'Build your cook station' : 'Your equipment') : rt.title}</h2>
                 <p>{timed && startUtc && endUtc ? `Availability for ${formatWhen(startUtc, endUtc, tz)}` : `Availability on ${fmt(day, { weekday: 'short', month: 'short', day: 'numeric' })}. Pick your hours to see what is free then.`}</p>
               </div>
 
               {mode === 'equipment' && (
                 <>
-                  {dropped && size !== 'wide' && <p className={s.inlineErr} role="status">{dropped}</p>}
+                  {size !== 'wide' && clashPanel}
                   {!cal.ready ? <Skeleton label="Checking what is booked" shape="rows" /> : <EquipmentList unknown={cal.failed} resources={resources} busy={busy} timeline={timeline} tz={tz} picked={unitIds} startUtc={startUtc} endUtc={endUtc} startMin={startMin} endMin={endMin}
                     bars={size === 'wide'} formatMin={at12} lengthMin={lengthMin}
                     onToggle={(id, btn) => {
                       const on: boolean = unitIds.indexOf(id) >= 0;
-                      buzz('tap'); capture(); setDropped(undefined);
+                      buzz('tap'); capture();
                       if (!on) { popIn(btn); }
                       setUnitIds(on ? unitIds.filter(x => x !== id) : unitIds.concat(id));
                     }}
@@ -512,13 +533,13 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
                       <button type="button" className={s.iconBtn} aria-label="More prep tables" disabled={prepCount >= maxPrep || prep.length === 0} onClick={() => setPrepCount(prepCount + 1)}>+</button>
                     </div>
                   </div>
-                  {problems.length > 0 && result && startMin !== undefined && <p className={s.inlineErr} role="alert">{selectionMessages(sel(unitIds, startMin), result)[0] || problems[0]}</p>}
+                  {problems.length > 0 && result && startMin !== undefined && <p className={s.inlineErr} role="alert">{problems[0]}</p>}
                 </>
               )}
 
-              {mode === 'dining' && (
+              {rt.dining && (
                 <section className={s.bkGroup} aria-label="Guests">
-                  <h3>How many people?</h3>
+                  <h3>How many guests?</h3>
                   <div className={s.diningForm}>
                     <label className={s.inline}><span>Number of people</span><input type="number" inputMode="numeric" min={1} step={1} value={people} onChange={e => setPeople(e.target.value)} /></label>
                     {totalSeats !== undefined && <button type="button" className={s.btn} onClick={() => setPeople(String(totalSeats))}>Whole room ({totalSeats})</button>}
@@ -527,9 +548,9 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
                 </section>
               )}
 
-              {(mode === 'whole-kitchen' || mode === 'private-event') && (
+              {mode === 'private-event' && (
                 <section className={s.bkGroup} aria-label="Included">
-                  <h3>{mode === 'whole-kitchen' ? 'Every station and prep table is yours' : 'The kitchen and the dining room are yours'}</h3>
+                  <h3>The kitchen and the dining room are yours</h3>
                   <p className={s.muted}>Only times when everything is free are offered.</p>
                   {mode === 'private-event' && <p className={s.muted}>Event packages: 4 hours, 6 hours, 8 hours or 12 hours of access, each with a $500 refundable deposit. Hours beyond your package are added at the member rate. Flavors confirms the price with your request.</p>}
                   {problems.length > 0 && timed && <p className={s.inlineErr} role="alert">{problems[0]}</p>}
@@ -539,12 +560,12 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
             {size === 'wide' && cart}
           </div>
         {me.data && me.data.requests.length > 0 && (
-          <section className={s.bfRecent} aria-label="Recent bookings">
-            <h2>Recent bookings</h2>
+          <section className={s.bfRecent} aria-label="Recent reservations">
+            <h2>Recent reservations</h2>
             <ul>
               {me.data.requests.slice().sort((a, b) => Date.parse(b.startUtc) - Date.parse(a.startUtc)).slice(0, 3).map(r => (
                 <li key={r.requestId}>
-                  <span><strong>{r.space === 'Whole facility' ? 'Private event' : r.space}</strong><em>{formatWhen(r.startUtc, r.endUtc, tz)}</em></span>
+                  <span><strong>{r.space === 'Whole facility' ? 'Private Event' : r.space}</strong><em>{formatWhen(r.startUtc, r.endUtc, tz)}</em></span>
                   <b className={s.bfRecentSt} data-status={r.status || 'Pending'}>{r.cancelRequested && r.status !== 'Cancelled' ? 'Cancel requested' : r.status || 'Sent'}</b>
                 </li>
               ))}

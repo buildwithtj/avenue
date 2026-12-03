@@ -1,6 +1,7 @@
-import { buildIcs, KITS, agendaDayHeader, agendaGroups, blockTimeHeader, artKeyFor, blockFromSlots, initials, kitSelection, mergeSegments, monthStrip, phaseView, pickSlots, slotFromX, weekHeat } from './ui-view';
+import { buildIcs, KITS, agendaDayHeader, agendaGroups, blockTimeHeader, artKeyFor, blockFromSlots, initials, kitSelection, mergeSegments, monthStrip, phaseView, pickSlots, slotFromX, weekHeat, nextReservationLines, openDayText } from './ui-view';
 import { buildBusyMap } from './availability';
-import type { IFacility, IMyRequest, IResource } from './contracts';
+import type { ICalendarEntry, IFacility, IMyRequest, IResource } from './contracts';
+import { zonedToUtc } from './calendar';
 
 const f: IFacility = { facilityId: 'f', title: 'F', timeZone: 'America/New_York', earlyEntryMinutes: 30, cleanupMinutes: 30, checkoutAlertMinutes: 30 };
 const U = (id: string, title: string, category: IResource['category'], sortOrder: number): IResource =>
@@ -98,7 +99,7 @@ describe('alerts', () => {
     const a1 = bookingAlerts([req('r1', 'Approved')], () => 'when');
     expect(unseenAlerts(a1, st)).toHaveLength(0);
     const a2 = bookingAlerts([req('r1', 'Approved'), req('r2', 'Approved'), req('r3', 'Declined')], () => 'when');
-    expect(unseenAlerts(a2, st).map(a => a.title)).toEqual(['Booking confirmed', 'Request declined']);
+    expect(unseenAlerts(a2, st).map(a => a.title)).toEqual(['Reservation confirmed', 'Request declined']);
   });
   it('ignores pending requests', () => { expect(bookingAlerts([req('r1', 'Pending')], () => 'w')).toHaveLength(0); });
   it('reminds 24 hours and 1 hour before an approved booking, once each', () => {
@@ -147,5 +148,30 @@ describe('My bookings date cards (1.17.15)', () => {
     expect(agendaDayHeader(ist[0].day, '2026-12-01')).toBe('Tomorrow · Wed, Dec 2');
     expect(sp(blockTimeHeader(b.startUtc, b.endUtc, 'Asia/Kolkata'))).toBe('1:30 AM – 3:30 AM');
     expect(sp(blockTimeHeader(b.startUtc, b.endUtc, f.timeZone))).toBe('3:00 PM – 5:00 PM');
+  });
+});
+
+describe('Home helpers (client feedback, 3 Dec 2026)', () => {
+  const TZ = 'America/New_York';
+  const fac = { facilityId: 'f', title: 'F', timeZone: TZ, earlyEntryMinutes: 30 } as IFacility;
+  const units = [{ resourceId: 's1', title: 'Stove 1', kind: 'Equipment', category: 'Stove', sortOrder: 1 }, { resourceId: 's2', title: 'Stove 2', kind: 'Equipment', category: 'Stove', sortOrder: 2 }, { resourceId: 'p1', title: 'Prep 1', kind: 'Prep table', category: 'Prep table', sortOrder: 3 }] as IResource[];
+  const day = '2026-12-10';
+  const at = (hm: string): string => zonedToUtc(day, hm, TZ);
+  const e = (ids: string[], a: string, b: string, space: string = 'Kitchen'): ICalendarEntry => ({ bookingId: `${a}${ids.join()}`, resourceId: '', space, equipmentIds: ids, memberName: 'X', startUtc: at(a), endUtc: at(b) } as ICalendarEntry);
+  const before = Date.parse('2026-12-01T12:00:00Z');
+  it('openDayText: free, partly booked (prep tables ignored), busy when every piece is taken or a private event holds the facility', () => {
+    expect(openDayText(units, buildBusyMap([]), day, TZ, before)).toEqual({ ymd: day, text: 'Free all day', state: 'free' });
+    expect(openDayText(units, buildBusyMap([e(['p1'], '09:00', '11:00')]), day, TZ, before).state).toBe('free');
+    expect(openDayText(units, buildBusyMap([e(['s1'], '09:00', '11:00')]), day, TZ, before)).toMatchObject({ text: 'Open all day · some equipment busy 9:00 – 11:00 AM', state: 'part' });
+    expect(openDayText(units, buildBusyMap([e(['s1', 's2'], '14:00', '16:00')]), day, TZ, before)).toMatchObject({ text: 'Busy 2:00 – 4:00 PM', state: 'busy' });
+    expect(openDayText(units, buildBusyMap([e([], '18:00', '23:00', 'Whole facility')]), day, TZ, before)).toMatchObject({ text: 'Busy 6:00 – 11:00 PM', state: 'busy' });
+  });
+  it('openDayText on the day itself starts at the current slot, so a morning booking already over is not reported', () => {
+    expect(openDayText(units, buildBusyMap([e(['s1'], '09:00', '11:00')]), day, TZ, Date.parse(at('13:10'))).state).toBe('free');
+  });
+  it('nextReservationLines: "Starts in", "Entry opens" (early entry) and the day with the times; "Ends in" while it runs', () => {
+    const b = { startUtc: at('15:00'), endUtc: at('18:00') };
+    expect(nextReservationLines(b, fac, TZ, Date.parse(at('12:59')))).toEqual({ countdown: 'Starts in 2 h 1 min', entry: 'Entry opens 2:30 PM', when: 'Today, 3:00 PM – 6:00 PM' });
+    expect(nextReservationLines(b, fac, TZ, Date.parse(at('16:00'))).countdown).toBe('Ends in 2 h');
   });
 });

@@ -34,7 +34,7 @@ const TICKS: string[] = ['12a', '3a', '6a', '9a', '12p', '3p', '6p', '9p'];
 /**
  * Book "Your equipment" (1.17.17). Each unit says in words what the member needs to decide: before a time is picked, its day
  * ("Free all day", "Busy 2:00 – 4:00 PM"); after, "Free at your time" or "Busy at your time · free from 4:00 PM". A busy unit
- * cannot be added (the button says why) and offers the nearest time it fits. Free units come first in each category.
+ * can still be added (Book then warns, 3 Dec 2026) and offers the nearest time it fits. Free units come first in each category.
  */
 export function EquipmentList(props: IEquipmentListProps): React.ReactElement {
   const { busy, timeline, tz, picked, startUtc, endUtc, startMin, endMin } = props;
@@ -66,17 +66,18 @@ export function EquipmentList(props: IEquipmentListProps): React.ReactElement {
           <ul className={e.rows}>
             {rows.map(({ u, at, allDay }) => {
               const on: boolean = picked.indexOf(u.resourceId) >= 0;
-              const blocked: boolean = !!at && !at.free && !on;
+              // A busy piece can still be added (client, 3 Dec 2026): Book then warns and offers another time, other equipment or assistance.
+              const busyNow: boolean = !!at && !at.free;
               const status: string = at ? at.text : allDay;
               const tone: string | undefined = at ? (at.free ? 'ok' : 'bad') : allDay === 'Free all day' ? 'ok' : undefined;
               const alt: number | undefined = at && !at.free && at.freeFromUtc && props.moveTo ? props.moveTo(u.resourceId, at.freeFromUtc) : undefined;
               const row = timeline.rows.filter(r => r.unitId === u.resourceId)[0];
-              const label: string = blocked ? `${u.title}: ${status}. Cannot be added` : on ? `Remove ${u.title}` : `Add ${u.title}`;
+              const label: string = on ? `Remove ${u.title}` : busyNow ? `Add ${u.title} (${status})` : `Add ${u.title}`;
               return (
                 <li key={u.resourceId} className={e.row} data-unit-row={u.resourceId} data-on={on ? '1' : undefined}>
                   <EquipmentArt unit={u} size="sm" />
                   <span className={e.text}><strong className={e.name} title={u.title}>{u.title}</strong><em className={e.status} data-tone={tone} data-testid="unit-status">{status}</em></span>
-                  <button type="button" className={e.add} data-unit={u.resourceId} aria-pressed={on} disabled={blocked} aria-label={label} title={blocked ? status : undefined}
+                  <button type="button" className={e.add} data-unit={u.resourceId} aria-pressed={on} aria-label={label} title={busyNow ? status : undefined}
                     onClick={ev => props.onToggle(u.resourceId, ev.currentTarget)}>{on ? '✓' : '+'}</button>
                   {at && !at.free && (alt !== undefined && props.onMove
                     ? <button type="button" className={e.move} onClick={() => props.onMove && props.onMove(alt)}>Move to {props.formatMin(alt)} – {props.formatMin(alt + props.lengthMin)}</button>

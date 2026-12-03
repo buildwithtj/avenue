@@ -78,7 +78,7 @@ export function actionItems(documents: IMyDocumentSubmission[], requests: IMyReq
     seenFlag[f.docType] = true;
     const o: string = (f.outcome || '').trim();
     if (o.indexOf('Booking hold') === 0) {
-      out.push({ kind: 'compliance-hold', key: `flag-${f.submissionId}`, target: 'documents', title: `Bookings are paused: ${f.docType} under review`, consequence: 'You cannot request new bookings until Flavors releases the hold.', howTo: o });
+      out.push({ kind: 'compliance-hold', key: `flag-${f.submissionId}`, target: 'documents', title: `Reservations are paused: ${f.docType} under review`, consequence: 'You cannot request new reservations until Flavors releases the hold.', howTo: o });
     } else if (o.indexOf('More information') === 0) {
       out.push({ kind: 'compliance-info', key: `flag-${f.submissionId}`, target: 'documents', title: `Flavors needs more about your ${f.docType}`, consequence: 'Your case stays open until you answer.', howTo: o });
     }

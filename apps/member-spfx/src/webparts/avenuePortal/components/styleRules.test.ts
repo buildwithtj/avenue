@@ -133,4 +133,17 @@ describe('stylesheet rules', () => {
     const info: string = fs.readFileSync(dir + 'OnboardingInfo.module.scss', 'utf8');
     expect(/@media \(max-width: 600px\)[\s\S]*\.table thead \{ display: none; \}/.test(info)).toBe(true);
   });
+  it('client feedback 3 Dec 2026: logo with nothing behind it, Open calendar rows and the next-reservation text can shrink, clash note is not a box', () => {
+    const read = (f: string): string => fs.readFileSync(dir + f, 'utf8');
+    const rule = (css: string, sel: string): string => (css.split('\n').filter(l => l.indexOf(sel) === 0)[0] || '');
+    expect(rule(read('Media.module.scss'), ".media[data-m='logo']")).toMatch(/aspect-ratio: 1703 \/ 279; border-radius: 0; background: none;/);
+    expect(rule(read('Ref.module.scss'), '.app-shell .sidebar .workspace-switch {')).toMatch(/background: none; border: 0;/);
+    const site = read('Site.module.scss');
+    expect(rule(site, '.site .openDay {')).toMatch(/grid-template-columns: 120px minmax\(0, 1fr\) 16px;/);
+    expect(rule(site, '.openDay span {')).toMatch(/min-width: 0;/);
+    expect(rule(site, '.nextResText {')).toMatch(/min-width: 0;/);
+    expect(rule(site, '.nextRes {')).toMatch(/border-radius: 16px;/);
+    expect(rule(site, '.clash {')).not.toMatch(/background|border-radius/);
+    expect(rule(site, '.site .heroActs .btn.btnCitrus {')).not.toMatch(/gradient|inset/);
+  });
 });

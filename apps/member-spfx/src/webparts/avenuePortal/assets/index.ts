@@ -32,3 +32,7 @@ export function artPhoto(kind: string): string | undefined {
 }
 
 export { LOGO_VIEWBOX as siteLogoViewBox, LOGO_RATIO as siteLogoRatio, LOGO_SERIF as siteLogoSerif, LOGO_SANS as siteLogoSans, LOGO_DOT as siteLogoDot } from './logo.generated';
+
+import { CLIENT_LOGO_SVG } from './clientLogo.generated';
+/** The client's own logo (Flavors Culinary Hub, Hyattsville), supplied 3 Dec 2026. Shown at the top of the sidebar through Media. */
+export const facilityLogo: string = `data:image/svg+xml,${encodeURIComponent(CLIENT_LOGO_SVG)}`;
