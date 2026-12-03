@@ -1,7 +1,7 @@
 import * as React from 'react';
 import r from './Ref.module.scss';
 import { Media } from './Media';
-import { homeImage, siteLogoDot, siteLogoRatio, siteLogoSans, siteLogoSerif, siteLogoViewBox } from '../assets';
+import { facilityLogo, facilityLogoWhite, homeImage } from '../assets';
 
 // Reference console building blocks (markup lifted from https://culina-rust.vercel.app/; classes in Ref.module.scss).
 // Icons are the reference's own set (lucide, 24 grid, 2 px stroke), drawn inline so there is no icon font to load.
@@ -58,19 +58,24 @@ export function RefIcon(props: { name: string; size?: number }): React.ReactElem
 }
 
 export const shortSite = (t: string): string => t.split(' · ')[0].replace(/\s+Hyattsville$/i, '');
-/** The facility name at the top of every page. Flavors gets its [PROPOSED] wordmark (gen_logo.py); any other facility shows its name as text. */
-export function SiteEyebrow(props: { title: string }): React.ReactElement {
+/**
+ * THE facility wordmark (1.17.26): the client's own logo for Flavors, the name as text for any other facility. Rendered through Media
+ * (reserved box at the logo's ratio, nothing behind it). `place` sets the box width (Ref.module.scss .facility-logo). `white` is the
+ * single-colour variant and is for a bar that sits directly over a photo only.
+ */
+export function FacilityLogo(props: { title: string; place: 'side' | 'bar' | 'head' | 'foot'; white?: boolean; decorative?: boolean }): React.ReactElement {
   const name: string = shortSite(props.title);
-  if (!/^flavors\b/i.test(name)) { return <div className={`${r.eyebrow} ${r['page-eyebrow']}`}>{name}</div>; }
+  if (!/^flavors\b/i.test(name)) { return <span className={r['facility-name']} data-place={props.place}>{name}</span>; }
   return (
-    <div className={`${r.eyebrow} ${r['page-eyebrow']} ${r['page-logo']}`}>
-      <svg className={r['site-logo']} viewBox={siteLogoViewBox} preserveAspectRatio="xMidYMid meet" style={{ aspectRatio: String(siteLogoRatio) }} role="img" aria-label={name} focusable="false">
-        <path d={siteLogoSerif} fill="currentColor" />
-        <circle cx={siteLogoDot.cx} cy={siteLogoDot.cy} r={siteLogoDot.r} fill="#C9A24D" />
-        <path d={siteLogoSans} fill="#33414d" />
-      </svg>
-    </div>
+    <span className={r['facility-logo']} data-place={props.place} data-variant={props.white ? 'white' : 'color'} data-testid="facility-logo">
+      <Media src={props.white ? facilityLogoWhite : facilityLogo} size="logo" eager alt={props.decorative ? '' : props.title} />
+    </span>
   );
+}
+
+/** The facility name at the top of every page (and the Join page): the facility wordmark. */
+export function SiteEyebrow(props: { title: string }): React.ReactElement {
+  return <div className={`${r.eyebrow} ${r['page-eyebrow']} ${r['page-logo']}`}><FacilityLogo title={props.title} place="head" /></div>;
 }
 
 /** Page eyebrow: the facility name only (client 25 Nov 2026: "Flavors Culinary Hub", one line). */

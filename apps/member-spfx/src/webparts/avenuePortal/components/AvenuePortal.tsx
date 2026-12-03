@@ -1,8 +1,7 @@
 import * as React from 'react';
 import { installSmoothScrollX } from './smoothScrollX';
 import { installSmoothScroll, scrollMainTo } from './smoothScroll';
-import { brandLogoOnDark, brandLogoOnLight, brandMark, facilityLogo } from '../assets';
-import { Media } from './Media';
+import { brandLogoOnDark, brandLogoOnLight, brandMark } from '../assets';
 import { MessageBar, MessageBarType } from '@fluentui/react';
 import styles from './AvenuePortal.module.scss';
 import s from './Site.module.scss';
@@ -41,7 +40,7 @@ import { SizeContext, anim, revealSelector, useContainerLayout, useReducedMotion
 import { initials } from '../../../avenue/ui-view';
 import { coveredBelow } from '../../../avenue/ui-helpers';
 import r from './Ref.module.scss';
-import { PageHead, RefIcon, SiteEyebrow } from './RefUi';
+import { FacilityLogo, PageHead, RefIcon, SiteEyebrow } from './RefUi';
 import { acquireImmersive, releaseImmersive } from '../immersive';
 
 export interface IAvenuePortalProps {
@@ -536,7 +535,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
             <div className={r['workspace-switch']} title={portal.data ? portal.data.facility.title : ''} data-testid="facility-switch">
               {rail
                 ? <span className={r['workspace-icon']} aria-hidden="true">{portal.data ? portal.data.facility.title.charAt(0) : ''}</span>
-                : <span className={r['workspace-logo']}><Media src={facilityLogo} size="logo" eager alt={portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'} /></span>}
+                : <span className={r['workspace-logo']}><FacilityLogo place="side" title={portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'} /></span>}
               <RefIcon name="chevron-down" size={15} />
             </div>
             <nav className={r['nav-groups']} aria-label="Avenue menu">
@@ -579,7 +578,9 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
         <header className={wide ? r.topbar : s.topbar}>
           {!wide && announceEl}
           <div className={s.bar} data-wide={wide ? '1' : undefined}>
-            {!wide && <button type="button" className={s.brand} onClick={() => setTab('home')} aria-label="Flavors Avenue, home"><span className={s.logoStack}><img className={`${s.brandLogo} ${s.logoOnLight}`} src={brandLogoOnLight} alt="Avenue" /><img className={`${s.brandLogo} ${s.logoOnDark}`} src={brandLogoOnDark} alt="" aria-hidden="true" /></span></button>}
+            {!wide && <button type="button" className={s.brand} onClick={() => setTab('home')} aria-label="Flavors Avenue, home"><span className={s.logoStack}><img className={`${s.brandLogo} ${s.logoOnLight}`} src={brandLogoOnLight} alt="Avenue" /><img className={`${s.brandLogo} ${s.logoOnDark}`} src={brandLogoOnDark} alt="" aria-hidden="true" /></span>
+              {/* 1.17.26: the location's logo beside the platform's on tablet and phone. Coloured on the light bar; white only over the phone Home photo. */}
+              <span className={s.facStack} data-testid="topbar-facility"><FacilityLogo place="bar" title={portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'} /><FacilityLogo place="bar" white decorative title={portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'} /></span></button>}
             {wide
               ? <span aria-hidden="true" />
               : <p className={s.crumb} aria-label="You are here"><span>{portal.data ? portal.data.facility.title : 'Flavors'}</span><i aria-hidden="true">›</i><strong>{CRUMB[tab] || 'Avenue'}</strong></p>}
@@ -640,6 +641,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
 
         {source && portal.data && showJoin && (
           <main className={`${s.main} ${r.content}`}>
+            <div className={s.shellMark} data-testid="shell-wordmark"><SiteEyebrow title={portal.data.facility.title} /></div>
             <div className={s.container}>
               {inactive ? <InactiveView facilityTitle={portal.data.facility.title} /> : joined
                 ? <WelcomeView source={source} userEmail={email} onContinue={leaveWelcome} />
@@ -661,7 +663,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
         {source && portal.data && (
           <footer className={`${s.siteFooter} ${s.footCompact} ${s.footSlim}`}>
             <div className={`${s.container} ${s.footRow}`}>
-              <span className={s.footCopy}>© {new Date().getFullYear()} B Street HQ<span className={s.footSite}> · {portal.data.facility.title}</span> · Powered by Avenue™</span>
+              <span className={s.footCopy}>© {new Date().getFullYear()} B Street HQ<span className={s.footSite}> · <FacilityLogo place="foot" title={portal.data.facility.title} /></span> · Powered by Avenue™</span>
               <span className={s.footLinks}>
                 <button type="button" className={s.footLink} onClick={() => setTab('policies')}>All policies and help</button>
                 <button type="button" className={s.footMoreBtn} aria-haspopup="dialog" onClick={() => setFootMore(true)}>More links</button>

@@ -2223,8 +2223,9 @@ button, a, [role='button'], input, select, textarea, summary { touch-action: man
 .logoStack { position: relative; display: block; width: 122px; height: 26px; }
 .logoStack .brandLogo { position: absolute; left: 0; top: 0; height: 26px !important; width: auto; max-width: none; transition: opacity .3s ease; }
 .logoStack .logoOnDark { opacity: 0; }
-.site[data-size='phone'][data-hero='top'] .logoStack .logoOnLight, .site[data-size='mid'][data-hero='top'] .logoStack .logoOnLight { opacity: 0; }
-.site[data-size='phone'][data-hero='top'] .logoStack .logoOnDark, .site[data-size='mid'][data-hero='top'] .logoStack .logoOnDark { opacity: 1; }
+// 1.17.26: phone only. At 768 (mid) the bar stays light over Home, so the white logo there was white on white.
+.site[data-size='phone'][data-hero='top'] .logoStack .logoOnLight { opacity: 0; }
+.site[data-size='phone'][data-hero='top'] .logoStack .logoOnDark { opacity: 1; }
 .site[data-size='phone'][data-hero='top'] .topbar .brand { background: none; border-radius: 0; padding: 0; }
 .site[data-size='phone'] .topbar .brand { padding: 0; }
 .site[data-size='phone'][data-hero='top'] .topbar .bell { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .38); color: #fff; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
@@ -3445,3 +3446,15 @@ dl.pdDetails { padding: 0; }
 .clash strong { color: #8a5a00; }
 .clashActs { display: flex; flex-wrap: wrap; gap: 8px; }
 .site .clashActs .btn { flex: 1 1 auto; }
+
+// 1.17.26 the location's logo in the tablet/phone top bar, under the Avenue logo at the same width (the .brand column; side by side
+// overflowed the 768 bar by 35 px). Both variants share one grid cell (no absolute layers) and crossfade: coloured on the light bar,
+// white only while the phone bar sits over the Home photo.
+.facStack { display: grid; flex: none; }
+.facStack > * { grid-area: 1 / 1; transition: opacity .3s ease; }
+.facStack > [data-variant='white'] { opacity: 0; }
+.site[data-size='phone'][data-hero='top'] .facStack > [data-variant='color'] { opacity: 0; }
+.site[data-size='phone'][data-hero='top'] .facStack > [data-variant='white'] { opacity: 1; }
+// On tablet and phone the top bar carries the location logo, so the page-head copy would be a second one on the same screen.
+.site[data-size='phone'] .shellMark, .site[data-size='mid'] .shellMark { display: none; }
+[data-motion='reduce'] .facStack > * { transition: none; }

@@ -1,5 +1,8 @@
 # Changelog
 
+## 3 Dec 2026: Flavors logo on every page and width (staging 1.17.26.0, built, NOT deployed)
+- `FacilityLogo` (RefUi, through `Media` size `logo`, sized box, nothing behind) in the desktop sidebar, the tablet/phone top bar under/beside the Avenue logo, the page head on every page but Home (now also Join; hidden at tablet/phone where the bar carries it) and the desktop footer; replaces the [PROPOSED] wordmark. White variant `facilityLogoWhite` only on the phone Home bar over the photo; the 768 px white-on-light defect fixed (mid rule removed). "Busy at your time · free from …" shortened to "Busy · free from …" (one line at 390 px). Style test pins it; 596 tests pass in `build:staging` and `build`.
+
 ## 3 Dec 2026: client feedback "Portal Feedback #1" in the member portal (staging 1.17.25.0, built, NOT deployed)
 - Note: `references/client-2026-12-03/FEEDBACK_PORTAL_1.md` (every point, interpretation, code; no names). Originals in `.private/` (untracked). Questions Q-P1 to Q-P7.
 - Logo in the desktop sidebar via `Media` size `logo` (SVG from the client `.ai`, `clientLogo.generated.ts`); switcher kept.

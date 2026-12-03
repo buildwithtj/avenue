@@ -33,7 +33,7 @@ const TICKS: string[] = ['12a', '3a', '6a', '9a', '12p', '3p', '6p', '9p'];
 
 /**
  * Book "Your equipment" (1.17.17). Each unit says in words what the member needs to decide: before a time is picked, its day
- * ("Free all day", "Busy 2:00 – 4:00 PM"); after, "Free at your time" or "Busy at your time · free from 4:00 PM". A busy unit
+ * ("Free all day", "Busy 2:00 – 4:00 PM"); after, "Free at your time" or "Busy · free from 4:00 PM". A busy unit
  * can still be added (Book then warns, 3 Dec 2026) and offers the nearest time it fits. Free units come first in each category.
  */
 export function EquipmentList(props: IEquipmentListProps): React.ReactElement {

@@ -58,7 +58,7 @@ describe('BookFlow (v7 Book)', () => {
     const status = (): string => (host.querySelector('[data-unit-row="s1"] [data-testid="unit-status"]') as HTMLElement).textContent || '';
     expect(status()).toBe('Busy all day');
     await pick('Start', 1);
-    expect(status()).toMatch(/^Busy at your time · free from 12:00\s?AM [A-Z][a-z]{2}$/);
+    expect(status()).toMatch(/^Busy · free from 12:00\s?AM [A-Z][a-z]{2}$/);
     // Kept in the cart, not removed; the busy piece can still be added (no disabled +).
     expect(cart().querySelector('ul')!.textContent).toContain('Stove 1');
     expect((host.querySelector('button[data-unit="s1"]') as HTMLButtonElement).disabled).toBe(false);

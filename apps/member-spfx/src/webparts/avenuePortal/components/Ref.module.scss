@@ -1099,3 +1099,11 @@ $ds-press: transform .14s cubic-bezier(.22, 1, .36, 1), background-color .14s, b
 /* 3 Dec 2026 Home hero (client wording): greeting line over the title; the client's full line under it, never clamped on phones. */
 .hero-copy .hero-greet { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: #fff; }
 [data-size='phone'] .hero-copy p { display: block; -webkit-line-clamp: unset; max-width: none; overflow: visible; }
+
+/* 1.17.26 the facility wordmark (RefUi FacilityLogo): a sized box per place; the Media slot inside keeps the logo's ratio, nothing behind it. */
+.facility-logo { display: block; flex: none; }
+.facility-logo[data-place='side'] { width: 100%; }
+.facility-logo[data-place='head'] { width: 196px; }
+.facility-logo[data-place='bar'] { width: 122px; } /* the Avenue logo's width, directly under it */
+.facility-logo[data-place='foot'] { display: inline-block; width: 104px; vertical-align: middle; }
+.facility-name { font-weight: 600; }

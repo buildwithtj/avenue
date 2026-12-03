@@ -133,6 +133,24 @@ describe('stylesheet rules', () => {
     const info: string = fs.readFileSync(dir + 'OnboardingInfo.module.scss', 'utf8');
     expect(/@media \(max-width: 600px\)[\s\S]*\.table thead \{ display: none; \}/.test(info)).toBe(true);
   });
+  it('1.17.26 the Flavors logo is in the sidebar, the tablet/phone top bar and the page head; white only over the phone Home photo', () => {
+    const read = (f: string): string => fs.readFileSync(dir + f, 'utf8');
+    const tsx: string = read('AvenuePortal.tsx');
+    const aside: string = tsx.slice(tsx.indexOf('<aside className={r.sidebar}'), tsx.indexOf('</aside>'));
+    const bar: string = tsx.slice(tsx.indexOf('<header className={wide ? r.topbar : s.topbar}>'), tsx.indexOf('</header>'));
+    expect(aside).toMatch(/<FacilityLogo place="side"/);
+    expect(bar).toMatch(/<FacilityLogo place="bar" title=/);          // coloured, on the light bar
+    expect(bar).toMatch(/<FacilityLogo place="bar" white decorative/); // white twin for the photo
+    expect(bar).toMatch(/s\.logoStack/);                               // the Avenue mark stays beside it
+    expect((tsx.match(/<SiteEyebrow /g) || []).length).toBe(2);          // page head on every page, and on Join
+    expect(read('RefUi.tsx')).toMatch(/<Media src=\{props\.white \? facilityLogoWhite : facilityLogo\} size="logo"/);
+    // White is shown only under the phone + hero selector (the bar over the Home photo), never at mid.
+    const site: string = read('Site.module.scss');
+    const whiteOn: string[] = site.split('\n').filter(l => /(logoOnDark|\[data-variant='white'\])[^{]*\{[^}]*opacity: 1/.test(l));
+    expect(whiteOn.length).toBe(2);
+    for (const l of whiteOn) { expect(l).toMatch(/^\.site\[data-size='phone'\]\[data-hero='top'\] /); expect(l).not.toMatch(/mid/); }
+    expect(site).toMatch(/^\.facStack > \[data-variant='white'\] \{ opacity: 0; \}/m);
+  });
   it('client feedback 3 Dec 2026: logo with nothing behind it, Open calendar rows and the next-reservation text can shrink, clash note is not a box', () => {
     const read = (f: string): string => fs.readFileSync(dir + f, 'utf8');
     const rule = (css: string, sel: string): string => (css.split('\n').filter(l => l.indexOf(sel) === 0)[0] || '');

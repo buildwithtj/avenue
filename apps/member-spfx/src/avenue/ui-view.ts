@@ -385,7 +385,7 @@ export function unitDayText(unitId: string, busy: BusyMap, dayStartUtc: string, 
 export interface IUnitAtTime { free: boolean; text: string; freeFromUtc?: string }
 
 /**
- * A unit at the member's picked time: "Free at your time", or "Busy at your time · free from 4:00 PM" (the next moment it is
+ * A unit at the member's picked time: "Free at your time", or "Busy · free from 4:00 PM" (shortened 1.17.26 so it fits one line on a phone; the next moment it is
  * free, quiet gap included; another day is named: "free from 1:00 AM Wed").
  */
 export function unitAtTime(unitId: string, startUtc: string, endUtc: string, busy: BusyMap, tz: string): IUnitAtTime {
@@ -395,7 +395,7 @@ export function unitAtTime(unitId: string, startUtc: string, endUtc: string, bus
   if (!until) { return { free: false, text: 'Busy at your time' }; }
   const other: boolean = localDay(until, tz) !== localDay(startUtc, tz);
   const day: string = other ? ` ${new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(new Date(until))}` : '';
-  return { free: false, text: `Busy at your time · free from ${localTime(until, tz)}${day}`, freeFromUtc: until };
+  return { free: false, text: `Busy · free from ${localTime(until, tz)}${day}`, freeFromUtc: until };
 }
 
 /** Category header count: "2 of 3 free" at the picked time, "2 of 3 free all day" before one is picked. */
