@@ -3,11 +3,11 @@
   "name": "members_table",
   "position": {
     "x": 24,
-    "y": 254,
-    "z": 11000,
+    "y": 300,
+    "z": 21000,
     "width": 810,
-    "height": 414,
-    "tabOrder": 11000
+    "height": 368,
+    "tabOrder": 21000
   },
   "visual": {
     "visualType": "tableEx",
@@ -83,12 +83,12 @@
                       "Entity": "Measures"
                     }
                   },
-                  "Property": "Utilisation %"
+                  "Property": "Plan hours used %"
                 }
               },
-              "queryRef": "Measures.Utilisation %",
-              "nativeQueryRef": "Utilisation %",
-              "displayName": "Share used"
+              "queryRef": "Measures.Plan hours used %",
+              "nativeQueryRef": "Plan hours used %",
+              "displayName": "Plan used"
             },
             {
               "field": {
@@ -98,12 +98,12 @@
                       "Entity": "Measures"
                     }
                   },
-                  "Property": "Extra hours"
+                  "Property": "Extra-hour revenue"
                 }
               },
-              "queryRef": "Measures.Extra hours",
-              "nativeQueryRef": "Extra hours",
-              "displayName": "Extra hours"
+              "queryRef": "Measures.Extra-hour revenue",
+              "nativeQueryRef": "Extra-hour revenue",
+              "displayName": "Extra $"
             }
           ]
         }
@@ -237,7 +237,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "175D"
+                  "Value": "215D"
                 }
               }
             }
@@ -293,13 +293,13 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "96D"
+                  "Value": "88D"
                 }
               }
             }
           },
           "selector": {
-            "metadata": "Measures.Utilisation %"
+            "metadata": "Measures.Plan hours used %"
           }
         },
         {
@@ -307,13 +307,13 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "103D"
+                  "Value": "71D"
                 }
               }
             }
           },
           "selector": {
-            "metadata": "Measures.Extra hours"
+            "metadata": "Measures.Extra-hour revenue"
           }
         }
       ],
@@ -390,7 +390,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'How many hours has each member used against their plan?'"
+                  "Value": "'How much of their plan does each member use?'"
                 }
               }
             },
@@ -449,7 +449,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'One row per member; the bar shows hours used.'"
+                  "Value": "'Over 100% = above plan (extra hours); low use = at risk of leaving.'"
                 }
               }
             },
@@ -668,7 +668,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Hours used from the hours ledger; plan hours = the plan’s monthly hours x months in the dates. Extra hours are above plan.'"
+                  "Value": "'Hours used from the hours ledger; plan hours = the plan’s monthly hours for each month since joining. Extra $ = hours above plan x plan rate.'"
                 }
               }
             },

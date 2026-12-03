@@ -4,10 +4,10 @@
   "position": {
     "x": 1226,
     "y": 10,
-    "z": 4000,
+    "z": 2000,
     "width": 30,
     "height": 30,
-    "tabOrder": 4000
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "actionButton",
@@ -260,21 +260,21 @@
             "tooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Compliance. Each document is current, expiring within 30 days, or expired, as of today. The dates filter does not apply to documents.'"
+                  "Value": "'Compliance. A member with an expired document cannot book. Expiring means within the next 30 days.'"
                 }
               }
             },
             "enabledTooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Compliance. Each document is current, expiring within 30 days, or expired, as of today. The dates filter does not apply to documents.'"
+                  "Value": "'Compliance. A member with an expired document cannot book. Expiring means within the next 30 days.'"
                 }
               }
             },
             "disabledTooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Compliance. Each document is current, expiring within 30 days, or expired, as of today. The dates filter does not apply to documents.'"
+                  "Value": "'Compliance. A member with an expired document cannot book. Expiring means within the next 30 days.'"
                 }
               }
             }

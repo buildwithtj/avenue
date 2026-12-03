@@ -4,10 +4,10 @@
   "position": {
     "x": 1226,
     "y": 10,
-    "z": 4000,
+    "z": 2000,
     "width": 30,
     "height": 30,
-    "tabOrder": 4000
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "actionButton",
@@ -260,21 +260,21 @@
             "tooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Revenue. Amounts come from Stripe and are in test mode for now, so they are not real payments. Outstanding means invoiced but not yet paid.'"
+                  "Value": "'Revenue. Recurring revenue is the plan price of every active member. Invoices and payments come from Stripe, which is in test mode for now, so they are not real payments.'"
                 }
               }
             },
             "enabledTooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Revenue. Amounts come from Stripe and are in test mode for now, so they are not real payments. Outstanding means invoiced but not yet paid.'"
+                  "Value": "'Revenue. Recurring revenue is the plan price of every active member. Invoices and payments come from Stripe, which is in test mode for now, so they are not real payments.'"
                 }
               }
             },
             "disabledTooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Revenue. Amounts come from Stripe and are in test mode for now, so they are not real payments. Outstanding means invoiced but not yet paid.'"
+                  "Value": "'Revenue. Recurring revenue is the plan price of every active member. Invoices and payments come from Stripe, which is in test mode for now, so they are not real payments.'"
                 }
               }
             }

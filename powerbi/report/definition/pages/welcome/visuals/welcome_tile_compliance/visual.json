@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "welcome_tile_compliance",
   "position": {
-    "x": 480,
-    "y": 484,
-    "z": 11000,
-    "width": 320,
-    "height": 96,
-    "tabOrder": 11000
+    "x": 508,
+    "y": 440,
+    "z": 13000,
+    "width": 264,
+    "height": 88,
+    "tabOrder": 13000
   },
   "visual": {
     "visualType": "textbox",
@@ -31,7 +31,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Permits and licences",
+                    "value": "Who can book",
                     "textStyle": {
                       "fontFamily": "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif",
                       "fontSize": "11pt",

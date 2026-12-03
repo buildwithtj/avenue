@@ -3,11 +3,11 @@
   "name": "welcome_howto",
   "position": {
     "x": 144,
-    "y": 616,
-    "z": 15000,
+    "y": 560,
+    "z": 17000,
     "width": 992,
-    "height": 40,
-    "tabOrder": 15000
+    "height": 96,
+    "tabOrder": 17000
   },
   "visual": {
     "visualType": "textbox",
@@ -27,7 +27,7 @@
                     }
                   },
                   {
-                    "value": "Pick a section above or use the tabs at the top of each page. Change the dates at the top left of a page; hover any chart for exact values.",
+                    "value": "Cards show this month so far, with the change from the same days last month: green is good for the business, red is bad. Charts follow Chart dates. Data shown hides or shows test data. Hover any chart for exact values.",
                     "textStyle": {
                       "fontFamily": "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif",
                       "fontSize": "10pt",

@@ -73,7 +73,7 @@
           "text": {
             "expr": {
               "Literal": {
-                "Value": "'Submitted vs failed, by check-in type.'"
+                "Value": "'Submitted and failed, by check-in type.'"
               }
             }
           },
@@ -467,10 +467,10 @@
   },
   "position": {
     "x": 0,
-    "y": 962,
-    "z": 14000,
+    "y": 851,
+    "z": 23000,
     "width": 320,
     "height": 301,
-    "tabOrder": 14000
+    "tabOrder": 23000
   }
 }

@@ -4,10 +4,10 @@
   "position": {
     "x": 1226,
     "y": 10,
-    "z": 4000,
+    "z": 2000,
     "width": 30,
     "height": 30,
-    "tabOrder": 4000
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "actionButton",
@@ -260,21 +260,21 @@
             "tooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Overview. The top row shows this period’s headline numbers. Change the dates or the plan at the top left; every number and chart on the page follows. Hover a chart to see exact values.'"
+                  "Value": "'Overview. Cards show this month so far against the same days last month (green is good, red is bad). Charts follow Chart dates. Data shown hides or shows test data.'"
                 }
               }
             },
             "enabledTooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Overview. The top row shows this period’s headline numbers. Change the dates or the plan at the top left; every number and chart on the page follows. Hover a chart to see exact values.'"
+                  "Value": "'Overview. Cards show this month so far against the same days last month (green is good, red is bad). Charts follow Chart dates. Data shown hides or shows test data.'"
                 }
               }
             },
             "disabledTooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Overview. The top row shows this period’s headline numbers. Change the dates or the plan at the top left; every number and chart on the page follows. Hover a chart to see exact values.'"
+                  "Value": "'Overview. Cards show this month so far against the same days last month (green is good, red is bad). Charts follow Chart dates. Data shown hides or shows test data.'"
                 }
               }
             }

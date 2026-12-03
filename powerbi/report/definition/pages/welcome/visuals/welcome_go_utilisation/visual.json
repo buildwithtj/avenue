@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "welcome_go_utilisation",
   "position": {
-    "x": 480,
-    "y": 372,
-    "z": 6000,
-    "width": 320,
-    "height": 96,
-    "tabOrder": 6000
+    "x": 928,
+    "y": 336,
+    "z": 10000,
+    "width": 264,
+    "height": 88,
+    "tabOrder": 10000
   },
   "visual": {
     "visualType": "actionButton",
@@ -345,7 +345,7 @@
             "tooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Open Utilisation: When it is busy'"
+                  "Value": "'Open Utilisation: How full, and when'"
                 }
               }
             }

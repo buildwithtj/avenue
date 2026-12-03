@@ -3,11 +3,11 @@
   "name": "approvals_kind",
   "position": {
     "x": 850,
-    "y": 254,
-    "z": 14000,
+    "y": 300,
+    "z": 23000,
     "width": 406,
-    "height": 199,
-    "tabOrder": 14000
+    "height": 176,
+    "tabOrder": 23000
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -405,7 +405,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Submitted vs failed, by check-in type.'"
+                  "Value": "'Submitted and failed, by check-in type.'"
                 }
               }
             },

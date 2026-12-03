@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "welcome_go_revenue",
   "position": {
-    "x": 816,
-    "y": 484,
-    "z": 14000,
-    "width": 320,
-    "height": 96,
-    "tabOrder": 14000
+    "x": 368,
+    "y": 336,
+    "z": 6000,
+    "width": 264,
+    "height": 88,
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "actionButton",
@@ -345,7 +345,7 @@
             "tooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Open Revenue: Invoices, payments'"
+                  "Value": "'Open Revenue: Recurring, extra, collected'"
                 }
               }
             }

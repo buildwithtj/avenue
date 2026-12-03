@@ -1,5 +1,10 @@
 # Changelog
 
+## 3 Dec 2026: Power BI KPI rework v14 (files only; not applied)
+- `powerbi/KPI_SPEC.md`: 42 KPIs (revenue incl. recurring revenue from plan prices, members, utilisation incl. kitchen occupancy, bookings incl. missed check-ins and check-in completion, compliance incl. members blocked, events/storage/applicant pipeline), each with formula, unit, comparison and question; [PROPOSED] items; SharePoint read 3 Dec (automations@) as the expected values.
+- `powerbi/measures.py` generates the measures (Eastern now/today, month-to-date vs same days last month, Scorecard); model adds DataKind + Data shown slicer for test data, plan prices, missed check-ins, pipeline lists. `check_tmdl.py` OK.
+- `build_report.py` v14: cards with label, value+unit, coloured "vs a month ago" and a description, grouped by question; no icons/accent bars/eyebrow labels; Scorecard page; data note footer. Self-checks pass. Not pushed: needs the model applied first (no developer@ browser session available).
+
 ## 3 Dec 2026: client documents of 3 Dec: member checklists as the document's tables, onboarding fees and storage rates (staging 1.17.24.0)
 - Note: `references/client-2026-12-03/NOTES.md` (every point, interpretation, mapping, conflicts); items not asked: `CHECKLIST_ITEMS_TO_REVIEW.md`; questions Q-D1 to Q-D11.
 - Documents: the member check-in checklist, KOS daily operations and required documents are the same as 29 Nov (keypad code was only redacted in the repo). New: New Member Onboarding (plans, fees, storage rates, steps).

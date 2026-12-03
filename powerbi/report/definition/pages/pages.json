@@ -3,12 +3,12 @@
   "pageOrder": [
     "welcome",
     "overview",
-    "utilisation",
+    "revenue",
     "members",
+    "utilisation",
     "approvals",
     "compliance",
-    "revenue",
-    "tt_hours"
+    "scorecard"
   ],
   "activePageName": "welcome"
 }

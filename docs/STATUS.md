@@ -1,5 +1,8 @@
 # Status
 
+## 3 Dec 2026 — Power BI KPI rework v14 built (files), NOT applied
+Model, measures and report bundle regenerated (`powerbi/KPI_SPEC.md`, `measures.py`, `build_report.py`). Next: as developer@ in Power BI, apply `powerbi/avenue.model.tmdl`, refresh, run `dax.checks.dax` 6–11 and fill the Model column of KPI_SPEC.md, then push `report_bundle.full.json` and check every page (desktop + phone). Blocked today: no browser signed in to Power BI as developer@. New questions Q-R1..Q-R3.
+
 ## 3 Dec 2026 — client documents of 3 Dec applied to the member side: checklists in the document's exact words and table layout (Entry 67 / Exit 31 active, Ids 178-275; old 24-128 off), Custom Emerging-15 plan row (Id 21), onboarding fees and storage rates shown on Join and Membership (not charged). Staging 1.17.24.0 deployed as TDDAdmin and seen loading by itself (592 tests); Arriving and Join not seen on screen (see CHANGELOG). The LIVE page 2.27 reads the same checklist rows now (document wording; it still asks 3G of everyone). Open: Q-D1..Q-D11 (2027 prices, $500 admin fee charging, HACCP fee, EIN letter, storage readings, seven checklist items not asked). Note: references/client-2026-12-03/NOTES.md.
 
 ## 2 Dec 2026 (release) — `live` and `main` now hold product files only (PR #3, #4; both at d1ae3b0). Release model: staging → test → `scripts/release-live.sh` → PR into live → deploy live → tag → PR live → main (docs/DEPLOYMENT_AND_OPERATIONS.md). Live portal unchanged (2.27.0.0).

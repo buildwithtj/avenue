@@ -14,7 +14,7 @@
           "text": {
             "expr": {
               "Literal": {
-                "Value": "'How much was invoiced and paid each month?'"
+                "Value": "'Invoiced and collected each month'"
               }
             }
           },
@@ -73,7 +73,7 @@
           "text": {
             "expr": {
               "Literal": {
-                "Value": "'Blue invoiced, green paid, by invoice month.'"
+                "Value": "'Stripe invoices by invoice month (test mode).'"
               }
             }
           },
@@ -292,7 +292,7 @@
           "text": {
             "expr": {
               "Literal": {
-                "Value": "'Invoice amounts from Stripe (test mode), excluding draft and void invoices.'"
+                "Value": "'Invoices not draft or void. Collected = amount paid on them. Stripe is in test mode until B Street approves going live.'"
               }
             }
           },
@@ -467,10 +467,10 @@
   },
   "position": {
     "x": 0,
-    "y": 527,
-    "z": 13000,
+    "y": 520,
+    "z": 22000,
     "width": 320,
     "height": 323,
-    "tabOrder": 13000
+    "tabOrder": 22000
   }
 }

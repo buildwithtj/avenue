@@ -3,11 +3,11 @@
   "name": "compliance_bytype",
   "position": {
     "x": 850,
-    "y": 254,
-    "z": 12000,
+    "y": 300,
+    "z": 23000,
     "width": 406,
-    "height": 199,
-    "tabOrder": 12000
+    "height": 176,
+    "tabOrder": 23000
   },
   "visual": {
     "visualType": "columnChart",
@@ -62,7 +62,7 @@
               },
               "queryRef": "Measures.Documents expiring in 30 days",
               "nativeQueryRef": "Documents expiring in 30 days",
-              "displayName": "Expiring within 30 days"
+              "displayName": "Expiring in 30 days"
             },
             {
               "field": {
@@ -360,7 +360,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Which documents need attention?'"
+                  "Value": "'Which types need attention?'"
                 }
               }
             },
@@ -638,7 +638,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Live documents by type and status as of today.'"
+                  "Value": "'Live documents by type and status at the end of the chart dates (today if they run to today).'"
                 }
               }
             },

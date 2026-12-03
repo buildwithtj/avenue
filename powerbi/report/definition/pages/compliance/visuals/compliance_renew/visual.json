@@ -3,11 +3,11 @@
   "name": "compliance_renew",
   "position": {
     "x": 850,
-    "y": 469,
-    "z": 13000,
+    "y": 492,
+    "z": 24000,
     "width": 406,
-    "height": 199,
-    "tabOrder": 13000
+    "height": 176,
+    "tabOrder": 24000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -62,7 +62,7 @@
               },
               "queryRef": "Measures.Documents expiring in 30 days",
               "nativeQueryRef": "Documents expiring in 30 days",
-              "displayName": "Expiring within 30 days"
+              "displayName": "Expiring in 30 days"
             }
           ]
         }
@@ -404,7 +404,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Members with expired or soon-expiring documents.'"
+                  "Value": "'Expired or expiring documents per member.'"
                 }
               }
             },

@@ -3,7 +3,7 @@
   "name": "welcome_tagline",
   "position": {
     "x": 140,
-    "y": 300,
+    "y": 272,
     "z": 2000,
     "width": 1000,
     "height": 32,
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Bookings, members, compliance and payments for Flavors Culinary Hub, in one place.",
+                    "value": "Revenue, members, bookings and compliance for Flavors Culinary Hub, in one place.",
                     "textStyle": {
                       "fontFamily": "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif",
                       "fontSize": "14pt",

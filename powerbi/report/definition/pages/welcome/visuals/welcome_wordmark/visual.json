@@ -3,10 +3,10 @@
   "name": "welcome_wordmark",
   "position": {
     "x": 180,
-    "y": 72,
+    "y": 56,
     "z": 1000,
     "width": 920,
-    "height": 222,
+    "height": 210,
     "tabOrder": 1000
   },
   "visual": {

@@ -73,7 +73,7 @@
           "text": {
             "expr": {
               "Literal": {
-                "Value": "'Members with expired or soon-expiring documents.'"
+                "Value": "'Expired or expiring documents per member.'"
               }
             }
           },
@@ -467,10 +467,10 @@
   },
   "position": {
     "x": 0,
-    "y": 858,
-    "z": 13000,
+    "y": 851,
+    "z": 24000,
     "width": 320,
     "height": 301,
-    "tabOrder": 13000
+    "tabOrder": 24000
   }
 }

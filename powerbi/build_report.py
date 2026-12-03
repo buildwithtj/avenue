@@ -10,9 +10,11 @@ report's registered theme part. definition.pbir, report.json, version.json, .pla
 as the service returned them. Schemas: pagesMetadata 1.1.0, page 2.1.0, visualContainer 2.13.0,
 visualContainerMobileState 2.4.0; object names checked against reportThemeSchema-2.160.
 
-v8 design (1 Dec 2026): a Welcome landing page; every section page = header (title as a question, navigator
-tabs, help button, refreshed time), slicers, ONE multi-card KPI band, one primary chart (2/3 width) and two
-supporting visuals, a plain footnote. ~11 objects per page instead of 19-27.
+v14 KPI design (3 Dec 2026, powerbi/KPI_SPEC.md): Welcome + seven section pages (Overview, Revenue, Members,
+Utilisation, Bookings, Compliance, Scorecard). Every section page = navigator and help, page title + one-line purpose,
+Data shown / Chart dates / Membership plan slicers, two captioned groups of two KPI cards (label, value with unit,
+coloured "vs a month ago" line, one-line description), one primary chart and two supporting visuals, a data note
+footer (how much test data is shown) and the refresh time. KPI labels and the Scorecard rows come from measures.KPIS.
 """
 import json, pathlib, shutil, sys
 
@@ -27,9 +29,6 @@ VER = dict(pages='pagesMetadata/1.1.0', page='page/2.1.0', visual='visualContain
 
 # Features not yet seen working in the service. The full bundle has them on, the safe bundle off.
 OPTIONS = dict(
-    card_icons=True,      # SVG icon per KPI card (cardVisual image object, static data-URI literal per measure)
-    card_tooltips=False,  # v8: tooltip fields on the multi-card did not show on hover; trends are overlays instead
-    tooltip_page=True,    # report-page tooltip for the monthly hours chart
     mobile=True,          # phone layout (mobile.json per visual)
 )
 
@@ -43,13 +42,14 @@ STYLE = dict(
     title_pt=20, sub_pt=11, visual_title_pt=12, visual_sub_pt=10, label_pt=10, kpi_label_pt=11, callout_pt=28,
     radius=12,
 )
-STATUS = {'Approved': 'green', 'Pending': 'amber', 'Declined': 'red', 'Cancelled': 'red', 'Cancelled (hours kept)': 'red'}
+STATUS = {'Approved': 'green', 'Pending': 'amber', 'Declined': 'red', 'Cancelled': 'red', 'Cancelled (hours kept)': 'red',
+          'No-show credited': 'red'}
 W, H, M, G = 1280, 720, 24, 16
 INNER = W - 2 * M                                    # 1232
-GRID = dict(label_y=12, nav_x=232, nav_y=10, nav_h=30, help_w=30, q_y=50, q_h=56,
-            slicer_y=44, slicer_h=84, kpi_y=136, kpi_h=104, body_y=254, foot_h=20)   # date inputs need ~40 px under the title
+GRID = dict(nav_y=10, nav_h=30, help_w=30, title_y=46, slicer_y=44, slicer_h=84,
+            kpi_y=136, kpi_h=152, body_y=300, foot_h=20)   # date inputs need ~40 px under the slicer title
 GRID['foot_y'] = H - M - GRID['foot_h']             # 676
-GRID['body_h'] = GRID['foot_y'] - 8 - GRID['body_y']  # 380
+GRID['body_h'] = GRID['foot_y'] - 8 - GRID['body_y']  # 368
 PRIMARY_W = (INNER - G) * 2 // 3                     # 810
 SECOND_W = INNER - G - PRIMARY_W                     # 406
 PHONE_W = 320                                        # phone layout canvas width
@@ -181,100 +181,78 @@ def textbox(page, vid, box, lines, card=False, align=None, phone=None):
                             max(s for _, _, s, _ in line), any(f == FONT_SB for _, f, _, _ in line), box[2] - 8))
     return page.add(vid, 'textbox', box, objects={'general': [{'properties': {'paragraphs': paras}}]}, card=card, phone=phone)
 
-# ---- icons (SVG data URIs, static literals: no model measure, no query) ----------------
-ICON_PATHS = {   # 24x24 stroke icons
-    'check': "<path d='M5 12.5l4.5 4.5L19 7.5'/>",
-    'clock': "<circle cx='12' cy='12' r='8.5'/><path d='M12 7.5V12l3 2'/>",
-    'gauge': "<path d='M4 16a8 8 0 1116 0'/><path d='M12 16l4-5'/>",
-    'people': "<circle cx='9' cy='9' r='3.2'/><path d='M3.5 19a5.5 5.5 0 0111 0'/><circle cx='17' cy='10' r='2.5'/><path d='M15.5 19a4.5 4.5 0 015.2-4.4'/>",
-    'trend': "<path d='M4 17l5.5-5.5 3.5 3.5L20 8'/><path d='M15 8h5v5'/>",
-    'cross': "<path d='M7 7l10 10M17 7L7 17'/>",
-    'undo': "<path d='M9 7L4.5 11.5 9 16'/><path d='M5 11.5h9a5 5 0 010 10h-2'/>",
-    'alert': "<path d='M12 4l9 16H3z'/><path d='M12 10v4M12 17v.5'/>",
-    'doc': "<path d='M7 3.5h7l4 4V20.5H7z'/><path d='M14 3.5v4h4'/>",
-    'money': "<rect x='3.5' y='6.5' width='17' height='11' rx='2'/><circle cx='12' cy='12' r='2.5'/>",
-    'plus': "<path d='M12 5v14M5 12h14'/>",
-    'cog': "<circle cx='12' cy='12' r='3'/><path d='M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1'/>",
-}
+# ---- KPI cards ---------------------------------------------------------------------------
+# A KPI card = plain label, the value with its unit (format string in the model), a coloured "▲/▼ n vs a month ago"
+# line and a one-line description. Cards show this month so far (point-in-time KPIs: today); charts follow the dates.
+# Groups of two cards answer one business question and carry a small caption. No icons or accent bars (UI rule 4).
+SAMPLE = {'count': '1,234', 'hours': '1,234.5 h', 'pct': '100.0%', 'money': '$12,345', 'min': '123.4 min', 'text': 'Wed 12 PM'}
+KPI_PAD = dict(top=12, bottom=60, left=18, right=18)
 
-def icon_uri(kind, accent):
-    hexc = STYLE[accent]
-    svg = (f"<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'>"
-           f"<rect width='40' height='40' rx='12' fill='{hexc}' fill-opacity='0.12'/>"
-           f"<g transform='translate(8 8)' fill='none' stroke='{hexc}' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>"
-           f"{ICON_PATHS[kind]}</g></svg>")
-    return 'data:image/svg+xml;utf8,' + svg.replace('%', '%25').replace('#', '%23')
-
-# ---- KPI band: one multi-card visual ---------------------------------------------------
-TRENDS = {'Approved bookings', 'Booked hours', 'Check-ins recorded', 'Invoiced amount', 'Paid amount'}
-SAMPLE = {'count': '1,234', 'hours': '1,234.5', 'pct': '100.0%', 'money': '$12,345', 'wait': '123.4'}
-
-ICON_PCT = 20      # icon area as a percentage of each KPI card (v8 used 40 and squeezed values)
-
-def kpi_band(page, items, box=None, phone=(4, 0), with_trends=True):
-    """items: (measure, label, accent, icon, kind, blank text). One cardVisual, one card per measure:
-    11 pt grey label above a 28 pt semibold value, 4 px accent bar, optional SVG icon top right."""
+def kpi_band(page, groups, box=None, phone=(4, 0)):
+    """groups: [(caption, [(measure, label, kind, desc, compare), ...]), ...]. One cardVisual per group."""
     box = box or (M, GRID['kpi_y'], INNER, GRID['kpi_h'])
-    n = len(items)
+    n = sum(len(items) for _, items in groups)
     cw = (box[2] - G * (n - 1)) / n
-    # v9 on the phone canvas: a 4-card band stayed 4 narrow columns (the mobile layout override was ignored).
-    # So the band is built from chunks of at most CHUNK cards; on desktop the chunks sit with the normal gutter
-    # and look like one row, on a phone each chunk is one row of two.
-    chunk = CHUNK if OPTIONS['mobile'] and phone is not None else n
-    for c0 in range(0, n, chunk):
-        part = items[c0:c0 + chunk]
-        x0 = box[0] + round(c0 * (cw + G)); x1 = box[0] + round((c0 + len(part)) * (cw + G) - G)
-        kpi_chunk(page, 'kpis' + ('' if c0 == 0 else str(c0 // chunk + 1)), part, (x0, box[1], x1 - x0, box[3]),
-                  None if phone is None else (phone[0] + c0 / 100, 0))
-    icon_w = cw * ICON_PCT / 100 if OPTIONS['card_icons'] else 0
-    for i, (m, label, accent, icon, kind, blank) in enumerate(items):
-        avail = cw - 4 - 36 - icon_w
-        TEXT_CHECKS.append((f'{page.pid} kpi {m} label', label, STYLE['kpi_label_pt'], False, avail))
-        TEXT_CHECKS.append((f'{page.pid} kpi {m} value', SAMPLE[kind], STYLE['callout_pt'], True, avail))
-        if m in TRENDS and with_trends:     # "▲/▼ n vs last month" under the value, coloured up green / down red
-            cx = box[0] + round(i * (cw + G))
-            page.add(f'trend{i}', 'cardVisual', (cx + 22, box[1] + box[3] - 28, int(cw) - 40, 18),
-                     query={'Data': [mea(f'{m} trend')]}, card=False, phone=None, objects={
-                         'value': props(DEFAULT, fontFamily=FONT_SB, fontSize=STYLE['label_pt'], horizontalAlignment='left',
-                                        showBlankAs=' ', fontColor={'solid': {'color': {'expr': fmea(f'{m} trend colour')}}}),
-                         'label': props(DEFAULT, show=False), 'outline': props(DEFAULT, show=False),
-                         'fillCustom': props(DEFAULT, show=False),
-                         'padding': props(DEFAULT, paddingSelection='Custom', paddingIndividual=True,
-                                          topMargin=0, bottomMargin=0, leftMargin=0, rightMargin=0)})
-            TEXT_CHECKS.append((f'{page.pid} trend {m}', '\u25bc ' + SAMPLE[kind] + ' vs last month', STYLE['label_pt'], True, cw - 40))
+    i = 0
+    for g, (caption, items) in enumerate(groups):
+        x0 = box[0] + round(i * (cw + G)); x1 = box[0] + round((i + len(items)) * (cw + G) - G)
+        textbox(page, f'cap{g}', (x0, box[1], x1 - x0, 20), [[(caption, FONT_SB, STYLE['label_pt'], 'muted')]])
+        y, h = box[1] + 24, box[3] - 24
+        kpi_chunk(page, f'kpis{g}', [(f'{m} now' if cmp else m, label, kind) for m, label, kind, desc, cmp in items],
+                  (x0, y, x1 - x0, h), None if phone is None else (phone[0] + g / 100, 0))
+        for k, (m, label, kind, desc, cmp) in enumerate(items):
+            cx = box[0] + round((i + k) * (cw + G)); inner = int(cw) - 2 * KPI_PAD['left']
+            TEXT_CHECKS.append((f'{page.pid} kpi {m} label', label, STYLE['kpi_label_pt'], False, inner))
+            TEXT_CHECKS.append((f'{page.pid} kpi {m} value', SAMPLE[kind], STYLE['callout_pt'], True, inner))
+            if cmp:
+                page.add(f'trend{i + k}', 'cardVisual', (cx + KPI_PAD['left'], y + h - 54, inner, 20),
+                         query={'Data': [mea(f'{m} vs a month ago')]}, card=False, phone=None,
+                         objects=text_card(STYLE['label_pt'], FONT_SB, {'expr': fmea(f'{m} vs a month ago colour')}))
+                TEXT_CHECKS.append((f'{page.pid} trend {m}', '▼ ' + SAMPLE[kind] + ' vs a month ago', STYLE['label_pt'], True, inner))
+            textbox(page, f'desc{i + k}', (cx + KPI_PAD['left'] - 4, y + h - 32, inner + 8, 24), [[(desc, FONT, STYLE['label_pt'], 'muted')]])
+        i += len(items)
 
-CHUNK = 2
+def text_card(pt, font, colour, align='left'):
+    """Objects for a borderless new-card visual that shows one text measure (trend lines, the data note)."""
+    return {'value': props(DEFAULT, fontFamily=font, fontSize=pt, horizontalAlignment=align, showBlankAs=' ',
+                           fontColor={'solid': {'color': colour}}),
+            'label': props(DEFAULT, show=False), 'outline': props(DEFAULT, show=False), 'fillCustom': props(DEFAULT, show=False),
+            'padding': props(DEFAULT, paddingSelection='Custom', paddingIndividual=True, topMargin=0, bottomMargin=0, leftMargin=0, rightMargin=0)}
 
-def kpi_chunk(page, vid, items, box, phone):
-    n = len(items)
-    data = [mea(m, label=label) for m, label, *_ in items]
+def kpi_chunk(page, vid, items, box, phone, title=None, rows=1, pad=None, value_pt=None):
+    """One new-card visual: label above value, white rounded tiles. items: (measure, label, kind)."""
+    pad = pad or KPI_PAD
+    n = len(items); cols = -(-n // rows)
     objects = {
-        'layout': props(DEFAULT, style='Cards', orientation=Int(2), columnCount=Int(n), maxTiles=Int(n),
-                        alignment='left', columnPadding=G, rowPadding=0, backgroundShow=False),
-        'value': props(DEFAULT, fontFamily=FONT_SB, fontSize=STYLE['callout_pt'], fontColor=color('text'), horizontalAlignment='left'),
+        'layout': props(DEFAULT, style='Cards', orientation=Int(2 if rows == 1 else 0), columnCount=Int(cols), rowCount=Int(rows),
+                        maxTiles=Int(n), alignment='left', columnPadding=G, rowPadding=8 if rows > 1 else 0, backgroundShow=False),
+        'value': props(DEFAULT, fontFamily=FONT_SB, fontSize=value_pt or STYLE['callout_pt'], fontColor=color('text'), horizontalAlignment='left'),
         'label': props(DEFAULT, show=True, position='aboveValue', fontFamily=FONT, fontSize=STYLE['kpi_label_pt'],
                        fontColor=color('muted'), horizontalAlignment='left'),
         'fillCustom': props(DEFAULT, show=True, fillColor=color('card'), transparency=0),
         'outline': props(DEFAULT, show=False),
         'shapeCustomRectangle': props(DEFAULT, tileShape='rectangleRounded', rectangleRoundedCurve=STYLE['radius']),
-        'padding': props(DEFAULT, paddingSelection='Custom', paddingIndividual=True, topMargin=12, bottomMargin=30,
-                         leftMargin=18, rightMargin=18),
-        'accentBar': [], 'image': []}
-    for m, label, accent, icon, kind, blank in items:
-        ref = f'Measures.{m}'
-        objects['accentBar'] += props(META(ref), show=True, position='Left', width=4, color=color(accent))
-        objects['value'] += (props(META(ref), showBlankAs=blank, customFormatString='$#,0') if kind == 'money'
-                             else props(META(ref), showBlankAs=blank))
-        if OPTIONS['card_icons']:
-            objects['image'] += props(META(ref), show=True, imageType='imageUrl', imageUrl=icon_uri(icon, accent),
-                                      position='Right', size=32, imageAreaSize=Int(ICON_PCT), altText=label)
-    if not objects['image']: del objects['image']
-    query = {'Data': data}
-    if OPTIONS['card_tooltips']:
-        tips = [mea(f'{t} trend', label=f'{t} vs last month') for t in [i[0] for i in items] if t in TRENDS]
-        if tips: query['Tooltips'] = tips
-    page.add(vid, 'cardVisual', box, query=query, objects=objects, card=False, phone=phone)
-    page.kpi_kinds[f'{page.pid}_{vid}'] = [it[4] for it in items]
+        'padding': props(DEFAULT, paddingSelection='Custom', paddingIndividual=True, topMargin=pad['top'], bottomMargin=pad['bottom'],
+                         leftMargin=pad['left'], rightMargin=pad['right'])}
+    blank = {'count': '0', 'hours': '0.0 h', 'money': '$0', 'pct': 'n/a', 'min': 'n/a', 'text': 'No bookings'}
+    objects['value'] += [p for m, _, kind in items for p in props(META(f'Measures.{m}'), showBlankAs=blank[kind])]
+    page.add(vid, 'cardVisual', box, query={'Data': [mea(m, label=label) for m, label, _ in items]}, objects=objects,
+             card=bool(title), title=title, phone=phone)
+    page.kpi_kinds[f'{page.pid}_{vid}'] = [kind for *_, kind in items]
+
+def mini_cards(page, vid, box, items, title, subtitle=None, phone=None):
+    """Four supporting figures in a 2 x 2 grid inside one white tile (no tiles inside the tile)."""
+    v = kpi_chunk(page, vid, items, box, phone, title=title, rows=2, pad=dict(top=4, bottom=4, left=0, right=0), value_pt=20)
+    vis = page.visuals[-1]['visual']
+    vis['objects']['fillCustom'] = props(DEFAULT, show=False)
+    if subtitle:
+        vis['visualContainerObjects']['subTitle'] = props(show=True, text=subtitle, fontFamily=FONT, fontSize=STYLE['visual_sub_pt'],
+                                                          fontColor=color('muted'), alignment='left', titleWrap=False)
+        TEXT_CHECKS.append((f'{page.pid}_{vid} subtitle', subtitle, STYLE['visual_sub_pt'], False, box[2] - 40))
+    TEXT_CHECKS.append((f'{page.pid}_{vid} title', title, STYLE['visual_title_pt'], True, box[2] - 40))
+    for m, label, kind in items:
+        TEXT_CHECKS.append((f'{page.pid}_{vid} {m}', label, STYLE['kpi_label_pt'], False, (box[2] - 40 - G) / 2))
+        TEXT_CHECKS.append((f'{page.pid}_{vid} {m} value', SAMPLE[kind], 20, True, (box[2] - 40 - G) / 2))
 
 # ---- charts and tables -----------------------------------------------------------------
 def axes(start_zero=True, sec_zero=False, pad=40):
@@ -317,7 +295,7 @@ def status_font(obj, measure):
     return obj
 
 def table(page, vid, box, fields, title, subtitle, help_text, bars=(), sort=None, show_all=False, status=None,
-          min_w=None, totals=True, phone=None, tooltips=None):
+          min_w=None, totals=True, phone=None, tooltips=None, first_w=None):
     """Columns 2..n as wide as their header (or min_w); column 1 takes the rest (>= ~12 characters)."""
     min_w = min_w or {}
     usable = int((box[2] - 40 - 16) * 0.95)
@@ -345,18 +323,15 @@ def table(page, vid, box, fields, title, subtitle, help_text, bars=(), sort=None
     page.visuals[-1]['_min_w'] = min_w
 
 # ---- page skeleton ---------------------------------------------------------------------
-NOTE = 'Figures are provisional and include test data. Payments are in Stripe test mode. Hover any chart for details.'
-SECTIONS = ['overview', 'utilisation', 'members', 'approvals', 'compliance', 'revenue']
+SECTIONS = ['overview', 'revenue', 'members', 'utilisation', 'approvals', 'compliance', 'scorecard']
+SLICER_W = dict(data=180, date=300, plan=220)
+LEFT_W = INNER - sum(SLICER_W.values()) - 3 * G     # title and purpose column (484)
 
-def header(page, slicers=True):
-    """Row 1: AVENUE · SECTION label, navigator tabs across the width, help button.
-    Row 2: the page question (left) and the Date range / Membership plan slicers (right).
-    Footer: plain footnote (left) and the data refresh time (right)."""
-    textbox(page, 'label', (M, GRID['label_y'], GRID['nav_x'] - M - G, 26),
-            [[('AVENUE  ', FONT_SB, STYLE['label_pt'], 'blue'), (page.name.upper(), FONT_SB, STYLE['label_pt'], 'muted')]], phone=(0, 32))
-    textbox(page, 'question', (M, GRID['q_y'], 640, GRID['q_h']), [[(page.question, FONT_SB, STYLE['title_pt'] - 2, 'text')]], phone=(1, 64))
-    nav_w = W - M - GRID['help_w'] - 8 - GRID['nav_x']
-    page.add('nav', 'pageNavigator', (GRID['nav_x'], GRID['nav_y'], nav_w, GRID['nav_h']), card=False, phone=(2, 0), objects={
+def header(page, dates=True):
+    """Row 1: navigator tabs across the width and the help button. Row 2: page title and one-line purpose (left),
+    Data shown / Dates / Membership plan slicers (right). Footer: data note (left), refresh time (right)."""
+    nav_w = W - 2 * M - GRID['help_w'] - 8
+    page.add('nav', 'pageNavigator', (M, GRID['nav_y'], nav_w, GRID['nav_h']), card=False, phone=(2, 0), objects={
         'text': props(DEFAULT, fontSize=STYLE['label_pt'], fontFamily=FONT_SB, fontColor=color('muted'))
                 + props({'id': 'selected'}, fontColor=color('card'))
                 + props({'id': 'hover'}, fontColor=color('blue')),
@@ -367,7 +342,7 @@ def header(page, slicers=True):
         'shape': props(tileShape='pill'),
         'layout': props(cellPadding=6),
         'pages': props(showHiddenPages=False, showTooltipPages=False)})
-    TEXT_CHECKS.append((f'{page.pid} nav tab', 'Utilisation', STYLE['label_pt'], True, nav_w / 7 - 6 - 24))
+    TEXT_CHECKS.append((f'{page.pid} nav tab', 'Utilisation', STYLE['label_pt'], True, nav_w / 8 - 6 - 24))
     page.add('help', 'actionButton', (W - M - GRID['help_w'], GRID['nav_y'], GRID['help_w'], GRID['nav_h']), card=False, phone=None,
              objects={'icon': props(DEFAULT, show=True, shapeType='information', lineColor=color('blue'), lineWeight=2),
                       'fill': props(DEFAULT, show=True, fillColor=color('blue_soft'), transparency=0),
@@ -375,25 +350,35 @@ def header(page, slicers=True):
                       'text': props(DEFAULT, show=False)},
              link=dict(show=True, type='PageNavigation', navigationSection=page.pid, tooltip=page.help,
                        enabledTooltip=page.help, disabledTooltip=page.help))
-    if slicers:
-        y, h = GRID['slicer_y'], GRID['slicer_h']
-        st = lambda: {'header': props(show=True, fontFamily=FONT_SB, textSize=STYLE['label_pt'], fontColor=color('muted')),
-                      'items': props(fontFamily=FONT, textSize=STYLE['label_pt']),
-                      'date': props(fontFamily=FONT, textSize=STYLE['label_pt'])}
-        pw = 232; dw = 320
-        page.add('date', 'slicer', (W - M - pw - G - dw, y, dw, h), query={'Values': [col('Date', 'Date', 'Dates shown')]},
-                 # v10/v11: with the title and the slider the Between slicer had no room and drew only its funnel icon;
-                 # the two date boxes alone fit and read clearly
+    textbox(page, 'title', (M, GRID['title_y'], LEFT_W, 34), [[(page.name, FONT_SB, STYLE['title_pt'], 'text')]], phone=(0, 40))
+    textbox(page, 'purpose', (M, GRID['title_y'] + 36, LEFT_W, 40), [[(page.question, FONT, STYLE['sub_pt'], 'muted')]], phone=(1, 0))
+    y, h = GRID['slicer_y'], GRID['slicer_h']
+    st = lambda: {'header': props(show=True, fontFamily=FONT_SB, textSize=STYLE['label_pt'], fontColor=color('muted')),
+                  'items': props(fontFamily=FONT, textSize=STYLE['label_pt']),
+                  'date': props(fontFamily=FONT, textSize=STYLE['label_pt'])}
+    x = W - M
+    x -= SLICER_W['plan']
+    page.add('plan', 'slicer', (x, y, SLICER_W['plan'], h), query={'Values': [col('AvenuePlans', 'PlanName', 'Membership plan')]},
+             objects=dict(st(), data=props(mode='Dropdown')), sync='avenue_plan', phone=(31, 0), pad=6)
+    x -= G + SLICER_W['date']
+    if dates:
+        page.add('date', 'slicer', (x, y, SLICER_W['date'], h), query={'Values': [col('Date', 'Date', 'Chart dates')]},
+                 # v10/v11: with the title and the slider the Between slicer had no room and drew only its funnel icon
                  objects=dict(st(), header=props(show=False), data=props(mode='Between'), slider=props(show=False)),
-                 sync='avenue_date', phone=(30, 0), slicer_title='Dates shown', pad=6)
-        page.add('plan', 'slicer', (W - M - pw, y, pw, h), query={'Values': [col('AvenuePlans', 'PlanName', 'Membership plan')]},
-                 objects=dict(st(), data=props(mode='Dropdown')), sync='avenue_plan', phone=(31, 0), pad=6)
-    TEXT_CHECKS.append((f'{page.pid} question', page.question, STYLE['title_pt'] - 2, True, 640 - 8))
+                 sync='avenue_date', phone=(30, 0), slicer_title='Chart dates', pad=6)
+    x -= G + SLICER_W['data']
+    page.add('data', 'slicer', (x, y, SLICER_W['data'], h), query={'Values': [col('Data source', 'Kind', 'Data shown')]},
+             objects=dict(st(), data=props(mode='Dropdown'), selection=props(singleSelect=True)), sync='avenue_data', phone=(29, 0), pad=6)
+    TEXT_CHECKS.append((f'{page.pid} title', page.name, STYLE['title_pt'], True, LEFT_W - 8))
+    TEXT_CHECKS.append((f'{page.pid} purpose', page.question, STYLE['sub_pt'], False, LEFT_W - 8))
     footer(page)
 
 def footer(page, refreshed_phone=3):
     rw = 300
-    textbox(page, 'foot', (M, GRID['foot_y'], INNER - rw - G, GRID['foot_h']), [[(NOTE, FONT, STYLE['label_pt'], 'muted')]], phone=(95, 56))
+    page.add('note', 'cardVisual', (M, GRID['foot_y'], INNER - rw - G, GRID['foot_h']), query={'Data': [mea('Data note')]},
+             card=False, phone=None, objects=text_card(STYLE['label_pt'], FONT, lit(STYLE['muted'])))
+    TEXT_CHECKS.append((f'{page.pid} data note', 'Live and test data: 1,234 of 1,234 bookings and 1,234 of 1,234 members are test data. '
+                        'Pick Live data to hide them.', STYLE['label_pt'], False, INNER - rw - G))
     page.add('refreshed', 'card', (W - M - rw, GRID['foot_y'] - 2, rw, 24),
              query={'Values': [mea('Last refreshed', 'Refresh info')]}, card=False, phone=(refreshed_phone, 0), objects={
                  'labels': props(fontFamily=FONT, fontSize=STYLE['label_pt'], color=color('muted')),
@@ -412,51 +397,83 @@ DESC = lambda m: [(fmea(m), 'Descending')]
 NAME = lambda label='Member': col('AvenueMembers', 'MemberName', label)
 DOC_MEMBER = lambda: col('AvenueMemberDocuments', 'MemberKey', 'Member')
 D = lambda n, l=None: col('Date', n, l)
+PLAN_NAMED = [{'name': 'plan_named', 'field': fcol('AvenuePlans', 'PlanName'), 'type': 'Advanced', 'filter': {
+    'Version': 2, 'From': [{'Name': 't', 'Entity': 'AvenuePlans', 'Type': 0}],
+    'Where': [{'Condition': {'Not': {'Expression': {'Comparison': {'ComparisonKind': 0,
+        'Left': {'Column': {'Expression': {'SourceRef': {'Source': 't'}}, 'Property': 'PlanName'}},
+        'Right': {'Literal': {'Value': 'null'}}}}}}}]}}]
+
+# KPI card definitions: (measure, card label, kind, one-line description, compare with a month ago)
+K = dict(
+    mrr=('Monthly recurring revenue', 'Recurring revenue a month', 'money', 'Plan prices of active members', True),
+    active=('Active members', 'Active members', 'count', 'Members able to book today', True),
+    hours=('Booked hours', 'Hours booked this month', 'hours', 'Approved bookings, this month', True),
+    occupancy=('Kitchen occupancy', 'Kitchen occupancy', 'pct', 'Hours booked of 2 x 24 h a day', True),
+    extra=('Extra-hour revenue', 'Extra-hour revenue', 'money', 'Hours above plan, at plan rate', True),
+    collected=('Paid amount', 'Collected this month', 'money', 'Invoice payments received', True),
+    outstanding=('Outstanding amount', 'Still to collect', 'money', 'Open invoices not yet paid', True),
+    new=('New members', 'New members this month', 'count', 'Members added this month', True),
+    pipeline=('Applicants in pipeline', 'Applicants in pipeline', 'count', 'Applications not yet active', False),
+    adoption=('Adoption %', 'Members who booked', 'pct', 'Active members with a booking', True),
+    planused=('Plan hours used %', 'Plan hours used', 'pct', 'Hours used of hours in plans', True),
+    busiest=('Busiest time', 'Busiest time', 'text', 'Most hours booked, last 90 days', False),
+    requests=('Booking requests', 'Booking requests', 'count', 'Requests for this month', True),
+    approval=('Approval rate', 'Approval rate', 'pct', 'Decided requests not declined', True),
+    missed=('Missed check-in rate', 'Missed check-ins', 'pct', 'Started bookings with no check-in', True),
+    completion=('Check-in completion', 'Check-in completion', 'pct', 'Started bookings checked in', True),
+    blocked=('Members blocked', 'Members blocked', 'count', 'Active, expired document', True),
+    compliant=('Compliant members %', 'Fully compliant', 'pct', 'Active members, nothing expired', True),
+    expired=('Documents expired', 'Documents expired', 'count', 'Past expiry, still on file', True),
+    expiring=('Documents expiring in 30 days', 'Expiring in 30 days', 'count', 'Renewals to chase now', True),
+)
 
 # ---- pages -------------------------------------------------------------------------------
 def build():
     TEXT_CHECKS.clear()
     wel = Page('welcome', 'Welcome', 'Avenue at a glance')
-    P = [Page('overview', 'Overview', 'Is the kitchen busy, and are plans used?',
-              'Overview. The top row shows this period’s headline numbers. Change the dates or the plan at the top left; '
-              'every number and chart on the page follows. Hover a chart to see exact values.'),
-         Page('utilisation', 'Utilisation', 'When are the kitchen and equipment used?',
-              'Utilisation. Darker squares in the grid mean more hours booked at that weekday and hour. '
-              'The table lists every piece of equipment and how many hours it was booked.'),
-         Page('members', 'Members', 'How much of their plan do members use?',
-              'Members. Plan hours are the hours included in each member’s plan for the months shown. '
-              'Utilisation above 100% means a member used more than their plan.'),
-         Page('approvals', 'Approvals', 'How are requests and check-ins going?',
-              'Approvals. Requests are booking requests from members, shown by their outcome. '
-              'Check-ins are the safety and cleanliness checklists members submit at the kitchen.'),
-         Page('compliance', 'Compliance', 'Are member documents up to date?',
-              'Compliance. Each document is current, expiring within 30 days, or expired, as of today. '
-              'The dates filter does not apply to documents.'),
-         Page('revenue', 'Revenue', 'How much was invoiced and paid?',
-              'Revenue. Amounts come from Stripe and are in test mode for now, so they are not real payments. '
-              'Outstanding means invoiced but not yet paid.')]
+    P = [Page('overview', 'Overview', 'Is Flavors growing, and is the kitchen being used?',
+              'Overview. Cards show this month so far against the same days last month (green is good, red is bad). '
+              'Charts follow Chart dates. Data shown hides or shows test data.'),
+         Page('revenue', 'Revenue', 'Is recurring revenue growing, and is it collected?',
+              'Revenue. Recurring revenue is the plan price of every active member. Invoices and payments come from Stripe, '
+              'which is in test mode for now, so they are not real payments.'),
+         Page('members', 'Members', 'Are we gaining members, and do they use their plans?',
+              'Members. Active members are measured on each date; new members by the date they were added. '
+              'Plan hours are the hours included in each member’s plan for the months shown.'),
+         Page('utilisation', 'Utilisation', 'How full is the kitchen, and when is it busy?',
+              'Utilisation. Occupancy compares hours booked with two companies x 24 hours a day. '
+              'Darker squares in the grid mean more hours booked at that weekday and start hour.'),
+         Page('approvals', 'Bookings', 'Is demand handled quickly, and do members show up?',
+              'Bookings. Requests are booking requests by the date they start. A missed check-in is an approved booking '
+              'with no entry check-in in time; completion is the share of started bookings that checked in.'),
+         Page('compliance', 'Compliance', 'Can every member legally use the kitchen?',
+              'Compliance. A member with an expired document cannot book. Expiring means within the next 30 days.'),
+         Page('scorecard', 'Scorecard', 'Every KPI, this month against the same days last month.',
+              'Scorecard. One row per KPI. Green change is good for the business, red is bad, grey is neutral. '
+              'Point-in-time KPIs compare today with the same day last month.')]
 
-    # Welcome: wordmark, one line, refreshed time, six section tiles, how-to strip, footnote
-    wel.add('wordmark', 'tableEx', (W // 2 - 460, 72, 920, 222), card=False, phone=(0, 120),
+    # Welcome: wordmark, one line, seven section tiles, how-to strip, footnote
+    wel.add('wordmark', 'tableEx', (W // 2 - 460, 56, 920, 210), card=False, phone=(0, 120),
             query={'Values': [mea('Avenue wordmark', label=' ')]}, objects={
                 'grid': props(imageHeight=Int(176), imageWidth=Int(774), gridHorizontal=False, gridVertical=False,
                               outlineWeight=Int(0), rowPadding=0),
                 'columnHeaders': props(fontColor=color('page'), backColor=color('page'), outlineStyle=Int(0)),
                 'values': props(backColorPrimary=color('page'), backColorSecondary=color('page'), outlineStyle=Int(0)),
                 'total': props(totals=False)})
-    textbox(wel, 'tagline', (W // 2 - 500, 300, 1000, 32), [[('Bookings, members, compliance and payments for Flavors Culinary Hub, in one place.',
+    textbox(wel, 'tagline', (W // 2 - 500, 272, 1000, 32), [[('Revenue, members, bookings and compliance for Flavors Culinary Hub, in one place.',
                                                                 FONT, 14, 'muted')]], align='center', phone=(1, 56))
-    tiles = [('overview', 'Overview', 'Bookings and hours'), ('utilisation', 'Utilisation', 'When it is busy'),
-             ('members', 'Members', 'Plans and hours used'), ('approvals', 'Approvals', 'Requests, check-ins'),
-             ('compliance', 'Compliance', 'Permits and licences'), ('revenue', 'Revenue', 'Invoices, payments')]
-    tw = split(INNER - 2 * 120, 3, G)
+    tiles = [('overview', 'Overview', 'Growth at a glance'), ('revenue', 'Revenue', 'Recurring, extra, collected'),
+             ('members', 'Members', 'Growth and plan use'), ('utilisation', 'Utilisation', 'How full, and when'),
+             ('approvals', 'Bookings', 'Demand and check-ins'), ('compliance', 'Compliance', 'Who can book'),
+             ('scorecard', 'Scorecard', 'Every KPI, month on month')]
+    tw = split(INNER - 2 * 64, 4, G)
     for i, (pid, label, desc) in enumerate(tiles):
-        r, c = divmod(i, 3)
-        x = M + 120 + sum(tw[:c]) + G * c; y = 372 + r * (96 + G)
+        r, c = divmod(i, 4)
+        x = M + 64 + sum(tw[:c]) + G * c + (0 if r == 0 else (tw[0] + G) // 2); y = 336 + r * (88 + G)
         # v8/v9: button text never rendered, so the words are a text box card and the button on top is transparent
-        textbox(wel, f'tile_{pid}', (x, y, tw[c], 96), [[(label, FONT_SB, 15, 'text')], [(desc, FONT, 11, 'muted')]],
+        textbox(wel, f'tile_{pid}', (x, y, tw[c], 88), [[(label, FONT_SB, 15, 'text')], [(desc, FONT, 11, 'muted')]],
                 card=True, phone=(3 + i, 0))
-        wel.add(f'go_{pid}', 'actionButton', (x, y, tw[c], 96), card=False, phone=None,
+        wel.add(f'go_{pid}', 'actionButton', (x, y, tw[c], 88), card=False, phone=None,
                 objects={'text': props(DEFAULT, show=False),
                          'icon': props(DEFAULT, show=True, shapeType='rightArrow', lineColor=color('blue'), lineWeight=2,
                                        horizontalAlignment='right', rightMargin=20),
@@ -466,48 +483,82 @@ def build():
                          'shape': props(tileShape='rectangleRounded', rectangleRoundedCurve=STYLE['radius'])},
                 link=dict(show=True, type='PageNavigation', navigationSection=pid, tooltip=f'Open {label}: {desc}'))
         wel.visuals[-1]['_pair'] = f'welcome_tile_{pid}'
-    textbox(wel, 'howto', (M + 120, 616, INNER - 240, 40), [
+    textbox(wel, 'howto', (M + 120, 560, INNER - 240, 96), [
         [('How to read this report  ', FONT_SB, 11, 'text'),
-         ('Pick a section above or use the tabs at the top of each page. Change the dates at the top left of a page; '
-          'hover any chart for exact values.', FONT, 10, 'muted')]], align='center', phone=(9, 96))
-    TEXT_CHECKS.pop()  # the how-to line wraps to two lines by design
+         ('Cards show this month so far, with the change from the same days last month: green is good for the business, red is bad. '
+          'Charts follow Chart dates. Data shown hides or shows test data. Hover any chart for exact values.', FONT, 10, 'muted')]],
+        align='center', phone=(10, 120))
+    TEXT_CHECKS.pop()  # the how-to line wraps to several lines by design
     footer(wel, refreshed_phone=97)
 
-    for p in P: header(p)
-    ov, ut, me, ap, co, rv = P
+    for p in P: header(p, dates=p.pid != 'scorecard')
+    ov, rv, me, ut, ap, co, sc = P
 
     # Overview
-    kpi_band(ov, [('Approved bookings', 'Approved bookings', 'green', 'check', 'count', '0'),
-                  ('Booked hours', 'Hours booked', 'blue', 'clock', 'hours', '0'),
-                  ('Utilisation %', 'Plan hours used', 'violet', 'gauge', 'pct', '0%'),
-                  ('Adoption %', 'Members who booked', 'amber', 'people', 'pct', '0%')])
+    kpi_band(ov, [('Is revenue growing?', [K['mrr'], K['active']]), ('Is the kitchen used?', [K['hours'], K['occupancy']])])
     a, b, c = body()
-    ov.add('hours', 'clusteredColumnChart', a, phone=(20, 260),
-           query={'Category': [D('MonthLabel', 'Month')], 'Y': [mea('Hours used', label='Hours used')],
-                  'Tooltips': [mea('Plan hours per month', label='Plan hours in the month'), mea('Utilisation %', label='Share of plan used')]},
-           objects=target_line(series(chart(legend=False, pad=50), (('Hours used', 'blue'),)), 'Plan hours per month', 'Plan'),
-           title='How many hours did members use each month?',
-           subtitle='Bars: hours used. Dashed line: hours included in plans.',
-           help_text='Hours used come from the hours ledger (bookings and credits). Plan hours = plan hours per active member per month.',
-           tooltip_page='tt_hours' if OPTIONS['tooltip_page'] else None)
-    ov.add('week', 'lineClusteredColumnComboChart', b, phone=(21, 220),
-           query={'Category': [D('WeekLabel', 'Week starting')], 'Y': [mea('Approved bookings', label='Approved bookings')],
-                  'Y2': [mea('Booked hours', label='Hours booked')], 'Tooltips': [mea('Bookings', label='All requests')]},
-           objects=series(chart(labels=False, sec_zero=True, pad=60), (('Approved bookings', 'blue'), ('Booked hours', 'slate'))),
-           title='Approved bookings per week', subtitle='Bars: bookings (left). Line: hours (right).',
-           help_text='Counts approved bookings by the Monday of the week they start. Hours are booked hours, not attended hours.')
+    ov.add('growth', 'lineClusteredColumnComboChart', a, phone=(20, 260),
+           query={'Category': [D('MonthLabel', 'Month')], 'Y': [mea('Monthly recurring revenue', label='Recurring revenue a month')],
+                  'Y2': [mea('Active members', label='Active members')], 'Tooltips': [mea('New members', label='New members')]},
+           objects=series(chart(labels=True, sec_zero=True, pad=60), (('Monthly recurring revenue', 'blue'), ('Active members', 'slate'))),
+           title='Recurring revenue and members, month by month',
+           subtitle='Bars: revenue a month at month end (left). Line: active members (right).',
+           help_text='Plan price of every active member at the end of each month (today for this month). Stripe is in test mode.')
+    ov.add('week', 'clusteredColumnChart', b, phone=(21, 220),
+           query={'Category': [D('WeekLabel', 'Week starting')], 'Y': [mea('Booked hours', label='Hours booked')],
+                  'Tooltips': [mea('Approved bookings', label='Approved bookings'), mea('Booking requests', label='All requests')]},
+           objects=series(chart(labels=False, legend=False, pad=60), (('Booked hours', 'blue'),)),
+           title='Hours booked per week',
+           help_text='Approved bookings by the Monday of the week they start. Booked hours, not attended hours.')
     ov.add('status', 'clusteredBarChart', c, phone=(22, 220),
-           query={'Category': [col('AvenueBookings', 'Status', 'Outcome')], 'Y': [mea('Bookings', label='Requests')],
+           query={'Category': [col('AvenueBookings', 'Status', 'Outcome')], 'Y': [mea('Booking requests', label='Requests')],
                   'Tooltips': [mea('Booked hours', label='Hours booked (approved only)')]},
-           objects=status_points(chart(legend=False, pad=40)), sort=DESC('Bookings'),
-           title='What happened to booking requests?', subtitle='Green approved, amber waiting, red declined.',
-           help_text='Every booking request in the selected dates, by its current outcome.')
+           objects=status_points(chart(legend=False, pad=40)), sort=DESC('Booking requests'),
+           title='What happened to booking requests?', subtitle='Green went ahead, amber waiting, red did not.',
+           help_text='Every booking request in the chart dates, by its current outcome.')
+
+    # Revenue
+    kpi_band(rv, [('What are we earning?', [K['mrr'], K['extra']]), ('Is it being collected?', [K['collected'], K['outstanding']])])
+    a, b, c = body()
+    rv.add('bymonth', 'clusteredColumnChart', a, phone=(20, 260),
+           query={'Category': [D('MonthLabel', 'Month')], 'Y': [mea('Invoiced amount', label='Invoiced'), mea('Paid amount', label='Collected')],
+                  'Tooltips': [mea('Outstanding amount', label='Still to collect'), mea('Collection rate', label='Collection rate')]},
+           objects=series(chart(pad=50), (('Invoiced amount', 'blue'), ('Paid amount', 'green'))),
+           title='Invoiced and collected each month', subtitle='Stripe invoices by invoice month (test mode).',
+           help_text='Invoices not draft or void. Collected = amount paid on them. Stripe is in test mode until B Street approves going live.')
+    rv.add('byplan', 'clusteredBarChart', b, phone=(21, 220),
+           query={'Category': [col('AvenuePlans', 'PlanName', 'Plan')], 'Y': [mea('Monthly recurring revenue', label='Recurring revenue a month')],
+                  'Tooltips': [mea('Active members', label='Active members')]},
+           objects=series(chart(legend=False, pad=50), (('Monthly recurring revenue', 'blue'),)), sort=DESC('Monthly recurring revenue'),
+           filters=PLAN_NAMED, title='Which plans bring the revenue?',
+           help_text='Recurring revenue a month by plan, at the end of the chart dates (today if the dates run to today).')
+    mini_cards(rv, 'other', c, [('Joining fees due', 'Joining fees due', 'money'), ('Collection rate', 'Collection rate', 'pct'),
+                                ('Storage income a month', 'Storage a month', 'money'), ('Event quotes open', 'Event quotes open', 'money')],
+               'Other income and pipeline', 'Fees and collection follow the dates.', phone=(22, 0))
+
+    # Members
+    kpi_band(me, [('Are we growing?', [K['active'], K['new']]), ('Who is coming and using it?', [K['pipeline'], K['adoption']])])
+    a, b, c = body()
+    table(me, 'table', a, [NAME(), col('AvenuePlans', 'PlanName', 'Plan'), mea('Hours used', label='Hours used'),
+          mea('Plan hours', label='Plan hours'), mea('Plan hours used %', label='Plan used'), mea('Extra-hour revenue', label='Extra $')],
+          'How much of their plan does each member use?', 'Over 100% = above plan (extra hours); low use = at risk of leaving.',
+          'Hours used from the hours ledger; plan hours = the plan’s monthly hours for each month since joining. Extra $ = hours above plan x plan rate.',
+          bars=('Measures.Hours used',), sort=DESC('Hours used'), min_w={'AvenuePlans.PlanName': 150}, phone=(20, 300))
+    me.add('byplan', 'clusteredBarChart', b, phone=(21, 220),
+           query={'Category': [col('AvenuePlans', 'PlanName', 'Plan')], 'Y': [mea('Active members', label='Active members')],
+                  'Tooltips': [mea('Monthly recurring revenue', label='Recurring revenue a month')]},
+           objects=series(chart(legend=False, pad=50), (('Active members', 'green'),)), sort=DESC('Active members'),
+           filters=PLAN_NAMED, title='Which plans are members on?',
+           help_text='Members whose status is Active, by their membership plan.')
+    me.add('trend', 'clusteredColumnChart', c, phone=(22, 220),
+           query={'Category': [D('MonthLabel', 'Month')], 'Y': [mea('Active members', label='Active members')],
+                  'Tooltips': [mea('New members', label='New members'), mea('Net member growth', label='Net growth')]},
+           objects=series(chart(legend=False, pad=50), (('Active members', 'green'),)),
+           title='Active members at each month end',
+           help_text='Active members at the end of each month (today for this month). Members who left have no date, so they are not shown.')
 
     # Utilisation
-    kpi_band(ut, [('Booked hours', 'Hours booked', 'blue', 'clock', 'hours', '0'),
-                  ('Equipment hours', 'Equipment hours', 'violet', 'cog', 'hours', '0'),
-                  ('Equipment utilisation %', 'Equipment in use', 'amber', 'gauge', 'pct', '0%'),
-                  ('Utilisation %', 'Plan hours used', 'green', 'trend', 'pct', '0%')])
+    kpi_band(ut, [('How full is the kitchen?', [K['hours'], K['occupancy']]), ('Do members use their plans?', [K['planused'], K['busiest']])])
     a, b, c = body()
     heat = {'columnHeaders': props(fontFamily=FONT_SB, fontSize=STYLE['label_pt']),
             'rowHeaders': props(fontFamily=FONT, fontSize=STYLE['label_pt']),
@@ -520,55 +571,22 @@ def build():
     ut.add('heat', 'pivotTable', a, phone=(20, 260),
            query={'Rows': [col('Date', 'Weekday', 'Day')], 'Columns': [col('AvenueBookings', 'StartHour', 'Start hour (0-23)')],
                   'Values': [mea('Booked hours', label='Hours booked')]}, objects=heat, show_all=True,
-           title='At what days and hours is the kitchen booked?', subtitle='Rows are weekdays, columns are start hours; darker = more hours booked.',
+           title='At what days and hours is the kitchen booked?', subtitle='Darker = more hours booked at that weekday and start hour.',
            help_text='Approved bookings only, by the weekday and hour (Eastern time) the booking starts.')
     table(ut, 'eqtable', (b[0], b[1], b[2], b[3] + G + c[3]), [col('AvenueEquipment', 'EquipmentName', 'Equipment'),
-          mea('Equipment hours', label='Hours'), mea('Equipment utilisation %', label='In use')],
-          'Which equipment was booked?', 'Hours each item was booked; blank means not used.',
-          'Hours from approved bookings that list the item. In use = hours / (days in range x 24 h).',
+          mea('Equipment hours', label='Hours'), mea('Equipment in use %', label='In use')],
+          'Which equipment is booked?', 'Blank means not booked in these dates.',
+          'Hours from approved bookings that list the item. In use = hours / (days so far x 24 h).',
           bars=('Measures.Equipment hours',), sort=[(fcol('AvenueEquipment', 'EquipmentName'), 'Ascending')], show_all=True,
           phone=(21, 300), tooltips=[col('AvenueEquipment', 'Category', 'Category')])
 
-    # Members
-    kpi_band(me, [('Active members', 'Active members', 'green', 'people', 'count', '0'),
-                  ('Onboarding members', 'Being onboarded', 'amber', 'clock', 'count', '0'),
-                  ('Total members', 'All members', 'slate', 'people', 'count', '0'),
-                  ('New members', 'Joined in these dates', 'blue', 'plus', 'count', '0')])
-    a, b, c = body()
-    table(me, 'table', a, [NAME(), col('AvenuePlans', 'PlanName', 'Plan'), mea('Hours used', label='Hours used'),
-          mea('Plan hours', label='Plan hours'), mea('Utilisation %', label='Share used'), mea('Extra hours', label='Extra hours')],
-          'How many hours has each member used against their plan?', 'One row per member; the bar shows hours used.',
-          'Hours used from the hours ledger; plan hours = the plan’s monthly hours x months in the dates. Extra hours are above plan.',
-          bars=('Measures.Hours used',), sort=DESC('Hours used'), min_w={'AvenuePlans.PlanName': 150}, phone=(20, 300))
-    me.add('byplan', 'clusteredBarChart', b, phone=(21, 220),
-           query={'Category': [col('AvenuePlans', 'PlanName', 'Plan')], 'Y': [mea('Active members', label='Active members')],
-                  'Tooltips': [mea('Plan hours', label='Plan hours in these dates')]},
-           objects=series(chart(legend=False, pad=50), (('Active members', 'green'),)), sort=DESC('Active members'),
-           filters=[{'name': 'plan_named', 'field': fcol('AvenuePlans', 'PlanName'), 'type': 'Advanced', 'filter': {
-               'Version': 2, 'From': [{'Name': 't', 'Entity': 'AvenuePlans', 'Type': 0}],
-               'Where': [{'Condition': {'Not': {'Expression': {'Comparison': {'ComparisonKind': 0,
-                   'Left': {'Column': {'Expression': {'SourceRef': {'Source': 't'}}, 'Property': 'PlanName'}},
-                   'Right': {'Literal': {'Value': 'null'}}}}}}}]}}],
-           title='Which plans are members on?', subtitle='Active members per plan.',
-           help_text='Members whose status is Active today, by their membership plan.')
-    me.add('adopt', 'lineChart', c, phone=(22, 220),
-           query={'Category': [D('MonthLabel', 'Month')], 'Y': [mea('Adoption %', label='Members who booked')],
-                  'Tooltips': [mea('Members with a booking', label='Members with a booking'), mea('Active members', label='Active members')]},
-           objects=series(chart(legend=False), (('Adoption %', 'amber'),)),
-           title='Members who booked, by month', subtitle='Active members with an approved booking.',
-           help_text='Members with an approved booking in the month divided by active members.')
-
-    # Approvals
-    kpi_band(ap, [('Decline rate', 'Declined', 'red', 'cross', 'pct', '0%'),
-                  ('Cancel rate', 'Cancelled', 'amber', 'undo', 'pct', '0%'),
-                  ('Average approval wait (h)', 'Hours to decide', 'slate', 'clock', 'wait', 'Not recorded'),
-                  ('Check-ins recorded', 'Check-ins', 'blue', 'check', 'count', '0'),
-                  ('Check-ins with a critical fail', 'Critical fails', 'red', 'alert', 'count', '0')])
+    # Bookings (page id kept from v13)
+    kpi_band(ap, [('Is demand handled well?', [K['requests'], K['approval']]), ('Do members show up?', [K['missed'], K['completion']])])
     a, b, c = body()
     ap.add('status', 'columnChart', a, phone=(20, 260),
-           query={'Category': [D('MonthLabel', 'Month')], 'Y': [mea('Bookings', label='Requests')],
+           query={'Category': [D('MonthLabel', 'Month')], 'Y': [mea('Booking requests', label='Requests')],
                   'Series': [col('AvenueBookings', 'Status', 'Outcome')],
-                  'Tooltips': [mea('Decline rate', label='Share declined'), mea('Cancel rate', label='Share cancelled')]},
+                  'Tooltips': [mea('Approval rate', label='Approval rate'), mea('Cancellation rate', label='Cancellation rate')]},
            objects=status_points(chart(pad=50)),
            title='How were booking requests decided each month?', subtitle='Each bar splits that month’s requests by outcome.',
            help_text='Every booking request by the month it starts and its current outcome.')
@@ -577,17 +595,14 @@ def build():
                   'Y': [mea('Check-ins recorded', label='Submitted'), mea('Check-ins failed', label='Failed')],
                   'Tooltips': [mea('Check-ins with a critical fail', label='Critical fails')]},
            objects=series(chart(pad=70), (('Check-ins recorded', 'blue'), ('Check-ins failed', 'red'))),
-           title='Do check-ins pass?', subtitle='Submitted vs failed, by check-in type.',
+           title='Do check-ins pass?', subtitle='Submitted and failed, by check-in type.',
            help_text='A check-in fails when any answer is No; critical fails are a No on a critical question.')
-    table(ap, 'bymember', c, [NAME(), mea('Check-ins recorded', label='Check-ins'), mea('Check-ins failed', label='Failed')],
-          'Who submitted check-ins?', 'Check-ins and failures per member.',
-          'Check-ins by the member who submitted them.', sort=DESC('Check-ins recorded'), phone=(22, 220),
-          tooltips=[mea('Check-ins with a critical fail', label='Critical fails')])
+    mini_cards(ap, 'handling', c, [('Average time to decide (min)', 'Time to decide', 'min'), ('Declined bookings', 'Declined', 'count'),
+                                   ('Cancellations', 'Cancellations', 'count'), ('Check-ins with a critical fail', 'Critical fails', 'count')],
+               'How requests are handled', 'In the chart dates.', phone=(22, 0))
 
     # Compliance
-    kpi_band(co, [('Documents current', 'Documents current', 'green', 'check', 'count', '0'),
-                  ('Documents expiring in 30 days', 'Expiring within 30 days', 'amber', 'clock', 'count', '0'),
-                  ('Documents expired', 'Documents expired', 'red', 'cross', 'count', '0')])
+    kpi_band(co, [('Who cannot book?', [K['blocked'], K['compliant']]), ('What needs renewing?', [K['expired'], K['expiring']])])
     a, b, c = body()
     table(co, 'expiry', a, [DOC_MEMBER(), col('AvenueMemberDocuments', 'DocType', 'Type'),
           col('AvenueMemberDocuments', 'ExpiryDate', 'Expires'), mea('Document status', label='Status')],
@@ -598,54 +613,30 @@ def build():
           totals=False, phone=(20, 300))
     co.add('bytype', 'columnChart', b, phone=(21, 220),
            query={'Category': [col('AvenueMemberDocuments', 'DocType', 'Document type')], 'Y': [
-               mea('Documents current', label='Current'), mea('Documents expiring in 30 days', label='Expiring within 30 days'),
+               mea('Documents current', label='Current'), mea('Documents expiring in 30 days', label='Expiring in 30 days'),
                mea('Documents expired', label='Expired')]},
            objects=series(chart(pad=50), (('Documents current', 'green'), ('Documents expiring in 30 days', 'amber'), ('Documents expired', 'red'))),
-           title='Which documents need attention?', subtitle='Green current, amber expiring soon, red expired.',
-           help_text='Live documents by type and status as of today.')
+           title='Which types need attention?', subtitle='Green current, amber expiring soon, red expired.',
+           help_text='Live documents by type and status at the end of the chart dates (today if they run to today).')
     co.add('renew', 'clusteredBarChart', c, phone=(22, 220),
            query={'Category': [DOC_MEMBER()], 'Y': [mea('Documents expired', label='Expired'),
-                  mea('Documents expiring in 30 days', label='Expiring within 30 days')]},
+                  mea('Documents expiring in 30 days', label='Expiring in 30 days')]},
            objects=series(chart(pad=50), (('Documents expired', 'red'), ('Documents expiring in 30 days', 'amber'))),
-           sort=DESC('Documents expired'), title='Who needs to renew?', subtitle='Members with expired or soon-expiring documents.',
+           sort=DESC('Documents expired'), title='Who needs to renew?', subtitle='Expired or expiring documents per member.',
            help_text='Counts of each member’s expired and expiring live documents.')
 
-    # Revenue
-    kpi_band(rv, [('Invoiced amount', 'Invoiced', 'blue', 'doc', 'money', '$0'),
-                  ('Paid amount', 'Paid', 'green', 'check', 'money', '$0'),
-                  ('Outstanding amount', 'Still to be paid', 'amber', 'clock', 'money', '$0'),
-                  ('Extra hours value', 'Extra hours value', 'violet', 'money', 'money', '$0')])
-    a, b, c = body()
-    rv.add('bymonth', 'clusteredColumnChart', a, phone=(20, 260),
-           query={'Category': [D('MonthLabel', 'Month')], 'Y': [mea('Invoiced amount', label='Invoiced'), mea('Paid amount', label='Paid')],
-                  'Tooltips': [mea('Outstanding amount', label='Still to be paid')]},
-           objects=series(chart(pad=50), (('Invoiced amount', 'blue'), ('Paid amount', 'green'))),
-           title='How much was invoiced and paid each month?', subtitle='Blue invoiced, green paid, by invoice month.',
-           help_text='Invoice amounts from Stripe (test mode), excluding draft and void invoices.')
-    rv.add('bykind', 'columnChart', b, phone=(21, 220),
-           query={'Category': [D('MonthLabel', 'Month')], 'Y': [mea('Paid amount', label='Paid')],
-                  'Series': [col('AvenueInvoices', 'Kind', 'Invoice type')]},
-           objects=chart(pad=50), title='What were payments for?', subtitle='Paid amounts by invoice type.',
-           help_text='Membership fees, extra hours and other invoice types.')
-    table(rv, 'bymember', c, [NAME(), mea('Invoiced amount', label='Invoiced'), mea('Paid amount', label='Paid')],
-          'Invoices by member', 'Invoiced and paid per member.',
-          'Stripe test-mode invoices by member.', bars=('Measures.Paid amount',), sort=DESC('Invoiced amount'), phone=(22, 220),
-          tooltips=[mea('Outstanding amount', label='Still to be paid')])
+    # Scorecard: every KPI in one table
+    table(sc, 'kpis', (M, GRID['kpi_y'], INNER, GRID['foot_y'] - 8 - GRID['kpi_y']),
+          [col('KPI list', 'KPI', 'KPI'), col('KPI list', 'Section', 'Area'), mea('KPI now', label='This month so far'),
+           mea('KPI a month ago', label='Same days last month'), mea('KPI change', label='Change'), col('KPI list', 'Meaning', 'What it means')],
+          'All KPIs, this month against last month', 'Green change is good for the business, red is bad.',
+          'Flow KPIs (hours, requests, money) add up this month to today and the same days last month. '
+          'Point-in-time KPIs (members, recurring revenue, documents) compare today with the same day last month.',
+          status='KPI change', sort=[(fcol('KPI list', 'KPI'), 'Ascending')], totals=False, phone=(20, 400),
+          min_w={'KPI list.Meaning': 470, 'Measures.KPI now': 130, 'Measures.KPI a month ago': 150, 'Measures.KPI change': 110,
+                 'KPI list.Section': 96})
 
     pages = [wel] + P
-    if OPTIONS['tooltip_page']:
-        tt = Page('tt_hours', 'Hours tooltip', '')
-        tt.size = (320, 200)
-        tt.extra = {'type': 'Tooltip', 'visibility': 'HiddenInViewMode',
-                    'pageBinding': {'name': 'tt_hours_binding', 'type': 'Tooltip'}}
-        kpi_band(tt, [('Hours used', 'Hours used', 'blue', 'clock', 'hours', '0'),
-                      ('Plan hours per month', 'Plan hours', 'slate', 'gauge', 'hours', '0'),
-                      ('Utilisation %', 'Share of plan used', 'violet', 'trend', 'pct', '0%')],
-                 box=(8, 8, 304, 184), phone=None, with_trends=False)
-        tt.visuals[-1]['visual']['objects']['layout'] = props(DEFAULT, style='Cards', orientation=Int(1), columnCount=Int(1),
-                                                              alignment='left', rowPadding=6, backgroundShow=False)
-        TEXT_CHECKS[:] = [t for t in TEXT_CHECKS if not t[0].startswith('tt_hours kpi')]
-        pages.append(tt)
     return pages
 
 # ---- output --------------------------------------------------------------------------------
@@ -708,7 +699,7 @@ def phone_layout(page):
             objs = json.loads(json.dumps(v['visual']['objects']))
             objs['layout'] = props(DEFAULT, style='Cards', orientation=Int(0), columnCount=Int(2), rowCount=Int(rows),
                                    alignment='left', columnPadding=8, rowPadding=8, backgroundShow=False)
-            objs['value'] = [dict(it, properties=dict(it['properties'], fontSize=lit(20))) for it in objs['value']]
+            objs['value'] = [dict(it, properties=dict(it['properties'], fontSize=lit(18))) for it in objs['value']]
             objs['label'] = props(DEFAULT, show=True, position='aboveValue', fontFamily=FONT, fontSize=STYLE['label_pt'],
                                   fontColor=color('muted'), horizontalAlignment='left', textWrap=True)
             objs['padding'] = props(DEFAULT, paddingSelection='Custom', paddingIndividual=True, topMargin=10, bottomMargin=10,
@@ -719,7 +710,7 @@ def phone_layout(page):
                 PHONE_CHECKS.append((f'{name} phone label', p.get('displayName', ''), STYLE['label_pt'], False, cw - 4 - 24, 2))
             kinds = page.kpi_kinds.get(name, [])
             for k in kinds:
-                PHONE_CHECKS.append((f'{name} phone value', SAMPLE[k], 20, True, cw - 4 - 24, 1))
+                PHONE_CHECKS.append((f'{name} phone value', SAMPLE[k], 18, True, cw - 24, 1))
             h = rows * 96 + (rows - 1) * 8
         elif vt == 'tableEx' and v['visual'].get('query', {}).get('queryState', {}).get('Values', {}).get('projections', [{}])[0].get('field', {}).get('Measure', {}).get('Property') == 'Avenue wordmark':
             objs = json.loads(json.dumps(v['visual']['objects']))
@@ -805,7 +796,7 @@ def check(pages):
             m = 8 if p.pid.startswith('tt_') else M
             assert pos['x'] >= m and pos['x'] + pos['width'] <= pw - m, (n, pos)
             assert pos['y'] >= 8 and pos['y'] + pos['height'] <= ph - 8, (n, pos)
-        boxes = [(v['name'], v['position']) for v in p.visuals if '_trend' not in v['name'] and '_pair' not in v]   # trend lines sit on the KPI band
+        boxes = [(v['name'], v['position']) for v in p.visuals if '_trend' not in v['name'] and '_desc' not in v['name'] and '_pair' not in v]   # comparison and description lines sit on the KPI cards
         for i, (n1, a) in enumerate(boxes):
             for n2, b in boxes[i + 1:]:
                 assert not overlaps(a, b), (n1, n2)

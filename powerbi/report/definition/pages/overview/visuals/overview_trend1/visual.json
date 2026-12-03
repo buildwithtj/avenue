@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "overview_trend1",
   "position": {
-    "x": 358,
-    "y": 212,
-    "z": 12000,
-    "width": 256,
-    "height": 18,
-    "tabOrder": 12000
+    "x": 354,
+    "y": 234,
+    "z": 14000,
+    "width": 260,
+    "height": 20,
+    "tabOrder": 14000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -23,11 +23,11 @@
                       "Entity": "Measures"
                     }
                   },
-                  "Property": "Booked hours trend"
+                  "Property": "Active members vs a month ago"
                 }
               },
-              "queryRef": "Measures.Booked hours trend",
-              "nativeQueryRef": "Booked hours trend"
+              "queryRef": "Measures.Active members vs a month ago",
+              "nativeQueryRef": "Active members vs a month ago"
             }
           ]
         }
@@ -75,7 +75,7 @@
                           "Entity": "Measures"
                         }
                       },
-                      "Property": "Booked hours trend colour"
+                      "Property": "Active members vs a month ago colour"
                     }
                   }
                 }
