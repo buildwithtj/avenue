@@ -1,5 +1,12 @@
 # Changelog
 
+## 3 Dec 2026: LIVE member portal 2.28.0.0 (= staging 1.17.24.0), on the developer's word
+- Version raised on `staging` (package-solution.json, package.json, package-lock.json; f8c736a). Release checks fixed on staging: ChecklistTable.module.scss comment named an internal path (9a8d9d4); `powerbi/apply_measures.tmdl` added to `markers-ok` (labels the demo-/gaptest- test-data rule; df08a9b).
+- `scripts/release-live.sh` from df08a9b: 600 files. In that tree: portal `npm ci && npm run build` 592 tests, billing-core 34, sensors-core 10, domain-core 48, integration-host 170, schema check + invariants 11, staff gen.py (screens identical) + check.py, check_tmdl, secret scan. Warning left open: `scripts/live/docs/POWER_BI.md` is older than docs/POWER_BI.md (v14 section not in the client copy).
+- Branch `release/2026-12-03` (from `live`, tree replaced) pushed. PR into `live`, merge, tag `live-2.28.0.0` and PR `live` -> `main` NOT done: the signed-in GitHub accounts (gh: amanraj-ctrl, amancodes8; Chrome: amanraj-ctrl) have read access only; previous PRs were made by techfordkd. To do by an account with write access.
+- Deployed as TDDAdmin from the release tree's build (same files as `release/2026-12-03`): App Catalog upload with overwrite (file label 151.0, AvailableApps 2.28.0.0, no errors), Deploy `{skipFeatureDeployment:true}` 200. Rollback label 150.0 = 2.27.0.0.
+- Seen on Member-portal.aspx as TDDAdmin (nothing sent): bundle `avenue-portal-web-part_60be3bcb3aaf1e812f25.js`; Leaving table (29 items) at 1470 px and 768 px, stacked rows at 390 px (same-origin 390 px frame; Chrome's window stops at a 500 px viewport); Membership fees and storage tables at all three widths; no horizontal scroll. NOT seen: Arriving table (today's only booking already has its entry checklist sent), Join (members cannot open Join), a real phone.
+
 ## 3 Dec 2026: Power BI KPI rework v14 (applied, refreshed, pushed)
 - `powerbi/KPI_SPEC.md`: 42 KPIs (revenue incl. recurring revenue from plan prices, members, utilisation incl. kitchen occupancy, bookings incl. missed check-ins and check-in completion, compliance incl. members blocked, events/storage/applicant pipeline), each with formula, unit, comparison and question; [PROPOSED] items; SharePoint read 3 Dec (automations@) as the expected values.
 - `powerbi/measures.py` generates the measures (Eastern now/today, month-to-date vs same days last month, Scorecard); model adds DataKind + Data shown slicer for test data, plan prices, missed check-ins, pipeline lists. `check_tmdl.py` OK.
