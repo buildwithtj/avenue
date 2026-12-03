@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "revenue_nav",
   "position": {
-    "x": 232,
+    "x": 24,
     "y": 10,
-    "z": 3000,
-    "width": 986,
+    "z": 1000,
+    "width": 1194,
     "height": 30,
-    "tabOrder": 3000
+    "tabOrder": 1000
   },
   "visual": {
     "visualType": "pageNavigator",

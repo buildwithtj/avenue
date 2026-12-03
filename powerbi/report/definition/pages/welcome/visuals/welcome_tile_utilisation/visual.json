@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "welcome_tile_utilisation",
   "position": {
-    "x": 480,
-    "y": 372,
-    "z": 5000,
-    "width": 320,
-    "height": 96,
-    "tabOrder": 5000
+    "x": 928,
+    "y": 336,
+    "z": 9000,
+    "width": 264,
+    "height": 88,
+    "tabOrder": 9000
   },
   "visual": {
     "visualType": "textbox",
@@ -31,7 +31,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "When it is busy",
+                    "value": "How full, and when",
                     "textStyle": {
                       "fontFamily": "'Segoe UI', wf_segoe-ui_normal, helvetica, arial, sans-serif",
                       "fontSize": "11pt",

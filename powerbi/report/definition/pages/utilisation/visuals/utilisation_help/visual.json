@@ -4,10 +4,10 @@
   "position": {
     "x": 1226,
     "y": 10,
-    "z": 4000,
+    "z": 2000,
     "width": 30,
     "height": 30,
-    "tabOrder": 4000
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "actionButton",
@@ -260,21 +260,21 @@
             "tooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Utilisation. Darker squares in the grid mean more hours booked at that weekday and hour. The table lists every piece of equipment and how many hours it was booked.'"
+                  "Value": "'Utilisation. Occupancy compares hours booked with two companies x 24 hours a day. Darker squares in the grid mean more hours booked at that weekday and start hour.'"
                 }
               }
             },
             "enabledTooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Utilisation. Darker squares in the grid mean more hours booked at that weekday and hour. The table lists every piece of equipment and how many hours it was booked.'"
+                  "Value": "'Utilisation. Occupancy compares hours booked with two companies x 24 hours a day. Darker squares in the grid mean more hours booked at that weekday and start hour.'"
                 }
               }
             },
             "disabledTooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Utilisation. Darker squares in the grid mean more hours booked at that weekday and hour. The table lists every piece of equipment and how many hours it was booked.'"
+                  "Value": "'Utilisation. Occupancy compares hours booked with two companies x 24 hours a day. Darker squares in the grid mean more hours booked at that weekday and start hour.'"
                 }
               }
             }

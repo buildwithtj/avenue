@@ -2,12 +2,13 @@ import * as React from 'react';
 import type { Answer } from '../../../avenue/checkin';
 import type { IChecklistQuestion } from '../../../avenue/contracts';
 import {
-  STRUCTURED, choices, criticalFailed, criticalNeedsNote, emptyState, fieldErrors, sectionProgress, sectionsOf, validateStructured,
-  type ISessionField, type IStructuredState, type ISection, type StructuredKind
+  STRUCTURED, applies, choices, criticalNeedsNote, emptyState, fieldErrors, itemDone, sectionProgress, sectionsOf, validateStructured,
+  type IParsedQuestion, type ISessionField, type IStructuredState, type ISection, type StructuredKind
 } from '../../../avenue/checklistModel';
-import rx from './Ref.module.scss';
+import { ATTEST_LEAD, ATTEST_TITLE, PROTOCOL, RECORD_NOTE, answerHeading, itemNumber, partDoc, sectionDoc, splitSection } from '../../../avenue/checklistDoc';
 import { WaveLoader } from './Loaders';
-import m from './Checklist29.module.scss';
+import { useReducedMotion } from './motion';
+import m from './ChecklistTable.module.scss';
 
 export interface ISectionChecklistProps {
   kind: StructuredKind;
@@ -18,135 +19,248 @@ export interface ISectionChecklistProps {
   /** A booking or event is chosen: sending is allowed. */
   canSend: boolean;
   sendLabel?: string;
+  /** Read-only session facts Avenue already knows (Member / Business Name, Date, check-in time), shown in the header table. */
+  facts?: { label: string; value: string }[];
 }
 
-type Step = { t: 'head' } | { t: 'sec'; i: number } | { t: 'end' };
-
-function Field(props: { f: ISessionField; value: string; onChange: (v: string) => void }): React.ReactElement {
+function Field(props: { f: ISessionField; value: string; invalid: boolean; onChange: (v: string) => void }): React.ReactElement {
   const { f, value } = props;
   const id: string = `sc-${f.key}`;
+  const label: string = `${f.docLabel || f.label}${f.required ? '' : ' (optional)'}`;
   return (
-    <label className={m.field} htmlFor={id}>{f.label}{f.required ? '' : ' (optional)'}
+    <label className={m.cell} htmlFor={id}>
+      <span className={m.cellLabel}>{label}:</span>
       {f.kind === 'select'
-        ? <select id={id} value={value} onChange={e => props.onChange(e.target.value)}><option value="">Choose</option>{(f.options || []).map(o => <option key={o} value={o}>{o}</option>)}</select>
+        ? <select id={id} value={value} aria-invalid={props.invalid} onChange={e => props.onChange(e.target.value)}><option value="">Choose</option>{(f.options || []).map(o => <option key={o} value={o}>{o}</option>)}</select>
         : f.kind === 'long'
-          ? <textarea id={id} value={value} maxLength={f.max} onChange={e => props.onChange(e.target.value)} />
-          : <input id={id} type="text" value={value} maxLength={f.max} onChange={e => props.onChange(e.target.value)} />}
+          ? <textarea id={id} rows={2} value={value} maxLength={f.max} aria-invalid={props.invalid} onChange={e => props.onChange(e.target.value)} />
+          : <input id={id} type="text" value={value} maxLength={f.max} aria-invalid={props.invalid} onChange={e => props.onChange(e.target.value)} />}
     </label>
   );
 }
 
+interface IRowProps {
+  p: IParsedQuestion;
+  no: string;
+  answer: Answer | undefined;
+  note: string;
+  value: string;
+  /** Validation was asked for (Send pressed): unanswered rows show it. */
+  shown: boolean;
+  onAnswer: (id: number, a: Answer) => void;
+  onNote: (id: number, v: string) => void;
+  onValue: (id: number, v: string) => void;
+}
+
+/** One document row: ✓ | # | Item / Question | answer | Notes. Memoised: answering one row re-renders only that row. */
+const Row = React.memo(function Row(props: IRowProps): React.ReactElement {
+  const { p, answer, note, value } = props;
+  const st: IStructuredState = { answers: answer ? { [p.id]: answer } : {}, notes: { [p.id]: note }, values: { [p.id]: value }, session: {} };
+  const done: boolean = itemDone(p, st);
+  const needNote: boolean = criticalNeedsNote(p, st);
+  const fail: boolean = answer === 'No';
+  const qid: string = `sc-q-${p.id}`;
+  const reading = (
+    <span className={m.reading}>
+      {p.type === 'tf' && <span>Temp:</span>}
+      <input type="text" inputMode="decimal" maxLength={8} value={answer === 'N/A' ? '' : value} disabled={answer === 'N/A'} placeholder={answer === 'N/A' ? 'N/A' : ''}
+        aria-label={`Reading in ${p.unit} for item ${props.no || ''}`.trim()} title={answer === 'N/A' ? 'No reading needed when the item is N/A' : undefined}
+        onChange={e => props.onValue(p.id, e.target.value)} />
+      <span>{p.unit}</span>
+    </span>
+  );
+  return (
+    <tr className={`${m.row} ${fail ? m.isFail : ''} ${props.shown && !done ? m.isMissing : ''}`} data-item={p.id}>
+      <td className={m.tick} aria-hidden="true">{needNote ? <b className={m.tickWarn}>!</b> : done ? <b className={m.tickOn}>✓</b> : <i className={m.tickBox} />}</td>
+      <td className={m.num}>{props.no}</td>
+      <td className={m.q} id={qid}>{p.critical && <span className={m.crit}>● CRITICAL</span>}{p.text}</td>
+      <td className={m.ans}>
+        {p.unit && reading}
+        <span className={m.opts} role="radiogroup" aria-labelledby={qid}>
+          {choices(p.type).map(c => (
+            <label key={c.label} className={`${m.opt} ${c.value === 'No' ? m.optNo : c.value === 'N/A' ? m.optNa : m.optYes}`}>
+              <input type="radio" name={`sc-r-${p.id}`} checked={answer === c.value} onChange={() => props.onAnswer(p.id, c.value)} />
+              <span>{p.type === 'yn' ? c.label.toUpperCase() : c.label}</span>
+            </label>
+          ))}
+        </span>
+      </td>
+      <td className={m.notes}>
+        <input type="text" maxLength={500} value={note} aria-label={`Notes for item ${props.no || ''}${needNote ? ' (required)' : ''}`.trim()} aria-invalid={needNote}
+          placeholder={needNote ? 'Required: what did you find?' : 'Notes'} onChange={e => props.onNote(p.id, e.target.value)} />
+      </td>
+    </tr>
+  );
+});
+
+const PART2_LAST: RegExp = /^2[A-H]$/;
+
 /**
- * Structured checklist: a header step (when the kind has header fields), one step per section with its own progress, then a
- * review and sign-off step. A critical item answered No needs a note and shows a "tell Flavors staff" message; until then neither
- * the section nor the checklist can be finished. State lives here; the parent only receives it on send.
+ * Structured checklist laid out like the client's paper document: the session information table, then each part (dark heading
+ * and note) and each section as a compact table (✓, #, Item / Question, Response / Result / Temperature, Notes), then, for the
+ * exit, the attestation and sign-off. Every item is required; a critical item answered NO / Fail needs a note and is listed at
+ * the end so the member tells Flavors staff. A sticky bar shows progress and jumps to a section. Below 600 px each row stacks.
  */
 export default function SectionChecklist(props: ISectionChecklistProps): React.ReactElement {
   const cfg = STRUCTURED[props.kind];
+  const reduced: boolean = useReducedMotion();
   const sections: ISection[] = React.useMemo(() => sectionsOf(props.questions), [props.questions]);
-  const steps: Step[] = React.useMemo(() => (cfg.head.length ? [{ t: 'head' } as Step] : []).concat(sections.map((_s, i) => ({ t: 'sec', i }) as Step), [{ t: 'end' }]), [cfg, sections]);
+  const numbered: boolean = props.kind === 'Entry' || props.kind === 'Exit';
+  const numberOf: Map<number, string> = React.useMemo(() => {
+    const out: Map<number, string> = new Map();
+    let i: number = 0;
+    props.questions.forEach(q => { i += 1; out.set(q.id, numbered ? itemNumber(q.order) || String(i) : String(i)); });
+    return out;
+  }, [props.questions, numbered]);
   const [st, setSt] = React.useState<IStructuredState>(emptyState);
-  const [step, setStep] = React.useState<number>(0);
-  const [openNote, setOpenNote] = React.useState<Record<number, boolean>>({});
   const [shown, setShown] = React.useState<boolean>(false);
-  const top: React.RefObject<HTMLDivElement> = React.useRef<HTMLDivElement>(null);
+  const root: React.RefObject<HTMLDivElement> = React.useRef<HTMLDivElement>(null);
 
-  const all = sections.reduce((n, s) => n + s.items.length, 0);
-  const done: number = sections.reduce((n, s) => n + sectionProgress(s, st).answered, 0);
-  const cur: Step = steps[Math.min(step, steps.length - 1)];
-  const go = (to: number): void => { setStep(Math.max(0, Math.min(steps.length - 1, to))); setShown(false); if (top.current && top.current.scrollIntoView) { top.current.scrollIntoView({ block: 'start' }); } };
-  const setAnswer = (id: number, a: Answer): void => setSt(prev => ({ ...prev, answers: { ...prev.answers, [id]: a } }));
+  const onAnswer = React.useCallback((id: number, a: Answer) => setSt(prev => ({ ...prev, answers: { ...prev.answers, [id]: a } })), []);
+  const onNote = React.useCallback((id: number, v: string) => setSt(prev => ({ ...prev, notes: { ...prev.notes, [id]: v } })), []);
+  const onValue = React.useCallback((id: number, v: string) => setSt(prev => ({ ...prev, values: { ...prev.values, [id]: v } })), []);
   const setSession = (key: string, v: string): void => setSt(prev => ({ ...prev, session: { ...prev.session, [key]: v } }));
 
-  const headErrors: string[] = fieldErrors(cfg.head, st.session);
+  const progress = sections.map(s => sectionProgress(s, st));
+  const all: number = progress.reduce((n, x) => n + x.total, 0);
+  const done: number = progress.reduce((n, x) => n + x.answered, 0);
   const problems: string[] = validateStructured(props.kind, props.questions, st);
-  const fails: { sec: string; text: string; critical: boolean }[] = [];
-  sections.forEach(s => s.items.forEach(p => { if (st.answers[p.id] === 'No') { fails.push({ sec: s.title, text: p.text, critical: p.critical }); } }));
+  const fails: { no: string; text: string; critical: boolean }[] = [];
+  sections.forEach(s => s.items.forEach(p => { if (applies(p, st) && st.answers[p.id] === 'No') { fails.push({ no: numberOf.get(p.id) || '', text: p.text, critical: p.critical }); } }));
   const criticalFails: number = fails.filter(f => f.critical).length;
-  const label: string = cur.t === 'head' ? 'Session information' : cur.t === 'end' ? 'Review and sign-off' : sections[cur.i].title;
-  const partName: string = cur.t === 'sec' ? sections[cur.i].part : '';
-  const secNo: string = cur.t === 'sec' ? `Section ${cur.i + 1} of ${sections.length}` : cur.t === 'head' ? 'Before you start' : 'Last step';
+  const secId = (i: number): string => `sc-sec-${props.kind}-${i}`;
 
-  const sectionStep = (s: ISection): React.ReactElement => {
-    const sp = sectionProgress(s, st);
-    return (
-      <>
-        <ul className={m.list}>
-          {s.items.map(p => {
-            const a: Answer | undefined = st.answers[p.id];
-            const fail: boolean = criticalFailed(p, st);
-            const note: string = st.notes[p.id] || '';
-            const noteOpen: boolean = !!openNote[p.id] || note.length > 0 || fail;
-            return (
-              <li key={p.id} className={`${m.item} ${p.critical ? m.isCritical : ''} ${a === 'No' ? m.isFail : ''}`} data-item={p.id}>
-                <p className={m.text} id={`sc-q-${p.id}`}>{p.critical && <span className={m.crit}>Critical</span>}{p.text}</p>
-                <div className={m.choices} role="radiogroup" aria-labelledby={`sc-q-${p.id}`}>
-                  {choices(p.type).map(c => (
-                    <button key={c.label} type="button" role="radio" aria-checked={a === c.value}
-                      className={`${m.choice} ${a === c.value ? (c.value === 'No' ? m.onNo : c.value === 'N/A' ? m.onNa : m.on) : ''}`}
-                      onClick={() => setAnswer(p.id, c.value)}>{c.label}</button>
-                  ))}
-                </div>
-                {p.unit && a !== 'N/A' && (
-                  <label className={`${m.field} ${m.reading}`} htmlFor={`sc-v-${p.id}`}>Reading ({p.unit})
-                    <input id={`sc-v-${p.id}`} type="text" inputMode="decimal" maxLength={8} value={st.values[p.id] || ''} onChange={e => setSt(prev => ({ ...prev, values: { ...prev.values, [p.id]: e.target.value } }))} />
-                  </label>
-                )}
-                {fail && <p className={m.alert} role="alert"><strong>Tell Flavors staff now.</strong> This is a critical item. If it cannot be fixed, do not continue with food preparation. Add a note about what you found.</p>}
-                {noteOpen ? (
-                  <label className={m.field} htmlFor={`sc-n-${p.id}`}>{fail ? 'Note (required)' : 'Note (optional)'}
-                    <textarea id={`sc-n-${p.id}`} maxLength={500} value={note} onChange={e => setSt(prev => ({ ...prev, notes: { ...prev.notes, [p.id]: e.target.value } }))} />
-                  </label>
-                ) : <button type="button" className={m.link} onClick={() => setOpenNote(prev => ({ ...prev, [p.id]: true }))}>Add a note</button>}
-                {criticalNeedsNote(p, st) && shown && <p className={m.err} role="alert">A note is needed on this item.</p>}
-              </li>
-            );
-          })}
-        </ul>
-        <p className={m.hint} role="status">{sp.answered} of {sp.total} answered in this section{sp.blocked ? `, ${sp.blocked} critical note${sp.blocked === 1 ? '' : 's'} missing` : ''}</p>
-      </>
-    );
+  const scrollTo = (el: Element | null): void => {
+    if (!el) { return; }
+    if ((el as HTMLElement).scrollIntoView) { (el as HTMLElement).scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); }
+    const focus: HTMLElement | null = el.querySelector('input, select, textarea');
+    if (focus) { focus.focus({ preventScroll: true }); }
+  };
+  const send = (): void => {
+    if (problems.length > 0) {
+      setShown(true);
+      // Take the member to the first thing missing: a header field, else the first unfinished row, else the sign-off.
+      const badHead: ISessionField | undefined = cfg.head.filter(f => fieldErrors([f], st.session).length > 0)[0];
+      const badRow: IParsedQuestion | undefined = sections.reduce<IParsedQuestion[]>((a, s) => a.concat(s.items), []).filter(p => applies(p, st) && (!itemDone(p, st) || criticalNeedsNote(p, st)))[0];
+      const el: Element | null = !root.current ? null : badHead ? root.current.querySelector(`#sc-${badHead.key}`)?.closest('label') || null
+        : badRow ? root.current.querySelector(`[data-item="${badRow.id}"]`) : root.current.querySelector('[aria-label="Sign-off"]');
+      scrollTo(el);
+      return;
+    }
+    props.onSend(st);
   };
 
-  const nextOk: boolean = cur.t === 'head' ? headErrors.length === 0 : cur.t === 'sec' ? sectionProgress(sections[cur.i], st).complete : true;
-  const unfinished: ISection | undefined = sections.filter(s => !sectionProgress(s, st).complete)[0];
-
+  let lastPart: string = '';
   return (
-    <div className={m.wrap} ref={top}>
-      <div className={m.top}><span>{secNo}</span><span>{done} of {all} items answered</span></div>
-      <div className={m.bar} role="progressbar" aria-valuemin={0} aria-valuemax={all} aria-valuenow={done} aria-label="Checklist progress"><i style={{ width: `${all ? (100 * done) / all : 0}%` }} /></div>
-      {partName && <p className={m.part}>{partName}</p>}
-      <h3 className={m.title}>{label}</h3>
+    <div className={m.wrap} ref={root}>
+      <div className={m.bar}>
+        <span className={m.count} role="status">{done} of {all} items answered</span>
+        <span className={m.meter} role="progressbar" aria-valuemin={0} aria-valuemax={all} aria-valuenow={done} aria-label="Checklist progress"><i style={{ transform: `scaleX(${all ? done / all : 0})` }} /></span>
+        {sections.length > 1 && (
+          <select className={m.jump} aria-label="Go to section" value="" onChange={e => { const i: number = Number(e.target.value); scrollTo(document.getElementById(secId(i))); }}>
+            <option value="" disabled>Go to section</option>
+            {sections.map((s, i) => <option key={s.key} value={i}>{s.title} ({progress[i].answered}/{progress[i].total})</option>)}
+          </select>
+        )}
+      </div>
 
-      {cur.t === 'head' && <div className={m.row3}>{cfg.head.map(f => <Field key={f.key} f={f} value={st.session[f.key] || ''} onChange={v => setSession(f.key, v)} />)}</div>}
-      {cur.t === 'sec' && sectionStep(sections[cur.i])}
-      {cur.t === 'end' && (
-        <>
-          {unfinished && <p className={m.err} role="alert">Not finished: {unfinished.title}. <button type="button" className={m.link} onClick={() => go(steps.findIndex(s => s.t === 'sec' && sections[s.i] === unfinished))}>Go there</button></p>}
-          <p className={m.text}>{fails.length === 0 ? 'Every item is answered with a pass.' : `${fails.length} item${fails.length === 1 ? ' is' : 's are'} marked No or Fail${criticalFails ? `, ${criticalFails} of them critical` : ''}. Flavors staff can see every answer.`}</p>
-          {fails.length > 0 && <ul className={m.sum}>{fails.map((f, i) => <li key={i}>{f.critical ? 'Critical: ' : ''}{f.text}</li>)}</ul>}
-          {criticalFails > 0 && <p className={m.alert} role="alert"><strong>Tell Flavors staff about the critical items above.</strong> Sending this checklist does not replace telling them.</p>}
-          {cfg.attest && (
-            <div className={m.attest}>
-              <p className={m.text}>By sending, I attest that:</p>
-              <ul className={m.sum}>{cfg.attest.map(x => <li key={x}>{x}</li>)}</ul>
-              <label className={m.check}><input type="checkbox" checked={st.session.attested === 'yes'} onChange={e => setSession('attested', e.target.checked ? 'yes' : '')} /><span>I confirm all of the statements above.</span></label>
-            </div>
-          )}
-          <div className={m.row3}>{cfg.foot.map(f => <Field key={f.key} f={f} value={st.session[f.key] || ''} onChange={v => setSession(f.key, v)} />)}</div>
-          {shown && problems.length > 0 && <p className={m.err} role="alert">{problems.join(' ')}</p>}
-        </>
+      {cfg.head.length > 0 && (
+        <section className={m.block} aria-label="Session information">
+          <h4 className={m.part}>{props.kind === 'Entry' ? 'MEMBER SESSION INFORMATION' : 'SESSION INFORMATION'}</h4>
+          <div className={m.grid} data-head="">
+            {(props.facts || []).map(f => <div key={f.label} className={m.cell}><span className={m.cellLabel}>{f.label}:</span><span className={m.fact}>{f.value}</span></div>)}
+            {cfg.head.map(f => <Field key={f.key} f={f} value={st.session[f.key] || ''} invalid={shown && fieldErrors([f], st.session).length > 0} onChange={v => setSession(f.key, v)} />)}
+          </div>
+        </section>
       )}
 
-      <div className={m.nav}>
-        <button type="button" className={rx['secondary-button']} disabled={step === 0} onClick={() => go(step - 1)}>Back</button>
-        <div className={m.navEnd}>
-          {cur.t !== 'end' && !nextOk && <span className={m.hint}>{cur.t === 'head' ? 'Fill in the fields to continue.' : 'Finish this section to continue.'}</span>}
-          {cur.t !== 'end'
-            ? <button type="button" className={rx['primary-button']} disabled={!nextOk} onClick={() => go(step + 1)}>{cur.t === 'sec' && cur.i === sections.length - 1 ? 'Review' : 'Next'}</button>
-            : <button type="button" className={rx['primary-button']} disabled={props.sending || !props.canSend}
-                onClick={() => { if (problems.length > 0) { setShown(true); return; } props.onSend(st); }}>{props.sending ? <><WaveLoader />Sending…</> : props.sendLabel || 'Send checklist'}</button>}
+      {sections.map((sec, i) => {
+        const pd = partDoc(sec.part);
+        const showPart: boolean = sec.part !== lastPart;
+        lastPart = sec.part;
+        const { code, name } = splitSection(sec.title);
+        const sd = sectionDoc(sec.title);
+        const off: boolean = !!sd.lastPerson && st.session.lastPerson !== 'yes';
+        const next: ISection | undefined = sections[i + 1];
+        const protocolHere: boolean = numbered && PART2_LAST.test(code) && !(next && PART2_LAST.test(splitSection(next.title).code));
+        return (
+          <React.Fragment key={sec.key}>
+            {showPart && sec.part && (
+              <div className={m.partBlock}>
+                <h4 className={m.part}>{pd ? pd.title : sec.part}</h4>
+                {pd && <p className={m.note}>{pd.note}</p>}
+                {pd && pd.warn && <p className={m.warn}>⚠ {pd.warn}</p>}
+              </div>
+            )}
+            <section className={m.block} id={secId(i)} aria-labelledby={`${secId(i)}-h`}>
+              <h5 className={m.secHead} id={`${secId(i)}-h`}>{code && <span className={m.code}>{code}</span>}<span className={m.secName}>{name}</span><span className={m.secCount}>{progress[i].answered}/{progress[i].total}</span></h5>
+              {sd.note && <p className={m.note}>{sd.note}</p>}
+              {sd.warn && <p className={m.warn}>⚠ {sd.warn}</p>}
+              {sd.lastPerson && (
+                <label className={m.toggle}>
+                  <input type="checkbox" checked={st.session.lastPerson === 'yes'} onChange={e => setSession('lastPerson', e.target.checked ? 'yes' : '')} />
+                  <span>I am the last person on-site</span>
+                </label>
+              )}
+              {off ? <p className={m.skip}>Only for the last person on-site. Tick the box above if that is you.</p> : (
+                <table className={m.table}>
+                  <colgroup><col className={m.cTick} /><col className={m.cNum} /><col /><col className={m.cAns} /><col className={m.cNotes} /></colgroup>
+                  <thead><tr><th scope="col"><span aria-hidden="true">✓</span><span className={m.sr}>Done</span></th><th scope="col">#</th><th scope="col">Item / Question</th><th scope="col">{answerHeading(sec.items.map(p => p.type))}</th><th scope="col">Notes</th></tr></thead>
+                  <tbody>
+                    {sec.items.map(p => (
+                      <Row key={p.id} p={p} no={numberOf.get(p.id) || ''} answer={st.answers[p.id]} note={st.notes[p.id] || ''} value={st.values[p.id] || ''} shown={shown}
+                        onAnswer={onAnswer} onNote={onNote} onValue={onValue} />
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </section>
+            {protocolHere && (
+              <aside className={m.protocol} aria-label="Flavors 3-Step Cleaning Protocol">
+                <strong>{PROTOCOL.title}</strong>
+                <ul>{PROTOCOL.lines.map(l => <li key={l}>{l}</li>)}</ul>
+              </aside>
+            )}
+          </React.Fragment>
+        );
+      })}
+
+      {(cfg.attest || cfg.foot.length > 0) && (
+        <section className={m.block} aria-label="Sign-off">
+          <h4 className={m.part}>{cfg.attest ? ATTEST_TITLE : 'SIGN-OFF'}</h4>
+          {cfg.attest && (
+            <>
+              <p className={m.note}>{ATTEST_LEAD}</p>
+              <ul className={m.attest}>{cfg.attest.map(x => <li key={x}>{x}</li>)}</ul>
+              <label className={m.toggle}>
+                <input type="checkbox" checked={st.session.attested === 'yes'} aria-invalid={shown && st.session.attested !== 'yes'} onChange={e => setSession('attested', e.target.checked ? 'yes' : '')} />
+                <span>I attest to all of the statements above.</span>
+              </label>
+            </>
+          )}
+          <div className={m.grid}>
+            {(cfg.attest ? props.facts || [] : []).map(f => <div key={f.label} className={m.cell}><span className={m.cellLabel}>{f.label}:</span><span className={m.fact}>{f.value}</span></div>)}
+            {cfg.foot.map(f => <Field key={f.key} f={f} value={st.session[f.key] || ''} invalid={shown && fieldErrors([f], st.session).length > 0} onChange={v => setSession(f.key, v)} />)}
+          </div>
+          {cfg.attest && <p className={m.note}>{RECORD_NOTE}</p>}
+        </section>
+      )}
+
+      <div className={m.end}>
+        {fails.length > 0 && (
+          <div className={criticalFails ? m.alert : m.note} role={criticalFails ? 'alert' : undefined}>
+            <strong>{fails.length} item{fails.length === 1 ? '' : 's'} answered NO or Fail{criticalFails ? `, ${criticalFails} critical: tell Flavors staff now. If a critical item cannot be corrected, do not proceed.` : '. Flavors staff can see every answer.'}</strong>
+            <ul className={m.attest}>{fails.map(f => <li key={f.no + f.text}>{f.no ? `${f.no}. ` : ''}{f.critical ? '● CRITICAL ' : ''}{f.text}</li>)}</ul>
+          </div>
+        )}
+        {shown && problems.length > 0 && <p className={m.err} role="alert">{problems.join(' ')}</p>}
+        <div className={m.actions}>
+          <span className={m.count}>{done} of {all} answered</span>
+          <button type="button" className={m.send} disabled={props.sending || !props.canSend} onClick={send}>
+            {props.sending ? <><WaveLoader />Sending…</> : props.sendLabel || 'Send checklist'}
+          </button>
         </div>
+        {!props.canSend && <p className={m.note}>Choose a booking above to send this checklist.</p>}
       </div>
     </div>
   );

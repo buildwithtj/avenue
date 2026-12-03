@@ -121,4 +121,16 @@ describe('stylesheet rules', () => {
       expect([f, loose]).toEqual([f, []]);
     }
   });
+  it('checklist tables (developer, 3 Dec 2026): compact, small square answers, 36px send, stacked rows under 600px, nothing under 12px', () => {
+    const css: string = fs.readFileSync(dir + 'ChecklistTable.module.scss', 'utf8');
+    expect((css.match(/font-size:\s*\d+px/g) || []).filter(d => parseInt(d.replace(/\D/g, ''), 10) < 12)).toEqual([]);
+    expect(/\.send \{[^}]*height: 36px;[^}]*border-radius: 999px/.test(css)).toBe(true);           // pill, smaller than the 44px rule: recorded exception
+    expect(/\.opt \{[^}]*min-height: 32px/.test(css)).toBe(true);
+    expect(/input \{ appearance: none;[^}]*width: 16px; height: 16px/.test(css)).toBe(true);           // small square boxes like the document
+    expect(/@media \(max-width: 600px\) \{[\s\S]*\.table thead \{ display: none; \}[\s\S]*\.opt \{ min-height: 36px/.test(css)).toBe(true);
+    expect(/\.bar \{ position: sticky; top: var\(--bar-h, 0px\);/.test(css)).toBe(true);   // under the portal's sticky top bar
+    expect((css.match(/:hover/g) || []).length).toBe((css.match(/@media \(hover: hover\)/g) || []).length * 2);   // both hovers sit in the one hover block
+    const info: string = fs.readFileSync(dir + 'OnboardingInfo.module.scss', 'utf8');
+    expect(/@media \(max-width: 600px\)[\s\S]*\.table thead \{ display: none; \}/.test(info)).toBe(true);
+  });
 });

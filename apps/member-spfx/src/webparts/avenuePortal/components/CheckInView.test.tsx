@@ -96,7 +96,7 @@ describe('CheckInView journey', () => {
     await act(async () => { (host.querySelector('button[aria-label="Arriving: entry checklist"]') as HTMLButtonElement).click(); });
     expect(host.textContent).not.toContain('already sent');
     expect(host.textContent).toContain('Not recorded: booking not approved.');
-    expect(host.textContent).toContain('0 of 70 items answered');   // plain list rows are legacy: the client checklist (70 items) is shown
+    expect(host.textContent).toContain('0 of 67 items answered');   // plain list rows are legacy: the client checklist (67 items asked) is shown
     stop();
   });
 
@@ -104,7 +104,7 @@ describe('CheckInView journey', () => {
     const { host, stop } = await mount([]);
     await act(async () => { (host.querySelector('button[aria-label="Leaving: exit checklist"]') as HTMLButtonElement).click(); });
     expect(host.textContent).toContain('The exit checklist opens when this booking starts');
-    expect(host.textContent).not.toContain('3A Secure and label all food items');
+    expect(host.textContent).not.toContain('SECURE & LABEL ALL FOOD ITEMS');
     stop();
   });
 
@@ -118,7 +118,7 @@ describe('CheckInView journey', () => {
     await act(async () => { root.render(<CheckInView source={src} facility={{ facilityId: 'f', title: 'F', timeZone: 'America/New_York' }} />); });
     await flush();
     await act(async () => { (host.querySelector('button[aria-label="Leaving: exit checklist"]') as HTMLButtonElement).click(); });
-    expect(host.textContent).toContain('3A Secure and label all food items');
+    expect(host.textContent).toContain('SECURE & LABEL ALL FOOD ITEMS');
     expect(host.textContent).not.toContain('Kitchen Clean?');
     act(() => root.unmount());
   });
@@ -160,7 +160,7 @@ describe('CheckInView journey', () => {
       const asked: string[] = [];
       const { host, stop } = await render(started, id => asked.push(id));
       expect(host.textContent).toContain('Need more time?');
-      expect(host.textContent).toContain('3A Secure and label all food items');   // the checklist stays: Extend is an alternative, not a skip
+      expect(host.textContent).toContain('SECURE & LABEL ALL FOOD ITEMS');   // the checklist stays: Extend is an alternative, not a skip
       await act(async () => { extendBtn(host)!.click(); });
       expect(asked).toEqual(['r3']);
       stop();

@@ -3,11 +3,11 @@
   "name": "revenue_bymonth",
   "position": {
     "x": 24,
-    "y": 254,
-    "z": 13000,
+    "y": 300,
+    "z": 22000,
     "width": 810,
-    "height": 414,
-    "tabOrder": 13000
+    "height": 368,
+    "tabOrder": 22000
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -62,7 +62,7 @@
               },
               "queryRef": "Measures.Paid amount",
               "nativeQueryRef": "Paid amount",
-              "displayName": "Paid"
+              "displayName": "Collected"
             }
           ]
         },
@@ -81,7 +81,22 @@
               },
               "queryRef": "Measures.Outstanding amount",
               "nativeQueryRef": "Outstanding amount",
-              "displayName": "Still to be paid"
+              "displayName": "Still to collect"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures"
+                    }
+                  },
+                  "Property": "Collection rate"
+                }
+              },
+              "queryRef": "Measures.Collection rate",
+              "nativeQueryRef": "Collection rate",
+              "displayName": "Collection rate"
             }
           ]
         }
@@ -346,7 +361,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'How much was invoiced and paid each month?'"
+                  "Value": "'Invoiced and collected each month'"
                 }
               }
             },
@@ -405,7 +420,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Blue invoiced, green paid, by invoice month.'"
+                  "Value": "'Stripe invoices by invoice month (test mode).'"
                 }
               }
             },
@@ -624,7 +639,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Invoice amounts from Stripe (test mode), excluding draft and void invoices.'"
+                  "Value": "'Invoices not draft or void. Collected = amount paid on them. Stripe is in test mode until B Street approves going live.'"
                 }
               }
             },

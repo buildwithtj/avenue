@@ -51,12 +51,15 @@ describe('join with PaymentsRequired OFF', () => {
     await act(async () => { root.render(<JoinView source={src} today="2026-11-21" paymentsRequired={false} navigate={u => went.push(u)} pollMs={5} onJoined={() => { joined += 1; }} />); });
     await wait();
     expect(host.textContent).toContain('Step 1 of 3');
+    expect(host.querySelector('details summary')?.textContent).toBe('How joining works, fees and storage rates');   // 3 Dec onboarding document
+    expect(host.querySelector('details')?.textContent).toContain('Annual Membership Admin & Technology Fee');
     await click(/^Emerging-10/); await click(/^Next$/);
     const inputs = host.querySelectorAll('input');
     await type(inputs[0] as HTMLInputElement, 'Sweet Maple'); await type(inputs[1] as HTMLInputElement, 'Ana Ruiz'); await type(inputs[2] as HTMLInputElement, '301 555 0100');
     await click(/^Next$/);
     expect(host.textContent).toContain('Step 3 of 3');
     expect(host.textContent).toContain('No payment is needed right now.');
+    expect(host.textContent).toContain('Annual Admin & Technology Fee $500, by a separate link from Flavors (not in this payment)');
     expect(host.textContent).not.toMatch(/Stripe|payment day|Card, Apple/i);
     await click(/^Send my request$/); await wait(60);
     expect(sent).toHaveLength(1);

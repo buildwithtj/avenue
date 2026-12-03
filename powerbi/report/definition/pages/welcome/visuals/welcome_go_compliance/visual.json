@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "welcome_go_compliance",
   "position": {
-    "x": 480,
-    "y": 484,
-    "z": 12000,
-    "width": 320,
-    "height": 96,
-    "tabOrder": 12000
+    "x": 508,
+    "y": 440,
+    "z": 14000,
+    "width": 264,
+    "height": 88,
+    "tabOrder": 14000
   },
   "visual": {
     "visualType": "actionButton",
@@ -345,7 +345,7 @@
             "tooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Open Compliance: Permits and licences'"
+                  "Value": "'Open Compliance: Who can book'"
                 }
               }
             }

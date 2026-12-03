@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "welcome_go_members",
   "position": {
-    "x": 816,
-    "y": 372,
+    "x": 648,
+    "y": 336,
     "z": 8000,
-    "width": 320,
-    "height": 96,
+    "width": 264,
+    "height": 88,
     "tabOrder": 8000
   },
   "visual": {
@@ -345,7 +345,7 @@
             "tooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Open Members: Plans and hours used'"
+                  "Value": "'Open Members: Growth and plan use'"
                 }
               }
             }

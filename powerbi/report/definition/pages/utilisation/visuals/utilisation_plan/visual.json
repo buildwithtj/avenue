@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "utilisation_plan",
   "position": {
-    "x": 1024,
+    "x": 1036,
     "y": 44,
-    "z": 6000,
-    "width": 232,
+    "z": 5000,
+    "width": 220,
     "height": 84,
-    "tabOrder": 6000
+    "tabOrder": 5000
   },
   "visual": {
     "visualType": "slicer",

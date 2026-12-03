@@ -40,320 +40,1191 @@ createOrReplace
 					or Text.StartsWith(Text.Lower(Text.From(value)), "gaptest-"))
 			```
 
+	/// True for test member keys: demo-/gaptest- ids, @example.invalid seed addresses and internal @poweredbyavenue.com accounts (B Street's own tenant; no kitchen member uses it). [PROPOSED] rule, see powerbi/KPI_SPEC.md.
+	expression IsTestMember = ```
+			(value as any) as logical =>
+				value <> null
+				and (IsTestId(value)
+					or Text.EndsWith(Text.Lower(Text.Trim(Text.From(value))), "@example.invalid")
+					or Text.EndsWith(Text.Lower(Text.Trim(Text.From(value))), "@poweredbyavenue.com"))
+			```
+
 	table Measures
 
-		/// [PROPOSED] All booking rows (any status) in the selected period, by Eastern start date.
-		measure Bookings = COUNTROWS(AvenueBookings)
-			formatString: #,0
-			displayFolder: Bookings
+		/// Current time in Eastern (America/New_York, US DST rule). The service clock is UTC, so TODAY() would be a UTC date.
+		measure 'Now (ET)' = ```
+				VAR U = UTCNOW()
+				VAR Y = YEAR(U)
+				VAR Mar1 = DATE(Y, 3, 1)
+				VAR Nov1 = DATE(Y, 11, 1)
+				VAR DstStart = Mar1 + MOD(8 - WEEKDAY(Mar1, 1), 7) + 7 + TIME(7, 0, 0)
+				VAR DstEnd = Nov1 + MOD(8 - WEEKDAY(Nov1, 1), 7) + TIME(6, 0, 0)
+				RETURN U - IF(U >= DstStart && U < DstEnd, 4, 5) / 24
+				```
+			formatString: yyyy-mm-dd hh:nn
+			isHidden
+			displayFolder: Helpers
 
-		/// [PROPOSED] Bookings whose Status is Approved, by Eastern start date.
-		measure 'Approved bookings' = CALCULATE(COUNTROWS(AvenueBookings), KEEPFILTERS(AvenueBookings[Status] = "Approved"))
-			formatString: #,0
-			displayFolder: Bookings
+		/// Today's date in Eastern.
+		measure 'Today (ET)' = ```
+				VAR N = [Now (ET)]
+				RETURN DATE(YEAR(N), MONTH(N), DAY(N))
+				```
+			formatString: yyyy-mm-dd
+			isHidden
+			displayFolder: Helpers
 
-		/// [PROPOSED] Sum of (EndUtc - StartUtc) in hours for Approved bookings; booked, not attended, hours.
-		measure 'Booked hours' = CALCULATE(SUM(AvenueBookings[DurationHours]), KEEPFILTERS(AvenueBookings[Status] = "Approved"))
-			formatString: #,0.0
-			displayFolder: Bookings
+		/// Last date of the date selection, capped at today; blank when the whole selection is in the future. Point-in-time KPIs (members, recurring revenue, documents) are measured on this date.
+		measure 'As of date' = ```
+				VAR T = [Today (ET)]
+				RETURN IF(MIN('Date'[Date]) <= T, MIN(MAX('Date'[Date]), T))
+				```
+			formatString: yyyy-mm-dd
+			isHidden
+			displayFolder: Helpers
 
-		/// [PROPOSED] Declined bookings divided by all bookings in the period.
-		measure 'Decline rate' = DIVIDE(CALCULATE(COUNTROWS(AvenueBookings), AvenueBookings[Status] = "Declined"), [Bookings])
-			formatString: 0.0%
-			displayFolder: Approvals
+		/// First day of the month the first member was added: capacity and plan hours are not counted before it.
+		measure 'Data start' = ```
+				VAR F = CALCULATE(MIN(AvenueMembers[JoinedDate]), REMOVEFILTERS())
+				RETURN IF(NOT ISBLANK(F), DATE(YEAR(F), MONTH(F), 1))
+				```
+			formatString: yyyy-mm-dd
+			isHidden
+			displayFolder: Helpers
 
-		/// [PROPOSED] Cancelled and Cancelled (hours kept) bookings divided by all bookings in the period.
-		measure 'Cancel rate' = DIVIDE(CALCULATE(COUNTROWS(AvenueBookings), AvenueBookings[Status] IN {"Cancelled", "Cancelled (hours kept)"}), [Bookings])
-			formatString: 0.0%
-			displayFolder: Approvals
-
-		/// [PROPOSED] Average hours from RequestedAt to DecidedAt over bookings that have both (auto-approved bookings count with near-zero wait).
-		measure 'Average approval wait (h)' = AVERAGE(AvenueBookings[ApprovalWaitHours])
-			formatString: #,0.0
-			displayFolder: Approvals
-
-		/// [PROPOSED] Sum of ledger Hours with Reason Used or Credit back (credits are negative), by the ledger Period (Eastern month).
-		measure 'Hours used' = CALCULATE(SUM(AvenueHoursLedger[Hours]), KEEPFILTERS(AvenueHoursLedger[Reason] IN {"Used", "Credit back"}))
-			formatString: #,0.0
-			displayFolder: Hours
-
-		/// Helper: calendar months in the selection from the first member's join month up to today (blank before anyone joined).
-		measure 'Months in period' = ```
-				VAR FirstJoin = CALCULATE(MIN(AvenueMembers[JoinedDate]), REMOVEFILTERS())
-				VAR FromDate = DATE(YEAR(FirstJoin), MONTH(FirstJoin), 1)
-				RETURN IF(NOT ISBLANK(FirstJoin), CALCULATE(DISTINCTCOUNT('Date'[MonthKey]), KEEPFILTERS('Date'[Date] <= TODAY() && 'Date'[Date] >= FromDate)))
+		/// Days in the selection from Data start up to today.
+		measure 'Days in period' = ```
+				VAR S = [Data start]
+				VAR T = [Today (ET)]
+				RETURN IF(NOT ISBLANK(S), COUNTROWS(FILTER(VALUES('Date'[Date]), 'Date'[Date] >= S && 'Date'[Date] <= T)))
 				```
 			formatString: #,0
 			isHidden
 			displayFolder: Helpers
 
-		/// Helper: calendar days in the selection up to today.
-		measure 'Days in period' = CALCULATE(COUNTROWS('Date'), KEEPFILTERS('Date'[Date] <= TODAY()))
+		/// All booking rows (any status), by Eastern start date.
+		measure 'Booking requests' = COUNTROWS(AvenueBookings)
+			formatString: #,0
+			displayFolder: Bookings
+
+		/// Bookings whose Status is Approved, by Eastern start date.
+		measure 'Approved bookings' = CALCULATE(COUNTROWS(AvenueBookings), KEEPFILTERS(AvenueBookings[Status] = "Approved"))
+			formatString: #,0
+			displayFolder: Bookings
+
+		/// Sum of (EndUtc - StartUtc) in hours for Approved bookings: booked, not attended, hours.
+		measure 'Booked hours' = CALCULATE(SUM(AvenueBookings[DurationHours]), KEEPFILTERS(AvenueBookings[Status] = "Approved"))
+			formatString: #,0.0 "h"
+			displayFolder: Bookings
+
+		/// Bookings whose Status is Declined.
+		measure 'Declined bookings' = CALCULATE(COUNTROWS(AvenueBookings), KEEPFILTERS(AvenueBookings[Status] = "Declined"))
+			formatString: #,0
+			displayFolder: Bookings
+
+		/// Bookings whose Status is not Pending.
+		measure 'Decided requests' = CALCULATE(COUNTROWS(AvenueBookings), KEEPFILTERS(AvenueBookings[Status] <> "Pending"))
 			formatString: #,0
 			isHidden
-			displayFolder: Helpers
+			displayFolder: Bookings
 
-		/// [PROPOSED] Plan MonthlyHours of members whose Status is Active today, times the months in the selection from the first member's join month up to today.
-		measure 'Plan hours' = SUMX(FILTER(AvenueMembers, AvenueMembers[Status] = "Active"), RELATED(AvenuePlans[MonthlyHours])) * [Months in period]
-			formatString: #,0.0
+		/// (Decided - Declined) / Decided. Cancelled and no-show bookings count as approved (they were accepted first).
+		measure 'Approval rate' = DIVIDE([Decided requests] - [Declined bookings], [Decided requests])
+			formatString: 0.0%
+			displayFolder: Bookings
+
+		/// Declined / all requests.
+		measure 'Decline rate' = DIVIDE([Declined bookings] + 0, [Booking requests])
+			formatString: 0.0%
+			displayFolder: Bookings
+
+		/// Bookings whose Status is Cancelled or Cancelled (hours kept).
+		measure Cancellations = CALCULATE(COUNTROWS(AvenueBookings), KEEPFILTERS(AvenueBookings[Status] IN {"Cancelled", "Cancelled (hours kept)"}))
+			formatString: #,0
+			displayFolder: Bookings
+
+		/// Cancellations / all requests.
+		measure 'Cancellation rate' = DIVIDE([Cancellations] + 0, [Booking requests])
+			formatString: 0.0%
+			displayFolder: Bookings
+
+		/// Average minutes from RequestedAt to DecidedAt over bookings that have both.
+		measure 'Average time to decide (min)' = AVERAGEX(FILTER(AvenueBookings, NOT ISBLANK(AvenueBookings[ApprovalWaitHours])), AvenueBookings[ApprovalWaitHours] * 60)
+			formatString: #,0.0 "min"
+			displayFolder: Bookings
+
+		/// Approved or No-show credited bookings whose start is before now (Eastern).
+		measure 'Past approved bookings' = ```
+				VAR N = [Now (ET)]
+				RETURN CALCULATE(COUNTROWS(AvenueBookings), KEEPFILTERS(AvenueBookings[Status] IN {"Approved", "No-show credited"}), KEEPFILTERS(AvenueBookings[StartLocal] <= N))
+				```
+			formatString: #,0
+			isHidden
+			displayFolder: Bookings
+
+		/// Approved or No-show credited bookings with MissedCheckInAt set (the missed check-in flow flagged them).
+		measure 'Missed check-ins' = CALCULATE(COUNTROWS(AvenueBookings), KEEPFILTERS(AvenueBookings[Status] IN {"Approved", "No-show credited"}), KEEPFILTERS(AvenueBookings[MissedCheckIn] = TRUE()))
+			formatString: #,0
+			displayFolder: Bookings
+
+		/// Missed check-ins / approved bookings that have started.
+		measure 'Missed check-in rate' = DIVIDE([Missed check-ins] + 0, [Past approved bookings])
+			formatString: 0.0%
+			displayFolder: Bookings
+
+		/// Started approved bookings that have an Entry check-in (any submission date).
+		measure 'Bookings with an entry check-in' = ```
+				VAR N = [Now (ET)]
+				VAR Done = CALCULATETABLE(VALUES(AvenueCheckIns[BookingId]), REMOVEFILTERS(AvenueCheckIns), REMOVEFILTERS('Date'), AvenueCheckIns[Kind] = "Entry")
+				RETURN COUNTROWS(FILTER(AvenueBookings, AvenueBookings[Status] IN {"Approved", "No-show credited"} && AvenueBookings[StartLocal] <= N && AvenueBookings[BookingId] IN Done))
+				```
+			formatString: #,0
+			isHidden
+			displayFolder: Bookings
+
+		/// Started approved bookings with an Entry check-in / started approved bookings.
+		measure 'Check-in completion' = DIVIDE([Bookings with an entry check-in] + 0, [Past approved bookings])
+			formatString: 0.0%
+			displayFolder: Bookings
+
+		/// Check-in rows, by Eastern submission date.
+		measure 'Check-ins recorded' = COUNTROWS(AvenueCheckIns)
+			formatString: #,0
+			displayFolder: Check-ins
+
+		/// Check-ins whose AllPassed is false.
+		measure 'Check-ins failed' = CALCULATE(COUNTROWS(AvenueCheckIns), KEEPFILTERS(AvenueCheckIns[AllPassed] = FALSE()))
+			formatString: #,0
+			displayFolder: Check-ins
+
+		/// Check-ins with a "No" on a question marked critical.
+		measure 'Check-ins with a critical fail' = CALCULATE(COUNTROWS(AvenueCheckIns), KEEPFILTERS(AvenueCheckIns[CriticalFail] = TRUE()))
+			formatString: #,0
+			displayFolder: Check-ins
+
+		/// Check-ins with every answer passed / check-ins.
+		measure 'Check-in pass rate' = DIVIDE([Check-ins recorded] - [Check-ins failed], [Check-ins recorded])
+			formatString: 0.0%
+			displayFolder: Check-ins
+
+		/// Ledger Used + Credit back hours, by ledger month (Period).
+		measure 'Hours used' = CALCULATE(SUM(AvenueHoursLedger[Hours]), KEEPFILTERS(AvenueHoursLedger[Reason] IN {"Used", "Credit back"}))
+			formatString: #,0.0 "h"
 			displayFolder: Hours
 
-		/// [PROPOSED] Plan hours divided by the months they cover: the monthly target drawn as a line on the hours chart.
-		measure 'Plan hours per month' = DIVIDE([Plan hours], [Months in period])
-			formatString: #,0.0
+		/// For each month in the selection up to today: MonthlyHours of each Active member on a plan who had joined by that month.
+		measure 'Plan hours' = ```
+				VAR T = [Today (ET)]
+				VAR S = [Data start]
+				RETURN SUMX(
+					FILTER(VALUES('Date'[MonthKey]), 'Date'[MonthKey] <= FORMAT(T, "yyyy-MM") && 'Date'[MonthKey] >= FORMAT(S, "yyyy-MM")),
+					VAR MK = 'Date'[MonthKey]
+					RETURN CALCULATE(
+						SUMX(FILTER(AvenueMembers, AvenueMembers[Status] = "Active" && FORMAT(AvenueMembers[JoinedDate], "yyyy-MM") <= MK), RELATED(AvenuePlans[MonthlyHours])),
+						TREATAS(VALUES('Data source'[Kind]), AvenueMembers[DataKind])))
+				```
+			formatString: #,0.0 "h"
 			displayFolder: Hours
 
-		/// [PROPOSED] Hours used divided by Plan hours.
-		measure 'Utilisation %' = DIVIDE([Hours used], [Plan hours])
+		/// Plan hours divided by the months they cover: the monthly target line on the hours chart.
+		measure 'Plan hours per month' = DIVIDE([Plan hours], COUNTROWS(FILTER(VALUES('Date'[MonthKey]), 'Date'[MonthKey] <= FORMAT([Today (ET)], "yyyy-MM") && 'Date'[MonthKey] >= FORMAT([Data start], "yyyy-MM"))))
+			formatString: #,0.0 "h"
+			displayFolder: Hours
+
+		/// Hours used by members who have a plan.
+		measure 'Hours used on plans' = CALCULATE([Hours used], FILTER(AvenueMembers, NOT ISBLANK(RELATED(AvenuePlans[MonthlyHours]))))
+			formatString: #,0.0 "h"
+			isHidden
+			displayFolder: Hours
+
+		/// Hours used by members on a plan / their plan hours.
+		measure 'Plan hours used %' = DIVIDE([Hours used on plans] + 0, [Plan hours])
 			formatString: 0.0%
 			displayFolder: Hours
 
-		/// [PROPOSED] Per member and Eastern month, hours used above the plan's MonthlyHours, summed; members without a plan are skipped.
+		/// Per member and month, hours used above the plan's MonthlyHours, summed; members without a plan are skipped.
 		measure 'Extra hours' = ```
 				SUMX(
 					VALUES('Date'[MonthKey]),
 					SUMX(
 						FILTER(AvenueMembers, NOT ISBLANK(RELATED(AvenuePlans[MonthlyHours]))),
-						VAR UsedHours = [Hours used]
-						VAR Allowance = RELATED(AvenuePlans[MonthlyHours])
-						RETURN MAX(0, UsedHours - Allowance)
+						MAX(0, [Hours used] - RELATED(AvenuePlans[MonthlyHours]))
 					)
 				)
 				```
-			formatString: #,0.0
+			formatString: #,0.0 "h"
 			displayFolder: Hours
 
-		/// [PROPOSED] Extra hours per member and month times the plan's ExtraHourRate (dollars); not what was invoiced.
-		measure 'Extra hours value' = ```
+		/// Extra hours per member and month times the plan's ExtraHourRate (dollars). Earned, not what was invoiced.
+		measure 'Extra-hour revenue' = ```
 				SUMX(
 					VALUES('Date'[MonthKey]),
 					SUMX(
 						FILTER(AvenueMembers, NOT ISBLANK(RELATED(AvenuePlans[MonthlyHours]))),
-						VAR UsedHours = [Hours used]
-						VAR Allowance = RELATED(AvenuePlans[MonthlyHours])
-						RETURN MAX(0, UsedHours - Allowance) * RELATED(AvenuePlans[ExtraHourRate])
+						MAX(0, [Hours used] - RELATED(AvenuePlans[MonthlyHours])) * RELATED(AvenuePlans[ExtraHourRate])
 					)
 				)
 				```
-			formatString: $#,0.00
+			formatString: $#,0
+			displayFolder: Revenue
+
+		/// Active members on a plan whose hours used in the month of the As of date exceed their MonthlyHours.
+		measure 'Members over their plan' = ```
+				VAR A = [As of date]
+				VAR MK = FORMAT(A, "yyyy-MM")
+				RETURN IF(NOT ISBLANK(A), CALCULATE(COUNTROWS(FILTER(AvenueMembers,
+					AvenueMembers[Status] = "Active" && AvenueMembers[JoinedDate] <= A && NOT ISBLANK(RELATED(AvenuePlans[MonthlyHours]))
+					&& CALCULATE([Hours used], REMOVEFILTERS('Date'), 'Date'[MonthKey] = MK) > RELATED(AvenuePlans[MonthlyHours]))), TREATAS(VALUES('Data source'[Kind]), AvenueMembers[DataKind])) + 0)
+				```
+			formatString: #,0
 			displayFolder: Hours
 
-		/// [PROPOSED] Approved booked hours on each equipment item the booking lists in EquipmentIds (a booking with 2 items counts its hours twice, once per item).
-		measure 'Equipment hours' = CALCULATE(SUMX(BookingEquipment, RELATED(AvenueBookings[DurationHours])), KEEPFILTERS(AvenueBookings[Status] = "Approved"))
-			formatString: #,0.0
-			displayFolder: Equipment
+		/// Active members on a plan whose hours used in the month of the As of date are under 25% of MonthlyHours.
+		measure 'Members under a quarter of plan' = ```
+				VAR A = [As of date]
+				VAR MK = FORMAT(A, "yyyy-MM")
+				RETURN IF(NOT ISBLANK(A), CALCULATE(COUNTROWS(FILTER(AvenueMembers,
+					AvenueMembers[Status] = "Active" && AvenueMembers[JoinedDate] <= A && NOT ISBLANK(RELATED(AvenuePlans[MonthlyHours]))
+					&& CALCULATE([Hours used], REMOVEFILTERS('Date'), 'Date'[MonthKey] = MK) + 0 < 0.25 * RELATED(AvenuePlans[MonthlyHours]))), TREATAS(VALUES('Data source'[Kind]), AvenueMembers[DataKind])) + 0)
+				```
+			formatString: #,0
+			displayFolder: Hours
 
-		/// [PROPOSED] Equipment hours divided by (active equipment items x days in the selection up to today x 24), using the client sheet's 24-hour opening.
-		measure 'Equipment utilisation %' = DIVIDE([Equipment hours], CALCULATE(COUNTROWS(AvenueEquipment), AvenueEquipment[Active] = TRUE()) * [Days in period] * 24)
+		/// Days in period x 24 h x MaxCompaniesInKitchen (2): the kitchen is open 24 hours and takes two companies at once.
+		measure 'Kitchen capacity hours' = [Days in period] * 24 * MAX(AvenueFacilities[MaxCompaniesInKitchen])
+			formatString: #,0.0 "h"
+			isHidden
+			displayFolder: Utilisation
+
+		/// Booked hours / kitchen capacity hours.
+		measure 'Kitchen occupancy' = DIVIDE([Booked hours] + 0, [Kitchen capacity hours])
 			formatString: 0.0%
-			displayFolder: Equipment
+			displayFolder: Utilisation
 
-		/// [PROPOSED] Members whose Status is Active today (no status history exists).
-		measure 'Active members' = CALCULATE(COUNTROWS(AvenueMembers), KEEPFILTERS(AvenueMembers[Status] = "Active"))
+		/// Hours of Approved bookings, counted once for each equipment id the booking lists.
+		measure 'Equipment hours' = CALCULATE(SUMX(BookingEquipment, RELATED(AvenueBookings[DurationHours])), KEEPFILTERS(AvenueBookings[Status] = "Approved"))
+			formatString: #,0.0 "h"
+			displayFolder: Utilisation
+
+		/// Equipment hours / (active equipment items x 24 h x days in period).
+		measure 'Equipment in use %' = DIVIDE([Equipment hours] + 0, CALCULATE(COUNTROWS(AvenueEquipment), AvenueEquipment[Active] = TRUE()) * [Days in period] * 24)
+			formatString: 0.0%
+			displayFolder: Utilisation
+
+		/// Weekday and start hour with the most approved hours booked in the last 90 days (Eastern).
+		measure 'Busiest time' = ```
+				VAR T = [Today (ET)]
+				RETURN CALCULATE(
+					VAR TopSlot = TOPN(1, SUMMARIZE(FILTER(AvenueBookings, AvenueBookings[Status] = "Approved"), AvenueBookings[Weekday], AvenueBookings[StartHour]), [Booked hours], DESC)
+					RETURN MAXX(TopSlot, LEFT(AvenueBookings[Weekday], 3) & " " & FORMAT(TIME(AvenueBookings[StartHour], 0, 0), "h AM/PM")),
+					REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], T - 89, T))
+				```
+			displayFolder: Utilisation
+
+		/// Members whose Status is Active today and whose JoinedDate (list Created) is on or before the As of date.
+		measure 'Active members' = ```
+				VAR A = [As of date]
+				RETURN IF(NOT ISBLANK(A), CALCULATE(COUNTROWS(FILTER(AvenueMembers, AvenueMembers[Status] = "Active" && AvenueMembers[JoinedDate] <= A)), TREATAS(VALUES('Data source'[Kind]), AvenueMembers[DataKind])) + 0)
+				```
 			formatString: #,0
 			displayFolder: Members
 
-		/// [PROPOSED] Members whose Status is Invited, Paid or Onboarding today.
-		measure 'Onboarding members' = CALCULATE(COUNTROWS(AvenueMembers), KEEPFILTERS(AvenueMembers[Status] IN {"Invited", "Paid", "Onboarding"}))
+		/// Active members whose plan has a price.
+		measure 'Active members on a plan' = ```
+				VAR A = [As of date]
+				RETURN IF(NOT ISBLANK(A), CALCULATE(COUNTROWS(FILTER(AvenueMembers, AvenueMembers[Status] = "Active" && AvenueMembers[JoinedDate] <= A && NOT ISBLANK(RELATED(AvenuePlans[MonthlyPrice])))), TREATAS(VALUES('Data source'[Kind]), AvenueMembers[DataKind])))
+				```
+			formatString: #,0
+			isHidden
+			displayFolder: Members
+
+		/// Sum of the plan PriceCents / 100 (bank price) of Active members joined by the As of date.
+		measure 'Monthly recurring revenue' = ```
+				VAR A = [As of date]
+				RETURN IF(NOT ISBLANK(A), CALCULATE(SUMX(FILTER(AvenueMembers, AvenueMembers[Status] = "Active" && AvenueMembers[JoinedDate] <= A), RELATED(AvenuePlans[MonthlyPrice])), TREATAS(VALUES('Data source'[Kind]), AvenueMembers[DataKind])) + 0)
+				```
+			formatString: $#,0
+			displayFolder: Revenue
+
+		/// Monthly recurring revenue / active members on a plan.
+		measure 'Revenue per member' = DIVIDE([Monthly recurring revenue], [Active members on a plan])
+			formatString: $#,0
+			displayFolder: Revenue
+
+		/// Members whose JoinedDate (list Created, Eastern) is in the selection.
+		measure 'New members' = CALCULATE(COUNTROWS(AvenueMembers), TREATAS(VALUES('Date'[Date]), AvenueMembers[JoinedDate]), TREATAS(VALUES('Data source'[Kind]), AvenueMembers[DataKind])) + 0
 			formatString: #,0
 			displayFolder: Members
 
-		/// [PROPOSED] All member rows, any status, Inactive included.
-		measure 'Total members' = COUNTROWS(AvenueMembers)
+		/// Active members on the As of date minus active members one month earlier.
+		measure 'Net member growth' = ```
+				VAR A = [As of date]
+				RETURN IF(NOT ISBLANK(A), [Active members] - CALCULATE([Active members], REMOVEFILTERS('Date'), 'Date'[Date] <= EDATE(A, -1)))
+				```
 			formatString: #,0
 			displayFolder: Members
 
-		/// [PROPOSED] Members whose list item was created (JoinedDate, Eastern) in the selected dates.
-		measure 'New members' = CALCULATE(COUNTROWS(AvenueMembers), TREATAS(VALUES('Date'[Date]), AvenueMembers[JoinedDate]))
+		/// Members whose Status is Inactive (no date of leaving is recorded, so this ignores the dates).
+		measure 'Members who left' = CALCULATE(COUNTROWS(AvenueMembers), KEEPFILTERS(AvenueMembers[Status] = "Inactive"), TREATAS(VALUES('Data source'[Kind]), AvenueMembers[DataKind])) + 0
 			formatString: #,0
 			displayFolder: Members
 
-		/// [PROPOSED] Distinct Active members with at least one Approved booking starting in the period.
+		/// Members whose Status is Invited, Paid or Onboarding.
+		measure 'Members being onboarded' = CALCULATE(COUNTROWS(AvenueMembers), KEEPFILTERS(AvenueMembers[Status] IN {"Invited", "Paid", "Onboarding"}), TREATAS(VALUES('Data source'[Kind]), AvenueMembers[DataKind])) + 0
+			formatString: #,0
+			displayFolder: Members
+
+		/// All member rows.
+		measure 'Total members' = CALCULATE(COUNTROWS(AvenueMembers), TREATAS(VALUES('Data source'[Kind]), AvenueMembers[DataKind]))
+			formatString: #,0
+			displayFolder: Members
+
+		/// Applicants at PaymentPending, Paid, InviteNeeded or Onboarding whose e-mail is not an active member.
+		measure 'Applicants in pipeline' = ```
+				VAR ActiveKeys = CALCULATETABLE(VALUES(AvenueMembers[MemberKey]), REMOVEFILTERS(AvenueMembers), AvenueMembers[Status] = "Active")
+				RETURN COUNTROWS(FILTER(AvenueApplicants, AvenueApplicants[Stage] IN {"PaymentPending", "Paid", "InviteNeeded", "Onboarding"} && NOT (AvenueApplicants[ApplicantKey] IN ActiveKeys))) + 0
+				```
+			formatString: #,0
+			displayFolder: Members
+
+		/// Active members with at least one Approved booking in the selection.
 		measure 'Members with a booking' = CALCULATE(DISTINCTCOUNT(AvenueBookings[MemberKey]), KEEPFILTERS(AvenueBookings[Status] = "Approved"), KEEPFILTERS(AvenueMembers[Status] = "Active"))
 			formatString: #,0
 			displayFolder: Members
 
-		/// [PROPOSED] Members with a booking divided by Active members.
-		measure 'Adoption %' = DIVIDE([Members with a booking], [Active members])
+		/// Members with a booking / active members.
+		measure 'Adoption %' = DIVIDE([Members with a booking] + 0, [Active members])
 			formatString: 0.0%
 			displayFolder: Members
 
-		/// [PROPOSED] Check-in records (Entry, Exit, Wellness) submitted in the period.
-		measure 'Check-ins recorded' = COUNTROWS(AvenueCheckIns)
-			formatString: #,0
-			displayFolder: Check-ins
-
-		/// [PROPOSED] Check-in records with AllPassed = No.
-		measure 'Check-ins failed' = CALCULATE(COUNTROWS(AvenueCheckIns), AvenueCheckIns[AllPassed] = FALSE())
-			formatString: #,0
-			displayFolder: Check-ins
-
-		/// [PROPOSED] Check-in records whose Answers contain a "No" on a critical question (c = 1 or true), derived in Power Query.
-		measure 'Check-ins with a critical fail' = CALCULATE(COUNTROWS(AvenueCheckIns), AvenueCheckIns[CriticalFail] = TRUE())
-			formatString: #,0
-			displayFolder: Check-ins
-
-		/// [PROPOSED] Live documents (not superseded, not rejected) with no ExpiryDate or one more than 30 days after today.
-		measure 'Documents current' = ```
-				VAR RefDate = TODAY()
-				RETURN CALCULATE(
-					COUNTROWS(AvenueMemberDocuments),
-					AvenueMemberDocuments[IsLive] = TRUE(),
-					FILTER(AvenueMemberDocuments, ISBLANK(AvenueMemberDocuments[ExpiryDate]) || AvenueMemberDocuments[ExpiryDate] > RefDate + 30)
-				)
-				```
-			formatString: #,0
-			displayFolder: Compliance
-
-		/// [PROPOSED] Live documents whose ExpiryDate is today or within the next 30 days.
-		measure 'Documents expiring in 30 days' = ```
-				VAR RefDate = TODAY()
-				RETURN CALCULATE(
-					COUNTROWS(AvenueMemberDocuments),
-					AvenueMemberDocuments[IsLive] = TRUE(),
-					FILTER(AvenueMemberDocuments, NOT ISBLANK(AvenueMemberDocuments[ExpiryDate]) && AvenueMemberDocuments[ExpiryDate] >= RefDate && AvenueMemberDocuments[ExpiryDate] <= RefDate + 30)
-				)
-				```
-			formatString: #,0
-			displayFolder: Compliance
-
-		/// [PROPOSED] Live documents whose ExpiryDate is before today.
-		measure 'Documents expired' = ```
-				VAR RefDate = TODAY()
-				RETURN CALCULATE(
-					COUNTROWS(AvenueMemberDocuments),
-					AvenueMemberDocuments[IsLive] = TRUE(),
-					FILTER(AvenueMemberDocuments, NOT ISBLANK(AvenueMemberDocuments[ExpiryDate]) && AvenueMemberDocuments[ExpiryDate] < RefDate)
-				)
-				```
-			formatString: #,0
-			displayFolder: Compliance
-
-		/// [PROPOSED] AmountDueCents / 100 of invoices not draft or void, by invoice date (Stripe test mode until STR-06).
-		measure 'Invoiced amount' = DIVIDE(CALCULATE(SUM(AvenueInvoices[AmountDueCents]), NOT AvenueInvoices[Status] IN {"draft", "void"}), 100)
-			formatString: $#,0.00
+		/// AmountDueCents / 100 of invoices not draft or void, by invoice date (Stripe test mode until STR-06).
+		measure 'Invoiced amount' = DIVIDE(CALCULATE(SUM(AvenueInvoices[AmountDueCents]), KEEPFILTERS(NOT AvenueInvoices[Status] IN {"draft", "void"})), 100)
+			formatString: $#,0
 			displayFolder: Revenue
 
-		/// [PROPOSED] AmountPaidCents / 100 of all invoices, by invoice date.
+		/// AmountPaidCents / 100 of all invoices, by invoice date.
 		measure 'Paid amount' = DIVIDE(SUM(AvenueInvoices[AmountPaidCents]), 100)
-			formatString: $#,0.00
+			formatString: $#,0
 			displayFolder: Revenue
 
-		/// [PROPOSED] (AmountDueCents - AmountPaidCents) / 100 of invoices whose Status is open.
-		measure 'Outstanding amount' = DIVIDE(CALCULATE(SUMX(AvenueInvoices, AvenueInvoices[AmountDueCents] - AvenueInvoices[AmountPaidCents]), AvenueInvoices[Status] = "open"), 100)
-			formatString: $#,0.00
+		/// (AmountDueCents - AmountPaidCents) / 100 of invoices whose Status is open.
+		measure 'Outstanding amount' = DIVIDE(CALCULATE(SUMX(AvenueInvoices, AvenueInvoices[AmountDueCents] - AvenueInvoices[AmountPaidCents]), KEEPFILTERS(AvenueInvoices[Status] = "open")), 100)
+			formatString: $#,0
 			displayFolder: Revenue
 
-		/// [PROPOSED] Revenue = Paid amount, placed in the month of the invoice date (cash basis, not accrual).
-		measure Revenue = [Paid amount]
-			formatString: $#,0.00
+		/// Paid amount / invoiced amount.
+		measure 'Collection rate' = DIVIDE([Paid amount], [Invoiced amount])
+			formatString: 0.0%
 			displayFolder: Revenue
 
-		/// [PROPOSED] (Q-16) Approved bookings this calendar month (today, Eastern) vs last calendar month, as "▲ 2 vs last month"; ignores the Date slicer. Blank when both months are blank.
-		measure 'Approved bookings trend' = ```
-				VAR Cur = CALCULATE([Approved bookings], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM"))
-				VAR Prev = CALCULATE([Approved bookings], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(EDATE(TODAY(), -1), "yyyy-MM"))
-				VAR D = Cur - Prev
-				RETURN IF(NOT (ISBLANK(Cur) && ISBLANK(Prev)), IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "#,0") & " vs last month")
-				```
-			displayFolder: Trends
+		/// New members x $500 Annual Membership Admin & Technology Fee (client onboarding letter, 3 Dec 2026). Expected, not invoiced; renewals not counted.
+		measure 'Joining fees due' = [New members] * 500
+			formatString: $#,0
+			displayFolder: Revenue
 
-		/// Helper: colour for 'Approved bookings trend' (up green, down red, flat grey).
-		measure 'Approved bookings trend colour' = ```
-				VAR D = CALCULATE([Approved bookings], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM")) - CALCULATE([Approved bookings], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(EDATE(TODAY(), -1), "yyyy-MM"))
-				RETURN IF(D > 0, "#10B981", IF(D < 0, "#EF4444", "#6B7280"))
-				```
-			isHidden
-			displayFolder: Trends
+		/// MonthlyCents / 100 of storage cases whose Status is Approved (billed by hand).
+		measure 'Storage income a month' = DIVIDE(CALCULATE(SUM(AvenueStorageCases[MonthlyCents]), KEEPFILTERS(AvenueStorageCases[Status] = "Approved")), 100) + 0
+			formatString: $#,0
+			displayFolder: Revenue
 
-		/// [PROPOSED] (Q-16) Booked hours this calendar month (today, Eastern) vs last calendar month, as "▲ 2 vs last month"; ignores the Date slicer. Blank when both months are blank.
-		measure 'Booked hours trend' = ```
-				VAR Cur = CALCULATE([Booked hours], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM"))
-				VAR Prev = CALCULATE([Booked hours], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(EDATE(TODAY(), -1), "yyyy-MM"))
-				VAR D = Cur - Prev
-				RETURN IF(NOT (ISBLANK(Cur) && ISBLANK(Prev)), IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "#,0.0") & " vs last month")
-				```
-			displayFolder: Trends
+		/// QuoteCents / 100 of event cases Requested or Approved (not yet invoiced).
+		measure 'Event quotes open' = DIVIDE(CALCULATE(SUM(AvenueEventCases[QuoteCents]), KEEPFILTERS(AvenueEventCases[Status] IN {"Requested", "Approved"})), 100) + 0
+			formatString: $#,0
+			displayFolder: Revenue
 
-		/// Helper: colour for 'Booked hours trend' (up green, down red, flat grey).
-		measure 'Booked hours trend colour' = ```
-				VAR D = CALCULATE([Booked hours], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM")) - CALCULATE([Booked hours], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(EDATE(TODAY(), -1), "yyyy-MM"))
-				RETURN IF(D > 0, "#10B981", IF(D < 0, "#EF4444", "#6B7280"))
-				```
-			isHidden
-			displayFolder: Trends
+		/// Event cases Requested or Approved.
+		measure 'Event requests open' = CALCULATE(COUNTROWS(AvenueEventCases), KEEPFILTERS(AvenueEventCases[Status] IN {"Requested", "Approved"})) + 0
+			formatString: #,0
+			displayFolder: Revenue
 
-		/// [PROPOSED] (Q-16) Check-ins recorded this calendar month (today, Eastern) vs last calendar month, as "▲ 2 vs last month"; ignores the Date slicer. Blank when both months are blank.
-		measure 'Check-ins recorded trend' = ```
-				VAR Cur = CALCULATE([Check-ins recorded], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM"))
-				VAR Prev = CALCULATE([Check-ins recorded], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(EDATE(TODAY(), -1), "yyyy-MM"))
-				VAR D = Cur - Prev
-				RETURN IF(NOT (ISBLANK(Cur) && ISBLANK(Prev)), IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "#,0") & " vs last month")
+		/// Live documents (not superseded or rejected) issued by the As of date, with no expiry or one more than 30 days later.
+		measure 'Documents current' = ```
+				VAR A = [As of date]
+				RETURN IF(NOT ISBLANK(A), CALCULATE(COUNTROWS(AvenueMemberDocuments),
+					KEEPFILTERS(AvenueMemberDocuments[IsLive] = TRUE()),
+					KEEPFILTERS(ISBLANK(AvenueMemberDocuments[IssueDate]) || AvenueMemberDocuments[IssueDate] <= A),
+					KEEPFILTERS(ISBLANK(AvenueMemberDocuments[ExpiryDate]) || AvenueMemberDocuments[ExpiryDate] > A + 30)) + 0)
 				```
-			displayFolder: Trends
+			formatString: #,0
+			displayFolder: Compliance
 
-		/// Helper: colour for 'Check-ins recorded trend' (up green, down red, flat grey).
-		measure 'Check-ins recorded trend colour' = ```
-				VAR D = CALCULATE([Check-ins recorded], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM")) - CALCULATE([Check-ins recorded], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(EDATE(TODAY(), -1), "yyyy-MM"))
-				RETURN IF(D > 0, "#10B981", IF(D < 0, "#EF4444", "#6B7280"))
+		/// Live documents whose ExpiryDate is on the As of date or within the next 30 days.
+		measure 'Documents expiring in 30 days' = ```
+				VAR A = [As of date]
+				RETURN IF(NOT ISBLANK(A), CALCULATE(COUNTROWS(AvenueMemberDocuments),
+					KEEPFILTERS(AvenueMemberDocuments[IsLive] = TRUE()),
+					KEEPFILTERS(ISBLANK(AvenueMemberDocuments[IssueDate]) || AvenueMemberDocuments[IssueDate] <= A),
+					KEEPFILTERS(NOT ISBLANK(AvenueMemberDocuments[ExpiryDate]) && AvenueMemberDocuments[ExpiryDate] >= A && AvenueMemberDocuments[ExpiryDate] <= A + 30)) + 0)
 				```
-			isHidden
-			displayFolder: Trends
+			formatString: #,0
+			displayFolder: Compliance
 
-		/// [PROPOSED] (Q-16) Invoiced amount this calendar month (today, Eastern) vs last calendar month, as "▲ 2 vs last month"; ignores the Date slicer. Blank when both months are blank.
-		measure 'Invoiced amount trend' = ```
-				VAR Cur = CALCULATE([Invoiced amount], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM"))
-				VAR Prev = CALCULATE([Invoiced amount], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(EDATE(TODAY(), -1), "yyyy-MM"))
-				VAR D = Cur - Prev
-				RETURN IF(NOT (ISBLANK(Cur) && ISBLANK(Prev)), IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "$#,0.00") & " vs last month")
+		/// Live documents whose ExpiryDate is before the As of date.
+		measure 'Documents expired' = ```
+				VAR A = [As of date]
+				RETURN IF(NOT ISBLANK(A), CALCULATE(COUNTROWS(AvenueMemberDocuments),
+					KEEPFILTERS(AvenueMemberDocuments[IsLive] = TRUE()),
+					KEEPFILTERS(ISBLANK(AvenueMemberDocuments[IssueDate]) || AvenueMemberDocuments[IssueDate] <= A),
+					KEEPFILTERS(NOT ISBLANK(AvenueMemberDocuments[ExpiryDate]) && AvenueMemberDocuments[ExpiryDate] < A)) + 0)
 				```
-			displayFolder: Trends
+			formatString: #,0
+			displayFolder: Compliance
 
-		/// Helper: colour for 'Invoiced amount trend' (up green, down red, flat grey).
-		measure 'Invoiced amount trend colour' = ```
-				VAR D = CALCULATE([Invoiced amount], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM")) - CALCULATE([Invoiced amount], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(EDATE(TODAY(), -1), "yyyy-MM"))
-				RETURN IF(D > 0, "#10B981", IF(D < 0, "#EF4444", "#6B7280"))
+		/// Active members with at least one live expired document on the As of date (the booking flow declines them).
+		measure 'Members blocked' = ```
+				VAR A = [As of date]
+				RETURN IF(NOT ISBLANK(A), CALCULATE(COUNTROWS(FILTER(AvenueMembers, AvenueMembers[Status] = "Active" && AvenueMembers[JoinedDate] <= A
+					&& CALCULATE(COUNTROWS(AvenueMemberDocuments), KEEPFILTERS(AvenueMemberDocuments[IsLive] = TRUE()), KEEPFILTERS(ISBLANK(AvenueMemberDocuments[IssueDate]) || AvenueMemberDocuments[IssueDate] <= A),
+						KEEPFILTERS(NOT ISBLANK(AvenueMemberDocuments[ExpiryDate]) && AvenueMemberDocuments[ExpiryDate] < A)) > 0)), TREATAS(VALUES('Data source'[Kind]), AvenueMembers[DataKind])) + 0)
 				```
-			isHidden
-			displayFolder: Trends
+			formatString: #,0
+			displayFolder: Compliance
 
-		/// [PROPOSED] (Q-16) Paid amount this calendar month (today, Eastern) vs last calendar month, as "▲ 2 vs last month"; ignores the Date slicer. Blank when both months are blank.
-		measure 'Paid amount trend' = ```
-				VAR Cur = CALCULATE([Paid amount], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM"))
-				VAR Prev = CALCULATE([Paid amount], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(EDATE(TODAY(), -1), "yyyy-MM"))
-				VAR D = Cur - Prev
-				RETURN IF(NOT (ISBLANK(Cur) && ISBLANK(Prev)), IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "$#,0.00") & " vs last month")
-				```
-			displayFolder: Trends
+		/// Active members with no expired document / active members.
+		measure 'Compliant members %' = DIVIDE([Active members] - [Members blocked], [Active members])
+			formatString: 0.0%
+			displayFolder: Compliance
 
-		/// Helper: colour for 'Paid amount trend' (up green, down red, flat grey).
-		measure 'Paid amount trend colour' = ```
-				VAR D = CALCULATE([Paid amount], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(TODAY(), "yyyy-MM")) - CALCULATE([Paid amount], REMOVEFILTERS('Date'), 'Date'[MonthKey] = FORMAT(EDATE(TODAY(), -1), "yyyy-MM"))
-				RETURN IF(D > 0, "#10B981", IF(D < 0, "#EF4444", "#6B7280"))
-				```
-			isHidden
-			displayFolder: Trends
-
-		/// [PROPOSED] (Q-16) Per document row: "✕ Expired" (expiry before today), "◷ Expiring" (within 30 days), "✓ Current" (later or no expiry). Blank outside a single document.
+		/// Per document row: Expired (before today), Expiring (within 30 days), Current (later or no expiry).
 		measure 'Document status' = ```
 				VAR N = COUNTROWS(AvenueMemberDocuments)
 				VAR E = MAX(AvenueMemberDocuments[ExpiryDate])
-				RETURN IF(N > 0, IF(NOT ISBLANK(E) && E < TODAY(), "✕ Expired", IF(NOT ISBLANK(E) && E <= TODAY() + 30, "◷ Expiring", "✓ Current")))
+				VAR T = [Today (ET)]
+				RETURN IF(N > 0, IF(NOT ISBLANK(E) && E < T, "✕ Expired", IF(NOT ISBLANK(E) && E <= T + 30, "◷ Expiring", "✓ Current")))
 				```
 			displayFolder: Compliance
 
-		/// Helper: colour for 'Document status' (red, amber, green).
+		/// Helper: colour for Document status.
 		measure 'Document status colour' = ```
 				VAR E = MAX(AvenueMemberDocuments[ExpiryDate])
-				RETURN IF(NOT ISBLANK(E) && E < TODAY(), "#EF4444", IF(NOT ISBLANK(E) && E <= TODAY() + 30, "#F59E0B", "#10B981"))
+				VAR T = [Today (ET)]
+				RETURN IF(NOT ISBLANK(E) && E < T, "#B42318", IF(NOT ISBLANK(E) && E <= T + 30, "#B54708", "#067647"))
 				```
 			isHidden
 			displayFolder: Compliance
+
+		/// Footnote: which data the page shows, and how much of it is test data.
+		measure 'Data note' = ```
+				VAR Picked = IF(ISFILTERED('Data source'[Kind]) && HASONEVALUE('Data source'[Kind]), VALUES('Data source'[Kind]))
+				VAR TB = CALCULATE(COUNTROWS(AvenueBookings), REMOVEFILTERS('Data source'), AvenueBookings[DataKind] = "Test data")
+				VAR AB = CALCULATE(COUNTROWS(AvenueBookings), REMOVEFILTERS('Data source'))
+				VAR TM = CALCULATE(COUNTROWS(AvenueMembers), AvenueMembers[DataKind] = "Test data")
+				VAR AM = COUNTROWS(AvenueMembers)
+				RETURN SWITCH(Picked,
+					"Live data", "Live data only: test bookings and test members are hidden.",
+					"Test data", "Test data only: demo-, gaptest- and internal test accounts.",
+					"Live and test data: " & FORMAT(TB + 0, "#,0") & " of " & FORMAT(AB + 0, "#,0") & " bookings and " & FORMAT(TM + 0, "#,0") & " of " & FORMAT(AM + 0, "#,0") & " members are test data. Pick Live data to hide them.")
+				```
+			displayFolder: Helpers
 
 		/// Report wordmark: an SVG image (data URI) shown in a table image cell on the Welcome page. The CSS animation (word rises, underline draws, dot pops) plays only if the service animates SVG images; otherwise the final state shows.
 		measure 'Avenue wordmark' = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='880' height='200' viewBox='0 0 880 200'><style>.w{font-family:'Segoe UI Semibold','Segoe UI',Helvetica,Arial,sans-serif;font-weight:600;font-size:112px;letter-spacing:6px;fill:%230F172A;animation:rise .9s cubic-bezier(.2,.7,.2,1) both}.u{stroke:%232563EB;stroke-width:8;stroke-linecap:round;stroke-dasharray:300;animation:draw .8s .7s ease-out both}.d{fill:%232563EB;animation:pop .5s 1.3s ease-out both;transform-origin:676px 58px}@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}@keyframes draw{from{stroke-dashoffset:300}to{stroke-dashoffset:0}}@keyframes pop{0%25{transform:scale(0)}70%25{transform:scale(1.25)}100%25{transform:scale(1)}}</style><text class='w' x='440' y='132' text-anchor='middle'>Avenue</text><path class='u' d='M290 168 H590'/><circle class='d' cx='676' cy='58' r='9'/></svg>"
 			dataCategory: ImageUrl
 			displayFolder: Helpers
+
+		/// Monthly recurring revenue for this month so far (to today, Eastern); point-in-time KPIs are measured today.
+		measure 'Monthly recurring revenue now' = ```
+				VAR T = [Today (ET)]
+				RETURN CALCULATE([Monthly recurring revenue], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				```
+			formatString: $#,0
+			displayFolder: Cards
+
+		/// Monthly recurring revenue this month so far vs the same days last month (point-in-time KPIs: today vs the same day last month).
+		measure 'Monthly recurring revenue vs a month ago' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Monthly recurring revenue], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Monthly recurring revenue], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "$#,0") & " vs a month ago"
+				```
+			displayFolder: Cards
+
+		/// Helper: green when the change is good, red when bad, grey when flat.
+		measure 'Monthly recurring revenue vs a month ago colour' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Monthly recurring revenue], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Monthly recurring revenue], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085"))
+				```
+			isHidden
+			displayFolder: Cards
+
+		/// Active members for this month so far (to today, Eastern); point-in-time KPIs are measured today.
+		measure 'Active members now' = ```
+				VAR T = [Today (ET)]
+				RETURN CALCULATE([Active members], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				```
+			formatString: #,0
+			displayFolder: Cards
+
+		/// Active members this month so far vs the same days last month (point-in-time KPIs: today vs the same day last month).
+		measure 'Active members vs a month ago' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Active members], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Active members], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "#,0") & " vs a month ago"
+				```
+			displayFolder: Cards
+
+		/// Helper: green when the change is good, red when bad, grey when flat.
+		measure 'Active members vs a month ago colour' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Active members], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Active members], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085"))
+				```
+			isHidden
+			displayFolder: Cards
+
+		/// Booked hours for this month so far (to today, Eastern); point-in-time KPIs are measured today.
+		measure 'Booked hours now' = ```
+				VAR T = [Today (ET)]
+				RETURN CALCULATE([Booked hours], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				```
+			formatString: #,0.0 "h"
+			displayFolder: Cards
+
+		/// Booked hours this month so far vs the same days last month (point-in-time KPIs: today vs the same day last month).
+		measure 'Booked hours vs a month ago' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Booked hours], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Booked hours], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "#,0.0") & " h" & " vs a month ago"
+				```
+			displayFolder: Cards
+
+		/// Helper: green when the change is good, red when bad, grey when flat.
+		measure 'Booked hours vs a month ago colour' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Booked hours], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Booked hours], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085"))
+				```
+			isHidden
+			displayFolder: Cards
+
+		/// Kitchen occupancy for this month so far (to today, Eastern); point-in-time KPIs are measured today.
+		measure 'Kitchen occupancy now' = ```
+				VAR T = [Today (ET)]
+				RETURN CALCULATE([Kitchen occupancy], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				```
+			formatString: 0.0%
+			displayFolder: Cards
+
+		/// Kitchen occupancy this month so far vs the same days last month (point-in-time KPIs: today vs the same day last month).
+		measure 'Kitchen occupancy vs a month ago' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Kitchen occupancy], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Kitchen occupancy], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "No figure a month ago", IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D) * 100, "#,0.0") & " pts" & " vs a month ago")
+				```
+			displayFolder: Cards
+
+		/// Helper: green when the change is good, red when bad, grey when flat.
+		measure 'Kitchen occupancy vs a month ago colour' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Kitchen occupancy], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Kitchen occupancy], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "#667085", IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085")))
+				```
+			isHidden
+			displayFolder: Cards
+
+		/// Extra-hour revenue for this month so far (to today, Eastern); point-in-time KPIs are measured today.
+		measure 'Extra-hour revenue now' = ```
+				VAR T = [Today (ET)]
+				RETURN CALCULATE([Extra-hour revenue], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				```
+			formatString: $#,0
+			displayFolder: Cards
+
+		/// Extra-hour revenue this month so far vs the same days last month (point-in-time KPIs: today vs the same day last month).
+		measure 'Extra-hour revenue vs a month ago' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Extra-hour revenue], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Extra-hour revenue], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "$#,0") & " vs a month ago"
+				```
+			displayFolder: Cards
+
+		/// Helper: green when the change is good, red when bad, grey when flat.
+		measure 'Extra-hour revenue vs a month ago colour' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Extra-hour revenue], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Extra-hour revenue], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085"))
+				```
+			isHidden
+			displayFolder: Cards
+
+		/// Paid amount for this month so far (to today, Eastern); point-in-time KPIs are measured today.
+		measure 'Paid amount now' = ```
+				VAR T = [Today (ET)]
+				RETURN CALCULATE([Paid amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				```
+			formatString: $#,0
+			displayFolder: Cards
+
+		/// Paid amount this month so far vs the same days last month (point-in-time KPIs: today vs the same day last month).
+		measure 'Paid amount vs a month ago' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Paid amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Paid amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "$#,0") & " vs a month ago"
+				```
+			displayFolder: Cards
+
+		/// Helper: green when the change is good, red when bad, grey when flat.
+		measure 'Paid amount vs a month ago colour' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Paid amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Paid amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085"))
+				```
+			isHidden
+			displayFolder: Cards
+
+		/// Outstanding amount for this month so far (to today, Eastern); point-in-time KPIs are measured today.
+		measure 'Outstanding amount now' = ```
+				VAR T = [Today (ET)]
+				RETURN CALCULATE([Outstanding amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				```
+			formatString: $#,0
+			displayFolder: Cards
+
+		/// Outstanding amount this month so far vs the same days last month (point-in-time KPIs: today vs the same day last month).
+		measure 'Outstanding amount vs a month ago' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Outstanding amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Outstanding amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "$#,0") & " vs a month ago"
+				```
+			displayFolder: Cards
+
+		/// Helper: green when the change is good, red when bad, grey when flat.
+		measure 'Outstanding amount vs a month ago colour' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Outstanding amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Outstanding amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D < 0, "#067647", IF(D > 0, "#B42318", "#667085"))
+				```
+			isHidden
+			displayFolder: Cards
+
+		/// New members for this month so far (to today, Eastern); point-in-time KPIs are measured today.
+		measure 'New members now' = ```
+				VAR T = [Today (ET)]
+				RETURN CALCULATE([New members], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				```
+			formatString: #,0
+			displayFolder: Cards
+
+		/// New members this month so far vs the same days last month (point-in-time KPIs: today vs the same day last month).
+		measure 'New members vs a month ago' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([New members], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([New members], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "#,0") & " vs a month ago"
+				```
+			displayFolder: Cards
+
+		/// Helper: green when the change is good, red when bad, grey when flat.
+		measure 'New members vs a month ago colour' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([New members], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([New members], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085"))
+				```
+			isHidden
+			displayFolder: Cards
+
+		/// Adoption % for this month so far (to today, Eastern); point-in-time KPIs are measured today.
+		measure 'Adoption % now' = ```
+				VAR T = [Today (ET)]
+				RETURN CALCULATE([Adoption %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				```
+			formatString: 0.0%
+			displayFolder: Cards
+
+		/// Adoption % this month so far vs the same days last month (point-in-time KPIs: today vs the same day last month).
+		measure 'Adoption % vs a month ago' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Adoption %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Adoption %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "No figure a month ago", IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D) * 100, "#,0.0") & " pts" & " vs a month ago")
+				```
+			displayFolder: Cards
+
+		/// Helper: green when the change is good, red when bad, grey when flat.
+		measure 'Adoption % vs a month ago colour' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Adoption %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Adoption %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "#667085", IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085")))
+				```
+			isHidden
+			displayFolder: Cards
+
+		/// Plan hours used % for this month so far (to today, Eastern); point-in-time KPIs are measured today.
+		measure 'Plan hours used % now' = ```
+				VAR T = [Today (ET)]
+				RETURN CALCULATE([Plan hours used %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				```
+			formatString: 0.0%
+			displayFolder: Cards
+
+		/// Plan hours used % this month so far vs the same days last month (point-in-time KPIs: today vs the same day last month).
+		measure 'Plan hours used % vs a month ago' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Plan hours used %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Plan hours used %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "No figure a month ago", IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D) * 100, "#,0.0") & " pts" & " vs a month ago")
+				```
+			displayFolder: Cards
+
+		/// Helper: green when the change is good, red when bad, grey when flat.
+		measure 'Plan hours used % vs a month ago colour' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Plan hours used %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Plan hours used %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "#667085", IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085")))
+				```
+			isHidden
+			displayFolder: Cards
+
+		/// Booking requests for this month so far (to today, Eastern); point-in-time KPIs are measured today.
+		measure 'Booking requests now' = ```
+				VAR T = [Today (ET)]
+				RETURN CALCULATE([Booking requests], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				```
+			formatString: #,0
+			displayFolder: Cards
+
+		/// Booking requests this month so far vs the same days last month (point-in-time KPIs: today vs the same day last month).
+		measure 'Booking requests vs a month ago' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Booking requests], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Booking requests], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "#,0") & " vs a month ago"
+				```
+			displayFolder: Cards
+
+		/// Helper: green when the change is good, red when bad, grey when flat.
+		measure 'Booking requests vs a month ago colour' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Booking requests], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Booking requests], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085"))
+				```
+			isHidden
+			displayFolder: Cards
+
+		/// Approval rate for this month so far (to today, Eastern); point-in-time KPIs are measured today.
+		measure 'Approval rate now' = ```
+				VAR T = [Today (ET)]
+				RETURN CALCULATE([Approval rate], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				```
+			formatString: 0.0%
+			displayFolder: Cards
+
+		/// Approval rate this month so far vs the same days last month (point-in-time KPIs: today vs the same day last month).
+		measure 'Approval rate vs a month ago' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Approval rate], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Approval rate], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "No figure a month ago", IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D) * 100, "#,0.0") & " pts" & " vs a month ago")
+				```
+			displayFolder: Cards
+
+		/// Helper: green when the change is good, red when bad, grey when flat.
+		measure 'Approval rate vs a month ago colour' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Approval rate], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Approval rate], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "#667085", IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085")))
+				```
+			isHidden
+			displayFolder: Cards
+
+		/// Missed check-in rate for this month so far (to today, Eastern); point-in-time KPIs are measured today.
+		measure 'Missed check-in rate now' = ```
+				VAR T = [Today (ET)]
+				RETURN CALCULATE([Missed check-in rate], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				```
+			formatString: 0.0%
+			displayFolder: Cards
+
+		/// Missed check-in rate this month so far vs the same days last month (point-in-time KPIs: today vs the same day last month).
+		measure 'Missed check-in rate vs a month ago' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Missed check-in rate], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Missed check-in rate], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "No figure a month ago", IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D) * 100, "#,0.0") & " pts" & " vs a month ago")
+				```
+			displayFolder: Cards
+
+		/// Helper: green when the change is good, red when bad, grey when flat.
+		measure 'Missed check-in rate vs a month ago colour' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Missed check-in rate], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Missed check-in rate], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "#667085", IF(D < 0, "#067647", IF(D > 0, "#B42318", "#667085")))
+				```
+			isHidden
+			displayFolder: Cards
+
+		/// Check-in completion for this month so far (to today, Eastern); point-in-time KPIs are measured today.
+		measure 'Check-in completion now' = ```
+				VAR T = [Today (ET)]
+				RETURN CALCULATE([Check-in completion], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				```
+			formatString: 0.0%
+			displayFolder: Cards
+
+		/// Check-in completion this month so far vs the same days last month (point-in-time KPIs: today vs the same day last month).
+		measure 'Check-in completion vs a month ago' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Check-in completion], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Check-in completion], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "No figure a month ago", IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D) * 100, "#,0.0") & " pts" & " vs a month ago")
+				```
+			displayFolder: Cards
+
+		/// Helper: green when the change is good, red when bad, grey when flat.
+		measure 'Check-in completion vs a month ago colour' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Check-in completion], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Check-in completion], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "#667085", IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085")))
+				```
+			isHidden
+			displayFolder: Cards
+
+		/// Members blocked for this month so far (to today, Eastern); point-in-time KPIs are measured today.
+		measure 'Members blocked now' = ```
+				VAR T = [Today (ET)]
+				RETURN CALCULATE([Members blocked], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				```
+			formatString: #,0
+			displayFolder: Cards
+
+		/// Members blocked this month so far vs the same days last month (point-in-time KPIs: today vs the same day last month).
+		measure 'Members blocked vs a month ago' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Members blocked], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Members blocked], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "#,0") & " vs a month ago"
+				```
+			displayFolder: Cards
+
+		/// Helper: green when the change is good, red when bad, grey when flat.
+		measure 'Members blocked vs a month ago colour' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Members blocked], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Members blocked], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D < 0, "#067647", IF(D > 0, "#B42318", "#667085"))
+				```
+			isHidden
+			displayFolder: Cards
+
+		/// Compliant members % for this month so far (to today, Eastern); point-in-time KPIs are measured today.
+		measure 'Compliant members % now' = ```
+				VAR T = [Today (ET)]
+				RETURN CALCULATE([Compliant members %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				```
+			formatString: 0.0%
+			displayFolder: Cards
+
+		/// Compliant members % this month so far vs the same days last month (point-in-time KPIs: today vs the same day last month).
+		measure 'Compliant members % vs a month ago' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Compliant members %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Compliant members %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "No figure a month ago", IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D) * 100, "#,0.0") & " pts" & " vs a month ago")
+				```
+			displayFolder: Cards
+
+		/// Helper: green when the change is good, red when bad, grey when flat.
+		measure 'Compliant members % vs a month ago colour' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Compliant members %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Compliant members %], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "#667085", IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085")))
+				```
+			isHidden
+			displayFolder: Cards
+
+		/// Documents expired for this month so far (to today, Eastern); point-in-time KPIs are measured today.
+		measure 'Documents expired now' = ```
+				VAR T = [Today (ET)]
+				RETURN CALCULATE([Documents expired], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				```
+			formatString: #,0
+			displayFolder: Cards
+
+		/// Documents expired this month so far vs the same days last month (point-in-time KPIs: today vs the same day last month).
+		measure 'Documents expired vs a month ago' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Documents expired], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Documents expired], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "#,0") & " vs a month ago"
+				```
+			displayFolder: Cards
+
+		/// Helper: green when the change is good, red when bad, grey when flat.
+		measure 'Documents expired vs a month ago colour' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Documents expired], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Documents expired], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D < 0, "#067647", IF(D > 0, "#B42318", "#667085"))
+				```
+			isHidden
+			displayFolder: Cards
+
+		/// Documents expiring in 30 days for this month so far (to today, Eastern); point-in-time KPIs are measured today.
+		measure 'Documents expiring in 30 days now' = ```
+				VAR T = [Today (ET)]
+				RETURN CALCULATE([Documents expiring in 30 days], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				```
+			formatString: #,0
+			displayFolder: Cards
+
+		/// Documents expiring in 30 days this month so far vs the same days last month (point-in-time KPIs: today vs the same day last month).
+		measure 'Documents expiring in 30 days vs a month ago' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Documents expiring in 30 days], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Documents expiring in 30 days], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "#,0") & " vs a month ago"
+				```
+			displayFolder: Cards
+
+		/// Helper: green when the change is good, red when bad, grey when flat.
+		measure 'Documents expiring in 30 days vs a month ago colour' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Documents expiring in 30 days], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Documents expiring in 30 days], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D < 0, "#067647", IF(D > 0, "#B42318", "#667085"))
+				```
+			isHidden
+			displayFolder: Cards
+
+		/// Invoiced amount for this month so far (to today, Eastern); point-in-time KPIs are measured today.
+		measure 'Invoiced amount now' = ```
+				VAR T = [Today (ET)]
+				RETURN CALCULATE([Invoiced amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				```
+			formatString: $#,0
+			displayFolder: Cards
+
+		/// Invoiced amount this month so far vs the same days last month (point-in-time KPIs: today vs the same day last month).
+		measure 'Invoiced amount vs a month ago' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Invoiced amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Invoiced amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● ")) & FORMAT(ABS(D), "$#,0") & " vs a month ago"
+				```
+			displayFolder: Cards
+
+		/// Helper: green when the change is good, red when bad, grey when flat.
+		measure 'Invoiced amount vs a month ago colour' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				VAR Cur = CALCULATE([Invoiced amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				VAR Prev = CALCULATE([Invoiced amount], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				VAR D = Cur + 0 - (Prev + 0)
+				RETURN IF(D > 0, "#067647", IF(D < 0, "#B42318", "#667085"))
+				```
+			isHidden
+			displayFolder: Cards
+
+		/// The KPI named on the KPI list row, in the current filter context.
+		measure 'KPI value' = ```
+				SWITCH(SELECTEDVALUE('KPI list'[KPI]),
+					"Recurring revenue a month", [Monthly recurring revenue],
+					"Revenue per member", [Revenue per member],
+					"Extra-hour revenue", [Extra-hour revenue],
+					"Joining fees due", [Joining fees due],
+					"Invoiced", [Invoiced amount],
+					"Collected", [Paid amount],
+					"Still to collect", [Outstanding amount],
+					"Collection rate", [Collection rate],
+					"Storage income a month", [Storage income a month],
+					"Event quotes open", [Event quotes open],
+					"Event requests open", [Event requests open],
+					"Active members", [Active members],
+					"New members", [New members],
+					"Net member growth", [Net member growth],
+					"Members who left", [Members who left],
+					"Being onboarded", [Members being onboarded],
+					"Applicants in pipeline", [Applicants in pipeline],
+					"Members who booked", [Adoption %],
+					"Hours booked", [Booked hours],
+					"Kitchen occupancy", [Kitchen occupancy],
+					"Hours used", [Hours used],
+					"Plan hours used", [Plan hours used %],
+					"Members over their plan", [Members over their plan],
+					"Members using under 25%", [Members under a quarter of plan],
+					"Equipment hours", [Equipment hours],
+					"Equipment in use", [Equipment in use %],
+					"Booking requests", [Booking requests],
+					"Approval rate", [Approval rate],
+					"Time to decide", [Average time to decide (min)],
+					"Declined", [Declined bookings],
+					"Cancellations", [Cancellations],
+					"Cancellation rate", [Cancellation rate],
+					"Missed check-ins", [Missed check-ins],
+					"Missed check-in rate", [Missed check-in rate],
+					"Check-in completion", [Check-in completion],
+					"Check-in pass rate", [Check-in pass rate],
+					"Critical check-in fails", [Check-ins with a critical fail],
+					"Members blocked", [Members blocked],
+					"Members fully compliant", [Compliant members %],
+					"Documents expired", [Documents expired],
+					"Expiring within 30 days", [Documents expiring in 30 days],
+					"Documents current", [Documents current])
+				```
+			formatString: #,0.00
+			isHidden
+			displayFolder: Scorecard
+
+		/// KPI value for this month so far.
+		measure 'KPI value now' = ```
+				VAR T = [Today (ET)]
+				RETURN CALCULATE([KPI value], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(T), MONTH(T), 1), T))
+				```
+			formatString: #,0.00
+			isHidden
+			displayFolder: Scorecard
+
+		/// KPI value for the same days last month.
+		measure 'KPI value a month ago' = ```
+				VAR T = [Today (ET)]
+				VAR P = EDATE(T, -1)
+				RETURN CALCULATE([KPI value], REMOVEFILTERS('Date'), DATESBETWEEN('Date'[Date], DATE(YEAR(P), MONTH(P), 1), P))
+				```
+			formatString: #,0.00
+			isHidden
+			displayFolder: Scorecard
+
+		/// This month so far (point-in-time KPIs: today), formatted.
+		measure 'KPI now' = ```
+				VAR U = SELECTEDVALUE('KPI list'[Unit])
+				VAR V = [KPI value now]
+				RETURN IF(HASONEVALUE('KPI list'[KPI]), SWITCH(U, "money", FORMAT(V + 0, "$#,0"), "count", FORMAT(V + 0, "#,0"), "hours", FORMAT(V + 0, "#,0.0") & " h", "pct", IF(ISBLANK(V), "n/a", FORMAT(V, "0.0%")), "min", IF(ISBLANK(V), "n/a", FORMAT(V, "#,0.0") & " min")))
+				```
+			displayFolder: Scorecard
+
+		/// Same days last month (point-in-time KPIs: the same day last month), formatted.
+		measure 'KPI a month ago' = ```
+				VAR U = SELECTEDVALUE('KPI list'[Unit])
+				VAR V = [KPI value a month ago]
+				RETURN IF(HASONEVALUE('KPI list'[KPI]), SWITCH(U, "money", FORMAT(V + 0, "$#,0"), "count", FORMAT(V + 0, "#,0"), "hours", FORMAT(V + 0, "#,0.0") & " h", "pct", IF(ISBLANK(V), "n/a", FORMAT(V, "0.0%")), "min", IF(ISBLANK(V), "n/a", FORMAT(V, "#,0.0") & " min")))
+				```
+			displayFolder: Scorecard
+
+		/// Change from a month ago, with an arrow.
+		measure 'KPI change' = ```
+				VAR U = SELECTEDVALUE('KPI list'[Unit])
+				VAR C = [KPI value now]
+				VAR P = [KPI value a month ago]
+				VAR D = C + 0 - (P + 0)
+				VAR Arrow = IF(D > 0, "▲ ", IF(D < 0, "▼ ", "● "))
+				RETURN IF(HASONEVALUE('KPI list'[KPI]), SWITCH(U,
+					"money", Arrow & FORMAT(ABS(D), "$#,0"),
+					"count", Arrow & FORMAT(ABS(D), "#,0"),
+					"hours", Arrow & FORMAT(ABS(D), "#,0.0") & " h",
+					"pct", IF(ISBLANK(C) || ISBLANK(P), "n/a", Arrow & FORMAT(ABS(D) * 100, "#,0.0") & " pts"),
+					"min", IF(ISBLANK(C) || ISBLANK(P), "n/a", Arrow & FORMAT(ABS(D), "#,0.0") & " min")))
+				```
+			displayFolder: Scorecard
+
+		/// Helper: green when the change is good for the business, red when bad, grey otherwise.
+		measure 'KPI change colour' = ```
+				VAR U = SELECTEDVALUE('KPI list'[Unit])
+				VAR C = [KPI value now]
+				VAR P = [KPI value a month ago]
+				VAR D = C + 0 - P
+				VAR B = SELECTEDVALUE('KPI list'[Better])
+				RETURN IF((U IN {"pct", "min"}) && (ISBLANK(C) || ISBLANK(P)), "#667085",
+					IF((D > 0 && B = "Higher") || (D < 0 && B = "Lower"), "#067647",
+					IF((D < 0 && B = "Higher") || (D > 0 && B = "Lower"), "#B42318", "#667085")))
+				```
+			isHidden
+			displayFolder: Scorecard
 
 		column Placeholder
 			dataType: string
@@ -365,6 +1236,108 @@ createOrReplace
 			mode: import
 			source = ```
 					#table(type table [Placeholder = text], {})
+					```
+
+	/// One row per KPI on the Scorecard page (generated by powerbi/measures.py from KPIS). Definitions: powerbi/KPI_SPEC.md.
+	table 'KPI list'
+
+		column Order
+			dataType: int64
+			formatString: 0
+			isHidden
+			summarizeBy: none
+			sourceColumn: Order
+
+		column Section
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Section
+
+		column KPI
+			dataType: string
+			sortByColumn: Order
+			summarizeBy: none
+			sourceColumn: KPI
+
+		column Meaning
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Meaning
+
+		column Unit
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: Unit
+
+		column Better
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: Better
+
+		partition 'KPI list' = m
+			mode: import
+			source = ```
+					#table(type table [Order = Int64.Type, Section = text, KPI = text, Meaning = text, Unit = text, Better = text], {
+						{1, "Revenue", "Recurring revenue a month", "Monthly plan price (bank price) of every active member.", "money", "Higher"},
+						{2, "Revenue", "Revenue per member", "Recurring revenue divided by active members on a plan.", "money", "Higher"},
+						{3, "Revenue", "Extra-hour revenue", "Hours used above each plan, at the plan rate. Not yet invoiced.", "money", "Higher"},
+						{4, "Revenue", "Joining fees due", "New members times the $500 annual admin and technology fee.", "money", "Higher"},
+						{5, "Revenue", "Invoiced", "Stripe invoices raised, not draft or void, by invoice date.", "money", "Higher"},
+						{6, "Revenue", "Collected", "Money received on those invoices.", "money", "Higher"},
+						{7, "Revenue", "Still to collect", "Open invoices not yet paid.", "money", "Lower"},
+						{8, "Revenue", "Collection rate", "Collected as a share of invoiced.", "pct", "Higher"},
+						{9, "Revenue", "Storage income a month", "Monthly amount of approved storage rentals.", "money", "Higher"},
+						{10, "Revenue", "Event quotes open", "Quoted value of private-event requests not yet invoiced.", "money", "Higher"},
+						{11, "Revenue", "Event requests open", "Private-event requests requested or approved, not invoiced.", "count", "Higher"},
+						{12, "Members", "Active members", "Members whose status is Active and who had joined by the date.", "count", "Higher"},
+						{13, "Members", "New members", "Members added to Avenue in the period.", "count", "Higher"},
+						{14, "Members", "Net member growth", "Active members now minus active members one month earlier.", "count", "Higher"},
+						{15, "Members", "Members who left", "Members set to Inactive. The date they left is not recorded.", "count", "Lower"},
+						{16, "Members", "Being onboarded", "Members invited, paid or onboarding, not active yet.", "count", "Higher"},
+						{17, "Members", "Applicants in pipeline", "Applications in progress that are not active members yet.", "count", "Higher"},
+						{18, "Members", "Members who booked", "Active members with an approved booking in the period.", "pct", "Higher"},
+						{19, "Utilisation", "Hours booked", "Length of approved bookings. Booked, not attended, hours.", "hours", "Higher"},
+						{20, "Utilisation", "Kitchen occupancy", "Hours booked / (2 companies x 24 h x days so far).", "pct", "Higher"},
+						{21, "Utilisation", "Hours used", "Hours charged to plans in the hours ledger, after credits.", "hours", "Higher"},
+						{22, "Utilisation", "Plan hours used", "Hours used by members on a plan / hours in their plans.", "pct", "Higher"},
+						{23, "Utilisation", "Members over their plan", "Members who used more hours than their plan in the month.", "count", "Neutral"},
+						{24, "Utilisation", "Members using under 25%", "Members who used under a quarter of their plan hours in the month.", "count", "Lower"},
+						{25, "Utilisation", "Equipment hours", "Hours of approved bookings that list each piece of equipment.", "hours", "Higher"},
+						{26, "Utilisation", "Equipment in use", "Equipment hours / (active items x 24 h x days so far).", "pct", "Higher"},
+						{27, "Bookings", "Booking requests", "Every booking request, by the date the booking starts.", "count", "Higher"},
+						{28, "Bookings", "Approval rate", "Requests not declined, as a share of decided requests.", "pct", "Higher"},
+						{29, "Bookings", "Time to decide", "Average minutes from request to decision, where both are recorded.", "min", "Lower"},
+						{30, "Bookings", "Declined", "Requests declined by staff or by the rules.", "count", "Lower"},
+						{31, "Bookings", "Cancellations", "Bookings cancelled, with or without hours returned.", "count", "Lower"},
+						{32, "Bookings", "Cancellation rate", "Cancellations as a share of booking requests.", "pct", "Lower"},
+						{33, "Bookings", "Missed check-ins", "Approved bookings flagged for no entry check-in in time.", "count", "Lower"},
+						{34, "Bookings", "Missed check-in rate", "Missed check-ins / approved bookings that have started.", "pct", "Lower"},
+						{35, "Bookings", "Check-in completion", "Started approved bookings that have an entry check-in.", "pct", "Higher"},
+						{36, "Bookings", "Check-in pass rate", "Check-ins where every answer passed.", "pct", "Higher"},
+						{37, "Bookings", "Critical check-in fails", "Check-ins with a No on a critical question.", "count", "Lower"},
+						{38, "Compliance", "Members blocked", "Active members with an expired document. They cannot book.", "count", "Lower"},
+						{39, "Compliance", "Members fully compliant", "Active members with no expired document.", "pct", "Higher"},
+						{40, "Compliance", "Documents expired", "Live documents past their expiry date.", "count", "Lower"},
+						{41, "Compliance", "Expiring within 30 days", "Live documents that expire in the next 30 days.", "count", "Lower"},
+						{42, "Compliance", "Documents current", "Live documents valid for more than 30 days.", "count", "Higher"}
+					})
+					```
+
+	/// Live data / Test data: the 'Data shown' slicer on every page. Fact tables relate to it through their DataKind column;
+	/// member measures apply it with TREATAS (a relationship to AvenueMembers would make the filter paths ambiguous).
+	table 'Data source'
+
+		column Kind
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Kind
+
+		partition 'Data source' = m
+			mode: import
+			source = ```
+					#table(type table [Kind = text], {{"Live data"}, {"Test data"}})
 					```
 
 	table Date
@@ -549,10 +1522,18 @@ createOrReplace
 			summarizeBy: none
 			sourceColumn: ApprovalWaitHours
 
-		column IsDemo
+		/// True when the missed check-in flow stamped MissedCheckInAt (no entry check-in within the grace time).
+		column MissedCheckIn
 			dataType: boolean
 			summarizeBy: none
-			sourceColumn: IsDemo
+			sourceColumn: MissedCheckIn
+
+		/// "Test data" or "Live data" (see expression IsTestMember); relates to 'Data source'[Kind].
+		column DataKind
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: DataKind
 
 		partition AvenueBookings = m
 			mode: import
@@ -560,10 +1541,11 @@ createOrReplace
 					let
 						Source = SharePoint.Tables("https://bstreethq.sharepoint.com/sites/Avenue", [Implementation = "2.0", ViewMode = "All"]),
 						T = Source{[Title = "AvenueBookings"]}[Items],
-						Kept = Table.SelectColumns(T, {"Title", "BookingId", "MemberId", "Space", "Status", "PeopleCount", "StartUtc", "EndUtc", "RequestedAt", "DecidedAt"}, MissingField.UseNull),
+						Kept = Table.SelectColumns(T, {"Title", "BookingId", "MemberId", "Space", "Status", "PeopleCount", "StartUtc", "EndUtc", "RequestedAt", "DecidedAt", "MissedCheckInAt"}, MissingField.UseNull),
 						AddDuration = Table.AddColumn(Kept, "DurationHours", each try Duration.TotalHours(DateTimeZone.From([EndUtc]) - DateTimeZone.From([StartUtc])) otherwise null, type number),
 						AddWait = Table.AddColumn(AddDuration, "ApprovalWaitHours", each try Duration.TotalHours(DateTimeZone.From([DecidedAt]) - DateTimeZone.From([RequestedAt])) otherwise null, type number),
-						AddDemo = Table.AddColumn(AddWait, "IsDemo", each IsTestId([Title]) or IsTestId([BookingId]), type logical),
+						AddMissed = Table.AddColumn(AddWait, "MissedCheckIn", each [MissedCheckInAt] <> null, type logical),
+						AddDemo = Table.AddColumn(AddMissed, "DataKind", each if IsTestId([Title]) or IsTestId([BookingId]) or IsTestMember([MemberId]) then "Test data" else "Live data", type text),
 						Local = Table.TransformColumns(AddDemo, {{"StartUtc", ToEastern}, {"EndUtc", ToEastern}, {"RequestedAt", ToEastern}, {"DecidedAt", ToEastern}}),
 						Renamed = Table.RenameColumns(Local, {{"StartUtc", "StartLocal"}, {"EndUtc", "EndLocal"}, {"RequestedAt", "RequestedLocal"}, {"DecidedAt", "DecidedLocal"}}),
 						Keys = Table.TransformColumns(Renamed, {{"BookingId", NormKey}, {"MemberId", NormKey}}),
@@ -576,7 +1558,7 @@ createOrReplace
 						Rows = Table.SelectRows(AddMonth, each [BookingId] <> null and [BookingId] <> ""),
 						Unique = Table.Distinct(Rows, {"BookingId"}),
 						Typed = Table.TransformColumnTypes(Unique, {{"BookingId", type text}, {"MemberKey", type text}, {"Space", type text}, {"Status", type text}, {"PeopleCount", Int64.Type}, {"StartLocal", type datetime}, {"EndLocal", type datetime}, {"RequestedLocal", type datetime}, {"DecidedLocal", type datetime}}),
-						Result = Table.SelectColumns(Typed, {"BookingId", "MemberKey", "Space", "Status", "PeopleCount", "StartLocal", "EndLocal", "StartDate", "StartHour", "Weekday", "WeekdayNo", "MonthKey", "DurationHours", "RequestedLocal", "DecidedLocal", "ApprovalWaitHours", "IsDemo"})
+						Result = Table.SelectColumns(Typed, {"BookingId", "MemberKey", "Space", "Status", "PeopleCount", "StartLocal", "EndLocal", "StartDate", "StartHour", "Weekday", "WeekdayNo", "MonthKey", "DurationHours", "RequestedLocal", "DecidedLocal", "ApprovalWaitHours", "MissedCheckIn", "DataKind"})
 					in
 						Result
 					```
@@ -657,6 +1639,13 @@ createOrReplace
 			summarizeBy: none
 			sourceColumn: Reason
 
+		/// "Test data" or "Live data" (see expression IsTestMember); relates to 'Data source'[Kind].
+		column DataKind
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: DataKind
+
 		partition AvenueHoursLedger = m
 			mode: import
 			source = ```
@@ -664,11 +1653,12 @@ createOrReplace
 						Source = SharePoint.Tables("https://bstreethq.sharepoint.com/sites/Avenue", [Implementation = "2.0", ViewMode = "All"]),
 						T = Source{[Title = "AvenueHoursLedger"]}[Items],
 						Kept = Table.SelectColumns(T, {"EntryId", "MemberId", "BookingId", "Period", "Hours", "Reason"}, MissingField.UseNull),
-						Keys = Table.TransformColumns(Kept, {{"MemberId", NormKey}, {"BookingId", NormKey}}),
+						AddKind = Table.AddColumn(Kept, "DataKind", each if IsTestMember([MemberId]) or IsTestId([BookingId]) then "Test data" else "Live data", type text),
+						Keys = Table.TransformColumns(AddKind, {{"MemberId", NormKey}, {"BookingId", NormKey}}),
 						Named = Table.RenameColumns(Keys, {{"MemberId", "MemberKey"}}),
 						AddDate = Table.AddColumn(Named, "PeriodDate", each try #date(Number.From(Text.Start([Period], 4)), Number.From(Text.Middle([Period], 5, 2)), 1) otherwise null, type date),
 						Typed = Table.TransformColumnTypes(AddDate, {{"EntryId", type text}, {"MemberKey", type text}, {"BookingId", type text}, {"Period", type text}, {"Hours", type number}, {"Reason", type text}}),
-						Result = Table.SelectColumns(Typed, {"EntryId", "MemberKey", "BookingId", "Period", "PeriodDate", "Hours", "Reason"})
+						Result = Table.SelectColumns(Typed, {"EntryId", "MemberKey", "BookingId", "Period", "PeriodDate", "Hours", "Reason", "DataKind"})
 					in
 						Result
 					```
@@ -728,10 +1718,11 @@ createOrReplace
 			summarizeBy: none
 			sourceColumn: JoinedDate
 
-		column IsDemo
-			dataType: boolean
+		/// "Test data" or "Live data" (see expression IsTestMember); member measures apply the Data shown slicer to it with TREATAS.
+		column DataKind
+			dataType: string
 			summarizeBy: none
-			sourceColumn: IsDemo
+			sourceColumn: DataKind
 
 		partition AvenueMembers = m
 			mode: import
@@ -740,7 +1731,7 @@ createOrReplace
 						Source = SharePoint.Tables("https://bstreethq.sharepoint.com/sites/Avenue", [Implementation = "2.0", ViewMode = "All"]),
 						T = Source{[Title = "AvenueMembers"]}[Items],
 						Kept = Table.SelectColumns(T, {"Title", "MemberId", "BusinessName", "PlanId", "Status", "PaymentStatus", "PayMethod", "Mobile", "CompanyType", "Created"}, MissingField.UseNull),
-						AddDemo = Table.AddColumn(Kept, "IsDemo", each IsTestId([Title]) or IsTestId([MemberId]), type logical),
+						AddDemo = Table.AddColumn(Kept, "DataKind", each if IsTestId([Title]) or IsTestMember([MemberId]) then "Test data" else "Live data", type text),
 						AddJoined = Table.AddColumn(AddDemo, "JoinedDate", each if [Created] = null then null else DateTime.Date(ToEastern([Created])), type date),
 						Keys = Table.TransformColumns(AddJoined, {{"MemberId", NormKey}, {"PlanId", NormKey}}),
 						Named = Table.RenameColumns(Keys, {{"MemberId", "MemberKey"}}),
@@ -748,7 +1739,7 @@ createOrReplace
 						Unique = Table.Distinct(Rows, {"MemberKey"}),
 						AddName = Table.AddColumn(Unique, "MemberName", each if [BusinessName] = null or Text.Trim(Text.From([BusinessName])) = "" then [MemberKey] else Text.Trim(Text.From([BusinessName])), type text),
 						Typed = Table.TransformColumnTypes(AddName, {{"MemberKey", type text}, {"BusinessName", type text}, {"PlanId", type text}, {"Status", type text}, {"PaymentStatus", type text}, {"PayMethod", type text}, {"Mobile", type logical}, {"CompanyType", type text}}),
-						Result = Table.SelectColumns(Typed, {"MemberKey", "BusinessName", "MemberName", "PlanId", "Status", "PaymentStatus", "PayMethod", "Mobile", "CompanyType", "JoinedDate", "IsDemo"})
+						Result = Table.SelectColumns(Typed, {"MemberKey", "BusinessName", "MemberName", "PlanId", "Status", "PaymentStatus", "PayMethod", "Mobile", "CompanyType", "JoinedDate", "DataKind"})
 					in
 						Result
 					```
@@ -787,19 +1778,40 @@ createOrReplace
 			summarizeBy: none
 			sourceColumn: Active
 
+		/// PriceCents / 100: monthly price paying by bank (client Plans & Rates).
+		column MonthlyPrice
+			dataType: double
+			formatString: $#,0
+			summarizeBy: none
+			sourceColumn: MonthlyPrice
+
+		/// CardPriceCents / 100: monthly price paying by card (3% added).
+		column CardPrice
+			dataType: double
+			formatString: $#,0
+			summarizeBy: none
+			sourceColumn: CardPrice
+
+		column OpenToNew
+			dataType: boolean
+			summarizeBy: none
+			sourceColumn: OpenToNew
+
 		partition AvenuePlans = m
 			mode: import
 			source = ```
 					let
 						Source = SharePoint.Tables("https://bstreethq.sharepoint.com/sites/Avenue", [Implementation = "2.0", ViewMode = "All"]),
 						T = Source{[Title = "AvenuePlans"]}[Items],
-						Kept = Table.SelectColumns(T, {"Title", "PlanId", "PlanGroup", "MonthlyHours", "ExtraHourRate", "Active"}, MissingField.UseNull),
-						Keys = Table.TransformColumns(Kept, {{"PlanId", NormKey}}),
+						Kept = Table.SelectColumns(T, {"Title", "PlanId", "PlanGroup", "MonthlyHours", "ExtraHourRate", "Active", "PriceCents", "CardPriceCents", "OpenToNew"}, MissingField.UseNull),
+						AddPrice = Table.AddColumn(Kept, "MonthlyPrice", each if [PriceCents] = null then null else Number.From([PriceCents]) / 100, type number),
+						AddCard = Table.AddColumn(AddPrice, "CardPrice", each if [CardPriceCents] = null then null else Number.From([CardPriceCents]) / 100, type number),
+						Keys = Table.TransformColumns(AddCard, {{"PlanId", NormKey}}),
 						Named = Table.RenameColumns(Keys, {{"Title", "PlanName"}}),
 						Rows = Table.SelectRows(Named, each [PlanId] <> null and [PlanId] <> ""),
 						Unique = Table.Distinct(Rows, {"PlanId"}),
-						Typed = Table.TransformColumnTypes(Unique, {{"PlanId", type text}, {"PlanName", type text}, {"PlanGroup", type text}, {"MonthlyHours", type number}, {"ExtraHourRate", type number}, {"Active", type logical}}),
-						Result = Table.SelectColumns(Typed, {"PlanId", "PlanName", "PlanGroup", "MonthlyHours", "ExtraHourRate", "Active"})
+						Typed = Table.TransformColumnTypes(Unique, {{"PlanId", type text}, {"PlanName", type text}, {"PlanGroup", type text}, {"MonthlyHours", type number}, {"ExtraHourRate", type number}, {"Active", type logical}, {"OpenToNew", type logical}}),
+						Result = Table.SelectColumns(Typed, {"PlanId", "PlanName", "PlanGroup", "MonthlyHours", "ExtraHourRate", "Active", "MonthlyPrice", "CardPrice", "OpenToNew"})
 					in
 						Result
 					```
@@ -903,6 +1915,13 @@ createOrReplace
 			summarizeBy: none
 			sourceColumn: InvoiceDate
 
+		/// "Test data" or "Live data" (see expression IsTestMember); relates to 'Data source'[Kind].
+		column DataKind
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: DataKind
+
 		partition AvenueInvoices = m
 			mode: import
 			source = ```
@@ -914,10 +1933,11 @@ createOrReplace
 							if [StripeCreated] <> null then DateTime.Date(ToEastern(#datetimezone(1970, 1, 1, 0, 0, 0, 0, 0) + #duration(0, 0, 0, Number.From([StripeCreated]))))
 							else if [PeriodStart] <> null then DateTime.Date(ToEastern([PeriodStart]))
 							else null, type date),
-						Keys = Table.TransformColumns(AddDate, {{"MemberId", NormKey}}),
+						AddKind = Table.AddColumn(AddDate, "DataKind", each if IsTestMember([MemberId]) then "Test data" else "Live data", type text),
+						Keys = Table.TransformColumns(AddKind, {{"MemberId", NormKey}}),
 						Named = Table.RenameColumns(Keys, {{"MemberId", "MemberKey"}}),
 						Typed = Table.TransformColumnTypes(Named, {{"InvoiceId", type text}, {"MemberKey", type text}, {"Kind", type text}, {"Status", type text}, {"AmountDueCents", Int64.Type}, {"AmountPaidCents", Int64.Type}, {"Currency", type text}}),
-						Result = Table.SelectColumns(Typed, {"InvoiceId", "MemberKey", "Kind", "Status", "AmountDueCents", "AmountPaidCents", "Currency", "InvoiceDate"})
+						Result = Table.SelectColumns(Typed, {"InvoiceId", "MemberKey", "Kind", "Status", "AmountDueCents", "AmountPaidCents", "Currency", "InvoiceDate", "DataKind"})
 					in
 						Result
 					```
@@ -964,6 +1984,13 @@ createOrReplace
 			summarizeBy: none
 			sourceColumn: SubmittedDate
 
+		/// "Test data" or "Live data" (see expression IsTestMember); relates to 'Data source'[Kind].
+		column DataKind
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: DataKind
+
 		partition AvenueCheckIns = m
 			mode: import
 			source = ```
@@ -976,12 +2003,13 @@ createOrReplace
 							in if Parsed is list then List.AnyTrue(List.Transform(Parsed, (i) =>
 								i is record and Record.FieldOrDefault(i, "a") = "No" and List.Contains({1, true, "1", "true"}, Record.FieldOrDefault(i, "c"))))
 							else false, type logical),
-						Local = Table.TransformColumns(AddCritical, {{"SubmittedAt", ToEastern}}),
+						AddKind = Table.AddColumn(AddCritical, "DataKind", each if IsTestMember([MemberId]) or IsTestId([BookingId]) then "Test data" else "Live data", type text),
+						Local = Table.TransformColumns(AddKind, {{"SubmittedAt", ToEastern}}),
 						Renamed = Table.RenameColumns(Local, {{"SubmittedAt", "SubmittedLocal"}, {"MemberId", "MemberKey"}}),
 						Keys = Table.TransformColumns(Renamed, {{"MemberKey", NormKey}, {"BookingId", NormKey}}),
 						AddDate = Table.AddColumn(Keys, "SubmittedDate", each if [SubmittedLocal] = null then null else DateTime.Date([SubmittedLocal]), type date),
 						Typed = Table.TransformColumnTypes(AddDate, {{"BookingId", type text}, {"MemberKey", type text}, {"Kind", type text}, {"AllPassed", type logical}, {"SubmittedLocal", type datetime}}),
-						Result = Table.SelectColumns(Typed, {"BookingId", "MemberKey", "Kind", "AllPassed", "CriticalFail", "SubmittedLocal", "SubmittedDate"})
+						Result = Table.SelectColumns(Typed, {"BookingId", "MemberKey", "Kind", "AllPassed", "CriticalFail", "SubmittedLocal", "SubmittedDate", "DataKind"})
 					in
 						Result
 					```
@@ -1026,6 +2054,13 @@ createOrReplace
 			summarizeBy: none
 			sourceColumn: IsLive
 
+		/// "Test data" or "Live data" (see expression IsTestMember); relates to 'Data source'[Kind].
+		column DataKind
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: DataKind
+
 		partition AvenueMemberDocuments = m
 			mode: import
 			source = ```
@@ -1035,10 +2070,210 @@ createOrReplace
 						Kept = Table.SelectColumns(T, {"MemberId", "DocType", "DocStatus", "Verified", "IssueDate", "ExpiryDate", "SupersededBy", "RejectedAt"}, MissingField.UseNull),
 						AddLive = Table.AddColumn(Kept, "IsLive", each ([SupersededBy] = null or [SupersededBy] = "") and [RejectedAt] = null, type logical),
 						Dates = Table.TransformColumns(AddLive, {{"IssueDate", each if _ = null then null else DateTime.Date(ToEastern(_))}, {"ExpiryDate", each if _ = null then null else DateTime.Date(ToEastern(_))}}),
-						Keys = Table.TransformColumns(Dates, {{"MemberId", NormKey}}),
+						AddKind = Table.AddColumn(Dates, "DataKind", each if IsTestMember([MemberId]) then "Test data" else "Live data", type text),
+						Keys = Table.TransformColumns(AddKind, {{"MemberId", NormKey}}),
 						Named = Table.RenameColumns(Keys, {{"MemberId", "MemberKey"}}),
 						Typed = Table.TransformColumnTypes(Named, {{"MemberKey", type text}, {"DocType", type text}, {"DocStatus", type text}, {"Verified", type logical}, {"IssueDate", type date}, {"ExpiryDate", type date}}),
-						Result = Table.SelectColumns(Typed, {"MemberKey", "DocType", "DocStatus", "Verified", "IssueDate", "ExpiryDate", "IsLive"})
+						Result = Table.SelectColumns(Typed, {"MemberKey", "DocType", "DocStatus", "Verified", "IssueDate", "ExpiryDate", "IsLive", "DataKind"})
+					in
+						Result
+					```
+
+	/// Membership applications (join pipeline). E-mail is used only as a hidden key to drop applicants who are already active members.
+	/// If the refresh account cannot read the list, the table loads empty (KPI_SPEC.md says how to check).
+	table AvenueApplicants
+
+		column ApplicantId
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: ApplicantId
+
+		/// Applicant e-mail, trimmed and lower-cased (same form as AvenueMembers[MemberKey]).
+		column ApplicantKey
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: ApplicantKey
+
+		column PlanId
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: PlanId
+
+		column Stage
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Stage
+
+		column Source
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Source
+
+		column AppliedDate
+			dataType: dateTime
+			formatString: yyyy-mm-dd
+			summarizeBy: none
+			sourceColumn: AppliedDate
+
+		column PaidDate
+			dataType: dateTime
+			formatString: yyyy-mm-dd
+			summarizeBy: none
+			sourceColumn: PaidDate
+
+		/// "Test data" or "Live data"; relates to 'Data source'[Kind].
+		column DataKind
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: DataKind
+
+		partition AvenueApplicants = m
+			mode: import
+			source = ```
+					let
+						Source = SharePoint.Tables("https://bstreethq.sharepoint.com/sites/Avenue", [Implementation = "2.0", ViewMode = "All"]),
+						T = try Source{[Title = "AvenueApplicants"]}[Items] otherwise #table({}, {}),
+						Kept = Table.SelectColumns(T, {"ApplicantId", "Email", "PlanId", "Stage", "Source", "PaidAt", "Created"}, MissingField.UseNull),
+						AddKind = Table.AddColumn(Kept, "DataKind", each if IsTestId([ApplicantId]) or IsTestMember([Email]) then "Test data" else "Live data", type text),
+						AddApplied = Table.AddColumn(AddKind, "AppliedDate", each if [Created] = null then null else DateTime.Date(ToEastern([Created])), type date),
+						AddPaid = Table.AddColumn(AddApplied, "PaidDate", each if [PaidAt] = null then null else DateTime.Date(ToEastern([PaidAt])), type date),
+						AddKey = Table.AddColumn(AddPaid, "ApplicantKey", each NormKey([Email]), type text),
+						Keys = Table.TransformColumns(AddKey, {{"PlanId", NormKey}}),
+						Typed = Table.TransformColumnTypes(Keys, {{"ApplicantId", type text}, {"PlanId", type text}, {"Stage", type text}, {"Source", type text}}),
+						Result = Table.SelectColumns(Typed, {"ApplicantId", "ApplicantKey", "PlanId", "Stage", "Source", "AppliedDate", "PaidDate", "DataKind"})
+					in
+						Result
+					```
+
+	/// Private-event cases with the quote (staff side). Loads empty if the refresh account cannot read the list.
+	table AvenueEventCases
+
+		column CaseId
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: CaseId
+
+		column MemberKey
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: MemberKey
+
+		column Package
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Package
+
+		column EventDate
+			dataType: dateTime
+			formatString: yyyy-mm-dd
+			summarizeBy: none
+			sourceColumn: EventDate
+
+		column Guests
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: Guests
+
+		column QuoteCents
+			dataType: int64
+			formatString: #,0
+			isHidden
+			summarizeBy: none
+			sourceColumn: QuoteCents
+
+		column Status
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Status
+
+		/// "Test data" or "Live data"; relates to 'Data source'[Kind].
+		column DataKind
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: DataKind
+
+		partition AvenueEventCases = m
+			mode: import
+			source = ```
+					let
+						Source = SharePoint.Tables("https://bstreethq.sharepoint.com/sites/Avenue", [Implementation = "2.0", ViewMode = "All"]),
+						T = try Source{[Title = "AvenueEventCases"]}[Items] otherwise #table({}, {}),
+						Kept = Table.SelectColumns(T, {"CaseId", "MemberId", "Package", "EventDate", "Guests", "QuoteCents", "Status"}, MissingField.UseNull),
+						AddKind = Table.AddColumn(Kept, "DataKind", each if IsTestId([CaseId]) or IsTestMember([MemberId]) then "Test data" else "Live data", type text),
+						Dates = Table.TransformColumns(AddKind, {{"EventDate", each if _ = null then null else DateTime.Date(ToEastern(_))}}),
+						Keys = Table.TransformColumns(Dates, {{"MemberId", NormKey}}),
+						Named = Table.RenameColumns(Keys, {{"MemberId", "MemberKey"}}),
+						Typed = Table.TransformColumnTypes(Named, {{"CaseId", type text}, {"MemberKey", type text}, {"Package", type text}, {"EventDate", type date}, {"Guests", Int64.Type}, {"QuoteCents", Int64.Type}, {"Status", type text}}),
+						Result = Table.SelectColumns(Typed, {"CaseId", "MemberKey", "Package", "EventDate", "Guests", "QuoteCents", "Status", "DataKind"})
+					in
+						Result
+					```
+
+	/// Storage rental cases (staff side, billed by hand). Loads empty if the refresh account cannot read the list.
+	table AvenueStorageCases
+
+		column CaseId
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: CaseId
+
+		column MemberKey
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: MemberKey
+
+		column Item
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Item
+
+		column Quantity
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: Quantity
+
+		column MonthlyCents
+			dataType: int64
+			formatString: #,0
+			isHidden
+			summarizeBy: none
+			sourceColumn: MonthlyCents
+
+		column Status
+			dataType: string
+			summarizeBy: none
+			sourceColumn: Status
+
+		/// "Test data" or "Live data"; relates to 'Data source'[Kind].
+		column DataKind
+			dataType: string
+			isHidden
+			summarizeBy: none
+			sourceColumn: DataKind
+
+		partition AvenueStorageCases = m
+			mode: import
+			source = ```
+					let
+						Source = SharePoint.Tables("https://bstreethq.sharepoint.com/sites/Avenue", [Implementation = "2.0", ViewMode = "All"]),
+						T = try Source{[Title = "AvenueStorageCases"]}[Items] otherwise #table({}, {}),
+						Kept = Table.SelectColumns(T, {"CaseId", "MemberId", "Item", "Quantity", "MonthlyCents", "Status"}, MissingField.UseNull),
+						AddKind = Table.AddColumn(Kept, "DataKind", each if IsTestId([CaseId]) or IsTestMember([MemberId]) then "Test data" else "Live data", type text),
+						Keys = Table.TransformColumns(AddKind, {{"MemberId", NormKey}}),
+						Named = Table.RenameColumns(Keys, {{"MemberId", "MemberKey"}}),
+						Typed = Table.TransformColumnTypes(Named, {{"CaseId", type text}, {"MemberKey", type text}, {"Item", type text}, {"Quantity", Int64.Type}, {"MonthlyCents", Int64.Type}, {"Status", type text}}),
+						Result = Table.SelectColumns(Typed, {"CaseId", "MemberKey", "Item", "Quantity", "MonthlyCents", "Status", "DataKind"})
 					in
 						Result
 					```
@@ -1183,3 +2418,43 @@ createOrReplace
 	relationship Invoices_Date
 		fromColumn: AvenueInvoices.InvoiceDate
 		toColumn: 'Date'.Date
+
+	relationship Bookings_DataSource
+		fromColumn: AvenueBookings.DataKind
+		toColumn: 'Data source'.Kind
+
+	relationship HoursLedger_DataSource
+		fromColumn: AvenueHoursLedger.DataKind
+		toColumn: 'Data source'.Kind
+
+	relationship Invoices_DataSource
+		fromColumn: AvenueInvoices.DataKind
+		toColumn: 'Data source'.Kind
+
+	relationship CheckIns_DataSource
+		fromColumn: AvenueCheckIns.DataKind
+		toColumn: 'Data source'.Kind
+
+	relationship MemberDocuments_DataSource
+		fromColumn: AvenueMemberDocuments.DataKind
+		toColumn: 'Data source'.Kind
+
+	relationship Applicants_DataSource
+		fromColumn: AvenueApplicants.DataKind
+		toColumn: 'Data source'.Kind
+
+	relationship EventCases_DataSource
+		fromColumn: AvenueEventCases.DataKind
+		toColumn: 'Data source'.Kind
+
+	relationship StorageCases_DataSource
+		fromColumn: AvenueStorageCases.DataKind
+		toColumn: 'Data source'.Kind
+
+	relationship EventCases_Members
+		fromColumn: AvenueEventCases.MemberKey
+		toColumn: AvenueMembers.MemberKey
+
+	relationship StorageCases_Members
+		fromColumn: AvenueStorageCases.MemberKey
+		toColumn: AvenueMembers.MemberKey

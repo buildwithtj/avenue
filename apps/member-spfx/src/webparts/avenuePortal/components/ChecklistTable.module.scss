@@ -1,0 +1,129 @@
+@use 'tokens' as *;
+// Checklists laid out like the client's paper document (developer, 3 Dec 2026): compact tables, small square answer boxes,
+// tight spacing, no cards, no big buttons. This is the recorded exception to the 44px pill rule (member portal UI rules, developer 3 Dec 2026).
+// Colours have fallbacks because a Sheet renders in document.body, outside the portal's variable scope.
+$line: #d5dbdf;
+$head: #eef2f3;
+$band: #0f4c5c;
+$rust: #9a3412;
+
+.wrap { display: flex; flex-direction: column; gap: 16px; font-size: 14px; line-height: 20px; color: $text; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+// Sticky progress and section jump.
+.bar { position: sticky; top: var(--bar-h, 0px); z-index: 3; display: grid; grid-template-columns: auto minmax(60px, 1fr) minmax(0, 260px); align-items: center; gap: 12px;
+  padding: 8px 0; background: var(--av-canvas, #fff); border-bottom: 1px solid $line; }
+.count { font-size: 13px; font-weight: 600; color: $muted; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.meter { display: block; height: 4px; border-radius: 4px; background: #e3e8ea; overflow: hidden;
+  i { display: block; height: 100%; background: $band; transform-origin: left; transition: transform 200ms $ease; @include still; } }
+.jump { min-width: 0; width: 100%; height: 32px; border: 1px solid $line; border-radius: 6px; background: #fff; font: inherit; font-size: 13px; color: $text; padding: 0 8px; }
+
+.block { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: calc(var(--bar-h, 0px) + 56px); }
+.partBlock { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.part { margin: 0; padding: 6px 10px; background: $band; color: #fff; font-size: 13px; line-height: 20px; font-weight: 700; letter-spacing: .04em; border-radius: 4px; }
+.secHead { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 0 2px; border-bottom: 2px solid $band;
+  font-size: 13px; line-height: 20px; font-weight: 700; letter-spacing: .03em; color: $text; }
+.code { display: inline-block; min-width: 28px; padding: 0 6px; background: $band; color: #fff; border-radius: 3px; text-align: center; }
+.secName { min-width: 0; }
+.secCount { font-size: 12px; font-weight: 600; color: $muted; font-variant-numeric: tabular-nums; }
+.note { margin: 0; font-size: 13px; line-height: 20px; color: $muted; }
+.warn { margin: 0; font-size: 13px; line-height: 20px; color: $rust; font-weight: 600; }
+.skip { margin: 0; font-size: 13px; color: $muted; font-style: italic; }
+
+// Session information and sign-off: bordered cells like the document's form table.
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid $line; border-left: 1px solid $line; }
+.cell { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border-right: 1px solid $line; border-bottom: 1px solid $line; min-width: 0;
+  input, select, textarea { width: 100%; box-sizing: border-box; height: 32px; border: 1px solid $line; border-radius: 4px; padding: 4px 8px; font: inherit; font-size: 14px; color: $text; background: #fff; }
+  textarea { height: auto; min-height: 32px; resize: vertical; }
+  [aria-invalid='true'] { border-color: $rust; } }
+.cellLabel { font-size: 12px; line-height: 16px; font-weight: 600; color: $muted; }
+.fact { font-weight: 600; min-height: 20px; overflow-wrap: anywhere; }
+
+// The item table.
+.table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.cTick { width: 28px; } .cNum { width: 36px; } .cAns { width: 232px; } .cNotes { width: 168px; }
+.table th { text-align: left; padding: 4px 6px; background: $head; border: 1px solid $line; font-size: 12px; line-height: 16px; font-weight: 700; color: $muted; }
+.table td { padding: 4px 6px; border: 1px solid $line; vertical-align: top; }
+.row { background: #fff; transition: background-color 160ms $ease; @include still; }
+.row.isFail { background: #fff4ee; }
+.row.isMissing .q { box-shadow: inset 3px 0 0 $rust; }
+.tick { text-align: center; padding-top: 6px !important; }
+.tickBox { display: inline-block; width: 12px; height: 12px; border: 1.5px solid #aab4b9; border-radius: 2px; margin-top: 3px; }
+.tickOn { color: $ok; font-size: 14px; }
+.tickWarn { color: $rust; font-size: 14px; }
+.num { text-align: right; font-variant-numeric: tabular-nums; color: $muted; font-weight: 600; padding-top: 6px !important; }
+.q { padding-top: 6px !important; padding-bottom: 6px !important; overflow-wrap: anywhere; }
+.crit { display: inline-block; margin-right: 6px; color: $rust; font-weight: 800; font-size: 12px; letter-spacing: .02em; white-space: nowrap; }
+.ans { white-space: normal; }
+.opts { display: flex; flex-wrap: wrap; gap: 2px 4px; }
+// Small square answer boxes; the whole label is the target (32px tall, 36px on touch screens).
+.opt { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 6px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; user-select: none;
+  input { appearance: none; -webkit-appearance: none; margin: 0; flex: none; width: 16px; height: 16px; border: 1.5px solid #8b979d; border-radius: 3px; background: #fff center / 12px 12px no-repeat;
+    transition: background-color 120ms $ease, border-color 120ms $ease; @include still; cursor: pointer; }
+  input:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  input:focus-visible { outline: 2px solid $band; outline-offset: 2px; } }
+.optYes input:checked { background-color: $band; border-color: $band; }
+.optNo input:checked { background-color: $rust; border-color: $rust; }
+.optNa input:checked { background-color: #4b5563; border-color: #4b5563; }
+.reading { display: flex; align-items: center; gap: 4px; margin-bottom: 2px; font-size: 13px; font-weight: 600;
+  input { width: 64px; height: 28px; box-sizing: border-box; border: 1px solid $line; border-radius: 4px; padding: 2px 6px; font: inherit; font-size: 14px; text-align: right; }
+  input:disabled { background: #f3f4f6; } }
+.notes input { width: 100%; box-sizing: border-box; height: 32px; border: 1px solid $line; border-radius: 4px; padding: 4px 8px; font: inherit; font-size: 13px; color: $text; background: #fff; }
+.notes input[aria-invalid='true'] { border-color: $rust; background: #fff; }
+.notes input[aria-invalid='true']::placeholder { color: $rust; }
+
+.toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; font-weight: 600; cursor: pointer;
+  input { width: 16px; height: 16px; margin: 0; accent-color: $band; } }
+.protocol { padding: 8px 10px; border: 1px solid $line; border-left: 4px solid $band; background: $head; font-size: 13px; line-height: 20px;
+  ul { margin: 4px 0 0; padding-left: 18px; } }
+.attest { margin: 0; padding-left: 18px; font-size: 13px; line-height: 20px; }
+
+.end { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid $line; padding-top: 12px; }
+.alert { padding: 8px 10px; border: 1px solid $rust; border-radius: 4px; background: #fde8e0; color: #5c1d08; font-size: 13px; line-height: 20px; }
+.err { margin: 0; font-size: 13px; color: $rust; }
+.actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.send { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 18px; border: 0; border-radius: 999px; background: $band; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: transform 140ms $ease; @include still;
+  &:active { transform: scale(.96); }
+  &:disabled { background: #c3c9cc; color: #4b5563; cursor: not-allowed; transform: none; }
+  &:focus-visible { outline: 2px solid $band; outline-offset: 2px; } }
+@media (hover: hover) {
+  .opt:hover input:not(:checked) { border-color: $band; }
+  .send:not(:disabled):hover { background: #0c3e4b; }
+}
+
+// Tablet: notes column narrower.
+@media (max-width: 900px) { .cAns { width: 212px; } .cNotes { width: 132px; } .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+// Phone: each row stacks (# and text, then answers, then notes). No horizontal page scroll.
+@media (max-width: 600px) {
+  .bar { grid-template-columns: auto minmax(40px, 1fr); }
+  .jump { grid-column: 1 / -1; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .table, .table tbody { display: block; }
+  .table colgroup, .table thead { display: none; }
+  .row { display: grid; grid-template-columns: 22px 30px minmax(0, 1fr); border: 1px solid $line; border-top: 0; }
+  tbody .row:first-child { border-top: 1px solid $line; }
+  .table td { border: 0; padding: 4px; }
+  .tick { grid-row: 1; grid-column: 1; }
+  .num { grid-row: 1; grid-column: 2; }
+  .q { grid-row: 1; grid-column: 3; }
+  .ans { grid-row: 2; grid-column: 2 / -1; }
+  .notes { grid-row: 3; grid-column: 2 / -1; padding-bottom: 8px !important; }
+  .opt { min-height: 36px; padding: 0 8px; }
+  .opts { gap: 4px 8px; }
+}
+
+// Wellness: one row per question, one YES / NO column per person; on a phone each person becomes a labelled line.
+.wellTable { table-layout: auto; th { overflow-wrap: anywhere; } }
+.wellRow { background: #fff; }
+@media (max-width: 600px) {
+  .wellTable thead { display: none; }
+  .wellRow { display: grid; grid-template-columns: 30px minmax(0, 1fr); border: 1px solid $line; border-top: 0; }
+  .wellTable tbody .wellRow:first-child { border-top: 1px solid $line; }
+  .wellRow td { border: 0; padding: 4px; }
+  .wellRow .num { grid-column: 1; }
+  .wellRow .q { grid-column: 2; }
+  .wellRow .ans { grid-column: 2; display: flex; align-items: center; gap: 8px;
+    &::before { content: attr(data-person); min-width: 0; flex: 1 1 auto; font-size: 13px; font-weight: 600; color: $muted; overflow-wrap: anywhere; } }
+}

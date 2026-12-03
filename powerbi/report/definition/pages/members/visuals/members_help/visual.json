@@ -4,10 +4,10 @@
   "position": {
     "x": 1226,
     "y": 10,
-    "z": 4000,
+    "z": 2000,
     "width": 30,
     "height": 30,
-    "tabOrder": 4000
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "actionButton",
@@ -260,21 +260,21 @@
             "tooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Members. Plan hours are the hours included in each member’s plan for the months shown. Utilisation above 100% means a member used more than their plan.'"
+                  "Value": "'Members. Active members are measured on each date; new members by the date they were added. Plan hours are the hours included in each member’s plan for the months shown.'"
                 }
               }
             },
             "enabledTooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Members. Plan hours are the hours included in each member’s plan for the months shown. Utilisation above 100% means a member used more than their plan.'"
+                  "Value": "'Members. Active members are measured on each date; new members by the date they were added. Plan hours are the hours included in each member’s plan for the months shown.'"
                 }
               }
             },
             "disabledTooltip": {
               "expr": {
                 "Literal": {
-                  "Value": "'Members. Plan hours are the hours included in each member’s plan for the months shown. Utilisation above 100% means a member used more than their plan.'"
+                  "Value": "'Members. Active members are measured on each date; new members by the date they were added. Plan hours are the hours included in each member’s plan for the months shown.'"
                 }
               }
             }
