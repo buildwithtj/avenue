@@ -172,7 +172,7 @@ def check_v2_rules(filename, lines):
 
 
 # Section-tab rows built by sec_tabs() before the loop rule existed; they render today. Fix (items_row='Start') at the next repaste of these screens.
-LOOP_KNOWN = {("settings.pa.yaml", "sSec"), ("dataadmin.pa.yaml", "daSec")}
+LOOP_KNOWN = set()
 
 
 def _branch(v, i):
@@ -229,6 +229,325 @@ def check_tabs(filename, lines):
                     if s == k: break
                     if any(under(c, s) and var in ctl[c][4].get("Visible", "") for c in range(len(ctl))):
                         errs.append(f"[{filename}:{ln}] Tab content '{ctl[s][0]}' comes before tab row '{name}' in the body: the tabs must come first."); break
+    return errs
+
+
+# ---------------------------------------------------------------------------------------------------------------------------
+# Layout checks (4 Dec 2026): text that can overflow, cut or doubled borders, contrast, containers with no width, at 390 / 600 / 900 / 1024 / 1366.
+# A small layout engine over the generated YAML: App.Width conditions are evaluated, anything it cannot evaluate (a width read from another control,
+# a data formula) counts as "unknown" and is skipped, never guessed. Widths of text use the generator's own estimate (Segoe UI, 0.55 em, 0.6 em bold).
+# ---------------------------------------------------------------------------------------------------------------------------
+WIDTHS = (390, 600, 900, 1024, 1366)
+
+
+def _args(s):
+    out, d, q, cur = [], 0, False, ""
+    for ch in s:
+        if ch == '"': q = not q
+        if not q:
+            if ch == "(": d += 1
+            elif ch == ")": d -= 1
+            elif ch == "," and d == 0:
+                out.append(cur.strip()); cur = ""; continue
+        cur += ch
+    out.append(cur.strip())
+    return out
+
+
+def _call(s, fn):
+    """Arguments of fn(...) when s is exactly one such call, else None."""
+    if not s.startswith(fn + "(") or not s.endswith(")"): return None
+    d, q = 0, False
+    for i, ch in enumerate(s):
+        if ch == '"': q = not q
+        if q: continue
+        d += (ch == "(") - (ch == ")")
+        if ch == ")" and d == 0 and i < len(s) - 1: return None
+    return _args(s[len(fn) + 1:-1])
+
+
+def _split_top(s, op):
+    """Split s at the top-level (outside parentheses and quotes) occurrences of op."""
+    out, d, q, cur, i = [], 0, False, "", 0
+    while i < len(s):
+        ch = s[i]
+        if ch == '"': q = not q
+        if not q:
+            d += (ch == "(") - (ch == ")")
+            if d == 0 and s.startswith(op, i):
+                out.append(cur); cur = ""; i += len(op); continue
+        cur += ch; i += 1
+    out.append(cur)
+    return out
+
+
+def ev(s, W):
+    """Value of a small Power Fx expression at App.Width = W (number, bool or enum text), or None when it cannot be known."""
+    if s is None: return None
+    s = s.strip()
+    if s.startswith("="): s = s[1:].strip()
+    if s in ("true", "false"): return s == "true"
+    if re.fullmatch(r"-?\d+(\.\d+)?", s): return float(s)
+    if s == "App.Width": return W
+    if re.fullmatch(r"[A-Za-z]+\.[A-Za-z]+", s): return s
+    a = _call(s, "If")
+    if a and len(a) >= 3:
+        c = ev(a[0], W)
+        if c is None: return None
+        return ev(a[1], W) if c else ev(a[2], W) if len(a) == 3 else None
+    for fn, f in (("Min", min), ("Max", max)):
+        a = _call(s, fn)
+        if a and len(a) == 2:
+            x, y = ev(a[0], W), ev(a[1], W)
+            return None if x is None or y is None else f(x, y)
+    for op, fn in (("||", any), ("&&", all)):       # partial knowledge: one known false decides an &&, one known true an ||
+        parts = _split_top(s, op)
+        if len(parts) > 1:
+            vals = [ev(x, W) for x in parts]
+            if any(v is (op == "||") or v == (op == "||") for v in vals if isinstance(v, bool)): return op == "||"
+            return None if any(v is None for v in vals) else (op != "||")
+    m = re.fullmatch(r"!\s*\((.*)\)", s)
+    if m and _call("X(" + m.group(1) + ")", "X") is not None:
+        v = ev(m.group(1), W)
+        return None if v is None else (not v)
+    m = re.fullmatch(r"!([A-Za-z_][\w.]*(\(.*\))?)", s)
+    if m:
+        v = ev(m.group(1), W)
+        return None if v is None else (not v)
+    if re.fullmatch(r"[\sA-Za-z0-9_.()<>=!&|+\-*]+", s) and not re.search(r"(?<![<>=!])=(?!=)", s):
+        e = s.replace("&&", " and ").replace("||", " or ").replace("App.Width", str(W))
+        e = re.sub(r"!(?!=)", " not ", e)
+        e = re.sub(r"\btrue\b", "True", e); e = re.sub(r"\bfalse\b", "False", e)
+        if re.search(r"[A-Za-z_]", re.sub(r"\b(and|or|not|True|False)\b", "", e)): return None
+        try: return eval(e, {"__builtins__": {}}, {})
+        except Exception: return None
+    return None
+
+
+def _tree(lines):
+    ctl = v2_controls(lines)
+    parent, stack = {}, []
+    for k, (name, ctype, ind, ln, p) in enumerate(ctl):
+        while stack and ctl[stack[-1]][2] >= ind: stack.pop()
+        parent[k] = stack[-1] if stack else None
+        stack.append(k)
+    kids = {}
+    for k, pk in parent.items(): kids.setdefault(pk, []).append(k)
+    return ctl, parent, kids
+
+
+def _px(p, key, W, dflt=0):
+    v = ev(p.get(key), W) if key in p else dflt
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
+def _text_px(txt, size, bold):
+    return len(txt) * size * 4 / 3 * (0.6 if bold else 0.55)
+
+
+def _width(p, W, inner):
+    """Width a control asks for (None = unknown): a number, Min(n, Parent.Width) or App.Width."""
+    w = p.get("Width", "")
+    m = re.fullmatch(r"=Min\((\d+), Parent\.Width\)", w)
+    if m: return min(float(m.group(1)), inner)
+    if w == "=Parent.Width": return inner
+    v = ev(w, W)
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
+def check_fit(filename, lines):
+    """At each width: a row's visible children (fixed widths + gaps + the minimum of the stretchy ones) must fit its inner width; a column child with a fixed
+    width must not exceed it; one-line literal text must fit the width it is given; a child of a row that does not fill has to say its Width (containers, labels,
+    buttons, inputs with neither Width nor FillPortions get a default width and run past the edge); a bordered box must not be wider than its parent (cut border)."""
+    errs, seen = [], set()
+    ctl, parent, kids = _tree(lines)
+    def err(k, W, msg):
+        key = (ctl[k][0], msg.split(":")[0])
+        if key in seen: return
+        seen.add(key); errs.append(f"[{filename}:{ctl[k][3]}] '{ctl[k][0]}' at {W} px: {msg}")
+    def walk(k, w, W):
+        name, ctype, ind, ln, p = ctl[k]
+        if ctype != "GroupContainer@1.3.0": return
+        d = ev(p.get("LayoutDirection"), W)
+        if d is None: return
+        wrap = ev(p.get("LayoutWrap", "=false"), W)
+        padl, padr, gap = _px(p, "PaddingLeft", W), _px(p, "PaddingRight", W), _px(p, "LayoutGap", W)
+        if None in (padl, padr, gap): return
+        inner = w - padl - padr
+        vis = [c for c in kids.get(k, []) if ev(ctl[c][4].get("Visible"), W) is not False]
+        maybe = [c for c in vis if "Visible" in ctl[c][4] and ev(ctl[c][4]["Visible"], W) is None]      # shown or not depending on data: tested one at a time, never summed
+        vis = [c for c in vis if c not in maybe]
+        horiz = d.endswith("Horizontal")
+        if horiz and not wrap:
+            used, sumfp, fixed = gap * max(0, len(vis) - 1), 0, 0
+            cw = {}
+            for c in vis:
+                cp = ctl[c][4]; fp = _px(cp, "FillPortions", W)
+                if fp is None: return
+                if fp > 0:
+                    sumfp += fp; used += _px(cp, "LayoutMinWidth", W, 0) or 0
+                else:
+                    x = _width(cp, W, inner)
+                    if "Width" not in cp:
+                        err(c, W, f"no Width and no FillPortions in the row '{name}': it gets the default width")
+                        continue
+                    if x is None: continue
+                    cw[c] = x; used += x; fixed += x
+            if used > inner + 0.5:
+                err(k, W, f"children need {used:.0f} px, the row has {inner:.0f} px: they run past the edge. Wrap it, stack it below this width (rcond), or narrow them.")
+            for c in maybe:
+                cp = ctl[c][4]; fp = _px(cp, "FillPortions", W) or 0
+                x = (_px(cp, "LayoutMinWidth", W, 0) or 0) if fp > 0 else _width(cp, W, inner)
+                if x is not None and used + gap + x > inner + 0.5 and "Width" in cp:
+                    err(c, W, f"alone it needs {used + gap + x:.0f} px in a row of {inner:.0f} px: it runs past the edge.")
+                walk(c, x if x is not None and fp == 0 else max(0, inner - used - gap), W)
+            share = max(0, inner - fixed - gap * max(0, len(vis) - 1))
+            for c in vis:
+                cp = ctl[c][4]; fp = _px(cp, "FillPortions", W) or 0
+                cw[c] = share * fp / sumfp if fp > 0 and sumfp else cw.get(c, inner)
+                walk(c, cw[c], W)
+                _text_fit(c, cw[c], W)
+        else:
+            for c in vis + maybe:
+                cp = ctl[c][4]
+                x = _width(cp, W, inner) if horiz else None
+                fixedw = _width(cp, W, inner)
+                ain = cp.get("AlignInContainer", "")
+                stretch = (not horiz) and ("Stretch" in ain or ("SetByContainer" in ain and "Stretch" in str(ev(p.get("LayoutAlignItems"), W))))
+                fp = _px(cp, "FillPortions", W) or 0
+                cwid = inner if (stretch or (horiz and wrap is True and fixedw is None)) else (fixedw if fixedw is not None else inner)
+                if not horiz and not stretch and fixedw is not None and fixedw > inner + 0.5 and fp == 0:
+                    err(c, W, f"fixed width {fixedw:.0f} px in a column that is {inner:.0f} px wide: it runs past the edge or its border is cut.")
+                if horiz and wrap is True and fixedw is not None and fixedw > inner + 0.5:
+                    err(c, W, f"tab/chip wider ({fixedw:.0f} px) than its wrapping row ({inner:.0f} px).")
+                walk(c, min(cwid, inner) if (horiz and wrap is True) else cwid, W)
+                _text_fit(c, min(cwid, inner), W)
+    def _text_fit(c, wc, W):
+        name, ctype, ind, ln, p = ctl[c]
+        if ctype not in ("Label", "Classic/Button"): return
+        m = re.fullmatch(r'="([^"]+)"', p.get("Text", ""))
+        size = _px(p, "Size", W, 12)
+        if not m or size is None: return
+        bold = "Semibold" in p.get("FontWeight", "") or "Bold" in p.get("FontWeight", "")
+        if ctype == "Label" and p.get("Wrap") != "=false": return        # wrapping text grows (AutoHeight)
+        need = _text_px(m.group(1), size, bold) + (0 if ctype == "Label" else sum(_px(p, q, W, 0) or 0 for q in ("PaddingLeft", "PaddingRight")))
+        if need > wc + 0.5:
+            err(c, W, f"text '{m.group(1)[:40]}' needs about {need:.0f} px but its box is {wc:.0f} px: it is cut off.")
+    roots = [k for k, pk in parent.items() if pk is None]
+    for r in roots:
+        for W in WIDTHS: walk(r, W, W)
+    return errs
+
+
+def _rgba(s):
+    m = re.fullmatch(r"RGBA\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)", s.strip())
+    return (int(m.group(1)), int(m.group(2)), int(m.group(3)), float(m.group(4))) if m else None
+
+
+def _lum(c):
+    f = lambda v: (v / 255 / 12.92) if v / 255 <= 0.03928 else (((v / 255) + 0.055) / 1.055) ** 2.4
+    return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2])
+
+
+def _over(fg, bg):
+    a = fg[3]
+    return tuple(fg[i] * a + bg[i] * (1 - a) for i in range(3)) + (1.0,)
+
+
+def contrast(fg, bg):
+    fg = _over(fg, bg) if fg[3] < 1 else fg
+    a, b = _lum(fg), _lum(bg)
+    return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+
+
+def _leaves(e, path=()):
+    """[(path, colour)] of a colour formula: every RGBA leaf with the If/Switch conditions that select it, so text and fill pick the same state."""
+    e = e.strip()
+    c = _rgba(e)
+    if c: return [(path, c)]
+    a = _call(e, "If")
+    if a and len(a) == 3:
+        return _leaves(a[1], path + ((a[0], True),)) + _leaves(a[2], path + ((a[0], False),))
+    a = _call(e, "Switch")
+    if a and len(a) >= 3:
+        out = []
+        for i in range(1, len(a) - 1, 2): out += _leaves(a[i + 1], path + ((a[0], a[i]),))
+        return out
+    return [(path, _rgba(x)) for x in re.findall(r"RGBA\([^)]*\)", e) if _rgba(x)]
+
+
+def _variants(expr):
+    return _leaves(expr.lstrip("=")) if expr else []
+
+
+def _compatible(p, q):
+    d = dict(p)
+    return all(d.get(c, v) == v for c, v in q)
+
+
+PAGE_BG, WHITE_BG = (244, 245, 247, 1.0), (255, 255, 255, 1.0)
+CONTRAST_MIN = 4.5
+
+
+def check_contrast(filename, lines):
+    """Text colour against its fill (or, with no fill, against the nearest ancestor fill; the page grey and white when none is known) must reach 4.5:1:
+    normal, hover, pressed and disabled states, secondary text, and text on coloured buttons and pills. Colour pairs in a Switch are matched by key."""
+    errs = []
+    ctl, parent, kids = _tree(lines)
+    def bgs(k):
+        j = parent[k]
+        while j is not None:
+            f = ctl[j][4].get("Fill")
+            c = [v for _, v in _variants(f) if v[3] == 1.0] if f else []
+            if c: return c
+            j = parent[j]
+        return [PAGE_BG, WHITE_BG]
+    PAIRS = (("Color", "Fill"), ("HoverColor", "HoverFill"), ("PressedColor", "PressedFill"), ("DisabledColor", "DisabledFill"), ("SelectionColor", "SelectionFill"))
+    for k, (name, ctype, ind, ln, p) in enumerate(ctl):
+        if ctype not in ("Label", "Classic/Button", "Classic/TextInput", "Classic/DropDown", "Classic/DatePicker", "ListBox"): continue
+        if ctype == "Label" and p.get("Text", '=""') == '=""': continue
+        if ctype == "Label" and "Fill" not in p and "Color" not in p: continue
+        if ctype == "Label" and re.fullmatch(r'="[^\w\s"]"', p.get("Text", "")): continue      # a lone glyph (the brand diamond) is decoration, not text
+        for cp, fp_ in PAIRS:
+            if cp not in p: continue
+            if ctype == "Label" and cp != "Color": continue
+            fv = _variants(p.get(fp_)) if fp_ in p else []
+            cv = _variants(p.get(cp))
+            base = bgs(k)
+            for ck, c in cv:
+                fills = [f for fk, f in fv if _compatible(ck, fk)] if fv else []
+                targets = []
+                for f in (fills or [None]):
+                    if f is None: targets += base
+                    elif f[3] < 1: targets += [_over(f, b) for b in base]
+                    else: targets.append(f)
+                worst = min((contrast(c, t), t) for t in targets) if targets else None
+                if worst and worst[0] < CONTRAST_MIN:
+                    errs.append(f"[{filename}:{ln}] '{name}' {cp} {c[:3]} on {tuple(int(x) for x in worst[1][:3])} is {worst[0]:.2f}:1 (needs {CONTRAST_MIN}:1).")
+                    break
+    return errs
+
+
+def check_borders(filename, lines):
+    """Borders must not be cut or doubled: a bordered box directly inside a bordered box with no padding between draws the line twice; a 1 px rule next to
+    a bordered sibling, or two rules in a row, doubles the line. (A box wider than its parent, whose border would be cut, is reported by check_fit.)"""
+    errs = []
+    ctl, parent, kids = _tree(lines)
+    bordered = lambda p: _px(p, "BorderThickness", 390, 0) not in (0, None)
+    is_rule = lambda p: p.get("Height") == "=1" and p.get("Text", '=""') == '=""' and "Fill" in p
+    for k, (name, ctype, ind, ln, p) in enumerate(ctl):
+        pk = parent[k]
+        if ctype == "GroupContainer@1.3.0" and bordered(p) and pk is not None and ctl[pk][1] == "GroupContainer@1.3.0" and bordered(ctl[pk][4]):
+            pp = ctl[pk][4]
+            if min(_px(pp, q, 390, 0) or 0 for q in ("PaddingTop", "PaddingRight", "PaddingBottom", "PaddingLeft")) == 0:
+                errs.append(f"[{filename}:{ln}] Bordered box '{name}' sits in bordered box '{ctl[pk][0]}' with no padding on at least one side: the border is drawn twice there.")
+        if is_rule(p) and pk is not None and "Gallery" not in ctl[pk][1]:
+            sib = kids[pk]; i = sib.index(k)
+            for j in (i - 1, i + 1):
+                if 0 <= j < len(sib):
+                    q = ctl[sib[j]][4]
+                    if is_rule(q) or (ctl[sib[j]][1] == "GroupContainer@1.3.0" and bordered(q) and ev(q.get("Visible"), 390) is not False and ev(p.get("Visible"), 390) is not False):
+                        errs.append(f"[{filename}:{ln}] Rule '{name}' touches '{ctl[sib[j]][0]}' (a rule or a bordered box): the line is doubled.")
     return errs
 
 
@@ -375,6 +694,9 @@ def check_screens(screens_dir):
             errors += check_v2(filename, lines)
             errors += check_v2_rules(filename, lines)
             errors += check_tabs(filename, lines)
+            errors += check_fit(filename, lines)
+            errors += check_contrast(filename, lines)
+            errors += check_borders(filename, lines)
 
         # 6. Check demo screens contain the word 'DEMO' in at least one Label
         if filename in DEMO_SCREENS:

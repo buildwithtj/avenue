@@ -95,7 +95,7 @@
                         Wrap: =false
                         Height: =23
                         FillPortions: =0
-                        Width: =150
+                        Width: =170
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
@@ -128,7 +128,7 @@
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Normal
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -158,7 +158,7 @@
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Normal
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -188,7 +188,7 @@
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Semibold
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -218,7 +218,7 @@
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Normal
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -248,7 +248,7 @@
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Normal
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -278,7 +278,7 @@
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Normal
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -435,7 +435,7 @@
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Normal
                               DisabledFill: =RGBA(229,231,235,1)
-                              DisabledColor: =RGBA(138,145,156,1)
+                              DisabledColor: =RGBA(91,99,112,1)
                               DisabledBorderColor: =RGBA(229,231,235,1)
                               HoverColor: =RGBA(15,76,92,1)
                               RadiusTopLeft: =0
@@ -515,7 +515,7 @@
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Normal
                               DisabledFill: =RGBA(229,231,235,1)
-                              DisabledColor: =RGBA(138,145,156,1)
+                              DisabledColor: =RGBA(91,99,112,1)
                               DisabledBorderColor: =RGBA(229,231,235,1)
                               HoverColor: =RGBA(15,76,92,1)
                               RadiusTopLeft: =0
@@ -595,7 +595,7 @@
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Semibold
                               DisabledFill: =RGBA(229,231,235,1)
-                              DisabledColor: =RGBA(138,145,156,1)
+                              DisabledColor: =RGBA(91,99,112,1)
                               DisabledBorderColor: =RGBA(229,231,235,1)
                               HoverColor: =RGBA(15,76,92,1)
                               RadiusTopLeft: =0
@@ -675,7 +675,7 @@
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Normal
                               DisabledFill: =RGBA(229,231,235,1)
-                              DisabledColor: =RGBA(138,145,156,1)
+                              DisabledColor: =RGBA(91,99,112,1)
                               DisabledBorderColor: =RGBA(229,231,235,1)
                               HoverColor: =RGBA(15,76,92,1)
                               RadiusTopLeft: =0
@@ -746,7 +746,7 @@
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
-                  Visible: =!(App.Width < 600)
+                  Visible: =App.Width >= 900
       - zkTabLine:
           Control: Label
           Properties:
@@ -1091,7 +1091,7 @@
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Semibold
                               DisabledFill: =RGBA(229,231,235,1)
-                              DisabledColor: =RGBA(138,145,156,1)
+                              DisabledColor: =RGBA(91,99,112,1)
                               DisabledBorderColor: =RGBA(229,231,235,1)
                               HoverColor: =RGBA(31,31,31,1)
                               RadiusTopLeft: =22
@@ -1228,7 +1228,7 @@
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Semibold
                               DisabledFill: =RGBA(229,231,235,1)
-                              DisabledColor: =RGBA(138,145,156,1)
+                              DisabledColor: =RGBA(91,99,112,1)
                               DisabledBorderColor: =RGBA(229,231,235,1)
                               HoverColor: =RGBA(31,31,31,1)
                               RadiusTopLeft: =22
@@ -1433,7 +1433,7 @@
                                     Font: =Font.'Segoe UI'
                                     FontWeight: =FontWeight.Semibold
                                     DisabledFill: =RGBA(229,231,235,1)
-                                    DisabledColor: =RGBA(138,145,156,1)
+                                    DisabledColor: =RGBA(91,99,112,1)
                                     DisabledBorderColor: =RGBA(229,231,235,1)
                                     HoverColor: =RGBA(31,31,31,1)
                                     RadiusTopLeft: =22
@@ -1463,7 +1463,7 @@
                                     Font: =Font.'Segoe UI'
                                     FontWeight: =FontWeight.Semibold
                                     DisabledFill: =RGBA(229,231,235,1)
-                                    DisabledColor: =RGBA(138,145,156,1)
+                                    DisabledColor: =RGBA(91,99,112,1)
                                     DisabledBorderColor: =RGBA(229,231,235,1)
                                     HoverColor: =RGBA(31,31,31,1)
                                     RadiusTopLeft: =22
@@ -1614,7 +1614,7 @@
                   - zkBotTBookings:
                       Control: Label
                       Properties:
-                        Text: ="Reservations"
+                        Text: ="Reserve"
                         Size: =8.25
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(91,99,112,1)

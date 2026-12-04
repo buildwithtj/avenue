@@ -202,6 +202,8 @@ class _B:
 
 
 _RUNN = [0]
+GAL_COL_SCREENS = {'checklist'}      # screens whose columns come from their galleries (headings and empty lines stay with their list); the other multi-list screens were judged on screen as built (ponytail: extend after looking at them)
+_GC = [False]      # gallery-derived columns on; off only for the dry run that keeps the generated-name counter where the old layout left it (names of later screens stay unchanged)
 
 
 def _uid(px, tag):
@@ -301,7 +303,16 @@ def _section(px, blocks, ncols=None, frac=1.0):
     tiles = [b for b in rest if b.kind == 'k']                 # figure tiles span the page: one strip above the columns, never split into columns
     rest = [b for b in rest if b.kind != 'k']
     wide += tiles
-    ivs = sorted((b.x, b.x + b.w) for b in rest if b.w >= 300)
+    gl = sorted((b.x, b.x + b.w) for b in rest if b.kind == 'g' and b.w >= 300)
+    gal_cols = []       # columns derived from the galleries: each list owns the heading and empty line above/under it (checklist: Entry | Exit | Wellness)
+    for a, z in gl:
+        if gal_cols and a - gal_cols[-1][1] < 14: gal_cols[-1][1] = max(gal_cols[-1][1], z)
+        else: gal_cols.append([a, z])
+    if len(gal_cols) >= 2 and _GC[0]:
+        cut = min(min([t.y for t in rest if t.kind == 't' and 0 < g.y - t.y <= 45 and g.x - 1 <= t.x < g.x + g.w] + [g.y]) for g in rest if g.kind == 'g' and g.w >= 300)
+        wide += [b for b in rest if b.y < cut - 4]
+        rest = [b for b in rest if b.y >= cut - 4]
+    ivs = gal_cols if len(gal_cols) >= 2 and _GC[0] else sorted((b.x, b.x + b.w) for b in rest if b.w >= 300)
     cols = []
     for a, z in ivs:
         if cols and a - cols[-1][1] < 14: cols[-1][1] = max(cols[-1][1], z)
@@ -313,7 +324,7 @@ def _section(px, blocks, ncols=None, frac=1.0):
         return len(cols) - 1
     out = []
     NC = [ncols or max(1, len(cols))]
-    def stack(bs, name):
+    def stack(bs, name, nc=None):
         bs = sorted(bs, key=lambda b: (b.y, b.x))
         rows = []
         for b in bs:
@@ -338,7 +349,7 @@ def _section(px, blocks, ncols=None, frac=1.0):
                         if b.kind == 'i' and b.w < 300: e.props['Width'] = int(b.w); e.props['FillPortions'] = 0
                     kids.append(e); tot += 12
                 anyw = any(isinstance(k.name, str) and k.name.endswith('W') and k.ctype == 'GroupContainer@1.3.0' for k in kids)
-                els.append(rowcol(_uid(px, 'R'), kids, row_if=rcond(tot - 12, NC[0], frac), gap=12, items_row='End' if anyw else 'Center'))
+                els.append(rowcol(_uid(px, 'R'), kids, row_if=rcond(tot - 12, nc or NC[0], frac if nc is None else 1.0), gap=12, items_row='End' if anyw else 'Center'))
         return els
     colcond = {2: 'App.Width >= 900', 3: 'App.Width >= 1024'}
     if len(cols) <= 1:
@@ -347,13 +358,13 @@ def _section(px, blocks, ncols=None, frac=1.0):
         col_els = [stack([b for b in rest if colof(b) == i], f'c{i}') for i in range(len(cols))]
     top = [b for b in wide if not rest or b.y <= min(x.y for x in rest)]
     low = [b for b in wide if b not in top]
-    out += stack(top, 'top')
+    out += stack(top, 'top', 1)
     if len(cols) <= 1: out += col_els[0]
     else:
         cond = colcond[len(cols)]
         cs = [_colbox(px, ce, cond, 1) for ce in col_els if ce]
         out.append(rowcol(_uid(px, 'CR'), cs, row_if=cond, gap=24, items_row='Start'))
-    out += stack(low, 'low')
+    out += stack(low, 'low', 1)
     fill_tokens(out, 'App.Width < 600' if NC[0] == 1 else '(App.Width < 600 || (App.Width >= 900 && App.Width < 1024))')
     return out
 
@@ -468,9 +479,12 @@ def conv_write(fname, parts, info, pre=None, skip=(), subs=None, post=None, galx
     # would have left it so every later screen keeps its names (byte-identical files). ponytail: dry run of the old layout, drop it once all screens are repasted.
     import copy
     c0 = _RUNN[0]
+    _GC[0] = False
     lay(*copy.deepcopy((final, groups)), False)
+    _GC[0] = key in GAL_COL_SCREENS
     c_old = _RUNN[0]; _RUNN[0] = c0
     body = lay(final, groups, True)
+    _GC[0] = False
     _RUNN[0] = c_old
     body += list(post or [])
     finish_v2(fname, key, px, screen, title, body, timers)
@@ -483,7 +497,7 @@ def finish_v2(fname, key, px, screen, title, body, timers=(), tms=None):
     tms = [ctl('tm_' + key.replace('-', '_'), 'Timer', tm)] + [ctl(r.name, 'Timer', r.props) for r in timers]
     root = shell_v2(px, screen, title, body)
     if TZ_MARK in root.yaml(0):
-        right = [txt(px + 'Tz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis='!(' + PHONE + ')')]
+        right = [txt(px + 'Tz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis=TZ_VIS)]
         root = shell_v2(px, screen, title, body, right=right)
     write_v2(fname, root, tms)
 
@@ -507,11 +521,12 @@ def apply_text_rules(recs):
 
 def rcond(min_w, ncols=1, frac=1.0):
     """Row-or-column condition from the standard App.Width breakpoints (600 / 900 / 1024) only: a row where the column is at least min_w wide at the lower end of the band."""
+    SAFE = 16      # margin: the width estimates are not exact (Members' Status/Plan/Day/Save row was 12 px too wide without it)
     def avail(w):
-        if w < 600: return w - 48
-        if w < 900: return w - 48
+        if w < 600: return w - 48 - SAFE
+        if w < 900: return w - 48 - SAFE
         n = ncols
-        return (w - 48 - 24 * (n - 1)) / n * frac if n > 1 else w - 48
+        return (w - 48 - 24 * (n - 1)) / n * frac - SAFE if n > 1 else w - 48 - SAFE
     bands = [(0, 390, 600), (600, 600, 900), (900, 900, 1024), (1024, 1024, None)]
     ok = [(lo, hi) for lo, w, hi in bands if avail(w) >= min_w]
     if len(ok) == 4: return 'true'

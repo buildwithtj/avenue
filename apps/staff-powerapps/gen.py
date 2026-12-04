@@ -414,6 +414,7 @@ FLUENT20 = {
 }
 V2_FONT = "Font.'Segoe UI'"
 PHONE = 'App.Width < 600'                 # phone: one column, actions under the content
+TZ_VIS = 'App.Width >= 900'               # time-zone / as-of note in the tab row: only where it fits beside the tabs (clipped at 600-899 px otherwise)
 RQ_ONE = 'App.Width < 900'                # Requests: list and detail as two views (back icon) below this width
 HX = {'teal': '#0F4C5C', 'gold': '#C9A24D', 'white': '#FFFFFF', 'sub': '#5B6370', 'ok': '#1F6B2A', 'bad': '#9B2C2C', 'wait': '#6B4F10', 'text': '#1F1F1F'}
 TINT = {'ok': _c('E1F1E3'), 'bad': BADTINT, 'wait': WAITTINT, 'teal': _c('E3EEF1')}
@@ -508,7 +509,7 @@ def btn(name, text, onselect, kind='pri', label=None, h=40, style=None, **place)
            'nav': dict(Fill=CLEAR, Color='RGBA(255,255,255,0.8)', HoverFill='RGBA(255,255,255,0.12)', PressedFill='RGBA(255,255,255,0.2)', BorderThickness=0)}[kind]
     longest = label or text
     p = {'Text': text if text.startswith(('If(', 'Switch(')) else f'"{text}"', 'OnSelect': onselect, 'Size': PT['btn'], 'Font': V2_FONT, 'FontWeight': SEMI,
-         'DisabledFill': MUTEDTINT, 'DisabledColor': _c('8A919C'), 'DisabledBorderColor': MUTEDTINT, 'HoverColor': sty['Color'],
+         'DisabledFill': MUTEDTINT, 'DisabledColor': MUTED, 'DisabledBorderColor': MUTEDTINT, 'HoverColor': sty['Color'],
          'RadiusTopLeft': h // 2, 'RadiusTopRight': h // 2, 'RadiusBottomLeft': h // 2, 'RadiusBottomRight': h // 2, 'PaddingLeft': 0, 'PaddingRight': 0}
     p.update(sty)
     p.update(style or {})
@@ -656,7 +657,7 @@ def sec_tabs(name, items, var, cur, narrow, reset):
         b.props['Height'] = f'If({narrow}, 41, 44)'
         tabs.append(box(f'{name}T{i}', [b, El(f'{name}U{i}', 'Label', _place({'Text': '""', 'Fill': f'If({on_}, {CITRUS}, {CLEAR})'}, h=3, vis=narrow))],
                         d='v', w=bw, h=44, fp=f'If({narrow}, {bw}, 0)'))
-    return rowcol(name, tabs, row_if=narrow, gap=4, items_row='Stretch', fill=f'If({narrow}, {SURFACE}, {CLEAR})', r=12)   # known loop (check.py LOOP_KNOWN): use items_row='Start' at the next Settings/Data admin repaste
+    return rowcol(name, tabs, row_if=narrow, gap=4, items_row='Start', fill=f'If({narrow}, {SURFACE}, {CLEAR})', r=12)   # Start, not Stretch: Stretch makes the row set its children's Height, which its own Height reads (loop)
 
 
 
@@ -712,7 +713,7 @@ def _lblname(t):
 
 
 NAV_ICON = {'Dashboard': 'home', 'Reservations': 'calendar_ltr', 'Members': 'people', 'Notices': 'megaphone', 'Setup': 'settings', 'More': 'apps'}
-NAV_SHORT = {'Dashboard': 'Home'}
+NAV_SHORT = {'Dashboard': 'Home', 'Reservations': 'Reserve'}      # phone bottom bar: six items of 65 px; 'Reservations' (11 px) does not fit one
 
 
 def shell_v2(px, screen, title, body, right=None, tab_count=None):
@@ -727,7 +728,7 @@ def shell_v2(px, screen, title, body, right=None, tab_count=None):
                                    FontWeight='FontWeight.Semibold' if on_ else 'FontWeight.Normal')))
     head = box(f'{px}Head', [
         box(f'{px}Brand', [txt(f'{px}Dot', '"◆"', pt=10, color=CITRUS, one_line=True, w=16),
-                           txt(f'{px}BrandT', '"Avenue · Flavors"', pt=12, bold=True, color='RGBA(255,255,255,1)', one_line=True, w=150)],
+                           txt(f'{px}BrandT', '"Avenue · Flavors"', pt=12, bold=True, color='RGBA(255,255,255,1)', one_line=True, w=170)],
             d='h', gap=6, w=200, vis='!(' + COMPACT + ')'),
         txt(f'{px}Title', f'"{title}"', pt=13, bold=True, color='RGBA(255,255,255,1)', one_line=True, fp=1, vis=COMPACT),
         *navs,
@@ -933,7 +934,7 @@ TWO = f'dCols.Width >= 2 * If({PHONE}, 200, 400) + 24'
 cols = box('dCols', [att_card, right_col], d='h', gap=24, wrap=True, items='Start',
            h=f'If({TWO}, Max(dAtt.Height, dRight.Height), dAtt.Height + 24 + dRight.Height)')
 as_of = [txt('dAsOf', '"Your time zone · figures as of " & If(IsBlank(varRefreshed), "opening", Text(varRefreshed, "h:mm AM/PM"))', pt=PT['small'], color=SUBTLE, one_line=True,
-             w=tpx('Your time zone · figures as of 12:59 PM', PT['small']) + 8, align='Right', vis='!(' + PHONE + ')'),
+             w=tpx('Your time zone · figures as of 12:59 PM', PT['small']) + 8, align='Right', vis=TZ_VIS),
          box('dRefB', [img('dRefI', 'arrow_sync', 'teal', 18, onselect=D_REFRESH)], d='h', justify='Center', items='Center', fill=SURFACE, border=True, r=16, w=32, h=32)]
 root = shell_v2('d', 'Screen3', 'Dashboard', [kpis_row, cols], right=as_of)
 tmD = ctl('tm_dashboard', 'Timer', {'Duration': 300, 'AutoStart': 'true', 'Repeat': 'false', 'Visible': 'false', 'X': 0, 'Y': 0, 'Width': 10, 'Height': 10,
@@ -1319,7 +1320,7 @@ page.props['LayoutDirection'] = 'If(App.Width < 900, LayoutDirection.Vertical, L
 page.props['LayoutGap'] = 24
 page.props['LayoutAlignItems'] = 'If(App.Width < 900, LayoutAlignItems.Stretch, LayoutAlignItems.Start)'
 page.props['Height'] = 'If(App.Width < 900, bFormCard.Height + 24 + bCheckCard.Height, Max(bFormCard.Height, bCheckCard.Height))'
-b_tz = [txt('bTz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis='!(' + PHONE + ')')]
+b_tz = [txt('bTz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis=TZ_VIS)]
 root = shell_v2('b', 'Screen9', 'Reserve on behalf of a member', [page], right=b_tz)
 write_v2('book.pa.yaml', root, [])
 
@@ -1494,7 +1495,7 @@ content = box('sContent', [txt('sSwLocked', '"You need the Manage members permis
 secnav = sec_tabs('sSec', sections, 'varSetSec', SEC, SEC_ONE, RESET_ASK)
 secnav.props['Width'] = f'If({SEC_ONE}, 0, 220)'
 page = rowcol('sPage', [secnav, content], row_if=f'!({SEC_ONE})', gap=24, gapv=16, items_row='Start')
-tz = [txt('sTz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis='!(' + PHONE + ')')]
+tz = [txt('sTz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis=TZ_VIS)]
 root = shell_v2('s', 'Screen10', 'Settings', [page], right=tz)
 write_v2('settings.pa.yaml', root, [])
 _DY = 0
@@ -1843,7 +1844,7 @@ day_card = flat('schDayCard', [
     d='v', w='If(App.Width < 1200, 320, 380)')
 month_row = rowcol('schMonthRow', [cal_card, day_card], row_if='!(App.Width < 1000)', gap=24, items_row='Start', vis=MONTH)
 
-sch_tz = [txt('schTz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis='!(' + PHONE + ')')]
+sch_tz = [txt('schTz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis=TZ_VIS)]
 root = shell_v2('sch', 'Screen19', 'Schedule', [bar, dayhead, day_row, week_card, month_row], right=sch_tz)
 write_v2('schedule.pa.yaml', root, [])
 
@@ -1985,7 +1986,7 @@ detail = card('rqDetail', [
         h=f'2 * {GAP} + Max(0, ' + ' + '.join(f'If({k.name}.Visible, {k.name}.Height + {GAP}, 0)' for k in body_kids) + f' - {GAP})')],
     d='v', fp=1, vis=SHOW_DET)
 page = box('rqPage', [q_list, detail], d='h', gap=24, items='Start', h='Max(If(rqList.Visible, rqList.Height, 0), If(rqDetail.Visible, rqDetail.Height, 0))')
-tz = [txt('rqTz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis='!(' + PHONE + ')')]
+tz = [txt('rqTz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis=TZ_VIS)]
 root = shell_v2('rq', 'Screen1', 'Requests', [page], right=tz, tab_count=N_WAIT)
 tmR = ctl('tm_requests', 'Timer', {'Duration': 300, 'AutoStart': 'true', 'Repeat': 'false', 'Visible': 'false', 'X': 0, 'Y': 0, 'Width': 10, 'Height': 10, 'OnTimerEnd': ON_SHOW['requests']})
 tmQ = ctl('tmrQueueRefresh', 'Timer', {'AutoStart': 'true', 'AutoPause': 'true', 'Duration': 15000, 'Repeat': 'true', 'Visible': 'false', 'X': 0, 'Y': 0, 'Width': 10, 'Height': 10,
@@ -2089,7 +2090,7 @@ ext1 = box('apXt', [
 GAP = f'If({PHONE}, 16, 24)'
 ap_body = [apfacts, chk_cr, note2, acts, rule('apDiv1'), adj, rule('apDiv2'), ext1]
 ap_detail = card('apDetail', [
-    box('apBack', [img('apBackI', 'chevron_left', 'teal', 20, onselect=AP_BACK), txt('apBackT', '"All approved"', bold=True, color=INK, one_line=True, w=100, onselect=AP_BACK)],
+    box('apBack', [img('apBackI', 'chevron_left', 'teal', 20, onselect=AP_BACK), txt('apBackT', '"All approved"', bold=True, color=INK, one_line=True, w=116, onselect=AP_BACK)],
         d='h', gap=8, pad=(12, 16, 12, 16), vis=RQ_ONE),
     rule('apBackL', vis=RQ_ONE),
     box('apEmpty', [txt('apEmptyT', f'If({N_APP} = 0, "No approved reservations.", "Select a reservation to see the details.")', color=SUBTLE, align='Center')], d='v', pad=(48, 24, 48, 24), vis='!' + VA),
@@ -2121,7 +2122,7 @@ ext_card = card('apExtCard', [
                        kind='bad', style={'DisplayMode': 'If(IsBlank(xGal.Selected), DisplayMode.Disabled, DisplayMode.Edit)'})],
         d='h', gap=12, pad=(12, 24, 16, 24), vis=N_EXT + ' > 0')],
     d='v', vis=AP_LIST)
-ap_tz = [txt('apTz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis='!(' + PHONE + ')')]
+ap_tz = [txt('apTz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis=TZ_VIS)]
 root = shell_v2('ap', 'Screen2', 'Approved reservations', [ap_page, ext_card], right=ap_tz)
 tmA = ctl('tm_approved', 'Timer', {'Duration': 300, 'AutoStart': 'true', 'Repeat': 'false', 'Visible': 'false', 'X': 0, 'Y': 0, 'Width': 10, 'Height': 10, 'OnTimerEnd': ON_SHOW['approved']})
 write_v2('approved.pa.yaml', root, [tmA])
@@ -3104,7 +3105,7 @@ top = rowcol('daTop', [
     pbtn('daBack', 'Back to More', 'Navigate(Screen12)', kind='out'),
     pick('daSet', 'Classic/DropDown', {'Items': '[' + ', '.join(f'"{d[0]}"' for d in DA) + ']', 'Default': '"Applicants"', 'OnChange': 'Set(varDaNew, false); Reset(daConfirm); Reset(daSearch)'},
          h=HH, fp=1, minw=200),
-    field('daSearch', '"Search: start of the id / title"', h=HH, fp=1, minw=200)], row_if=f'!({PHONE})', gap=12)
+    field('daSearch', '"Search: start of the id / title"', h=HH, fp=1, minw=200)], row_if='App.Width >= 700', gap=12)
 lst = box('daList', [
     box('daListH', [txt('daListT', DA_SET, pt=PT['h3'], bold=True, fp=1), *da_news], d='h', gap=12, pad=(0, 0, 12, 0)),
     rule('daListL'), *da_gals,
