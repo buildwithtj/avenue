@@ -664,7 +664,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
         )}
         </div>
 
-        <ProfileDrawer only={inactive ? INACTIVE_TABS : undefined} open={menu} onClose={() => setMenu(false)} source={source} isDemo={isDemo} userName={userDisplayName} userEmail={email} timeZone={portal.data ? portal.data.facility.timeZone : undefined} prefs={prefs} setPref={setPref} full={full} setFull={setFull} onNavigate={setTab} profileOnly={size === 'phone'} />
+        <ProfileDrawer only={inactive ? INACTIVE_TABS : undefined} discountCouponOn={portal.data ? portal.data.facility.discountCouponOn === true : false} open={menu} onClose={() => setMenu(false)} source={source} isDemo={isDemo} userName={userDisplayName} userEmail={email} timeZone={portal.data ? portal.data.facility.timeZone : undefined} prefs={prefs} setPref={setPref} full={full} setFull={setFull} onNavigate={setTab} profileOnly={size === 'phone'} />
         <MoreSheet only={inactive ? INACTIVE_TABS : undefined} open={more} onClose={() => setMore(false)} onNavigate={goFromMore} isDemo={isDemo} badges={{ notices: unreadList.length, bookings: alerts.length }} />
         <Toaster />
         <Celebration />

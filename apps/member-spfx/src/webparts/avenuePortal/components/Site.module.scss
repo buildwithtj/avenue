@@ -53,6 +53,7 @@ $serif: var(--av-heading-font);
   align-items: center;
   justify-content: center;
   gap: 8px;
+  text-decoration: none;
 @media (hover: hover) { &:hover:not(:disabled) { background: rgba(31, 31, 31, .07); transform: translateY(-1px); } }
   &:active:not(:disabled) { transform: translateY(0); }
   &:disabled { opacity: .5; cursor: not-allowed; }

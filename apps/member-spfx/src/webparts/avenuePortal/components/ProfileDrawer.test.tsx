@@ -8,7 +8,7 @@ import type { IFeedbackPrefs } from './feedback';
 const wait = (ms = 40): Promise<void> => act(async () => { await new Promise(resolve => setTimeout(resolve, ms)); });
 
 const source = (flags: unknown[] = []): never => ({
-  getMyMembership: async () => ({ status: 'Active', planName: 'Emerging-10', monthlyHours: 10, collectionDay: 5, businessName: 'Maple' }),
+  getMyMembership: async () => ({ status: 'Active', planId: 'emerging-10', planName: 'Emerging-10', monthlyHours: 10, collectionDay: 5, businessName: 'Maple' }),
   listMyRequests: async () => [], listMyDocuments: async () => [], listMyFlags: async () => flags, listRequiredDocTypes: async () => ['County food permit'], listMyInvoices: async () => []
 }) as never;
 
@@ -41,7 +41,7 @@ describe('profile drawer', () => {
     expect(t.indexOf('At a glance')).toBeLessThan(t.indexOf('Your account'));
     expect(t.indexOf('Your account')).toBeLessThan(t.indexOf('Preferences'));
     expect(t.indexOf('Preferences')).toBeLessThan(t.indexOf('Help'));
-    expect(t).toContain('$824.00');
+    expect(t).toContain('$800.00');
     expect(t).toContain('Documents');
     expect(document.querySelector('[role="menu"]')).toBeNull();
   });

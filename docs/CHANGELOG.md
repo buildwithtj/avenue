@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-04 — member portal 1.17.35.0 (built, NOT deployed)
+- Account panel Next payment now uses the same estimate as Billing (plan + extra hours × rate, card fee, 100% discount → $0); before it showed the plan price only ($800 while Billing showed $0.00). Unknown pay method shows the bank price, as Billing does.
+- Manage payment method: the Stripe page link arrives 30–40 s after the click, and browsers block a window opened that late, so the button now turns into an "Open payment page" link that the member clicks. Checked on staging: host request 20 returned "Payment page ready" with a billing.stripe.com link. 630 tests pass in build:staging.
+
 ## 2026-12-04 — member portal 1.17.34.0 (built, NOT deployed, NOT pushed)
 - Footer shows only the Avenue logo (light, 128 px; Flavors wordmark and the separate Powered by row removed; Flavors logo stays at the top); phone Home hero 320 px (was 520), tablet 380 px (was 420), scrim shortened to match.
 - Open calendar page: toggle Availability | Calendar (remembered on the device, default Availability); Calendar brings back the earlier Month and Week views (ScheduleCalendar.tsx) with free time as a Reserve link that opens Reservations on that day and start (DayWindows.tsx); 628 tests in build and build:staging. Page-head Flavors logo removed everywhere (the sidebar or top bar carries the one logo); mode toggle and Month / Week share one row.
