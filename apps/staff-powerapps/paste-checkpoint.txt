@@ -100,3 +100,27 @@ setup.pa.yaml a44dc09c54ad5127efd31017ba910096c3709b6c FIXED+PASTED
 payments.pa.yaml 0a3b83dccce487047a527874c977cc6520f053f0 FIXED+PASTED
 sensors.pa.yaml 1b3158a16ab3640d5b7e503c98b11c5e8861f6e8 FIXED+PASTED
 # 2 Dec late: tab-row fix + Support row bar. PASTED staging+live: memberadmin.pa.yaml 06dcddadc789f1bbb5d63c4d746eecef115ec35f, support.pa.yaml 279dae436e65e45375f338ca74adc222d261fcab. Regenerated, NOT pasted: applicants compliance events payments sensors setup storage.
+requests.pa.yaml 41a3e0a04b8f089a3b6332b3f356538ba2e9b793 PASTED 4 Dec
+approved.pa.yaml 684d52735aa3bf72f1c1330925fcfd22e8224eda PASTED 4 Dec
+dashboard.pa.yaml 4765087bfb5635caf3667ecdea96d836ebc45518 PASTED 4 Dec
+compliance.pa.yaml 03e9fb99194e9fa9c182a6be2363f95d18072e93 PASTED 4 Dec
+checkins.pa.yaml 08807313f23a52e8167dbfe10d0af791249b27e1 PASTED 4 Dec
+# 4 Dec: developer limited the paste to the 20 required screens; the 10 label-only files (checklist eventchecks foodrun haccp kosrun notices onboarding sensors storage support) are NOT pasted.
+schedule.pa.yaml 845eaf9baeaa741c7d1ef717ff72e660ea0810ae PASTED 4 Dec
+setup.pa.yaml a01f0ee506894b43405a907e2ffccf52fea415f4 PASTED 4 Dec
+book.pa.yaml e394d9d22bd05cf1f167e180e6c76d3649b43175 PASTED 4 Dec
+reports.pa.yaml 33812f97710da537f8aa06e7256a8e09c10c2812 PASTED 4 Dec
+members.pa.yaml 114d8cbab55c321e9ea9a5dcd607ebe4c282c50f PASTED 4 Dec
+insights.pa.yaml 3b6ef6e2d52b28efb2f0c5e928b790442fa77776 PASTED 4 Dec
+memberadmin.pa.yaml 41db22687a77ed0905ea15b1df0ca1d025cef217 PASTED 4 Dec (maDocForm Attachments field must be re-added by hand)
+payments.pa.yaml c7b601be0c01ab23e4b30466d920d0ab6e1762b4 PASTED 4 Dec
+settings.pa.yaml d233ede3fca3fdc620a9464a1106a1fb559ceaa8 PASTED 4 Dec
+applicants.pa.yaml a3eb391474d67a9cf40e280cca07083857d2f870 PASTED 4 Dec
+events.pa.yaml e715abb7df7d1a19284deb9bc1173457b3d1be78 PASTED 4 Dec
+more.pa.yaml c95ce472dd6ea2777a1094b9e38fa16400e8f8cf PASTED 4 Dec
+permissions.pa.yaml 43d9d146d038700434ec660fb582dae30e12119d PASTED 4 Dec
+sessions.pa.yaml 4efcfa218af67f5f969965d1843e761596e5b232 PASTED 4 Dec
+# 4 Dec: dataadmin.pa.yaml NOT pasted (Screen24 holds hand-made form cards; its file now embeds them but a repaste was not risked). 19 of the 20 pasted.
+# 4 Dec: STAGING app saved and published (Avenue Staff Console (Staging)); App checker 0 errors, 487 formula warnings (delegation, pre-existing).
+# 4 Dec pasted (19): requests approved dashboard compliance checkins schedule setup book reports members insights memberadmin payments settings applicants events more permissions sessions.
+# REMAINING FOR TONIGHT: dataadmin (Screen24, hand-made cards, do not repaste the old way); memberadmin maDocForm Attachments field to re-add by hand; the 10 label-only screens (checklist eventchecks foodrun haccp kosrun notices onboarding sensors storage support); nav/actions "booking" strings (Step 4 not checked).
