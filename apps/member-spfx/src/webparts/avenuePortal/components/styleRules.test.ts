@@ -27,7 +27,7 @@ describe('stylesheet rules', () => {
     // Every stylesheet in the folder except the slot's own. Allowed img lines: the brand logo on the loading splash and the
     // phone safety cap (max-width only). Photo-ish class names (img/photo/bleed) may not be styled outside Media.
     const all: string[] = fs.readdirSync(dir).filter((f: string) => /\.scss$/.test(f) && f !== 'Media.module.scss');
-    const allowed = [/^\s*img \{ width: min\(260px, 60vw\); animation: fade/, /:where\(img, svg, video, canvas, table\) \{ max-width: 100%; \}/];
+    const allowed = [/:where\(img, svg, video, canvas, table\) \{ max-width: 100%; \}/];
     for (const f of all) {
       const css: string = fs.readFileSync(dir + f, 'utf8');
       const bad = css.split('\n').filter(l => !/^\s*\/\//.test(l) && !allowed.some(a => a.test(l)) &&
@@ -140,15 +140,15 @@ describe('stylesheet rules', () => {
     const bar: string = tsx.slice(tsx.indexOf('<header className={wide ? r.topbar : s.topbar}>'), tsx.indexOf('</header>'));
     expect(aside).toMatch(/<FacilityLogo place="side"/);
     expect(bar).toMatch(/<FacilityLogo place="bar" decorative title=/);          // coloured, on the light bar
-    expect(bar).toMatch(/<FacilityLogo place="bar" white decorative/); // white twin for the photo
+    expect(bar).toMatch(/<FacilityLogo place="bar" tone="white" decorative/); // white twin for the photo
     expect((tsx.match(/<SiteEyebrow /g) || []).length).toBe(2);          // page head on every page, and on Join
-    expect(read('RefUi.tsx')).toMatch(/<Media src=\{props\.white \? facilityLogoWhite : facilityLogo\} size="logo"/);
+    expect(read('RefUi.tsx')).toMatch(/variant === 'mark' \? brandMarkF : tone === 'white' \? facilityLogoWhite : facilityLogo/);
     // White is shown only under the phone + hero selector (the bar over the Home photo), never at mid.
     const site: string = read('Site.module.scss');
-    const whiteOn: string[] = site.split('\n').filter(l => /(logoOnDark|\[data-variant='white'\])[^{]*\{[^}]*opacity: 1/.test(l));
+    const whiteOn: string[] = site.split('\n').filter(l => /(logoOnDark|\[data-tone='white'\])[^{]*\{[^}]*opacity: 1/.test(l));
     expect(whiteOn.length).toBe(1);
     for (const l of whiteOn) { expect(l).toMatch(/^\.site\[data-size='phone'\]\[data-hero='top'\] /); expect(l).not.toMatch(/mid/); }
-    expect(site).toMatch(/^\.facStack > \[data-variant='white'\] \{ opacity: 0; \}/m);
+    expect(site).toMatch(/^\.facStack > \[data-tone='white'\] \{ opacity: 0; \}/m);
   });
   it('client feedback 3 Dec 2026: logo with nothing behind it, the next-reservation text can shrink, clash note is not a box', () => {
     const read = (f: string): string => fs.readFileSync(dir + f, 'utf8');
@@ -171,7 +171,7 @@ describe('stylesheet rules', () => {
     // Tablet: the copy runs to 77 % of the photo, so the dark part runs to 80 %.
     expect(rules[1]).toMatch(/rgba\(15, 23, 28, \.68\) 80%/);
     // Phone: from the bottom under the copy (.72 up to the greeting at 382 px), plus a short top band behind the white bar logo (4 Dec: 1.0:1 without it).
-    expect(rules[2]).toMatch(/linear-gradient\(0deg, rgba\(15, 23, 28, \.82\) 0, rgba\(15, 23, 28, \.68\) 290px, rgba\(15, 23, 28, 0\) 370px\)/);
+    expect(rules[2]).toMatch(/linear-gradient\(0deg, rgba\(15, 23, 28, \.82\) 0, rgba\(15, 23, 28, \.68\) 400px, rgba\(15, 23, 28, 0\) 480px\)/);
     expect(rules[2]).toMatch(/linear-gradient\(180deg, rgba\(15, 23, 28, \.6\) 0, rgba\(15, 23, 28, \.6\) 40px, rgba\(15, 23, 28, 0\) 84px\)/);
     expect((1.05) / (onWhite([15, 23, 28], 0.6) + 0.05)).toBeGreaterThanOrEqual(4.5);
     expect(ref).toMatch(/\.hero \.hero-copy h1, \.hero \.hero-copy p \{ text-shadow: 0 1px 12px rgba\(0, 0, 0, \.35\); \}/);
@@ -204,26 +204,39 @@ describe('stylesheet rules', () => {
     expect(site).toContain(".site[data-size='phone'] .heroActs { flex-direction: row; flex-wrap: nowrap; gap: 8px; }");
     expect(site).toMatch(/\.site\[data-size='phone'\] \.heroActs \.btn \{ flex: 1 1 0; min-width: 0; width: auto; min-height: 44px;/);
   });
-  it('1.17.27 Home below the photo: four client columns split by hairlines (2 x 2 off desktop), two equal columns, seven day tiles, a slim alert row', () => {
+  it('1.17.30 Home below the photo: Upcoming Reservations and Open calendar in two equal columns, seven large day tiles, a slim alert row', () => {
     const site = sheets[0].css;
     const rule = (sel: string): string => (site.split('\n').filter(l => l.indexOf(sel) === 0).pop() || ''); // the last one wins
-    expect(rule('.pillars {')).toMatch(/grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
-    expect(rule('.pillars > li {')).toMatch(/min-width: 0;.*border-left: 1px solid #e6ebee;/);
-    expect(rule('.pillars > li {')).not.toMatch(/background|border-radius|box-shadow/);
-    expect(rule(".site:not([data-size='wide']) .pillars {")).toMatch(/repeat\(2, minmax\(0, 1fr\)\)/);
     expect(site).toContain(".site[data-size='wide'] .homeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }");
     expect(rule('.weekTiles {')).toMatch(/repeat\(7, minmax\(0, 1fr\)\)/);
     expect(rule('.site .weekTile {')).toMatch(/border: 1px solid #e6ebee; border-radius: 16px; background: #fff;/);
     expect(rule(".site[data-size='phone'] .weekTiles {")).toMatch(/overflow-x: auto;/);
-    // Developer, 4 Dec: compact day tiles like the Reservations date strip (84 px tall, 68 px on phone), equal heights; link 8-12 px under the status.
-    expect(rule('.site .weekTile {')).toMatch(/height: 84px; min-height: 0;/);
-    expect(rule('.weekTile b {')).toMatch(/font-size: 22px; line-height: 28px;/);
-    expect(rule('.weekTile small {')).toMatch(/font-size: 12px;/);
+    // Client, 4 Dec: Home must feel full without extra features, so the week reads at a glance (104 px tall, 76 px on phone), equal heights.
+    expect(rule('.site .weekTile {')).toMatch(/height: 104px; min-height: 0;/);
+    expect(rule('.weekTile b {')).toMatch(/font-size: 28px; line-height: 36px;/);
+    expect(rule('.weekTile small {')).toMatch(/font-size: 13px;/);
+    expect(rule('.nextResText .nextResCount {')).toMatch(/font-size: 36px; line-height: 44px;/);
     expect(rule('.weekTile span {')).toMatch(/white-space: nowrap;/);
-    expect(rule(".site[data-size='phone'] .weekTiles {")).toMatch(/grid-auto-columns: 68px;/);
+    expect(rule(".site[data-size='phone'] .weekTiles {")).toMatch(/grid-auto-columns: 76px;/);
     expect(rule('.site .pillarLink {')).toMatch(/margin-top: 0;/);
     expect(rule('.site .attn4 > div {')).toMatch(/min-height: 52px; padding: 4px 4px 4px 12px;/);
     expect(sheets[2].css).toContain('.sidebar .brand-home .facility-logo { width: 192px; max-width: none; }');
+  });
+  it('1.17.30 logo by background: one BrandLogo component (tone, variant), white only over a photo, the F mark in the rail and on the splash, readable sizes', () => {
+    const read = (f: string): string => fs.readFileSync(dir + f, 'utf8');
+    const tsx: string = read('AvenuePortal.tsx');
+    const ui: string = read('RefUi.tsx');
+    expect(ui).toMatch(/export function BrandLogo\(props: \{ tone\?: 'color' \| 'white'; variant\?: 'wordmark' \| 'mark'/);
+    expect(ui).not.toMatch(/filter:/);
+    expect(tsx).toMatch(/\{rail\s*\? <FacilityLogo place="rail" variant="mark"/);
+    expect(tsx).toMatch(/className=\{s\.splash\}[^>]*><BrandLogo variant="mark" place="splash" \/>/);
+    // White appears only in the top bar twin (shown over the phone Home photo); every other FacilityLogo or BrandLogo is colour.
+    const whites: string[] = (tsx + read('CalendarView.tsx') + read('BookFlow.tsx') + read('NoticesView.tsx') + ui).match(/tone="white"/g) || [];
+    expect(whites.length).toBe(1);
+    const ref: string = sheets[2].css;
+    expect(ref).toMatch(/\.facility-logo\[data-place='rail'\] \{ width: 40px;/);
+    expect(ref).toMatch(/\[data-size='phone'\] \.facility-logo\[data-place='bar'\] \{ width: (1[5-9]\d|[2-9]\d\d)px; \}/);
+    expect(ref).toMatch(/\.sidebar \.brand-home \.facility-logo \{ width: (19\d|[2-9]\d\d)px;/);
   });
   it('1.17.27 the Flavors logo is the top of every page; the Avenue logo appears only in the footer, as "Powered by Avenue"', () => {
     const tsx: string = fs.readFileSync(dir + 'AvenuePortal.tsx', 'utf8');
@@ -235,9 +248,8 @@ describe('stylesheet rules', () => {
     expect(/brandLogoOnLight|brandLogoOnDark|brandMark|alt="Avenue"/.test(top)).toBe(false);
     expect(foot).toMatch(/Powered by <img className=\{s\.footAvenue\} src=\{brandLogoOnLight\} alt="Avenue" \/>/);
     const avenueImgs: string[] = tsx.match(/src=\{brandLogo(OnLight|OnDark)\}/g) || [];
-    expect(avenueImgs.length).toBe(2); // the footer, and the initial loading splash, which shows Avenue's branding (developer, 4 Dec)
-    expect(tsx).toMatch(/className=\{s\.splash\}[^>]*><img src=\{brandLogoOnDark\} alt="Avenue"/);
-    expect(fs.readFileSync(dir + 'RefUi.tsx', 'utf8')).not.toMatch(/brandLogo|brandMark/);
+    expect(avenueImgs.length).toBe(1); // the footer only (1.17.30: the splash shows the Flavors F mark)
+    expect(fs.readFileSync(dir + 'RefUi.tsx', 'utf8')).not.toMatch(/brandLogoOn|alt="Avenue"/); // RefUi uses only the Flavors mark (brandMarkF)
   });
 
   it('1.17.27 Open calendar: equal day columns over 24 hours, windows sized by length (no absolute positioning), text columns that can shrink', () => {
@@ -248,22 +260,6 @@ describe('stylesheet rules', () => {
     expect(rule('.site .ocWin {')).toMatch(/flex: 1 1 0; min-height: 0; overflow: hidden;/);
     expect(site.split('\n').filter(l => /^\.(site )?\.?oc/.test(l)).join('\n')).not.toMatch(/position: absolute/);
     expect(rule('.ocList > li {')).toMatch(/grid-template-columns: 12px minmax\(0, 1fr\) auto;/);
-  });
-  it('1.17.27 Home filled out: resource tiles in style A (radius 16, 200 / 180 px, three equal columns, a sideways strip on phone), hairline rows, no boxes', () => {
-    const site = sheets[0].css;
-    const rule = (sel: string): string => (site.split('\n').filter(l => l.indexOf(sel) === 0).pop() || '');
-    expect(rule('.spaceTiles {')).toMatch(/grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
-    expect(rule('.site .spaceTile {')).toMatch(/height: 200px;.*border-radius: 16px; overflow: hidden;/);
-    expect(rule(".site[data-size='phone'] .spaceTile {")).toMatch(/height: 180px;/);
-    expect(rule(".site[data-size='phone'] .spaceTiles {")).toMatch(/grid-auto-flow: column;.*overflow-x: auto;/);
-    expect(rule('.spaceTag {')).toMatch(/align-self: end; justify-self: end;/);
-    expect(rule('.spaceFade {')).toMatch(/linear-gradient\(0deg/);
-    expect(rule('.homeRows > li {')).toMatch(/grid-template-columns: minmax\(0, 1fr\) auto;.*border-bottom: 1px solid #e6ebee;/);
-    expect(rule('.homeRowText {')).toMatch(/min-width: 0;/);
-    const homeRules: string = site.split('\n').filter(l => /^\.(site )?\.?(space|homeRow|planB|planF|upList|nextResRow)/.test(l)).join('\n');
-    expect(homeRules).not.toMatch(/position: absolute|box-shadow/);
-    expect(rule('.homeRows {')).not.toMatch(/background|border-radius/);
-    expect(rule('.planBlock {')).not.toMatch(/background|border|border-radius/);
   });
   it('1.17.27 nothing overrides the hero scrim (two older !important layers had silently replaced it)', () => {
     for (const sh of sheets) { expect(sh.css).not.toMatch(/hero-scrim[^{]*\{[^}]*!important/); }

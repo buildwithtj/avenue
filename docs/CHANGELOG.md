@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-04 — member portal 1.17.30.0 (built, NOT deployed, NOT pushed)
+- Client e-mail applied: Home is only the hero (client line restored), Upcoming Reservations beside Open calendar, and the setup alert while documents are missing; the four columns, Facility resources, Your compliance, Your plan and Community removed. Larger next-reservation block and day tiles. Logo variants: `BrandLogo` (tone, variant) with the client's AI/PSD artwork: colour wordmark on light, white over a photo, F mark in the collapsed sidebar and on the splash (replaces the Avenue logo there). 619 tests pass in `build:staging` and `build`. NOT seen in a browser: no TDDAdmin window was reachable (only automations@ windows), so screenshots and measured contrast are still to do.
+
 ## 2026-12-04 — staging 1.17.29.0 deployed (live 2.28.0.0)
 - Audit fixes (tablet More button + faded nav, phone Book date strip, one Make a Reservation, shared `cookingLoad` rule for calendar/week/Reservations), phone hero buttons side by side, shorter phone hero overlay (photo clear; contrast 4.77:1+), Avenue branding on the initial loading screen. Commit fa90c18; 623 tests; uploaded + deployed as TDDAdmin; seen loading on the staging page.
 

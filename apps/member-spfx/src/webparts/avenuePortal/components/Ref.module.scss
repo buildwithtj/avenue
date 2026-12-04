@@ -1103,6 +1103,8 @@ $ds-press: transform .14s cubic-bezier(.22, 1, .36, 1), background-color .14s, b
 .facility-logo { display: block; flex: none; }
 .facility-logo[data-place='side'] { width: 100%; }
 .facility-logo[data-place='head'] { width: 196px; }
+.facility-logo[data-place='rail'] { width: 40px; margin: 0 auto; } /* 1.17.30: the F mark in the collapsed sidebar */
+.facility-logo[data-place='splash'] { width: 96px; } /* 1.17.30: the F mark on the loading splash */
 .facility-logo[data-place='bar'] { width: 148px; } /* 1.17.27: alone in the bar now (no Avenue logo above it) */
 [data-size='mid'] .facility-logo[data-place='bar'] { width: 122px; } /* 768: the bar also carries five nav links; 148 pushed the avatar 10px off the edge */
 [data-size='phone'] .facility-logo[data-place='bar'] { width: 168px; } /* 1.17.27: readable on the phone bar, white over the photo's dark top band */
@@ -1119,7 +1121,7 @@ $ds-press: transform .14s cubic-bezier(.22, 1, .36, 1), background-color .14s, b
 [data-size='phone'] .hero { min-height: 0; height: 520px; }
 .hero .hero-scrim { background: linear-gradient(90deg, rgba(15, 23, 28, .72) 0, rgba(15, 23, 28, .68) 50%, rgba(15, 23, 28, 0) 76%); -webkit-mask-image: none; mask-image: none; }
 [data-size='mid'] .hero .hero-scrim { background: linear-gradient(90deg, rgba(15, 23, 28, .72) 0, rgba(15, 23, 28, .68) 80%, rgba(15, 23, 28, .1) 100%); } /* the copy runs to 77 % of a 768 px photo */
-[data-size='phone'] .hero .hero-scrim { background: linear-gradient(180deg, rgba(15, 23, 28, .6) 0, rgba(15, 23, 28, .6) 40px, rgba(15, 23, 28, 0) 84px), linear-gradient(0deg, rgba(15, 23, 28, .82) 0, rgba(15, 23, 28, .68) 290px, rgba(15, 23, 28, 0) 370px); } /* 4 Dec: the hero paragraph is gone, so the text stack is about 100 px shorter: the greeting line now sits about 290 px from the bottom; the rest of the photo stays clear. Top band: the white bar logo. */
+[data-size='phone'] .hero .hero-scrim { background: linear-gradient(180deg, rgba(15, 23, 28, .6) 0, rgba(15, 23, 28, .6) 40px, rgba(15, 23, 28, 0) 84px), linear-gradient(0deg, rgba(15, 23, 28, .82) 0, rgba(15, 23, 28, .68) 400px, rgba(15, 23, 28, 0) 480px); } /* 4 Dec (client e-mail): the client's line is back under the title, so the text stack is about 100 px taller: the greeting line sits about 400 px from the bottom; the rest of the photo stays clear. Top band: the white bar logo. */
 .hero .hero-copy h1, .hero .hero-copy p { text-shadow: 0 1px 12px rgba(0, 0, 0, .35); }
 .hero .hero-copy { gap: 16px; justify-content: flex-end; }
 [data-size='wide'] .hero .hero-copy { max-width: 736px; padding: 40px 48px 48px; }

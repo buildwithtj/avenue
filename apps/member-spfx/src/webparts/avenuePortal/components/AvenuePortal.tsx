@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { installSmoothScrollX } from './smoothScrollX';
 import { installSmoothScroll, scrollMainTo } from './smoothScroll';
-import { brandLogoOnDark, brandLogoOnLight } from '../assets';
+import { brandLogoOnLight } from '../assets';
 import { MessageBar, MessageBarType } from '@fluentui/react';
 import styles from './AvenuePortal.module.scss';
 import s from './Site.module.scss';
@@ -40,7 +40,7 @@ import { SizeContext, anim, revealSelector, useContainerLayout, useReducedMotion
 import { initials } from '../../../avenue/ui-view';
 import { coveredBelow } from '../../../avenue/ui-helpers';
 import r from './Ref.module.scss';
-import { FacilityLogo, PageHead, RefIcon, SiteEyebrow } from './RefUi';
+import { BrandLogo, FacilityLogo, PageHead, RefIcon, SiteEyebrow } from './RefUi';
 import { acquireImmersive, releaseImmersive } from '../immersive';
 
 export interface IAvenuePortalProps {
@@ -536,7 +536,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
               {/* 1.17.27 (developer, 4 Dec): the Flavors logo is the top of the sidebar; the Avenue logo is only in the footer. The rail keeps the one-letter mark. */}
               <button type="button" className={r['brand-home']} onClick={() => setTab('home')} aria-label={`${portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'}, home`} data-testid="sidebar-logo">
                 {rail
-                  ? <span className={r['workspace-icon']} aria-hidden="true">{portal.data ? portal.data.facility.title.charAt(0) : ''}</span>
+                  ? <FacilityLogo place="rail" variant="mark" decorative title={portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'} />
                   : <FacilityLogo place="side" decorative title={portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'} />}
               </button>
               <button type="button" className={r['collapse-btn']} aria-label={rail ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!rail} onClick={toggleRail}><RefIcon name="chevron-left" size={16} /></button>
@@ -583,7 +583,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
           <div className={s.bar} data-wide={wide ? '1' : undefined}>
             {!wide && <button type="button" className={s.brand} onClick={() => setTab('home')} aria-label={`${portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'}, home`}>
               {/* The location's logo is the top bar on tablet and phone (1.17.27: no Avenue logo here). Coloured on the light bar; white only over the phone Home photo. */}
-              <span className={s.facStack} data-testid="topbar-facility"><FacilityLogo place="bar" decorative title={portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'} /><FacilityLogo place="bar" white decorative title={portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'} /></span></button>}
+              <span className={s.facStack} data-testid="topbar-facility"><FacilityLogo place="bar" decorative title={portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'} /><FacilityLogo place="bar" tone="white" decorative title={portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'} /></span></button>}
             {wide
               ? <span aria-hidden="true" />
               : <p className={s.crumb} aria-label="You are here"><span>{portal.data ? portal.data.facility.title : 'Flavors'}</span><i aria-hidden="true">›</i><strong>{CRUMB[tab] || 'Avenue'}</strong></p>}
@@ -641,7 +641,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
 
         {!source && <div className={s.container}><MessageBar>This page is not set up yet. Edit the web part and enter the facility ID.</MessageBar></div>}
         {source && portal.error && <div className={s.container}><MessageBar messageBarType={MessageBarType.error}>Avenue could not load the facility. {portal.error}</MessageBar></div>}
-        {source && !portal.error && !portal.data && <div className={s.splash} role="status" aria-label="Loading Avenue"><img src={brandLogoOnDark} alt="Avenue" /><i aria-hidden="true" /></div>}
+        {source && !portal.error && !portal.data && <div className={s.splash} role="status" aria-label="Loading"><BrandLogo variant="mark" place="splash" /><i aria-hidden="true" /></div>}
 
         {source && portal.data && showJoin && (
           <main className={`${s.main} ${r.content}`}>

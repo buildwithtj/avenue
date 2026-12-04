@@ -1,7 +1,7 @@
 import * as React from 'react';
 import r from './Ref.module.scss';
 import { Media } from './Media';
-import { facilityLogo, facilityLogoWhite, homeImage } from '../assets';
+import { brandMarkF, facilityLogo, facilityLogoWhite, homeImage } from '../assets';
 
 // Reference console building blocks (markup lifted from https://culina-rust.vercel.app/; classes in Ref.module.scss).
 // Icons are the reference's own set (lucide, 24 grid, 2 px stroke), drawn inline so there is no icon font to load.
@@ -59,18 +59,27 @@ export function RefIcon(props: { name: string; size?: number }): React.ReactElem
 
 export const shortSite = (t: string): string => t.split(' · ')[0].replace(/\s+Hyattsville$/i, '');
 /**
- * THE facility wordmark (1.17.26): the client's own logo for Flavors, the name as text for any other facility. Rendered through Media
- * (reserved box at the logo's ratio, nothing behind it). `place` sets the box width (Ref.module.scss .facility-logo). `white` is the
- * single-colour variant and is for a bar that sits directly over a photo only.
+ * THE Flavors logo (1.17.30): one component picks the artwork, never a CSS filter. `variant` wordmark = the full logo; mark = the square
+ * "F". `tone` color = for light backgrounds; white = for a photo or a dark band (the mark is mauve and reads on both, so it has no white twin).
+ * `place` sets the box width (Ref.module.scss .facility-logo).
  */
-export function FacilityLogo(props: { title: string; place: 'side' | 'bar' | 'head'; white?: boolean; decorative?: boolean }): React.ReactElement {
-  const name: string = shortSite(props.title);
-  if (!/^flavors\b/i.test(name)) { return <span className={r['facility-name']} data-place={props.place}>{name}</span>; }
+export type LogoPlace = 'side' | 'bar' | 'head' | 'rail' | 'splash';
+export function BrandLogo(props: { tone?: 'color' | 'white'; variant?: 'wordmark' | 'mark'; place: LogoPlace; alt?: string }): React.ReactElement {
+  const tone: 'color' | 'white' = props.tone || 'color';
+  const variant: 'wordmark' | 'mark' = props.variant || 'wordmark';
+  const src: string = variant === 'mark' ? brandMarkF : tone === 'white' ? facilityLogoWhite : facilityLogo;
   return (
-    <span className={r['facility-logo']} data-place={props.place} data-variant={props.white ? 'white' : 'color'} data-testid="facility-logo">
-      <Media src={props.white ? facilityLogoWhite : facilityLogo} size="logo" eager alt={props.decorative ? '' : props.title} />
+    <span className={r['facility-logo']} data-place={props.place} data-variant={variant} data-tone={tone} data-testid="facility-logo">
+      <Media src={src} size={variant === 'mark' ? 'mark' : 'logo'} eager alt={props.alt} />
     </span>
   );
+}
+
+/** The facility's logo: the client's own for Flavors, the name as text for any other facility. */
+export function FacilityLogo(props: { title: string; place: LogoPlace; tone?: 'color' | 'white'; variant?: 'wordmark' | 'mark'; decorative?: boolean }): React.ReactElement {
+  const name: string = shortSite(props.title);
+  if (!/^flavors\b/i.test(name)) { return <span className={r['facility-name']} data-place={props.place}>{name}</span>; }
+  return <BrandLogo tone={props.tone} variant={props.variant} place={props.place} alt={props.decorative ? '' : props.title} />;
 }
 
 /** The facility name at the top of every page (and the Join page): the facility wordmark. */

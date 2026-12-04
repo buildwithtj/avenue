@@ -19,6 +19,7 @@ export function equipmentImage(equipmentId: string, category?: string): string |
 export const heroImage: string = DINING_ROOM;
 export const diningRoomImage: string = DINING_ROOM;
 
+export { MARK_LOGO as brandMarkF, MONOGRAM_ON_DARK as monogramOnDark, MONOGRAM_ON_LIGHT as monogramOnLight } from './markLogo.generated';
 export { LOGO_ON_DARK as brandLogoOnDark, LOGO_ON_LIGHT as brandLogoOnLight, LOGO_MARK as brandMark } from './brand.generated';
 
 /** The picture on the Home page. Swap the client's final image by changing ONLY this line (any data URI or URL). */
