@@ -249,9 +249,10 @@ describe('home (client feedback, 3 Dec 2026)', () => {
     for (const size of ['wide', 'mid', 'phone'] as const) {
       await mountAt(src([]), size);
       for (const gone of ['[data-testid="hours-block"]', '[aria-label="My plan"]', '[aria-label="Latest notices"]', '[aria-label="Notices from Flavors"]', 'nav[aria-label="Quick actions"]', 'ul[class*="kbSlider"]']) { expect([size, gone, document.querySelector(gone)]).toEqual([size, gone, null]); }
-      // One in the photo; the empty Upcoming Reservations adds a quiet text link (developer, 4 Dec).
+      // One Make a Reservation on Home, the hero's (rule: no redundant controls; 4 Dec audit removed the empty card's own link).
       expect(Array.from(document.querySelectorAll('section[class*="hero"] button')).filter(b => /Make a Reservation|Book/.test(b.textContent || '')).length).toBe(1);
-      expect(Array.from(document.querySelectorAll('button')).filter(b => /Make a Reservation|Book/.test(b.textContent || '')).length).toBe(2);
+      expect(Array.from(document.querySelectorAll('button')).filter(b => /Make a Reservation|Book/.test(b.textContent || '')).length).toBe(1);
+      expect(document.querySelector('[data-testid="upcoming-empty"]')!.closest('section')!.querySelector('button')).toBeNull();
       expect(document.querySelector('[data-testid="upcoming-empty"]')!.textContent).toBe('No upcoming reservations.');
     }
   });
@@ -296,9 +297,10 @@ describe('home (client feedback, 3 Dec 2026)', () => {
     await mountAt(src([], [e]), 'wide', undefined, undefined, day => opened.push(day));
     const tiles = Array.from(document.querySelectorAll('[data-testid="this-week"] button')) as HTMLElement[];
     expect(tiles.length).toBe(7);
-    for (const t of tiles) { expect(t.querySelector('span')!.textContent).toMatch(/^(Free|Busy)$/); expect(t.querySelector('em')).toBeNull(); }
+    for (const t of tiles) { expect(t.querySelector('span')!.textContent).toMatch(/^(Free|Some busy|Busy)$/); expect(t.querySelector('em')).toBeNull(); }
     expect(tiles[3].querySelector('b')!.textContent).toBe(String(Number(d3.slice(8))));
-    expect(tiles[3].querySelector('span')!.textContent).toBe('Busy');
+    // One stove of several taken: part of the cooking equipment is busy (cookingLoad), the same as the Open calendar says, never plain Busy.
+    expect(tiles[3].querySelector('span')!.textContent).toBe('Some busy');
     // The gap around a reservation (30 min early entry + 30 min cleaning) is the same one Reservations and the Open calendar use.
     expect(tiles[3].getAttribute('aria-label')).toMatch(/9:00( AM)? – 1:00 PM\. Open in the calendar$/);
     expect(tiles[4].querySelector('span')!.textContent).toBe('Free');

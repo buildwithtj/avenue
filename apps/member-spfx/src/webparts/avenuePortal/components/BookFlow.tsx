@@ -23,7 +23,6 @@ import { buzz, celebrate, toast } from './feedback';
 import { ClockPicker } from './ClockPicker';
 import { Sheet } from './Sheet';
 import ds from './DateSelect.module.scss';
-import { DateArc } from './DateArc';
 import { DateStrip } from './DateStrip';
 import { useSize } from './motion';
 import { popIn, useFlipList, useSheetMotion } from './gsapMotion';
@@ -476,9 +475,9 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
                 const list: string[] = Array.from({ length: 14 }, (_, i) => addDays(today, i - 14)).concat(base); // past days stay visible but greyed
                 const past = (d: string): boolean => d < today;
                 const cell = (d: string): React.ReactNode => <><span className={ds.wd}>{fmt(d, { weekday: 'short' })}</span><b className={ds.num}>{fmt(d, { day: 'numeric' })}</b></>;
-                return size === 'phone'
-                  ? <div className={s.bkDateCard}><DateArc days={list} value={day} onChange={pickDay} renderDay={cell} label="Pick a day" today={today} disabled={past} /></div>
-                  : <DateStrip days={list} value={day} onChange={pickDay} renderDay={cell} label="Pick a day" today={today} disabled={past} showToday />;
+                // One date picker at every size (UI rule; 4 Dec audit replaced the phone's curved wheel): the straight strip, no card behind it.
+                // On a phone the row above ("1 · Date", the month, Calendar) stands in for the strip's own head, so both stay on one line.
+                return <DateStrip days={list} value={day} onChange={pickDay} renderDay={cell} label="Pick a day" today={today} disabled={past} showToday hideHead={size === 'phone'} />;
               })()}
 
               <div className={s.bkHours}>

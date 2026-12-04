@@ -3,7 +3,7 @@
 // member-facing sentence about windows still comes from copy.ts. Anything marked [PROPOSED] is an engineering idea, not a
 // client decision.
 
-import { type BookingMode, type BusyMap, type IBusyInterval, type IBusyRange, WHOLE_FACILITY_KEY, unitBusyRanges, unitStatus, type IDayTimeline, type ITimelineSegment, DEFAULT_MIN_PREP_TABLES, assignPrepTables, cookingUnits, dayTimeline, prepTables } from './availability';
+import { type BookingMode, type BusyMap, type IBusyInterval, type IBusyRange, WHOLE_FACILITY_KEY, unitBusyRanges, unitStatus, type IDayTimeline, type ITimelineSegment, DEFAULT_MIN_PREP_TABLES, assignPrepTables, cookingLoad, cookingUnits, dayTimeline, prepTables } from './availability';
 import { addDays, displayTimeZone, localDay, localTime, zonedToUtc } from './calendar';
 import { approvalNote, cleaningLine, earlyEntryLine, phaseLine } from './copy';
 import { EQUIPMENT_CATEGORIES, type EquipmentCategory, type ICalendarEntry, type IFacility, type IMyRequest, type IResource } from './contracts';
@@ -444,8 +444,7 @@ export function openWindows(units: IResource[], busy: BusyMap, ymd: string, tz: 
   for (let t: number = from; t < b; t += step) {
     const e: number = Math.min(t + step, b);
     const x: string = new Date(t).toISOString(); const y: string = new Date(e).toISOString();
-    const taken: number = cooking.filter(u => !unitStatus(u.resourceId, x, y, busy).free).length;
-    const st: IOpenWindow['state'] = event.some(v => v.startMs < e && v.endMs > t) ? 'event' : taken === cooking.length ? 'busy' : taken > 0 ? 'part' : 'free';
+    const st: IOpenWindow['state'] = event.some(v => v.startMs < e && v.endMs > t) ? 'event' : cookingLoad(units, busy, x, y).state;
     const last: IOpenWindow | undefined = out[out.length - 1];
     if (last && last.state === st && last.endMs === t) { last.endMs = e; } else { out.push({ startMs: t, endMs: e, state: st, text: '' }); }
   }
@@ -453,20 +452,23 @@ export function openWindows(units: IResource[], busy: BusyMap, ymd: string, tz: 
   for (const w of out) {
     if (w.state === 'past') { continue; }
     const r: string = busyRangeText(w, dayA, dayB, tz);
-    w.text = w.state === 'event' ? `Private event · facility closed ${r}` : `${w.state === 'busy' ? 'Busy' : 'Free'} ${r}`;
-    if (w.state === 'part') { w.detail = 'Some equipment busy'; }
+    // Words follow `cookingLoad` (one rule): part is "Some equipment busy", never "Free" (4 Dec audit: "Free until 4:30 AM" while every stove was taken).
+    w.text = w.state === 'event' ? `Private event · facility closed ${r}` : `${w.state === 'busy' ? 'Busy' : w.state === 'part' ? 'Some equipment busy' : 'Free'} ${r}`;
   }
   return out;
 }
 
-/** Home "This week" tile: the day in a few words, from the same windows as the Open calendar. */
+/**
+ * Home "This week" tile: the day from the same windows as the Open calendar, so the two always agree. Free when every remaining
+ * window is free; busy when none is free or part; otherwise part. The text lists the busy and the partly busy stretches.
+ */
 export function openDayText(units: IResource[], busy: BusyMap, ymd: string, tz: string, nowMs: number, stepMinutes: number = 30): IOpenDay {
-  const ws: IOpenWindow[] = openWindows(units, busy, ymd, tz, nowMs, stepMinutes);
+  const ws: IOpenWindow[] = openWindows(units, busy, ymd, tz, nowMs, stepMinutes).filter(w => w.state !== 'past');
   const dayA: string = zonedToUtc(ymd, '00:00', tz); const dayB: string = zonedToUtc(addDays(ymd, 1), '00:00', tz);
   const list = (rs: IOpenWindow[]): string => `${rs.slice(0, 2).map(r => busyRangeText(r, dayA, dayB, tz)).join(', ')}${rs.length > 2 ? ` +${rs.length - 2} more` : ''}`;
   const full: IOpenWindow[] = ws.filter(w => w.state === 'busy' || w.state === 'event');
   const part: IOpenWindow[] = ws.filter(w => w.state === 'part');
-  if (full.length > 0) { return { ymd, text: `Busy ${list(full)}`, state: 'busy' }; }
-  if (part.length > 0) { return { ymd, text: `Open all day · some equipment busy ${list(part)}`, state: 'part' }; }
-  return { ymd, text: 'Free all day', state: 'free' };
+  if (full.length === 0 && part.length === 0) { return { ymd, text: 'Free all day', state: 'free' }; }
+  const text: string = [full.length > 0 ? `Busy ${list(full)}` : '', part.length > 0 ? `Some equipment busy ${list(part)}` : ''].filter(Boolean).join(' · ');
+  return { ymd, text, state: ws.every(w => w.state === 'busy' || w.state === 'event') ? 'busy' : 'part' };
 }

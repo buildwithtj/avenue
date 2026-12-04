@@ -198,7 +198,8 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
     ...(tabOn('documents') ? [{ key: 'docs', icon: 'shield-check', title: 'Maintain your compliance', status: reqRows.length === 0 ? 'Nothing required yet' : docsOk ? 'All documents current' : `${reqN.current} of ${reqRows.length} documents current`, state: (docsOk ? 'ok' : 'warn') as 'ok' | 'warn', link: 'Documents', go: 'documents' as TabKey }] : []),
     ...(tabOn('notices') ? [{ key: 'com', icon: 'users', title: 'Stay connected to your culinary community', status: d.notices && d.notices[0] ? d.notices[0].title : 'No new notices', link: 'Notices', go: 'notices' as TabKey }] : [])
   ];
-  const dayWord = (x: IOpenDay): string => x.state === 'free' ? 'Free' : 'Busy';
+  // Same three states as the Open calendar (`cookingLoad`): a partly busy day is not called Busy (4 Dec audit).
+  const dayWord = (x: IOpenDay): string => x.state === 'free' ? 'Free' : x.state === 'part' ? 'Some busy' : 'Busy';
   const dayName = (ymd: string): string => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short' }).format(new Date(`${ymd}T12:00:00Z`));
   // 1.17.27 (developer, 4 Dec: "Home is still too short"): the client's four themes, filled in below the columns.
   const spaces: { key: string; title: string; text: string; tag: string; photo?: string; go: () => void }[] = [
@@ -252,7 +253,6 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
                 : (
                   <div className={s.nextRes}>
                     <div className={s.nextResText}><p className={s.homeEmpty} data-testid="upcoming-empty">No upcoming reservations.</p></div>
-                    {tabOn('book') && !blocked && <button type="button" className={s.pillarLink} onClick={() => goBook()}>Make a Reservation<RefIcon name="chevron-right" size={16} /></button>}
                   </div>
                 )}
             </section>

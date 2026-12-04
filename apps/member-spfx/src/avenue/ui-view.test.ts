@@ -162,9 +162,14 @@ describe('Home helpers (client feedback, 3 Dec 2026)', () => {
   it('openDayText: free, partly booked (prep tables ignored), busy when every piece is taken or a private event holds the facility', () => {
     expect(openDayText(units, buildBusyMap([]), day, TZ, before)).toEqual({ ymd: day, text: 'Free all day', state: 'free' });
     expect(openDayText(units, buildBusyMap([e(['p1'], '09:00', '11:00')]), day, TZ, before).state).toBe('free');
-    expect(openDayText(units, buildBusyMap([e(['s1'], '09:00', '11:00')]), day, TZ, before)).toMatchObject({ text: 'Open all day · some equipment busy 9:00 – 11:00 AM', state: 'part' });
-    expect(openDayText(units, buildBusyMap([e(['s1', 's2'], '14:00', '16:00')]), day, TZ, before)).toMatchObject({ text: 'Busy 2:00 – 4:00 PM', state: 'busy' });
-    expect(openDayText(units, buildBusyMap([e([], '18:00', '23:00', 'Whole facility')]), day, TZ, before)).toMatchObject({ text: 'Busy 6:00 – 11:00 PM', state: 'busy' });
+    expect(openDayText(units, buildBusyMap([e(['s1'], '09:00', '11:00')]), day, TZ, before)).toMatchObject({ text: 'Some equipment busy 9:00 – 11:00 AM', state: 'part' });
+    expect(openDayText(units, buildBusyMap([e(['s1', 's2'], '14:00', '16:00')]), day, TZ, before)).toMatchObject({ text: 'Busy 2:00 – 4:00 PM', state: 'part' });
+    expect(openDayText(units, buildBusyMap([e([], '18:00', '23:00', 'Whole facility')]), day, TZ, before)).toMatchObject({ text: 'Busy 6:00 – 11:00 PM', state: 'part' });
+  });
+  it('openDayText: a day busy from end to end is busy; busy and partly busy stretches are both named; the tile agrees with the calendar', () => {
+    expect(openDayText(units, buildBusyMap([e(['s1', 's2'], '00:00', '23:59')]), day, TZ, before)).toMatchObject({ state: 'busy' });
+    const d = openDayText(units, buildBusyMap([e(['s1'], '09:00', '11:00'), e(['s1', 's2'], '14:00', '16:00')]), day, TZ, before);
+    expect(d).toMatchObject({ text: 'Busy 2:00 – 4:00 PM · Some equipment busy 9:00 – 11:00 AM', state: 'part' });
   });
   it('openDayText on the day itself starts at the current slot, so a morning booking already over is not reported', () => {
     expect(openDayText(units, buildBusyMap([e(['s1'], '09:00', '11:00')]), day, TZ, Date.parse(at('13:10'))).state).toBe('free');
@@ -173,7 +178,7 @@ describe('Home helpers (client feedback, 3 Dec 2026)', () => {
     const txt = (ws: { state: string; text: string; detail?: string }[]): string[] => ws.map(w => `${w.state}|${w.text}${w.detail ? `|${w.detail}` : ''}`);
     expect(txt(openWindows(units, buildBusyMap([]), day, TZ, before))).toEqual(['free|Free all day']);
     expect(txt(openWindows(units, buildBusyMap([e(['s1'], '09:00', '11:00'), e(['s1', 's2'], '14:00', '16:00'), e([], '20:00', '22:00', 'Whole facility')]), day, TZ, before))).toEqual([
-      'free|Free until 9:00 AM', 'part|Free 9:00 – 11:00 AM|Some equipment busy', 'free|Free 11:00 AM – 2:00 PM', 'busy|Busy 2:00 – 4:00 PM',
+      'free|Free until 9:00 AM', 'part|Some equipment busy 9:00 – 11:00 AM', 'free|Free 11:00 AM – 2:00 PM', 'busy|Busy 2:00 – 4:00 PM',
       'free|Free 4:00 – 8:00 PM', 'event|Private event · facility closed 8:00 – 10:00 PM', 'free|Free from 10:00 PM'
     ]);
     // 13:10 on the day: everything before 13:30 is one past window, so no start earlier than now can be picked.

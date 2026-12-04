@@ -3408,8 +3408,8 @@ dl.pdDetails { padding: 0; }
 .site .heroActs .btn.heroBtn2 { background: #fff; color: #14262e; border: 1px solid #fff; }
 @media (hover: hover) { .site .heroActs .btn.heroBtn2:hover:not(:disabled) { background: #e8eef0; } }
 .site[data-size='phone'] .heroActs { width: 100%; }
-.site[data-size='phone'] .heroActs { flex-direction: column; gap: 12px; }
-.site[data-size='phone'] .heroActs .btn { flex: none; width: 100%; min-height: 44px; padding: 0 16px; white-space: nowrap; } // 1.17.27: full width and stacked
+.site[data-size='phone'] .heroActs { flex-direction: row; flex-wrap: nowrap; gap: 8px; }
+.site[data-size='phone'] .heroActs .btn { flex: 1 1 0; min-width: 0; width: auto; min-height: 44px; padding: 6px 10px; font-size: 14px; line-height: 1.15; text-align: center; white-space: normal; } // 1.17.29: side by side; a long label wraps inside its pill on narrow phones
 .homeSec { margin-top: 32px; min-width: 0; }
 .homeSecHead { margin: 0 0 12px; font-family: var(--av-heading-font); font-size: 20px; line-height: 28px; font-weight: 600; color: #14262e; }
 .site .homeSec .homeEmpty { padding: 0; font-size: 16px; line-height: 24px; }
@@ -3579,3 +3579,17 @@ dl.pdDetails { padding: 0; }
 .planFacts dt { font-size: 13px; line-height: 20px; font-weight: 600; color: #5b6370; }
 .planFacts dd { margin: 0; font-size: 13px; line-height: 20px; color: #14262e; }
 .homeSecHeadRow + .homeRows, .homeSecHeadRow + .planBlock { margin-top: 8px; }
+
+/* ---- 1.17.29 tablet top bar (4 Dec audit: "Notices" cut at the edge, Check in unreachable at 768 px). The links scroll sideways under
+   faded edges (padding keeps the first and last link clear of the fade at rest); More, outside the scroller and never cut, opens the
+   same sheet as the phone's with every other page. Desktop (sidebar) and phone (tab bar) are unchanged. */
+.linkMore { display: none; }
+[data-size='mid'] {
+  .links { padding: 0 24px 0 8px; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8px, #000 calc(100% - 24px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 8px, #000 calc(100% - 24px), transparent 100%); }
+  .linkMore { display: block; flex: none; position: relative; height: 100%; padding: 0 9px; border: 0; background: none; font: inherit; font-weight: 600; color: $rSlate; white-space: nowrap; cursor: pointer; }
+  .linkMore[aria-current='page'], .linkMore[aria-expanded='true'] { color: $ink; }
+  .linkMore[aria-current='page']::after { content: ''; position: absolute; left: 9px; right: 9px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: $citrus; }
+}
+@media (hover: hover) { [data-size='mid'] .linkMore:hover { color: $ink; } }
+// 1.17.29 phone Book: "1 · Date", the month and Calendar share one line (the first-of-type label's 20px top margin pushed the label 10px below the month).
+[data-size='phone'] .bkSide .bkDateHead .bkLabel { margin: 0; }

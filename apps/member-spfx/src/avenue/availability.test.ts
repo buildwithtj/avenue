@@ -1,6 +1,6 @@
 import type { ICalendarEntry, IFacility, IResource } from './contracts';
 import {
-  type IDayTimeline, type ITimelineSegment, assignPrepTables, buildBusyMap, cookingEquipmentFree, dayTimeline, fridgeUnits, hoursPreview, nextFreeSlots, unitHolders, unitStatus, validateSelection
+  type IDayTimeline, type ITimelineSegment, assignPrepTables, buildBusyMap, cookingEquipmentFree, cookingLoad, dayTimeline, fridgeUnits, hoursPreview, nextFreeSlots, unitHolders, unitStatus, validateSelection
 } from './availability';
 import { RESERVATION_TYPES, assistanceMessage, equipmentClash, selectionToRequest } from './bookingFlow';
 import { toIntakeItem } from './booking';
@@ -62,6 +62,24 @@ describe('prep tables and cooking banner', () => {
   it('cooking free ignores prep tables and non-bookable units', () => {
     expect(cookingEquipmentFree(units, buildBusyMap([E('b', ['p1', 'hidden'], A, B)]), A, B)).toBe(true);
     expect(cookingEquipmentFree(units, buildBusyMap([E('b', ['s2'], A, B)]), A, B)).toBe(false);
+  });
+});
+
+describe('cookingLoad: the one rule for the Open calendar, Home week tiles and Reservations (4 Dec 2026)', () => {
+  it('all busy: none free is busy, never free', () => {
+    expect(cookingLoad(units, buildBusyMap([E('b', ['s1', 's2'], A, B)]), A, B)).toEqual({ state: 'busy', free: 0, busy: 2, total: 2, freeIds: [] });
+    expect(cookingLoad(units, buildBusyMap([E('w', [], A, B, 'Whole facility')]), A, B).state).toBe('busy');
+  });
+  it('partly busy: some free and some busy is part, with the free unit named', () => {
+    expect(cookingLoad(units, buildBusyMap([E('b', ['s1'], A, B)]), A, B)).toEqual({ state: 'part', free: 1, busy: 1, total: 2, freeIds: ['s2'] });
+  });
+  it('all free: prep tables and non-bookable units do not count', () => {
+    expect(cookingLoad(units, buildBusyMap([E('b', ['p1', 'hidden'], A, B)]), A, B)).toEqual({ state: 'free', free: 2, busy: 0, total: 2, freeIds: ['s1', 's2'] });
+  });
+  it('empty day: no reservations is free; the quiet gap still counts as busy', () => {
+    expect(cookingLoad(units, buildBusyMap([]), A, B).state).toBe('free');
+    expect(cookingLoad(units, buildBusyMap([E('b', ['s1', 's2'], B, C)], undefined, 60), A, B).state).toBe('busy');
+    expect(cookingLoad(units.filter(u => u.category === 'Prep table'), buildBusyMap([]), A, B)).toMatchObject({ state: 'busy', total: 0 });
   });
 });
 

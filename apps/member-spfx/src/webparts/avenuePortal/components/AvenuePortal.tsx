@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { installSmoothScrollX } from './smoothScrollX';
 import { installSmoothScroll, scrollMainTo } from './smoothScroll';
-import { brandLogoOnLight, facilityLogoWhite } from '../assets';
+import { brandLogoOnDark, brandLogoOnLight } from '../assets';
 import { MessageBar, MessageBarType } from '@fluentui/react';
 import styles from './AvenuePortal.module.scss';
 import s from './Site.module.scss';
@@ -369,7 +369,13 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
     const nav: HTMLElement | null = linksRef.current;
     const on: HTMLElement | null = nav ? nav.querySelector('[aria-current="page"]') : null;
     setInk(on && nav ? { left: on.offsetLeft + 12, width: on.offsetWidth - 24 } : undefined);
+    // Tablet (4 Dec audit): the links scroll sideways under faded edges; the current one is scrolled fully into view (24 px clear of the fade).
+    if (on && nav && nav.scrollWidth > nav.clientWidth) {
+      if (on.offsetLeft - 24 < nav.scrollLeft) { nav.scrollLeft = Math.max(0, on.offsetLeft - 24); } else if (on.offsetLeft + on.offsetWidth + 24 > nav.scrollLeft + nav.clientWidth) { nav.scrollLeft = on.offsetLeft + on.offsetWidth + 24 - nav.clientWidth; }
+    }
   }, [here, size, portal.data]);
+  // Tablet: pages not in the bar (Check in, Billing, Documents, Messages...) are one tap away under More, the same sheet as the phone's; it lights while one is open.
+  const midMoreOn: boolean = !PRIMARY.some(p => p.key === here);
   // The bar slims down once the page scrolls (SharePoint scrolls an inner element, not the window).
   const [compact, setCompact] = React.useState<boolean>(false);
   React.useEffect(() => {
@@ -589,6 +595,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
                 </button>
               ))}
             </nav>}
+            {size === 'mid' && !wide && <button type="button" className={s.linkMore} data-testid="mid-more" aria-haspopup="dialog" aria-expanded={more} aria-current={midMoreOn ? 'page' : undefined} onClick={() => { setMore(!more); setMenu(false); setBell(false); }}>More</button>}
             <div className={wide ? r['top-actions'] : s.actions}>
             {(tabOn('notices') || tabOn('bookings')) && portal.data && (
               <div className={`${s.bellWrap} ${wide ? r['notification-wrap'] : ''}`}>
@@ -634,7 +641,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
 
         {!source && <div className={s.container}><MessageBar>This page is not set up yet. Edit the web part and enter the facility ID.</MessageBar></div>}
         {source && portal.error && <div className={s.container}><MessageBar messageBarType={MessageBarType.error}>Avenue could not load the facility. {portal.error}</MessageBar></div>}
-        {source && !portal.error && !portal.data && <div className={s.splash} role="status" aria-label="Loading"><img src={facilityLogoWhite} alt="Flavors Culinary Hub" /><i aria-hidden="true" /></div>}
+        {source && !portal.error && !portal.data && <div className={s.splash} role="status" aria-label="Loading Avenue"><img src={brandLogoOnDark} alt="Avenue" /><i aria-hidden="true" /></div>}
 
         {source && portal.data && showJoin && (
           <main className={`${s.main} ${r.content}`}>

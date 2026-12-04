@@ -1,6 +1,6 @@
 import * as React from 'react';
 import e from './Equip.module.scss';
-import type { BusyMap, IDayTimeline } from '../../../avenue/availability';
+import { type BusyMap, type IDayTimeline, cookingLoad } from '../../../avenue/availability';
 import type { IResource } from '../../../avenue/contracts';
 import { categoryFreeText, categoryGroups, clockRange, unitAtTime, unitDayText } from '../../../avenue/ui-view';
 import { EquipmentArt } from './EquipmentArt';
@@ -42,11 +42,13 @@ export function EquipmentList(props: IEquipmentListProps): React.ReactElement {
   const total: number = timeline.totalMinutes || 1440;
   const pct = (m: number): number => Math.max(0, Math.min(100, (m / total) * 100));
   const dayStart: number = Date.parse(timeline.dayStartUtc);
+  // Free at the picked time comes from the one shared rule (`cookingLoad`), the same count the Open calendar and Home use.
+  const freeIds: string[] | undefined = !props.unknown && timed && startUtc && endUtc ? cookingLoad(props.resources, busy, startUtc, endUtc).freeIds : undefined;
   const groups = categoryGroups(props.resources).map(g => {
     const rows = g.units.map(u => {
       const at = !props.unknown && timed && startUtc && endUtc ? unitAtTime(u.resourceId, startUtc, endUtc, busy, tz) : undefined;
       const allDay: string = props.unknown ? 'Availability not checked: Flavors checks it' : unitDayText(u.resourceId, busy, timeline.dayStartUtc, timeline.dayEndUtc, tz);
-      return { u, at, allDay, free: at ? at.free : allDay === 'Free all day' };
+      return { u, at, allDay, free: freeIds ? freeIds.indexOf(u.resourceId) >= 0 : allDay === 'Free all day' };
     });
     // Free first at the picked time (stable within each half); before a time is picked, the catalogue order.
     const sorted = timed ? rows.filter(r => r.free).concat(rows.filter(r => !r.free)) : rows;

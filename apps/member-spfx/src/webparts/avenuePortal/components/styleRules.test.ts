@@ -171,8 +171,8 @@ describe('stylesheet rules', () => {
     // Tablet: the copy runs to 77 % of the photo, so the dark part runs to 80 %.
     expect(rules[1]).toMatch(/rgba\(15, 23, 28, \.68\) 80%/);
     // Phone: from the bottom under the copy (.72 up to the greeting at 382 px), plus a short top band behind the white bar logo (4 Dec: 1.0:1 without it).
-    expect(rules[2]).toMatch(/linear-gradient\(0deg, rgba\(15, 23, 28, \.82\) 0, rgba\(15, 23, 28, \.72\) 400px, rgba\(15, 23, 28, 0\) 480px\)/);
-    expect(rules[2]).toMatch(/linear-gradient\(180deg, rgba\(15, 23, 28, \.62\) 0, rgba\(15, 23, 28, \.6\) 56px, rgba\(15, 23, 28, 0\) 110px\)/);
+    expect(rules[2]).toMatch(/linear-gradient\(0deg, rgba\(15, 23, 28, \.82\) 0, rgba\(15, 23, 28, \.68\) 290px, rgba\(15, 23, 28, 0\) 370px\)/);
+    expect(rules[2]).toMatch(/linear-gradient\(180deg, rgba\(15, 23, 28, \.6\) 0, rgba\(15, 23, 28, \.6\) 40px, rgba\(15, 23, 28, 0\) 84px\)/);
     expect((1.05) / (onWhite([15, 23, 28], 0.6) + 0.05)).toBeGreaterThanOrEqual(4.5);
     expect(ref).toMatch(/\.hero \.hero-copy h1, \.hero \.hero-copy p \{ text-shadow: 0 1px 12px rgba\(0, 0, 0, \.35\); \}/);
     // The lightest scrim behind any line of copy is .68: white text on it over a white photo.
@@ -201,8 +201,8 @@ describe('stylesheet rules', () => {
     expect(ref).toContain("[data-size='phone'] .hero .hero-copy h1 { font-size: 36px; line-height: 44px;");
     expect(ref).toContain('.hero .hero-copy p:not(.hero-greet) { font-size: 18px; line-height: 28px; font-weight: 500; color: #fff; max-width: 640px; }');
     expect(ref).toContain("[data-size='phone'] .hero .hero-copy p:not(.hero-greet) { font-size: 17px; line-height: 26px; max-width: none; }");
-    expect(site).toContain(".site[data-size='phone'] .heroActs { flex-direction: column; gap: 12px; }");
-    expect(site).toMatch(/\.site\[data-size='phone'\] \.heroActs \.btn \{ flex: none; width: 100%; min-height: 44px;/);
+    expect(site).toContain(".site[data-size='phone'] .heroActs { flex-direction: row; flex-wrap: nowrap; gap: 8px; }");
+    expect(site).toMatch(/\.site\[data-size='phone'\] \.heroActs \.btn \{ flex: 1 1 0; min-width: 0; width: auto; min-height: 44px;/);
   });
   it('1.17.27 Home below the photo: four client columns split by hairlines (2 x 2 off desktop), two equal columns, seven day tiles, a slim alert row', () => {
     const site = sheets[0].css;
@@ -235,8 +235,8 @@ describe('stylesheet rules', () => {
     expect(/brandLogoOnLight|brandLogoOnDark|brandMark|alt="Avenue"/.test(top)).toBe(false);
     expect(foot).toMatch(/Powered by <img className=\{s\.footAvenue\} src=\{brandLogoOnLight\} alt="Avenue" \/>/);
     const avenueImgs: string[] = tsx.match(/src=\{brandLogo(OnLight|OnDark)\}/g) || [];
-    expect(avenueImgs.length).toBe(1); // the footer only; the loading splash shows the Flavors logo (developer, 4 Dec)
-    expect(tsx).toMatch(/className=\{s\.splash\}[^>]*><img src=\{facilityLogoWhite\}/);
+    expect(avenueImgs.length).toBe(2); // the footer, and the initial loading splash, which shows Avenue's branding (developer, 4 Dec)
+    expect(tsx).toMatch(/className=\{s\.splash\}[^>]*><img src=\{brandLogoOnDark\} alt="Avenue"/);
     expect(fs.readFileSync(dir + 'RefUi.tsx', 'utf8')).not.toMatch(/brandLogo|brandMark/);
   });
 
@@ -272,5 +272,17 @@ describe('stylesheet rules', () => {
   it('1.17.27 tablet top bar never pushes the avatar off the page: logo 122px at mid width, links can shrink and scroll inside the bar', () => {
     expect(sheets[2].css).toMatch(/\[data-size='mid'\] \.facility-logo\[data-place='bar'\] \{ width: 122px; \}/);
     expect(sheets[0].css).toMatch(/\n {2}\.links \{ gap: 0; min-width: 0; overflow-x: auto;/);
+  });
+  it('1.17.29 tablet top bar (4 Dec audit): links scroll under faded edges with room clear of the fade; More is shown only at mid width, never shrinks', () => {
+    const site: string = sheets[0].css;
+    expect(site).toMatch(/\n {2}\.links \{ padding: 0 24px 0 8px; -webkit-mask-image: linear-gradient\(90deg, transparent 0, #000 8px, #000 calc\(100% - 24px\), transparent 100%\);/);
+    expect(site).toMatch(/\n\.linkMore \{ display: none; \}/);
+    expect(site).toMatch(/\n {2}\.linkMore \{ display: block; flex: none;[^}]*white-space: nowrap;/);
+  });
+  it('1.17.29 one date picker at every size: Book uses the straight DateStrip on phone too, never the curved wheel', () => {
+    const book: string = fs.readFileSync(dir + 'BookFlow.tsx', 'utf8');
+    expect(book).not.toMatch(/<DateArc\b/);
+    expect(book).toMatch(/<DateStrip [^>]*hideHead=\{size === 'phone'\}/);
+    expect(sheets[0].css).toMatch(/\[data-size='phone'\] \.bkSide \.bkDateHead \.bkLabel \{ margin: 0; \}/);
   });
 });

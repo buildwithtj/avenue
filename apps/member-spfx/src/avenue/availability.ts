@@ -129,9 +129,26 @@ export function assignPrepTables(units: IResource[], busy: BusyMap, startUtc: st
   return { ids, shortBy: Math.max(0, count - ids.length) };
 }
 
-/** True when every bookable cooking unit is free: drives the "All cooking equipment is free in this window" banner. */
+export type CookingState = 'free' | 'part' | 'busy';
+export interface ICookingLoad { state: CookingState; free: number; busy: number; total: number; freeIds: string[] }
+
+/**
+ * THE availability rule (developer, 4 Dec 2026), used by the Open calendar, Home's "This week" tiles and Reservations alike:
+ * for a time window, count the bookable cooking units (not prep tables, not fridges) free vs busy, each by `unitStatus`
+ * (quiet gap included). None free = 'busy' ("Busy 12:00 – 4:30 AM"); some free and some busy = 'part' ("Some equipment busy");
+ * all free = 'free' ("Free", "Free all day"). Never 'free' while every cooking unit is busy. No cooking units: 'busy' (nothing to reserve).
+ */
+export function cookingLoad(units: IResource[], busy: BusyMap, startUtc: string, endUtc: string): ICookingLoad {
+  const cooking: IResource[] = cookingUnits(units);
+  const freeIds: string[] = cooking.filter(u => unitStatus(u.resourceId, startUtc, endUtc, busy).free).map(u => u.resourceId);
+  const total: number = cooking.length;
+  const free: number = freeIds.length;
+  return { state: free === 0 ? 'busy' : free === total ? 'free' : 'part', free, busy: total - free, total, freeIds };
+}
+
+/** True when every bookable cooking unit is free (see `cookingLoad`). */
 export function cookingEquipmentFree(units: IResource[], busy: BusyMap, startUtc: string, endUtc: string): boolean {
-  return cookingUnits(units).every(u => unitStatus(u.resourceId, startUtc, endUtc, busy).free);
+  return cookingLoad(units, busy, startUtc, endUtc).state === 'free';
 }
 
 export interface ISelectionInput {
