@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-04 — staging 1.17.29.0 deployed (live 2.28.0.0)
+- Audit fixes (tablet More button + faded nav, phone Book date strip, one Make a Reservation, shared `cookingLoad` rule for calendar/week/Reservations), phone hero buttons side by side, shorter phone hero overlay (photo clear; contrast 4.77:1+), Avenue branding on the initial loading screen. Commit fa90c18; 623 tests; uploaded + deployed as TDDAdmin; seen loading on the staging page.
+
 ## 2026-12-04 — staging 1.17.28.0 deployed (live 2.28.0.0)
 - Home hero paragraph removed (developer, 4 Dec); greeting, title and the two buttons remain. Commit c82c91e; 616 tests; uploaded + deployed as TDDAdmin, seen loading on the staging page. 1.17.27.0 (ca10e13) was deployed first the same day.
 
