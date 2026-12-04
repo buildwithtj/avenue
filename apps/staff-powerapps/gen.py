@@ -3018,7 +3018,7 @@ DA = [  # (label, list, key text field, line-2 formula, delete mode, form?, Acti
 def _da_n(lbl): return re.sub('[^A-Za-z]', '', lbl).replace('Reservation', 'Booking')
 # UI v2 (2 Dec 2026), flat: list picker + search on top; rows left, the selected row's form or details right with its actions under it; one delete strip
 # (typed "delete") under the details. Below 900 wide the list and the details are two views (back link), like Requests. Every functional formula
-# is the old screen's (function map: .private/staff-ui/dataadmin/function-map.md); added only view state (varDaDetail) and a header line.
+# is the old screen's; added only view state (varDaDetail) and a header line.
 # Forms: the data cards are the hand-made Studio cards, kept verbatim in dataadmin_cards.yaml (field set, order, required flags, card controls);
 # a repaste no longer loses them.
 DA_SET = 'Coalesce(daSet.Selected.Value, "Applicants")'
