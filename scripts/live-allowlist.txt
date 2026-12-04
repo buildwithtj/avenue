@@ -40,6 +40,7 @@ apps/staff-powerapps/v2conv.py
 apps/staff-powerapps/responsive.py
 apps/staff-powerapps/release.py
 apps/staff-powerapps/check.py
+apps/staff-powerapps/dataadmin_cards.yaml
 apps/staff-powerapps/screens/
 
 # Integration host and its reference modules
