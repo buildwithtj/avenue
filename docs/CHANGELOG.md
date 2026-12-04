@@ -1,6 +1,11 @@
 # Changelog
 
-## 2026-12-04 — member portal 1.17.35.0 (built, NOT deployed)
+## 2026-12-05 — LIVE member portal 2.29.0.0 (= staging 1.17.35.0)
+- Staging 1.17.35.0 deployed (TDDAdmin, App Catalog no errors); checked on the staging page: Manage payment method → "Open payment page" link to billing.stripe.com (Stripe test mode).
+- Live: PR #7 release/2026-12-05 → live (CI passed; release tree: portal 630 tests, host 170, billing 34, domain 48, sensors 10, invariants 11, schema and staff checks), live 2.29.0.0 deployed (rollback label 153.0 = 2.28.0.0), live page loads bundle e679fd73aba2d53dd8c9, approved Home shows, no "booking" on Home. Tag live-2.29.0.0; PR #8 live → main merged (trees equal). Allowlist gained apps/staff-powerapps/dataadmin_cards.yaml (CI caught gen.py missing it).
+- Not checked on live: phone width, Billing and Open calendar screens.
+
+## 2026-12-04 — member portal 1.17.35.0
 - Account panel Next payment now uses the same estimate as Billing (plan + extra hours × rate, card fee, 100% discount → $0); before it showed the plan price only ($800 while Billing showed $0.00). Unknown pay method shows the bank price, as Billing does.
 - Manage payment method: the Stripe page link arrives 30–40 s after the click, and browsers block a window opened that late, so the button now turns into an "Open payment page" link that the member clicks. Checked on staging: host request 20 returned "Payment page ready" with a billing.stripe.com link. 630 tests pass in build:staging.
 
