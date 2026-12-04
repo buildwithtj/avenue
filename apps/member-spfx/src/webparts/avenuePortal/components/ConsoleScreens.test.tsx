@@ -239,7 +239,8 @@ describe('home (client feedback, 3 Dec 2026)', () => {
     await mountAt(src([]), 'wide', (...a) => booked.push(a), t => went.push(t));
     expect(document.querySelector('[data-testid="home-greeting"]')!.textContent).toMatch(/^Good (morning|afternoon|evening), Ana\.$/);
     expect(document.querySelector('h1')!.textContent).toBe('Your Business. Your Workspace.');
-    expect(document.body.textContent).toContain('Manage your reservations, access facility resources, maintain your compliance, and stay connected to your culinary community.');
+    // The hero paragraph was removed on the developer's word (4 Dec 2026): the title and the two buttons only.
+    expect(document.body.textContent).not.toContain('Manage your reservations, access facility resources, maintain your compliance, and stay connected to your culinary community.');
     await click(button(/^Make a Reservation$/));
     await click(button(/^View My Reservations$/));
     expect([booked.length, went]).toEqual([1, ['bookings']]);

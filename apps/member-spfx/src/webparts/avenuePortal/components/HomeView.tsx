@@ -218,8 +218,7 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
 
   return (
     <div className={s.h4} ref={homeRef} data-cover="0">
-      <HomeHero facility={data.facility.title} greeting={greet} title="Your Business. Your Workspace."
-        lede="Manage your reservations, access facility resources, maintain your compliance, and stay connected to your culinary community.">
+      <HomeHero facility={data.facility.title} greeting={greet} title="Your Business. Your Workspace.">
         <div className={s.heroActs}>
           {tabOn('book') && <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={() => goBook()}>Make a Reservation</button>}
           {tabOn('bookings') && <button type="button" className={`${s.btn} ${s.heroBtn2}`} onClick={() => onNavigate('bookings')}>View My Reservations</button>}
