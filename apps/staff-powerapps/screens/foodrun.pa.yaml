@@ -152,7 +152,7 @@
             - zfcNavBookings:
                 Control: Classic/Button
                 Properties:
-                  Text: ="Bookings"
+                  Text: ="Reservations"
                   OnSelect: =Navigate(Screen1)
                   Size: =10.5
                   Font: =Font.'Segoe UI'
@@ -173,7 +173,7 @@
                   PressedFill: =RGBA(255,255,255,0.2)
                   BorderThickness: =0
                   FillPortions: =0
-                  Width: =108
+                  Width: =141
                   Height: =36
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -1165,6 +1165,26 @@
                         DisplayMode: =If((!IsBlank(fcRuns.Selected) && fcRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
                         X: =260
                         Y: =52
+                  - fcIQ:
+                      Control: Label
+                      Properties:
+                        Text: =If(ThisItem.Critical, "● CRITICAL  ", "") & ThisItem.ItemNo & "  " & ThisItem.Prompt
+                        X: =8
+                        Y: =4
+                        Width: =If(App.Width < 600, Parent.TemplateWidth - 20, Parent.TemplateWidth - 20)
+                        Height: =21
+                        Size: =11
+                        Font: =Font.'Segoe UI'
+                        Color: =If(ThisItem.Critical, RGBA(155,44,44,1), RGBA(31,31,31,1))
+                        Wrap: =true
+                        FontWeight: =FontWeight.Semibold
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        VerticalAlign: =VerticalAlign.Middle
+                        OnSelect: =Select(Parent)
+                        AutoHeight: =true
                   - fcIVal:
                       Control: Classic/TextInput
                       Properties:
@@ -1189,29 +1209,9 @@
                         PaddingLeft: =12
                         Height: =36
                         DisplayMode: =If((!IsBlank(fcRuns.Selected) && fcRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
-                        X: =350
-                        Y: =52
-                        Width: =Min(220, Parent.TemplateWidth - 362)
-                  - fcIQ:
-                      Control: Label
-                      Properties:
-                        Text: =If(ThisItem.Critical, "● CRITICAL  ", "") & ThisItem.ItemNo & "  " & ThisItem.Prompt
-                        X: =8
-                        Y: =4
-                        Width: =If(App.Width < 600, Parent.TemplateWidth - 20, Parent.TemplateWidth - 20)
-                        Height: =21
-                        Size: =11
-                        Font: =Font.'Segoe UI'
-                        Color: =If(ThisItem.Critical, RGBA(155,44,44,1), RGBA(31,31,31,1))
-                        Wrap: =true
-                        FontWeight: =FontWeight.Semibold
-                        PaddingTop: =0
-                        PaddingBottom: =0
-                        PaddingLeft: =0
-                        PaddingRight: =0
-                        VerticalAlign: =VerticalAlign.Middle
-                        OnSelect: =Select(Parent)
-                        AutoHeight: =true
+                        Width: =160
+                        X: =If(App.Width < 600, 12, Parent.TemplateWidth - 290)
+                        Y: =If(App.Width < 600, Max(fcIQ.Y + fcIQ.Height) + 8, 52)
                   - fcISave:
                       Control: Classic/Button
                       Properties:
@@ -1239,7 +1239,7 @@
                         Width: =74
                         Height: =36
                         DisplayMode: =If((!IsBlank(fcRuns.Selected) && fcRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)) && (!IsBlank(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "")) || ThisItem.Response.Value = "Text"), DisplayMode.Edit, DisplayMode.Disabled)
-                        X: =If(App.Width < 600, 12, Parent.TemplateWidth - 62)
+                        X: =If(App.Width < 600, 180, Parent.TemplateWidth - 62)
                         Y: =If(App.Width < 600, Max(fcIQ.Y + fcIQ.Height) + 8, 52)
                   - fcItemsSep:
                       Control: Label
@@ -1592,7 +1592,7 @@
                   - zfcBotTBookings:
                       Control: Label
                       Properties:
-                        Text: ="Bookings"
+                        Text: ="Reservations"
                         Size: =8.25
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(91,99,112,1)

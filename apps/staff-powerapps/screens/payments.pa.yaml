@@ -152,7 +152,7 @@
             - zpayNavBookings:
                 Control: Classic/Button
                 Properties:
-                  Text: ="Bookings"
+                  Text: ="Reservations"
                   OnSelect: =Navigate(Screen1)
                   Size: =10.5
                   Font: =Font.'Segoe UI'
@@ -173,7 +173,7 @@
                   PressedFill: =RGBA(255,255,255,0.2)
                   BorderThickness: =0
                   FillPortions: =0
-                  Width: =108
+                  Width: =141
                   Height: =36
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -465,18 +465,19 @@
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
-                  LayoutDirection: =If(true, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutDirection: =LayoutDirection.Horizontal
                   LayoutGap: =8
                   PaddingTop: =0
                   PaddingRight: =0
                   PaddingBottom: =0
                   PaddingLeft: =0
                   Fill: =RGBA(0,0,0,0)
-                  LayoutAlignItems: =If(true, LayoutAlignItems.Stretch, LayoutAlignItems.Stretch)
+                  LayoutAlignItems: =LayoutAlignItems.Start
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
+                  LayoutWrap: =true
                   FillPortions: =0
-                  Height: =If(true, 0 + 0 + Max(If(payTabInvT.Visible, payTabInvT.Height, 0), If(payTabExpT.Visible, payTabExpT.Height, 0)), 0 + 0 + Max(0, If(payTabInvT.Visible, payTabInvT.Height + 8, 0) + If(payTabExpT.Visible, payTabExpT.Height + 8, 0) - 8))
+                  Height: =If(zpayInTabs.Width >= 452, 44, 96)
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
@@ -1027,7 +1028,7 @@
                               - piTs3:
                                   Control: Label
                                   Properties:
-                                    Text: ="members are refused new bookings"
+                                    Text: ="members are refused new reservations"
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -1978,7 +1979,7 @@
                               - payTs1:
                                   Control: Label
                                   Properties:
-                                    Text: ="billed with the next payment; none at booking"
+                                    Text: ="billed with the next payment; none at reservation"
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -2529,7 +2530,7 @@
                   - zpayBotTBookings:
                       Control: Label
                       Properties:
-                        Text: ="Bookings"
+                        Text: ="Reservations"
                         Size: =8.25
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(91,99,112,1)

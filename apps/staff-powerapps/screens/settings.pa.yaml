@@ -152,7 +152,7 @@
             - sNavBookings:
                 Control: Classic/Button
                 Properties:
-                  Text: ="Bookings"
+                  Text: ="Reservations"
                   OnSelect: =Navigate(Screen1)
                   Size: =10.5
                   Font: =Font.'Segoe UI'
@@ -173,7 +173,7 @@
                   PressedFill: =RGBA(255,255,255,0.2)
                   BorderThickness: =0
                   FillPortions: =0
-                  Width: =108
+                  Width: =141
                   Height: =36
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -3069,7 +3069,7 @@
                                                     Control: Label
                                                     Properties:
                                                       Text: |-
-                                                        ="Flows e-mail members: booking decisions, 3-2-1 h reminders, missed check-in nudges and new notices."
+                                                        ="Flows e-mail members: reservation decisions, 3-2-1 h reminders, missed check-in nudges and new notices."
                                                       Size: =9.5
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(91,99,112,1)
@@ -3201,7 +3201,7 @@
                                                 - sCfMailTx:
                                                     Control: Label
                                                     Properties:
-                                                      Text: =If(varSwTo, "Turn ON Member e-mails? Flows will e-mail members again (booking decisions, reminders, nudges, notices).", "Turn OFF Member e-mails? Flows keep working but members get no booking, reminder, nudge or notice e-mails.")
+                                                      Text: =If(varSwTo, "Turn ON Member e-mails? Flows will e-mail members again (reservation decisions, reminders, nudges, notices).", "Turn OFF Member e-mails? Flows keep working but members get no reservation, reminder, nudge or notice e-mails.")
                                                       Size: =9.5
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(107,79,16,1)
@@ -5156,7 +5156,7 @@
                   - sBotTBookings:
                       Control: Label
                       Properties:
-                        Text: ="Bookings"
+                        Text: ="Reservations"
                         Size: =8.25
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(91,99,112,1)

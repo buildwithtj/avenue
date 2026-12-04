@@ -152,7 +152,7 @@
             - zixNavBookings:
                 Control: Classic/Button
                 Properties:
-                  Text: ="Bookings"
+                  Text: ="Reservations"
                   OnSelect: =Navigate(Screen1)
                   Size: =10.5
                   Font: =Font.'Segoe UI'
@@ -173,7 +173,7 @@
                   PressedFill: =RGBA(255,255,255,0.2)
                   BorderThickness: =0
                   FillPortions: =0
-                  Width: =108
+                  Width: =141
                   Height: =36
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -837,7 +837,7 @@
                         - ixKpiCap2:
                             Control: Label
                             Properties:
-                              Text: ="Bookings this month"
+                              Text: ="Reservations this month"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -1256,7 +1256,7 @@
                         - ixKpiCap7:
                             Control: Label
                             Properties:
-                              Text: ="Members who booked"
+                              Text: ="Members who reserved"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -1340,7 +1340,7 @@
                         - ixKpiCap8:
                             Control: Label
                             Properties:
-                              Text: ="Average booking"
+                              Text: ="Average reservation"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -1689,7 +1689,7 @@
                         - ixWeekGalHd:
                             Control: Label
                             Properties:
-                              Text: ="Approved bookings, next 7 days"
+                              Text: ="Approved reservations, next 7 days"
                               Size: =12
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(31,31,31,1)
@@ -2231,7 +2231,7 @@
                         - ixEqGalHd:
                             Control: Label
                             Properties:
-                              Text: ="Booked hours by equipment, last 30 days"
+                              Text: ="Reserved hours by equipment, last 30 days"
                               Size: =12
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(31,31,31,1)
@@ -2512,7 +2512,7 @@
                   - zixBotTBookings:
                       Control: Label
                       Properties:
-                        Text: ="Bookings"
+                        Text: ="Reservations"
                         Size: =8.25
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(91,99,112,1)

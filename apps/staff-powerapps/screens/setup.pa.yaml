@@ -152,7 +152,7 @@
             - zuNavBookings:
                 Control: Classic/Button
                 Properties:
-                  Text: ="Bookings"
+                  Text: ="Reservations"
                   OnSelect: =Navigate(Screen1)
                   Size: =10.5
                   Font: =Font.'Segoe UI'
@@ -173,7 +173,7 @@
                   PressedFill: =RGBA(255,255,255,0.2)
                   BorderThickness: =0
                   FillPortions: =0
-                  Width: =108
+                  Width: =141
                   Height: =36
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -603,18 +603,19 @@
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
-                  LayoutDirection: =If(true, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutDirection: =LayoutDirection.Horizontal
                   LayoutGap: =8
                   PaddingTop: =0
                   PaddingRight: =0
                   PaddingBottom: =0
                   PaddingLeft: =0
                   Fill: =RGBA(0,0,0,0)
-                  LayoutAlignItems: =If(true, LayoutAlignItems.Stretch, LayoutAlignItems.Stretch)
+                  LayoutAlignItems: =LayoutAlignItems.Start
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
+                  LayoutWrap: =true
                   FillPortions: =0
-                  Height: =If(true, 0 + 0 + Max(If(uTabEquipT.Visible, uTabEquipT.Height, 0), If(uTabRulesT.Visible, uTabRulesT.Height, 0), If(uTabPlansT.Visible, uTabPlansT.Height, 0), If(uTabTablesT.Visible, uTabTablesT.Height, 0), If(uTabTopicsT.Visible, uTabTopicsT.Height, 0)), 0 + 0 + Max(0, If(uTabEquipT.Visible, uTabEquipT.Height + 8, 0) + If(uTabRulesT.Visible, uTabRulesT.Height + 8, 0) + If(uTabPlansT.Visible, uTabPlansT.Height + 8, 0) + If(uTabTablesT.Visible, uTabTablesT.Height + 8, 0) + If(uTabTopicsT.Visible, uTabTopicsT.Height + 8, 0) - 8))
+                  Height: =If(zuInTabs.Width >= 768, 44, zuInTabs.Width >= 476, 96, zuInTabs.Width >= 284, 148, zuInTabs.Width >= 250, 200, 252)
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
@@ -1086,7 +1087,7 @@
                                     - uEqFlags:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: =If(!ThisItem.Active, "Inactive", If(IsBlank(ThisItem.BookableByMembers), "Bookable", If(ThisItem.BookableByMembers, "Bookable", "Staff only")))
+                                          Text: =If(!ThisItem.Active, "Inactive", If(IsBlank(ThisItem.BookableByMembers), "Reservable", If(ThisItem.BookableByMembers, "Reservable", "Staff only")))
                                           DisplayMode: =DisplayMode.Disabled
                                           Fill: =If(!ThisItem.Active, RGBA(243,227,227,1), If(ThisItem.BookableByMembers = false, RGBA(244,235,211,1), RGBA(220,232,235,1)))
                                           DisabledFill: =If(!ThisItem.Active, RGBA(243,227,227,1), If(ThisItem.BookableByMembers = false, RGBA(244,235,211,1), RGBA(220,232,235,1)))
@@ -1724,7 +1725,7 @@
                                     - uEqBookLbl:
                                         Control: Label
                                         Properties:
-                                          Text: ="Bookable by members"
+                                          Text: ="Reservable by members"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -1850,7 +1851,7 @@
                               - uEqSaveHelp:
                                   Control: Label
                                   Properties:
-                                    Text: ="To retire a unit, untick Active and Save. It disappears from member booking but its history stays."
+                                    Text: ="To retire a unit, untick Active and Save. It disappears from member reservation but its history stays."
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -1931,7 +1932,7 @@
                               - uRuHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Around a booking"
+                                    Text: ="Around a reservation"
                                     Size: =15
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -2042,7 +2043,7 @@
                                     - uRuEarlyTip:
                                         Control: Label
                                         Properties:
-                                          Text: ="Free and not booked hours; does not block another booking that starts then."
+                                          Text: ="Free and not reserved hours; does not block another reservation that starts then."
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -2153,7 +2154,7 @@
                                     - uRuCleanTip:
                                         Control: Label
                                         Properties:
-                                          Text: ="Free time to clean after the booked end; not charged."
+                                          Text: ="Free time to clean after the reserved end; not charged."
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -2527,7 +2528,7 @@
                                         Control: Label
                                         Properties:
                                           Text: |-
-                                            =Substitute(Substitute("Example: a booking 3:00 PM–6:00 PM. Members can come in from " & Text(DateAdd(Date(2026, 1, 1), 15 * 60 - If(IsNumeric(uRuEarly.Text), Value(uRuEarly.Text), 0), TimeUnit.Minutes), "h:mm AM/PM") & " and have until " & Text(DateAdd(Date(2026, 1, 1), 18 * 60 + If(IsNumeric(uRuClean.Text), Value(uRuClean.Text), 0), TimeUnit.Minutes), "h:mm AM/PM") & " to clean, not charged.", " AM", Char(160) & "AM"), " PM", Char(160) & "PM")
+                                            =Substitute(Substitute("Example: a reservation 3:00 PM–6:00 PM. Members can come in from " & Text(DateAdd(Date(2026, 1, 1), 15 * 60 - If(IsNumeric(uRuEarly.Text), Value(uRuEarly.Text), 0), TimeUnit.Minutes), "h:mm AM/PM") & " and have until " & Text(DateAdd(Date(2026, 1, 1), 18 * 60 + If(IsNumeric(uRuClean.Text), Value(uRuClean.Text), 0), TimeUnit.Minutes), "h:mm AM/PM") & " to clean, not charged.", " AM", Char(160) & "AM"), " PM", Char(160) & "PM")
                                           Size: =12
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -2567,7 +2568,7 @@
                               - uRuLimHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Booking limits"
+                                    Text: ="Reservation limits"
                                     Size: =15
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -2616,7 +2617,7 @@
                               - uRuMinLbl:
                                   Control: Label
                                   Properties:
-                                    Text: ="Minimum booking, minutes"
+                                    Text: ="Minimum reservation, minutes"
                                     Size: =11
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -2665,7 +2666,7 @@
                               - uRuMaxLbl:
                                   Control: Label
                                   Properties:
-                                    Text: ="Maximum booking, minutes"
+                                    Text: ="Maximum reservation, minutes"
                                     Size: =11
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -2714,7 +2715,7 @@
                               - uRuStepLbl:
                                   Control: Label
                                   Properties:
-                                    Text: ="Booking step, minutes"
+                                    Text: ="Reservation step, minutes"
                                     Size: =11
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -2940,7 +2941,7 @@
                                   Control: Label
                                   Properties:
                                     Text: |-
-                                      ="Needs client confirmation: the client approves every booking by hand. Leave off until they confirm. When on, only a request with free equipment, an active member and no expired document is approved automatically."
+                                      ="Needs client confirmation: the client approves every reservation by hand. Leave off until they confirm. When on, only a request with free equipment, an active member and no expired document is approved automatically."
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(107,79,16,1)
@@ -4086,7 +4087,7 @@
                               - uAdjHelp:
                                   Control: Label
                                   Properties:
-                                    Text: ="Counts in the staff dashboard hours. The member portal counts approved bookings, so it does not show adjustments yet."
+                                    Text: ="Counts in the staff dashboard hours. The member portal counts approved reservations, so it does not show adjustments yet."
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -5052,7 +5053,7 @@
                   - zuBotTBookings:
                       Control: Label
                       Properties:
-                        Text: ="Bookings"
+                        Text: ="Reservations"
                         Size: =8.25
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(91,99,112,1)

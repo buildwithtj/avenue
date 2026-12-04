@@ -152,7 +152,7 @@
             - zrptNavBookings:
                 Control: Classic/Button
                 Properties:
-                  Text: ="Bookings"
+                  Text: ="Reservations"
                   OnSelect: =Navigate(Screen1)
                   Size: =10.5
                   Font: =Font.'Segoe UI'
@@ -173,7 +173,7 @@
                   PressedFill: =RGBA(255,255,255,0.2)
                   BorderThickness: =0
                   FillPortions: =0
-                  Width: =108
+                  Width: =141
                   Height: =36
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -672,7 +672,7 @@
                               - rptMonHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Bookings and booked hours per month (last 6 months)"
+                                    Text: ="Reservations and reserved hours per month (last 6 months)"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -730,7 +730,7 @@
                               - rptMonCap1:
                                   Control: Label
                                   Properties:
-                                    Text: ="Bookings"
+                                    Text: ="Reservations"
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -749,7 +749,7 @@
                               - rptMonCap2:
                                   Control: Label
                                   Properties:
-                                    Text: ="Booked hours"
+                                    Text: ="Reserved hours"
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -768,7 +768,7 @@
                               - rptMonCap3:
                                   Control: Label
                                   Properties:
-                                    Text: ="Hours per booking"
+                                    Text: ="Hours per reservation"
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -929,7 +929,7 @@
                               - rptEqHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Equipment booked hours this month (approved bookings)"
+                                    Text: ="Equipment reserved hours this month (approved reservations)"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -1338,7 +1338,7 @@
             - rptNote:
                 Control: Label
                 Properties:
-                  Text: ="Booked hours are the hours on approved bookings, not hours attended. Booking months use this device's time zone; hours-ledger months are facility (Eastern) months. What each report should measure is not final (Q-16)."
+                  Text: ="Reserved hours are the hours on approved reservations, not hours attended. Reservation months use this device's time zone; hours-ledger months are facility (Eastern) months. What each report should measure is not final (Q-16)."
                   Size: =9.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(91,99,112,1)
@@ -1608,7 +1608,7 @@
                             Control: Label
                             Properties:
                               Text: |-
-                                ="not renewed: bookings are blocked"
+                                ="not renewed: reservations are blocked"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -1925,7 +1925,7 @@
                         - rptTc6:
                             Control: Label
                             Properties:
-                              Text: ="Approved bookings this month"
+                              Text: ="Approved reservations this month"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -2009,7 +2009,7 @@
                         - rptTc7:
                             Control: Label
                             Properties:
-                              Text: ="Booked hours this month"
+                              Text: ="Reserved hours this month"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -2048,7 +2048,7 @@
                         - rptTs7:
                             Control: Label
                             Properties:
-                              Text: ="approved bookings, not attendance"
+                              Text: ="approved reservations, not attendance"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -2194,7 +2194,7 @@
                   - zrptBotTBookings:
                       Control: Label
                       Properties:
-                        Text: ="Bookings"
+                        Text: ="Reservations"
                         Size: =8.25
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(91,99,112,1)

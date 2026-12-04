@@ -152,7 +152,7 @@
             - zmcNavBookings:
                 Control: Classic/Button
                 Properties:
-                  Text: ="Bookings"
+                  Text: ="Reservations"
                   OnSelect: =Navigate(Screen1)
                   Size: =10.5
                   Font: =Font.'Segoe UI'
@@ -173,7 +173,7 @@
                   PressedFill: =RGBA(255,255,255,0.2)
                   BorderThickness: =0
                   FillPortions: =0
-                  Width: =108
+                  Width: =141
                   Height: =36
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -812,7 +812,7 @@
                       Control: Label
                       Properties:
                         Text: |-
-                          =Substitute(Substitute(With({tLocal: ThisItem.SubmittedAt}, If(IsBlank(tLocal), "", Text(tLocal, "ddd d mmm, h:mm AM/PM"))) & " · booking " & ThisItem.BookingId, " AM", Char(160) & "AM"), " PM", Char(160) & "PM")
+                          =Substitute(Substitute(With({tLocal: ThisItem.SubmittedAt}, If(IsBlank(tLocal), "", Text(tLocal, "ddd d mmm, h:mm AM/PM"))) & " · reservation " & ThisItem.BookingId, " AM", Char(160) & "AM"), " PM", Char(160) & "PM")
                         X: =8
                         Y: =Max(34, mcT.Y + mcT.Height + 2)
                         Width: =If(App.Width < 600, Parent.TemplateWidth - 20, Parent.TemplateWidth - 160)
@@ -1199,7 +1199,7 @@
                   - zmcBotTBookings:
                       Control: Label
                       Properties:
-                        Text: ="Bookings"
+                        Text: ="Reservations"
                         Size: =8.25
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(91,99,112,1)

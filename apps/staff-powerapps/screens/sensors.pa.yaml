@@ -152,7 +152,7 @@
             - zsenNavBookings:
                 Control: Classic/Button
                 Properties:
-                  Text: ="Bookings"
+                  Text: ="Reservations"
                   OnSelect: =Navigate(Screen1)
                   Size: =10.5
                   Font: =Font.'Segoe UI'
@@ -173,7 +173,7 @@
                   PressedFill: =RGBA(255,255,255,0.2)
                   BorderThickness: =0
                   FillPortions: =0
-                  Width: =108
+                  Width: =141
                   Height: =36
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -545,18 +545,19 @@
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
-                  LayoutDirection: =If(true, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutDirection: =LayoutDirection.Horizontal
                   LayoutGap: =8
                   PaddingTop: =0
                   PaddingRight: =0
                   PaddingBottom: =0
                   PaddingLeft: =0
                   Fill: =RGBA(0,0,0,0)
-                  LayoutAlignItems: =If(true, LayoutAlignItems.Stretch, LayoutAlignItems.Stretch)
+                  LayoutAlignItems: =LayoutAlignItems.Start
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
+                  LayoutWrap: =true
                   FillPortions: =0
-                  Height: =If(true, 0 + 0 + Max(If(senTabUnitsT.Visible, senTabUnitsT.Height, 0), If(senTabExcT.Visible, senTabExcT.Height, 0), If(senTabLogT.Visible, senTabLogT.Height, 0), If(senTabSetT.Visible, senTabSetT.Height, 0)), 0 + 0 + Max(0, If(senTabUnitsT.Visible, senTabUnitsT.Height + 8, 0) + If(senTabExcT.Visible, senTabExcT.Height + 8, 0) + If(senTabLogT.Visible, senTabLogT.Height + 8, 0) + If(senTabSetT.Visible, senTabSetT.Height + 8, 0) - 8))
+                  Height: =If(senTabSetT.Visible, If(zsenInTabs.Width >= 457, 44, zsenInTabs.Width >= 267, 96, zsenInTabs.Width >= 182, 148, 200), If(zsenInTabs.Width >= 290, 44, zsenInTabs.Width >= 182, 96, 148))
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
@@ -3586,7 +3587,7 @@
                   - zsenBotTBookings:
                       Control: Label
                       Properties:
-                        Text: ="Bookings"
+                        Text: ="Reservations"
                         Size: =8.25
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(91,99,112,1)

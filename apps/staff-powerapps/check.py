@@ -22,6 +22,7 @@ ALLOWED_CONTROL_TYPES = {
     "Timer",
     "Gallery@2.15.0",
     "GroupContainer@1.3.0",
+    "TypedDataCard@1.0.7", "Text@0.0.51", "TextInput@0.0.54", "NumberInput@2.9.12", "ComboBox@0.0.51", "DatePicker@0.0.46", "DropDown@0.0.45", "Toggle@1.1.5",   # Data admin form cards (Studio-made, dataadmin_cards.yaml)
     "Form@2.4.4"   # edit form for attachments (Member admin > Documents); its Attachments card is added in Studio
 }
 
@@ -30,7 +31,7 @@ EXPECTED_NAV_BUTTONS = [
     "Requests",
     "Approved",
     "Schedule",
-    "Book",
+    "Reserve",
     "Members",
     "Compliance",
     "Check-ins",
@@ -76,7 +77,7 @@ ALLOWED_POWER_FX_FUNCTIONS = {
     "RGBA", "Refresh", "Remove", "RemoveIf", "Reset", "Right", "Round", "RoundDown",
     "Set", "Sort", "SortByColumns", "Split", "StartsWith", "Substitute", "Switch", "Sum",
     "Table", "Text", "TimeZoneOffset", "Today", "Trim", "UpdateIf",
-    "Upper", "Find", "User", "Value", "Weekday", "With", "Year", "SubmitForm", "EditForm", "ResetForm", "NewForm"
+    "Upper", "Find", "User", "Value", "Weekday", "With", "Year", "SubmitForm", "EditForm", "ResetForm", "NewForm", "Choices", "And", "DataSourceInfo", "DateTime", "Day", "Hour", "Minute", "Month", "Second", "RoundUp"
 }
 
 REQUIRED_SCREEN_NAMES = [
@@ -95,7 +96,7 @@ UNKNOWN_QUESTION_MAP = {
 from release import files_on, primary_nav, screens_on
 
 
-V2_FILES = {"dashboard.pa.yaml", "requests.pa.yaml", "approved.pa.yaml", "settings.pa.yaml", "schedule.pa.yaml", "book.pa.yaml", "compliance.pa.yaml", "insights.pa.yaml", "checkins.pa.yaml", "notices.pa.yaml", "checklist.pa.yaml", "members.pa.yaml", "setup.pa.yaml", "more.pa.yaml", "payments.pa.yaml", "sensors.pa.yaml", "support.pa.yaml", "applicants.pa.yaml", "permissions.pa.yaml", "reports.pa.yaml", "events.pa.yaml", "storage.pa.yaml", "memberadmin.pa.yaml", "kosrun.pa.yaml", "foodrun.pa.yaml", "sessions.pa.yaml", "eventchecks.pa.yaml", "onboarding.pa.yaml", "haccp.pa.yaml"}   # UI v2 screens (2 Dec 2026): auto-layout containers, AutoHeight text
+V2_FILES = {"dashboard.pa.yaml", "requests.pa.yaml", "approved.pa.yaml", "settings.pa.yaml", "schedule.pa.yaml", "book.pa.yaml", "compliance.pa.yaml", "insights.pa.yaml", "checkins.pa.yaml", "notices.pa.yaml", "checklist.pa.yaml", "members.pa.yaml", "setup.pa.yaml", "more.pa.yaml", "payments.pa.yaml", "sensors.pa.yaml", "support.pa.yaml", "applicants.pa.yaml", "permissions.pa.yaml", "reports.pa.yaml", "events.pa.yaml", "storage.pa.yaml", "memberadmin.pa.yaml", "kosrun.pa.yaml", "foodrun.pa.yaml", "sessions.pa.yaml", "eventchecks.pa.yaml", "onboarding.pa.yaml", "haccp.pa.yaml", "dataadmin.pa.yaml"}   # UI v2 screens (2 Dec 2026): auto-layout containers, AutoHeight text
 
 
 def v2_controls(lines):
@@ -131,7 +132,7 @@ def v2_controls(lines):
 
 # Finished screens whose single-line status messages still use a plain space before AM/PM; left as published (byte-identical rule). New screens get no exemption.
 AMPM_LEGACY = {("approved.pa.yaml", "apAdjMsg"), ("book.pa.yaml", "bCheck"), ("requests.pa.yaml", "rqHeadS"), ("requests.pa.yaml", "rqChkConfTs"), ("requests.pa.yaml", "rqChkOvTs"), ("settings.pa.yaml", "sStripeState")}
-FLAT_FILES = {"schedule.pa.yaml", "book.pa.yaml", "compliance.pa.yaml", "insights.pa.yaml", "checkins.pa.yaml", "notices.pa.yaml", "checklist.pa.yaml", "members.pa.yaml", "setup.pa.yaml", "more.pa.yaml", "payments.pa.yaml", "sensors.pa.yaml", "support.pa.yaml", "applicants.pa.yaml", "permissions.pa.yaml", "reports.pa.yaml", "events.pa.yaml", "storage.pa.yaml", "memberadmin.pa.yaml", "kosrun.pa.yaml", "foodrun.pa.yaml", "sessions.pa.yaml", "eventchecks.pa.yaml", "onboarding.pa.yaml", "haccp.pa.yaml"}   # flat screens: no big background card (rule in UI_V2_RULES.md)
+FLAT_FILES = {"schedule.pa.yaml", "book.pa.yaml", "compliance.pa.yaml", "insights.pa.yaml", "checkins.pa.yaml", "notices.pa.yaml", "checklist.pa.yaml", "members.pa.yaml", "setup.pa.yaml", "more.pa.yaml", "payments.pa.yaml", "sensors.pa.yaml", "support.pa.yaml", "applicants.pa.yaml", "permissions.pa.yaml", "reports.pa.yaml", "events.pa.yaml", "storage.pa.yaml", "memberadmin.pa.yaml", "kosrun.pa.yaml", "foodrun.pa.yaml", "sessions.pa.yaml", "eventchecks.pa.yaml", "onboarding.pa.yaml", "haccp.pa.yaml", "dataadmin.pa.yaml"}   # flat screens: no big background card (rule in UI_V2_RULES.md)
 PICKER_PROPS = {"Classic/DropDown": ["ChevronFill", "ChevronBackground", "SelectionFill", "HoverFill", "BorderColor", "FocusedBorderColor", "PaddingRight"],
                 "Classic/DatePicker": ["IconFill", "IconBackground", "BorderColor", "FocusedBorderColor"],
                 "ListBox": ["SelectionFill", "HoverFill", "BorderColor", "FocusedBorderColor"],
@@ -161,8 +162,73 @@ def check_v2_rules(filename, lines):
             errs.append(f"[{filename}:{ln}] '{name}' shows formula source as literal text (btn()/txt() quoted it): assign the formula to props['Text'] after building.")
         if ctype == "Label" and "AM/PM" in txt and "Char(160)" not in txt and p.get("Wrap") != "=false" and (filename, name) not in AMPM_LEGACY:
             errs.append(f"[{filename}:{ln}] Label '{name}' formats AM/PM without a no-break space (Char(160)): AM/PM can wrap alone.")
+        for k, lim in (("Width", 358), ("X", 300)):
+            m = re.fullmatch(r"=(\d+)", p.get(k, ""))
+            if m and int(m.group(1)) > lim and ctype != "Timer" and "X" in p:      # X = placed by coordinates (gallery template children); auto-layout children are sized by their container
+                errs.append(f"[{filename}:{ln}] '{name}' has a fixed {k} of {m.group(1)}: a phone is 390 wide (358 of content), so it would run past the edge. Size it from Parent / Parent.TemplateWidth or the container.")
         if filename in FLAT_FILES and ctype == "GroupContainer@1.3.0" and ind > 0 and p.get("DropShadow", "=DropShadow.None") not in ("=DropShadow.None", ""):
             errs.append(f"[{filename}:{ln}] Container '{name}' has a shadow: flat screens use no card.")
+    return errs
+
+
+# Section-tab rows built by sec_tabs() before the loop rule existed; they render today. Fix (items_row='Start') at the next repaste of these screens.
+LOOP_KNOWN = {("settings.pa.yaml", "sSec"), ("dataadmin.pa.yaml", "daSec")}
+
+
+def _branch(v, i):
+    """Branch i (0 = true, 1 = false) of a property written as =If(cond, A, B), or the plain value."""
+    m = re.fullmatch(r"=If\((.*), ([\w.]+), ([\w.]+)\)", v)
+    return (m.group(2) if i == 0 else m.group(3)) if m else v.lstrip("=")
+
+
+def check_tabs(filename, lines):
+    """Tab rows must show (Member admin's tab row collapsed to ~0 high in Studio, 2 Dec 2026, and four tabs were unreachable):
+    (a) no container that is a Stretch row reads its own children's Height (the row sets that height itself: a loop Studio may settle at 0);
+    (b) every in-screen tab row (*InTabs) has a height, sits directly in the page body before any tab content, and every tab has content."""
+    errs = []
+    ctl = v2_controls(lines)
+    parent = {}
+    stack = []
+    for k, (name, ctype, ind, ln, p) in enumerate(ctl):
+        while stack and ctl[stack[-1]][2] >= ind:
+            stack.pop()
+        parent[k] = stack[-1] if stack else None
+        stack.append(k)
+    kids = {}
+    for k, pk in parent.items():
+        kids.setdefault(pk, []).append(k)
+    def under(k, a):
+        while k is not None:
+            if k == a: return True
+            k = parent[k]
+        return False
+    for k, (name, ctype, ind, ln, p) in enumerate(ctl):
+        if ctype != "GroupContainer@1.3.0": continue
+        d, al, h = p.get("LayoutDirection", ""), p.get("LayoutAlignItems", ""), p.get("Height", "")
+        if any(_branch(d, i).endswith("Horizontal") and _branch(al, i).endswith("Stretch") for i in (0, 1)) \
+                and any(re.search(r"\b%s\.Height\b" % ctl[c][0], h) for c in kids.get(k, [])) and (filename, name) not in LOOP_KNOWN:
+            errs.append(f"[{filename}:{ln}] Container '{name}' is a row with LayoutAlignItems.Stretch and its Height reads its children's Height: the row sets those heights itself (a loop; Studio collapsed Member admin's tab row to 0). Use LayoutAlignItems.Start or a fixed/computed height.")
+        if not name.endswith("InTabs"): continue
+        if re.fullmatch(r"=0|=If\(.*, 0, 0\)", h) or not h:
+            errs.append(f"[{filename}:{ln}] Tab row '{name}' has no height.")
+        pk = parent[k]
+        if pk is None or not ctl[pk][0].endswith("Body"):
+            errs.append(f"[{filename}:{ln}] Tab row '{name}' must sit directly in the page body (it is under '{ctl[pk][0] if pk is not None else '-'}').")
+        tabs = [(ctl[c][0], m.group(1), m.group(2)) for c in range(len(ctl)) if under(c, k) and ctl[c][1] == "Classic/Button"
+                for m in [re.match(r'=Set\((var\w+), "([^"]+)"\)', ctl[c][4].get("OnSelect", ""))] if m]
+        if not tabs:
+            errs.append(f"[{filename}:{ln}] Tab row '{name}' has no tab buttons (Set(var, \"key\")).")
+        for tn, var, key in tabs:
+            outside = [c for c in range(len(ctl)) if not under(c, k)]
+            vis = [ctl[c][4].get("Visible", "") for c in outside if var in ctl[c][4].get("Visible", "")]
+            shows = any(f'"{key}"' in v for v in vis) if vis else any(var in v for c in outside for v in ctl[c][4].values())   # section tabs show by Visible; filter chips feed a list's Items
+            if not shows:
+                errs.append(f"[{filename}:{ln}] Tab '{tn}' sets {var} to \"{key}\" but no control outside the tab row is shown for it: the tab opens nothing.")
+            if pk is not None:
+                for s in kids[pk]:
+                    if s == k: break
+                    if any(under(c, s) and var in ctl[c][4].get("Visible", "") for c in range(len(ctl))):
+                        errs.append(f"[{filename}:{ln}] Tab content '{ctl[s][0]}' comes before tab row '{name}' in the body: the tabs must come first."); break
     return errs
 
 
@@ -308,6 +374,7 @@ def check_screens(screens_dir):
         if filename in V2_FILES:
             errors += check_v2(filename, lines)
             errors += check_v2_rules(filename, lines)
+            errors += check_tabs(filename, lines)
 
         # 6. Check demo screens contain the word 'DEMO' in at least one Label
         if filename in DEMO_SCREENS:
@@ -334,6 +401,13 @@ def check_screens(screens_dir):
                     f"[{filename}] Screen must mention required question id '{qid}'."
                 )
 
+    # 7b. No "booking" in staff-visible text
+    for fp in files:
+        filename = os.path.basename(fp)
+        with open(fp, encoding="utf-8") as fh:
+            for ln, w in banned_visible_words(fh.read().split("\n")):
+                errors.append(f"[{filename}:{ln}] Visible text says '{w}'; use reservation/reserve.")
+
     # 8. Check duplicate control names across screens
     for ctrl_name, occurrences in control_locations.items():
         if len(occurrences) > 1:
@@ -349,6 +423,47 @@ def check_screens(screens_dir):
 
     print(f"OK: {total_controls} controls in {len(files)} files")
     return True
+
+
+# Staff-visible text must say "reservation", never "booking" (developer, 4 Dec 2026). Only string literals in
+# Text/Tooltip/AccessibleLabel/HintText values and Notify() calls are checked, so AvenueBookings / BookingId stay legal.
+BANNED_WORD = re.compile(r"\bbook(ing|ings|ed|s)?\b", re.I)
+STR_LIT = re.compile(r'"(?:[^"]|"")*"')
+VISIBLE_KEYS = {"Text", "Tooltip", "AccessibleLabel", "HintText"}
+
+
+def banned_visible_words(lines):
+    """Yield (line number, word) for every banned word in a visible string literal."""
+    i = 0
+    while i < len(lines):
+        m = re.match(r"^(\s*)([A-Za-z]+):(.*)$", lines[i])
+        if not m:
+            i += 1
+            continue
+        ind, key = len(m.group(1)), m.group(2)
+        j, block = i + 1, [m.group(3)]
+        while j < len(lines) and (not lines[j].strip() or len(lines[j]) - len(lines[j].lstrip()) > ind):
+            block.append(lines[j])
+            j += 1
+        text = "\n".join(block)
+        lits = []
+        if key in VISIBLE_KEYS:
+            lits = STR_LIT.findall(text)
+        for n in re.finditer(r"Notify\(", text):
+            depth, k, call = 1, n.end(), ""
+            while k < len(text) and depth:
+                if text[k] == '"':
+                    q = STR_LIT.match(text, k)
+                    if q:
+                        lits.append(q.group(0))
+                        k = q.end()
+                        continue
+                depth += (text[k] == "(") - (text[k] == ")")
+                k += 1
+        for lit in lits:
+            for w in BANNED_WORD.finditer(lit):
+                yield i + 1, w.group(0)
+        i += 1
 
 
 def main():

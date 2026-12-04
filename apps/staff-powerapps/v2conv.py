@@ -2,7 +2,8 @@
 # While _REC is a dict, ctl() / nav() / write() record instead of emitting YAML; conv_write() then lays the recorded controls out
 # with the v2 builders. Every functional property (OnSelect, Items, Default, Visible, DisplayMode, ...) is copied unchanged; only layout and style change.
 _REC = None
-ROW_H = {'mUpcoming': 76}      # gallery rows that carry a date line and a time line
+ROW_H = {'mUpcoming': 76}
+SEL_BAR = {'supGal'}      # master lists that mark the open row like Requests (fill + left bar)      # gallery rows that carry a date line and a time line
 _gal = gal   # Data admin code in gen.py later reuses the name gal as a variable
 CONV_PFX = {'c', 'k', 'n', 'q', 'm', 'u', 'pay', 'sen', 'sup', 'ev', 'sto', 'app', 'per', 'rpt', 'ma', 'kos', 'fc', 'mc', 'ec', 'ob', 'hc'}
 HH = f'If({PHONE}, 44, 40)'
@@ -127,7 +128,7 @@ def conv_gal(r, galx=None):
             if kp.get('Visible'): e.props['Visible'] = kp['Visible']
             els.append(e)
         return _gal(g, p.get('Items', 'Blank()'), tsz, els, fill_sel=f'If(ThisItem.IsSelected, {TEALSEL}, {CLEAR})', onselect=p.get('OnSelect'), vis=p.get('Visible'))
-    isright = lambda k: _n(k.props.get('X'), 0) >= 0.55 * Wg
+    isright = lambda k: _n(k.props.get('X'), 0) >= 0.5 * Wg
     istile = lambda k: k.ctype == 'Label' and 'Fill' in k.props and 30 <= _n(k.props.get('Width'), 0) <= 140 and 30 <= _n(k.props.get('Height'), 0) <= 140
     texts = sorted([k for k in kids if k.ctype == 'Label' and not isright(k) and not istile(k)], key=lambda k: _n(k.props.get('Y'), 0))
     right = [k for k in kids if isright(k)]
@@ -190,6 +191,8 @@ def conv_gal(r, galx=None):
     if g in ROW_H: narrow = max(narrow, ROW_H[g])
     ts = f'If(@TN@, {int(narrow)}, {ROW_H.get(g, wide)})' if (texts or right) else str(tsz)
     sel = 'ThisItem.IsSelected'
+    if g in SEL_BAR:    # Requests' selected row: light teal fill + 4 px teal bar on the left (rqRowBar)
+        els.insert(0, El(g + 'RowBar', 'Label', {'Text': '""', 'X': 0, 'Y': 0, 'Width': 4, 'Height': 'Parent.TemplateHeight', 'Fill': INK, 'Visible': sel}))
     return _gal(g, p.get('Items', 'Blank()'), ts, els, fill_sel=f'If({sel}, {TEALSEL}, {CLEAR})', onselect=p.get('OnSelect'), vis=p.get('Visible'))
 
 
@@ -218,14 +221,52 @@ def conv_tabs(px, tabrecs):
     for i, (r, on_) in enumerate(items):
         p = r.props; t = str(p.get('Text', '""'))
         lit = re.fullmatch(r'"([^"]*)"', t)
-        longest = lit.group(1) if lit else max(re.findall(r'"([^"]*)"', t) or ['Button'], key=len) + ' (99 open)'
+        cap0 = re.match(r'"([^"]*\()" & ', t)     # "All (" & <count> & ")": the caption is the first literal; later literals sit inside the count's filter
+        longest = lit.group(1) if lit else (cap0.group(1) + '999)' if cap0 else max(re.findall(r'"([^"]*)"', t) or ['Button'], key=len) + ' (99 open)')
         bw = tpx(longest, PT['btn'], True) + 24
         b = btn(r.name, lit.group(1) if lit else 'x', p['OnSelect'], kind='nav', h=41, vis=p.get('Visible'), style=dict(Fill=CLEAR, Color=f'If({on_}, {INK}, {SUBTLE})', HoverFill=PAGE, PressedFill=MUTEDTINT, HoverColor=INK,
                 FontWeight=f'If({on_}, FontWeight.Semibold, FontWeight.Normal)', RadiusTopLeft=0, RadiusTopRight=0, RadiusBottomLeft=0, RadiusBottomRight=0))
         if not lit: b.props['Text'] = t
         b.props['Width'] = bw
         tabs.append(box(f'{r.name}T', [b, El(f'{r.name}U', 'Label', _place({'Text': '""', 'Fill': f'If({on_}, {CITRUS}, {CLEAR})'}, h=3))], d='v', w=bw, h=44, vis=p.get('Visible')))
-    return rowcol(f'{px}InTabs', tabs, row_if='true', gap=8, items_row='Stretch')
+    # One row that wraps onto more lines when narrow. Height = number of wrapped lines x 44, from the row's own Width and the fixed tab widths.
+    # Never hug the children here: a row with LayoutAlignItems.Stretch sets the children's Height itself, so reading it back is a loop
+    # (Studio settled it at ~0 on Member admin and the whole tab row vanished, 2 Dec 2026).
+    name = f'{px}InTabs'
+    return box(name, tabs, d='h', gap=8, wrap=True, items='Start', h=tab_rows_h(name, [(t.name, t.props['Width'], t.props.get('Visible')) for t in tabs]))
+
+
+def tab_lines(ws, W, gap=8):
+    """Lines a left-to-right wrapping row of fixed widths ws needs at width W."""
+    n, x = 1, 0
+    for w in ws:
+        if x and x + gap + w > W: n, x = n + 1, w
+        else: x = x + gap + w if x else w
+    return n
+
+
+def tab_rows_h(name, tabs, gap=8, th=44):
+    """Height formula of a wrapping tab row: If(<name>.Width >= W1, 1 line, >= W2, 2 lines, ...); tabs with a Visible formula are switched on their own .Visible."""
+    opt = [n for n, _, v in tabs if v]
+    def f(off):
+        ws = [w for n, w, _ in tabs if n not in off]
+        if not ws: return '0'
+        cands = sorted({sum(ws[i:j]) + gap * (j - i - 1) for i in range(len(ws)) for j in range(i + 1, len(ws) + 1)})
+        steps = []
+        for k in range(1, len(ws)):
+            W = min(c for c in cands if tab_lines(ws, c, gap) <= k)
+            if not steps or W < steps[-1][0]: steps.append((W, k))
+        hk = lambda k: th * k + gap * (k - 1)
+        return 'If(' + ', '.join(f'{name}.Width >= {W}, {hk(k)}' for W, k in steps) + f', {hk(len(ws))})' if steps else str(th)
+    def tree(i, off):
+        if i == len(opt): return f(off)
+        return f'If({opt[i]}.Visible, {tree(i + 1, off)}, {tree(i + 1, off | {opt[i]})})'
+    return tree(0, frozenset())
+
+
+assert tab_lines([83, 125, 104], 400) == 1 and tab_lines([83, 125, 104], 250) == 2 and tab_lines([83, 125, 104], 100) == 3
+assert tab_rows_h('t', [('a', 100, None), ('b', 100, None)]) == 'If(t.Width >= 208, 44, 96)'
+assert tab_rows_h('t', [('a', 100, None), ('b', 100, 'x')]) == 'If(b.Visible, If(t.Width >= 208, 44, 96), 44)'
 
 
 def _colbox(px, kids, cond, portions):
@@ -390,29 +431,47 @@ def conv_write(fname, parts, info, pre=None, skip=(), subs=None, post=None, galx
     for b in final:
         if b.grp not in [g for g, _ in groups]: groups.append((b.grp, []))
         dict(groups)[b.grp].append(b)
-    body = list(pre or [])
-    if tabrecs: body.append(conv_tabs(px, tabrecs))
-    gb = dict(groups)
-    base = gb.get(None, [])
-    grouped = [b for g, bs in groups if g is not None for b in bs]
-    master = grouped and base and min(b.x for b in grouped) >= 600 and any(b.x < 600 and b.w >= 300 for b in base)
-    if master:      # master list (left) with the selected item's tab sections beside it (right)
-        left = [b for b in base if b.x < 600]
-        right = [b for b in base if b.x >= 600]
-        r_els = _section(px, right, 2, 0.67)
-        for g, bs in groups:
-            if g is None: continue
-            els = _section(px, bs, 2, 0.67)
-            if els: r_els.append(box(_uid(px, 'S'), els, d='v', gap=12, vis=g))
-        l_els = _section(px, left, 2, 0.33)
-        cond = 'App.Width >= 900'
-        body.append(rowcol(_uid(px, 'CR'), [_colbox(px, l_els, cond, 1), _colbox(px, [box(_uid(px, 'RB'), r_els, d='v', gap=12)], cond, 2)], row_if=cond, gap=24, items_row='Start'))
-    else:
-        for g, bs in groups:
-            els = _section(px, bs)
-            if not els: continue
-            if g is None: body += els
-            else: body.append(box(_uid(px, 'S'), els, d='v', gap=12, vis=g))
+    def lay(final, groups, move):
+        body = list(pre or [])
+        if tabrecs:     # the page heading row (shared controls drawn above the tabs) comes first, the tab row directly under it, then the content
+            ty = min(_n(r.props.get('Y'), 0) for r in tabrecs)
+            top = [b for b in final if b.grp is None and b.y < ty - 4]
+            if top and move:
+                body += _section(px, top)
+                for g, bs in groups: bs[:] = [b for b in bs if b not in top]
+                groups = [(g, bs) for g, bs in groups if bs]
+            body.append(conv_tabs(px, tabrecs))
+        gb = dict(groups)
+        base = gb.get(None, [])
+        grouped = [b for g, bs in groups if g is not None for b in bs]
+        master = grouped and base and min(b.x for b in grouped) >= 600 and any(b.x < 600 and b.w >= 300 for b in base)
+        if master:      # master list (left) with the selected item's tab sections beside it (right)
+            left = [b for b in base if b.x < 600]
+            right = [b for b in base if b.x >= 600]
+            r_els = _section(px, right, 2, 0.67)
+            for g, bs in groups:
+                if g is None: continue
+                els = _section(px, bs, 2, 0.67)
+                if els: r_els.append(box(_uid(px, 'S'), els, d='v', gap=12, vis=g))
+            l_els = _section(px, left, 2, 0.33)
+            cond = 'App.Width >= 900'
+            body.append(rowcol(_uid(px, 'CR'), [_colbox(px, l_els, cond, 1), _colbox(px, [box(_uid(px, 'RB'), r_els, d='v', gap=12)], cond, 2)], row_if=cond, gap=24, items_row='Start'))
+        else:
+            for g, bs in groups:
+                els = _section(px, bs)
+                if not els: continue
+                if g is None: body += els
+                else: body.append(box(_uid(px, 'S'), els, d='v', gap=12, vis=g))
+        return body
+
+    # The moved heading row changes how many generated names (_uid) this screen uses; the running counter is put back to where the old layout
+    # would have left it so every later screen keeps its names (byte-identical files). ponytail: dry run of the old layout, drop it once all screens are repasted.
+    import copy
+    c0 = _RUNN[0]
+    lay(*copy.deepcopy((final, groups)), False)
+    c_old = _RUNN[0]; _RUNN[0] = c0
+    body = lay(final, groups, True)
+    _RUNN[0] = c_old
     body += list(post or [])
     finish_v2(fname, key, px, screen, title, body, timers)
 

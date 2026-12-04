@@ -152,7 +152,7 @@
             - zappNavBookings:
                 Control: Classic/Button
                 Properties:
-                  Text: ="Bookings"
+                  Text: ="Reservations"
                   OnSelect: =Navigate(Screen1)
                   Size: =10.5
                   Font: =Font.'Segoe UI'
@@ -173,7 +173,7 @@
                   PressedFill: =RGBA(255,255,255,0.2)
                   BorderThickness: =0
                   FillPortions: =0
-                  Width: =108
+                  Width: =141
                   Height: =36
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -461,22 +461,91 @@
             LayoutMinHeight: =0
             AlignInContainer: =AlignInContainer.SetByContainer
           Children:
-            - zappInTabs:
+            - zappR151:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
                   LayoutDirection: =If(true, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutGap: =12
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =If(true, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
+                  LayoutJustifyContent: =LayoutJustifyContent.Start
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =If(true, 0 + 0 + Max(If(appBack.Visible, appBack.Height, 0), If(appHead.Visible, appHead.Height, 0)), 0 + 0 + Max(0, If(appBack.Visible, appBack.Height + 12, 0) + If(appHead.Visible, appHead.Height + 12, 0) - 12))
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - appBack:
+                      Control: Classic/Button
+                      Properties:
+                        Text: ="Back to More"
+                        OnSelect: =Navigate(Screen12)
+                        Size: =10.5
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        DisabledFill: =RGBA(229,231,235,1)
+                        DisabledColor: =RGBA(138,145,156,1)
+                        DisabledBorderColor: =RGBA(229,231,235,1)
+                        HoverColor: =RGBA(31,31,31,1)
+                        RadiusTopLeft: =22
+                        RadiusTopRight: =22
+                        RadiusBottomLeft: =22
+                        RadiusBottomRight: =22
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        Fill: =RGBA(201,162,77,1)
+                        Color: =RGBA(31,31,31,1)
+                        HoverFill: =RGBA(179,141,60,1)
+                        PressedFill: =RGBA(179,141,60,1)
+                        BorderThickness: =0
+                        FillPortions: =0
+                        Width: =Min(141, Parent.Width)
+                        Height: =If(App.Width < 600, 44, 40)
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                  - appHead:
+                      Control: Label
+                      Properties:
+                        Text: ="Membership applications"
+                        Size: =12
+                        Font: =Font.'Segoe UI'
+                        Color: =RGBA(31,31,31,1)
+                        FontWeight: =FontWeight.Semibold
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        VerticalAlign: =VerticalAlign.Middle
+                        Wrap: =true
+                        AutoHeight: =true
+                        FillPortions: =1
+                        LayoutMinWidth: =160
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+            - zappInTabs:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =LayoutDirection.Horizontal
                   LayoutGap: =8
                   PaddingTop: =0
                   PaddingRight: =0
                   PaddingBottom: =0
                   PaddingLeft: =0
                   Fill: =RGBA(0,0,0,0)
-                  LayoutAlignItems: =If(true, LayoutAlignItems.Stretch, LayoutAlignItems.Stretch)
+                  LayoutAlignItems: =LayoutAlignItems.Start
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
+                  LayoutWrap: =true
                   FillPortions: =0
-                  Height: =If(true, 0 + 0 + Max(If(appChipAllT.Visible, appChipAllT.Height, 0), If(appChipPaymentPendingT.Visible, appChipPaymentPendingT.Height, 0), If(appChipInviteNeededT.Visible, appChipInviteNeededT.Height, 0), If(appChipOnboardingT.Visible, appChipOnboardingT.Height, 0), If(appChipActiveT.Visible, appChipActiveT.Height, 0), If(appChipRejectedT.Visible, appChipRejectedT.Height, 0), If(appChipExpiredT.Visible, appChipExpiredT.Height, 0)), 0 + 0 + Max(0, If(appChipAllT.Visible, appChipAllT.Height + 8, 0) + If(appChipPaymentPendingT.Visible, appChipPaymentPendingT.Height + 8, 0) + If(appChipInviteNeededT.Visible, appChipInviteNeededT.Height + 8, 0) + If(appChipOnboardingT.Visible, appChipOnboardingT.Height + 8, 0) + If(appChipActiveT.Visible, appChipActiveT.Height + 8, 0) + If(appChipRejectedT.Visible, appChipRejectedT.Height + 8, 0) + If(appChipExpiredT.Visible, appChipExpiredT.Height + 8, 0) - 8))
+                  Height: =If(zappInTabs.Width >= 740, 44, zappInTabs.Width >= 382, 96, zappInTabs.Width >= 266, 148, zappInTabs.Width >= 208, 200, zappInTabs.Width >= 191, 252, zappInTabs.Width >= 175, 304, 356)
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
@@ -936,79 +1005,11 @@
                         LayoutJustifyContent: =LayoutJustifyContent.Start
                         DropShadow: =DropShadow.None
                         FillPortions: =If(App.Width >= 900, 1, 0)
-                        Height: =0 + 0 + Max(0, If(zappR160.Visible, zappR160.Height + 12, 0) + If(appGal.Visible, appGal.Height + 12, 0) + If(appGalEmpty.Visible, appGalEmpty.Height + 12, 0) + If(zappH161.Visible, zappH161.Height + 12, 0) + If(zappR162.Visible, zappR162.Height + 12, 0) + If(zappR163.Visible, zappR163.Height + 12, 0) + If(zappR164.Visible, zappR164.Height + 12, 0) + If(appNewHelp.Visible, appNewHelp.Height + 12, 0) + If(zappH165.Visible, zappH165.Height + 12, 0) + If(zappR166.Visible, zappR166.Height + 12, 0) + If(appPipeAppliedGal.Visible, appPipeAppliedGal.Height + 12, 0) + If(appPipePaidGal.Visible, appPipePaidGal.Height + 12, 0) + If(appPipeInvitedGal.Visible, appPipeInvitedGal.Height + 12, 0) + If(zappR167.Visible, zappR167.Height + 12, 0) + If(appPipeHelp.Visible, appPipeHelp.Height + 12, 0) - 12)
+                        Height: =0 + 0 + Max(0, If(appGal.Visible, appGal.Height + 12, 0) + If(appGalEmpty.Visible, appGalEmpty.Height + 12, 0) + If(zappH161.Visible, zappH161.Height + 12, 0) + If(zappR162.Visible, zappR162.Height + 12, 0) + If(zappR163.Visible, zappR163.Height + 12, 0) + If(zappR164.Visible, zappR164.Height + 12, 0) + If(appNewHelp.Visible, appNewHelp.Height + 12, 0) + If(zappH165.Visible, zappH165.Height + 12, 0) + If(zappR166.Visible, zappR166.Height + 12, 0) + If(appPipeAppliedGal.Visible, appPipeAppliedGal.Height + 12, 0) + If(appPipePaidGal.Visible, appPipePaidGal.Height + 12, 0) + If(appPipeInvitedGal.Visible, appPipeInvitedGal.Height + 12, 0) + If(zappR167.Visible, zappR167.Height + 12, 0) + If(appPipeHelp.Visible, appPipeHelp.Height + 12, 0) - 12)
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =If(App.Width >= 900, AlignInContainer.Start, AlignInContainer.Stretch)
                       Children:
-                        - zappR160:
-                            Control: GroupContainer@1.3.0
-                            Variant: AutoLayout
-                            Properties:
-                              LayoutDirection: =If(App.Width < 600 || (App.Width >= 600 && App.Width < 900), LayoutDirection.Horizontal, LayoutDirection.Vertical)
-                              LayoutGap: =12
-                              PaddingTop: =0
-                              PaddingRight: =0
-                              PaddingBottom: =0
-                              PaddingLeft: =0
-                              Fill: =RGBA(0,0,0,0)
-                              LayoutAlignItems: =If(App.Width < 600 || (App.Width >= 600 && App.Width < 900), LayoutAlignItems.Center, LayoutAlignItems.Stretch)
-                              LayoutJustifyContent: =LayoutJustifyContent.Start
-                              DropShadow: =DropShadow.None
-                              FillPortions: =0
-                              Height: =If(App.Width < 600 || (App.Width >= 600 && App.Width < 900), 0 + 0 + Max(If(appBack.Visible, appBack.Height, 0), If(appHead.Visible, appHead.Height, 0)), 0 + 0 + Max(0, If(appBack.Visible, appBack.Height + 12, 0) + If(appHead.Visible, appHead.Height + 12, 0) - 12))
-                              LayoutMinWidth: =0
-                              LayoutMinHeight: =0
-                              AlignInContainer: =AlignInContainer.SetByContainer
-                            Children:
-                              - appBack:
-                                  Control: Classic/Button
-                                  Properties:
-                                    Text: ="Back to More"
-                                    OnSelect: =Navigate(Screen12)
-                                    Size: =10.5
-                                    Font: =Font.'Segoe UI'
-                                    FontWeight: =FontWeight.Semibold
-                                    DisabledFill: =RGBA(229,231,235,1)
-                                    DisabledColor: =RGBA(138,145,156,1)
-                                    DisabledBorderColor: =RGBA(229,231,235,1)
-                                    HoverColor: =RGBA(31,31,31,1)
-                                    RadiusTopLeft: =22
-                                    RadiusTopRight: =22
-                                    RadiusBottomLeft: =22
-                                    RadiusBottomRight: =22
-                                    PaddingLeft: =0
-                                    PaddingRight: =0
-                                    Fill: =RGBA(201,162,77,1)
-                                    Color: =RGBA(31,31,31,1)
-                                    HoverFill: =RGBA(179,141,60,1)
-                                    PressedFill: =RGBA(179,141,60,1)
-                                    BorderThickness: =0
-                                    FillPortions: =0
-                                    Width: =Min(141, Parent.Width)
-                                    Height: =If(App.Width < 600, 44, 40)
-                                    LayoutMinWidth: =0
-                                    LayoutMinHeight: =0
-                                    AlignInContainer: =AlignInContainer.SetByContainer
-                              - appHead:
-                                  Control: Label
-                                  Properties:
-                                    Text: ="Membership applications"
-                                    Size: =12
-                                    Font: =Font.'Segoe UI'
-                                    Color: =RGBA(31,31,31,1)
-                                    FontWeight: =FontWeight.Semibold
-                                    PaddingTop: =0
-                                    PaddingBottom: =0
-                                    PaddingLeft: =0
-                                    PaddingRight: =0
-                                    VerticalAlign: =VerticalAlign.Middle
-                                    Wrap: =true
-                                    AutoHeight: =true
-                                    FillPortions: =1
-                                    LayoutMinWidth: =160
-                                    LayoutMinHeight: =0
-                                    AlignInContainer: =AlignInContainer.SetByContainer
                         - appGal:
                             Control: Gallery@2.15.0
                             Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
@@ -1927,7 +1928,7 @@
                               LayoutJustifyContent: =LayoutJustifyContent.Start
                               DropShadow: =DropShadow.None
                               FillPortions: =0
-                              Height: =0 + 0 + Max(0, If(appSelHead.Visible, appSelHead.Height + 12, 0) + If(appSelInfo.Visible, appSelInfo.Height + 12, 0) + If(appNoteIn.Visible, appNoteIn.Height + 12, 0) + If(appApprove.Visible, appApprove.Height + 12, 0) + If(appInvited.Visible, appInvited.Height + 12, 0) + If(zappR151.Visible, zappR151.Height + 12, 0) + If(appHelp.Visible, appHelp.Height + 12, 0) + If(zappR152.Visible, zappR152.Height + 12, 0) + If(appPipeDocumentsGal.Visible, appPipeDocumentsGal.Height + 12, 0) + If(appPipeApprovedGal.Visible, appPipeApprovedGal.Height + 12, 0) + If(appPipeActiveGal.Visible, appPipeActiveGal.Height + 12, 0) + If(zappR153.Visible, zappR153.Height + 12, 0) + If(zappS159.Visible, zappS159.Height + 12, 0) - 12)
+                              Height: =0 + 0 + Max(0, If(appSelHead.Visible, appSelHead.Height + 12, 0) + If(appSelInfo.Visible, appSelInfo.Height + 12, 0) + If(appNoteIn.Visible, appNoteIn.Height + 12, 0) + If(appApprove.Visible, appApprove.Height + 12, 0) + If(appInvited.Visible, appInvited.Height + 12, 0) + If(zappR152.Visible, zappR152.Height + 12, 0) + If(appHelp.Visible, appHelp.Height + 12, 0) + If(zappR153.Visible, zappR153.Height + 12, 0) + If(appPipeDocumentsGal.Visible, appPipeDocumentsGal.Height + 12, 0) + If(appPipeApprovedGal.Visible, appPipeApprovedGal.Height + 12, 0) + If(appPipeActiveGal.Visible, appPipeActiveGal.Height + 12, 0) + If(zappR154.Visible, zappR154.Height + 12, 0) + If(zappS160.Visible, zappS160.Height + 12, 0) - 12)
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
                               AlignInContainer: =AlignInContainer.SetByContainer
@@ -2004,7 +2005,7 @@
                                     Text: |-
                                       ="Approve: make active"
                                     OnSelect: |-
-                                      =With({mm: LookUp(AvenueMembers, MemberId = Lower(appGal.Selected.Email))}, If(IsBlank(mm), IfError(Patch(AvenueMembers, Defaults(AvenueMembers), {Title: Left(Coalesce(appGal.Selected.BusinessName, appGal.Selected.Email), 255), FacilityId: "flavors-hyattsville", MemberId: Lower(appGal.Selected.Email), BusinessName: appGal.Selected.BusinessName, PlanId: appGal.Selected.PlanId, CollectionDay: appGal.Selected.CollectionDay, Status: {Value: "Onboarding"}, PayMethod: If(IsBlank(appGal.Selected.PayMethod.Value), Blank(), {Value: appGal.Selected.PayMethod.Value}), ChangeReason: "Created from application " & appGal.Selected.ApplicantId & " (" & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & ")"}); Patch(AvenueApplicants, appGal.Selected, {Stage: {Value: "Onboarding"}, DecidedBy: User().Email, DecidedAt: Now(), Note: If(IsBlank(Trim(appNoteIn.Text)), appGal.Selected.Note, Trim(appNoteIn.Text))}); Reset(appNoteIn); Notify("There was no member record, so one was created with status Onboarding (no bookings yet). Press Approve again when the documents are in.", NotificationType.Information), Notify("Could not create the member record.", NotificationType.Error)), IfError(Patch(AvenueMembers, mm, {Status: {Value: "Active"}, ChangeReason: "Approved from application " & appGal.Selected.ApplicantId & " (" & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & ")"}); Patch(AvenueApplicants, appGal.Selected, {Stage: {Value: "Active"}, DecidedBy: User().Email, DecidedAt: Now(), Note: If(IsBlank(Trim(appNoteIn.Text)), appGal.Selected.Note, Trim(appNoteIn.Text))}); Reset(appNoteIn); Notify("Approved. The member can book once their membership card updates (about a minute).", NotificationType.Success), Notify("Could not approve.", NotificationType.Error))))
+                                      =With({mm: LookUp(AvenueMembers, MemberId = Lower(appGal.Selected.Email))}, If(IsBlank(mm), IfError(Patch(AvenueMembers, Defaults(AvenueMembers), {Title: Left(Coalesce(appGal.Selected.BusinessName, appGal.Selected.Email), 255), FacilityId: "flavors-hyattsville", MemberId: Lower(appGal.Selected.Email), BusinessName: appGal.Selected.BusinessName, PlanId: appGal.Selected.PlanId, CollectionDay: appGal.Selected.CollectionDay, Status: {Value: "Onboarding"}, PayMethod: If(IsBlank(appGal.Selected.PayMethod.Value), Blank(), {Value: appGal.Selected.PayMethod.Value}), ChangeReason: "Created from application " & appGal.Selected.ApplicantId & " (" & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & ")"}); Patch(AvenueApplicants, appGal.Selected, {Stage: {Value: "Onboarding"}, DecidedBy: User().Email, DecidedAt: Now(), Note: If(IsBlank(Trim(appNoteIn.Text)), appGal.Selected.Note, Trim(appNoteIn.Text))}); Reset(appNoteIn); Notify("There was no member record, so one was created with status Onboarding (no reservations yet). Press Approve again when the documents are in.", NotificationType.Information), Notify("Could not create the member record.", NotificationType.Error)), IfError(Patch(AvenueMembers, mm, {Status: {Value: "Active"}, ChangeReason: "Approved from application " & appGal.Selected.ApplicantId & " (" & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & ")"}); Patch(AvenueApplicants, appGal.Selected, {Stage: {Value: "Active"}, DecidedBy: User().Email, DecidedAt: Now(), Note: If(IsBlank(Trim(appNoteIn.Text)), appGal.Selected.Note, Trim(appNoteIn.Text))}); Reset(appNoteIn); Notify("Approved. The member can reserve once their membership card updates (about a minute).", NotificationType.Success), Notify("Could not approve.", NotificationType.Error))))
                                     Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     FontWeight: =FontWeight.Semibold
@@ -2062,7 +2063,7 @@
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
                                     Visible: =!IsBlank(appGal.Selected) && If(appGal.Selected.Stage.Value = "PaymentPending" && !IsBlank(appGal.Selected.ExpiresAt) && appGal.Selected.ExpiresAt < Now(), "Expired", appGal.Selected.Stage.Value) = "InviteNeeded" && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true))
-                              - zappR151:
+                              - zappR152:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -2184,7 +2185,7 @@
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
-                              - zappR152:
+                              - zappR153:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -2462,7 +2463,7 @@
                                           Width: =Parent.TemplateWidth
                                           Height: =1
                                           Fill: =RGBA(230,235,238,1)
-                              - zappR153:
+                              - zappR154:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -2542,7 +2543,7 @@
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
                                           Visible: =CountRows(appPipeActiveGal.AllItems) = 0
-                              - zappS159:
+                              - zappS160:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -2557,7 +2558,7 @@
                                     LayoutJustifyContent: =LayoutJustifyContent.Start
                                     DropShadow: =DropShadow.None
                                     FillPortions: =0
-                                    Height: =0 + 0 + Max(0, If(appEdHead.Visible, appEdHead.Height + 12, 0) + If(zappR154.Visible, zappR154.Height + 12, 0) + If(zappR155.Visible, zappR155.Height + 12, 0) + If(zappH156.Visible, zappH156.Height + 12, 0) + If(zappR157.Visible, zappR157.Height + 12, 0) + If(zappR158.Visible, zappR158.Height + 12, 0) + If(appInvSave.Visible, appInvSave.Height + 12, 0) - 12)
+                                    Height: =0 + 0 + Max(0, If(appEdHead.Visible, appEdHead.Height + 12, 0) + If(zappR155.Visible, zappR155.Height + 12, 0) + If(zappR156.Visible, zappR156.Height + 12, 0) + If(zappH157.Visible, zappH157.Height + 12, 0) + If(zappR158.Visible, zappR158.Height + 12, 0) + If(zappR159.Visible, zappR159.Height + 12, 0) + If(appInvSave.Visible, appInvSave.Height + 12, 0) - 12)
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
@@ -2583,7 +2584,7 @@
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
                                           Visible: =!IsBlank(appGal.Selected) && If(appGal.Selected.Stage.Value = "PaymentPending" && !IsBlank(appGal.Selected.ExpiresAt) && appGal.Selected.ExpiresAt < Now(), "Expired", appGal.Selected.Stage.Value) <> "Active" && If(appGal.Selected.Stage.Value = "PaymentPending" && !IsBlank(appGal.Selected.ExpiresAt) && appGal.Selected.ExpiresAt < Now(), "Expired", appGal.Selected.Stage.Value) <> "Rejected"
-                                    - zappR154:
+                                    - zappR155:
                                         Control: GroupContainer@1.3.0
                                         Variant: AutoLayout
                                         Properties:
@@ -2661,7 +2662,7 @@
                                                 AlignInContainer: =AlignInContainer.SetByContainer
                                                 Visible: =!IsBlank(appGal.Selected) && If(appGal.Selected.Stage.Value = "PaymentPending" && !IsBlank(appGal.Selected.ExpiresAt) && appGal.Selected.ExpiresAt < Now(), "Expired", appGal.Selected.Stage.Value) <> "Active" && If(appGal.Selected.Stage.Value = "PaymentPending" && !IsBlank(appGal.Selected.ExpiresAt) && appGal.Selected.ExpiresAt < Now(), "Expired", appGal.Selected.Stage.Value) <> "Rejected"
                                                 Width: =0
-                                    - zappR155:
+                                    - zappR156:
                                         Control: GroupContainer@1.3.0
                                         Variant: AutoLayout
                                         Properties:
@@ -2809,7 +2810,7 @@
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
                                                 Visible: =!IsBlank(appGal.Selected) && If(appGal.Selected.Stage.Value = "PaymentPending" && !IsBlank(appGal.Selected.ExpiresAt) && appGal.Selected.ExpiresAt < Now(), "Expired", appGal.Selected.Stage.Value) <> "Active" && If(appGal.Selected.Stage.Value = "PaymentPending" && !IsBlank(appGal.Selected.ExpiresAt) && appGal.Selected.ExpiresAt < Now(), "Expired", appGal.Selected.Stage.Value) <> "Rejected" && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true))
-                                    - zappH156:
+                                    - zappH157:
                                         Control: GroupContainer@1.3.0
                                         Variant: AutoLayout
                                         Properties:
@@ -2849,7 +2850,7 @@
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
                                                 Visible: =!IsBlank(appGal.Selected) && If(appGal.Selected.Stage.Value = "PaymentPending" && !IsBlank(appGal.Selected.ExpiresAt) && appGal.Selected.ExpiresAt < Now(), "Expired", appGal.Selected.Stage.Value) <> "Active" && If(appGal.Selected.Stage.Value = "PaymentPending" && !IsBlank(appGal.Selected.ExpiresAt) && appGal.Selected.ExpiresAt < Now(), "Expired", appGal.Selected.Stage.Value) <> "Rejected"
-                                    - zappR157:
+                                    - zappR158:
                                         Control: GroupContainer@1.3.0
                                         Variant: AutoLayout
                                         Properties:
@@ -2929,7 +2930,7 @@
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
                                                 Visible: =!IsBlank(appGal.Selected) && If(appGal.Selected.Stage.Value = "PaymentPending" && !IsBlank(appGal.Selected.ExpiresAt) && appGal.Selected.ExpiresAt < Now(), "Expired", appGal.Selected.Stage.Value) <> "Active" && If(appGal.Selected.Stage.Value = "PaymentPending" && !IsBlank(appGal.Selected.ExpiresAt) && appGal.Selected.ExpiresAt < Now(), "Expired", appGal.Selected.Stage.Value) <> "Rejected"
-                                    - zappR158:
+                                    - zappR159:
                                         Control: GroupContainer@1.3.0
                                         Variant: AutoLayout
                                         Properties:
@@ -3192,7 +3193,7 @@
                   - zappBotTBookings:
                       Control: Label
                       Properties:
-                        Text: ="Bookings"
+                        Text: ="Reservations"
                         Size: =8.25
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(91,99,112,1)

@@ -1,11 +1,11 @@
 # Staff app UI v2: rules a screen must satisfy by construction
 
-Applies to every new or rebuilt staff screen. Source of truth for builders: `gen.py` (generated from `.private/staff-ui/next3/src/*.py`). Reference screens: Dashboard, Requests, Approved, Settings (card style); Schedule, Book (flat style). Automatic checks live in `check.py` (`check_v2`, `check_v2_rules`); `python3 check.py` must pass.
+Applies to every new or rebuilt staff screen. Source of truth for builders: `gen.py` (generated from `.private/staff-ui/next3/src/*.py`). Reference screens: Dashboard, Requests, Approved, Settings (card style); Schedule, Reserve (flat style). Automatic checks live in `check.py` (`check_v2`, `check_v2_rules`); `python3 check.py` must pass.
 
 ## Scope and safety
 - Staging app only ("Avenue Staff Console (Staging)", account Avenue Automations). Never the live app.
 - Change layout only. No data formula, Patch, Filter, Navigate or OnSelect changes. Every functional control on the old screen exists on the new one: write a function map (control, purpose, formula) before and after, and diff them.
-- No write actions in preview or testing: no Approve, Cancel, Keep, Extend, Save, Book/submit, switch flips, Set up Stripe, Refresh status.
+- No write actions in preview or testing: no Approve, Cancel, Keep, Extend, Save, Reserve/submit, switch flips, Set up Stripe, Refresh status.
 - Never repaste Screen24 (Data admin). Never paste into a screen you are not rebuilding.
 - Regenerate, then prove every other `screens/*.pa.yaml` is byte-identical (`shasum -c` against a saved baseline).
 

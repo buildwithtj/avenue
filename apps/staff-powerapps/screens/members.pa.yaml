@@ -152,7 +152,7 @@
             - zmNavBookings:
                 Control: Classic/Button
                 Properties:
-                  Text: ="Bookings"
+                  Text: ="Reservations"
                   OnSelect: =Navigate(Screen1)
                   Size: =10.5
                   Font: =Font.'Segoe UI'
@@ -173,7 +173,7 @@
                   PressedFill: =RGBA(255,255,255,0.2)
                   BorderThickness: =0
                   FillPortions: =0
-                  Width: =108
+                  Width: =141
                   Height: =36
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -1132,9 +1132,9 @@
                               - mDeactivate:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Deactivate and cancel future bookings"
+                                    Text: ="Deactivate and cancel reservations"
                                     OnSelect: |-
-                                      =With({m: mList.Selected}, IfError(Patch(AvenueMembers, m, {Status: {Value: "Inactive"}, ChangeReason: Trim(mReason.Text) & " (" & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & ")"}); Reset(mReason); ForAll(Filter(Filter(AvenueBookings, MemberId = m.MemberId, StartUtc > Now()) As b0, Lower(b0.MemberId) = Lower(m.MemberId) && (b0.Status.Value = "Approved" || b0.Status.Value = "Pending")) As b, Patch(AvenueBookings, b, {Status: {Value: "Cancelled"}, OverlapNote: "Cancelled because the membership was deactivated."})); If(!IsBlank(m.SubscriptionId), Patch(AvenueHostRequests, Defaults(AvenueHostRequests), {Title: "CancelSubscription", FacilityId: "flavors-hyattsville", RequestId: "cancel-" & Text(GUID()), Kind: {Value: "CancelSubscription"}, Payload: "{""memberEmail"":""" & m.MemberId & """}"})); Notify("Member deactivated; future bookings cancelled and hours returned. Their Stripe subscription ends at the end of the paid period.", NotificationType.Success), Notify("Could not deactivate the member.", NotificationType.Error)))
+                                      =With({m: mList.Selected}, IfError(Patch(AvenueMembers, m, {Status: {Value: "Inactive"}, ChangeReason: Trim(mReason.Text) & " (" & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & ")"}); Reset(mReason); ForAll(Filter(Filter(AvenueBookings, MemberId = m.MemberId, StartUtc > Now()) As b0, Lower(b0.MemberId) = Lower(m.MemberId) && (b0.Status.Value = "Approved" || b0.Status.Value = "Pending")) As b, Patch(AvenueBookings, b, {Status: {Value: "Cancelled"}, OverlapNote: "Cancelled because the membership was deactivated."})); If(!IsBlank(m.SubscriptionId), Patch(AvenueHostRequests, Defaults(AvenueHostRequests), {Title: "CancelSubscription", FacilityId: "flavors-hyattsville", RequestId: "cancel-" & Text(GUID()), Kind: {Value: "CancelSubscription"}, Payload: "{""memberEmail"":""" & m.MemberId & """}"})); Notify("Member deactivated; future reservations cancelled and hours returned. Their Stripe subscription ends at the end of the paid period.", NotificationType.Success), Notify("Could not deactivate the member.", NotificationType.Error)))
                                     Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     FontWeight: =FontWeight.Semibold
@@ -1155,7 +1155,7 @@
                                     BorderColor: =RGBA(155,44,44,1)
                                     BorderThickness: =1
                                     FillPortions: =0
-                                    Width: =Min(351, Parent.Width)
+                                    Width: =Min(326, Parent.Width)
                                     Height: =If(App.Width < 600, 44, 40)
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
@@ -1212,9 +1212,9 @@
                         - mOverride:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Allow bookings (owner override)"
+                              Text: ="Allow reservations (override)"
                               OnSelect: |-
-                                =IfError(Patch(AvenueMembers, mList.Selected, {PaymentStatus: {Value: "OwnerOverride"}, ChangeReason: "Overdue booking block lifted by " & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM")))}); Notify("Override saved: new bookings are allowed until the next payment status change.", NotificationType.Success), Notify("Could not save the override.", NotificationType.Error))
+                                =IfError(Patch(AvenueMembers, mList.Selected, {PaymentStatus: {Value: "OwnerOverride"}, ChangeReason: "Overdue reservation block lifted by " & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM")))}); Notify("Override saved: new reservations are allowed until the next payment status change.", NotificationType.Success), Notify("Could not save the override.", NotificationType.Error))
                               Size: =10.5
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Semibold
@@ -1234,7 +1234,7 @@
                               PressedFill: =RGBA(179,141,60,1)
                               BorderThickness: =0
                               FillPortions: =0
-                              Width: =Min(301, Parent.Width)
+                              Width: =Min(284, Parent.Width)
                               Height: =If(App.Width < 600, 44, 40)
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
@@ -1263,7 +1263,7 @@
                               - mUpHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Upcoming bookings"
+                                    Text: ="Upcoming reservations"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -1696,7 +1696,7 @@
                   - zmBotTBookings:
                       Control: Label
                       Properties:
-                        Text: ="Bookings"
+                        Text: ="Reservations"
                         Size: =8.25
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(91,99,112,1)

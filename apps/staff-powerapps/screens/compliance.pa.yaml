@@ -152,7 +152,7 @@
             - zcNavBookings:
                 Control: Classic/Button
                 Properties:
-                  Text: ="Bookings"
+                  Text: ="Reservations"
                   OnSelect: =Navigate(Screen1)
                   Size: =10.5
                   Font: =Font.'Segoe UI'
@@ -173,7 +173,7 @@
                   PressedFill: =RGBA(255,255,255,0.2)
                   BorderThickness: =0
                   FillPortions: =0
-                  Width: =108
+                  Width: =141
                   Height: =36
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -785,18 +785,19 @@
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
-                  LayoutDirection: =If(true, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutDirection: =LayoutDirection.Horizontal
                   LayoutGap: =8
                   PaddingTop: =0
                   PaddingRight: =0
                   PaddingBottom: =0
                   PaddingLeft: =0
                   Fill: =RGBA(0,0,0,0)
-                  LayoutAlignItems: =If(true, LayoutAlignItems.Stretch, LayoutAlignItems.Stretch)
+                  LayoutAlignItems: =LayoutAlignItems.Start
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
+                  LayoutWrap: =true
                   FillPortions: =0
-                  Height: =If(true, 0 + 0 + Max(If(cTabDocsT.Visible, cTabDocsT.Height, 0), If(cTabCasesT.Visible, cTabCasesT.Height, 0), If(cTabOverT.Visible, cTabOverT.Height, 0)), 0 + 0 + Max(0, If(cTabDocsT.Visible, cTabDocsT.Height + 8, 0) + If(cTabCasesT.Visible, cTabCasesT.Height + 8, 0) + If(cTabOverT.Visible, cTabOverT.Height + 8, 0) - 8))
+                  Height: =If(zcInTabs.Width >= 383, 44, zcInTabs.Width >= 225, 96, 148)
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
@@ -876,7 +877,7 @@
                         LayoutJustifyContent: =LayoutJustifyContent.Start
                         DropShadow: =DropShadow.None
                         FillPortions: =0
-                        Width: =268
+                        Width: =117
                         Height: =44
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
@@ -906,7 +907,7 @@
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
-                              Width: =268
+                              Width: =117
                               Height: =41
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
@@ -1273,7 +1274,7 @@
                               - cDocHelp:
                                   Control: Label
                                   Properties:
-                                    Text: ="Something wrong with this document? Open the Cases tab to raise a case or place a booking hold on the member."
+                                    Text: ="Something wrong with this document? Open the Cases tab to raise a case or place a reservation hold on the member."
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -1354,7 +1355,7 @@
                               - cCaseHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Compliance cases (open first) · " & CountRows(Filter(AvenueComplianceCases, FacilityId = "flavors-hyattsville", Active = true)) & " booking hold(s) active"
+                                    Text: ="Compliance cases (open first) · " & CountRows(Filter(AvenueComplianceCases, FacilityId = "flavors-hyattsville", Active = true)) & " reservation hold(s) active"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -1413,7 +1414,7 @@
                                         Control: Label
                                         Properties:
                                           Text: |-
-                                            =Substitute(Substitute(ThisItem.Status.Value & If(ThisItem.Active, " · BOOKING HOLD", "") & " · " & With({tLocal: ThisItem.Created}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm, h:mm AM/PM"))), " AM", Char(160) & "AM"), " PM", Char(160) & "PM")
+                                            =Substitute(Substitute(ThisItem.Status.Value & If(ThisItem.Active, " · RESERVATION HOLD", "") & " · " & With({tLocal: ThisItem.Created}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm, h:mm AM/PM"))), " AM", Char(160) & "AM"), " PM", Char(160) & "PM")
                                           X: =8
                                           Y: =Max(34, cCaseTitle.Y + cCaseTitle.Height + 2)
                                           Width: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), Parent.TemplateWidth - 20, Parent.TemplateWidth - 20)
@@ -1635,18 +1636,18 @@
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
-                                    LayoutDirection: =If((App.Width >= 600 && App.Width < 900) || (App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                                    LayoutDirection: =If(true, LayoutDirection.Horizontal, LayoutDirection.Vertical)
                                     LayoutGap: =12
                                     PaddingTop: =0
                                     PaddingRight: =0
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     Fill: =RGBA(0,0,0,0)
-                                    LayoutAlignItems: =If((App.Width >= 600 && App.Width < 900) || (App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
+                                    LayoutAlignItems: =If(true, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
                                     LayoutJustifyContent: =LayoutJustifyContent.Start
                                     DropShadow: =DropShadow.None
                                     FillPortions: =0
-                                    Height: =If((App.Width >= 600 && App.Width < 900) || (App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, 0 + 0 + Max(If(cCaseHold.Visible, cCaseHold.Height, 0), If(cCaseRelease.Visible, cCaseRelease.Height, 0)), 0 + 0 + Max(0, If(cCaseHold.Visible, cCaseHold.Height + 12, 0) + If(cCaseRelease.Visible, cCaseRelease.Height + 12, 0) - 12))
+                                    Height: =If(true, 0 + 0 + Max(If(cCaseHold.Visible, cCaseHold.Height, 0), If(cCaseRelease.Visible, cCaseRelease.Height, 0)), 0 + 0 + Max(0, If(cCaseHold.Visible, cCaseHold.Height + 12, 0) + If(cCaseRelease.Visible, cCaseRelease.Height + 12, 0) - 12))
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
@@ -1654,7 +1655,7 @@
                                     - cCaseHold:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Place booking hold"
+                                          Text: ="Reservation hold"
                                           OnSelect: |-
                                             =If(IsBlank(Trim(cCaseMsg.Text)), Notify("Write a message the member will see.", NotificationType.Warning), IfError(Patch(AvenueComplianceCases, cCases.Selected, {Status: {Value: "Hold"}, StaffMessage: Trim(cCaseMsg.Text), Active: true}); Reset(cCaseMsg); Notify("Saved. The member is told within a minute.", NotificationType.Success), Notify("Could not save the case.", NotificationType.Error)))
                                           Size: =10.5
@@ -1677,7 +1678,7 @@
                                           BorderColor: =RGBA(155,44,44,1)
                                           BorderThickness: =1
                                           FillPortions: =0
-                                          Width: =Min(192, Parent.Width)
+                                          Width: =Min(175, Parent.Width)
                                           Height: =If(App.Width < 600, 44, 40)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
@@ -1717,7 +1718,7 @@
                               - cCaseHelp:
                                   Control: Label
                                   Properties:
-                                    Text: ="A hold refuses the member's new booking requests (checked by the booking flow, not by this screen). Clearing or releasing lets them book again."
+                                    Text: ="A hold refuses the member's new reservation requests (checked by the reservation flow, not by this screen). Clearing or releasing lets them reserve again."
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -2296,7 +2297,7 @@
                   - zcBotTBookings:
                       Control: Label
                       Properties:
-                        Text: ="Bookings"
+                        Text: ="Reservations"
                         Size: =8.25
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(91,99,112,1)
