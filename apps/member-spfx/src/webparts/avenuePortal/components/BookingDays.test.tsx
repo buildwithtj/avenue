@@ -37,7 +37,7 @@ describe('My bookings date cards', () => {
     expect(cards.map(c => c.id)).toEqual([`day-${d1}`, `day-${d3}`]);
     expect(cards[0].querySelector('h2 b')?.textContent).toBe(agendaDayHeader(d1, today));
     expect(cards[0].querySelector('h2 b')?.textContent).toMatch(/^Tomorrow · /);
-    expect(cards[0].querySelector('h2 em')?.textContent).toBe('2 bookings');
+    expect(cards[0].querySelector('h2 em')?.textContent).toBe('2 reservations');
     expect(cards[1].querySelector('h2 b')?.textContent).not.toMatch(/Today|Tomorrow/);
     expect(cards[1].querySelector('h2 em')).toBeNull();
     const blocks = Array.from(cards[0].querySelectorAll('li[data-booking]')) as HTMLElement[];

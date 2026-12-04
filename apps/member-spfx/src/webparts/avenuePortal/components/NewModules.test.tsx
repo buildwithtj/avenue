@@ -188,7 +188,7 @@ describe('profile drawer: new entries', () => {
     await open({ ...base, listMySupportMessages: async () => [{ id: 1, threadId: 'a', messageId: 'm1', category: 'Billing', subject: 's', body: 'b', reply: 'Hi' }] });
     const t = dlg();
     expect(t).toContain('Events'); expect(t).toContain('Storage'); expect(t).toContain('My team'); expect(t).toContain('Messages'); expect(t).toContain('Reply received');
-    expect(t.indexOf('Your account')).toBeLessThan(t.indexOf('Book the dining room'));
+    expect(t.indexOf('Your account')).toBeLessThan(t.indexOf('Reserve the dining room'));
     expect(t.indexOf('Help')).toBeLessThan(t.lastIndexOf('Messages'));
   });
   it('has no dot when no reply waits, and survives a source without the new methods', async () => {
@@ -203,7 +203,7 @@ describe('profile drawer: new entries', () => {
     const t = dlg();
     // Follows the real release list: an entry is shown only when its module is listed in release/release.json.
     expect(t.includes('My team')).toBe((RELEASE_MODULES || []).indexOf('team') >= 0);
-    expect(t.includes('Book the dining room')).toBe((RELEASE_MODULES || []).indexOf('events') >= 0);
+    expect(t.includes('Reserve the dining room')).toBe((RELEASE_MODULES || []).indexOf('events') >= 0);
   });
 });
 

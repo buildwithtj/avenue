@@ -74,7 +74,7 @@ export default function EventsView(props: IEventsViewProps): React.ReactElement 
           ))}
         </fieldset>
         <label>Event date<input type="date" value={date} min={today} onChange={e => setDate(e.target.value)} />
-          {dayBooked > 0 && <span className={s.cwHint} role="status">{`That date already has ${dayBooked === 1 ? 'a booking' : `${dayBooked} bookings`} in the kitchen. Flavors will confirm whether your event fits.`}</span>}
+          {dayBooked > 0 && <span className={s.cwHint} role="status">{`That date already has ${dayBooked === 1 ? 'a reservation' : `${dayBooked} reservations`} in the kitchen. Flavors will confirm whether your event fits.`}</span>}
         </label>
         <label>Guests (dining room seats {DINING_SEATS})<input type="number" inputMode="numeric" min={1} max={60} value={guests} onChange={e => setGuests(e.target.value)} /></label>
         <label className={s.cwWide}>Notes (optional)<textarea rows={3} value={notes} maxLength={1000} onChange={e => setNotes(e.target.value)} /></label>

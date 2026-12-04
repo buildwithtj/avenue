@@ -116,11 +116,11 @@ export default function MembershipView(props: IMembershipViewProps): React.React
                 <span className={s.mbOverText}>{`${usage.overHours} h over your plan${plan?.extraHourRate !== undefined ? ` · about ${formatCents(usage.extraCents)} extra so far (estimate, before any card fee)` : ''}. Extra hours are billed with your next payment.`}</span>
               )}
               {usage.level === 'high' && <span>Nearly at your plan hours. Hours do not roll over.</span>}
-              {usage.level === 'ok' && <span>Hours do not roll over. An estimate from your approved bookings.</span>}
+              {usage.level === 'ok' && <span>Hours do not roll over. An estimate from your approved reservations.</span>}
             </>
           ) : (
             <>
-              <strong className={s.mbUsed}>{`${used} h booked this month`}</strong>
+              <strong className={s.mbUsed}>{`${used} h reserved this month`}</strong>
               <span>Your plan hours appear once Flavors sets up your plan.</span>
             </>
           )}

@@ -90,8 +90,8 @@ describe('check-in labels (A1)', () => {
     expect(sentChecklistLabel(h, { ...b, equipmentIds: [] }, 'America/New_York')).toMatch(/· Kitchen$/);
   });
   it('falls back to "Booking" and the day it was sent', () => {
-    expect(sentChecklistLabel(h, undefined, 'America/New_York')).toBe('Booking · sent Fri, Nov 20');
-    expect(sentChecklistLabel({ ...h, createdUtc: undefined }, undefined, 'America/New_York')).toBe('Booking');
+    expect(sentChecklistLabel(h, undefined, 'America/New_York')).toBe('Reservation · sent Fri, Nov 20');
+    expect(sentChecklistLabel({ ...h, createdUtc: undefined }, undefined, 'America/New_York')).toBe('Reservation');
   });
 });
 

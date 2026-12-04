@@ -206,11 +206,11 @@ export function bookingAlerts(requests: IMyRequest[], when: (r: IMyRequest) => s
     if (nowMs !== undefined && r.status === 'Approved') {
       const left: number = Date.parse(r.startUtc) - nowMs;
       if (left > 0 && left <= 3600000) { out.push({ key: `${r.requestId}|remind1`, tone: 'info', title: 'Starting within the hour', text: when(r), target: 'bookings', requestId: r.requestId }); }
-      else if (left > 3600000 && left <= 86400000) { out.push({ key: `${r.requestId}|remind24`, tone: 'info', title: 'Booking in the next 24 hours', text: when(r), target: 'bookings', requestId: r.requestId }); }
+      else if (left > 3600000 && left <= 86400000) { out.push({ key: `${r.requestId}|remind24`, tone: 'info', title: 'Reservation in the next 24 hours', text: when(r), target: 'bookings', requestId: r.requestId }); }
     }
-    if (r.status === 'Approved') { out.push({ key: `${r.requestId}|Approved`, tone: 'ok', title: 'Booking confirmed', text: when(r), target: 'bookings', requestId: r.requestId }); }
+    if (r.status === 'Approved') { out.push({ key: `${r.requestId}|Approved`, tone: 'ok', title: 'Reservation confirmed', text: when(r), target: 'bookings', requestId: r.requestId }); }
     if (r.status === 'Declined') { out.push({ key: `${r.requestId}|Declined`, tone: 'bad', title: 'Request declined', text: r.note ? `${when(r)}. ${r.note}` : when(r), target: 'bookings', requestId: r.requestId }); }
-    if (r.status === 'Cancelled') { out.push({ key: `${r.requestId}|Cancelled`, tone: 'info', title: 'Booking cancelled', text: when(r), target: 'bookings', requestId: r.requestId }); }
+    if (r.status === 'Cancelled') { out.push({ key: `${r.requestId}|Cancelled`, tone: 'info', title: 'Reservation cancelled', text: when(r), target: 'bookings', requestId: r.requestId }); }
     if (r.extension && r.extension.outcome) { out.push({ key: `${r.requestId}|ext|${r.extension.outcome}`, tone: 'info', title: 'Extra time update', text: r.extension.outcome, target: 'bookings', requestId: r.requestId }); }
   }
   return out;

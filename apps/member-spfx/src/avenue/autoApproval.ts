@@ -45,6 +45,6 @@ export function decideAutoApproval(i: IAutoApprovalInput): IAutoApprovalResult {
   if (i.mode === 'dining' || i.mode === 'private-event' || i.mode === 'whole-kitchen') { keys.push(WHOLE_FACILITY_KEY); }
   if (i.unitIds.length === 0 && i.mode !== 'dining') { reasons.push('No equipment on the request.'); }
   const clashes: string[] = keys.filter(k => !unitStatus(k, i.startUtc, i.endUtc, i.busy).free);
-  if (clashes.length > 0) { reasons.push(`An approved booking overlaps: ${clashes.map(k => k === WHOLE_FACILITY_KEY ? 'whole facility' : k === DINING_KEY ? 'dining room' : k).join(', ')}.`); }
+  if (clashes.length > 0) { reasons.push(`An approved reservation overlaps: ${clashes.map(k => k === WHOLE_FACILITY_KEY ? 'whole facility' : k === DINING_KEY ? 'dining room' : k).join(', ')}.`); }
   return { approve: reasons.length === 0, reasons };
 }

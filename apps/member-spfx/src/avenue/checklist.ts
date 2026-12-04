@@ -99,7 +99,7 @@ export function sentChecklistLabel(h: IMyCheckIn, booking: IMyRequest | undefine
     return `${p.weekday} ${p.month} ${p.day}, ${p.time} · ${what}`;
   }
   if (h.createdUtc && !isNaN(Date.parse(h.createdUtc))) {
-    return `Booking · sent ${new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(h.createdUtc))}`;
+    return `Reservation · sent ${new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(h.createdUtc))}`;
   }
-  return 'Booking';
+  return 'Reservation';
 }

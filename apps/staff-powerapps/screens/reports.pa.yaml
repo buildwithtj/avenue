@@ -95,7 +95,7 @@
                         Wrap: =false
                         Height: =23
                         FillPortions: =0
-                        Width: =150
+                        Width: =170
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
@@ -128,7 +128,7 @@
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Normal
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -152,13 +152,13 @@
             - zrptNavBookings:
                 Control: Classic/Button
                 Properties:
-                  Text: ="Bookings"
+                  Text: ="Reservations"
                   OnSelect: =Navigate(Screen1)
                   Size: =10.5
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Normal
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -173,7 +173,7 @@
                   PressedFill: =RGBA(255,255,255,0.2)
                   BorderThickness: =0
                   FillPortions: =0
-                  Width: =108
+                  Width: =141
                   Height: =36
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -188,7 +188,7 @@
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Normal
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -218,7 +218,7 @@
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Normal
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -248,7 +248,7 @@
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Normal
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -278,7 +278,7 @@
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Semibold
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -435,7 +435,7 @@
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Semibold
                               DisabledFill: =RGBA(229,231,235,1)
-                              DisabledColor: =RGBA(138,145,156,1)
+                              DisabledColor: =RGBA(91,99,112,1)
                               DisabledBorderColor: =RGBA(229,231,235,1)
                               HoverColor: =RGBA(15,76,92,1)
                               RadiusTopLeft: =0
@@ -506,7 +506,7 @@
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
-                  Visible: =!(App.Width < 600)
+                  Visible: =App.Width >= 900
       - zrptTabLine:
           Control: Label
           Properties:
@@ -610,7 +610,7 @@
                                     Font: =Font.'Segoe UI'
                                     FontWeight: =FontWeight.Semibold
                                     DisabledFill: =RGBA(229,231,235,1)
-                                    DisabledColor: =RGBA(138,145,156,1)
+                                    DisabledColor: =RGBA(91,99,112,1)
                                     DisabledBorderColor: =RGBA(229,231,235,1)
                                     HoverColor: =RGBA(31,31,31,1)
                                     RadiusTopLeft: =22
@@ -672,7 +672,7 @@
                               - rptMonHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Bookings and booked hours per month (last 6 months)"
+                                    Text: ="Reservations and reserved hours per month (last 6 months)"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -730,7 +730,7 @@
                               - rptMonCap1:
                                   Control: Label
                                   Properties:
-                                    Text: ="Bookings"
+                                    Text: ="Reservations"
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -749,7 +749,7 @@
                               - rptMonCap2:
                                   Control: Label
                                   Properties:
-                                    Text: ="Booked hours"
+                                    Text: ="Reserved hours"
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -768,7 +768,7 @@
                               - rptMonCap3:
                                   Control: Label
                                   Properties:
-                                    Text: ="Hours per booking"
+                                    Text: ="Hours per reservation"
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -929,7 +929,7 @@
                               - rptEqHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Equipment booked hours this month (approved bookings)"
+                                    Text: ="Equipment reserved hours this month (approved reservations)"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -1062,7 +1062,7 @@
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Semibold
                               DisabledFill: =RGBA(229,231,235,1)
-                              DisabledColor: =RGBA(138,145,156,1)
+                              DisabledColor: =RGBA(91,99,112,1)
                               DisabledBorderColor: =RGBA(229,231,235,1)
                               HoverColor: =RGBA(15,76,92,1)
                               RadiusTopLeft: =22
@@ -1338,7 +1338,7 @@
             - rptNote:
                 Control: Label
                 Properties:
-                  Text: ="Booked hours are the hours on approved bookings, not hours attended. Booking months use this device's time zone; hours-ledger months are facility (Eastern) months. What each report should measure is not final (Q-16)."
+                  Text: ="Reserved hours are the hours on approved reservations, not hours attended. Reservation months use this device's time zone; hours-ledger months are facility (Eastern) months. What each report should measure is not final (Q-16)."
                   Size: =9.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(91,99,112,1)
@@ -1358,18 +1358,18 @@
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
-                  LayoutDirection: =If(false, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutDirection: =If((App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, LayoutDirection.Horizontal, LayoutDirection.Vertical)
                   LayoutGap: =12
                   PaddingTop: =0
                   PaddingRight: =0
                   PaddingBottom: =0
                   PaddingLeft: =0
                   Fill: =RGBA(0,0,0,0)
-                  LayoutAlignItems: =If(false, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
+                  LayoutAlignItems: =If((App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =If(false, 0 + 0 + Max(If(rptT0T.Visible, rptT0T.Height, 0), If(rptT1T.Visible, rptT1T.Height, 0), If(rptT2T.Visible, rptT2T.Height, 0), If(rptT3T.Visible, rptT3T.Height, 0)), 0 + 0 + Max(0, If(rptT0T.Visible, rptT0T.Height + 12, 0) + If(rptT1T.Visible, rptT1T.Height + 12, 0) + If(rptT2T.Visible, rptT2T.Height + 12, 0) + If(rptT3T.Visible, rptT3T.Height + 12, 0) - 12))
+                  Height: =If((App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, 0 + 0 + Max(If(rptT0T.Visible, rptT0T.Height, 0), If(rptT1T.Visible, rptT1T.Height, 0), If(rptT2T.Visible, rptT2T.Height, 0), If(rptT3T.Visible, rptT3T.Height, 0)), 0 + 0 + Max(0, If(rptT0T.Visible, rptT0T.Height + 12, 0) + If(rptT1T.Visible, rptT1T.Height + 12, 0) + If(rptT2T.Visible, rptT2T.Height + 12, 0) + If(rptT3T.Visible, rptT3T.Height + 12, 0) - 12))
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
@@ -1608,7 +1608,7 @@
                             Control: Label
                             Properties:
                               Text: |-
-                                ="not renewed: bookings are blocked"
+                                ="not renewed: reservations are blocked"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -1712,18 +1712,18 @@
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
-                  LayoutDirection: =If(false, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutDirection: =If((App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, LayoutDirection.Horizontal, LayoutDirection.Vertical)
                   LayoutGap: =12
                   PaddingTop: =0
                   PaddingRight: =0
                   PaddingBottom: =0
                   PaddingLeft: =0
                   Fill: =RGBA(0,0,0,0)
-                  LayoutAlignItems: =If(false, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
+                  LayoutAlignItems: =If((App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =If(false, 0 + 0 + Max(If(rptT4T.Visible, rptT4T.Height, 0), If(rptT5T.Visible, rptT5T.Height, 0), If(rptT6T.Visible, rptT6T.Height, 0), If(rptT7T.Visible, rptT7T.Height, 0)), 0 + 0 + Max(0, If(rptT4T.Visible, rptT4T.Height + 12, 0) + If(rptT5T.Visible, rptT5T.Height + 12, 0) + If(rptT6T.Visible, rptT6T.Height + 12, 0) + If(rptT7T.Visible, rptT7T.Height + 12, 0) - 12))
+                  Height: =If((App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, 0 + 0 + Max(If(rptT4T.Visible, rptT4T.Height, 0), If(rptT5T.Visible, rptT5T.Height, 0), If(rptT6T.Visible, rptT6T.Height, 0), If(rptT7T.Visible, rptT7T.Height, 0)), 0 + 0 + Max(0, If(rptT4T.Visible, rptT4T.Height + 12, 0) + If(rptT5T.Visible, rptT5T.Height + 12, 0) + If(rptT6T.Visible, rptT6T.Height + 12, 0) + If(rptT7T.Visible, rptT7T.Height + 12, 0) - 12))
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
@@ -1925,7 +1925,7 @@
                         - rptTc6:
                             Control: Label
                             Properties:
-                              Text: ="Approved bookings this month"
+                              Text: ="Approved reservations this month"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -2009,7 +2009,7 @@
                         - rptTc7:
                             Control: Label
                             Properties:
-                              Text: ="Booked hours this month"
+                              Text: ="Reserved hours this month"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -2048,7 +2048,7 @@
                         - rptTs7:
                             Control: Label
                             Properties:
-                              Text: ="approved bookings, not attendance"
+                              Text: ="approved reservations, not attendance"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -2194,7 +2194,7 @@
                   - zrptBotTBookings:
                       Control: Label
                       Properties:
-                        Text: ="Bookings"
+                        Text: ="Reserve"
                         Size: =8.25
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(91,99,112,1)

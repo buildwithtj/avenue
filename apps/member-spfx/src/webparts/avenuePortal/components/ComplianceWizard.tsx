@@ -142,7 +142,7 @@ export default function ComplianceWizard(props: IComplianceWizardProps): React.R
                   <label className={s.cwWide}>Tell staff more (optional)
                     <textarea rows={3} maxLength={1000} value={fnote} onChange={e => setFnote(e.target.value)} />
                   </label>
-                  <p className={s.cwHelp}>Flavors reviews this. If they place a hold, new bookings pause until it is resolved.</p>
+                  <p className={s.cwHelp}>Flavors reviews this. If they place a hold, new reservations pause until it is resolved.</p>
                   {err && <p className={s.cwErr} role="alert">{err}</p>}
                   <div className={s.cwActions}>
                     <button type="button" className={s.cwYes} disabled={busy} onClick={sendFlag}>{busy ? <><WaveLoader />Sending…</> : 'Send to Flavors'}</button>

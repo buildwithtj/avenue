@@ -29,3 +29,11 @@ $placeholder: #e9eef0;
 // A photo card: the parent is a sized grid; the photo and the text over it share the one cell (no absolute layers).
 .stack { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 .stack > * { grid-area: 1 / 1; min-width: 0; min-height: 0; }
+
+// The client's logo (3 Dec 2026): full width of its slot at the file's own ratio, nothing behind it, never cropped.
+.media[data-m='logo'], .media[data-m='logo'][data-state] { width: 100%; height: auto; aspect-ratio: 1703 / 279; border-radius: 0; background: none; animation: none; }
+.media[data-m='logo'] .img { object-fit: contain; }
+
+// The client's square F mark (4 Dec 2026): full width of its slot, 1:1, nothing behind it.
+.media[data-m='mark'], .media[data-m='mark'][data-state] { width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 0; background: none; animation: none; }
+.media[data-m='mark'] .img { object-fit: contain; }

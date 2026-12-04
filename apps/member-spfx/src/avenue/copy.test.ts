@@ -15,11 +15,11 @@ describe('window copy', () => {
   it('uses the facility numbers', () => {
     expect(earlyEntryRule(F)).toContain('30 minutes early');
     expect(earlyEntryLine(B, F)).toBe('Entry from 2:30 PM.');
-    expect(bookedTimeLine(B, F)).toBe('Booked 3:00 PM to 5:00 PM (2 h).');
+    expect(bookedTimeLine(B, F)).toBe('Reserved 3:00 PM to 5:00 PM (2 h).');
     expect(cleaningRule(F)).toContain('30 minutes to clean');
     expect(cleaningLine(B, F)).toBe('Clean-up until 5:30 PM, free.');
     expect(timeLines(B, F).early).toBe('Entry from 2:30 PM.');
-    expect(hoursNote(F)).toBe('Only booked time uses hours.');
+    expect(hoursNote(F)).toBe('Only reserved time uses hours.');
   });
   it('omits numbers when settings are undefined', () => {
     for (const s of [earlyEntryRule(NONE), earlyEntryLine(B, NONE).replace('3:00 PM', ''), cleaningRule(NONE), cleaningLine(B, NONE).replace('5:00 PM', ''), hoursNote(NONE)]) {
@@ -45,9 +45,9 @@ describe('long wording', () => {
 
 describe('end reminder copy', () => {
   it('matches the client wording', () => {
-    expect(endReminderSubject(B, F)).toBe('Your Flavors booking ends at 5:00 PM');
-    expect(endReminderMessage(B, F)).toBe('Your booking ends at 5:00 PM. Please start cleaning now. You can stay until 5:30 PM for cleaning (not charged). Need more time? Extend.');
-    expect(endReminderMessage(B, NONE)).toBe('Your booking ends at 5:00 PM. Please start cleaning now. Need more time? Extend.');
+    expect(endReminderSubject(B, F)).toBe('Your Flavors reservation ends at 5:00 PM');
+    expect(endReminderMessage(B, F)).toBe('Your reservation ends at 5:00 PM. Please start cleaning now. You can stay until 5:30 PM for cleaning (not charged). Need more time? Extend.');
+    expect(endReminderMessage(B, NONE)).toBe('Your reservation ends at 5:00 PM. Please start cleaning now. Need more time? Extend.');
   });
   it('banner', () => {
     expect(endBannerText(B, F, min(B.endUtc, -28))).toBe('Time to clean up. Ends in 28 min. Extend.');
@@ -58,7 +58,7 @@ describe('end reminder copy', () => {
 describe('phaseLine', () => {
   it('one line per phase', () => {
     expect(phaseLine(B, F, min(B.startUtc, -130))).toBe('Starts in 2 h 10 min');
-    expect(phaseLine(B, F, min(B.startUtc, -10))).toBe('You can come in now. Booked time starts at 3:00 PM.');
+    expect(phaseLine(B, F, min(B.startUtc, -10))).toBe('You can come in now. Reserved time starts at 3:00 PM.');
     expect(phaseLine(B, F, min(B.startUtc, 60))).toBe('In the kitchen until 5:00 PM.');
     expect(phaseLine(B, F, min(B.endUtc, -28))).toBe('Ends in 28 min. Time to clean up.');
     expect(phaseLine(B, F, min(B.endUtc, 5))).toBe('Cleaning time. Leave by 5:30 PM.');
