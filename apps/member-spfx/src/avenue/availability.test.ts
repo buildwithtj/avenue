@@ -1,8 +1,8 @@
 import type { ICalendarEntry, IFacility, IResource } from './contracts';
 import {
-  type IDayTimeline, type ITimelineSegment, assignPrepTables, buildBusyMap, cookingEquipmentFree, dayTimeline, fridgeUnits, hoursPreview, nextFreeSlots, unitHolders, unitStatus, validateSelection
+  type IDayTimeline, type ITimelineSegment, assignPrepTables, buildBusyMap, cookingEquipmentFree, cookingLoad, dayTimeline, fridgeUnits, hoursPreview, nextFreeSlots, unitHolders, unitStatus, validateSelection
 } from './availability';
-import { selectionToRequest } from './bookingFlow';
+import { RESERVATION_TYPES, assistanceMessage, equipmentClash, selectionToRequest } from './bookingFlow';
 import { toIntakeItem } from './booking';
 
 const TZ: string = 'America/New_York';
@@ -65,6 +65,24 @@ describe('prep tables and cooking banner', () => {
   });
 });
 
+describe('cookingLoad: the one rule for the Open calendar, Home week tiles and Reservations (4 Dec 2026)', () => {
+  it('all busy: none free is busy, never free', () => {
+    expect(cookingLoad(units, buildBusyMap([E('b', ['s1', 's2'], A, B)]), A, B)).toEqual({ state: 'busy', free: 0, busy: 2, total: 2, freeIds: [] });
+    expect(cookingLoad(units, buildBusyMap([E('w', [], A, B, 'Whole facility')]), A, B).state).toBe('busy');
+  });
+  it('partly busy: some free and some busy is part, with the free unit named', () => {
+    expect(cookingLoad(units, buildBusyMap([E('b', ['s1'], A, B)]), A, B)).toEqual({ state: 'part', free: 1, busy: 1, total: 2, freeIds: ['s2'] });
+  });
+  it('all free: prep tables and non-bookable units do not count', () => {
+    expect(cookingLoad(units, buildBusyMap([E('b', ['p1', 'hidden'], A, B)]), A, B)).toEqual({ state: 'free', free: 2, busy: 0, total: 2, freeIds: ['s1', 's2'] });
+  });
+  it('empty day: no reservations is free; the quiet gap still counts as busy', () => {
+    expect(cookingLoad(units, buildBusyMap([]), A, B).state).toBe('free');
+    expect(cookingLoad(units, buildBusyMap([E('b', ['s1', 's2'], B, C)], undefined, 60), A, B).state).toBe('busy');
+    expect(cookingLoad(units.filter(u => u.category === 'Prep table'), buildBusyMap([]), A, B)).toMatchObject({ state: 'busy', total: 0 });
+  });
+});
+
 describe('validateSelection', () => {
   const base = { units, facility, nowMs: NOW, startUtc: A, endUtc: B };
   const free = buildBusyMap([]);
@@ -83,7 +101,7 @@ describe('validateSelection', () => {
   it('taken equipment gives a plain message with the local time', () => {
     const r = validateSelection({ ...base, mode: 'equipment', unitIds: ['s1'], prepTableCount: 2, busy: buildBusyMap([E('b', ['s1'], A, B)]) });
     expect(r.ok).toBe(false);
-    expect(r.problems).toEqual(['Stove #1 is booked until 12:00 PM. Choose another time or equipment.']);
+    expect(r.problems).toEqual(['Stove #1 is reserved until 12:00 PM. Choose another time or equipment.']);
     expect(r.unavailable).toEqual([{ unitId: 's1', title: 'Stove #1', takenUntilUtc: '2026-06-02T16:00:00.000Z' }]);
   });
   it('too few free prep tables', () => {
@@ -107,7 +125,7 @@ describe('validateSelection', () => {
   it('private event needs kitchen units and dining free', () => {
     const p = { ...base, mode: 'private-event' as const, unitIds: [], prepTableCount: 0 };
     expect(validateSelection({ ...p, busy: free }).ok).toBe(true);
-    expect(validateSelection({ ...p, busy: buildBusyMap([E('d', [], A, B, 'Dining')]) }).problems).toEqual(['The dining room is booked until 12:00 PM. Choose another time.']);
+    expect(validateSelection({ ...p, busy: buildBusyMap([E('d', [], A, B, 'Dining')]) }).problems).toEqual(['The dining room is reserved until 12:00 PM. Choose another time.']);
     expect(validateSelection({ ...p, busy: buildBusyMap([E('k', ['s1'], A, B)]) }).ok).toBe(false);
   });
   it('min, max and step are enforced only when the facility defines them', () => {
@@ -115,9 +133,9 @@ describe('validateSelection', () => {
       validateSelection({ ...base, facility: { ...facility, ...f }, endUtc: end, mode: 'dining', unitIds: [], prepTableCount: 0, busy: free }).problems;
     expect(run({}, '2026-06-02T14:05:00Z')).toEqual([]);
     expect(run({}, '2026-06-05T14:00:00Z')).toEqual([]);
-    expect(run({ minBookingMinutes: 60 }, '2026-06-02T14:30:00Z')).toEqual(['Book at least 60 minutes.']);
-    expect(run({ maxBookingMinutes: 120 }, '2026-06-02T17:00:00Z')).toEqual(['Book at most 120 minutes.']);
-    expect(run({ bookingStepMinutes: 30 }, '2026-06-02T14:45:00Z')).toEqual(['Book in steps of 30 minutes.']);
+    expect(run({ minBookingMinutes: 60 }, '2026-06-02T14:30:00Z')).toEqual(['Reserve at least 60 minutes.']);
+    expect(run({ maxBookingMinutes: 120 }, '2026-06-02T17:00:00Z')).toEqual(['Reserve at most 120 minutes.']);
+    expect(run({ bookingStepMinutes: 30 }, '2026-06-02T14:45:00Z')).toEqual(['Reserve in steps of 30 minutes.']);
     expect(run({ bookingStepMinutes: 30, minBookingMinutes: 60, maxBookingMinutes: 240 }, '2026-06-02T16:30:00Z')).toEqual([]);
   });
   it('rejects bad, inverted and past times', () => {
@@ -129,15 +147,28 @@ describe('validateSelection', () => {
 });
 
 describe('selectionToRequest', () => {
-  const common = { facilityId: 'f', startUtc: A, endUtc: B, kitchenUnitIds: ['s1', 's2', 'p1'] };
-  it('maps each mode and keeps the ";" joined EquipmentIds format', () => {
-    const eq = selectionToRequest({ ...common, mode: 'equipment', resolvedUnitIds: ['s1', 'p1', 'p2'] });
+  const common = { facilityId: 'f', startUtc: A, endUtc: B };
+  it('maps each reservation type (client, 3 Dec 2026), keeps the ";" joined EquipmentIds and names the type in the Title', () => {
+    const eq = selectionToRequest({ ...common, kind: 'cook-station', resolvedUnitIds: ['s1', 'p1', 'p2'] });
     expect(eq.space).toBe('Kitchen');
-    expect(toIntakeItem(eq, 'r1').EquipmentIds).toBe('s1;p1;p2');
-    const wk = selectionToRequest({ ...common, mode: 'whole-kitchen', resolvedUnitIds: [] });
-    expect([wk.space, wk.equipmentIds]).toEqual(['Kitchen', ['s1', 's2', 'p1']]);
-    expect(selectionToRequest({ ...common, mode: 'private-event', resolvedUnitIds: [] })).toMatchObject({ space: 'Whole facility', equipmentIds: [] });
-    expect(selectionToRequest({ ...common, mode: 'dining', resolvedUnitIds: [], peopleCount: 4 })).toMatchObject({ space: 'Dining', peopleCount: 4 });
+    expect(toIntakeItem(eq, 'r1')).toMatchObject({ EquipmentIds: 's1;p1;p2', Title: 'Cook Station request' });
+    expect(selectionToRequest({ ...common, kind: 'private-event', resolvedUnitIds: ['s1'] })).toMatchObject({ space: 'Whole facility', equipmentIds: [] });
+    const tasting = selectionToRequest({ ...common, kind: 'client-tasting', resolvedUnitIds: ['s1', 'p1'], peopleCount: 4 });
+    expect(tasting).toMatchObject({ space: 'Dining', peopleCount: 4, equipmentIds: ['s1', 'p1'] });
+    expect(toIntakeItem(tasting, 'r2')).toMatchObject({ Title: 'Client Tasting request', PeopleCount: 4, EquipmentIds: 's1;p1' });
+    expect(selectionToRequest({ ...common, kind: 'inspection', resolvedUnitIds: ['s1'] })).toMatchObject({ space: 'Kitchen', reservationType: 'Annual Food Safety Inspection' });
+  });
+  it('offers members no whole-kitchen type', () => {
+    expect(RESERVATION_TYPES.map(t => t.title)).toEqual(['Cook Station', 'Private Event', 'Client Tasting', 'Annual Food Safety Inspection']);
+    expect(RESERVATION_TYPES.some(t => (t.mode as string) === 'whole-kitchen')).toBe(false);
+  });
+  it('equipmentClash keeps only picked pieces; assistanceMessage names the equipment, never the other member', () => {
+    expect(equipmentClash([{ unitId: 's1', title: 'Stove 1' }, { unitId: 'p1', title: 'Prep 1' }], ['s1'])).toEqual([{ unitId: 's1', title: 'Stove 1' }]);
+    const m = assistanceMessage({ requestId: 'req-1', type: 'Cook Station', when: 'Thu, Dec 3 · 3:00 PM - 6:00 PM', equipment: ['Stove 1'] });
+    expect(m.subject).toBe('Request assistance: shared equipment');
+    expect(m.body).toContain('req-1');
+    expect(m.body).toContain('Stove 1 is already reserved');
+    expect(m.body.length).toBeLessThan(4001); // the support flow refuses longer messages
   });
 });
 

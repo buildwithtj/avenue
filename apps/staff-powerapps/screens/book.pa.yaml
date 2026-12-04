@@ -95,14 +95,14 @@
                         Wrap: =false
                         Height: =23
                         FillPortions: =0
-                        Width: =150
+                        Width: =170
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
             - bTitle:
                 Control: Label
                 Properties:
-                  Text: ="Book on behalf of a member"
+                  Text: ="Reserve on behalf of a member"
                   Size: =13
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(255,255,255,1)
@@ -128,7 +128,7 @@
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Normal
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -152,13 +152,13 @@
             - bNavBookings:
                 Control: Classic/Button
                 Properties:
-                  Text: ="Bookings"
+                  Text: ="Reservations"
                   OnSelect: =Navigate(Screen1)
                   Size: =10.5
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Semibold
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -173,7 +173,7 @@
                   PressedFill: =RGBA(255,255,255,0.2)
                   BorderThickness: =0
                   FillPortions: =0
-                  Width: =108
+                  Width: =141
                   Height: =36
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -188,7 +188,7 @@
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Normal
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -218,7 +218,7 @@
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Normal
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -248,7 +248,7 @@
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Normal
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -278,7 +278,7 @@
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Normal
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -435,7 +435,7 @@
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Normal
                               DisabledFill: =RGBA(229,231,235,1)
-                              DisabledColor: =RGBA(138,145,156,1)
+                              DisabledColor: =RGBA(91,99,112,1)
                               DisabledBorderColor: =RGBA(229,231,235,1)
                               HoverColor: =RGBA(15,76,92,1)
                               RadiusTopLeft: =0
@@ -515,7 +515,7 @@
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Normal
                               DisabledFill: =RGBA(229,231,235,1)
-                              DisabledColor: =RGBA(138,145,156,1)
+                              DisabledColor: =RGBA(91,99,112,1)
                               DisabledBorderColor: =RGBA(229,231,235,1)
                               HoverColor: =RGBA(15,76,92,1)
                               RadiusTopLeft: =0
@@ -595,7 +595,7 @@
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Normal
                               DisabledFill: =RGBA(229,231,235,1)
-                              DisabledColor: =RGBA(138,145,156,1)
+                              DisabledColor: =RGBA(91,99,112,1)
                               DisabledBorderColor: =RGBA(229,231,235,1)
                               HoverColor: =RGBA(15,76,92,1)
                               RadiusTopLeft: =0
@@ -639,8 +639,8 @@
                   LayoutAlignItems: =LayoutAlignItems.Stretch
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
-                  FillPortions: =If(App.Width < 600, 42, 0)
-                  Width: =42
+                  FillPortions: =If(App.Width < 600, 67, 0)
+                  Width: =67
                   Height: =44
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -669,13 +669,13 @@
                         - bTabBook:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Book"
+                              Text: ="Reserve"
                               OnSelect: =Navigate(Screen9)
                               Size: =10.5
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Semibold
                               DisabledFill: =RGBA(229,231,235,1)
-                              DisabledColor: =RGBA(138,145,156,1)
+                              DisabledColor: =RGBA(91,99,112,1)
                               DisabledBorderColor: =RGBA(229,231,235,1)
                               HoverColor: =RGBA(15,76,92,1)
                               RadiusTopLeft: =0
@@ -690,7 +690,7 @@
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
-                              Width: =42
+                              Width: =67
                               Height: =41
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
@@ -746,7 +746,7 @@
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
-                  Visible: =!(App.Width < 600)
+                  Visible: =App.Width >= 900
       - bTabLine:
           Control: Label
           Properties:
@@ -844,7 +844,7 @@
                               - bFormHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Booking details"
+                                    Text: ="Reservation details"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -1512,7 +1512,7 @@
                                   Control: Label
                                   Properties:
                                     Text: |-
-                                      =If(IsBlank(bCheck.Text), If(bSpace.Selected.Value = "Kitchen" && CountRows(bEquip.SelectedItems) > 0 && IsMatch(bStart.Text, "([01][0-9]|2[0-3]):[0-5][0-9]") && IsMatch(bEnd.Text, "([01][0-9]|2[0-3]):[0-5][0-9]"), "Free: all " & CountRows(bEquip.SelectedItems) & " selected unit(s) are free at this time.", "Ready to book."), "")
+                                      =If(IsBlank(bCheck.Text), If(bSpace.Selected.Value = "Kitchen" && CountRows(bEquip.SelectedItems) > 0 && IsMatch(bStart.Text, "([01][0-9]|2[0-3]):[0-5][0-9]") && IsMatch(bEnd.Text, "([01][0-9]|2[0-3]):[0-5][0-9]"), "Free: all " & CountRows(bEquip.SelectedItems) & " selected unit(s) are free at this time.", "Ready to reserve."), "")
                                     Size: =11
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(15,76,92,1)
@@ -1533,7 +1533,7 @@
                                   Control: Label
                                   Properties:
                                     Text: |-
-                                      =If(IsBlank(bMember.Selected), "Choose a member.", !(IsMatch(bStart.Text, "([01][0-9]|2[0-3]):[0-5][0-9]") && IsMatch(bEnd.Text, "([01][0-9]|2[0-3]):[0-5][0-9]")), "Enter times as HH:MM.", DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bEnd.Text, 2)) * 60 + Value(Right(bEnd.Text, 2)), TimeUnit.Minutes) <= DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bStart.Text, 2)) * 60 + Value(Right(bStart.Text, 2)), TimeUnit.Minutes), "The end must be after the start.", DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bStart.Text, 2)) * 60 + Value(Right(bStart.Text, 2)), TimeUnit.Minutes) < Now(), "The start is in the past.", bSpace.Selected.Value = "Kitchen" && CountRows(bEquip.SelectedItems) = 0, "Choose the equipment.", bSpace.Selected.Value = "Dining" && !(Value(bPeople.Text) > 0), "Enter the number of people.", With({n: If(IsMatch(bStart.Text, "([01][0-9]|2[0-3]):[0-5][0-9]") && IsMatch(bEnd.Text, "([01][0-9]|2[0-3]):[0-5][0-9]") && bSpace.Selected.Value = "Kitchen" && CountRows(bEquip.SelectedItems) > 0, CountRows(With({s: DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bStart.Text, 2)) * 60 + Value(Right(bStart.Text, 2)), TimeUnit.Minutes), e: DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bEnd.Text, 2)) * 60 + Value(Right(bEnd.Text, 2)), TimeUnit.Minutes)}, Filter(Filter(AvenueBookings, FacilityId = "flavors-hyattsville", Status.Value = "Approved", StartUtc < e, EndUtc > s) As b, CountRows(Filter(Split(b.EquipmentIds, ";"), Trim(Value) in Split(Concat(bEquip.SelectedItems, EquipmentId, ";"), ";"))) > 0))), 0)}, If(n > 0, "Not available: " & With({c: First(With({s: DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bStart.Text, 2)) * 60 + Value(Right(bStart.Text, 2)), TimeUnit.Minutes), e: DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bEnd.Text, 2)) * 60 + Value(Right(bEnd.Text, 2)), TimeUnit.Minutes)}, Filter(Filter(AvenueBookings, FacilityId = "flavors-hyattsville", Status.Value = "Approved", StartUtc < e, EndUtc > s) As b, CountRows(Filter(Split(b.EquipmentIds, ";"), Trim(Value) in Split(Concat(bEquip.SelectedItems, EquipmentId, ";"), ";"))) > 0)))}, Concat(Filter(Split(c.EquipmentIds, ";"), Trim(Value) in Split(Concat(bEquip.SelectedItems, EquipmentId, ";"), ";")), Coalesce(LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Title, Trim(Value)), ", ") & " is booked by " & Coalesce(LookUp(AvenueCalendar, BookingId = c.BookingId).MemberDisplayName, c.MemberId) & " until " & With({tLocal: c.EndUtc}, If(IsBlank(tLocal), "", Text(tLocal, "h:mm AM/PM")))) & If(n > 1, " (and " & (n - 1) & " more)", "") & ". Choose another time or unit.", If(CountRows(Filter(Filter(AvenueMemberDocuments, MemberId = bMember.Selected.Id) As d, Lower(d.MemberId) = Lower(bMember.Selected.Id) && d.DocStatus.Value = "Expired" && IsBlank(d.SupersededBy))) > 0 && IsBlank(LookUp(AvenueComplianceOverrides, MemberId = bMember.Selected.Id && Active = true)), "This member has an expired document that has not been renewed. Only the Flavors owner can override (the flow checks this too).", ""))))
+                                      =If(IsBlank(bMember.Selected), "Choose a member.", !(IsMatch(bStart.Text, "([01][0-9]|2[0-3]):[0-5][0-9]") && IsMatch(bEnd.Text, "([01][0-9]|2[0-3]):[0-5][0-9]")), "Enter times as HH:MM.", DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bEnd.Text, 2)) * 60 + Value(Right(bEnd.Text, 2)), TimeUnit.Minutes) <= DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bStart.Text, 2)) * 60 + Value(Right(bStart.Text, 2)), TimeUnit.Minutes), "The end must be after the start.", DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bStart.Text, 2)) * 60 + Value(Right(bStart.Text, 2)), TimeUnit.Minutes) < Now(), "The start is in the past.", bSpace.Selected.Value = "Kitchen" && CountRows(bEquip.SelectedItems) = 0, "Choose the equipment.", bSpace.Selected.Value = "Dining" && !(Value(bPeople.Text) > 0), "Enter the number of people.", With({n: If(IsMatch(bStart.Text, "([01][0-9]|2[0-3]):[0-5][0-9]") && IsMatch(bEnd.Text, "([01][0-9]|2[0-3]):[0-5][0-9]") && bSpace.Selected.Value = "Kitchen" && CountRows(bEquip.SelectedItems) > 0, CountRows(With({s: DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bStart.Text, 2)) * 60 + Value(Right(bStart.Text, 2)), TimeUnit.Minutes), e: DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bEnd.Text, 2)) * 60 + Value(Right(bEnd.Text, 2)), TimeUnit.Minutes)}, Filter(Filter(AvenueBookings, FacilityId = "flavors-hyattsville", Status.Value = "Approved", StartUtc < e, EndUtc > s) As b, CountRows(Filter(Split(b.EquipmentIds, ";"), Trim(Value) in Split(Concat(bEquip.SelectedItems, EquipmentId, ";"), ";"))) > 0))), 0)}, If(n > 0, "Not available: " & With({c: First(With({s: DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bStart.Text, 2)) * 60 + Value(Right(bStart.Text, 2)), TimeUnit.Minutes), e: DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bEnd.Text, 2)) * 60 + Value(Right(bEnd.Text, 2)), TimeUnit.Minutes)}, Filter(Filter(AvenueBookings, FacilityId = "flavors-hyattsville", Status.Value = "Approved", StartUtc < e, EndUtc > s) As b, CountRows(Filter(Split(b.EquipmentIds, ";"), Trim(Value) in Split(Concat(bEquip.SelectedItems, EquipmentId, ";"), ";"))) > 0)))}, Concat(Filter(Split(c.EquipmentIds, ";"), Trim(Value) in Split(Concat(bEquip.SelectedItems, EquipmentId, ";"), ";")), Coalesce(LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Title, Trim(Value)), ", ") & " is reserved by " & Coalesce(LookUp(AvenueCalendar, BookingId = c.BookingId).MemberDisplayName, c.MemberId) & " until " & With({tLocal: c.EndUtc}, If(IsBlank(tLocal), "", Text(tLocal, "h:mm AM/PM")))) & If(n > 1, " (and " & (n - 1) & " more)", "") & ". Choose another time or unit.", If(CountRows(Filter(Filter(AvenueMemberDocuments, MemberId = bMember.Selected.Id) As d, Lower(d.MemberId) = Lower(bMember.Selected.Id) && d.DocStatus.Value = "Expired" && IsBlank(d.SupersededBy))) > 0 && IsBlank(LookUp(AvenueComplianceOverrides, MemberId = bMember.Selected.Id && Active = true)), "This member has an expired document that has not been renewed. Only the Flavors owner can override (the flow checks this too).", ""))))
                                     Size: =11
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(155,44,44,1)
@@ -1554,7 +1554,7 @@
                                   Control: Label
                                   Properties:
                                     Text: |-
-                                      =If(IsMatch(bStart.Text, "([01][0-9]|2[0-3]):[0-5][0-9]") && IsMatch(bEnd.Text, "([01][0-9]|2[0-3]):[0-5][0-9]"), With({s: DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bStart.Text, 2)) * 60 + Value(Right(bStart.Text, 2)), TimeUnit.Minutes), e: DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bEnd.Text, 2)) * 60 + Value(Right(bEnd.Text, 2)), TimeUnit.Minutes)}, With({n: CountRows(Filter(AvenueBookings, Status.Value = "Approved", StartUtc < e, EndUtc > s))}, If(n = 0, "No approved bookings at this time.", n & " approved booking(s) overlap this time (any equipment). Check Approved or Schedule before booking."))), "")
+                                      =If(IsMatch(bStart.Text, "([01][0-9]|2[0-3]):[0-5][0-9]") && IsMatch(bEnd.Text, "([01][0-9]|2[0-3]):[0-5][0-9]"), With({s: DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bStart.Text, 2)) * 60 + Value(Right(bStart.Text, 2)), TimeUnit.Minutes), e: DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bEnd.Text, 2)) * 60 + Value(Right(bEnd.Text, 2)), TimeUnit.Minutes)}, With({n: CountRows(Filter(AvenueBookings, Status.Value = "Approved", StartUtc < e, EndUtc > s))}, If(n = 0, "No approved reservations at this time.", n & " approved reservation(s) overlap this time (any equipment). Check Approved or Schedule before reservation."))), "")
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -1573,14 +1573,14 @@
                               - bCreate:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Book"
+                                    Text: ="Reserve"
                                     OnSelect: |-
-                                      =With({s: DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bStart.Text, 2)) * 60 + Value(Right(bStart.Text, 2)), TimeUnit.Minutes), e: DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bEnd.Text, 2)) * 60 + Value(Right(bEnd.Text, 2)), TimeUnit.Minutes), rid: "staff-" & Text(GUID())}, IfError(Patch(AvenueBookingRequests, Defaults(AvenueBookingRequests), {Title: "Staff booking", FacilityId: "flavors-hyattsville", RequestId: rid, Space: {Value: bSpace.Selected.Value}, EquipmentIds: If(bSpace.Selected.Value = "Kitchen", Concat(bEquip.SelectedItems, EquipmentId, ";"), ""), PeopleCount: If(bSpace.Selected.Value = "Dining", Value(bPeople.Text), Blank()), StartUtc: s, EndUtc: e, OnBehalfOf: Lower(bMember.Selected.Id), StaffNote: Trim(bNote.Text)}); Set(varLastReq, rid); Reset(bNote); Reset(bEquip); Reset(bPeople); Notify("Sent. Avenue checks it and books it within a minute; the result shows below.", NotificationType.Success), Notify("Could not send the booking request.", NotificationType.Error)))
+                                      =With({s: DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bStart.Text, 2)) * 60 + Value(Right(bStart.Text, 2)), TimeUnit.Minutes), e: DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bEnd.Text, 2)) * 60 + Value(Right(bEnd.Text, 2)), TimeUnit.Minutes), rid: "staff-" & Text(GUID())}, IfError(Patch(AvenueBookingRequests, Defaults(AvenueBookingRequests), {Title: "Staff reservation", FacilityId: "flavors-hyattsville", RequestId: rid, Space: {Value: bSpace.Selected.Value}, EquipmentIds: If(bSpace.Selected.Value = "Kitchen", Concat(bEquip.SelectedItems, EquipmentId, ";"), ""), PeopleCount: If(bSpace.Selected.Value = "Dining", Value(bPeople.Text), Blank()), StartUtc: s, EndUtc: e, OnBehalfOf: Lower(bMember.Selected.Id), StaffNote: Trim(bNote.Text)}); Set(varLastReq, rid); Reset(bNote); Reset(bEquip); Reset(bPeople); Notify("Sent. Avenue checks it and reserves it within a minute; the result shows below.", NotificationType.Success), Notify("Could not send the reservation request.", NotificationType.Error)))
                                     Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     FontWeight: =FontWeight.Semibold
                                     DisabledFill: =RGBA(229,231,235,1)
-                                    DisabledColor: =RGBA(138,145,156,1)
+                                    DisabledColor: =RGBA(91,99,112,1)
                                     DisabledBorderColor: =RGBA(229,231,235,1)
                                     HoverColor: =RGBA(31,31,31,1)
                                     RadiusTopLeft: =22
@@ -1596,7 +1596,7 @@
                                     BorderThickness: =0
                                     DisplayMode: =If(IsBlank(bCheck.Text), DisplayMode.Edit, DisplayMode.Disabled)
                                     FillPortions: =0
-                                    Width: =74
+                                    Width: =99
                                     Height: =If(App.Width < 600, 44, 40)
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
@@ -1681,7 +1681,7 @@
                                     Font: =Font.'Segoe UI'
                                     FontWeight: =FontWeight.Semibold
                                     DisabledFill: =RGBA(229,231,235,1)
-                                    DisabledColor: =RGBA(138,145,156,1)
+                                    DisabledColor: =RGBA(91,99,112,1)
                                     DisabledBorderColor: =RGBA(229,231,235,1)
                                     HoverColor: =RGBA(15,76,92,1)
                                     RadiusTopLeft: =22
@@ -1832,7 +1832,7 @@
                   - bBotTBookings:
                       Control: Label
                       Properties:
-                        Text: ="Bookings"
+                        Text: ="Reserve"
                         Size: =8.25
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(15,76,92,1)

@@ -146,7 +146,7 @@ MC = 'mcList.Selected'
 parts.append(gallery('mcList', 'With({f: Coalesce(mcShow.Selected.Value, "All sessions")}, SortByColumns(Filter(AvenueCheckIns, FacilityId = ' + FAC + ', If(f = "All sessions", true, f = "Needs follow-up", AllPassed = false && IsBlank(ResolvedAt), AllPassed = false)), "AllPassed", SortOrder.Ascending, "SubmittedAt", SortOrder.Descending))',
     20, 146, 640, 590, 66, [
     child('mcT', 'Coalesce(LookUp(AvenueMembers, MemberId = ThisItem.MemberId).BusinessName, ThisItem.MemberId) & " · " & ThisItem.Kind.Value', 8, 4, 480, 28, FontWeight=SEMI, Color=f'If(ThisItem.AllPassed, {TEXT}, {BAD_C})'),
-    child('mcM', f_local('ThisItem.SubmittedAt', 'ddd d mmm, h:mm AM/PM') + ' & " · booking " & ThisItem.BookingId', 8, 34, 480, 22, Size=11, Color=SUBTLE),
+    child('mcM', f_local('ThisItem.SubmittedAt', 'ddd d mmm, h:mm AM/PM') + ' & " · reservation " & ThisItem.BookingId', 8, 34, 480, 22, Size=11, Color=SUBTLE),
     pill('mcP', 'If(ThisItem.AllPassed, "All clear", If(IsBlank(ThisItem.ResolvedAt), "Failed - open", "Failed - resolved"))', 'If(ThisItem.AllPassed, ' + OKTINT + ', If(IsBlank(ThisItem.ResolvedAt), ' + BADTINT + ', ' + MUTEDTINT + '))',
          'If(ThisItem.AllPassed, ' + OKTEXT + ', If(IsBlank(ThisItem.ResolvedAt), ' + BAD + ', ' + MUTED + '))', 496, 20, 128)]))
 parts.append(label('mcSelHead', f'If(IsBlank({MC}), "Select a session", Coalesce(LookUp(AvenueMembers, MemberId = {MC}.MemberId).BusinessName, {MC}.MemberId) & " · " & {MC}.Kind.Value & " · " & Coalesce({MC}.PersonName, "-"))', 690, 104, 640, 28, FontWeight=SEMI))

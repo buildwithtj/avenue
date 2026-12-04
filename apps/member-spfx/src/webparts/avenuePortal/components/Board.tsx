@@ -58,7 +58,7 @@ export default function Board(props: IBoardProps): React.ReactElement {
   const scroller: React.RefObject<HTMLDivElement> = React.useRef<HTMLDivElement>(null);
   const now: number | undefined = nowPercent(tl, props.nowMs);
   const timeOf = (m: number): string => localTime(minuteToUtc(tl, m), tz);
-  const segText = (sg: ITimelineSegment): string => `${sg.label || 'Booked'}, ${timeOf(sg.startMin)} to ${timeOf(sg.endMin)}`;
+  const segText = (sg: ITimelineSegment): string => `${sg.label || 'Reserved'}, ${timeOf(sg.startMin)} to ${timeOf(sg.endMin)}`;
 
   React.useEffect(() => {
     const el: HTMLDivElement | null = scroller.current;
@@ -143,7 +143,7 @@ export default function Board(props: IBoardProps): React.ReactElement {
                     >
                       {lane.segments.map((sg, i) => (
                         <span key={i} className={`${s.busy} ${anim(reduced, s.busyGrow)}`} style={{ left: pct(sg.startMin), width: wide(sg.startMin, sg.endMin) }} title={segText(sg)} aria-label={segText(sg)} role="img">
-                          <strong>{sg.label || 'Booked'}</strong>
+                          <strong>{sg.label || 'Reserved'}</strong>
                         </span>
                       ))}
                       {onBlock && block && <span key={`${block.startMin}-${block.endMin}`} className={`${s.block} ${block.flagged ? s.blockFlag : ''} ${anim(reduced, s.blockSettle)}`} style={{ left: pct(block.startMin), width: wide(block.startMin, block.endMin) }} data-testid="block"><b>{timeOf(block.startMin)} - {timeOf(block.endMin)}</b></span>}
@@ -160,7 +160,7 @@ export default function Board(props: IBoardProps): React.ReactElement {
         </div>
       </div>
       <ul className={s.legend} aria-label="Legend">
-        <li><i className={s.keyFree} />Free</li><li><i className={s.keyBusy} />Booked by another company</li>{interactive && <li><i className={s.keyBlock} />Your block</li>}
+        <li><i className={s.keyFree} />Free</li><li><i className={s.keyBusy} />Reserved by another member</li>{interactive && <li><i className={s.keyBlock} />Your block</li>}
       </ul>
     </div>
   );

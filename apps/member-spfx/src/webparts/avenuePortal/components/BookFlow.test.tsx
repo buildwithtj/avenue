@@ -31,7 +31,7 @@ const draw = async (el: React.ReactElement, size: PortalSize = 'wide'): Promise<
 };
 const btn = (label: RegExp, scope: ParentNode = document.body): HTMLButtonElement => Array.from(scope.querySelectorAll('button')).find(b => label.test(b.textContent || '')) as HTMLButtonElement;
 const click = async (el: Element): Promise<void> => { await act(async () => { (el as HTMLElement).click(); }); await flush(); };
-const cart = (): Element => host.querySelector('aside[aria-label="Your booking"]') as Element;
+const cart = (): Element => host.querySelector('aside[aria-label="Your reservation"]') as Element;
 const pick = async (label: string, i: number): Promise<void> => {
   await click(Array.from(host.querySelectorAll('button')).find(b => (b.textContent || '').startsWith(label)) as Element);
   const hours = Array.from(document.body.querySelectorAll('button[aria-pressed]')).filter(b => /^\d+ (AM|PM)$/.test(b.getAttribute('aria-label') || '') && !(b as HTMLButtonElement).disabled);
@@ -46,25 +46,75 @@ const pickHours = async (): Promise<void> => {
 };
 
 describe('BookFlow (v7 Book)', () => {
-  it('1.17.17 equipment says its day in words; a picked unit that is busy at the picked time is removed with the reason and cannot be re-added', async () => {
+  it('3 Dec 2026: a picked piece that is booked at the picked time stays, with a warning and three choices', async () => {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const tomorrow = addDays(localDay(new Date(), tz), 1);
+    const busy = { bookingId: 'b1', resourceId: '', space: 'Kitchen', equipmentIds: ['s1'], memberName: 'Other', startUtc: zonedToUtc(tomorrow, '00:00', tz), endUtc: zonedToUtc(addDays(tomorrow, 1), '00:00', tz) };
+    const sent: unknown[][] = []; const msgs: unknown[][] = [];
+    const src = { ...(source(sent) as unknown as Record<string, unknown>), listCalendar: async () => [busy], submitSupportMessage: async (...a: unknown[]) => { msgs.push(a); } } as never;
+    await draw(<BookFlow source={src} facility={facility()} resources={resources} tables={[]} onSent={() => undefined} userEmail="m@x" />);
+    await click(host.querySelector('button[data-unit="s1"]') as Element);
+    await click(host.querySelectorAll('[aria-label="Pick a day"] [role="option"]:not([aria-disabled])')[1]);
+    const status = (): string => (host.querySelector('[data-unit-row="s1"] [data-testid="unit-status"]') as HTMLElement).textContent || '';
+    expect(status()).toBe('Busy all day');
+    await pick('Start', 1);
+    expect(status()).toMatch(/^Busy · free from 12:00\s?AM [A-Z][a-z]{2}$/);
+    // Kept in the cart, not removed; the busy piece can still be added (no disabled +).
+    expect(cart().querySelector('ul')!.textContent).toContain('Stove 1');
+    expect((host.querySelector('button[data-unit="s1"]') as HTMLButtonElement).disabled).toBe(false);
+    const panel = host.querySelector('[data-testid="clash"]') as HTMLElement;
+    expect(panel.textContent).toContain('Stove 1 is already reserved at this time.');
+    expect(Array.from(panel.querySelectorAll('button')).map(b => b.textContent)).toEqual(['Pick Another Time', 'Pick Other Equipment', 'Request Assistance']);
+    expect(btn(/Review request/, cart()).disabled).toBe(true);
+    expect(cart().textContent).toContain('Pick another time, other equipment, or request assistance');
+    // Request assistance: Review opens, the sheet says what happens, Send sends the reservation and one message to Flavors.
+    await click(btn(/^Request Assistance$/, panel));
+    expect(btn(/Review request/, cart()).disabled).toBe(false);
+    await click(btn(/Review request/, cart()));
+    const dialog = document.body.querySelector('[role="dialog"]') as HTMLElement;
+    expect((dialog.querySelector('[data-testid="review-assist"]') as HTMLElement).textContent).toContain('Flavors will ask the member who has it about sharing');
+    await click(btn(/Send request/, dialog));
+    expect(sent.length).toBe(1);
+    expect((sent[0][0] as { equipmentIds: string[] }).equipmentIds).toContain('s1');
+    expect(msgs.length).toBe(1);
+    const [m] = msgs[0] as [{ category: string; subject: string; body: string }];
+    expect([m.category, m.subject]).toEqual(['Booking', 'Request assistance: shared equipment']);
+    expect(m.body).toContain(sent[0][1] as string);
+    expect(m.body).not.toContain('Other');
+  });
+  it('3 Dec 2026: "Pick Other Equipment" takes the booked piece out; "Pick Another Time" opens the start picker', async () => {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const tomorrow = addDays(localDay(new Date(), tz), 1);
     const busy = { bookingId: 'b1', resourceId: '', space: 'Kitchen', equipmentIds: ['s1'], memberName: 'Other', startUtc: zonedToUtc(tomorrow, '00:00', tz), endUtc: zonedToUtc(addDays(tomorrow, 1), '00:00', tz) };
     const src = { ...(source() as unknown as Record<string, unknown>), listCalendar: async () => [busy] } as never;
     await draw(<BookFlow source={src} facility={facility()} resources={resources} tables={[]} onSent={() => undefined} userEmail="m@x" />);
-    await click(host.querySelector('button[data-unit="s1"]') as Element); // today: free, so it can be picked
-    expect(cart().textContent).toContain('Stove 1');
+    await click(host.querySelector('button[data-unit="s1"]') as Element);
     await click(host.querySelectorAll('[aria-label="Pick a day"] [role="option"]:not([aria-disabled])')[1]);
-    const status = (): string => (host.querySelector('[data-unit-row="s1"] [data-testid="unit-status"]') as HTMLElement).textContent || '';
-    expect(status()).toBe('Busy all day');
     await pick('Start', 1);
-    expect(status()).toMatch(/^Busy at your time · free from 12:00\s?AM [A-Z][a-z]{2}$/);
+    await click(btn(/^Pick Another Time$/, host.querySelector('[data-testid="clash"]') as HTMLElement));
+    expect(document.body.querySelector('[role="dialog"]')!.getAttribute('aria-label')).toBe('Start time');
+    await act(async () => { (document.body.querySelector('[role="dialog"]') as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }); await flush();
+    await click(btn(/^Pick Other Equipment$/, host.querySelector('[data-testid="clash"]') as HTMLElement));
     expect(cart().querySelector('ul')!.textContent).not.toContain('Stove 1');
-    expect((host.querySelector('[data-testid="dropped"]') as HTMLElement).textContent).toMatch(/^Removed Stove 1 \(free from .*\): busy at your time\.$/);
-    const add = host.querySelector('button[data-unit="s1"]') as HTMLButtonElement;
-    expect(add.disabled).toBe(true);
-    expect(add.getAttribute('aria-label')).toMatch(/^Stove 1: Busy at your time · free from .*\. Cannot be added$/);
-    expect(host.querySelector('[data-testid="group-count"]')!.textContent).toBe('0 of 1 free');
+    expect(host.querySelector('[data-testid="clash"]')).toBeNull();
+  });
+  it('3 Dec 2026: the four reservation types in the client\'s words; no Whole kitchen; Client Tasting asks for guests and sends Dining with equipment', async () => {
+    const sent: unknown[][] = [];
+    await draw(<BookFlow source={source(sent)} facility={facility()} resources={resources} tables={[{ tableId: 't', seats: 20 }]} onSent={() => undefined} userEmail="m@x" />);
+    const types = Array.from(host.querySelectorAll('[aria-label="Reservation type"] button')).map(b => b.textContent);
+    expect(types).toEqual(['Cook Station', 'Private Event', 'Client Tasting', 'Annual Food Safety Inspection']);
+    expect(host.textContent).not.toContain('Whole kitchen');
+    expect(host.querySelector('h1')!.textContent).toBe('Reservations');
+    await click(btn(/^Client Tasting$/));
+    await pickHours();
+    await click(host.querySelector('button[data-unit="s1"]') as Element);
+    expect(cart().textContent).toContain('Enter how many people are coming.');
+    const people = host.querySelector('input[type="number"]') as HTMLInputElement;
+    await act(async () => { (Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value') as PropertyDescriptor).set!.call(people, '6'); people.dispatchEvent(new Event('input', { bubbles: true })); }); await flush();
+    await click(btn(/Review request/, cart()));
+    await click(btn(/Send request/, document.body.querySelector('[role="dialog"]') as HTMLElement));
+    expect(sent[0][0]).toMatchObject({ space: 'Dining', peopleCount: 6, reservationType: 'Client Tasting' });
+    expect((sent[0][0] as { equipmentIds: string[] }).equipmentIds).toContain('s1');
   });
 
   it('a member who is still Onboarding is told before booking and cannot send a request', async () => {
@@ -72,7 +122,7 @@ describe('BookFlow (v7 Book)', () => {
     await draw(<BookFlow source={src} facility={facility()} resources={resources} tables={[]} onSent={() => undefined} userEmail="m@x" />);
     expect(host.querySelector('[data-testid="book-hold"]')!.textContent).toContain('Your membership is being set up.');
     expect(btn(/^Review request$/).disabled).toBe(true);
-    expect(host.textContent).toContain('Booking opens once Flavors approves your account');
+    expect(host.textContent).toContain('Reservations open once Flavors approves your account');
   });
   it('an Active member sees no hold notice', async () => {
     const src = { ...(source() as unknown as Record<string, unknown>), getMyMembership: async () => ({ monthlyHours: 10, extraHourRate: 25, status: 'Active' }) } as never;
@@ -90,11 +140,11 @@ describe('BookFlow (v7 Book)', () => {
     expect(host.textContent).toMatch(/\d+ h( \d+ min)? · .* - /);
   });
 
-  it('shows the intro strip and "How booking works" opens Policies', async () => {
+  it('shows the intro strip and "How reservations work" opens Policies', async () => {
     const went: string[] = [];
     await draw(<BookFlow source={source()} facility={facility()} resources={resources} tables={[]} onSent={() => undefined} userEmail="m@x" onNavigate={t => went.push(t)} />);
-    expect(host.textContent).toContain('Pick a day, your hours and the equipment.');
-    await click(btn(/How booking works/));
+    expect(host.textContent).toContain('Pick the type, a day, your hours and the equipment.');
+    await click(btn(/How reservations work/));
     expect(went).toEqual(['policies']);
     expect(host.textContent).not.toContain('Confirmed');
   });
@@ -105,7 +155,7 @@ describe('BookFlow (v7 Book)', () => {
     expect(btn(/Review request/, cart()).disabled).toBe(true);
     await pickHours();
     // The booking's own facility-local month: "this month", or e.g. "in December" when the test day falls in the next month.
-    expect(cart().textContent).toMatch(/This booking: 2 h · 0 of 10 plan hours used (this month|in [A-Z][a-z]+)/);
+    expect(cart().textContent).toMatch(/This reservation: 2 h · 0 of 10 plan hours used (this month|in [A-Z][a-z]+)/);
     expect(cart().textContent).not.toContain('estimate');
     expect(btn(/Review request/, cart()).disabled).toBe(false);
   });
@@ -133,11 +183,11 @@ describe('BookFlow (v7 Book)', () => {
     const dialog = document.body.querySelector('[role="dialog"]') as HTMLElement;
     expect(dialog.getAttribute('aria-label')).toBe('Review and send');
     expect(dialog.textContent).toContain('Free to cancel up to 24 hours before. Flavors confirms each request.');
-    expect((dialog.querySelector('[data-testid="review-hours"]') as HTMLElement).textContent).toMatch(/^Plan hours (this month|in [A-Z][a-z]+)This booking2 hUsed0 of 10 hLeft after8 h$/);
+    expect((dialog.querySelector('[data-testid="review-hours"]') as HTMLElement).textContent).toMatch(/^Plan hours (this month|in [A-Z][a-z]+)This reservation2 hUsed0 of 10 hLeft after8 h$/);
     await click(btn(/Send request/, dialog));
     expect(sent.length).toBe(1);
     const [body, id, catalog] = sent[0] as [Record<string, unknown>, string, unknown];
-    expect(Object.keys(body).sort()).toEqual(['endUtc', 'equipmentIds', 'facilityId', 'space', 'startUtc']);
+    expect(Object.keys(body).sort()).toEqual(['endUtc', 'equipmentIds', 'facilityId', 'reservationType', 'space', 'startUtc']);
     expect(body).toMatchObject({ facilityId: 'fac1', space: 'Kitchen' });
     expect((body.equipmentIds as string[]).slice().sort()).toEqual(['p1', 's1']);
     expect(Date.parse(body.endUtc as string) - Date.parse(body.startUtc as string)).toBe(2 * 3600000);
@@ -157,10 +207,10 @@ describe('BookFlow (v7 Book)', () => {
     expect(when.querySelector('strong')!.textContent).toMatch(/^\d{1,2}:\d\d\s[AP]M - \d{1,2}:\d\d\s[AP]M$/);
     expect(when.querySelector('em')!.textContent).toBe('2 h');
     const steps = Array.from(dialog.querySelectorAll('ol[aria-label="Your time"] > li')) as HTMLElement[];
-    expect(steps.map(li => li.querySelector('span')!.textContent)).toEqual(['Entry', 'Booked', 'Clean-up']);
+    expect(steps.map(li => li.querySelector('span')!.textContent)).toEqual(['Entry', 'Reserved', 'Clean-up']);
     expect(steps[2].querySelector('b')!.textContent).toMatch(/^until \d/);
     expect(steps[2].querySelector('em')!.textContent).toBe('free');
-    const equip = dialog.querySelector('section[aria-label="Equipment"]') as HTMLElement;
+    const equip = dialog.querySelector('section[aria-label="Cook Station"]') as HTMLElement;
     expect(btn(/^Edit$/, equip)).toBeDefined();
     expect(dialog.querySelectorAll('section[aria-label="Included"]').length).toBe(0);
     expect(equip.textContent).not.toContain('(included)');

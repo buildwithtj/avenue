@@ -13,6 +13,8 @@ export interface IDateStripProps extends IDateArcProps {
   horizonDays?: number;
   /** Show a Today button in the strip's head (pages that have their own Today leave it off). */
   showToday?: boolean;
+  /** Leave out the month / week / Today row (Book on a phone keeps its own "1 · Date", month and Calendar row on one line). */
+  hideHead?: boolean;
 }
 
 /**
@@ -146,12 +148,12 @@ export function DateStrip(props: IDateStripProps): React.ReactElement {
 
   return (
     <div className={ds.strip}>
-      <div className={ds.stripHead}>
+      {!props.hideHead && <div className={ds.stripHead}>
         <MonthPopover value={value} viewMonth={viewMonth} today={today} markers={markers} isOff={d => off(d) || d < days[0] || d > maxDay} onPick={d => { pick(d); }} />
         <button type="button" className={ds.navBtn} aria-label="Previous week" disabled={edges.start} onClick={() => page(-1)}>‹</button>
         <button type="button" className={ds.navBtn} aria-label="Next week" disabled={edges.end} onClick={() => page(1)}>›</button>
         {props.showToday && today && <button type="button" className={ds.todayBtn} disabled={!todayOk} onClick={() => { if (todayOk) { pick(today); centre(today, true); } }}>Today</button>}
-      </div>
+      </div>}
       <div ref={track} className={ds.track} role="listbox" aria-label={label} aria-orientation="horizontal" data-lenis-prevent=""
         onScroll={onScroll} onKeyDown={onKey} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         {days.map(d => (

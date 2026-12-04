@@ -106,6 +106,22 @@ describe('billing (P4)', () => {
     expect(host.textContent).toContain('Test mode: no money is charged');
   });
 
+  it('shows a link to the Stripe payment page once it is ready (a late window.open is blocked by browsers)', async () => {
+    const opened: string[] = [];
+    const sent: unknown[][] = [];
+    const src = { ...(source([]) as object),
+      submitHostRequest: async (...a: unknown[]) => { sent.push(a); },
+      listMyHostRequests: async () => sent.length ? [{ requestId: sent[0][2], kind: 'PaymentPortal', outcome: 'Payment page ready', link: 'https://billing.stripe.com/p/session/test_1' }] : [] } as never;
+    await act(async () => { root.render(<BillingView isDemo={false} source={src} userEmail="a@b.co" timeZone="UTC" pollMs={5} openUrl={u => opened.push(u)} />); });
+    await wait();
+    await click(/^Manage payment method$/);
+    await wait(80);
+    const a = Array.prototype.slice.call(document.body.querySelectorAll('a')).filter((x: HTMLAnchorElement) => /Open payment page/.test(x.textContent || ''))[0] as HTMLAnchorElement;
+    expect(a.getAttribute('href')).toBe('https://billing.stripe.com/p/session/test_1');
+    expect(a.getAttribute('target')).toBe('_blank');
+    expect(opened).toEqual([]);
+  });
+
   it('shows status chips as text and opens an invoice detail sheet', async () => {
     const opened: string[] = [];
     await act(async () => { root.render(<BillingView isDemo={false} source={source([inv({}), inv({ invoiceId: 'in_2', number: 'A-002', status: 'void', lines: [] })])} userEmail="a@b.co" timeZone="UTC" openUrl={u => opened.push(u)} />); });

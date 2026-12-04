@@ -33,11 +33,11 @@ describe('equipment status in words', () => {
     const busy = buildBusyMap([e('x', 's1', '2026-12-03', '14:00', '16:00')], undefined, 30);
     const at = unitAtTime('s1', zonedToUtc('2026-12-03', '15:00', NY), zonedToUtc('2026-12-03', '17:00', NY), busy, NY);
     expect(at.free).toBe(false);
-    expect(sp(at.text)).toBe('Busy at your time · free from 4:30 PM');
+    expect(sp(at.text)).toBe('Busy · free from 4:30 PM');
     expect(unitAtTime('s1', zonedToUtc('2026-12-03', '17:00', NY), zonedToUtc('2026-12-03', '18:00', NY), busy, NY).free).toBe(true);
     // back-to-back bookings chain: free only after the last one
     const chain = buildBusyMap([e('x', 's1', '2026-12-03', '14:00', '16:00'), e('y', 's1', '2026-12-03', '16:00', '18:00')]);
-    expect(sp(unitAtTime('s1', zonedToUtc('2026-12-03', '15:00', NY), zonedToUtc('2026-12-03', '15:30', NY), chain, NY).text)).toBe('Busy at your time · free from 6:00 PM');
+    expect(sp(unitAtTime('s1', zonedToUtc('2026-12-03', '15:00', NY), zonedToUtc('2026-12-03', '15:30', NY), chain, NY).text)).toBe('Busy · free from 6:00 PM');
   });
   it('a range crossing midnight keeps its real end and start on each day', () => {
     const busy = buildBusyMap([e('n', 's1', '2026-12-02', '22:00', '02:00', NY, '2026-12-03')]);
@@ -46,7 +46,7 @@ describe('equipment status in words', () => {
     expect(sp(unitDayText('s1', busy, a2, b2, NY))).toBe('Busy from 10:00 PM');
     expect(sp(unitDayText('s1', busy, a3, b3, NY))).toBe('Busy until 2:00 AM');
     const at = unitAtTime('s1', zonedToUtc('2026-12-02', '23:00', NY), zonedToUtc('2026-12-02', '23:30', NY), busy, NY);
-    expect(sp(at.text)).toBe('Busy at your time · free from 2:00 AM Thu');
+    expect(sp(at.text)).toBe('Busy · free from 2:00 AM Thu');
     expect(busyRangeText({ startMs: Date.parse(a3) - 1, endMs: Date.parse(b3) + 1 }, a3, b3, NY)).toBe('all day');
   });
   it('device zone differs from the facility zone: the same booking reads on the device clock and day', () => {

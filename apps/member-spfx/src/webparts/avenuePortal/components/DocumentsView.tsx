@@ -84,7 +84,7 @@ function rowDetail(r: IRequiredRow, def?: IOnbDoc): string {
   if (!r.doc) { return 'Not sent yet.'; }
   if (r.rejected) { return r.doc.outcome || 'Not accepted. Please send it again.'; }
   if (def && def.noExpiry) { return r.state === 'waiting' ? 'Sent. Flavors will check it.' : 'Sent and on file.'; }
-  if (r.state === 'expired') { return `Expired ${formatDate(r.doc.expiryDate)}. You cannot book until a current one is on file.`; }
+  if (r.state === 'expired') { return `Expired ${formatDate(r.doc.expiryDate)}. You cannot reserve until a current one is on file.`; }
   const left: string = r.daysLeft === 0 ? 'today' : r.daysLeft === 1 ? 'tomorrow' : `in ${r.daysLeft} days`;
   if (r.state === 'expiring') { return `Expires ${left} (${formatDate(r.doc.expiryDate)}). ${r.warn !== undefined ? `${r.warn}-day reminder: ` : ''}send the renewal.`; }
   return r.state === 'waiting' ? `Expires ${formatDate(r.doc.expiryDate)}. Flavors will verify it.` : `Verified. Expires ${formatDate(r.doc.expiryDate)}.`;
@@ -171,7 +171,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
           </section>
         );
       })()}
-      {!staffUpload && flags.data && hasHold(flags.data) && <div className={s.cwBanner} role="alert"><strong>New bookings are paused.</strong> Flavors is reviewing a compliance issue on your account. Follow the instructions below or contact management.</div>}
+      {!staffUpload && flags.data && hasHold(flags.data) && <div className={s.cwBanner} role="alert"><strong>New reservations are paused.</strong> Flavors is reviewing a compliance issue on your account. Follow the instructions below or contact management.</div>}
       {!staffUpload && flags.data && flags.data.length > 0 && (
         <section aria-label="Your compliance cases" className={s.cwCases}>
           <h2 className={styles.sectionLabel}>Your compliance cases</h2>
@@ -273,7 +273,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
                       : 'Being processed.'}
                     time={`${c.dateState === 'expired' ? 'Expired' : 'Expires'} ${formatDate(c.submission.expiryDate)}`}
                     status={c.dateState === 'current' ? (c.submission.verified ? 'Current' : 'Waiting') : c.dateState === 'expiring' ? 'Expiring soon' : 'Expired'} statusTone={c.dateState === 'current' ? (c.submission.verified ? 'ok' : 'wait') : c.dateState === 'expiring' ? 'wait' : 'bad'}
-                    extra={c.dateState === 'expired' ? <span>You cannot book until a current one is on file. Send a renewal above.</span> : undefined} />
+                    extra={c.dateState === 'expired' ? <span>You cannot reserve until a current one is on file. Send a renewal above.</span> : undefined} />
                 ))}
               </div>
               {history.length > 0 && (

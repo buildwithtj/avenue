@@ -79,19 +79,21 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
   const billing = useLoad<IInvoice[]>(() => source.listMyInvoices(userEmail), [source, userEmail]);
   const [portalBusy, setPortalBusy] = React.useState<boolean>(false);
   const [portalNote, setPortalNote] = React.useState<string | undefined>();
+  // The Stripe page is ready seconds after the click; a window opened then is blocked by the browser, so the member clicks this link.
+  const [portalUrl, setPortalUrl] = React.useState<string | undefined>();
   const managePayment = (): void => {
     if (portalBusy) { return; }
     if (props.mockPayments) { setPortalNote(`${TEST_MODE_NOTE}.`); return; }
     const id: string = newSubmissionId('pay');
     const pollMs: number = props.pollMs ?? 2000;
     let tries: number = 0;
-    setPortalBusy(true); setPortalNote(undefined);
+    setPortalBusy(true); setPortalNote(undefined); setPortalUrl(undefined);
     const poll = (): void => {
       tries += 1;
       source.listMyHostRequests().then(rs => {
         const r = rs.filter(x => x.requestId === id)[0];
         const url: string | undefined = r ? safeLink(r.link, STRIPE_HOSTS.portal) : undefined;
-        if (url) { setPortalBusy(false); openUrl(url); return; }
+        if (url) { setPortalBusy(false); setPortalUrl(url); return; }
         if (r && (r.outcome || r.link)) { setPortalBusy(false); setPortalNote(r.outcome || 'The payment page could not be opened.'); return; }
         if (tries < 30) { window.setTimeout(poll, pollMs); } else { setPortalBusy(false); setPortalNote('Still preparing the page. Try again in a minute.'); }
       }).catch(() => { if (tries < 30) { window.setTimeout(poll, pollMs); } else { setPortalBusy(false); } });
@@ -127,7 +129,7 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
       {!billingOn && <p className={s.mbNote} role="status">{PAYMENTS_OFF_NOTE}</p>}
       {billingOn && PAYMENTS_TEST_MODE && !isDemo && <p className={s.testPill} role="note">{TEST_MODE_NOTE}</p>}
       {billingOn && ms && isOverdue(ms.paymentStatus) && (
-        <div className={s.blOverdue} role="alert"><strong>Payment overdue.</strong> Bookings are paused until the payment is made. Pay the open invoice below or update your payment method.</div>
+        <div className={s.blOverdue} role="alert"><strong>Payment overdue.</strong> Reservations are paused until the payment is made. Pay the open invoice below or update your payment method.</div>
       )}
 
       {billingOn && <Section title="Next payment" description={isDemo ? 'Demo: nothing is charged.' : 'Collected automatically on your payment day.'}>
@@ -157,7 +159,7 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
         )}
       </Section>}
 
-      <Section title="Charges this month" description="An estimate from your plan and approved bookings. The final amounts are on your invoice.">
+      <Section title="Charges this month" description="An estimate from your plan and approved reservations. The final amounts are on your invoice.">
         {hoursData.data && !estimate && <Empty>Charges appear once Flavors confirms your plan.</Empty>}
         {plan && estimate && (
           <ul className={s.biLines}>
@@ -207,7 +209,9 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
         <p className={s.mbNote}>{ms?.payMethod === 'Bank' ? 'Bank account (ACH).' : ms?.payMethod === 'Card' ? 'Card or other electronic payment (3% fee).' : 'Not set yet.'}</p>
         {!isDemo && (
           <div className={s.blActions}>
-            <button type="button" className={s.btn} disabled={portalBusy} onClick={managePayment}>{portalBusy ? 'Opening Stripe…' : 'Manage payment method'}</button>
+            {portalUrl
+              ? <a className={`${s.btn} ${s.btnCitrus}`} href={portalUrl} target="_blank" rel="noopener noreferrer" onClick={() => setPortalUrl(undefined)}>Open payment page</a>
+              : <button type="button" className={s.btn} disabled={portalBusy} onClick={managePayment}>{portalBusy ? 'Preparing your payment page…' : 'Manage payment method'}</button>}
             {portalNote && <span className={styles.muted} role="status">{portalNote}</span>}
           </div>
         )}

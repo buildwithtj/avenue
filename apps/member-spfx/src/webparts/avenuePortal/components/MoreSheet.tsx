@@ -9,6 +9,8 @@ export interface IMoreSheetProps {
   open: boolean;
   onClose: () => void;
   onNavigate: (t: TabKey) => void;
+  /** Inactive member: only these destinations are listed. */
+  only?: TabKey[];
   isDemo: boolean;
   /** Unread badge per destination (Notices, Messages ...). */
   badges: Partial<Record<TabKey, number>>;
@@ -24,7 +26,7 @@ const DESTS: IDest[] = [
   { key: 'documents', label: 'Documents', hint: 'Permits and insurance', icon: 'file-text', tone: 'rose' },
   { key: 'notices', label: 'Notices', hint: 'News and schedule changes', icon: 'bell', tone: 'gold' },
   { key: 'support', label: 'Messages', hint: 'Ask a question or report a problem', icon: 'message-square', tone: 'teal' },
-  { key: 'events', label: 'Events', hint: 'Book the dining room for a private event', icon: 'sparkles', tone: 'slate' },
+  { key: 'events', label: 'Events', hint: 'Reserve the dining room for a private event', icon: 'sparkles', tone: 'slate' },
   { key: 'storage', label: 'Storage', hint: 'Fridge, freezer and dry storage on request', icon: 'archive', tone: 'sky' },
   { key: 'team', label: 'My team', hint: 'Names for the wellness check', icon: 'users', tone: 'teal' },
   { key: 'policies', label: 'Policies and help', hint: 'How things work', icon: 'shield-check', tone: 'slate' }
@@ -70,7 +72,7 @@ export default function MoreSheet(props: IMoreSheetProps): React.ReactElement | 
   React.useEffect(() => { if (shown && sheet.current) { sheet.current.focus(); } }, [shown]);
 
   if (!mounted) { return null; }
-  const items: IDest[] = DESTS.filter(d => tabOn(d.key, props.isDemo));
+  const items: IDest[] = DESTS.filter(d => tabOn(d.key, props.isDemo) && (!props.only || props.only.indexOf(d.key) >= 0));
   const onDown = (e: React.PointerEvent<HTMLElement>): void => { drag.current = { y: e.clientY, dy: 0, t: performance.now(), v: 0 }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); };
   const onMove = (e: React.PointerEvent<HTMLElement>): void => {
     const d = drag.current; if (!d || !sheet.current) { return; }

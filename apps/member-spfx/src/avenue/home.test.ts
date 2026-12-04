@@ -46,7 +46,7 @@ describe('actionItems', () => {
     expect(items).toHaveLength(1);
     expect(items[0].kind).toBe('document-expired');
     expect(items[0].title).toBe('Your Permit expired on Nov 1, 2026');
-    expect(items[0].consequence).toMatch(/cannot book/);
+    expect(items[0].consequence).toMatch(/cannot make new reservations/);
     expect(items[0].howTo).toMatch(/Upload/);
     expect(isBookingBlocked(items)).toBe(true);
   });

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import s from './Site.module.scss';
-import type { IMyDocumentSubmission, IMyFlag, IMyMembership, IMyRequest, DocType } from '../../../avenue/contracts';
+import type { IMyDocumentSubmission, IMyFlag, IMyMembership, IMyRequest, IPlan, DocType } from '../../../avenue/contracts';
 import { balanceDueCents } from '../../../avenue/billing';
 import { profileModel, type IProfileModel, type IProfileRow } from '../../../avenue/profile';
 import { anyReplyWaiting } from '../../../avenue/support';
@@ -29,6 +29,10 @@ export interface IProfileDrawerProps {
   full: boolean;
   setFull: (v: boolean) => void;
   onNavigate: (tab: TabKey) => void;
+  /** Inactive member: only these destinations are listed. */
+  only?: TabKey[];
+  /** Facility DiscountCouponOn: Next payment shows the discounted estimate, as Billing does. */
+  discountCouponOn?: boolean;
   /** Phone: the avatar opens the person's profile only (summary, details, preferences, sign out). Destinations live in the More sheet. */
   profileOnly?: boolean;
 }
@@ -115,23 +119,24 @@ function Switch(props: { label: string; on: boolean; onChange: () => void }): Re
 
 function DrawerBody(props: IProfileDrawerProps): React.ReactElement {
   const { source, isDemo, userEmail, onNavigate, onClose } = props;
-  const data = useLoad<{ membership?: IMyMembership; requests: IMyRequest[]; documents: IMyDocumentSubmission[]; flags: IMyFlag[]; required?: DocType[]; balance: number | 'not-connected'; replyWaiting: boolean } | undefined>(async () => {
+  const data = useLoad<{ membership?: IMyMembership; requests: IMyRequest[]; documents: IMyDocumentSubmission[]; flags: IMyFlag[]; required?: DocType[]; balance: number | 'not-connected'; replyWaiting: boolean; plans: IPlan[] } | undefined>(async () => {
     if (!source || !props.timeZone) { return undefined; }
-    const [membership, requests, documents, flags, required, balance, replyWaiting] = await Promise.all([
+    const [membership, requests, documents, flags, required, balance, replyWaiting, plans] = await Promise.all([
       source.getMyMembership(userEmail).catch(() => undefined),
       source.listMyRequests().catch((): IMyRequest[] => []),
       source.listMyDocuments().catch((): IMyDocumentSubmission[] => []),
       source.listMyFlags().catch((): IMyFlag[] => []),
       source.listRequiredDocTypes().catch(() => undefined),
       source.listMyInvoices(userEmail).then((v): number | 'not-connected' => balanceDueCents(v)).catch((): 'not-connected' => 'not-connected'),
-      tabOn('support', isDemo) && typeof source.listMySupportMessages === 'function' ? source.listMySupportMessages().then(anyReplyWaiting).catch(() => false) : Promise.resolve(false)
+      tabOn('support', isDemo) && typeof source.listMySupportMessages === 'function' ? source.listMySupportMessages().then(anyReplyWaiting).catch(() => false) : Promise.resolve(false),
+      typeof source.listPlans === 'function' ? source.listPlans().catch((): IPlan[] => []) : Promise.resolve([] as IPlan[])
     ]);
-    return { membership, requests, documents, flags, required, balance, replyWaiting };
+    return { membership, requests, documents, flags, required, balance, replyWaiting, plans };
   }, [source, userEmail, isDemo, props.timeZone]);
 
   const model: IProfileModel | undefined = React.useMemo(() => data.data && props.timeZone
-    ? profileModel({ ...data.data, timeZone: props.timeZone, todayYmd: localDay(new Date(), props.timeZone), now: new Date(), on: t => tabOn(t, isDemo) })
-    : undefined, [data.data, props.timeZone]);
+    ? profileModel({ ...data.data, discountOn: props.discountCouponOn === true, timeZone: props.timeZone, todayYmd: localDay(new Date(), props.timeZone), now: new Date(), on: t => tabOn(t, isDemo) && (!props.only || props.only.indexOf(t) >= 0) })
+    : undefined, [data.data, props.timeZone, props.only]);
 
   const go = (r: IProfileRow): void => { onClose(); window.setTimeout(() => onNavigate(r.target), 0); };
   const signOut: string = `${window.location.origin}/_layouts/15/SignOut.aspx`;
@@ -215,7 +220,7 @@ function DrawerBody(props: IProfileDrawerProps): React.ReactElement {
         {!props.profileOnly && <section aria-label="Help" className={s.pdGroup}>
           <h3>Help</h3>
           {model && model.help.length > 0 && <Rows rows={model.help} onPick={go} start={4} />}
-          <button type="button" className={s.pdPolicies} onClick={() => { onClose(); window.setTimeout(() => onNavigate('policies'), 0); }}><strong>Policies and help</strong><span>Booking, cancelling, payments, documents</span></button>
+          <button type="button" className={s.pdPolicies} onClick={() => { onClose(); window.setTimeout(() => onNavigate('policies'), 0); }}><strong>Policies and help</strong><span>Reservations, cancellations, payments, documents</span></button>
         </section>}
 
         {!isDemo && <a className={s.pdSignOut} href={signOut}>Sign out</a>}

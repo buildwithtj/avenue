@@ -103,7 +103,7 @@ describe('CheckInView journey', () => {
   it('Exit is not offered before the booking starts (here it starts in an hour)', async () => {
     const { host, stop } = await mount([]);
     await act(async () => { (host.querySelector('button[aria-label="Leaving: exit checklist"]') as HTMLButtonElement).click(); });
-    expect(host.textContent).toContain('The exit checklist opens when this booking starts');
+    expect(host.textContent).toContain('The exit checklist opens when this reservation starts');
     expect(host.textContent).not.toContain('SECURE & LABEL ALL FOOD ITEMS');
     stop();
   });

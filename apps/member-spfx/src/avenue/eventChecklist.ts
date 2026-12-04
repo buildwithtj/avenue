@@ -1,5 +1,5 @@
 // BUNDLED DATA (not read from SharePoint). Source: client document "Flavors Event Arrival and Departure Checklist", 29 Nov 2026.
-// Member (renter) side only. Left to staff in that document: the attendant's post-event inspection (F), the attendant's exit
+// Event host (member) side only. Left to staff in that document: the attendant's post-event inspection (F), the attendant's exit
 // time check (G-2), the deposit decision (H), and the attendant's co-signature. See docs/MEMBER_MODULES_29NOV.md.
 // Same row format as checklistFallback.ts.
 
@@ -10,14 +10,14 @@ type Sec = [part: string, section: string, rows: string[]];
 
 const ARRIVAL: Sec[] = [
   ['Arrival', 'A Identity check and app check-in', [
-    'yn - Renter has checked in via the Avenue app. Arrival time is logged and confirmed.',
-    'yn - Renter\'s identity has been verified against the membership or booking record on file.',
+    'yn - Member has checked in via the Avenue app. Arrival time is logged and confirmed.',
+    'yn - Member\'s identity has been verified against the membership or reservation record on file.',
     'yn - All guests and vendors assisting with setup have been noted by the Kitchen Event Attendant.'
   ]],
-  ['Arrival', 'B Event rules: renter acknowledgment', [
+  ['Arrival', 'B Event rules: member acknowledgment', [
     'yn - I acknowledge all décor and trash must be placed in Flavors-provided trash bags before departure.',
     'yn - I acknowledge that Flavors\' assigned cleaning company handles all facility cleaning and trash removal. I am responsible for bagging only.',
-    'yn - I acknowledge that all renter-owned furniture and equipment must be broken down and fully removed from the facility before check-out.',
+    'yn - I acknowledge that all member-owned furniture and equipment must be broken down and fully removed from the facility before check-out.',
     'yn - I acknowledge that Flavors-owned furniture and equipment must remain in the facility and must not be removed, altered, or damaged.',
     'yn - I acknowledge that check-out must be completed via the Avenue app with the correct exit time. Failure to do so may affect deposit return.',
     'yn - I acknowledge the deposit policy: full return requires passing the departure inspection AND the correct exit time logged in Avenue.',
@@ -35,24 +35,24 @@ const ARRIVAL: Sec[] = [
     'pf - Kitchen access area (if applicable) is clean and organized.',
     'pf - AV and sound equipment (if applicable) is present and functional.',
     'pf - Entry and exit doors are operational and undamaged.',
-    'pf - Trash bags (Flavors-provided) are supplied and available to the renter.',
-    'pf - Any additional items noted by the Attendant or Renter (add the details in the note).'
+    'pf - Trash bags (Flavors-provided) are supplied and available to the member.',
+    'pf - Any additional items noted by the Attendant or Member (add the details in the note).'
   ]]
 ];
 
 const DEPARTURE: Sec[] = [
-  ['Departure', 'E Renter pre-departure tasks', [
+  ['Departure', 'E Member pre-departure tasks', [
     'yn - All décor items have been removed from tables, walls, and the venue space.',
     'yn - All décor waste and trash has been placed into Flavors-provided trash bags and tied or sealed.',
     'yn - Trash bags are consolidated and placed in the designated area as directed by the Kitchen Event Attendant.',
-    'yn - All renter-owned furniture has been broken down and removed from the facility.',
-    'yn - All renter-owned equipment has been broken down and removed from the facility.',
+    'yn - All member-owned furniture has been broken down and removed from the facility.',
+    'yn - All member-owned equipment has been broken down and removed from the facility.',
     'yn - Flavors-owned furniture and equipment is accounted for, in place, and undamaged.',
-    'yn - Kitchen area (if used) has been cleared of all renter items and returned to its pre-event condition.',
-    'yn - Renter has collected all personal belongings, decorations, and leftover food and beverage items.'
+    'yn - Kitchen area (if used) has been cleared of all member items and returned to its pre-event condition.',
+    'yn - Member has collected all personal belongings, decorations, and leftover food and beverage items.'
   ]],
   ['Departure', 'G Avenue app check-out', [
-    'yn - Renter has completed check-out via the Avenue app. Exit time is logged and confirmed.'
+    'yn - Member has completed check-out via the Avenue app. Exit time is logged and confirmed.'
   ]]
 ];
 
