@@ -72,7 +72,6 @@ describe('top bar and shell', () => {
     await flush();
     expect(host.textContent).toContain('Your membership is not active');
     expect(host.textContent).not.toContain('Become a member');
-    expect(host.querySelector('[data-section="home"]')).toBeNull();
   });
   it('a failed membership read never shows the join screen', async () => {
     const broken = { ...(source as object), getMyMembership: async () => { throw new Error('400'); } } as never;

@@ -141,7 +141,9 @@ describe('stylesheet rules', () => {
     expect(aside).toMatch(/<FacilityLogo place="side"/);
     expect(bar).toMatch(/<FacilityLogo place="bar" decorative title=/);          // coloured, on the light bar
     expect(bar).toMatch(/<FacilityLogo place="bar" tone="white" decorative/); // white twin for the photo
-    expect((tsx.match(/<SiteEyebrow /g) || []).length).toBe(2);          // page head on every page, and on Join
+    expect((tsx.match(/<SiteEyebrow /g) || []).length).toBe(1);          // page head on every page, only where the top bar has no logo (wide layout)
+    expect(tsx).toMatch(/\{wide && tab !== 'home' && <div className=\{s\.shellMark\}[^\n]*<SiteEyebrow /); // 1.17.31: the Flavors logo renders once per viewport (top bar XOR page head), also on Join and the inactive screen
+    expect(tsx).toMatch(/\{!wide && <button type="button" className=\{s\.brand\}/);
     expect(read('RefUi.tsx')).toMatch(/variant === 'mark' \? brandMarkF : tone === 'white' \? facilityLogoWhite : facilityLogo/);
     // White is shown only under the phone + hero selector (the bar over the Home photo), never at mid.
     const site: string = read('Site.module.scss');

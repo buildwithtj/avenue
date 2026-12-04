@@ -30,6 +30,8 @@ export interface IMyBookingsProps {
   /** Equipment catalogue, to show names and artwork instead of ids. */
   resources?: IResource[];
   onBook: () => void;
+  /** Former member: the list is read-only (no reserve, extend, cancel or check-in; the flows refuse them anyway). */
+  readOnly?: boolean;
   /** Opens Check in; with a booking id it pre-picks that booking. */
   onCheckIn?: (bookingId?: string) => void;
   /** From ?booking=<id>&action=extend: open this booking's drawer (and its Extend dialog). */
@@ -121,9 +123,9 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
   // Not approved yet (Pending, or not echoed back): the member withdraws the request rather than cancelling a booking.
   const isPending = (r: IMyRequest): boolean => r.status === 'Pending' || !r.status;
   const cancelLabel = (r: IMyRequest): string => (isPending(r) ? 'Withdraw request' : canSelfCancel(r.startUtc, Date.now()) ? 'Cancel' : 'Ask to cancel');
-  const cancellable = (r: IMyRequest): boolean => !r.cancelSent && !r.cancelRequested && (r.status === 'Approved' || r.status === 'Pending' || !r.status) && Date.parse(r.startUtc) > now;
+  const cancellable = (r: IMyRequest): boolean => !props.readOnly && !r.cancelSent && !r.cancelRequested && (r.status === 'Approved' || r.status === 'Pending' || !r.status) && Date.parse(r.startUtc) > now;
   const hhmm = (iso: string): string => new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
-  const extendable = (r: IMyRequest): boolean => r.status === 'Approved' && Date.parse(r.endUtc) > now && !extensionWaiting(r.extension);
+  const extendable = (r: IMyRequest): boolean => !props.readOnly && r.status === 'Approved' && Date.parse(r.endUtc) > now && !extensionWaiting(r.extension);
   const openExtend = (r: IMyRequest): void => { setDone(undefined); setExtendError(undefined); setNewEnd(hhmm(new Date(Date.parse(r.endUtc) + 3600000).toISOString())); setExtend(r); };
 
   // Deep link (the reminder e-mail): open the booking, and its Extend dialog when asked. Once.
@@ -323,7 +325,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
 
         {!requests.data && !requests.error && <Skeleton label="Loading your reservations" shape="rows" />}
         {requests.data && groups.length === 0 && (
-          <div className={s.mbEmpty}><EquipmentArt hint="Stove" size="md" /><div><strong>{view === 'upcoming' ? 'No upcoming reservations' : 'No past reservations yet'}</strong><p>{view === 'upcoming' ? 'Pick a day and your hours.' : 'Finished reservations appear here.'}</p></div>{view === 'upcoming' && <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={onBook}>Make a Reservation</button>}</div>
+          <div className={s.mbEmpty}><EquipmentArt hint="Stove" size="md" /><div><strong>{view === 'upcoming' ? 'No upcoming reservations' : 'No past reservations yet'}</strong><p>{view === 'upcoming' ? 'Pick a day and your hours.' : 'Finished reservations appear here.'}</p></div>{view === 'upcoming' && !props.readOnly && <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={onBook}>Make a Reservation</button>}</div>
         )}
         {/* 1.17.15: one card per date (device clock); inside it each booking is a block under its time, split by hairlines. */}
         <div className={`${s.mbList} ${s.mbDays}`}>

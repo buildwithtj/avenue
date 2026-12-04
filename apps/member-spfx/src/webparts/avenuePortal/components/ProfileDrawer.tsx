@@ -29,6 +29,8 @@ export interface IProfileDrawerProps {
   full: boolean;
   setFull: (v: boolean) => void;
   onNavigate: (tab: TabKey) => void;
+  /** Inactive member: only these destinations are listed. */
+  only?: TabKey[];
   /** Phone: the avatar opens the person's profile only (summary, details, preferences, sign out). Destinations live in the More sheet. */
   profileOnly?: boolean;
 }
@@ -130,8 +132,8 @@ function DrawerBody(props: IProfileDrawerProps): React.ReactElement {
   }, [source, userEmail, isDemo, props.timeZone]);
 
   const model: IProfileModel | undefined = React.useMemo(() => data.data && props.timeZone
-    ? profileModel({ ...data.data, timeZone: props.timeZone, todayYmd: localDay(new Date(), props.timeZone), now: new Date(), on: t => tabOn(t, isDemo) })
-    : undefined, [data.data, props.timeZone]);
+    ? profileModel({ ...data.data, timeZone: props.timeZone, todayYmd: localDay(new Date(), props.timeZone), now: new Date(), on: t => tabOn(t, isDemo) && (!props.only || props.only.indexOf(t) >= 0) })
+    : undefined, [data.data, props.timeZone, props.only]);
 
   const go = (r: IProfileRow): void => { onClose(); window.setTimeout(() => onNavigate(r.target), 0); };
   const signOut: string = `${window.location.origin}/_layouts/15/SignOut.aspx`;

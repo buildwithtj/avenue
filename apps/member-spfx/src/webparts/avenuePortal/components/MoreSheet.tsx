@@ -9,6 +9,8 @@ export interface IMoreSheetProps {
   open: boolean;
   onClose: () => void;
   onNavigate: (t: TabKey) => void;
+  /** Inactive member: only these destinations are listed. */
+  only?: TabKey[];
   isDemo: boolean;
   /** Unread badge per destination (Notices, Messages ...). */
   badges: Partial<Record<TabKey, number>>;
@@ -70,7 +72,7 @@ export default function MoreSheet(props: IMoreSheetProps): React.ReactElement | 
   React.useEffect(() => { if (shown && sheet.current) { sheet.current.focus(); } }, [shown]);
 
   if (!mounted) { return null; }
-  const items: IDest[] = DESTS.filter(d => tabOn(d.key, props.isDemo));
+  const items: IDest[] = DESTS.filter(d => tabOn(d.key, props.isDemo) && (!props.only || props.only.indexOf(d.key) >= 0));
   const onDown = (e: React.PointerEvent<HTMLElement>): void => { drag.current = { y: e.clientY, dy: 0, t: performance.now(), v: 0 }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); };
   const onMove = (e: React.PointerEvent<HTMLElement>): void => {
     const d = drag.current; if (!d || !sheet.current) { return; }

@@ -1539,7 +1539,7 @@ $ink2d: #0B3A47;
 // Landscape phones (short screens): no hero photo, the content starts at once.
 @media (max-height: 500px) and (orientation: landscape) { .hxMedia { display: none; } .hx { grid-template-columns: 1fr; min-height: 0; } }
 .cwHint { display: block; margin-top: 6px; font-size: 14px; font-weight: 500; color: #6B4F10; }
-.inactive { max-width: 640px; margin: 48px auto; padding: 32px 28px; background: #fff; border: 1px solid $line; border-radius: var(--av-r-lg, 16px); p { color: $subtle; max-width: 60ch; } }
+.inactive { max-width: 640px; margin: 32px 0; display: grid; gap: 16px; p { color: $subtle; max-width: 60ch; margin: 0; } .row { gap: 12px; margin-top: 8px; } .btn { min-height: 44px; border-radius: 999px; padding: 0 20px; font-size: 15px; font-weight: 600; } }
 
 // ---- v12: client feedback, 23 Nov 2026 ----
 // Date chips on My bookings and Book: one clean card style (weekday over a large numeral), replacing the tear-off band.

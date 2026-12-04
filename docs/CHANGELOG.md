@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-04 — member portal 1.17.31.0 (built, NOT deployed, NOT pushed)
+- Inactive member: Home shows short copy and actions (Message the Flavors team, View my past reservations, Billing, Notices); the shell and nav list only Home, My reservations (read-only), Open calendar (no Reserve), Notices, Messages, Billing, Policies; the Flavors logo renders once (page-head logo only in the wide layout, so no double logo at tablet width or on Join). Support flow has no membership check (flows/expressions.md spec, not seen live). 128 tests in `build` and `build:staging`. Not deployed: no TDDAdmin window reachable (Browser 1 automations@, Browser 2 developer@, Browser 3 Power Apps Studio). Q-R4 logged.
+
 ## 2026-12-04 — member portal 1.17.30.0 (built, NOT deployed, NOT pushed)
 - Client e-mail applied: Home is only the hero (client line restored), Upcoming Reservations beside Open calendar, and the setup alert while documents are missing; the four columns, Facility resources, Your compliance, Your plan and Community removed. Larger next-reservation block and day tiles. Logo variants: `BrandLogo` (tone, variant) with the client's AI/PSD artwork: colour wordmark on light, white over a photo, F mark in the collapsed sidebar and on the splash (replaces the Avenue logo there). 619 tests pass in `build:staging` and `build`. NOT seen in a browser: no TDDAdmin window was reachable (only automations@ windows), so screenshots and measured contrast are still to do.
 
