@@ -408,21 +408,20 @@ describe('shell wordmark', () => {
   });
 });
 
-describe('footer More links', () => {
-  it('opens a sheet titled More links with the policy rows, and a row closes it', async () => {
-    const source = { getFacility: async () => facility, listResources: async () => resources, listDiningTables: async () => [], listNotices: async () => [], listMyRequests: async () => [], listMyEventRequests: async () => [], listMyEventChecklists: async () => [], listMyStorage: async () => [], listMyDocuments: async () => [], listMyFlags: async () => [], listRequiredDocTypes: async () => [], listCalendar: async () => [], getMyMembership: async () => ({ status: 'Active' }), listMyInvoices: async () => [] } as never;
+describe('footer', () => {
+  it('shows link groups and "Powered by Avenue", no More links pill; a link opens its screen', async () => {
+    const source = { listPlans: async () => [], getFacility: async () => facility, listResources: async () => resources, listDiningTables: async () => [], listNotices: async () => [], listMyRequests: async () => [], listMyEventRequests: async () => [], listMyEventChecklists: async () => [], listMyStorage: async () => [], listMyDocuments: async () => [], listMyFlags: async () => [], listRequiredDocTypes: async () => [], listCalendar: async () => [], getMyMembership: async () => ({ status: 'Active' }), listMyInvoices: async () => [] } as never;
     await act(async () => { root.render(<AvenuePortal source={source} isDemo={false} userDisplayName="Ana Cook" userEmail="a@b.co" />); });
     await flush();
-    expect(document.querySelector('details')).toBeNull();
-    const open = Array.from(document.querySelectorAll('button')).filter(b => b.textContent === 'More links')[0] as HTMLButtonElement;
-    await click(open);
-    const dlg = document.querySelector('[role="dialog"][aria-label="More links"]') as HTMLElement;
-    expect(dlg).not.toBeNull();
-    const rows = dlg.querySelectorAll('nav[aria-label="More links"] button');
-    expect(rows.length).toBeGreaterThan(0);
-    await click(rows[0] as HTMLElement);
-    await act(async () => { await new Promise(resolve => setTimeout(resolve, 300)); });
-    expect(document.querySelector('[role="dialog"][aria-label="More links"]')).toBeNull();
+    const foot = document.querySelector('footer') as HTMLElement;
+    expect(foot).not.toBeNull();
+    expect(Array.from(document.querySelectorAll('button')).filter(b => b.textContent === 'More links').length).toBe(0);
+    expect(foot.querySelectorAll('nav[aria-label="Help and policies"] button').length).toBeGreaterThan(0);
+    expect(foot.querySelector('[data-testid="powered-by"] img[alt="Avenue"]')).not.toBeNull();
+    const link = button(/^Policies and help$/, foot) as HTMLButtonElement;
+    expect(link).toBeDefined();
+    await click(link);
+    expect(document.querySelector('[data-section="policies"]:not([hidden])')).not.toBeNull();
   });
 });
 

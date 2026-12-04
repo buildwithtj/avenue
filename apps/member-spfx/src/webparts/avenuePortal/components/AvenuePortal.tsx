@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { installSmoothScrollX } from './smoothScrollX';
 import { installSmoothScroll, scrollMainTo } from './smoothScroll';
-import { brandLogoOnDark, brandLogoOnLight } from '../assets';
+import { brandLogoOnDark } from '../assets';
 import { MessageBar, MessageBarType } from '@fluentui/react';
 import styles from './AvenuePortal.module.scss';
 import s from './Site.module.scss';
@@ -17,7 +17,6 @@ import MyBookings from './MyBookings';
 import NoticesView from './NoticesView';
 import ProfileDrawer from './ProfileDrawer';
 import MoreSheet from './MoreSheet';
-import { Sheet } from './Sheet';
 import { useFullBleed, useScrollFx } from './mobileFx';
 import BookFlow from './BookFlow';
 import BillingView from './BillingView';
@@ -29,7 +28,7 @@ import SupportView from './SupportView';
 import EventsView from './EventsView';
 import StorageView from './StorageView';
 import TeamView from './TeamView';
-import PoliciesView, { POLICY_SECTIONS } from './PoliciesView';
+import PoliciesView from './PoliciesView';
 import { displayTimeZone, localDay } from '../../../avenue/calendar';
 import { MOCK_PAYMENTS } from '../../../avenue/billing';
 import { joinGate, MOCK_JOIN_KEY, mockJoined } from '../../../avenue/join';
@@ -40,6 +39,7 @@ import { SizeContext, anim, revealSelector, useContainerLayout, useReducedMotion
 import { initials } from '../../../avenue/ui-view';
 import { coveredBelow } from '../../../avenue/ui-helpers';
 import r from './Ref.module.scss';
+import { SiteFooter } from './SiteFooter';
 import { FacilityLogo, PageHead, RefIcon, SiteEyebrow } from './RefUi';
 import { acquireImmersive, releaseImmersive } from '../immersive';
 
@@ -232,8 +232,6 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   const [deep, setDeep] = React.useState<{ bookingId: string; action?: string } | undefined>(link);
   const [menu, setMenu] = React.useState<boolean>(false);
   const [more, setMore] = React.useState<boolean>(false);
-  const [footMore, setFootMore] = React.useState<boolean>(false);
-  React.useEffect(() => { setFootMore(false); }, [tab]);
   // Sections stay mounted once visited (no reload on return); `dir` tells the page which side to enter from.
   const [visited, setVisited] = React.useState<TabKey[]>([link && tabOn('bookings') ? 'bookings' : 'home']);
   const [dir, setDir] = React.useState<'left' | 'right' | 'none'>('none');
@@ -250,12 +248,6 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   const inactiveRef: React.MutableRefObject<boolean> = React.useRef<boolean>(false); // read by setTab, which is defined before the gate
   const setTab = (t: TabKey): void => { if (t !== 'checkin') { setCheckInFor(undefined); } if (tabOn(t, isDemo) && (!inactiveRef.current || INACTIVE_TABS.indexOf(t) >= 0)) { go(t); setMenu(false); setViaMore(false); if (t !== 'bookings') { setDeep(undefined); } } };
   const goFromMore = (t: TabKey): void => { setTab(t); setViaMore(true); };
-  const footLinks: { key: string; label: string; icon: string; go: () => void }[] = [
-    ...(tabOn('events') ? [{ key: 'events', label: 'Events', icon: 'sparkles', go: () => setTab('events') }] : []),
-    ...(tabOn('storage') ? [{ key: 'storage', label: 'Storage', icon: 'archive', go: () => setTab('storage') }] : []),
-    ...(tabOn('support') ? [{ key: 'support', label: 'Message Flavors', icon: 'message-square', go: () => setTab('support') }] : []),
-    ...POLICY_SECTIONS.map(x => ({ key: `policy-${x.id}`, label: x.title, icon: 'shield-check', go: () => { setTab('policies'); window.setTimeout(() => { const el: HTMLElement | null = document.getElementById(`policy-${x.id}`); if (el) { scrollMainTo(el, false); } }, 60); } }))
-  ];
   const [prefs, setPrefs] = React.useState<IFeedbackPrefs>(readPrefs);
   const setPref = (k: keyof IFeedbackPrefs, v: boolean): void => { const n: IFeedbackPrefs = { ...prefs, [k]: v }; setPrefs(n); writePrefs(n); if (v && k === 'sound') { chime('info'); } if (v && k === 'haptics') { buzz('success'); } };
   const [preKind, setPreKind] = React.useState<ReservationKind | undefined>();
@@ -669,22 +661,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
         )}
 
         {source && portal.data && (
-          <footer className={`${s.siteFooter} ${s.footCompact} ${s.footSlim}`}>
-            <div className={`${s.container} ${s.footRow}`}>
-              <span className={s.footCopy}>© {new Date().getFullYear()} B Street HQ<span className={s.footPowered} data-testid="powered-by">Powered by <img className={s.footAvenue} src={brandLogoOnLight} alt="Avenue" /></span></span>
-              <span className={s.footLinks}>
-                <button type="button" className={s.footLink} onClick={() => setTab('policies')}>All policies and help</button>
-                <button type="button" className={s.footMoreBtn} aria-haspopup="dialog" onClick={() => setFootMore(true)}>More links</button>
-              </span>
-              {footMore && (
-                <Sheet title="More links" peek side={size === 'phone' ? 'auto' : 'center'} onClose={() => setFootMore(false)}>
-                  <nav aria-label="More links" className={s.moreRows}>
-                    {footLinks.filter(l => allow(l.key.indexOf('policy-') === 0 ? 'policies' : l.key)).map(l => <button key={l.key} type="button" className={s.moreRow} onClick={() => { setFootMore(false); l.go(); }}><RefIcon name={l.icon} size={18} /><span>{l.label}</span><RefIcon name="chevron-right" size={16} /></button>)}
-                  </nav>
-                </Sheet>
-              )}
-            </div>
-          </footer>
+          <SiteFooter title={portal.data.facility.title} timeZone={portal.data.facility.timeZone} isDemo={isDemo} allow={allow} onGo={(k, anchor) => { setTab(k); if (anchor) { window.setTimeout(() => { const el: HTMLElement | null = document.getElementById(anchor); if (el) { scrollMainTo(el, false); } }, 60); } }} />
         )}
         </div>
 

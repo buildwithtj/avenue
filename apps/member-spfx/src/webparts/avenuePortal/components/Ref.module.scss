@@ -1103,6 +1103,7 @@ $ds-press: transform .14s cubic-bezier(.22, 1, .36, 1), background-color .14s, b
 .facility-logo { display: block; flex: none; }
 .facility-logo[data-place='side'] { width: 100%; }
 .facility-logo[data-place='head'] { width: 196px; }
+.facility-logo[data-place='foot'] { width: 168px; } /* 1.17.33: footer, white wordmark on the dark band */
 .facility-logo[data-place='rail'] { width: 40px; margin: 0 auto; } /* 1.17.30: the F mark in the collapsed sidebar */
 .facility-logo[data-place='bar'] { width: 148px; } /* 1.17.27: alone in the bar now (no Avenue logo above it) */
 [data-size='mid'] .facility-logo[data-place='bar'] { width: 122px; } /* 768: the bar also carries five nav links; 148 pushed the avatar 10px off the edge */

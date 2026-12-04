@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-04 — member portal 1.17.33.0 (built, NOT deployed, NOT pushed)
+- Footer redesigned (SiteFooter.tsx): dark band, Flavors white wordmark + place + kitchen time + Message Flavors, three link groups, bottom row with copyright and Powered by Avenue; More links pill and sheet removed; nav filter for inactive members; 627 tests.
+
 ## 2026-12-04 — member portal 1.17.32.0 (built, NOT deployed, NOT pushed)
 - Home restored exactly to 1.17.29.0 (no hero paragraph, its sections, styles and tests, on the developer's word); the Avenue logo is back on the loading splash; the F mark stays in the collapsed sidebar and the inactive-member and duplicate-logo fixes stay.
 

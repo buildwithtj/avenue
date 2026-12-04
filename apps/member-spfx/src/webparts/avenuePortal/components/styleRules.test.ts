@@ -54,7 +54,7 @@ describe('stylesheet rules', () => {
     expect(rule(eq, '.add {')).toMatch(/width: 44px; height: 44px; flex: none;/);
     const site = read('Site.module.scss');
     expect(rule(site, '.mbBlockMain {')).toMatch(/min-width: 0;/);
-    expect(rule(site, '.footCopy {')).toMatch(/min-width: 0;/);
+    expect(rule(site, '.avFootBrand {')).toMatch(/min-width: 0;/);
     const ds = read('DateSelect.module.scss');
     expect(rule(ds, '.tile {')).toMatch(/flex: 0 0 var\(--tile-w\); width: var\(--tile-w\); height: var\(--tile-h\);/);
     expect(ds).toContain('.track { --tile-w: 56px; --tile-h: 64px;');
@@ -236,7 +236,7 @@ describe('stylesheet rules', () => {
     expect(tsx).toMatch(/\{rail\s*\? <FacilityLogo place="rail" variant="mark"/);
     // White appears only in the top bar twin (shown over the phone Home photo); every other FacilityLogo or BrandLogo is colour.
     const whites: string[] = (tsx + read('CalendarView.tsx') + read('BookFlow.tsx') + read('NoticesView.tsx') + ui).match(/tone="white"/g) || [];
-    expect(whites.length).toBe(1);
+    expect(whites.length).toBe(1); // the footer's white wordmark is in SiteFooter.tsx (its own test)
     const ref: string = sheets[2].css;
     expect(ref).toMatch(/\.facility-logo\[data-place='rail'\] \{ width: 40px;/);
     expect(ref).toMatch(/\[data-size='phone'\] \.facility-logo\[data-place='bar'\] \{ width: (1[5-9]\d|[2-9]\d\d)px; \}/);
@@ -245,14 +245,14 @@ describe('stylesheet rules', () => {
   it('1.17.27 the Flavors logo is the top of every page; the Avenue logo appears only in the footer, as "Powered by Avenue"', () => {
     const tsx: string = fs.readFileSync(dir + 'AvenuePortal.tsx', 'utf8');
     const top: string = tsx.slice(tsx.indexOf('<aside className={r.sidebar}'), tsx.indexOf('</header>'));
-    const foot: string = tsx.slice(tsx.indexOf('<footer'), tsx.indexOf('</footer>'));
+    const foot: string = fs.readFileSync(dir + 'SiteFooter.tsx', 'utf8');
     expect(top).toMatch(/data-testid="sidebar-logo"[\s\S]*<FacilityLogo place="side"/);
     expect(top).toMatch(/<FacilityLogo place="bar" decorative title=/);
     // No Avenue image anywhere in the sidebar, top bar or page heads; exactly one, in the footer, after "Powered by".
     expect(/brandLogoOnLight|brandLogoOnDark|brandMark|alt="Avenue"/.test(top)).toBe(false);
-    expect(foot).toMatch(/Powered by <img className=\{s\.footAvenue\} src=\{brandLogoOnLight\} alt="Avenue" \/>/);
+    expect(foot).toMatch(/Powered by <img className=\{s\.footAvenue\} src=\{brandLogoOnDark\} alt="Avenue" \/>/);
     const avenueImgs: string[] = tsx.match(/src=\{brandLogo(OnLight|OnDark)\}/g) || [];
-    expect(avenueImgs.length).toBe(2); // the footer, and the initial loading splash, which shows Avenue's branding (developer, 4 Dec)
+    expect(avenueImgs.length).toBe(1); // the splash only (the footer's is in SiteFooter.tsx, see the 1.17.33 test); and the initial loading splash, which shows Avenue's branding (developer, 4 Dec)
     expect(tsx).toMatch(/className=\{s\.splash\}[^>]*><img src=\{brandLogoOnDark\} alt="Avenue"/);
     expect(fs.readFileSync(dir + 'RefUi.tsx', 'utf8')).not.toMatch(/brandLogoOn|alt="Avenue"/); // RefUi uses only the Flavors mark (brandMarkF)
   });
@@ -301,5 +301,33 @@ describe('stylesheet rules', () => {
     expect(book).not.toMatch(/<DateArc\b/);
     expect(book).toMatch(/<DateStrip [^>]*hideHead=\{size === 'phone'\}/);
     expect(sheets[0].css).toMatch(/\[data-size='phone'\] \.bkSide \.bkDateHead \.bkLabel \{ margin: 0; \}/);
+  });
+  it('1.17.33 footer: Flavors logo in the brand column, Avenue only in the bottom row, no More links pill, every link a known tab, no "booking"', () => {
+    const foot: string = fs.readFileSync(dir + 'SiteFooter.tsx', 'utf8');
+    const tsx: string = fs.readFileSync(dir + 'AvenuePortal.tsx', 'utf8');
+    const top: string = foot.slice(foot.indexOf('avFootTop'), foot.indexOf('avFootBase'));
+    const base: string = foot.slice(foot.indexOf('avFootBase'));
+    expect(top).toMatch(/<FacilityLogo title=\{props\.title\} place="foot" tone="white" \/>/);
+    expect(/alt="Avenue"|brandLogo/.test(top)).toBe(false);
+    expect((foot.match(/alt="Avenue"/g) || []).length).toBe(1);
+    expect(base).toMatch(/Powered by <img className=\{s\.footAvenue\} src=\{brandLogoOnDark\} alt="Avenue" \/>/);
+    expect(foot + tsx).not.toMatch(/More links|footMore|moreRow/);
+    expect(foot).toMatch(/B Street HQ/);
+    expect(tsx).toMatch(/<SiteFooter [^>]*allow=\{allow\}/); // inactive members: the nav filter
+    expect(foot).toMatch(/tabOn\(l\.tab, props\.isDemo\) && props\.allow\(l\.tab\)/);
+    const known: string[] = ((tsx.match(/export type TabKey = ([^;]+);/) || ['', ''])[1].match(/'(\w+)'/g) || []).map((x: string) => x.replace(/'/g, ''));
+    const used: string[] = (foot.slice(foot.indexOf('FOOT_GROUPS'), foot.indexOf('siteCity')).match(/tab: '(\w+)'/g) || []).map((x: string) => x.slice(6, -1));
+    expect(used.length).toBeGreaterThan(6);
+    for (const k of used) { expect([k, known.indexOf(k) >= 0]).toEqual([k, true]); }
+    for (const a of (foot.match(/anchor: 'policy-(\w+)'/g) || [])) { expect(fs.readFileSync(dir + 'PoliciesView.tsx', 'utf8')).toContain(`id: '${a.slice(a.indexOf('policy-') + 7, -1)}'`); }
+    expect(/booking/i.test(foot)).toBe(false);
+    const site: string = fs.readFileSync(dir + 'Site.module.scss', 'utf8');
+    const rule = (sel: string): string => (site.split('\n').filter(l => l.indexOf(sel) === 0).pop() || '');
+    expect(rule(".avFootTop {")).toMatch(/repeat\(3, minmax\(0, 1fr\)\)/);
+    expect(rule(".site[data-size='mid'] .avFootTop {")).toMatch(/repeat\(2, minmax\(0, 1fr\)\)/);
+    expect(rule(".site[data-size='phone'] .avFootTop {")).toMatch(/repeat\(2, minmax\(0, 1fr\)\)/);
+    expect(rule(".site .avFoot .avFootLink {")).toMatch(/font-size: 15px; line-height: 24px;/);
+    expect(rule(".site .siteFooter.avFoot {")).toMatch(/margin: auto 0 0;/); // sits at the bottom of short pages
+    expect(rule(".site[data-size='phone'] .siteFooter.avFoot {")).toMatch(/var\(--tab-h\) \+ 16px \+ env\(safe-area-inset-bottom/);
   });
 });

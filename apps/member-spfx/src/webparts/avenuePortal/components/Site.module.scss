@@ -2608,11 +2608,9 @@ svg { overflow: visible; }
 .modeCard.bkModeOn .modeCheck { background: #c9a24d; color: #14262e; }
 
 // 11) Compact footer (tablet/desktop): one row + a "More links" disclosure + copyright line; hidden on phones (the More sheet covers it)
-.footCompact { padding: 16px 0 !important; }
 .footRow { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .footRow .footLogo { height: 24px; width: auto; }
 .footLine { font-size: 14px; color: #4b5563; flex: 1; min-width: 200px; }
-.footCompact .footBase { margin-top: 10px !important; padding-top: 10px !important; font-size: 13px; }
 
 // 14) Section rhythm: 32 px between sections, 12 px inside; each family its own surface
 [data-size='phone'] .attn4 { margin: var(--s5) 0 !important; }
@@ -3077,15 +3075,9 @@ $fb-ink: #0f4c5c; $fb-gold: #c9a24d; $fb-edge: #c9d4d9;
 .kbFreeTxt { font-size: 14px; color: #fff; font-variant-numeric: tabular-nums; }
 .kbList .kbBars { gap: 3px; i { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .45); } .kbOn { background: $citrus; } }
 .kbFull { align-self: start; justify-self: end; margin: 10px; padding: 3px 10px; border-radius: 999px; background: rgba(8, 24, 30, .82); color: #fff; font-size: 12px; font-weight: 700; }
-.footMoreBtn { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; border: 0; border-radius: 999px; background: #e4eef0; color: #0f4c5c; font: inherit; font-weight: 700; font-size: 14px; }
-.moreRows { display: grid; border-radius: 16px; background: #fff; border: 1px solid $line; overflow: hidden; }
-.moreRow { display: grid; grid-template-columns: 24px 1fr 16px; gap: 12px; align-items: center; min-height: 48px; padding: 0 16px; border: 0; border-bottom: 1px solid $line; background: none; font: inherit; font-size: 15px; text-align: left; color: #1f1f1f; cursor: pointer; }
-.moreRow:last-child { border-bottom: 0; }
-.moreRow:focus-visible { outline: 2px solid $ink; outline-offset: -2px; }
 [data-size='phone'] .siteFooter { padding-bottom: calc(64px + 10px + 12px + env(safe-area-inset-bottom, 0px)); }
 
 /* ===== 30 Nov (2): bleed photos, bell panel, More links sheet ===== */
-.moreRows { max-height: min(70vh, 520px); overflow-y: auto; overscroll-behavior: contain; }
 .bellMenu { top: calc(100% + 8px); border-top: 0 !important; border-radius: 16px !important; box-shadow: 0 12px 32px rgba(7, 44, 54, .18); transform-origin: calc(100% - 18px) 0; }
 [data-size='phone'] .bellMenu { transform-origin: top center; }
 .bellMenu[data-state='open'] { animation: bellIn .16s ease-out both; }
@@ -3391,16 +3383,6 @@ dl.pdDetails { padding: 0; }
 
 // 1.17.15 slim footer (all sizes): one row on desktop/mid (copyright left, links right), at most two rows on phone; 13 px text,
 // no logo block. Was about 130 px on desktop and 176 px at phone width (logo + tagline + copyright row); now 77 / 93 px.
-.site .siteFooter.footCompact { padding: 16px 0 !important; margin-top: auto; }
-.site[data-size='phone'] .siteFooter.footCompact { padding: 12px 0 !important; }
-.site .footSlim .footRow { display: flex; align-items: center; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap; }
-.footCopy { min-width: 0; font-size: 13px; line-height: 20px; color: #5b6370; }
-.footLinks { display: inline-flex; align-items: center; gap: 16px; margin-left: auto; }
-.site .footSlim .footLink { min-height: 44px; font-size: 13px; color: #14262e !important; }
-.site .footSlim .footMoreBtn { font-size: 13px; }
-.site[data-size='phone'] .footSlim .footRow { gap: 4px 12px; }
-.site[data-size='phone'] .footSlim .footCopy { flex: 1 1 100%; }
-.site[data-size='phone'] .footSlim .footLinks { margin-left: 0; width: 100%; justify-content: space-between; }
 
 // 3 Dec 2026 Home (client feedback): hero actions and Upcoming Reservations (one card).
 .heroActs { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
@@ -3593,3 +3575,29 @@ dl.pdDetails { padding: 0; }
 @media (hover: hover) { [data-size='mid'] .linkMore:hover { color: $ink; } }
 // 1.17.29 phone Book: "1 · Date", the month and Calendar share one line (the first-of-type label's 20px top margin pushed the label 10px below the month).
 [data-size='phone'] .bkSide .bkDateHead .bkLabel { margin: 0; }
+
+// 1.17.33 footer redesign (developer, 4 Dec: "not professional", taller allowed). Dark ink band, two parts: a top band (the facility, then
+// link groups: four columns on desktop, two on tablet, brand over two small columns on phone) and a bottom row under a hairline
+// ("© B Street HQ" left, "Powered by Avenue" right, muted). No cards, no icons. Sizes from the scale; labels 13/20, links 15/24.
+// Contrast on #14262e: white 15:1, #b9c7cc 8.6:1. Specificity (.site .siteFooter.avFoot) beats the older footer layers above.
+.site .siteFooter.avFoot { background: #14262e !important; color: #fff !important; border-top: 0; margin: auto 0 0; padding: 48px 0 0; }
+.site[data-size='phone'] .siteFooter.avFoot { padding: 32px 0 calc(var(--tab-h) + 16px + env(safe-area-inset-bottom, 0px)); }
+.site .avFoot .container { padding: 0 32px; max-width: none; }
+.site[data-size='phone'] .avFoot .container { padding: 0 16px; }
+.avFootTop { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 32px 48px; align-items: start; }
+.site[data-size='mid'] .avFootTop { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.site[data-size='phone'] .avFootTop { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+.avFootBrand { display: grid; gap: 12px; justify-items: start; align-content: start; min-width: 0; }
+.site[data-size='phone'] .avFootBrand { grid-column: 1 / -1; }
+.site .avFootBrand p { margin: 0; font-size: 13px; line-height: 20px; color: #b9c7cc !important; }
+.avFootGroup { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.site .avFootGroup h3 { margin: 0 0 8px; font-family: var(--av-font); font-size: 13px !important; line-height: 20px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #b9c7cc !important; }
+.site .avFoot .avFootLink { justify-self: start; max-width: 100%; min-height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; line-height: 24px; font-weight: 500; text-align: left; color: #fff !important; cursor: pointer; text-decoration: none; }
+.site .avFoot .avFootBrand .avFootLink { font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .site .avFoot .avFootLink:hover { text-decoration: underline; text-underline-offset: 3px; } }
+@media (pointer: coarse) { .site .avFoot .avFootLink { min-height: 44px; } }
+.site .avFoot :focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: none; }
+.avFootBase { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 32px; padding: 16px 0; border-top: 1px solid rgba(255, 255, 255, .16); font-size: 13px; line-height: 20px; color: #b9c7cc; }
+.site[data-size='phone'] .avFootBase { margin-top: 24px; padding: 16px 0 0; flex-direction: column; align-items: flex-start; }
+.avFootPowered { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; opacity: .85; }
+.site .avFoot .footAvenue { height: 16px; }
