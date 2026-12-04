@@ -133,7 +133,7 @@ describe('stylesheet rules', () => {
     const info: string = fs.readFileSync(dir + 'OnboardingInfo.module.scss', 'utf8');
     expect(/@media \(max-width: 600px\)[\s\S]*\.table thead \{ display: none; \}/.test(info)).toBe(true);
   });
-  it('1.17.26 the Flavors logo is in the sidebar, the tablet/phone top bar and the page head; white only over the phone Home photo', () => {
+  it('1.17.26 the Flavors logo is in the sidebar and the tablet/phone top bar only (never a page head); white only over the phone Home photo', () => {
     const read = (f: string): string => fs.readFileSync(dir + f, 'utf8');
     const tsx: string = read('AvenuePortal.tsx');
     const aside: string = tsx.slice(tsx.indexOf('<aside className={r.sidebar}'), tsx.indexOf('</aside>'));
@@ -141,8 +141,7 @@ describe('stylesheet rules', () => {
     expect(aside).toMatch(/<FacilityLogo place="side"/);
     expect(bar).toMatch(/<FacilityLogo place="bar" decorative title=/);          // coloured, on the light bar
     expect(bar).toMatch(/<FacilityLogo place="bar" tone="white" decorative/); // white twin for the photo
-    expect((tsx.match(/<SiteEyebrow /g) || []).length).toBe(1);          // page head on every page, only where the top bar has no logo (wide layout)
-    expect(tsx).toMatch(/\{wide && tab !== 'home' && <div className=\{s\.shellMark\}[^\n]*<SiteEyebrow /); // 1.17.31: the Flavors logo renders once per viewport (top bar XOR page head), also on Join and the inactive screen
+    expect(/SiteEyebrow|shellMark|shell-wordmark/.test(tsx + read('RefUi.tsx'))).toBe(false); // 1.17.34: no page-head logo anywhere; the sidebar (wide) or the top bar (tablet, phone) carries the one Flavors logo
     expect(tsx).toMatch(/\{!wide && <button type="button" className=\{s\.brand\}/);
     expect(read('RefUi.tsx')).toMatch(/variant === 'mark' \? brandMarkF : tone === 'white' \? facilityLogoWhite : facilityLogo/);
     // White is shown only under the phone + hero selector (the bar over the Home photo), never at mid.
@@ -173,7 +172,7 @@ describe('stylesheet rules', () => {
     // Tablet: the copy runs to 77 % of the photo, so the dark part runs to 80 %.
     expect(rules[1]).toMatch(/rgba\(15, 23, 28, \.68\) 80%/);
     // Phone: from the bottom under the copy (.72 up to the greeting at 382 px), plus a short top band behind the white bar logo (4 Dec: 1.0:1 without it).
-    expect(rules[2]).toMatch(/linear-gradient\(0deg, rgba\(15, 23, 28, \.82\) 0, rgba\(15, 23, 28, \.68\) 290px, rgba\(15, 23, 28, 0\) 370px\)/);
+    expect(rules[2]).toMatch(/linear-gradient\(0deg, rgba\(15, 23, 28, \.82\) 0, rgba\(15, 23, 28, \.68\) 240px, rgba\(15, 23, 28, 0\) 300px\)/);
     expect(rules[2]).toMatch(/linear-gradient\(180deg, rgba\(15, 23, 28, \.6\) 0, rgba\(15, 23, 28, \.6\) 40px, rgba\(15, 23, 28, 0\) 84px\)/);
     expect((1.05) / (onWhite([15, 23, 28], 0.6) + 0.05)).toBeGreaterThanOrEqual(4.5);
     expect(ref).toMatch(/\.hero \.hero-copy h1, \.hero \.hero-copy p \{ text-shadow: 0 1px 12px rgba\(0, 0, 0, \.35\); \}/);
@@ -190,11 +189,11 @@ describe('stylesheet rules', () => {
     expect(rule('.site .btn { min-height')).toMatch(/border: 1px solid #0f4c5c; border-radius: 999px; background: #fff; color: #0f4c5c;/);
     expect(rule("[data-size='phone'] .btn:not(.btnCitrus) {")).toMatch(/background: #fff;/);
   });
-  it('1.17.27 Home: the photo is full width at a normal height (460 / 420 / 520), no scroll cue; title 52/60 (44/52 tablet, 36/44 phone), the client line 18/28 (17/26 phone); stacked buttons on phone', () => {
+  it('1.17.27 Home: the photo is full width at a normal height (460 / 380 / 320), no scroll cue; title 52/60 (44/52 tablet, 36/44 phone), the client line 18/28 (17/26 phone); stacked buttons on phone', () => {
     const ref = sheets[2].css; const site = sheets[0].css;
     expect(ref).toContain("[data-size='wide'] .hero { min-height: 0; height: 460px; }");
-    expect(ref).toContain("[data-size='mid'] .hero { height: 420px; }");
-    expect(ref).toContain("[data-size='phone'] .hero { min-height: 0; height: 520px; }");
+    expect(ref).toContain("[data-size='mid'] .hero { height: 380px; }");
+    expect(ref).toContain("[data-size='phone'] .hero { min-height: 0; height: 320px; }");
     expect(ref).not.toMatch(/100svh|--hero-h|hero-cue/);
     expect(ref).toMatch(/\[data-size='wide'\] \.hero \{[^}]*margin: -32px -35px 0;/); // flush with the sidebar edge and the screen edge
     expect(ref).toContain('.hero { border-radius: 0 !important; }');
@@ -242,7 +241,7 @@ describe('stylesheet rules', () => {
     expect(ref).toMatch(/\[data-size='phone'\] \.facility-logo\[data-place='bar'\] \{ width: (1[5-9]\d|[2-9]\d\d)px; \}/);
     expect(ref).toMatch(/\.sidebar \.brand-home \.facility-logo \{ width: (19\d|[2-9]\d\d)px;/);
   });
-  it('1.17.27 the Flavors logo is the top of every page; the Avenue logo appears only in the footer, as "Powered by Avenue"', () => {
+  it('1.17.27 the Flavors logo is the top of every page; the Avenue logo appears only in the footer brand column', () => {
     const tsx: string = fs.readFileSync(dir + 'AvenuePortal.tsx', 'utf8');
     const top: string = tsx.slice(tsx.indexOf('<aside className={r.sidebar}'), tsx.indexOf('</header>'));
     const foot: string = fs.readFileSync(dir + 'SiteFooter.tsx', 'utf8');
@@ -250,7 +249,7 @@ describe('stylesheet rules', () => {
     expect(top).toMatch(/<FacilityLogo place="bar" decorative title=/);
     // No Avenue image anywhere in the sidebar, top bar or page heads; exactly one, in the footer, after "Powered by".
     expect(/brandLogoOnLight|brandLogoOnDark|brandMark|alt="Avenue"/.test(top)).toBe(false);
-    expect(foot).toMatch(/Powered by <img className=\{s\.footAvenue\} src=\{brandLogoOnDark\} alt="Avenue" \/>/);
+    expect(foot).toMatch(/<img className=\{s\.avFootLogo\} src=\{brandLogoOnDark\} alt="Avenue" \/>/); // the footer's one Avenue logo, in the brand column
     const avenueImgs: string[] = tsx.match(/src=\{brandLogo(OnLight|OnDark)\}/g) || [];
     expect(avenueImgs.length).toBe(1); // the splash only (the footer's is in SiteFooter.tsx, see the 1.17.33 test); and the initial loading splash, which shows Avenue's branding (developer, 4 Dec)
     expect(tsx).toMatch(/className=\{s\.splash\}[^>]*><img src=\{brandLogoOnDark\} alt="Avenue"/);
@@ -302,15 +301,15 @@ describe('stylesheet rules', () => {
     expect(book).toMatch(/<DateStrip [^>]*hideHead=\{size === 'phone'\}/);
     expect(sheets[0].css).toMatch(/\[data-size='phone'\] \.bkSide \.bkDateHead \.bkLabel \{ margin: 0; \}/);
   });
-  it('1.17.33 footer: Flavors logo in the brand column, Avenue only in the bottom row, no More links pill, every link a known tab, no "booking"', () => {
+  it('1.17.34 footer: one Avenue logo in the brand column, no Flavors logo, nothing Avenue in the bottom row, no More links pill, every link a known tab, no "booking"', () => {
     const foot: string = fs.readFileSync(dir + 'SiteFooter.tsx', 'utf8');
     const tsx: string = fs.readFileSync(dir + 'AvenuePortal.tsx', 'utf8');
     const top: string = foot.slice(foot.indexOf('avFootTop'), foot.indexOf('avFootBase'));
     const base: string = foot.slice(foot.indexOf('avFootBase'));
-    expect(top).toMatch(/<FacilityLogo title=\{props\.title\} place="foot" tone="white" \/>/);
-    expect(/alt="Avenue"|brandLogo/.test(top)).toBe(false);
+    expect(top).toMatch(/<img className=\{s\.avFootLogo\} src=\{brandLogoOnDark\} alt="Avenue" \/>/);
+    expect(/FacilityLogo|brandMarkF/.test(foot)).toBe(false);
+    expect(/alt="Avenue"|brandLogo|Powered by/.test(base)).toBe(false);
     expect((foot.match(/alt="Avenue"/g) || []).length).toBe(1);
-    expect(base).toMatch(/Powered by <img className=\{s\.footAvenue\} src=\{brandLogoOnDark\} alt="Avenue" \/>/);
     expect(foot + tsx).not.toMatch(/More links|footMore|moreRow/);
     expect(foot).toMatch(/B Street HQ/);
     expect(tsx).toMatch(/<SiteFooter [^>]*allow=\{allow\}/); // inactive members: the nav filter

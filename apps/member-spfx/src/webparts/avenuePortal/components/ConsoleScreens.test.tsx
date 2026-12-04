@@ -393,23 +393,24 @@ describe('bell panel', () => {
 });
 
 describe('shell wordmark', () => {
-  it('renders once on Book, Open calendar and My bookings, and not on Home', async () => {
+  it('1.17.34 the page area never carries a Flavors logo: it is only in the sidebar or the top bar', async () => {
     const source = { getFacility: async () => facility, listResources: async () => resources, listDiningTables: async () => [], listNotices: async () => [], listMyRequests: async () => [], listMyDocuments: async () => [], listMyFlags: async () => [], listRequiredDocTypes: async () => [], listCalendar: async () => [], getMyMembership: async () => ({ status: 'Active' }), listMyInvoices: async () => [] } as never;
     await act(async () => { root.render(<AvenuePortal source={source} isDemo={false} userDisplayName="Ana Cook" userEmail="a@b.co" />); });
     await flush();
-    const marks = (): number => document.querySelectorAll('[data-testid="shell-wordmark"]').length;
+    const marks = (): number => document.querySelectorAll('main [data-testid="facility-logo"], [data-testid="shell-wordmark"]').length;
     expect(marks()).toBe(0);
-    for (const name of [/^Reservations$/, /^Open calendar$/, /^My reservations$/]) {
+    expect(document.querySelectorAll('[data-testid="facility-logo"]').length).toBeGreaterThan(0); // the shell's own logo
+    for (const name of [/^Reservations$/, /^Open calendar$/, /^My reservations$/, /^Membership$/, /^Documents$/]) {
       const b = Array.from(document.querySelectorAll('nav button, nav a')).filter(x => name.test((x.textContent || '').trim()))[0] as HTMLElement;
       expect(b).toBeDefined();
       await click(b); await flush();
-      expect(marks()).toBe(1);
+      expect(marks()).toBe(0);
     }
   });
 });
 
 describe('footer', () => {
-  it('shows link groups and "Powered by Avenue", no More links pill; a link opens its screen', async () => {
+  it('shows link groups and the one Avenue logo, no More links pill; a link opens its screen', async () => {
     const source = { listPlans: async () => [], getFacility: async () => facility, listResources: async () => resources, listDiningTables: async () => [], listNotices: async () => [], listMyRequests: async () => [], listMyEventRequests: async () => [], listMyEventChecklists: async () => [], listMyStorage: async () => [], listMyDocuments: async () => [], listMyFlags: async () => [], listRequiredDocTypes: async () => [], listCalendar: async () => [], getMyMembership: async () => ({ status: 'Active' }), listMyInvoices: async () => [] } as never;
     await act(async () => { root.render(<AvenuePortal source={source} isDemo={false} userDisplayName="Ana Cook" userEmail="a@b.co" />); });
     await flush();
@@ -417,7 +418,7 @@ describe('footer', () => {
     expect(foot).not.toBeNull();
     expect(Array.from(document.querySelectorAll('button')).filter(b => b.textContent === 'More links').length).toBe(0);
     expect(foot.querySelectorAll('nav[aria-label="Help and policies"] button').length).toBeGreaterThan(0);
-    expect(foot.querySelector('[data-testid="powered-by"] img[alt="Avenue"]')).not.toBeNull();
+    expect(foot.querySelectorAll('img[alt="Avenue"]').length).toBe(1);
     const link = button(/^Policies and help$/, foot) as HTMLButtonElement;
     expect(link).toBeDefined();
     await click(link);
@@ -476,6 +477,43 @@ describe('open calendar', () => {
     const said: string = [document.body.textContent || ''].concat(Array.from(document.querySelectorAll('[aria-label],[title]')).map(e => `${e.getAttribute('aria-label') || ''} ${e.getAttribute('title') || ''}`)).join(' ');
     expect(said).not.toMatch(/\bbook(s|ed|ing|ings)?\b/i);
     expect(said).toMatch(/Make a reservation/);
+  });
+  it('1.17.34 toggle: Availability by default, Calendar shows Month and Week with free time that opens Reservations, the choice is remembered, no "booking" word', async () => {
+    try { window.localStorage.removeItem('avenue-opencal-mode'); } catch { /* none */ }
+    const booked: unknown[][] = [];
+    for (const size of ['wide', 'phone'] as const) {
+      try { window.localStorage.removeItem('avenue-opencal-mode'); } catch { /* none */ }
+      await act(async () => { root.render(<div />); });
+      await mount(size, (...a) => booked.push(a));
+      const mode = (n: string): HTMLElement => Array.from(document.querySelectorAll('[data-testid="cal-mode"] button')).filter(b => b.textContent === n)[0] as HTMLElement;
+      expect(mode('Availability').getAttribute('aria-pressed')).toBe('true');
+      expect(document.querySelector('[data-testid="open-calendar"]')).not.toBeNull();
+      await click(mode('Calendar')); await flush();
+      expect(document.querySelector('[data-testid="open-calendar"]')).toBeNull();
+      expect(document.querySelector('[role="grid"][aria-label="Shared facility calendar"]')).not.toBeNull(); // Month first
+      await click(button(/^Week$/)); await flush();
+      expect(document.querySelectorAll('[role="grid"][aria-label="Week calendar"] [role="gridcell"]').length).toBe(7);
+      expect(document.querySelectorAll('[data-testid="day-windows"] button').length).toBeGreaterThan(0); // today's free time, as a Reserve link
+      const said: string = [document.body.textContent || ''].concat(Array.from(document.querySelectorAll('[aria-label],[title]')).map(e => `${e.getAttribute('aria-label') || ''} ${e.getAttribute('title') || ''}`)).join(' ');
+      expect(said).not.toMatch(/\bbook(s|ed|ing|ings)?\b/i);
+      expect(window.localStorage.getItem('avenue-opencal-mode')).toBe('calendar');
+      await act(async () => { root.render(<div />); });
+      await mount(size, () => undefined); // remembered
+      expect(document.querySelector('[data-testid="schedule-calendar"]')).not.toBeNull();
+    }
+    // free time in Calendar mode opens Reservations on that day and start
+    try { window.localStorage.setItem('avenue-opencal-mode', 'calendar'); } catch { /* none */ }
+    await act(async () => { root.render(<div />); });
+    await mount('wide', (...a) => booked.push(a));
+    await click(button(/^Week$/)); await flush();
+    await click(button(/^Next week$/)); await flush(); // the chosen day is a week on, all in the future
+
+    const free = Array.from(document.querySelectorAll('[data-testid="day-windows"] button')).filter(b => /Make a reservation/.test(b.getAttribute('aria-label') || ''))[0] as HTMLElement;
+    expect(free).toBeDefined();
+    booked.length = 0; await click(free);
+    expect(booked[0] && booked[0][0]).toBe(addDays(today, 7));
+    expect(typeof (booked[0] || [])[1]).toBe('number');
+    try { window.localStorage.removeItem('avenue-opencal-mode'); } catch { /* none */ }
   });
   it('shows an error instead of an empty calendar when loading fails', async () => {
     await mount('wide', undefined, { listCalendar: async () => { throw new Error('offline'); } } as never);

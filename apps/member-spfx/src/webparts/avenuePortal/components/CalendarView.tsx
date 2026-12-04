@@ -11,6 +11,7 @@ import { useCalendarDay } from './ui';
 import { Skeleton } from './Loaders';
 import { useSize } from './motion';
 import { DateStrip } from './DateStrip';
+import ScheduleCalendar from './ScheduleCalendar';
 
 export interface ICalendarViewProps {
   source: AvenueReadSource;
@@ -32,7 +33,7 @@ const canReserve = (w: IOpenWindow): boolean => w.state === 'free' || w.state ==
  * same windows as Home's "This week" tiles (`openWindows`). Desktop and tablet: one week, a column per day over 24 hours; phone: the
  * shared date strip and the chosen day's windows as a list. Free time opens Reservations on that day and start. Device time zone.
  */
-export default function CalendarView(props: ICalendarViewProps): React.ReactElement {
+function AvailabilityPane(props: ICalendarViewProps): React.ReactElement {
   const { source, facility, resources, onBook } = props;
   const size = useSize();
   const tz: string = displayTimeZone(facility);
@@ -65,9 +66,7 @@ export default function CalendarView(props: ICalendarViewProps): React.ReactElem
   };
 
   return (
-    <section aria-label="Open calendar" data-testid="open-calendar">
-      <PageHead eyebrow={facility.title} title="Open calendar" />
-      <div className={s.container}>
+    <div data-testid="open-calendar">
         {!phone && (
           <div className={s.dateHead}>
             <button type="button" className={s.roundBtn} aria-label="Previous week" onClick={() => move(-7)}><RefIcon name="chevron-left" size={18} /></button>
@@ -118,6 +117,36 @@ export default function CalendarView(props: ICalendarViewProps): React.ReactElem
             {week.map(d => <div key={d} className={s.ocCol} role="group" aria-label={long(d)}>{windowsOf(d).map((w, i) => block(d, w, i))}</div>)}
           </div>
         )}
+    </div>
+  );
+}
+
+type CalMode = 'availability' | 'calendar';
+const MODE_KEY = 'avenue-opencal-mode';
+const readMode = (): CalMode => { try { return window.localStorage.getItem(MODE_KEY) === 'calendar' ? 'calendar' : 'availability'; } catch { return 'availability'; } };
+
+/** 1.17.34 (developer, 4 Dec): the page has two modes, one toggle at the top: Availability (free and busy in words) and Calendar (the earlier Month and Week views). The last choice is remembered on this device. */
+export default function CalendarView(props: ICalendarViewProps): React.ReactElement {
+  const [calView, setCalView] = React.useState<'month' | 'week'>('month');
+  const [mode, setModeRaw] = React.useState<CalMode>(readMode);
+  const setMode = (m: CalMode): void => { setModeRaw(m); try { window.localStorage.setItem(MODE_KEY, m); } catch { /* private mode: not remembered */ } };
+  return (
+    <section aria-label="Open calendar">
+      <PageHead eyebrow={props.facility.title} title="Open calendar" />
+      <div className={s.container}>
+        <div className={`${s.row} ${s.ocToggle}`}>
+          <div className={s.segmented} role="group" aria-label="Open calendar mode" data-testid="cal-mode">
+            <button type="button" aria-pressed={mode === 'availability'} onClick={() => setMode('availability')}>Availability</button>
+            <button type="button" aria-pressed={mode === 'calendar'} onClick={() => setMode('calendar')}>Calendar</button>
+          </div>
+          {mode === 'calendar' && (
+            <div className={s.segmented} role="group" aria-label="Calendar view">
+              <button type="button" aria-pressed={calView === 'month'} onClick={() => setCalView('month')}>Month</button>
+              <button type="button" aria-pressed={calView === 'week'} onClick={() => setCalView('week')}>Week</button>
+            </div>
+          )}
+        </div>
+        {mode === 'availability' ? <AvailabilityPane {...props} /> : <ScheduleCalendar view={calView} source={props.source} facility={props.facility} resources={props.resources} onBook={props.onBook} />}
       </div>
     </section>
   );

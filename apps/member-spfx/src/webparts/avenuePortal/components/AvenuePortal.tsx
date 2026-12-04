@@ -40,7 +40,7 @@ import { initials } from '../../../avenue/ui-view';
 import { coveredBelow } from '../../../avenue/ui-helpers';
 import r from './Ref.module.scss';
 import { SiteFooter } from './SiteFooter';
-import { FacilityLogo, PageHead, RefIcon, SiteEyebrow } from './RefUi';
+import { FacilityLogo, PageHead, RefIcon } from './RefUi';
 import { acquireImmersive, releaseImmersive } from '../immersive';
 
 export interface IAvenuePortalProps {
@@ -651,7 +651,6 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
         )}
         {source && portal.data && !showJoin && (
           <main className={`${s.main} ${r.content}`} data-dir={dir}>
-            {wide && tab !== 'home' && <div className={s.shellMark} data-testid="shell-wordmark"><SiteEyebrow title={portal.data.facility.title} /></div>}
             {visited.map(k => (
               <div key={k === 'home' || k === 'bookings' || k === 'calendar' ? `${k}-${fresh}` : k} hidden={k !== tab} className={k === tab ? `${s.page} ${anim(reduced, s.pageEnter)}` : s.page} data-section={k}>
                 {renderTab(k)}

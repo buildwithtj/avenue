@@ -3090,10 +3090,6 @@ $fb-ink: #0f4c5c; $fb-gold: #c9a24d; $fb-edge: #c9d4d9;
 @media (prefers-reduced-motion: reduce) { .bellMenu, .bellMenu[data-state='open'], .bellMenu[data-state='closing'] { animation: none !important; } }
 
 /* The Flavors wordmark: rendered once in the shell above the animated pages. Same place on every page: no margin differences, no transition, height reserved. */
-.shellMark { box-sizing: border-box; height: 60px; padding: 14px 0 20px; display: flex; align-items: center; justify-content: center; animation: none !important; transition: none !important; transform: none !important; }
-[data-size='mid'] .shellMark, [data-size='wide'] .shellMark { height: 70px; padding: 18px 0 24px; }
-[data-size='wide'] .shellMark { justify-content: flex-start; }
-.shellMark > * { margin: 0; }
 
 // 1.16.1: the 1.16 pill rule for `.bkModes button` also caught the Book mode cards (they are cards, not chips).
 .site .bkModes.modeRow { border-radius: 0 !important; }
@@ -3421,7 +3417,6 @@ dl.pdDetails { padding: 0; }
 .site[data-size='phone'][data-hero='top'] .facStack > [data-tone='color'] { opacity: 0; }
 .site[data-size='phone'][data-hero='top'] .facStack > [data-tone='white'] { opacity: 1; }
 // On tablet and phone the top bar carries the location logo, so the page-head copy would be a second one on the same screen.
-.site[data-size='phone'] .shellMark, .site[data-size='mid'] .shellMark { display: none; }
 [data-motion='reduce'] .facStack > * { transition: none; }
 
 // 1.17.27 (developer, 4 Dec: buttons "not clearly visible", Home "extremely small"). Secondary buttons are white with a 1px teal
@@ -3599,5 +3594,7 @@ dl.pdDetails { padding: 0; }
 .site .avFoot :focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: none; }
 .avFootBase { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 32px; padding: 16px 0; border-top: 1px solid rgba(255, 255, 255, .16); font-size: 13px; line-height: 20px; color: #b9c7cc; }
 .site[data-size='phone'] .avFootBase { margin-top: 24px; padding: 16px 0 0; flex-direction: column; align-items: flex-start; }
-.avFootPowered { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; opacity: .85; }
-.site .avFoot .footAvenue { height: 16px; }
+.avFootLogo { display: block; width: 128px; height: auto; } /* 1.17.34: the footer's one Avenue logo (light version on the dark band); the Flavors logo is only at the top */
+
+// 1.17.34 Open calendar mode toggle and Month / Week switch: 16 px of air under each (they sat flush against the week header).
+.ocToggle { margin: 0 0 16px; flex-wrap: wrap; gap: 12px; align-items: center; } /* mode toggle and Month / Week on one row; wraps on a phone */

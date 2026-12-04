@@ -2,12 +2,11 @@ import * as React from 'react';
 import { brandLogoOnDark } from '../assets';
 import { tabOn } from '../../../avenue/release';
 import type { TabKey } from './AvenuePortal';
-import { FacilityLogo } from './RefUi';
 import s from './Site.module.scss';
 
 /**
- * 1.17.33 footer (developer, 4 Dec). Top band: the facility (logo, place, kitchen clock, Message Flavors) and link groups; bottom row:
- * copyright left, "Powered by Avenue" right. Every link is a real screen (`tab`), gated like the sidebar: a screen not in the release
+ * 1.17.33 footer (developer, 4 Dec). Top band: the Avenue logo (one, light version), place, kitchen clock, Message Flavors) and link groups; bottom row:
+ * copyright only (the one Avenue logo is the brand column). Every link is a real screen (`tab`), gated like the sidebar: a screen not in the release
  * is hidden, an inactive member sees only INACTIVE_TABS (`allow`), and a group with no link left disappears. UI only; the data boundary decides.
  * Only facility values the portal already holds are shown (name and zone). No address, hours or phone exist in it, so none is shown.
  */
@@ -39,7 +38,7 @@ export function SiteFooter(props: { title: string; timeZone: string; isDemo: boo
     <footer className={`${s.siteFooter} ${s.avFoot}`}>
       <div className={`${s.container} ${s.avFootTop}`}>
         <div className={s.avFootBrand}>
-          <FacilityLogo title={props.title} place="foot" tone="white" />
+          <img className={s.avFootLogo} src={brandLogoOnDark} alt="Avenue" />
           {(city || zone) && <p>{[city, zone ? `Kitchen time ${zone}` : ''].filter(Boolean).join(' · ')}</p>}
           {contact && <button type="button" className={s.avFootLink} onClick={() => props.onGo('support')}>Message Flavors</button>}
         </div>
@@ -53,7 +52,6 @@ export function SiteFooter(props: { title: string; timeZone: string; isDemo: boo
       <div className={s.container}>
         <div className={s.avFootBase}>
           <span>© {new Date().getFullYear()} B Street HQ</span>
-          <span className={s.avFootPowered} data-testid="powered-by">Powered by <img className={s.footAvenue} src={brandLogoOnDark} alt="Avenue" /></span>
         </div>
       </div>
     </footer>

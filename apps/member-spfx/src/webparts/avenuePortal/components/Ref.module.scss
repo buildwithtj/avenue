@@ -943,10 +943,8 @@ $ico-sh: 0 10px 20px rgba(8, 24, 30, .28), 0 2px 4px rgba(8, 24, 30, .2), inset 
 /* Phone: the page head stacks in a column, so the 280px flex-basis became a 280px height (blank gap above Check in). */
 [data-size='phone'] .head-copy { flex: 0 0 auto; }
 /* 1.15.3 facility wordmark in place of the eyebrow text: 20 px tall (18 on phone), no side dots (the mark has its own). */
-.eyebrow.page-eyebrow.page-logo::before, .eyebrow.page-eyebrow.page-logo::after { display: none; }
 .site-logo { display: block; flex: none; height: 28px; width: auto; max-width: 100%; color: #0f4c5c; }
 [data-size='phone'] .site-logo { height: 26px; }
-.eyebrow.page-eyebrow.page-logo { padding: 0; margin: 0; gap: 0; }
 /* 1.15.7 smaller page titles everywhere (PageHead h1 and the pages that render .pageTitle themselves): 22 px phone, 26 px wider. */
 .greeting-row h1, [data-size='phone'] .greeting-row h1 { font-size: 26px !important; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; margin: 6px 0 4px !important; }
 [data-size='phone'] .greeting-row h1 { font-size: 22px !important; }
@@ -1103,7 +1101,6 @@ $ds-press: transform .14s cubic-bezier(.22, 1, .36, 1), background-color .14s, b
 .facility-logo { display: block; flex: none; }
 .facility-logo[data-place='side'] { width: 100%; }
 .facility-logo[data-place='head'] { width: 196px; }
-.facility-logo[data-place='foot'] { width: 168px; } /* 1.17.33: footer, white wordmark on the dark band */
 .facility-logo[data-place='rail'] { width: 40px; margin: 0 auto; } /* 1.17.30: the F mark in the collapsed sidebar */
 .facility-logo[data-place='bar'] { width: 148px; } /* 1.17.27: alone in the bar now (no Avenue logo above it) */
 [data-size='mid'] .facility-logo[data-place='bar'] { width: 122px; } /* 768: the bar also carries five nav links; 148 pushed the avatar 10px off the edge */
@@ -1117,16 +1114,16 @@ $ds-press: transform .14s cubic-bezier(.22, 1, .36, 1), background-color .14s, b
    5.4:1 or more even over a white pixel. Phone adds a band at the top for the white logo. Type: title 52/60 desktop, 44/52 tablet,
    36/44 phone; the client's line 18/28 (at most 640 px), 17/26 phone. */
 [data-size='wide'] .hero { min-height: 0; height: 460px; }
-[data-size='mid'] .hero { height: 420px; }
-[data-size='phone'] .hero { min-height: 0; height: 520px; }
+[data-size='mid'] .hero { height: 380px; }
+[data-size='phone'] .hero { min-height: 0; height: 320px; } /* 1.17.34: compact; content under it shows on first load */
 .hero .hero-scrim { background: linear-gradient(90deg, rgba(15, 23, 28, .72) 0, rgba(15, 23, 28, .68) 50%, rgba(15, 23, 28, 0) 76%); -webkit-mask-image: none; mask-image: none; }
 [data-size='mid'] .hero .hero-scrim { background: linear-gradient(90deg, rgba(15, 23, 28, .72) 0, rgba(15, 23, 28, .68) 80%, rgba(15, 23, 28, .1) 100%); } /* the copy runs to 77 % of a 768 px photo */
-[data-size='phone'] .hero .hero-scrim { background: linear-gradient(180deg, rgba(15, 23, 28, .6) 0, rgba(15, 23, 28, .6) 40px, rgba(15, 23, 28, 0) 84px), linear-gradient(0deg, rgba(15, 23, 28, .82) 0, rgba(15, 23, 28, .68) 290px, rgba(15, 23, 28, 0) 370px); } /* 4 Dec: the hero paragraph is gone, so the text stack is about 100 px shorter: the greeting line now sits about 290 px from the bottom; the rest of the photo stays clear. Top band: the white bar logo. */
+[data-size='phone'] .hero .hero-scrim { background: linear-gradient(180deg, rgba(15, 23, 28, .6) 0, rgba(15, 23, 28, .6) 40px, rgba(15, 23, 28, 0) 84px), linear-gradient(0deg, rgba(15, 23, 28, .82) 0, rgba(15, 23, 28, .68) 240px, rgba(15, 23, 28, 0) 300px); } /* 4 Dec: the hero paragraph is gone, so the text stack is about 100 px shorter: the greeting line now sits about 290 px from the bottom; the rest of the photo stays clear. Top band: the white bar logo. */
 .hero .hero-copy h1, .hero .hero-copy p { text-shadow: 0 1px 12px rgba(0, 0, 0, .35); }
 .hero .hero-copy { gap: 16px; justify-content: flex-end; }
 [data-size='wide'] .hero .hero-copy { max-width: 736px; padding: 40px 48px 48px; }
 [data-size='mid'] .hero .hero-copy { max-width: 704px; padding: 32px 32px 40px; }
-[data-size='phone'] .hero .hero-copy { padding: 72px 16px 48px; gap: 12px; } /* the sheet's rounded edge covers the last 22 px */
+[data-size='phone'] .hero .hero-copy { padding: 64px 16px 40px; gap: 12px; } /* the sheet's rounded edge covers the last 22 px */
 .hero .hero-copy h1 { font-size: 52px; line-height: 60px; letter-spacing: -.015em; text-wrap: balance; }
 [data-size='mid'] .hero .hero-copy h1 { font-size: 44px; line-height: 52px; }
 [data-size='phone'] .hero .hero-copy h1 { font-size: 36px; line-height: 44px; letter-spacing: -.01em; text-shadow: 0 1px 12px rgba(0, 0, 0, .35); }

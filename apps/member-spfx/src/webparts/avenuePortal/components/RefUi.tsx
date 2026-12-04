@@ -82,11 +82,6 @@ export function FacilityLogo(props: { title: string; place: LogoPlace; tone?: 'c
   return <BrandLogo tone={props.tone} variant={props.variant} place={props.place} alt={props.decorative ? '' : props.title} />;
 }
 
-/** The facility name at the top of every page (and the Join page): the facility wordmark. */
-export function SiteEyebrow(props: { title: string }): React.ReactElement {
-  return <div className={`${r.eyebrow} ${r['page-eyebrow']} ${r['page-logo']}`}><FacilityLogo title={props.title} place="head" /></div>;
-}
-
 /** Page eyebrow: the facility name only (client 25 Nov 2026: "Flavors Culinary Hub", one line). */
 
 /** Page header block of the reference: gold-dash eyebrow, 27 px title with a gold full stop, grey sub line, primary action on the right. */
