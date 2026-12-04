@@ -1,12 +1,13 @@
 // What the profile drawer shows, as plain data (see docs/PROFILE_DRAWER_PLAN.md). Pure: no React, no fetching, no invented values.
 // Order is fixed: needs attention, at a glance, account destinations, getting started. A row is left out when its module is off or its data is unknown.
 
-import type { DocType, IMyDocumentSubmission, IMyFlag, IMyMembership, IMyRequest } from './contracts';
+import type { DocType, IMyDocumentSubmission, IMyFlag, IMyMembership, IMyRequest, IPlan } from './contracts';
 import { actionItems, hoursSummary } from './home';
 import { hoursUsed } from './booking';
 import { onboarding, requiredRows, requiredSummary, type IOnboarding } from './compliance';
 import { requiredTypesFor } from './onboardingDocs';
-import { dueInfo, monthlyCharge } from './payments';
+import { dueInfo, paymentEstimate } from './payments';
+import { memberPlan } from './plans';
 import { formatCents, isOverdue } from './billing';
 import type { TabKey } from '../webparts/avenuePortal/components/AvenuePortal';
 
@@ -35,6 +36,10 @@ export interface IProfileInput {
   balance: number | 'not-connected';
   /** Staff have answered the newest message of a conversation the member has not followed up (see support.ts). */
   replyWaiting?: boolean;
+  /** AvenuePlans rows (listPlans), so Next payment is the same estimate as Billing. */
+  plans?: IPlan[];
+  /** Facility switch DiscountCouponOn (100% coupon: estimate $0, as on Billing). */
+  discountOn?: boolean;
 }
 
 const MAX_ATTENTION = 3;
@@ -53,21 +58,23 @@ export function profileModel(i: IProfileInput): IProfileModel {
     .slice(0, MAX_ATTENTION)
     .map(a => ({ key: a.key, label: a.title, detail: a.consequence, tone: (a.kind === 'compliance-hold' || a.kind === 'document-expired') ? 'bad' : 'warn', target: a.target } as IProfileRow));
   if (i.on('billing') && i.membership && isOverdue(i.membership.paymentStatus)) {
-    attention.unshift({ key: 'payment-overdue', label: 'Payment overdue', detail: 'Bookings are paused until the payment is made.', tone: 'bad', target: 'billing' });
+    attention.unshift({ key: 'payment-overdue', label: 'Payment overdue', detail: 'Reservations are paused until the payment is made.', tone: 'bad', target: 'billing' });
     attention.splice(MAX_ATTENTION);
   }
 
   const glance: IGlance[] = [];
   const m: IMyMembership | undefined = i.membership;
+  const used: number = hoursUsed(i.requests, i.timeZone, i.now, m && m.hoursByPeriod);
+  const h = hoursSummary(used, m && m.monthlyHours);
   if (i.on('bookings') || i.on('billing')) {
-    const used: number = hoursUsed(i.requests, i.timeZone, i.now, m && m.hoursByPeriod);
-    const h = hoursSummary(used, m && m.monthlyHours);
     glance.push(h.allowance === undefined
       ? { key: 'hours', label: 'Hours this month', value: `${h.used} h`, note: 'Plan hours not set yet' }
       : { key: 'hours', label: 'Hours this month', value: h.over > 0 ? `${h.over} h over` : `${h.left} h left`, note: `${h.used} of ${h.allowance} h used`, tone: h.over > 0 ? 'bad' : 'ok' });
   }
   if (i.on('billing')) {
-    const c = monthlyCharge(m && (m.planName || m.planId), m && m.payMethod);
+    // Same estimate as Billing's Next payment: plan + extra hours x rate (+ card fee), minus the discount when it is on.
+    const plan: IPlan | undefined = memberPlan(m, i.plans || []);
+    const c = plan && plan.priceCents !== undefined ? paymentEstimate(plan.priceCents, plan.cardPriceCents, h.over, plan.extraHourRate, m && m.payMethod, i.discountOn === true) : undefined;
     const d = m && m.collectionDay !== undefined ? dueInfo(m.collectionDay, i.todayYmd) : undefined;
     // Payment day always comes from the membership record (CollectionDay), with or without a known price.
     const dueText: string | undefined = d ? `Due ${new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(`${d.dueYmd}T12:00:00Z`))}` : undefined;
@@ -90,9 +97,9 @@ export function profileModel(i: IProfileInput): IProfileModel {
   add('membership', { key: 'membership', label: 'Membership', detail: m && m.planName ? `${m.planName}${m.collectionDay !== undefined ? ` · payment day: the ${ord(m.collectionDay)}` : ''}` : undefined });
   add('documents', { key: 'documents', label: 'Documents', detail: `${reqN.current} of ${reqRows.length} current`, tone: docsNeed ? 'warn' : undefined });
   add('billing', { key: 'billing', label: 'Billing', detail: m && m.collectionDay !== undefined ? `Payment day: the ${ord(m.collectionDay)}` : 'Payment day not set yet' });
-  add('bookings', { key: 'bookings', label: 'My bookings', detail: next ? `Next: ${next}` : undefined });
+  add('bookings', { key: 'bookings', label: 'My reservations', detail: next ? `Next: ${next}` : undefined });
   add('checkin', { key: 'checkin', label: 'Check in' });
-  add('events', { key: 'events', label: 'Events', detail: 'Book the dining room for a private event' });
+  add('events', { key: 'events', label: 'Events', detail: 'Reserve the dining room for a private event' });
   add('storage', { key: 'storage', label: 'Storage', detail: 'Fridge, freezer and dry storage on request' });
   add('team', { key: 'team', label: 'My team', detail: 'Names for the wellness check' });
   const help: IProfileRow[] = [];

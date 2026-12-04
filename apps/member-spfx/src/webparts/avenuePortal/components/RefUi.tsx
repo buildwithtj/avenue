@@ -1,7 +1,7 @@
 import * as React from 'react';
 import r from './Ref.module.scss';
 import { Media } from './Media';
-import { homeImage, siteLogoDot, siteLogoRatio, siteLogoSans, siteLogoSerif, siteLogoViewBox } from '../assets';
+import { brandMarkF, facilityLogo, facilityLogoWhite, homeImage } from '../assets';
 
 // Reference console building blocks (markup lifted from https://culina-rust.vercel.app/; classes in Ref.module.scss).
 // Icons are the reference's own set (lucide, 24 grid, 2 px stroke), drawn inline so there is no icon font to load.
@@ -58,19 +58,28 @@ export function RefIcon(props: { name: string; size?: number }): React.ReactElem
 }
 
 export const shortSite = (t: string): string => t.split(' · ')[0].replace(/\s+Hyattsville$/i, '');
-/** The facility name at the top of every page. Flavors gets its [PROPOSED] wordmark (gen_logo.py); any other facility shows its name as text. */
-export function SiteEyebrow(props: { title: string }): React.ReactElement {
-  const name: string = shortSite(props.title);
-  if (!/^flavors\b/i.test(name)) { return <div className={`${r.eyebrow} ${r['page-eyebrow']}`}>{name}</div>; }
+/**
+ * THE Flavors logo (1.17.30): one component picks the artwork, never a CSS filter. `variant` wordmark = the full logo; mark = the square
+ * "F". `tone` color = for light backgrounds; white = for a photo or a dark band (the mark is mauve and reads on both, so it has no white twin).
+ * `place` sets the box width (Ref.module.scss .facility-logo).
+ */
+export type LogoPlace = 'side' | 'bar' | 'head' | 'rail' | 'foot';
+export function BrandLogo(props: { tone?: 'color' | 'white'; variant?: 'wordmark' | 'mark'; place: LogoPlace; alt?: string }): React.ReactElement {
+  const tone: 'color' | 'white' = props.tone || 'color';
+  const variant: 'wordmark' | 'mark' = props.variant || 'wordmark';
+  const src: string = variant === 'mark' ? brandMarkF : tone === 'white' ? facilityLogoWhite : facilityLogo;
   return (
-    <div className={`${r.eyebrow} ${r['page-eyebrow']} ${r['page-logo']}`}>
-      <svg className={r['site-logo']} viewBox={siteLogoViewBox} preserveAspectRatio="xMidYMid meet" style={{ aspectRatio: String(siteLogoRatio) }} role="img" aria-label={name} focusable="false">
-        <path d={siteLogoSerif} fill="currentColor" />
-        <circle cx={siteLogoDot.cx} cy={siteLogoDot.cy} r={siteLogoDot.r} fill="#C9A24D" />
-        <path d={siteLogoSans} fill="#33414d" />
-      </svg>
-    </div>
+    <span className={r['facility-logo']} data-place={props.place} data-variant={variant} data-tone={tone} data-testid="facility-logo">
+      <Media src={src} size={variant === 'mark' ? 'mark' : 'logo'} eager alt={props.alt} />
+    </span>
   );
+}
+
+/** The facility's logo: the client's own for Flavors, the name as text for any other facility. */
+export function FacilityLogo(props: { title: string; place: LogoPlace; tone?: 'color' | 'white'; variant?: 'wordmark' | 'mark'; decorative?: boolean }): React.ReactElement {
+  const name: string = shortSite(props.title);
+  if (!/^flavors\b/i.test(name)) { return <span className={r['facility-name']} data-place={props.place}>{name}</span>; }
+  return <BrandLogo tone={props.tone} variant={props.variant} place={props.place} alt={props.decorative ? '' : props.title} />;
 }
 
 /** Page eyebrow: the facility name only (client 25 Nov 2026: "Flavors Culinary Hub", one line). */
@@ -173,20 +182,18 @@ export function EmptyState(props: { icon?: string; title: string; sub?: string; 
 
 /** Home hero: the kitchen photo at the very top with the greeting and the primary action over a dark-to-clear scrim (white text on the scrim is AA).
  *  Fixed aspect ratio (no layout shift); the photo is the page's first paint so it loads eagerly. Same constant as HomeImageCard (assets: homeImage). */
-export function HomeHero(props: { facility: string; eyebrow: string; title: string; lede?: string; pill?: string; onBook?: () => void; children?: React.ReactNode }): React.ReactElement {
-  const ref = React.useRef<HTMLElement>(null);
-  // No scroll listener: the phone photo is pinned (CSS sticky) and never transforms while scrolling; --hero-p was written every frame and nothing used it.
+/** Home hero (3 Dec 2026, client wording): the greeting line, the page title, one line under it and the two actions, over the one photo. */
+export function HomeHero(props: { facility: string; greeting?: string; title: string; lede?: string; children?: React.ReactNode }): React.ReactElement {
+  // No scroll listener: the phone photo is pinned (CSS sticky) and never transforms while scrolling.
   return (
-    <section ref={ref} className={r.hero} aria-label={`Your kitchen at ${props.facility}`}>
+    <section className={r.hero} aria-label={`Your workspace at ${props.facility}`}>
       <Media src={homeImage} size="fill" tone="dark" eager alt={`The dining room at ${props.facility}`} />
       <div className={r['hero-blur']} aria-hidden="true" />
       <div className={r['hero-scrim']} aria-hidden="true" />
       <div className={r['hero-copy']}>
-        {props.pill && <span className={r['hero-pill']}><i aria-hidden="true" />{props.pill}</span>}
-        <div className={`${r.eyebrow} ${r['hero-eyebrow']}`}>{props.eyebrow}</div>
-        <h1>{props.title}<span aria-hidden="true">.</span></h1>
+        {props.greeting && <p className={r['hero-greet']} data-testid="home-greeting">{props.greeting}</p>}
+        <h1>{props.title}</h1>
         {props.lede && <p>{props.lede}</p>}
-        {props.onBook && <button type="button" className={r['hero-cta']} aria-label="Book kitchen time" onClick={props.onBook}><span className={r['cta-plus']} aria-hidden="true"><RefIcon name="plus" size={15} /></span>Book kitchen time</button>}
         {props.children}
       </div>
     </section>
@@ -212,7 +219,7 @@ export function QuickShortcuts(props: { items: { key: string; label: string; ico
 export function BookingProgress(props: { status?: string; live?: boolean; past?: boolean }): React.ReactElement {
   const st: string = props.status || 'Pending';
   if (st === 'Cancelled' || st === 'Declined') {
-    return <ol className={`${r.track} ${r['track-stop']}`} aria-label={`Booking ${st.toLowerCase()}`}><li data-s="stop"><i aria-hidden="true" /><span>{st}</span></li></ol>;
+    return <ol className={`${r.track} ${r['track-stop']}`} aria-label={`Reservation ${st.toLowerCase()}`}><li data-s="stop"><i aria-hidden="true" /><span>{st}</span></li></ol>;
   }
   const at: number = props.past ? 3 : props.live ? 2 : st === 'Approved' ? 1 : 0;
   return (

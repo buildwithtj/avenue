@@ -30,7 +30,7 @@ export function earlyEntryLine(b: IWindowBooking, f: IFacility): string {
 
 export function bookedTimeLine(b: IWindowBooking, f: IFacility): string {
   const mins: number = Math.round((Date.parse(b.endUtc) - Date.parse(b.startUtc)) / 60000);
-  return `Booked ${t(b.startUtc, f)} to ${t(b.endUtc, f)} (${durationText(mins * 60000)}).`;
+  return `Reserved ${t(b.startUtc, f)} to ${t(b.endUtc, f)} (${durationText(mins * 60000)}).`;
 }
 
 export function cleaningRule(f: IFacility): string {
@@ -48,7 +48,7 @@ export function timeLines(b: IWindowBooking, f: IFacility): { early: string; boo
 }
 
 /** One line about hours: cleaning and early entry never use hours. */
-export function hoursNote(_f?: IFacility): string { return 'Only booked time uses hours.'; }
+export function hoursNote(_f?: IFacility): string { return 'Only reserved time uses hours.'; }
 
 export function approvalNote(): string { return 'Flavors confirms by e-mail.'; }
 export function noPaymentNote(): string { return 'Nothing is charged now.'; }
@@ -57,10 +57,10 @@ export function cancellationNote(): string { return `Free cancel up to ${CANCEL_
 /** The full wording, shown only inside an expandable "More details". */
 export function detailLines(f: IFacility): string[] {
   return [
-    set(f.earlyEntryMinutes) ? `You can come in ${minutesText(f.earlyEntryMinutes)} before your start time. It is free and not counted as booked time.` : 'Your booked time starts when you arrive.',
-    set(f.cleanupMinutes) ? `You have ${minutesText(f.cleanupMinutes)} after your end time to clean. It is free and not counted as booked time.` : 'Please finish cleaning by your end time.',
-    'Only your booked time uses hours. Need longer than your booked time? Ask for more time.',
-    'Flavors reviews every request and confirms it by e-mail. Nothing is charged when you request a slot.',
+    set(f.earlyEntryMinutes) ? `You can come in ${minutesText(f.earlyEntryMinutes)} before your start time. It is free and not counted as reserved time.` : 'Your reserved time starts when you arrive.',
+    set(f.cleanupMinutes) ? `You have ${minutesText(f.cleanupMinutes)} after your end time to clean. It is free and not counted as reserved time.` : 'Please finish cleaning by your end time.',
+    'Only your reserved time uses hours. Need longer than your reserved time? Ask for more time.',
+    'Flavors reviews every request and confirms it by e-mail. Nothing is charged when you send a request.',
     `You can cancel free up to ${CANCEL_NOTICE_HOURS} hours before the start. Closer than that, message Flavors and they will help.`
   ];
 }
@@ -70,14 +70,14 @@ export function waitingText(): string { return 'Waiting for approval'; }
 
 // --- End-of-booking reminder (portal banner and e-mail) ---
 export function endReminderSubject(b: IWindowBooking, f: IFacility): string {
-  return `Your Flavors booking ends at ${t(b.endUtc, f)}`;
+  return `Your Flavors reservation ends at ${t(b.endUtc, f)}`;
 }
 
 /** E-mail body text (portal link added by the flow). Mirrors the flow spec exactly. */
 export function endReminderMessage(b: IWindowBooking, f: IFacility): string {
   const w = bookingWindows(b, f);
   const stay: string = set(f.cleanupMinutes) ? ` You can stay until ${t(w.cleanupEndsUtc, f)} for cleaning (not charged).` : '';
-  return `Your booking ends at ${t(b.endUtc, f)}. Please start cleaning now.${stay} Need more time? Extend.`;
+  return `Your reservation ends at ${t(b.endUtc, f)}. Please start cleaning now.${stay} Need more time? Extend.`;
 }
 
 /** In-page banner while inside the reminder window: "Time to clean up. Ends in 28 min. Extend." */
@@ -91,7 +91,7 @@ export function phaseLine(b: IWindowBooking, f: IFacility, nowMs: number): strin
   const up = (s: string): string => s ? s[0].toUpperCase() + s.slice(1) : s;
   switch (bookingPhase(b, f, nowMs)) {
     case 'upcoming': return up(startsInText(b, nowMs));
-    case 'entry-open': return `You can come in now. Booked time starts at ${t(b.startUtc, f)}.`;
+    case 'entry-open': return `You can come in now. Reserved time starts at ${t(b.startUtc, f)}.`;
     case 'in-progress': return `In the kitchen until ${t(b.endUtc, f)}.`;
     case 'ending-soon': return `${up(endsInText(b, nowMs))}. Time to clean up.`;
     case 'cleanup': return `Cleaning time. ${leaveByText(b, f)}.`;
@@ -130,7 +130,7 @@ export function conflictMessages(input: ISelectionInput, result: ISelectionResul
 
 /** All problems of a selection in our voice: conflict suggestions first, the other validation sentences unchanged. */
 export function selectionMessages(input: ISelectionInput, result: ISelectionResult): string[] {
-  const conflictTitles: string[] = result.unavailable.map(u => `${u.title} is booked until`);
+  const conflictTitles: string[] = result.unavailable.map(u => `${u.title} is reserved until`);
   const others: string[] = result.problems.filter(p => !conflictTitles.some(c => p.indexOf(c) === 0));
   return conflictMessages(input, result).concat(others);
 }

@@ -19,6 +19,7 @@ export function equipmentImage(equipmentId: string, category?: string): string |
 export const heroImage: string = DINING_ROOM;
 export const diningRoomImage: string = DINING_ROOM;
 
+export { MARK_LOGO as brandMarkF, MONOGRAM_ON_DARK as monogramOnDark, MONOGRAM_ON_LIGHT as monogramOnLight } from './markLogo.generated';
 export { LOGO_ON_DARK as brandLogoOnDark, LOGO_ON_LIGHT as brandLogoOnLight, LOGO_MARK as brandMark } from './brand.generated';
 
 /** The picture on the Home page. Swap the client's final image by changing ONLY this line (any data URI or URL). */
@@ -31,4 +32,9 @@ export function artPhoto(kind: string): string | undefined {
   return k === 'home' ? undefined : PHOTOS[k];
 }
 
-export { LOGO_VIEWBOX as siteLogoViewBox, LOGO_RATIO as siteLogoRatio, LOGO_SERIF as siteLogoSerif, LOGO_SANS as siteLogoSans, LOGO_DOT as siteLogoDot } from './logo.generated';
+
+import { CLIENT_LOGO_SVG } from './clientLogo.generated';
+/** The client's own logo (Flavors Culinary Hub, Hyattsville), supplied 3 Dec 2026. Shown at the top of the sidebar through Media. */
+export const facilityLogo: string = `data:image/svg+xml,${encodeURIComponent(CLIENT_LOGO_SVG)}`;
+/** Single-colour white variant (1.17.26). Only where the logo sits directly over a photo (the phone Home top bar over the hero). */
+export const facilityLogoWhite: string = `data:image/svg+xml,${encodeURIComponent(CLIENT_LOGO_SVG.replace(/fill="#[0-9a-f]+"/gi, 'fill="#fff"'))}`;

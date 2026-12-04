@@ -79,32 +79,68 @@ export function sentOutcome(request: IMyRequest | undefined): ISentOutcome {
   }
   switch (request.status) {
     case 'Approved':
-      return { state: 'approved', title: 'Approved. Your booking is confirmed.', detail: request.note || 'It is on the facility calendar.', final: true };
+      return { state: 'approved', title: 'Approved. Your reservation is confirmed.', detail: request.note || 'It is on the facility calendar.', final: true };
     case 'Pending':
-      return { state: 'waiting', title: 'Sent to Flavors for a decision.', detail: request.note || 'Flavors reviews every request that needs a decision. The result appears in My bookings.', final: true };
+      return { state: 'waiting', title: 'Sent to Flavors for a decision.', detail: request.note || 'Flavors reviews every request that needs a decision. The result appears in My reservations.', final: true };
     case 'Declined':
       return { state: 'declined', title: 'This request was not accepted.', detail: request.note || 'No reason was given.', final: true };
     case 'Cancelled':
     case 'No-show credited':
-      return { state: 'cancelled', title: 'This booking was cancelled.', detail: request.note || '', final: true };
+      return { state: 'cancelled', title: 'This reservation was cancelled.', detail: request.note || '', final: true };
     default:
       return { state: 'checking', title: 'Request sent.', detail: '', final: false };
   }
 }
 
+/** What a member reserves (client, 3 Dec 2026). "Whole kitchen" is no longer offered to members: it let one member hold the whole space. */
+export type ReservationKind = 'cook-station' | 'private-event' | 'client-tasting' | 'inspection';
+
+export interface IReservationType { kind: ReservationKind; title: string; mode: BookingMode; dining: boolean }
+/**
+ * The four reservation types, in the client's order and words.
+ * - Cook Station: the member builds a station from only the equipment they need (Space Kitchen).
+ * - Private Event: dining room and kitchen, the whole facility; nothing else can be booked then (BKG-17, Space Whole facility).
+ * - Client Tasting: [PROPOSED] the dining room (people count) plus the kitchen equipment picked as for a Cook Station, sent as Space Dining.
+ *   It does not block other members (Q-P1).
+ * - Annual Food Safety Inspection: [PROPOSED] kitchen equipment picked as for a Cook Station (Space Kitchen) (Q-P2).
+ */
+export const RESERVATION_TYPES: IReservationType[] = [
+  { kind: 'cook-station', title: 'Cook Station', mode: 'equipment', dining: false },
+  { kind: 'private-event', title: 'Private Event', mode: 'private-event', dining: false },
+  { kind: 'client-tasting', title: 'Client Tasting', mode: 'equipment', dining: true },
+  { kind: 'inspection', title: 'Annual Food Safety Inspection', mode: 'equipment', dining: false }
+];
+export function reservationType(kind: ReservationKind | undefined): IReservationType {
+  return RESERVATION_TYPES.filter(t => t.kind === kind)[0] || RESERVATION_TYPES[0];
+}
+
 /**
  * Turns a checked selection into the request. EquipmentIds keeps the ';'-joined form the live flows parse (toIntakeItem).
- * equipment -> Kitchen + chosen ids; whole-kitchen -> Kitchen + every kitchen unit id; dining -> Dining; private-event -> Whole facility, no ids.
- * `resolvedUnitIds` comes from validateSelection; `kitchenUnitIds` is every bookable kitchen unit (cooking + prep).
+ * Cook Station / Inspection -> Kitchen + chosen ids; Client Tasting -> Dining + people + chosen ids; Private Event -> Whole facility, no ids.
+ * `resolvedUnitIds` comes from validateSelection.
  */
 export function selectionToRequest(
-  sel: { mode: BookingMode; facilityId: string; resolvedUnitIds: string[]; kitchenUnitIds: string[]; peopleCount?: number; startUtc: string; endUtc: string }
+  sel: { kind: ReservationKind; facilityId: string; resolvedUnitIds: string[]; peopleCount?: number; startUtc: string; endUtc: string }
 ): IBookingRequestInput {
-  const base = { facilityId: sel.facilityId, startUtc: sel.startUtc, endUtc: sel.endUtc };
-  switch (sel.mode) {
-    case 'equipment': return { ...base, space: 'Kitchen', equipmentIds: sel.resolvedUnitIds };
-    case 'whole-kitchen': return { ...base, space: 'Kitchen', equipmentIds: sel.kitchenUnitIds };
-    case 'dining': return { ...base, space: 'Dining', equipmentIds: [], peopleCount: sel.peopleCount };
-    default: return { ...base, space: 'Whole facility', equipmentIds: [] };
-  }
+  const t: IReservationType = reservationType(sel.kind);
+  const base = { facilityId: sel.facilityId, startUtc: sel.startUtc, endUtc: sel.endUtc, reservationType: t.title };
+  if (t.mode === 'private-event') { return { ...base, space: 'Whole facility', equipmentIds: [] }; }
+  if (t.dining) { return { ...base, space: 'Dining', equipmentIds: sel.resolvedUnitIds, peopleCount: sel.peopleCount }; }
+  return { ...base, space: 'Kitchen', equipmentIds: sel.resolvedUnitIds };
+}
+
+/** Picked equipment that an approved reservation already holds at the chosen time (from validateSelection's `unavailable`). */
+export function equipmentClash(unavailable: { unitId: string; title: string }[], pickedIds: string[]): { unitId: string; title: string }[] {
+  return unavailable.filter(u => pickedIds.indexOf(u.unitId) >= 0);
+}
+
+/**
+ * "Request assistance" (client, 3 Dec 2026): the reservation is sent anyway (every member request waits for Flavors) and this message
+ * goes to Flavors through Messages, so staff can ask the current holder about sharing. The other member is never named.
+ */
+export function assistanceMessage(p: { requestId: string; type: string; when: string; equipment: string[] }): { subject: string; body: string } {
+  return {
+    subject: 'Request assistance: shared equipment',
+    body: `I sent a ${p.type} reservation for ${p.when} (request ${p.requestId}). ${p.equipment.join(', ')} ${p.equipment.length === 1 ? 'is' : 'are'} already reserved for part of that time. Please check with the member who has ${p.equipment.length === 1 ? 'it' : 'them'} whether we can share.`
+  };
 }

@@ -260,7 +260,7 @@ export default function SectionChecklist(props: ISectionChecklistProps): React.R
             {props.sending ? <><WaveLoader />Sending…</> : props.sendLabel || 'Send checklist'}
           </button>
         </div>
-        {!props.canSend && <p className={m.note}>Choose a booking above to send this checklist.</p>}
+        {!props.canSend && <p className={m.note}>Choose a reservation above to send this checklist.</p>}
       </div>
     </div>
   );

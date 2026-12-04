@@ -95,14 +95,14 @@
                         Wrap: =false
                         Height: =23
                         FillPortions: =0
-                        Width: =150
+                        Width: =170
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
             - apTitle:
                 Control: Label
                 Properties:
-                  Text: ="Approved bookings"
+                  Text: ="Approved reservations"
                   Size: =13
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(255,255,255,1)
@@ -128,7 +128,7 @@
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Normal
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -152,13 +152,13 @@
             - apNavBookings:
                 Control: Classic/Button
                 Properties:
-                  Text: ="Bookings"
+                  Text: ="Reservations"
                   OnSelect: =Navigate(Screen1)
                   Size: =10.5
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Semibold
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -173,7 +173,7 @@
                   PressedFill: =RGBA(255,255,255,0.2)
                   BorderThickness: =0
                   FillPortions: =0
-                  Width: =108
+                  Width: =141
                   Height: =36
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -188,7 +188,7 @@
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Normal
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -218,7 +218,7 @@
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Normal
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -248,7 +248,7 @@
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Normal
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -278,7 +278,7 @@
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Normal
                   DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(138,145,156,1)
+                  DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(255,255,255,0.8)
                   RadiusTopLeft: =18
@@ -435,7 +435,7 @@
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Normal
                               DisabledFill: =RGBA(229,231,235,1)
-                              DisabledColor: =RGBA(138,145,156,1)
+                              DisabledColor: =RGBA(91,99,112,1)
                               DisabledBorderColor: =RGBA(229,231,235,1)
                               HoverColor: =RGBA(15,76,92,1)
                               RadiusTopLeft: =0
@@ -515,7 +515,7 @@
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Semibold
                               DisabledFill: =RGBA(229,231,235,1)
-                              DisabledColor: =RGBA(138,145,156,1)
+                              DisabledColor: =RGBA(91,99,112,1)
                               DisabledBorderColor: =RGBA(229,231,235,1)
                               HoverColor: =RGBA(15,76,92,1)
                               RadiusTopLeft: =0
@@ -595,7 +595,7 @@
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Normal
                               DisabledFill: =RGBA(229,231,235,1)
-                              DisabledColor: =RGBA(138,145,156,1)
+                              DisabledColor: =RGBA(91,99,112,1)
                               DisabledBorderColor: =RGBA(229,231,235,1)
                               HoverColor: =RGBA(15,76,92,1)
                               RadiusTopLeft: =0
@@ -639,8 +639,8 @@
                   LayoutAlignItems: =LayoutAlignItems.Stretch
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
-                  FillPortions: =If(App.Width < 600, 42, 0)
-                  Width: =42
+                  FillPortions: =If(App.Width < 600, 67, 0)
+                  Width: =67
                   Height: =44
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -669,13 +669,13 @@
                         - apTabBook:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Book"
+                              Text: ="Reserve"
                               OnSelect: =Navigate(Screen9)
                               Size: =10.5
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Normal
                               DisabledFill: =RGBA(229,231,235,1)
-                              DisabledColor: =RGBA(138,145,156,1)
+                              DisabledColor: =RGBA(91,99,112,1)
                               DisabledBorderColor: =RGBA(229,231,235,1)
                               HoverColor: =RGBA(15,76,92,1)
                               RadiusTopLeft: =0
@@ -690,7 +690,7 @@
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
-                              Width: =42
+                              Width: =67
                               Height: =41
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
@@ -746,7 +746,7 @@
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
-                  Visible: =!(App.Width < 600)
+                  Visible: =App.Width >= 900
       - apTabLine:
           Control: Label
           Properties:
@@ -1089,7 +1089,7 @@
                               - apListFT:
                                   Control: Label
                                   Properties:
-                                    Text: =If(CountRows(Filter(AvenueBookings, Status.Value = "Approved")) = 0, "No approved bookings.", "That is everything approved.")
+                                    Text: =If(CountRows(Filter(AvenueBookings, Status.Value = "Approved")) = 0, "No approved reservations.", "That is everything approved.")
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -1186,7 +1186,7 @@
                                     Height: =21
                                     OnSelect: =Set(varApDetail, false)
                                     FillPortions: =0
-                                    Width: =100
+                                    Width: =116
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
@@ -1227,7 +1227,7 @@
                               - apEmptyT:
                                   Control: Label
                                   Properties:
-                                    Text: =If(CountRows(Filter(AvenueBookings, Status.Value = "Approved")) = 0, "No approved bookings.", "Select a booking to see the details.")
+                                    Text: =If(CountRows(Filter(AvenueBookings, Status.Value = "Approved")) = 0, "No approved reservations.", "Select a reservation to see the details.")
                                     Size: =11
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -1801,7 +1801,7 @@
                               - txtNote2:
                                   Control: Classic/TextInput
                                   Properties:
-                                    HintText: ="Note (recorded with the booking)"
+                                    HintText: ="Note (recorded with the reservation)"
                                     HoverFill: =RGBA(255,255,255,1)
                                     PressedFill: =RGBA(255,255,255,1)
                                     Default: =""
@@ -1848,14 +1848,14 @@
                                     - btnCancel:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Cancel booking (hours return)"
+                                          Text: ="Cancel reservation (hours return)"
                                           OnSelect: |-
                                             =Patch(AvenueBookings, galApproved.Selected, {Status: {Value: "Cancelled"}, DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: txtNote2.Text}); Reset(txtNote2); Refresh(AvenueBookings); Refresh(AvenueBookingRequests); Refresh(AvenueCalendar); Set(varApDetail, false); Notify("Cancelled. Hours are returned and the calendar entry is removed shortly.", NotificationType.Success)
                                           Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           FontWeight: =FontWeight.Semibold
                                           DisabledFill: =RGBA(229,231,235,1)
-                                          DisabledColor: =RGBA(138,145,156,1)
+                                          DisabledColor: =RGBA(91,99,112,1)
                                           DisabledBorderColor: =RGBA(229,231,235,1)
                                           HoverColor: =RGBA(155,44,44,1)
                                           RadiusTopLeft: =22
@@ -1871,7 +1871,7 @@
                                           BorderColor: =RGBA(155,44,44,1)
                                           BorderThickness: =1
                                           FillPortions: =0
-                                          Width: =284
+                                          Width: =318
                                           Height: =If(App.Width < 600, 44, 40)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
@@ -1882,12 +1882,12 @@
                                           Text: |-
                                             =If(!IsBlank(galApproved.Selected.CancelRequestedAt), "Cancel, keep hours", "No-show: credit hours back")
                                           OnSelect: |-
-                                            =If(!IsBlank(galApproved.Selected.CancelRequestedAt), If(IsBlank(Trim(txtNote2.Text)), Notify("Write the reason for the member in the note first.", NotificationType.Warning), IfError(Patch(AvenueBookings, galApproved.Selected, {Status: {Value: "Cancelled (hours kept)"}, CancelRequestedAt: Blank(), DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: Trim(txtNote2.Text)}); Reset(txtNote2); Set(varApDetail, false); Notify("Cancelled. The hours stay used.", NotificationType.Success), Notify("Could not update the booking.", NotificationType.Error))), Patch(AvenueBookings, galApproved.Selected, {Status: {Value: "No-show credited"}, DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: txtNote2.Text}); Reset(txtNote2); Set(varApDetail, false); Notify("No-show credited. Hours are returned.", NotificationType.Success))
+                                            =If(!IsBlank(galApproved.Selected.CancelRequestedAt), If(IsBlank(Trim(txtNote2.Text)), Notify("Write the reason for the member in the note first.", NotificationType.Warning), IfError(Patch(AvenueBookings, galApproved.Selected, {Status: {Value: "Cancelled (hours kept)"}, CancelRequestedAt: Blank(), DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: Trim(txtNote2.Text)}); Reset(txtNote2); Set(varApDetail, false); Notify("Cancelled. The hours stay used.", NotificationType.Success), Notify("Could not update the reservation.", NotificationType.Error))), Patch(AvenueBookings, galApproved.Selected, {Status: {Value: "No-show credited"}, DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: txtNote2.Text}); Reset(txtNote2); Set(varApDetail, false); Notify("No-show credited. Hours are returned.", NotificationType.Success))
                                           Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           FontWeight: =FontWeight.Semibold
                                           DisabledFill: =RGBA(229,231,235,1)
-                                          DisabledColor: =RGBA(138,145,156,1)
+                                          DisabledColor: =RGBA(91,99,112,1)
                                           DisabledBorderColor: =RGBA(229,231,235,1)
                                           HoverColor: =RGBA(15,76,92,1)
                                           RadiusTopLeft: =22
@@ -1911,14 +1911,14 @@
                                     - btnKeep:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Keep booking"
+                                          Text: ="Keep reservation"
                                           OnSelect: |-
-                                            =If(IsBlank(Trim(txtNote2.Text)), Notify("Write the reason for the member in the note first.", NotificationType.Warning), IfError(Patch(AvenueBookings, galApproved.Selected, {CancelRequestedAt: Blank(), OverlapNote: Trim(txtNote2.Text)}); Reset(txtNote2); Refresh(AvenueBookings); Refresh(AvenueBookingRequests); Refresh(AvenueCalendar); Notify("Booking kept. The member sees your note.", NotificationType.Success), Notify("Could not update the booking.", NotificationType.Error)))
+                                            =If(IsBlank(Trim(txtNote2.Text)), Notify("Write the reason for the member in the note first.", NotificationType.Warning), IfError(Patch(AvenueBookings, galApproved.Selected, {CancelRequestedAt: Blank(), OverlapNote: Trim(txtNote2.Text)}); Reset(txtNote2); Refresh(AvenueBookings); Refresh(AvenueBookingRequests); Refresh(AvenueCalendar); Notify("Reservation kept. The member sees your note.", NotificationType.Success), Notify("Could not update the reservation.", NotificationType.Error)))
                                           Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           FontWeight: =FontWeight.Semibold
                                           DisabledFill: =RGBA(229,231,235,1)
-                                          DisabledColor: =RGBA(138,145,156,1)
+                                          DisabledColor: =RGBA(91,99,112,1)
                                           DisabledBorderColor: =RGBA(229,231,235,1)
                                           HoverColor: =RGBA(31,31,31,1)
                                           RadiusTopLeft: =22
@@ -1933,7 +1933,7 @@
                                           PressedFill: =RGBA(179,141,60,1)
                                           BorderThickness: =0
                                           FillPortions: =0
-                                          Width: =141
+                                          Width: =175
                                           Height: =If(App.Width < 600, 44, 40)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
@@ -1993,7 +1993,7 @@
                                     - apAdjHelp:
                                         Control: Label
                                         Properties:
-                                          Text: ="When a member leaves earlier or later than booked, record the real departure (same day as the booked end, HH:MM in this device's time zone). The hours ledger then uses it instead of the booked end."
+                                          Text: ="When a member leaves earlier or later than reserved, record the real departure (same day as the reserved end, HH:MM in this device's time zone). The hours ledger then uses it instead of the reserved end."
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -2094,7 +2094,7 @@
                                                 Font: =Font.'Segoe UI'
                                                 FontWeight: =FontWeight.Semibold
                                                 DisabledFill: =RGBA(229,231,235,1)
-                                                DisabledColor: =RGBA(138,145,156,1)
+                                                DisabledColor: =RGBA(91,99,112,1)
                                                 DisabledBorderColor: =RGBA(229,231,235,1)
                                                 HoverColor: =RGBA(31,31,31,1)
                                                 RadiusTopLeft: =22
@@ -2120,7 +2120,7 @@
                                         Control: Label
                                         Properties:
                                           Text: |-
-                                            =If(!IsBlank(galApproved.Selected), If(!IsMatch(apAdjTime.Text, "([01][0-9]|2[0-3]):[0-5][0-9]"), "Enter the new departure as HH:MM.", IsBlank(Trim(apAdjWhy.Text)), "Write the reason for the change.", !(With({d: DateValue(With({tLocal: galApproved.Selected.EndUtc}, If(IsBlank(tLocal), "", Text(tLocal, "yyyy-mm-dd"))))}, DateAdd(With({tLocal: Coalesce(d, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(apAdjTime.Text, 2)) * 60 + Value(Right(apAdjTime.Text, 2)), TimeUnit.Minutes)) > galApproved.Selected.StartUtc), "The departure must be after the booking starts.", "Will be recorded as " & With({tLocal: With({d: DateValue(With({tLocal: galApproved.Selected.EndUtc}, If(IsBlank(tLocal), "", Text(tLocal, "yyyy-mm-dd"))))}, DateAdd(With({tLocal: Coalesce(d, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(apAdjTime.Text, 2)) * 60 + Value(Right(apAdjTime.Text, 2)), TimeUnit.Minutes))}, If(IsBlank(tLocal), "", Text(tLocal, "h:mm AM/PM"))) & " (booked end " & With({tLocal: galApproved.Selected.EndUtc}, If(IsBlank(tLocal), "", Text(tLocal, "h:mm AM/PM"))) & ")"), "") & If(!IsBlank(galApproved.Selected) && !IsBlank(galApproved.Selected.ActualEndUtc), "  ·  currently corrected to " & With({tLocal: galApproved.Selected.ActualEndUtc}, If(IsBlank(tLocal), "", Text(tLocal, "h:mm AM/PM"))), "")
+                                            =If(!IsBlank(galApproved.Selected), If(!IsMatch(apAdjTime.Text, "([01][0-9]|2[0-3]):[0-5][0-9]"), "Enter the new departure as HH:MM.", IsBlank(Trim(apAdjWhy.Text)), "Write the reason for the change.", !(With({d: DateValue(With({tLocal: galApproved.Selected.EndUtc}, If(IsBlank(tLocal), "", Text(tLocal, "yyyy-mm-dd"))))}, DateAdd(With({tLocal: Coalesce(d, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(apAdjTime.Text, 2)) * 60 + Value(Right(apAdjTime.Text, 2)), TimeUnit.Minutes)) > galApproved.Selected.StartUtc), "The departure must be after the reservation starts.", "Will be recorded as " & With({tLocal: With({d: DateValue(With({tLocal: galApproved.Selected.EndUtc}, If(IsBlank(tLocal), "", Text(tLocal, "yyyy-mm-dd"))))}, DateAdd(With({tLocal: Coalesce(d, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(apAdjTime.Text, 2)) * 60 + Value(Right(apAdjTime.Text, 2)), TimeUnit.Minutes))}, If(IsBlank(tLocal), "", Text(tLocal, "h:mm AM/PM"))) & " (reserved end " & With({tLocal: galApproved.Selected.EndUtc}, If(IsBlank(tLocal), "", Text(tLocal, "h:mm AM/PM"))) & ")"), "") & If(!IsBlank(galApproved.Selected) && !IsBlank(galApproved.Selected.ActualEndUtc), "  ·  currently corrected to " & With({tLocal: galApproved.Selected.ActualEndUtc}, If(IsBlank(tLocal), "", Text(tLocal, "h:mm AM/PM"))), "")
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -2171,7 +2171,7 @@
                                     - xStaffHead:
                                         Control: Label
                                         Properties:
-                                          Text: ="Extend this booking"
+                                          Text: ="Extend this reservation"
                                           Size: =12
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -2260,12 +2260,12 @@
                                               Properties:
                                                 Text: ="Extend now"
                                                 OnSelect: |-
-                                                  =With({e: With({d: DateValue(With({tLocal: galApproved.Selected.EndUtc}, If(IsBlank(tLocal), "", Text(tLocal, "yyyy-mm-dd"))))}, DateAdd(With({tLocal: Coalesce(d, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(xNewEnd.Text, 2)) * 60 + Value(Right(xNewEnd.Text, 2)), TimeUnit.Minutes)), b: galApproved.Selected}, Patch(AvenueBookings, b, {ExtensionTo: e, ExtensionRequestedAt: Now(), ExtensionRequestId: "staff-" & Text(GUID()), ExtensionConflict: If(CountRows(Filter(AvenueBookings, Status.Value = "Approved", BookingId <> b.BookingId, StartUtc < e, EndUtc > b.EndUtc)) > 0, "Extended by staff over an overlapping booking", "No other approved booking in the extra time"), ExtensionDecision: "Approved", ExtendedBy: User().Email, ExtendedAt: Now()}); Reset(xNewEnd); Notify("Extended. The calendar and hours update and the member is e-mailed within a minute.", NotificationType.Success))
+                                                  =With({e: With({d: DateValue(With({tLocal: galApproved.Selected.EndUtc}, If(IsBlank(tLocal), "", Text(tLocal, "yyyy-mm-dd"))))}, DateAdd(With({tLocal: Coalesce(d, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(xNewEnd.Text, 2)) * 60 + Value(Right(xNewEnd.Text, 2)), TimeUnit.Minutes)), b: galApproved.Selected}, Patch(AvenueBookings, b, {ExtensionTo: e, ExtensionRequestedAt: Now(), ExtensionRequestId: "staff-" & Text(GUID()), ExtensionConflict: If(CountRows(Filter(AvenueBookings, Status.Value = "Approved", BookingId <> b.BookingId, StartUtc < e, EndUtc > b.EndUtc)) > 0, "Extended by staff over an overlapping reservation", "No other approved reservation in the extra time"), ExtensionDecision: "Approved", ExtendedBy: User().Email, ExtendedAt: Now()}); Reset(xNewEnd); Notify("Extended. The calendar and hours update and the member is e-mailed within a minute.", NotificationType.Success))
                                                 Size: =10.5
                                                 Font: =Font.'Segoe UI'
                                                 FontWeight: =FontWeight.Semibold
                                                 DisabledFill: =RGBA(229,231,235,1)
-                                                DisabledColor: =RGBA(138,145,156,1)
+                                                DisabledColor: =RGBA(91,99,112,1)
                                                 DisabledBorderColor: =RGBA(229,231,235,1)
                                                 HoverColor: =RGBA(15,76,92,1)
                                                 RadiusTopLeft: =22
@@ -2292,7 +2292,7 @@
                                               Control: Label
                                               Properties:
                                                 Text: |-
-                                                  =If(!IsBlank(galApproved.Selected) && IsMatch(xNewEnd.Text, "([01][0-9]|2[0-3]):[0-5][0-9]") && With({d: DateValue(With({tLocal: galApproved.Selected.EndUtc}, If(IsBlank(tLocal), "", Text(tLocal, "yyyy-mm-dd"))))}, DateAdd(With({tLocal: Coalesce(d, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(xNewEnd.Text, 2)) * 60 + Value(Right(xNewEnd.Text, 2)), TimeUnit.Minutes)) > galApproved.Selected.EndUtc && galApproved.Selected.ExtensionDecision <> "Pending", With({e: With({d: DateValue(With({tLocal: galApproved.Selected.EndUtc}, If(IsBlank(tLocal), "", Text(tLocal, "yyyy-mm-dd"))))}, DateAdd(With({tLocal: Coalesce(d, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(xNewEnd.Text, 2)) * 60 + Value(Right(xNewEnd.Text, 2)), TimeUnit.Minutes)), b: galApproved.Selected}, With({n: CountRows(Filter(AvenueBookings, Status.Value = "Approved", BookingId <> b.BookingId, StartUtc < e, EndUtc > b.EndUtc))}, If(n = 0, "No other approved booking in the extra time.", n & " approved booking(s) overlap the extra time."))), If(IsBlank(galApproved.Selected), "", !IsMatch(xNewEnd.Text, "([01][0-9]|2[0-3]):[0-5][0-9]"), "Enter the new end as HH:MM.", With({d: DateValue(With({tLocal: galApproved.Selected.EndUtc}, If(IsBlank(tLocal), "", Text(tLocal, "yyyy-mm-dd"))))}, DateAdd(With({tLocal: Coalesce(d, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(xNewEnd.Text, 2)) * 60 + Value(Right(xNewEnd.Text, 2)), TimeUnit.Minutes)) <= galApproved.Selected.EndUtc, "The new end must be after the booked end.", "A member request for this booking is waiting: decide it above."))
+                                                  =If(!IsBlank(galApproved.Selected) && IsMatch(xNewEnd.Text, "([01][0-9]|2[0-3]):[0-5][0-9]") && With({d: DateValue(With({tLocal: galApproved.Selected.EndUtc}, If(IsBlank(tLocal), "", Text(tLocal, "yyyy-mm-dd"))))}, DateAdd(With({tLocal: Coalesce(d, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(xNewEnd.Text, 2)) * 60 + Value(Right(xNewEnd.Text, 2)), TimeUnit.Minutes)) > galApproved.Selected.EndUtc && galApproved.Selected.ExtensionDecision <> "Pending", With({e: With({d: DateValue(With({tLocal: galApproved.Selected.EndUtc}, If(IsBlank(tLocal), "", Text(tLocal, "yyyy-mm-dd"))))}, DateAdd(With({tLocal: Coalesce(d, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(xNewEnd.Text, 2)) * 60 + Value(Right(xNewEnd.Text, 2)), TimeUnit.Minutes)), b: galApproved.Selected}, With({n: CountRows(Filter(AvenueBookings, Status.Value = "Approved", BookingId <> b.BookingId, StartUtc < e, EndUtc > b.EndUtc))}, If(n = 0, "No other approved reservation in the extra time.", n & " approved reservation(s) overlap the extra time."))), If(IsBlank(galApproved.Selected), "", !IsMatch(xNewEnd.Text, "([01][0-9]|2[0-3]):[0-5][0-9]"), "Enter the new end as HH:MM.", With({d: DateValue(With({tLocal: galApproved.Selected.EndUtc}, If(IsBlank(tLocal), "", Text(tLocal, "yyyy-mm-dd"))))}, DateAdd(With({tLocal: Coalesce(d, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(xNewEnd.Text, 2)) * 60 + Value(Right(xNewEnd.Text, 2)), TimeUnit.Minutes)) <= galApproved.Selected.EndUtc, "The new end must be after the reserved end.", "A member request for this reservation is waiting: decide it above."))
                                                 Size: =9.5
                                                 Font: =Font.'Segoe UI'
                                                 Color: =RGBA(91,99,112,1)
@@ -2561,12 +2561,12 @@
                             Properties:
                               Text: ="Approve extra time"
                               OnSelect: |-
-                                =Patch(AvenueBookings, xGal.Selected, {ExtensionDecision: "Approved", ExtendedBy: User().Email, ExtendedAt: Now()}); Notify("Approved. The booking, calendar and hours update and the member is e-mailed within a minute.", NotificationType.Success)
+                                =Patch(AvenueBookings, xGal.Selected, {ExtensionDecision: "Approved", ExtendedBy: User().Email, ExtendedAt: Now()}); Notify("Approved. The reservation, calendar and hours update and the member is e-mailed within a minute.", NotificationType.Success)
                               Size: =10.5
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Semibold
                               DisabledFill: =RGBA(229,231,235,1)
-                              DisabledColor: =RGBA(138,145,156,1)
+                              DisabledColor: =RGBA(91,99,112,1)
                               DisabledBorderColor: =RGBA(229,231,235,1)
                               HoverColor: =RGBA(31,31,31,1)
                               RadiusTopLeft: =22
@@ -2597,7 +2597,7 @@
                               Font: =Font.'Segoe UI'
                               FontWeight: =FontWeight.Semibold
                               DisabledFill: =RGBA(229,231,235,1)
-                              DisabledColor: =RGBA(138,145,156,1)
+                              DisabledColor: =RGBA(91,99,112,1)
                               DisabledBorderColor: =RGBA(229,231,235,1)
                               HoverColor: =RGBA(155,44,44,1)
                               RadiusTopLeft: =22
@@ -2749,7 +2749,7 @@
                   - apBotTBookings:
                       Control: Label
                       Properties:
-                        Text: ="Bookings"
+                        Text: ="Reserve"
                         Size: =8.25
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(15,76,92,1)

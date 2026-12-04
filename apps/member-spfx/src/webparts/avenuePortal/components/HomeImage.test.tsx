@@ -11,26 +11,26 @@ beforeEach(() => { host = document.createElement('div'); document.body.appendChi
 afterEach(() => { act(() => root.unmount()); host.remove(); });
 
 describe('Home hero (v11)', () => {
-  it('puts the greeting, pill and primary action over the one configured photo, eager, with alt text and no layout-shift size', () => {
+  it('puts the greeting, the title, the line under it and the actions over the one configured photo, eager, with alt text (3 Dec 2026)', () => {
     let booked = 0;
-    act(() => { root.render(<HomeHero facility="Flavors" eyebrow="TUESDAY" title="Good morning, Tech" lede="Hello" pill="Open 24 hours" onBook={() => { booked += 1; }} />); });
+    act(() => { root.render(<HomeHero facility="Flavors" greeting="Good morning, Tech." title="Your Business. Your Workspace." lede="Hello"><button type="button" onClick={() => { booked += 1; }}>Make a Reservation</button></HomeHero>); });
     const img = host.querySelector('img') as HTMLImageElement;
     expect(img.getAttribute('src')).toBe(homeImage);
     expect(img.getAttribute('loading')).toBe('eager');
     expect(img.getAttribute('alt')).toBe('The dining room at Flavors');
     expect(img.parentElement!.getAttribute('data-m')).toBe('fill'); // the Media slot reserves the box (1.17.17)
-    expect(host.querySelector('h1')!.textContent).toBe('Good morning, Tech.');
-    expect(host.textContent).toContain('Open 24 hours');
-    act(() => { (host.querySelector('[aria-label="Book kitchen time"]') as HTMLButtonElement).click(); });
+    expect(host.querySelector('h1')!.textContent).toBe('Your Business. Your Workspace.');
+    expect(host.querySelector('[data-testid="home-greeting"]')!.textContent).toBe('Good morning, Tech.');
+    act(() => { (host.querySelector('button') as HTMLButtonElement).click(); });
     expect(booked).toBe(1);
   });
   it('keeps a dark slot when the photo fails and keeps the text', () => {
-    act(() => { root.render(<HomeHero facility="Flavors" eyebrow="X" title="Hi" />); });
+    act(() => { root.render(<HomeHero facility="Flavors" title="Hi" />); });
     act(() => { (host.querySelector('img') as HTMLImageElement).dispatchEvent(new Event('error')); });
     expect(host.querySelector('img')).toBeNull();
     const slot = host.querySelector('[data-m="fill"]') as HTMLElement;
     expect([slot.getAttribute('data-state'), slot.getAttribute('data-tone')]).toEqual(['failed', 'dark']);
-    expect(host.querySelector('h1')!.textContent).toBe('Hi.');
+    expect(host.querySelector('h1')!.textContent).toBe('Hi');
   });
   it('shortcuts are buttons with labels and a badge; none renders nothing', () => {
     let hit = '';

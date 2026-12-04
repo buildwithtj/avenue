@@ -127,7 +127,7 @@ describe('billing', () => {
   it('warns that bookings are paused when the payment is overdue, and says all paid when nothing is owed', async () => {
     await act(async () => { root.render(<BillingView isDemo={false} source={billingSource([inv({ status: 'paid', amountPaidCents: 82400 })], 'PastDue')} userEmail="a@b.co" timeZone="America/New_York" />); });
     await wait();
-    expect(host.querySelector('[role="alert"]')?.textContent).toContain('Bookings are paused until the payment is made');
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain('Reservations are paused until the payment is made');
     expect(host.textContent).toContain('All paid');
   });
 });

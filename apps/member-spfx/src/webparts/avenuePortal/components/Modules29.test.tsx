@@ -150,7 +150,7 @@ describe('Events: arrival and departure checklists', () => {
     expect(Array.from(host.querySelectorAll('button')).filter(b => /Arrival checklist|Departure checklist/.test(b.textContent || '')).length).toBe(2);
     await click(btn(host, /^Departure checklist$/));
     const sheet = document.body.textContent || '';
-    expect(sheet).toContain('E Renter pre-departure tasks');
+    expect(sheet).toContain('E Member pre-departure tasks');
     expect(sent.length).toBe(0);
     unmount();
   });

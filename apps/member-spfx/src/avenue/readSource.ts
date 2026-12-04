@@ -556,7 +556,7 @@ export class AvenueReadSource {
       throw new Error(problems.join(' '));
     }
     if (!REF_ID.test(booking.requestId) || !REF_ID.test(requestId)) {
-      throw new Error('Avenue: invalid booking id.');
+      throw new Error('Avenue: invalid reservation id.');
     }
     await writer.add(LISTS.requests, toExtendItem(this.facilityId, requestId, booking, newEndUtc));
   }
@@ -565,7 +565,7 @@ export class AvenueReadSource {
   public async submitCancel(bookingId: string, requestId: string, message?: string): Promise<void> {
     const writer: IIntakeWriter = this._requireWriter();
     if (!REF_ID.test(bookingId)) {
-      throw new Error('Avenue: invalid booking id.');
+      throw new Error('Avenue: invalid reservation id.');
     }
     await writer.add(LISTS.requests, toCancelItem(this.facilityId, requestId, bookingId, message));
   }

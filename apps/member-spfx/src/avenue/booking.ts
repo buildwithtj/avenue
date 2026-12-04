@@ -30,13 +30,13 @@ export function validateRequest(input: IBookingRequestInput, ctx: IRequestContex
   }
   const unknown: string[] = input.equipmentIds.filter(id => ctx.equipmentIds.indexOf(id) < 0);
   if (unknown.length > 0) {
-    errors.push('Some of the equipment you chose is not available to book.');
+    errors.push('Some of the equipment you chose is not available to reserve.');
   }
   if (input.space === 'Kitchen' && input.equipmentIds.length === 0) {
-    errors.push('Choose the equipment you need. Bookings are made by equipment.');
+    errors.push('Choose the equipment you need. Reservations are made by equipment.');
   }
   if (input.space === 'Whole facility' && input.equipmentIds.length > 0) {
-    errors.push('A private event books the whole facility, so no equipment is chosen.');
+    errors.push('A private event reserves the whole facility, so no equipment is chosen.');
   }
   if (input.space === 'Dining') {
     const people: number | undefined = input.peopleCount;
@@ -82,7 +82,7 @@ export function overlapHints(input: IBookingRequestInput, entries: ICalendarEntr
 /** The SharePoint item written to AvenueBookingRequests. There is deliberately no member identifier. */
 export function toIntakeItem(input: IBookingRequestInput, requestId: string): Record<string, unknown> {
   const item: Record<string, unknown> = {
-    Title: `${input.space} request`,
+    Title: `${input.reservationType || input.space} request`,
     FacilityId: input.facilityId,
     RequestId: requestId,
     Space: input.space,
@@ -160,10 +160,10 @@ export function validateExtension(booking: IMyRequest, newEndUtc: string, nowMs:
   const end: number = Date.parse(booking.endUtc);
   const next: number = Date.parse(newEndUtc);
   if (booking.status !== 'Approved') {
-    problems.push('Only an approved booking can be extended.');
+    problems.push('Only an approved reservation can be extended.');
   }
   if (end <= nowMs) {
-    problems.push('This booking has already ended.');
+    problems.push('This reservation has already ended.');
   }
   if (isNaN(next)) {
     problems.push('Choose a valid end time.');

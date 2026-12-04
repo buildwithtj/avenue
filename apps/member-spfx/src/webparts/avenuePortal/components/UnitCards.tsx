@@ -16,11 +16,11 @@ export function unitStatus(segs: ITimelineSegment[], tl: IDayTimeline, tz: strin
   const nowMin: number = (nowMs - Date.parse(tl.dayStartUtc)) / 60000;
   const isToday: boolean = nowMin >= 0 && nowMin < tl.totalMinutes;
   if (segs.length === 0) { return { free: true, text: 'Free all day' }; }
-  if (!isToday) { return { free: false, text: segs.length === 1 ? '1 booking' : `${segs.length} bookings`, sub: `${at(segs[0].startMin)} - ${at(segs[segs.length - 1].endMin)}` }; }
+  if (!isToday) { return { free: false, text: segs.length === 1 ? '1 reservation' : `${segs.length} reservations`, sub: `${at(segs[0].startMin)} - ${at(segs[segs.length - 1].endMin)}` }; }
   const cur: ITimelineSegment | undefined = segs.filter(x => x.startMin <= nowMin && nowMin < x.endMin)[0];
   if (cur) { return { free: false, text: `In use until ${at(cur.endMin)}`, sub: cur.label || undefined }; }
   const nxt: ITimelineSegment | undefined = segs.filter(x => x.startMin > nowMin)[0];
-  return nxt ? { free: true, text: 'Free now', sub: `Next booking ${at(nxt.startMin)}` } : { free: true, text: 'Free for the rest of today' };
+  return nxt ? { free: true, text: 'Free now', sub: `Next reservation ${at(nxt.startMin)}` } : { free: true, text: 'Free for the rest of today' };
 }
 
 /** Equipment as illustrated cards, grouped by category, each with a status line and a 24-hour strip. */
@@ -51,11 +51,11 @@ export function UnitCards(props: { timeline: IDayTimeline; units: IResource[]; t
                   <EquipmentArt unit={u} size="sm" />
                   <span className={s.scName}><strong>{u.title}</strong><em>{g.title}</em></span>
                   <span className={s.scState}><b><i aria-hidden="true" />{st.text}</b>{st.sub && <em>{st.sub}</em>}</span>
-                  <span className={s.scBar} role="img" aria-label={segs.length === 0 ? 'No bookings' : segs.map(x => `${localTime(minuteToUtc(tl, x.startMin), tz)} to ${localTime(minuteToUtc(tl, x.endMin), tz)}`).join(', ')}>
+                  <span className={s.scBar} role="img" aria-label={segs.length === 0 ? 'No reservations' : segs.map(x => `${localTime(minuteToUtc(tl, x.startMin), tz)} to ${localTime(minuteToUtc(tl, x.endMin), tz)}`).join(', ')}>
                     {segs.map((x, i) => <i key={i} style={{ left: `${(x.startMin / tl.totalMinutes) * 100}%`, width: `${((x.endMin - x.startMin) / tl.totalMinutes) * 100}%` }} />)}
                     {nowPct >= 0 && nowPct <= 100 && <b style={{ left: `${nowPct}%` }} />}
                   </span>
-                  {props.onPick && <button type="button" className={`${s.btn} ${st.free ? s.btnCitrus : ''}`} onClick={() => props.onPick && props.onPick(u.resourceId)}>Book</button>}
+                  {props.onPick && <button type="button" className={`${s.btn} ${st.free ? s.btnCitrus : ''}`} onClick={() => props.onPick && props.onPick(u.resourceId)}>Reserve</button>}
                 </li>
               );
             })}

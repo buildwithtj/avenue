@@ -2,7 +2,8 @@
 # While _REC is a dict, ctl() / nav() / write() record instead of emitting YAML; conv_write() then lays the recorded controls out
 # with the v2 builders. Every functional property (OnSelect, Items, Default, Visible, DisplayMode, ...) is copied unchanged; only layout and style change.
 _REC = None
-ROW_H = {'mUpcoming': 76}      # gallery rows that carry a date line and a time line
+ROW_H = {'mUpcoming': 76}
+SEL_BAR = {'supGal'}      # master lists that mark the open row like Requests (fill + left bar)      # gallery rows that carry a date line and a time line
 _gal = gal   # Data admin code in gen.py later reuses the name gal as a variable
 CONV_PFX = {'c', 'k', 'n', 'q', 'm', 'u', 'pay', 'sen', 'sup', 'ev', 'sto', 'app', 'per', 'rpt', 'ma', 'kos', 'fc', 'mc', 'ec', 'ob', 'hc'}
 HH = f'If({PHONE}, 44, 40)'
@@ -127,7 +128,7 @@ def conv_gal(r, galx=None):
             if kp.get('Visible'): e.props['Visible'] = kp['Visible']
             els.append(e)
         return _gal(g, p.get('Items', 'Blank()'), tsz, els, fill_sel=f'If(ThisItem.IsSelected, {TEALSEL}, {CLEAR})', onselect=p.get('OnSelect'), vis=p.get('Visible'))
-    isright = lambda k: _n(k.props.get('X'), 0) >= 0.55 * Wg
+    isright = lambda k: _n(k.props.get('X'), 0) >= 0.5 * Wg
     istile = lambda k: k.ctype == 'Label' and 'Fill' in k.props and 30 <= _n(k.props.get('Width'), 0) <= 140 and 30 <= _n(k.props.get('Height'), 0) <= 140
     texts = sorted([k for k in kids if k.ctype == 'Label' and not isright(k) and not istile(k)], key=lambda k: _n(k.props.get('Y'), 0))
     right = [k for k in kids if isright(k)]
@@ -190,6 +191,8 @@ def conv_gal(r, galx=None):
     if g in ROW_H: narrow = max(narrow, ROW_H[g])
     ts = f'If(@TN@, {int(narrow)}, {ROW_H.get(g, wide)})' if (texts or right) else str(tsz)
     sel = 'ThisItem.IsSelected'
+    if g in SEL_BAR:    # Requests' selected row: light teal fill + 4 px teal bar on the left (rqRowBar)
+        els.insert(0, El(g + 'RowBar', 'Label', {'Text': '""', 'X': 0, 'Y': 0, 'Width': 4, 'Height': 'Parent.TemplateHeight', 'Fill': INK, 'Visible': sel}))
     return _gal(g, p.get('Items', 'Blank()'), ts, els, fill_sel=f'If({sel}, {TEALSEL}, {CLEAR})', onselect=p.get('OnSelect'), vis=p.get('Visible'))
 
 
@@ -199,6 +202,8 @@ class _B:
 
 
 _RUNN = [0]
+GAL_COL_SCREENS = {'checklist'}      # screens whose columns come from their galleries (headings and empty lines stay with their list); the other multi-list screens were judged on screen as built (ponytail: extend after looking at them)
+_GC = [False]      # gallery-derived columns on; off only for the dry run that keeps the generated-name counter where the old layout left it (names of later screens stay unchanged)
 
 
 def _uid(px, tag):
@@ -218,14 +223,52 @@ def conv_tabs(px, tabrecs):
     for i, (r, on_) in enumerate(items):
         p = r.props; t = str(p.get('Text', '""'))
         lit = re.fullmatch(r'"([^"]*)"', t)
-        longest = lit.group(1) if lit else max(re.findall(r'"([^"]*)"', t) or ['Button'], key=len) + ' (99 open)'
+        cap0 = re.match(r'"([^"]*\()" & ', t)     # "All (" & <count> & ")": the caption is the first literal; later literals sit inside the count's filter
+        longest = lit.group(1) if lit else (cap0.group(1) + '999)' if cap0 else max(re.findall(r'"([^"]*)"', t) or ['Button'], key=len) + ' (99 open)')
         bw = tpx(longest, PT['btn'], True) + 24
         b = btn(r.name, lit.group(1) if lit else 'x', p['OnSelect'], kind='nav', h=41, vis=p.get('Visible'), style=dict(Fill=CLEAR, Color=f'If({on_}, {INK}, {SUBTLE})', HoverFill=PAGE, PressedFill=MUTEDTINT, HoverColor=INK,
                 FontWeight=f'If({on_}, FontWeight.Semibold, FontWeight.Normal)', RadiusTopLeft=0, RadiusTopRight=0, RadiusBottomLeft=0, RadiusBottomRight=0))
         if not lit: b.props['Text'] = t
         b.props['Width'] = bw
         tabs.append(box(f'{r.name}T', [b, El(f'{r.name}U', 'Label', _place({'Text': '""', 'Fill': f'If({on_}, {CITRUS}, {CLEAR})'}, h=3))], d='v', w=bw, h=44, vis=p.get('Visible')))
-    return rowcol(f'{px}InTabs', tabs, row_if='true', gap=8, items_row='Stretch')
+    # One row that wraps onto more lines when narrow. Height = number of wrapped lines x 44, from the row's own Width and the fixed tab widths.
+    # Never hug the children here: a row with LayoutAlignItems.Stretch sets the children's Height itself, so reading it back is a loop
+    # (Studio settled it at ~0 on Member admin and the whole tab row vanished, 2 Dec 2026).
+    name = f'{px}InTabs'
+    return box(name, tabs, d='h', gap=8, wrap=True, items='Start', h=tab_rows_h(name, [(t.name, t.props['Width'], t.props.get('Visible')) for t in tabs]))
+
+
+def tab_lines(ws, W, gap=8):
+    """Lines a left-to-right wrapping row of fixed widths ws needs at width W."""
+    n, x = 1, 0
+    for w in ws:
+        if x and x + gap + w > W: n, x = n + 1, w
+        else: x = x + gap + w if x else w
+    return n
+
+
+def tab_rows_h(name, tabs, gap=8, th=44):
+    """Height formula of a wrapping tab row: If(<name>.Width >= W1, 1 line, >= W2, 2 lines, ...); tabs with a Visible formula are switched on their own .Visible."""
+    opt = [n for n, _, v in tabs if v]
+    def f(off):
+        ws = [w for n, w, _ in tabs if n not in off]
+        if not ws: return '0'
+        cands = sorted({sum(ws[i:j]) + gap * (j - i - 1) for i in range(len(ws)) for j in range(i + 1, len(ws) + 1)})
+        steps = []
+        for k in range(1, len(ws)):
+            W = min(c for c in cands if tab_lines(ws, c, gap) <= k)
+            if not steps or W < steps[-1][0]: steps.append((W, k))
+        hk = lambda k: th * k + gap * (k - 1)
+        return 'If(' + ', '.join(f'{name}.Width >= {W}, {hk(k)}' for W, k in steps) + f', {hk(len(ws))})' if steps else str(th)
+    def tree(i, off):
+        if i == len(opt): return f(off)
+        return f'If({opt[i]}.Visible, {tree(i + 1, off)}, {tree(i + 1, off | {opt[i]})})'
+    return tree(0, frozenset())
+
+
+assert tab_lines([83, 125, 104], 400) == 1 and tab_lines([83, 125, 104], 250) == 2 and tab_lines([83, 125, 104], 100) == 3
+assert tab_rows_h('t', [('a', 100, None), ('b', 100, None)]) == 'If(t.Width >= 208, 44, 96)'
+assert tab_rows_h('t', [('a', 100, None), ('b', 100, 'x')]) == 'If(b.Visible, If(t.Width >= 208, 44, 96), 44)'
 
 
 def _colbox(px, kids, cond, portions):
@@ -260,7 +303,16 @@ def _section(px, blocks, ncols=None, frac=1.0):
     tiles = [b for b in rest if b.kind == 'k']                 # figure tiles span the page: one strip above the columns, never split into columns
     rest = [b for b in rest if b.kind != 'k']
     wide += tiles
-    ivs = sorted((b.x, b.x + b.w) for b in rest if b.w >= 300)
+    gl = sorted((b.x, b.x + b.w) for b in rest if b.kind == 'g' and b.w >= 300)
+    gal_cols = []       # columns derived from the galleries: each list owns the heading and empty line above/under it (checklist: Entry | Exit | Wellness)
+    for a, z in gl:
+        if gal_cols and a - gal_cols[-1][1] < 14: gal_cols[-1][1] = max(gal_cols[-1][1], z)
+        else: gal_cols.append([a, z])
+    if len(gal_cols) >= 2 and _GC[0]:
+        cut = min(min([t.y for t in rest if t.kind == 't' and 0 < g.y - t.y <= 45 and g.x - 1 <= t.x < g.x + g.w] + [g.y]) for g in rest if g.kind == 'g' and g.w >= 300)
+        wide += [b for b in rest if b.y < cut - 4]
+        rest = [b for b in rest if b.y >= cut - 4]
+    ivs = gal_cols if len(gal_cols) >= 2 and _GC[0] else sorted((b.x, b.x + b.w) for b in rest if b.w >= 300)
     cols = []
     for a, z in ivs:
         if cols and a - cols[-1][1] < 14: cols[-1][1] = max(cols[-1][1], z)
@@ -272,7 +324,7 @@ def _section(px, blocks, ncols=None, frac=1.0):
         return len(cols) - 1
     out = []
     NC = [ncols or max(1, len(cols))]
-    def stack(bs, name):
+    def stack(bs, name, nc=None):
         bs = sorted(bs, key=lambda b: (b.y, b.x))
         rows = []
         for b in bs:
@@ -297,7 +349,7 @@ def _section(px, blocks, ncols=None, frac=1.0):
                         if b.kind == 'i' and b.w < 300: e.props['Width'] = int(b.w); e.props['FillPortions'] = 0
                     kids.append(e); tot += 12
                 anyw = any(isinstance(k.name, str) and k.name.endswith('W') and k.ctype == 'GroupContainer@1.3.0' for k in kids)
-                els.append(rowcol(_uid(px, 'R'), kids, row_if=rcond(tot - 12, NC[0], frac), gap=12, items_row='End' if anyw else 'Center'))
+                els.append(rowcol(_uid(px, 'R'), kids, row_if=rcond(tot - 12, nc or NC[0], frac if nc is None else 1.0), gap=12, items_row='End' if anyw else 'Center'))
         return els
     colcond = {2: 'App.Width >= 900', 3: 'App.Width >= 1024'}
     if len(cols) <= 1:
@@ -306,13 +358,13 @@ def _section(px, blocks, ncols=None, frac=1.0):
         col_els = [stack([b for b in rest if colof(b) == i], f'c{i}') for i in range(len(cols))]
     top = [b for b in wide if not rest or b.y <= min(x.y for x in rest)]
     low = [b for b in wide if b not in top]
-    out += stack(top, 'top')
+    out += stack(top, 'top', 1)
     if len(cols) <= 1: out += col_els[0]
     else:
         cond = colcond[len(cols)]
         cs = [_colbox(px, ce, cond, 1) for ce in col_els if ce]
         out.append(rowcol(_uid(px, 'CR'), cs, row_if=cond, gap=24, items_row='Start'))
-    out += stack(low, 'low')
+    out += stack(low, 'low', 1)
     fill_tokens(out, 'App.Width < 600' if NC[0] == 1 else '(App.Width < 600 || (App.Width >= 900 && App.Width < 1024))')
     return out
 
@@ -390,29 +442,50 @@ def conv_write(fname, parts, info, pre=None, skip=(), subs=None, post=None, galx
     for b in final:
         if b.grp not in [g for g, _ in groups]: groups.append((b.grp, []))
         dict(groups)[b.grp].append(b)
-    body = list(pre or [])
-    if tabrecs: body.append(conv_tabs(px, tabrecs))
-    gb = dict(groups)
-    base = gb.get(None, [])
-    grouped = [b for g, bs in groups if g is not None for b in bs]
-    master = grouped and base and min(b.x for b in grouped) >= 600 and any(b.x < 600 and b.w >= 300 for b in base)
-    if master:      # master list (left) with the selected item's tab sections beside it (right)
-        left = [b for b in base if b.x < 600]
-        right = [b for b in base if b.x >= 600]
-        r_els = _section(px, right, 2, 0.67)
-        for g, bs in groups:
-            if g is None: continue
-            els = _section(px, bs, 2, 0.67)
-            if els: r_els.append(box(_uid(px, 'S'), els, d='v', gap=12, vis=g))
-        l_els = _section(px, left, 2, 0.33)
-        cond = 'App.Width >= 900'
-        body.append(rowcol(_uid(px, 'CR'), [_colbox(px, l_els, cond, 1), _colbox(px, [box(_uid(px, 'RB'), r_els, d='v', gap=12)], cond, 2)], row_if=cond, gap=24, items_row='Start'))
-    else:
-        for g, bs in groups:
-            els = _section(px, bs)
-            if not els: continue
-            if g is None: body += els
-            else: body.append(box(_uid(px, 'S'), els, d='v', gap=12, vis=g))
+    def lay(final, groups, move):
+        body = list(pre or [])
+        if tabrecs:     # the page heading row (shared controls drawn above the tabs) comes first, the tab row directly under it, then the content
+            ty = min(_n(r.props.get('Y'), 0) for r in tabrecs)
+            top = [b for b in final if b.grp is None and b.y < ty - 4]
+            if top and move:
+                body += _section(px, top)
+                for g, bs in groups: bs[:] = [b for b in bs if b not in top]
+                groups = [(g, bs) for g, bs in groups if bs]
+            body.append(conv_tabs(px, tabrecs))
+        gb = dict(groups)
+        base = gb.get(None, [])
+        grouped = [b for g, bs in groups if g is not None for b in bs]
+        master = grouped and base and min(b.x for b in grouped) >= 600 and any(b.x < 600 and b.w >= 300 for b in base)
+        if master:      # master list (left) with the selected item's tab sections beside it (right)
+            left = [b for b in base if b.x < 600]
+            right = [b for b in base if b.x >= 600]
+            r_els = _section(px, right, 2, 0.67)
+            for g, bs in groups:
+                if g is None: continue
+                els = _section(px, bs, 2, 0.67)
+                if els: r_els.append(box(_uid(px, 'S'), els, d='v', gap=12, vis=g))
+            l_els = _section(px, left, 2, 0.33)
+            cond = 'App.Width >= 900'
+            body.append(rowcol(_uid(px, 'CR'), [_colbox(px, l_els, cond, 1), _colbox(px, [box(_uid(px, 'RB'), r_els, d='v', gap=12)], cond, 2)], row_if=cond, gap=24, items_row='Start'))
+        else:
+            for g, bs in groups:
+                els = _section(px, bs)
+                if not els: continue
+                if g is None: body += els
+                else: body.append(box(_uid(px, 'S'), els, d='v', gap=12, vis=g))
+        return body
+
+    # The moved heading row changes how many generated names (_uid) this screen uses; the running counter is put back to where the old layout
+    # would have left it so every later screen keeps its names (byte-identical files). ponytail: dry run of the old layout, drop it once all screens are repasted.
+    import copy
+    c0 = _RUNN[0]
+    _GC[0] = False
+    lay(*copy.deepcopy((final, groups)), False)
+    _GC[0] = key in GAL_COL_SCREENS
+    c_old = _RUNN[0]; _RUNN[0] = c0
+    body = lay(final, groups, True)
+    _GC[0] = False
+    _RUNN[0] = c_old
     body += list(post or [])
     finish_v2(fname, key, px, screen, title, body, timers)
 
@@ -424,7 +497,7 @@ def finish_v2(fname, key, px, screen, title, body, timers=(), tms=None):
     tms = [ctl('tm_' + key.replace('-', '_'), 'Timer', tm)] + [ctl(r.name, 'Timer', r.props) for r in timers]
     root = shell_v2(px, screen, title, body)
     if TZ_MARK in root.yaml(0):
-        right = [txt(px + 'Tz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis='!(' + PHONE + ')')]
+        right = [txt(px + 'Tz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis=TZ_VIS)]
         root = shell_v2(px, screen, title, body, right=right)
     write_v2(fname, root, tms)
 
@@ -448,11 +521,12 @@ def apply_text_rules(recs):
 
 def rcond(min_w, ncols=1, frac=1.0):
     """Row-or-column condition from the standard App.Width breakpoints (600 / 900 / 1024) only: a row where the column is at least min_w wide at the lower end of the band."""
+    SAFE = 16      # margin: the width estimates are not exact (Members' Status/Plan/Day/Save row was 12 px too wide without it)
     def avail(w):
-        if w < 600: return w - 48
-        if w < 900: return w - 48
+        if w < 600: return w - 48 - SAFE
+        if w < 900: return w - 48 - SAFE
         n = ncols
-        return (w - 48 - 24 * (n - 1)) / n * frac if n > 1 else w - 48
+        return (w - 48 - 24 * (n - 1)) / n * frac - SAFE if n > 1 else w - 48 - SAFE
     bands = [(0, 390, 600), (600, 600, 900), (900, 900, 1024), (1024, 1024, None)]
     ok = [(lo, hi) for lo, w, hi in bands if avail(w) >= min_w]
     if len(ok) == 4: return 'true'

@@ -165,11 +165,11 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
   return (
     <div className={styles.stack}>
       {eligible.length === 0 ? (
-        <Empty>You have no approved booking today or in the next 24 hours, so there is no checklist to complete.</Empty>
+        <Empty>You have no approved reservation today or in the next 24 hours, so there is no checklist to complete.</Empty>
       ) : (
         <ModuleCard title="Checklist" icon="clipboard-check" focal ariaLabel="Checklist">
           <fieldset className={styles.fieldset}>
-            <legend className={styles.sectionLabel}>Which booking?</legend>
+            <legend className={styles.sectionLabel}>Which reservation?</legend>
             <div className={styles.spaceCards}>
               {eligible.map(b => {
                 const p = dateParts(b.startUtc, b.endUtc, tz);
@@ -197,11 +197,11 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
           {activeKind === 'Wellness' ? (
             bookingId
               ? <WellnessCheck key={bookingId} roster={data.data.roster} source={source} facilityId={facility.facilityId} timeZone={tz} bookingId={bookingId} questions={questions} onDone={() => { setKind('Entry'); data.reload(); }} />
-              : <Empty>Choose a booking first.</Empty>
+              : <Empty>Choose a reservation first.</Empty>
           ) : found.sent ? (
             <div aria-live="polite" aria-label="Checklist already sent">
               <ModuleRow avatar={<RefIcon name="check" size={16} />} tone="teal" title={`${activeKind} checklist already sent`}
-                sub={`Sent ${sentWhen(found.sent)} for ${chosen ? ((p) => `${p.weekday} ${p.month} ${p.day}, ${p.time}`)(dateParts(chosen.startUtc, chosen.endUtc, tz)) : 'this booking'}`}
+                sub={`Sent ${sentWhen(found.sent)} for ${chosen ? ((p) => `${p.weekday} ${p.month} ${p.day}, ${p.time}`)(dateParts(chosen.startUtc, chosen.endUtc, tz)) : 'this reservation'}`}
                 status={recordState(found.sent).state === 'recorded' ? 'Recorded' : 'Sent'} statusTone={recordState(found.sent).state === 'recorded' ? 'ok' : 'wait'} />
               {activeKind === 'Entry' && (
                 <div className={rx['modal-footer']} style={{ borderTop: 0, justifyContent: 'flex-start', paddingTop: 12 }}>
@@ -210,13 +210,13 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
               )}
             </div>
           ) : exitTooEarly && chosen ? (
-            <Empty>The exit checklist opens when this booking starts, at {dateParts(chosen.startUtc, chosen.endUtc, tz).time.split(' - ')[0]}.</Empty>
+            <Empty>The exit checklist opens when this reservation starts, at {dateParts(chosen.startUtc, chosen.endUtc, tz).time.split(' - ')[0]}.</Empty>
           ) : questions.length === 0 ? (
             <Empty>Flavors has not set up the {activeKind.toLowerCase()} checklist yet.</Empty>
           ) : (
             <>
               {canExtend && chosen && (extensionWaiting(chosen.extension)
-                ? <p className={rx['module-lede']} role="status">You asked for more time. Flavors will reply in My bookings.</p>
+                ? <p className={rx['module-lede']} role="status">You asked for more time. Flavors will reply in My reservations.</p>
                 : <div className={s.row} aria-label="Need more time?">
                     <span className={rx['module-lede']} style={{ flex: '1 1 200px', minWidth: 0, margin: 0 }}>Need more time? Ask Flavors to extend instead of leaving.</span>
                     <button type="button" className={s.btn} onClick={() => props.onExtend!(chosen.requestId)}>Extend</button>
