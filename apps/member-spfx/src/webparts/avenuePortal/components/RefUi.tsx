@@ -63,7 +63,7 @@ export const shortSite = (t: string): string => t.split(' · ')[0].replace(/\s+H
  * "F". `tone` color = for light backgrounds; white = for a photo or a dark band (the mark is mauve and reads on both, so it has no white twin).
  * `place` sets the box width (Ref.module.scss .facility-logo).
  */
-export type LogoPlace = 'side' | 'bar' | 'head' | 'rail' | 'splash';
+export type LogoPlace = 'side' | 'bar' | 'head' | 'rail';
 export function BrandLogo(props: { tone?: 'color' | 'white'; variant?: 'wordmark' | 'mark'; place: LogoPlace; alt?: string }): React.ReactElement {
   const tone: 'color' | 'white' = props.tone || 'color';
   const variant: 'wordmark' | 'mark' = props.variant || 'wordmark';

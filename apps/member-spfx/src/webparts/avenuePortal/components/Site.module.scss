@@ -1319,7 +1319,7 @@ $ink2d: #0B3A47;
 
 // ---- v2.8: own loader while the portal data loads ----
 .splash { position: fixed; inset: 0; z-index: 9999; background: $ink; display: grid; place-content: center; justify-items: center; gap: 26px;
-  > span { animation: fade .5s ease both; }
+  img { width: min(260px, 60vw); animation: fade .5s ease both; }
   i { display: block; width: 120px; height: 2px; background: rgba(255, 255, 255, .18); position: relative; overflow: hidden;
     &::after { content: ''; position: absolute; inset: 0; width: 40%; background: $citrus; animation: splashSweep 1.1s ease-in-out infinite; } } }
 @keyframes splashSweep { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
@@ -3416,12 +3416,10 @@ dl.pdDetails { padding: 0; }
 .nextRes { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 24px; background: #fff; border: 1px solid #e6ebee; border-radius: 16px; }
 .nextResText { min-width: 0; display: grid; gap: 4px; }
 .nextResText p { margin: 0; font-size: 16px; line-height: 24px; color: #14262e; }
-.nextResText .nextResCount { font-family: var(--av-heading-font); font-size: 36px; line-height: 44px; font-weight: 600; }
+.nextResText .nextResCount { font-family: var(--av-heading-font); font-size: 28px; line-height: 36px; font-weight: 600; }
 .nextResText .nextResWait { font-size: 13px; line-height: 20px; font-weight: 600; color: #8a5a00; }
 .nextResSide { display: flex; align-items: center; gap: 16px; flex: none; }
-.nextResMore { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 16px; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; color: #0f4c5c; }
-.nextResMore { font-size: 16px; line-height: 24px; font-weight: 600; }
-.nextResMore span { color: #14262e; }
+.nextResMore { font-family: var(--av-heading-font); font-size: 20px; line-height: 28px; font-weight: 600; color: #0f4c5c; }
 .site[data-size='phone'] .nextRes { grid-template-columns: minmax(0, 1fr); padding: 16px; }
 .site[data-size='phone'] .nextResSide { justify-content: space-between; }
 
@@ -3469,20 +3467,34 @@ dl.pdDetails { padding: 0; }
 .site .attn4 > div strong { font-size: 15px; line-height: 22px; }
 .site .attn4 .linkBtn { min-height: 44px; padding: 0 12px; border: 0; background: none; color: #0f4c5c; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; margin-left: auto; }
 .site[data-size='phone'] .attn4 > div { padding: 4px 4px 4px 12px; border-radius: 12px; }
+.pillars { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid #e6ebee; border-bottom: 1px solid #e6ebee; }
+.pillars > li { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px; border-left: 1px solid #e6ebee; }
+.pillars > li:first-child { border-left: 0; padding-left: 0; }
+.pillarIcon { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #e7f0f2; color: #0f4c5c; flex: none; }
+.pillars h2 { margin: 4px 0 0; font-family: var(--av-heading-font); font-size: 20px; line-height: 28px; font-weight: 600; color: #14262e; }
+.pillars p { margin: 0; min-width: 0; max-width: 100%; font-size: 15px; line-height: 22px; color: #3d4752; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.pillars p[data-state='ok'] { color: #1b6b45; font-weight: 600; }
+.pillars p[data-state='warn'] { color: #8a5a00; font-weight: 600; }
 .site .pillarLink { margin-top: 0; min-height: 44px; display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: #0f4c5c; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 @media (hover: hover) { .site .pillarLink:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.site:not([data-size='wide']) .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.site:not([data-size='wide']) .pillars > li { padding: 16px; border-left: 1px solid #e6ebee; }
+.site:not([data-size='wide']) .pillars > li:nth-child(odd) { border-left: 0; padding-left: 0; }
+.site:not([data-size='wide']) .pillars > li:nth-child(n + 3) { border-top: 1px solid #e6ebee; }
+.site[data-size='phone'] .pillars h2 { font-size: 17px; line-height: 24px; }
+.site[data-size='phone'] .pillars p { font-size: 14px; line-height: 20px; }
 .weekTiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 .weekTiles > li { min-width: 0; display: flex; }
-.site .weekTile { width: 100%; height: 104px; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 8px 4px; border: 1px solid #e6ebee; border-radius: 16px; background: #fff; color: #14262e; font: inherit; text-align: center; cursor: pointer; }
-.weekTile small { font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: .04em; color: #5b6370; }
-.weekTile b { font-family: var(--av-heading-font); font-size: 28px; line-height: 36px; font-weight: 600; }
-.weekTile span { margin-top: 2px; font-size: 13px; line-height: 20px; font-weight: 600; white-space: nowrap; }
+.site .weekTile { width: 100%; height: 84px; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 8px 4px; border: 1px solid #e6ebee; border-radius: 16px; background: #fff; color: #14262e; font: inherit; text-align: center; cursor: pointer; }
+.weekTile small { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .04em; color: #5b6370; }
+.weekTile b { font-family: var(--av-heading-font); font-size: 22px; line-height: 28px; font-weight: 600; }
+.weekTile span { margin-top: 2px; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
 .weekTile[data-state='free'] span { color: #1b6b45; }
 .weekTile[data-state='part'] span { color: #8a5a00; }
 .weekTile[data-state='busy'] span { color: #b3261e; }
 @media (hover: hover) { .site .weekTile:hover { border-color: #0f4c5c; } }
 .site .weekTile:active { transform: scale(.96); transition: transform 140ms; }
-.site[data-size='phone'] .weekTiles { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 76px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(-1 * var(--gut, 12px)); padding: 0 var(--gut, 12px) 4px; scroll-padding: 0 var(--gut, 12px); -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 40px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 40px), transparent 100%); } // faded ends, like the date strip
+.site[data-size='phone'] .weekTiles { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 68px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(-1 * var(--gut, 12px)); padding: 0 var(--gut, 12px) 4px; scroll-padding: 0 var(--gut, 12px); -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 40px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 40px), transparent 100%); } // faded ends, like the date strip
 .site[data-size='phone'] .weekTiles > li { scroll-snap-align: start; }
 
 /* ---- 1.17.27 Open calendar (client: "see what days/times are available"; developer, 4 Dec: replaces the Schedule). One week, a column
@@ -3528,14 +3540,45 @@ dl.pdDetails { padding: 0; }
 // reservations in the one card, each a block under a hairline. Facility resources: photo tiles, style A (photo fills the tile,
 // radius 16, title over a dark fade, tag bottom right; 200 px, 180 phone), three equal columns, a sideways strip on phone.
 // Compliance, plan and community: text on the page background with hairline rows, never boxes.
-.site .upList { display: block; padding: 0 24px; min-height: 104px; }
+.site .upList { display: block; padding: 0 24px; }
 .nextResRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 24px 0; border-top: 1px solid #e6ebee; }
 .nextResRow:first-child { border-top: 0; }
 .upList > .pillarLink { margin: 0 0 16px; }
 .site[data-size='phone'] .upList { padding: 0 16px; }
 .site[data-size='phone'] .nextResRow { padding: 16px 0; }
 .site[data-size='phone'] .nextResRow:first-child { grid-template-columns: minmax(0, 1fr); }
+.spaceTiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.spaceTiles > li { min-width: 0; }
+.site .spaceTile { width: 100%; height: 200px; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: #0f4c5c; color: #fff; text-align: left; cursor: pointer; font: inherit; transition: transform 140ms ease; }
+.site .spaceTile:active { transform: scale(.98); }
+.site .spaceTile:focus-visible { outline: 3px solid #c9a24d; outline-offset: 2px; }
+.spaceFade { background: linear-gradient(0deg, rgba(15, 23, 28, .82) 0, rgba(15, 23, 28, .6) 45%, rgba(15, 23, 28, 0) 75%); }
+.spaceText { align-self: end; display: grid; gap: 0; padding: 0 16px 16px; padding-right: 112px; }
+.spaceText b { font-family: var(--av-heading-font); font-size: 20px; line-height: 28px; font-weight: 600; color: #fff; }
+.spaceText small { font-size: 13px; line-height: 20px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spaceTag { align-self: end; justify-self: end; margin: 0 16px 16px 0; padding: 0 12px; height: 28px; display: inline-flex; align-items: center; border-radius: 999px; background: #fff; color: #14262e; font-size: 13px; line-height: 20px; font-weight: 600; white-space: nowrap; }
+.site[data-size='phone'] .spaceTiles { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 80%; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; scroll-padding: 0 16px; }
+.site[data-size='phone'] .spaceTiles > li { scroll-snap-align: start; }
+.site[data-size='phone'] .spaceTile { height: 180px; }
+.homeRows { list-style: none; margin: 0; padding: 0; border-top: 1px solid #e6ebee; }
+.homeRows > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 64px; padding: 8px 0; border-bottom: 1px solid #e6ebee; }
+.homeRowText { min-width: 0; display: grid; }
+.homeRowText b { font-size: 16px; line-height: 24px; font-weight: 600; color: #14262e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.homeRowText small { font-size: 13px; line-height: 20px; color: #5b6370; }
+.homeRowText small[data-state='warn'] { color: #8a5a00; font-weight: 600; }
 .site .homeSec .homeEmpty[data-state='ok'] { color: #1b6b45; font-weight: 600; }
+.homeLinks { display: inline-flex; gap: 16px; }
+.planBlock { display: grid; gap: 8px; }
+.planBlock p { margin: 0; }
+.planName { font-family: var(--av-heading-font); font-size: 28px; line-height: 36px; font-weight: 600; color: #14262e; }
+.planUsed { font-size: 16px; line-height: 24px; color: #14262e; }
+.planBar { height: 8px; border-radius: 999px; background: #e6ebee; overflow: hidden; }
+.planBar > i { display: block; height: 100%; border-radius: inherit; background: #0f4c5c; }
+.planBar[data-over] > i { background: #8a5a00; }
+.planFacts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; margin: 8px 0 0; }
+.planFacts dt { font-size: 13px; line-height: 20px; font-weight: 600; color: #5b6370; }
+.planFacts dd { margin: 0; font-size: 13px; line-height: 20px; color: #14262e; }
+.homeSecHeadRow + .homeRows, .homeSecHeadRow + .planBlock { margin-top: 8px; }
 
 /* ---- 1.17.29 tablet top bar (4 Dec audit: "Notices" cut at the edge, Check in unreachable at 768 px). The links scroll sideways under
    faded edges (padding keeps the first and last link clear of the fade at rest); More, outside the scroller and never cut, opens the

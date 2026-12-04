@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-04 — member portal 1.17.32.0 (built, NOT deployed, NOT pushed)
+- Home restored exactly to 1.17.29.0 (no hero paragraph, its sections, styles and tests, on the developer's word); the Avenue logo is back on the loading splash; the F mark stays in the collapsed sidebar and the inactive-member and duplicate-logo fixes stay.
+
 ## 2026-12-04 — member portal 1.17.31.0 (built, NOT deployed, NOT pushed)
 - Inactive member: Home shows short copy and actions (Message the Flavors team, View my past reservations, Billing, Notices); the shell and nav list only Home, My reservations (read-only), Open calendar (no Reserve), Notices, Messages, Billing, Policies; the Flavors logo renders once (page-head logo only in the wide layout, so no double logo at tablet width or on Join). Support flow has no membership check (flows/expressions.md spec, not seen live). 128 tests in `build` and `build:staging`. Not deployed: no TDDAdmin window reachable (Browser 1 automations@, Browser 2 developer@, Browser 3 Power Apps Studio). Q-R4 logged.
 

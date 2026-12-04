@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { installSmoothScrollX } from './smoothScrollX';
 import { installSmoothScroll, scrollMainTo } from './smoothScroll';
-import { brandLogoOnLight } from '../assets';
+import { brandLogoOnDark, brandLogoOnLight } from '../assets';
 import { MessageBar, MessageBarType } from '@fluentui/react';
 import styles from './AvenuePortal.module.scss';
 import s from './Site.module.scss';
@@ -40,7 +40,7 @@ import { SizeContext, anim, revealSelector, useContainerLayout, useReducedMotion
 import { initials } from '../../../avenue/ui-view';
 import { coveredBelow } from '../../../avenue/ui-helpers';
 import r from './Ref.module.scss';
-import { BrandLogo, FacilityLogo, PageHead, RefIcon, SiteEyebrow } from './RefUi';
+import { FacilityLogo, PageHead, RefIcon, SiteEyebrow } from './RefUi';
 import { acquireImmersive, releaseImmersive } from '../immersive';
 
 export interface IAvenuePortalProps {
@@ -646,7 +646,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
 
         {!source && <div className={s.container}><MessageBar>This page is not set up yet. Edit the web part and enter the facility ID.</MessageBar></div>}
         {source && portal.error && <div className={s.container}><MessageBar messageBarType={MessageBarType.error}>Avenue could not load the facility. {portal.error}</MessageBar></div>}
-        {source && !portal.error && !portal.data && <div className={s.splash} role="status" aria-label="Loading"><BrandLogo variant="mark" place="splash" /><i aria-hidden="true" /></div>}
+        {source && !portal.error && !portal.data && <div className={s.splash} role="status" aria-label="Loading Avenue"><img src={brandLogoOnDark} alt="Avenue" /><i aria-hidden="true" /></div>}
 
         {source && portal.data && showJoin && (
           <main className={`${s.main} ${r.content}`}>

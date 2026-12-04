@@ -69,7 +69,7 @@ describe('no "booking" anywhere a member can see', () => {
     }
     const hits: string[] = (seen.join('\n').match(/.{0,40}\bbook(ing|ings|ed|s)?\b.{0,40}/gi) || []).filter((x, i, a) => a.indexOf(x) === i);
     expect(hits).toEqual([]);
-  });
+  }, 30000); // walks every page; the 5 s default was too tight once Home was restored
 
   it('every string literal and JSX text in the shipped source', () => {
     const files: string[] = [];
