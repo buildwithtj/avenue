@@ -25,12 +25,12 @@ export function validateCheckIn(input: ICheckInInput, questions: IChecklistQuest
   const relevant: IChecklistQuestion[] = questions.filter(q => q.kind === input.kind);
   if (structuredKind(input.kind) && isStructured(relevant)) {
     const errors: string[] = validateStructured(input.kind, questions, { answers: input.answers, notes: input.notes || {}, values: input.values || {}, session: input.session || {} });
-    if (!/^[A-Za-z0-9_-]{1,80}$/.test(input.bookingId)) { errors.unshift('Choose one of your approved bookings.'); }
+    if (!/^[A-Za-z0-9_-]{1,80}$/.test(input.bookingId)) { errors.unshift('Choose one of your approved reservations.'); }
     return errors;
   }
   const errors: string[] = [];
   if (!/^[A-Za-z0-9_-]{1,80}$/.test(input.bookingId)) {
-    errors.push('Choose one of your approved bookings.');
+    errors.push('Choose one of your approved reservations.');
   }
   const name: string = (input.personName || '').trim();
   if (input.kind === 'Wellness' && (name.length < 2 || name.length > 80)) {

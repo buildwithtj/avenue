@@ -141,6 +141,6 @@ export function equipmentClash(unavailable: { unitId: string; title: string }[],
 export function assistanceMessage(p: { requestId: string; type: string; when: string; equipment: string[] }): { subject: string; body: string } {
   return {
     subject: 'Request assistance: shared equipment',
-    body: `I sent a ${p.type} reservation for ${p.when} (request ${p.requestId}). ${p.equipment.join(', ')} ${p.equipment.length === 1 ? 'is' : 'are'} already booked for part of that time. Please check with the member who has ${p.equipment.length === 1 ? 'it' : 'them'} whether we can share.`
+    body: `I sent a ${p.type} reservation for ${p.when} (request ${p.requestId}). ${p.equipment.join(', ')} ${p.equipment.length === 1 ? 'is' : 'are'} already reserved for part of that time. Please check with the member who has ${p.equipment.length === 1 ? 'it' : 'them'} whether we can share.`
   };
 }

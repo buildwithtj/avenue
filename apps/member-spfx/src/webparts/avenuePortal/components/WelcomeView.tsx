@@ -21,7 +21,7 @@ export function welcomeSteps(m: IMyMembership | undefined): { label: string; det
     { label: 'Payment received', detail: has ? 'Stripe confirmed your payment.' : 'Waiting for Stripe to confirm. Bank payments can take a few days.', done: has },
     { label: 'Portal access', detail: has ? 'You are signed in to Avenue.' : 'Opens once the payment is confirmed.', done: has },
     { label: 'Compliance documents', detail: active ? 'Done.' : 'Upload your permits and insurance next.', done: active },
-    { label: 'Approval by Flavors', detail: active ? 'Approved. You can book.' : 'Flavors reviews your account and documents.', done: active }
+    { label: 'Approval by Flavors', detail: active ? 'Approved. You can reserve.' : 'Flavors reviews your account and documents.', done: active }
   ];
 }
 

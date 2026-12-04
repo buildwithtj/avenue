@@ -93,14 +93,14 @@ export function actionItems(documents: IMyDocumentSubmission[], requests: IMyReq
       out.push({
         kind: 'document-expired', key: `doc-${d.submissionId}`, target: 'documents',
         title: `Your ${d.docType} expired on ${dayLabel(d.expiryDate)}`,
-        consequence: 'You cannot book kitchen time until a current one is on file. Only the Flavors owner can make an exception.',
+        consequence: 'You cannot make new reservations until a current one is on file. Only the Flavors owner can make an exception.',
         howTo: 'Upload the renewed document. Flavors will then verify it.'
       });
     } else if (d.expiryDate < soon) {
       out.push({
         kind: 'document-expiring', key: `doc-${d.submissionId}`, target: 'documents',
         title: `Your ${d.docType} expires on ${dayLabel(d.expiryDate)}`,
-        consequence: 'Once it expires you will not be able to book until it is renewed.',
+        consequence: 'Once it expires you will not be able to reserve until it is renewed.',
         howTo: 'Upload the renewal before then.'
       });
     }

@@ -19,10 +19,11 @@ type Screen = 'list' | 'topic' | 'subject' | 'chat';
 const STATUS_LABEL: Record<ThreadStatus, string> = { Open: 'Open', Answered: 'Answered', Closed: 'Closed', Archived: 'Archived', Uploading: 'Not sent' };
 const TOPIC_ICON: Record<string, string> = { Booking: 'calendar-days', Billing: 'credit-card', Documents: 'file-text', Equipment: 'cooking-pot', Other: 'message-square' };
 const topicIcon = (c: string): string => TOPIC_ICON[c] || 'sparkles';
-const topicLabel = (c: string): string => (c === 'Other' ? 'General' : c);
+// 'Booking' is the stored category value (flows read it); members see "Reservations".
+const topicLabel = (c: string): string => (c === 'Other' ? 'General' : c === 'Booking' ? 'Reservations' : c);
 /** Suggested subjects per topic: shortcuts for the subject field only; the member can write anything. */
 const SUGGEST: Record<string, string[]> = {
-  Booking: ['Change or cancel a booking', 'Question about my booking times', 'Equipment is not available'],
+  Booking: ['Change or cancel a reservation', 'Question about my reservation times', 'Equipment is not available'],
   Billing: ['Question about an invoice', 'Update my payment method', 'Extra hours on my bill'],
   Documents: ['Upload or renew a document', 'Is my document accepted?', 'A document shows as expired'],
   Equipment: ['Something is broken or missing', 'Cleaning or supplies', 'Question about an appliance'],

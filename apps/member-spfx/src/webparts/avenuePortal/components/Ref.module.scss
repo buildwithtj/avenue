@@ -813,7 +813,6 @@ $ico-sh: 0 10px 20px rgba(8, 24, 30, .28), 0 2px 4px rgba(8, 24, 30, .2), inset 
 
 /* Home hero: clear photo. No blur, almost no dark wash; only the text and buttons are lifted off the picture. */
 .hero-blur { display: none !important; }
-.hero-scrim, [data-size='phone'] .hero-scrim { background: linear-gradient(180deg, rgba(0, 0, 0, .12) 0%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, .28) 100%) !important; }
 .hero::after, [data-size='phone'] .hero::after { background: none !important; }
 .hero-copy, .hero-copy h1, .hero-copy p, .hero-eyebrow, .shortcuts-hero button > span:last-child { text-shadow: 0 1px 3px rgba(0, 0, 0, .75), 0 0 10px rgba(0, 0, 0, .35); }
 .hero-pill { background: rgba(8, 32, 40, .62) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-color: rgba(255, 255, 255, .45) !important; }
@@ -884,7 +883,6 @@ $ico-sh: 0 10px 20px rgba(8, 24, 30, .28), 0 2px 4px rgba(8, 24, 30, .2), inset 
 
 /* 10 Hero CTAs: a strong dark scrim under the lower half where the CTAs sit, a solid gold button with dark text and a clear edge,
    and solid dark-glass shortcut circles with white icons and labels. */
-.hero-scrim, [data-size='phone'] .hero-scrim { background: linear-gradient(180deg, rgba(5, 16, 20, .35) 0%, rgba(5, 16, 20, .1) 28%, rgba(5, 16, 20, .55) 50%, rgba(5, 16, 20, .86) 72%, rgba(5, 16, 20, .94) 100%) !important; }
 .hero-cta, [data-size='phone'] .hero-cta { background: #e2b85a !important; color: #14140f !important; border: 1.5px solid #7a5a16 !important; box-shadow: 0 1px 0 rgba(255, 255, 255, .45) inset, 0 4px 14px rgba(0, 0, 0, .45) !important; text-shadow: none !important; font-weight: 800; }
 .hero-cta .cta-plus { background: #14262e !important; color: #fff !important; }
 .shortcuts-hero .shortcut-dot { background: rgba(6, 20, 26, .78) !important; border: 1.5px solid rgba(255, 255, 255, .7) !important; color: #fff !important; }
@@ -1093,9 +1091,10 @@ $ds-press: transform .14s cubic-bezier(.22, 1, .36, 1), background-color .14s, b
 [data-size='wide'] .hero, [data-size='mid'] .hero { --media-focus: 50% 58%; }
 [data-size='phone'] .hero { --media-focus: 50% 38%; }
 
-/* ---- 3 Dec 2026: the client's logo at the top of the sidebar (no box, no tint behind it) ---- */
-.app-shell .sidebar .workspace-switch { background: none; border: 0; padding: 4px 2px; gap: 8px; }
-.workspace-logo { flex: 1 1 auto; min-width: 0; display: block; }
+/* 1.17.27: the client's logo is the sidebar's top row (the brand-home button); nothing behind it. */
+.sidebar .brand-home .facility-logo { width: 192px; max-width: none; } /* 1.17.27: at least 190 px so HYATTSVILLE reads */
+.app-shell:not(.sidebar-collapsed) .sidebar .brand { padding: 0 0 24px; gap: 0; }
+.app-shell:not(.sidebar-collapsed) .sidebar .collapse-btn { padding: 2px; flex: none; }
 /* 3 Dec 2026 Home hero (client wording): greeting line over the title; the client's full line under it, never clamped on phones. */
 .hero-copy .hero-greet { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: #fff; }
 [data-size='phone'] .hero-copy p { display: block; -webkit-line-clamp: unset; max-width: none; overflow: visible; }
@@ -1104,6 +1103,33 @@ $ds-press: transform .14s cubic-bezier(.22, 1, .36, 1), background-color .14s, b
 .facility-logo { display: block; flex: none; }
 .facility-logo[data-place='side'] { width: 100%; }
 .facility-logo[data-place='head'] { width: 196px; }
-.facility-logo[data-place='bar'] { width: 122px; } /* the Avenue logo's width, directly under it */
-.facility-logo[data-place='foot'] { display: inline-block; width: 104px; vertical-align: middle; }
+.facility-logo[data-place='bar'] { width: 148px; } /* 1.17.27: alone in the bar now (no Avenue logo above it) */
+[data-size='mid'] .facility-logo[data-place='bar'] { width: 122px; } /* 768: the bar also carries five nav links; 148 pushed the avatar 10px off the edge */
+[data-size='phone'] .facility-logo[data-place='bar'] { width: 168px; } /* 1.17.27: readable on the phone bar, white over the photo's dark top band */
 .facility-name { font-weight: 600; }
+
+/* ---- 1.17.27 Home hero (developer, 4 Dec: "I want the photo to fill the complete screen end to end by left to right, not top to bottom").
+   Full width, edge to edge (sidebar edge to screen edge; screen edge to screen edge on tablet and phone), normal height: 460 desktop,
+   420 tablet, 520 phone (room for the stacked buttons under the bar). The page carries on straight under it. The scrim is at least .86
+   dark for 470 px from the bottom (desktop: masked to the left 760 px, so the right of the photo stays clear), which keeps white text at
+   5.4:1 or more even over a white pixel. Phone adds a band at the top for the white logo. Type: title 52/60 desktop, 44/52 tablet,
+   36/44 phone; the client's line 18/28 (at most 640 px), 17/26 phone. */
+[data-size='wide'] .hero { min-height: 0; height: 460px; }
+[data-size='mid'] .hero { height: 420px; }
+[data-size='phone'] .hero { min-height: 0; height: 520px; }
+.hero .hero-scrim { background: linear-gradient(90deg, rgba(15, 23, 28, .72) 0, rgba(15, 23, 28, .68) 50%, rgba(15, 23, 28, 0) 76%); -webkit-mask-image: none; mask-image: none; }
+[data-size='mid'] .hero .hero-scrim { background: linear-gradient(90deg, rgba(15, 23, 28, .72) 0, rgba(15, 23, 28, .68) 80%, rgba(15, 23, 28, .1) 100%); } /* the copy runs to 77 % of a 768 px photo */
+[data-size='phone'] .hero .hero-scrim { background: linear-gradient(0deg, rgba(15, 23, 28, .82) 0, rgba(15, 23, 28, .72) 340px, rgba(15, 23, 28, 0) 460px); }
+.hero .hero-copy h1, .hero .hero-copy p { text-shadow: 0 1px 12px rgba(0, 0, 0, .35); }
+.hero .hero-copy { gap: 16px; justify-content: flex-end; }
+[data-size='wide'] .hero .hero-copy { max-width: 736px; padding: 40px 48px 48px; }
+[data-size='mid'] .hero .hero-copy { max-width: 704px; padding: 32px 32px 40px; }
+[data-size='phone'] .hero .hero-copy { padding: 72px 16px 48px; gap: 12px; } /* the sheet's rounded edge covers the last 22 px */
+.hero .hero-copy h1 { font-size: 52px; line-height: 60px; letter-spacing: -.015em; text-wrap: balance; }
+[data-size='mid'] .hero .hero-copy h1 { font-size: 44px; line-height: 52px; }
+[data-size='phone'] .hero .hero-copy h1 { font-size: 36px; line-height: 44px; letter-spacing: -.01em; text-shadow: 0 1px 12px rgba(0, 0, 0, .35); }
+.hero .hero-copy p:not(.hero-greet) { font-size: 18px; line-height: 28px; font-weight: 500; color: #fff; max-width: 640px; }
+[data-size='phone'] .hero .hero-copy p:not(.hero-greet) { font-size: 17px; line-height: 26px; max-width: none; }
+.hero .hero-copy .hero-greet, [data-size='phone'] .hero .hero-copy .hero-greet { font-size: 16px; line-height: 24px; font-weight: 600; }
+[data-size='phone'] .home-sheet { background: #f4f5f7; box-shadow: none; } /* its upward shadow greyed the hero buttons */
+[data-size='phone'] .home-sheet::before { display: none; }

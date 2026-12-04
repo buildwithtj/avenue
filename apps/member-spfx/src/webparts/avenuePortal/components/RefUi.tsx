@@ -63,7 +63,7 @@ export const shortSite = (t: string): string => t.split(' · ')[0].replace(/\s+H
  * (reserved box at the logo's ratio, nothing behind it). `place` sets the box width (Ref.module.scss .facility-logo). `white` is the
  * single-colour variant and is for a bar that sits directly over a photo only.
  */
-export function FacilityLogo(props: { title: string; place: 'side' | 'bar' | 'head' | 'foot'; white?: boolean; decorative?: boolean }): React.ReactElement {
+export function FacilityLogo(props: { title: string; place: 'side' | 'bar' | 'head'; white?: boolean; decorative?: boolean }): React.ReactElement {
   const name: string = shortSite(props.title);
   if (!/^flavors\b/i.test(name)) { return <span className={r['facility-name']} data-place={props.place}>{name}</span>; }
   return (
@@ -215,7 +215,7 @@ export function QuickShortcuts(props: { items: { key: string; label: string; ico
 export function BookingProgress(props: { status?: string; live?: boolean; past?: boolean }): React.ReactElement {
   const st: string = props.status || 'Pending';
   if (st === 'Cancelled' || st === 'Declined') {
-    return <ol className={`${r.track} ${r['track-stop']}`} aria-label={`Booking ${st.toLowerCase()}`}><li data-s="stop"><i aria-hidden="true" /><span>{st}</span></li></ol>;
+    return <ol className={`${r.track} ${r['track-stop']}`} aria-label={`Reservation ${st.toLowerCase()}`}><li data-s="stop"><i aria-hidden="true" /><span>{st}</span></li></ol>;
   }
   const at: number = props.past ? 3 : props.live ? 2 : st === 'Approved' ? 1 : 0;
   return (

@@ -10,7 +10,7 @@ export default function InactiveView(props: { facilityTitle: string }): React.Re
   return (
     <section className={s.inactive} aria-labelledby="inactive-title">
       <h1 id="inactive-title" className={s.pageTitle}>Your membership is not active</h1>
-      <p>You can no longer book or send requests at {props.facilityTitle}. Your earlier bookings are kept.</p>
+      <p>You can no longer make reservations or send requests at {props.facilityTitle}. Your earlier reservations are kept.</p>
       <p>If you think this is a mistake, or you want to start again, please contact the Flavors team at the facility.</p>
     </section>
   );

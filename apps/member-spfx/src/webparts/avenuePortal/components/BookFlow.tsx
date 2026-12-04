@@ -35,12 +35,14 @@ export interface IBookFlowProps {
   tables: IDiningTable[];
   onSent: () => void;
   userEmail?: string;
-  /** Equipment picked on the Schedule: starts the request with this piece ticked. */
+  /** Equipment picked elsewhere in the portal: starts the request with this piece ticked. */
   preselectUnit?: string;
   /** Reservation type chosen before opening (e.g. from Home). */
   preselectKind?: ReservationKind;
-  /** Day picked on Home's Open calendar (YYYY-MM-DD, device clock). */
+  /** Day picked on Home or the Open calendar (YYYY-MM-DD, device clock). */
   preselectDay?: string;
+  /** Start picked on the Open calendar: minutes after midnight of preselectDay, device clock. */
+  preselectStart?: number;
   /** Opens another portal tab ("How booking works" goes to Policies and help). */
   onNavigate?: (tab: 'policies') => void;
 }
@@ -93,9 +95,11 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   const mode: BookingMode = rt.mode;
   // Client sheet (19 Nov 2026): private events are booked as 4 / 6 / 8 / 12-hour packages, so the shortest is 4 hours (UI limit; further hours are extra).
   const bounds = mode === 'private-event' ? { ...baseBounds, min: Math.max(baseBounds.min, 240), max: Math.max(baseBounds.max, 240) } : baseBounds;
-  const [day, setDay] = React.useState<string>(props.preselectDay && props.preselectDay >= today ? props.preselectDay : today);
-  const [startMin, setStartMin] = React.useState<number | undefined>();
-  const [endMin, setEndMin] = React.useState<number | undefined>();
+  const preOk: boolean = !!props.preselectDay && props.preselectDay >= today;
+  const preStart: number | undefined = preOk ? props.preselectStart : undefined;
+  const [day, setDay] = React.useState<string>(preOk && props.preselectDay ? props.preselectDay : today);
+  const [startMin, setStartMin] = React.useState<number | undefined>(preStart);
+  const [endMin, setEndMin] = React.useState<number | undefined>(preStart === undefined ? undefined : preStart + Math.max(bounds.min, Math.min(120, bounds.max)));
   const [unitIds, setUnitIds] = React.useState<string[]>(pre && props.preselectUnit ? [props.preselectUnit] : []);
   const [prepCount, setPrepCount] = React.useState<number>(minPrep);
   const [people, setPeople] = React.useState<string>('');
@@ -167,7 +171,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   const [assist, setAssist] = React.useState<boolean>(false);
   const clashKey: string = clash.map(c => c.unitId).join('|');
   React.useEffect(() => { setAssist(false); }, [clashKey, startMin, endMin, day]);
-  const problems: string[] = result ? result.problems.filter(p => !clash.some(c => p.indexOf(`${c.title} is booked until`) === 0)) : [];
+  const problems: string[] = result ? result.problems.filter(p => !clash.some(c => p.indexOf(`${c.title} is reserved until`) === 0)) : [];
   if (rt.dining && !peopleOk) { problems.push(totalSeats !== undefined && peopleNum > totalSeats ? `The dining room seats ${totalSeats}.` : 'Enter how many people are coming.'); }
   const startUtc: string | undefined = timed && startMin !== undefined ? minuteToUtc(timeline, startMin) : undefined;
   const endUtc: string | undefined = timed && endMin !== undefined ? minuteToUtc(timeline, endMin) : undefined;
@@ -185,7 +189,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
     // Extra time added by THIS booking only: a member already over plan is not charged the month's earlier overage again here.
     const extraThis: number = Math.round((p.over - Math.max(0, used - planHours)) * 100) / 100;
     usage = {
-      uses: `This booking: ${hoursLabel(p.thisBooking)} · ${Math.round(used * 100) / 100} of ${planHours} plan hours used ${month}`, left: p.over > 0 ? undefined : `${hoursLabel(p.leftAfter)} left ${month} after this booking`,
+      uses: `This reservation: ${hoursLabel(p.thisBooking)} · ${Math.round(used * 100) / 100} of ${planHours} plan hours used ${month}`, left: p.over > 0 ? undefined : `${hoursLabel(p.leftAfter)} left ${month} after this reservation`,
       thisH: hoursLabel(p.thisBooking), usedOf: `${Math.round(used * 100) / 100} of ${hoursLabel(planHours)}`, leftAfter: p.over > 0 ? undefined : hoursLabel(p.leftAfter), month
     };
     if (extraThis > 0) {
@@ -316,11 +320,11 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   const clashNames: string = clash.map(c => c.title).join(', ');
   const clashPanel: React.ReactElement | undefined = clash.length === 0 ? undefined : (
     <div className={s.clash} role="status" data-testid="clash">
-      <p><strong>{clashNames} {clash.length === 1 ? 'is' : 'are'} already booked at this time.</strong>{assist ? ' Flavors will ask the member who has it about sharing, then confirm.' : ''}</p>
+      <p><strong>{clashNames} {clash.length === 1 ? 'is' : 'are'} already reserved at this time.</strong>{assist ? ' Flavors will ask the member who has it about sharing, then confirm.' : ''}</p>
       <div className={s.clashActs}>
-        <button type="button" className={s.btn} onClick={() => setClock('start')}>Pick another time</button>
-        <button type="button" className={s.btn} onClick={() => { capture(); setUnitIds(unitIds.filter(id => !clash.some(c => c.unitId === id))); }}>Pick other equipment</button>
-        <button type="button" className={`${s.btn} ${assist ? s.btnInk : ''}`} aria-pressed={assist} onClick={() => { buzz('tap'); setAssist(true); }}>{assist ? 'Assistance requested' : 'Request assistance'}</button>
+        <button type="button" className={s.btn} onClick={() => setClock('start')}>Pick Another Time</button>
+        <button type="button" className={s.btn} onClick={() => { capture(); setUnitIds(unitIds.filter(id => !clash.some(c => c.unitId === id))); }}>Pick Other Equipment</button>
+        <button type="button" className={`${s.btn} ${assist ? s.btnInk : ''}`} aria-pressed={assist} onClick={() => { buzz('tap'); setAssist(true); }}>{assist ? 'Assistance Requested' : 'Request Assistance'}</button>
       </div>
     </div>
   );
@@ -359,7 +363,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   let sheetFoot: React.ReactElement;
   if (sentId) {
     sheetBody = (
-      <section className={`${s.bk7Sent} ${outcome.state === 'approved' ? s.resultOk : outcome.state === 'declined' ? s.resultBad : ''}`} aria-live="polite" aria-label="Booking request result">
+      <section className={`${s.bk7Sent} ${outcome.state === 'approved' ? s.resultOk : outcome.state === 'declined' ? s.resultBad : ''}`} aria-live="polite" aria-label="Reservation request result">
         <SendMark state={outcome.state as MarkState} />
         <h3>{outcome.final ? outcome.title : 'Request sent. Flavors will confirm'}</h3>
         {outcome.detail && <p>{outcome.detail}</p>}
@@ -387,7 +391,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
             </header>
             <ol className={s.rvSteps} aria-label="Your time">
               <li><span className={s.rvLabel}>Entry</span><b>{hm(hasEarly ? win7.entryOpensUtc : startUtc)}</b></li>
-              <li><span className={s.rvLabel}>Booked</span><b>{bookedShort}</b></li>
+              <li><span className={s.rvLabel}>Reserved</span><b>{bookedShort}</b></li>
               <li><span className={s.rvLabel}>Clean-up</span><b>{hasClean ? `until ${hm(win7.cleanupEndsUtc)}` : `out by ${hm(endUtc)}`}</b>{hasClean && <em className={s.rvTag}>free</em>}</li>
             </ol>
           </>
@@ -406,14 +410,14 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
         {assist && clash.length > 0 && (
           <section className={s.rvSec} aria-label="Shared equipment" data-testid="review-assist">
             <h3 className={s.rvLabel}>Shared equipment</h3>
-            <p>{clash.map(c => c.title).join(', ')} {clash.length === 1 ? 'is' : 'are'} already booked for part of this time. Flavors will ask the member who has {clash.length === 1 ? 'it' : 'them'} about sharing, then confirm.</p>
+            <p>{clash.map(c => c.title).join(', ')} {clash.length === 1 ? 'is' : 'are'} already reserved for part of this time. Flavors will ask the member who has {clash.length === 1 ? 'it' : 'them'} about sharing, then confirm.</p>
           </section>
         )}
         {usage && (
           <section className={s.rvSec} aria-label="Plan hours" data-testid="review-hours">
             <h3 className={s.rvLabel}>Plan hours {usage.month}</h3>
             <dl className={s.rvFigs}>
-              <div><dt>This booking</dt><dd>{usage.thisH}</dd></div>
+              <div><dt>This reservation</dt><dd>{usage.thisH}</dd></div>
               <div><dt>Used</dt><dd>{usage.usedOf}</dd></div>
               {usage.leftAfter && <div><dt>Left after</dt><dd>{usage.leftAfter}</dd></div>}
             </dl>
@@ -480,7 +484,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
               <div className={s.bkHours}>
               <h2 className={s.bkLabel}>2 · Pick your time</h2>
               {zoneLine(startUtc || timeline.dayStartUtc)}
-              {!cal.ready ? <Skeleton label="Checking what is booked" height={120} />
+              {!cal.ready ? <Skeleton label="Checking what is reserved" height={120} />
                 : windows.length === 0 ? <p className={s.bfEmpty}>Nothing is free on this day for a {rt.title}. Try another day.</p> : (
                   <>
                     <div className={s.bkTimes}>
@@ -503,7 +507,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
                     </div>
                   </>
                 )}
-              {cal.failed && <p className={s.muted}>We could not check what is booked. You can still send a request; Flavors will check it.</p>}
+              {cal.failed && <p className={s.muted}>We could not check what is reserved. You can still send a request; Flavors will check it.</p>}
               </div>
             </div>
 
@@ -516,7 +520,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
               {mode === 'equipment' && (
                 <>
                   {size !== 'wide' && clashPanel}
-                  {!cal.ready ? <Skeleton label="Checking what is booked" shape="rows" /> : <EquipmentList unknown={cal.failed} resources={resources} busy={busy} timeline={timeline} tz={tz} picked={unitIds} startUtc={startUtc} endUtc={endUtc} startMin={startMin} endMin={endMin}
+                  {!cal.ready ? <Skeleton label="Checking what is reserved" shape="rows" /> : <EquipmentList unknown={cal.failed} resources={resources} busy={busy} timeline={timeline} tz={tz} picked={unitIds} startUtc={startUtc} endUtc={endUtc} startMin={startMin} endMin={endMin}
                     bars={size === 'wide'} formatMin={at12} lengthMin={lengthMin}
                     onToggle={(id, btn) => {
                       const on: boolean = unitIds.indexOf(id) >= 0;
@@ -526,7 +530,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
                     }}
                     moveTo={(id, until) => moveTo(until, id)} onMove={m => { buzz('success'); setStartMin(m); setEndMin(m + lengthMin); }} />}
                   <div className={s.bfPrep}>
-                    <EquipmentArt hint="Prep table" size="sm" /><div className={s.bkUnitText}><strong>Prep tables</strong><small className={s.prepCap}>Every booking includes at least {minPrep}</small></div>
+                    <EquipmentArt hint="Prep table" size="sm" /><div className={s.bkUnitText}><strong>Prep tables</strong><small className={s.prepCap}>Every reservation includes at least {minPrep}</small></div>
                     <div className={s.stepper} role="group" aria-label="Number of prep tables">
                       <button type="button" className={s.iconBtn} aria-label="Fewer prep tables" disabled={prepCount <= minPrep} onClick={() => setPrepCount(prepCount - 1)}>−</button>
                       <b aria-live="polite">{prepCount}</b>

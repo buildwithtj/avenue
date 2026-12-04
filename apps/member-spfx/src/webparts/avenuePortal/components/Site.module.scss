@@ -736,7 +736,7 @@ $mono: var(--av-font);
   .userChip { padding: 2px; }
   .bar { gap: 14px; }
   .link { white-space: nowrap; padding: 0 9px; }
-  .links { gap: 0; }
+  .links { gap: 0; min-width: 0; overflow-x: auto; scrollbar-width: none; } // 1.17.27: below ~760px the five links scroll inside the bar instead of pushing the avatar off the page
 }
 .link { white-space: nowrap; }
 
@@ -2149,13 +2149,13 @@ button, a, [role='button'], input, select, textarea, summary { touch-action: man
 .sheetBody { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 
 // ---- v14: modern buttons and a pill segmented control with a sliding thumb (central primitives: every page picks them up) ----
-.site .btn { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: #e4eef0; color: #0f4c5c; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: none; position: relative; overflow: hidden; transition: transform .14s cubic-bezier(.22, 1, .36, 1), background-color .14s, box-shadow .14s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.site .btn { min-height: 44px; padding: 0 20px; border: 1px solid #0f4c5c; border-radius: 999px; background: #fff; color: #0f4c5c; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: none; position: relative; overflow: hidden; transition: transform .14s cubic-bezier(.22, 1, .36, 1), background-color .14s, box-shadow .14s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .site .btn svg { width: 18px; height: 18px; flex: none; }
 .site .btn:disabled, .site .btn[aria-disabled='true'] { background: #eceef0; color: #5b6370; box-shadow: none; opacity: 1; cursor: not-allowed; }
 .site .btnCitrus { color: #fff; box-shadow: none; }
 // 1.17.12: !important because the teal primary fill above is !important; without it a disabled primary looked enabled.
 .btnCitrus:disabled, .site .btnCitrus:disabled { background: #cfd8dc !important; border-color: #cfd8dc !important; color: #4a5560 !important; box-shadow: none; }
-.site .dock .btn:not(.btnCitrus) { background: rgba(255, 255, 255, .14); color: #fff; }
+.site .dock .btn:not(.btnCitrus) { background: rgba(255, 255, 255, .14); color: #fff; border-color: rgba(255, 255, 255, .72); }
 .site .dock .btnCitrus { background: #c9a24d; color: #14262e; box-shadow: none; }
 .site .iconBtn { border: 0; background: #e4eef0; color: #0f4c5c; }
 @media (hover: hover) { .site .btn:hover:not(:disabled) { background: #d8e8ec; transform: translateY(-1px); } .site .btnCitrus:hover:not(:disabled) { box-shadow: none; transform: none; } }
@@ -2220,12 +2220,6 @@ button, a, [role='button'], input, select, textarea, summary { touch-action: man
 .site[data-size='phone'] { --gut: 12px; --tab-h: 56px; /* THE phone tab bar height without the safe area (1.17.15; was 100, bar drew 90) */ --spring: cubic-bezier(.22, 1.1, .36, 1); --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-drawer: cubic-bezier(.32, .72, 0, 1); overflow-x: clip; }
 
 // 1) Header: transparent over the hero, official logo (white over the photo, teal once solid, crossfade), no plate behind it.
-.logoStack { position: relative; display: block; width: 122px; height: 26px; }
-.logoStack .brandLogo { position: absolute; left: 0; top: 0; height: 26px !important; width: auto; max-width: none; transition: opacity .3s ease; }
-.logoStack .logoOnDark { opacity: 0; }
-// 1.17.26: phone only. At 768 (mid) the bar stays light over Home, so the white logo there was white on white.
-.site[data-size='phone'][data-hero='top'] .logoStack .logoOnLight { opacity: 0; }
-.site[data-size='phone'][data-hero='top'] .logoStack .logoOnDark { opacity: 1; }
 .site[data-size='phone'][data-hero='top'] .topbar .brand { background: none; border-radius: 0; padding: 0; }
 .site[data-size='phone'] .topbar .brand { padding: 0; }
 .site[data-size='phone'][data-hero='top'] .topbar .bell { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .38); color: #fff; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
@@ -2340,7 +2334,7 @@ button, a, [role='button'], input, select, textarea, summary { touch-action: man
 [data-size='phone'] .main, [data-size='phone'] .col { width: 100%; max-width: none; }
 [data-size='phone'] .container { padding-left: 12px; padding-right: 12px; }
 [data-size='phone'] .btn, [data-size='phone'] .btnCitrus { border-radius: 999px; }
-[data-size='phone'] .btn:not(.btnCitrus) { background: #e4eef0; }
+[data-size='phone'] .btn:not(.btnCitrus) { background: #fff; }
 
 // Reduced motion: no springs, no slides, no staged entrances.
 @media (prefers-reduced-motion: reduce) {
@@ -3406,16 +3400,16 @@ dl.pdDetails { padding: 0; }
 .site .footSlim .footMoreBtn { font-size: 13px; }
 .site[data-size='phone'] .footSlim .footRow { gap: 4px 12px; }
 .site[data-size='phone'] .footSlim .footCopy { flex: 1 1 100%; }
-.site[data-size='phone'] .footSite { display: none; } // 1.17.18: one line on phone (the facility name made it wrap to two at 440 px)
 .site[data-size='phone'] .footSlim .footLinks { margin-left: 0; width: 100%; justify-content: space-between; }
 
-// 3 Dec 2026 Home (client feedback): hero actions, Upcoming Reservations (one card), Open calendar (rows split by hairlines, no cards).
+// 3 Dec 2026 Home (client feedback): hero actions and Upcoming Reservations (one card).
 .heroActs { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
 .site .heroActs .btn.btnCitrus { background: #c9a24d !important; border-color: #c9a24d !important; color: #14262e !important; }
-.site .heroActs .btn.heroBtn2 { background: none; color: #fff; border: 1px solid rgba(255, 255, 255, .72); }
-@media (hover: hover) { .site .heroActs .btn.heroBtn2:hover { background: rgba(255, 255, 255, .12); } }
+.site .heroActs .btn.heroBtn2 { background: #fff; color: #14262e; border: 1px solid #fff; }
+@media (hover: hover) { .site .heroActs .btn.heroBtn2:hover:not(:disabled) { background: #e8eef0; } }
 .site[data-size='phone'] .heroActs { width: 100%; }
-.site[data-size='phone'] .heroActs .btn { flex: 1 1 0; min-width: 0; padding: 0 12px; white-space: nowrap; }
+.site[data-size='phone'] .heroActs { flex-direction: column; gap: 12px; }
+.site[data-size='phone'] .heroActs .btn { flex: none; width: 100%; min-height: 44px; padding: 0 16px; white-space: nowrap; } // 1.17.27: full width and stacked
 .homeSec { margin-top: 32px; min-width: 0; }
 .homeSecHead { margin: 0 0 12px; font-family: var(--av-heading-font); font-size: 20px; line-height: 28px; font-weight: 600; color: #14262e; }
 .site .homeSec .homeEmpty { padding: 0; font-size: 16px; line-height: 24px; }
@@ -3428,17 +3422,6 @@ dl.pdDetails { padding: 0; }
 .nextResMore { font-family: var(--av-heading-font); font-size: 20px; line-height: 28px; font-weight: 600; color: #0f4c5c; }
 .site[data-size='phone'] .nextRes { grid-template-columns: minmax(0, 1fr); padding: 16px; }
 .site[data-size='phone'] .nextResSide { justify-content: space-between; }
-.openCal { list-style: none; margin: 0; padding: 0; border-top: 1px solid #e6ebee; }
-.openCal li { border-bottom: 1px solid #e6ebee; }
-.site .openDay { width: 100%; min-height: 56px; display: grid; grid-template-columns: 120px minmax(0, 1fr) 16px; align-items: center; gap: 16px; padding: 8px 4px; border: 0; border-radius: 0; background: none; text-align: left; font: inherit; color: #14262e; cursor: pointer; }
-.openDay b { font-size: 16px; line-height: 24px; font-weight: 600; }
-.openDay span { min-width: 0; font-size: 16px; line-height: 24px; color: #5b6370; }
-.openDay svg { color: #5b6370; }
-.openDay[data-state='free'] span { color: #1b6b45; }
-.openDay[data-state='busy'] span { color: #b3261e; }
-@media (hover: hover) { .site .openDay:hover { background: #f4f7f8; } }
-.site[data-size='phone'] .openDay { grid-template-columns: 88px minmax(0, 1fr) 16px; gap: 12px; }
-.site[data-size='phone'] .openDay b, .site[data-size='phone'] .openDay span { font-size: 15px; line-height: 22px; }
 
 // 3 Dec 2026 Reservations: picked equipment someone already has. Text and three choices under a hairline, no box (it sits in the cart).
 .clash { margin: 12px 0; padding-top: 12px; border-top: 1px solid #e6ebee; }
@@ -3458,3 +3441,139 @@ dl.pdDetails { padding: 0; }
 // On tablet and phone the top bar carries the location logo, so the page-head copy would be a second one on the same screen.
 .site[data-size='phone'] .shellMark, .site[data-size='mid'] .shellMark { display: none; }
 [data-motion='reduce'] .facStack > * { transition: none; }
+
+// 1.17.27 (developer, 4 Dec: buttons "not clearly visible", Home "extremely small"). Secondary buttons are white with a 1px teal
+// edge (9.4:1 on white, 8.7:1 on the page) instead of the pale tonal fill that vanished on white cards; on the photo the secondary is
+// solid white with dark text (.heroBtn2 above). Home: Upcoming Reservations and This week in two equal columns on desktop,
+// stacked on tablet and phone; the empty state keeps the card's size.
+.homeGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 48px; align-items: start; }
+.site[data-size='wide'] .homeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.site .homeSec .homeEmpty { padding: 0; color: #14262e; }
+// 1.17.27 (developer, 4 Dec): the Avenue logo lives only here, small and muted after the copyright: "Powered by" and the logo,
+// read as "Powered by Avenue". One row on desktop and tablet; on phone the copy line, then the links.
+.footPowered { display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; padding-left: 12px; border-left: 1px solid #e6ebee; vertical-align: middle; white-space: nowrap; }
+.footAvenue { display: block; height: 18px; width: auto; }
+.nextResText .nextResLabel { margin: 0; font-family: var(--av-font); font-size: 13px; line-height: 20px; font-weight: 600; color: #5b6370; } // client's card label (3 Dec e-mail)
+
+// 1.17.27 Home below the photo (developer, 4 Dec), the "next page":
+// - the setup alert is one slim row with a text action, never a box;
+// - the client's line as four columns on the page background, split by hairlines (2 x 2 on tablet and phone): line icon, the client's
+//   phrase, one live status line, one link;
+// - Upcoming Reservations and This week in two equal columns on desktop; This week is seven day tiles shaped like the Reservations
+//   date strip (radius 16, white, 1px edge), availability in words; on phone the strip scrolls sideways inside its column.
+.site .attn4 { margin: 24px 0 0; }
+.site .attn4 > div { min-height: 52px; padding: 4px 4px 4px 12px; border-radius: 12px; gap: 12px; }
+.site .attn4 > div i { flex: none; }
+.site .attn4 > div strong { font-size: 15px; line-height: 22px; }
+.site .attn4 .linkBtn { min-height: 44px; padding: 0 12px; border: 0; background: none; color: #0f4c5c; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; margin-left: auto; }
+.site[data-size='phone'] .attn4 > div { padding: 4px 4px 4px 12px; border-radius: 12px; }
+.pillars { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid #e6ebee; border-bottom: 1px solid #e6ebee; }
+.pillars > li { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px; border-left: 1px solid #e6ebee; }
+.pillars > li:first-child { border-left: 0; padding-left: 0; }
+.pillarIcon { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #e7f0f2; color: #0f4c5c; flex: none; }
+.pillars h2 { margin: 4px 0 0; font-family: var(--av-heading-font); font-size: 20px; line-height: 28px; font-weight: 600; color: #14262e; }
+.pillars p { margin: 0; min-width: 0; max-width: 100%; font-size: 15px; line-height: 22px; color: #3d4752; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.pillars p[data-state='ok'] { color: #1b6b45; font-weight: 600; }
+.pillars p[data-state='warn'] { color: #8a5a00; font-weight: 600; }
+.site .pillarLink { margin-top: 0; min-height: 44px; display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: #0f4c5c; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+@media (hover: hover) { .site .pillarLink:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.site:not([data-size='wide']) .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.site:not([data-size='wide']) .pillars > li { padding: 16px; border-left: 1px solid #e6ebee; }
+.site:not([data-size='wide']) .pillars > li:nth-child(odd) { border-left: 0; padding-left: 0; }
+.site:not([data-size='wide']) .pillars > li:nth-child(n + 3) { border-top: 1px solid #e6ebee; }
+.site[data-size='phone'] .pillars h2 { font-size: 17px; line-height: 24px; }
+.site[data-size='phone'] .pillars p { font-size: 14px; line-height: 20px; }
+.weekTiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.weekTiles > li { min-width: 0; display: flex; }
+.site .weekTile { width: 100%; height: 84px; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 8px 4px; border: 1px solid #e6ebee; border-radius: 16px; background: #fff; color: #14262e; font: inherit; text-align: center; cursor: pointer; }
+.weekTile small { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .04em; color: #5b6370; }
+.weekTile b { font-family: var(--av-heading-font); font-size: 22px; line-height: 28px; font-weight: 600; }
+.weekTile span { margin-top: 2px; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
+.weekTile[data-state='free'] span { color: #1b6b45; }
+.weekTile[data-state='part'] span { color: #8a5a00; }
+.weekTile[data-state='busy'] span { color: #b3261e; }
+@media (hover: hover) { .site .weekTile:hover { border-color: #0f4c5c; } }
+.site .weekTile:active { transform: scale(.96); transition: transform 140ms; }
+.site[data-size='phone'] .weekTiles { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 68px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(-1 * var(--gut, 12px)); padding: 0 var(--gut, 12px) 4px; scroll-padding: 0 var(--gut, 12px); -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 40px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 40px), transparent 100%); } // faded ends, like the date strip
+.site[data-size='phone'] .weekTiles > li { scroll-snap-align: start; }
+
+/* ---- 1.17.27 Open calendar (client: "see what days/times are available"; developer, 4 Dec: replaces the Schedule). One week, a column
+   per day over 24 hours (28 px an hour); each window's height is its length (flex-grow = minutes), so nothing is positioned by hand.
+   Free is a clear white block with a green edge, busy and private events are grey, past is faint. Phone: date strip and a list. */
+.ocZone { margin: 0 0 16px; font-size: 14px; line-height: 20px; color: #3d4752; }
+.ocWeek { display: grid; grid-template-columns: 48px repeat(7, minmax(0, 1fr)); gap: 8px 8px; align-items: start; }
+.ocCorner { display: block; }
+.site .ocHead { min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 4px; border-radius: 12px; color: #14262e; }
+.ocHead small { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .04em; color: #5b6370; }
+.ocHead b { font-family: var(--av-heading-font); font-size: 20px; line-height: 28px; font-weight: 600; }
+.site .ocHead[data-today='on'] small, .site .ocHead[data-today='on'] b { color: #0f4c5c; }
+.site .ocHead[data-sel='on'] { background: #e7f0f2; }
+.ocAxis, .ocCol { height: 672px; display: flex; flex-direction: column; min-width: 0; }
+.ocAxis > span { flex: 1 1 0; min-height: 0; font-size: 12px; line-height: 16px; color: #5b6370; text-align: right; padding-right: 4px; transform: translateY(-8px); }
+.ocCol { gap: 2px; }
+.site .ocWin { flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 4px 8px; border: 1px solid #e6ebee; border-radius: 8px; background: #eef1f3; color: #3d4752; font: inherit; text-align: left; }
+.ocWin b { font-size: 12px; line-height: 16px; font-weight: 600; }
+.ocWin small { font-size: 12px; line-height: 16px; color: #8a5a00; }
+.site .ocWin[data-state='free'], .site .ocWin[data-state='part'] { background: #fff; border-color: #cfe3d7; border-left: 3px solid #1b6b45; color: #14262e; cursor: pointer; }
+.site .ocWin[data-state='part'] { border-left-color: #8a5a00; }
+.ocWin[data-state='free'] b { color: #1b6b45; }
+.site .ocWin[data-state='event'] { background: #e9e4f2; color: #4a3d6b; }
+.site .ocWin[data-state='past'] { background: repeating-linear-gradient(135deg, #f4f5f7 0 6px, #eceff1 6px 12px); border-color: transparent; }
+@media (hover: hover) { .site button.ocWin:hover { border-color: #0f4c5c; } }
+.site button.ocWin:active { transform: scale(.98); transition: transform 140ms; }
+.ocList { list-style: none; margin: 16px 0 0; padding: 0; }
+.ocList > li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; border-top: 1px solid #e6ebee; }
+.ocList > li:first-child { border-top: 0; }
+.ocDot { width: 12px; height: 12px; border-radius: 50%; background: #9aa3ab; }
+.ocList > li[data-state='free'] .ocDot { background: #1b6b45; }
+.ocList > li[data-state='part'] .ocDot { background: #c99a2e; }
+.ocList > li[data-state='event'] .ocDot { background: #6b5aa0; }
+.ocText { min-width: 0; display: flex; flex-direction: column; }
+.ocText b { font-size: 16px; line-height: 24px; font-weight: 600; color: #14262e; }
+.ocText small { font-size: 13px; line-height: 20px; color: #8a5a00; }
+.homeSecHeadRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 4px; }
+.homeSecHeadRow .homeSecHead { margin: 0; }
+
+// 1.17.27 Home filled out (developer, 4 Dec: "Home is still too short"; the client's four themes). Upcoming: up to three
+// reservations in the one card, each a block under a hairline. Facility resources: photo tiles, style A (photo fills the tile,
+// radius 16, title over a dark fade, tag bottom right; 200 px, 180 phone), three equal columns, a sideways strip on phone.
+// Compliance, plan and community: text on the page background with hairline rows, never boxes.
+.site .upList { display: block; padding: 0 24px; }
+.nextResRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 24px 0; border-top: 1px solid #e6ebee; }
+.nextResRow:first-child { border-top: 0; }
+.upList > .pillarLink { margin: 0 0 16px; }
+.site[data-size='phone'] .upList { padding: 0 16px; }
+.site[data-size='phone'] .nextResRow { padding: 16px 0; }
+.site[data-size='phone'] .nextResRow:first-child { grid-template-columns: minmax(0, 1fr); }
+.spaceTiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.spaceTiles > li { min-width: 0; }
+.site .spaceTile { width: 100%; height: 200px; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: #0f4c5c; color: #fff; text-align: left; cursor: pointer; font: inherit; transition: transform 140ms ease; }
+.site .spaceTile:active { transform: scale(.98); }
+.site .spaceTile:focus-visible { outline: 3px solid #c9a24d; outline-offset: 2px; }
+.spaceFade { background: linear-gradient(0deg, rgba(15, 23, 28, .82) 0, rgba(15, 23, 28, .6) 45%, rgba(15, 23, 28, 0) 75%); }
+.spaceText { align-self: end; display: grid; gap: 0; padding: 0 16px 16px; padding-right: 112px; }
+.spaceText b { font-family: var(--av-heading-font); font-size: 20px; line-height: 28px; font-weight: 600; color: #fff; }
+.spaceText small { font-size: 13px; line-height: 20px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spaceTag { align-self: end; justify-self: end; margin: 0 16px 16px 0; padding: 0 12px; height: 28px; display: inline-flex; align-items: center; border-radius: 999px; background: #fff; color: #14262e; font-size: 13px; line-height: 20px; font-weight: 600; white-space: nowrap; }
+.site[data-size='phone'] .spaceTiles { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 80%; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; scroll-padding: 0 16px; }
+.site[data-size='phone'] .spaceTiles > li { scroll-snap-align: start; }
+.site[data-size='phone'] .spaceTile { height: 180px; }
+.homeRows { list-style: none; margin: 0; padding: 0; border-top: 1px solid #e6ebee; }
+.homeRows > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 64px; padding: 8px 0; border-bottom: 1px solid #e6ebee; }
+.homeRowText { min-width: 0; display: grid; }
+.homeRowText b { font-size: 16px; line-height: 24px; font-weight: 600; color: #14262e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.homeRowText small { font-size: 13px; line-height: 20px; color: #5b6370; }
+.homeRowText small[data-state='warn'] { color: #8a5a00; font-weight: 600; }
+.site .homeSec .homeEmpty[data-state='ok'] { color: #1b6b45; font-weight: 600; }
+.homeLinks { display: inline-flex; gap: 16px; }
+.planBlock { display: grid; gap: 8px; }
+.planBlock p { margin: 0; }
+.planName { font-family: var(--av-heading-font); font-size: 28px; line-height: 36px; font-weight: 600; color: #14262e; }
+.planUsed { font-size: 16px; line-height: 24px; color: #14262e; }
+.planBar { height: 8px; border-radius: 999px; background: #e6ebee; overflow: hidden; }
+.planBar > i { display: block; height: 100%; border-radius: inherit; background: #0f4c5c; }
+.planBar[data-over] > i { background: #8a5a00; }
+.planFacts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; margin: 8px 0 0; }
+.planFacts dt { font-size: 13px; line-height: 20px; font-weight: 600; color: #5b6370; }
+.planFacts dd { margin: 0; font-size: 13px; line-height: 20px; color: #14262e; }
+.homeSecHeadRow + .homeRows, .homeSecHeadRow + .planBlock { margin-top: 8px; }

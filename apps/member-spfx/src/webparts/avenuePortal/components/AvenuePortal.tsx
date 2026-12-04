@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { installSmoothScrollX } from './smoothScrollX';
 import { installSmoothScroll, scrollMainTo } from './smoothScroll';
-import { brandLogoOnDark, brandLogoOnLight, brandMark } from '../assets';
+import { brandLogoOnDark, brandLogoOnLight } from '../assets';
 import { MessageBar, MessageBarType } from '@fluentui/react';
 import styles from './AvenuePortal.module.scss';
 import s from './Site.module.scss';
@@ -70,7 +70,7 @@ const PRIMARY: { key: TabKey; label: string; icon: string }[] = [
   { key: 'home', label: 'Home', icon: 'M7 14.5a4 4 0 1 1 1.6-7.7 4 4 0 0 1 6.8 0A4 4 0 1 1 17 14.5V18H7zM7 21h10M10 18v-3M14 18v-3' },
   { key: 'book', label: 'Reservations', icon: 'M3 10h18M5 10v7a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-7M2 12h3M19 12h3M9 7V5M12 7V3.5M15 7V5' },
   { key: 'bookings', label: 'My reservations', icon: 'M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4zM9 8h6M9 12h6M9 16h3' },
-  { key: 'calendar', label: 'Schedule', icon: 'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5M9 15h2M13 15h2' },
+  { key: 'calendar', label: 'Open calendar', icon: 'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5M9 15h2M13 15h2' },
   { key: 'notices', label: 'Notices', icon: 'M5 17a7 7 0 0 1 14 0zM12 10V8M10.5 7h3M3 20h18' }
 ];
 
@@ -89,13 +89,13 @@ const IC = {
 const SIDE: { label: string; items: { key: TabKey; label: string; icon: string }[] }[] = [
   { label: 'Member', items: [
     { key: 'home', label: 'Home', icon: '' }, { key: 'book', label: 'Reservations', icon: '' }, { key: 'bookings', label: 'My reservations', icon: '' },
-    { key: 'calendar', label: 'Schedule', icon: '' }, { key: 'checkin', label: 'Check in', icon: IC.checkin }] },
+    { key: 'calendar', label: 'Open calendar', icon: '' }, { key: 'checkin', label: 'Check in', icon: IC.checkin }] },
   { label: 'Account', items: [
     { key: 'membership', label: 'Membership', icon: IC.membership }, { key: 'billing', label: 'Billing', icon: IC.billing }, { key: 'documents', label: 'Documents', icon: IC.documents },
     { key: 'notices', label: 'Notices', icon: '' }, { key: 'support', label: 'Messages', icon: IC.support }, { key: 'events', label: 'Events', icon: IC.events },
     { key: 'storage', label: 'Storage', icon: IC.storage }, { key: 'policies', label: 'Policies and help', icon: IC.policies }] }
 ];
-const CRUMB: Partial<Record<TabKey, string>> = { home: 'Overview', book: 'Reservations', bookings: 'My reservations', calendar: 'Schedule', notices: 'Notices', checkin: 'Check in', documents: 'Documents', billing: 'Billing', membership: 'Membership', support: 'Messages', events: 'Events', storage: 'Storage', team: 'My team', policies: 'Policies and help', join: 'Join' };
+const CRUMB: Partial<Record<TabKey, string>> = { home: 'Overview', book: 'Reservations', bookings: 'My reservations', calendar: 'Open calendar', notices: 'Notices', checkin: 'Check in', documents: 'Documents', billing: 'Billing', membership: 'Membership', support: 'Messages', events: 'Events', storage: 'Storage', team: 'My team', policies: 'Policies and help', join: 'Join' };
 
 /** Header for every screen without its own: eyebrow, title, one line. Same band and type size as the main pages. */
 const PAGE_HEAD: Partial<Record<TabKey, { title: string; lede: string }>> = {
@@ -107,7 +107,7 @@ const PAGE_HEAD: Partial<Record<TabKey, { title: string; lede: string }>> = {
   events: { title: 'Events', lede: 'Reserve the dining room for a private event.' },
   storage: { title: 'Storage', lede: 'Fridge, freezer and dry storage on request.' },
   team: { title: 'My team', lede: 'The people who work with you. Their names fill in the wellness check.' },
-  policies: { title: 'Policies and help', lede: 'How booking, cancelling, payments and documents work at Flavors.' },
+  policies: { title: 'Policies and help', lede: 'How reservations, cancellations, payments and documents work at Flavors.' },
   join: { title: 'Join', lede: 'Choose a plan to start making reservations.' }
 };
 /** Account screens open from the avatar menu; while one is open the avatar shows as the current place. */
@@ -115,15 +115,15 @@ const SIDE_ICON: Record<string, string> = { home: 'layout-dashboard', book: 'coo
 /** Which primary item a secondary screen belongs to, so the bar always shows where you are. */
 const PARENT: Partial<Record<TabKey, TabKey>> = { checkin: 'bookings', join: 'home', events: 'book', team: 'bookings' };
 /** Phone tab labels (11px, five tabs): "Reservations" does not fit at 343-375 px (seen 3 Dec 2026), so the list tab says Upcoming. */
-const TAB_LABEL: Partial<Record<TabKey, string>> = { book: 'Reserve', bookings: 'Upcoming' };
+const TAB_LABEL: Partial<Record<TabKey, string>> = { book: 'Reserve', bookings: 'Upcoming', calendar: 'Calendar' }; // "Open calendar" was cut to "Open calend…" at 390 px
 /** Phone bar: Reserve sits in the middle, raised; Notices stay one tap away under the bell; More opens the account menu. */
 const PHONE: TabKey[] = ['home', 'bookings', 'book', 'calendar'];
 
-/** ?booking=<id>&action=extend from the reminder e-mail. */
+/** ?reservation=<id>&action=extend (1.17.27); ?booking=<id> still works for links the flows already send. */
 function readDeepLink(): { bookingId: string; action?: string } | undefined {
   try {
     const q: URLSearchParams = new URLSearchParams(window.location.search);
-    const id: string | null = q.get('booking');
+    const id: string | null = q.get('reservation') || q.get('booking');
     return id && /^[A-Za-z0-9._-]{1,80}$/.test(id) ? { bookingId: id, action: q.get('action') || undefined } : undefined;
   } catch { return undefined; }
 }
@@ -260,6 +260,9 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   const [preKind, setPreKind] = React.useState<ReservationKind | undefined>();
   const [preDay, setPreDay] = React.useState<string | undefined>();
   const [preUnit, setPreUnit] = React.useState<string | undefined>();
+  const [preStart, setPreStart] = React.useState<number | undefined>();
+  const [calDay, setCalDay] = React.useState<string | undefined>();
+  const [calKey, setCalKey] = React.useState<number>(0);
   const [bookKey, setBookKey] = React.useState<number>(0);
   const openBooking = (bookingId: string, action?: 'extend'): void => { setDeep({ bookingId, action }); go('bookings'); };
   const portal = useLoad<IPortalData | undefined>(async () => {
@@ -474,9 +477,9 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
     const d: IPortalData = portal.data;
     const sent = (): void => { setFresh(n => n + 1); setTab('bookings'); };
     switch (t) {
-      case 'home': return <HomeView source={source} data={d} userEmail={email} userName={userDisplayName} isDemo={isDemo} onNavigate={setTab} onOpenBooking={openBooking} onBook={(k, day) => { setPreKind(k); setPreDay(day); setPreUnit(undefined); setBookKey(n => n + 1); setTab('book'); }} />;
-      case 'book': return <BookFlow key={bookKey} preselectKind={preKind} preselectDay={preDay} preselectUnit={preUnit} source={source} facility={d.facility} resources={d.resources} tables={d.tables} userEmail={email} onSent={sent} onNavigate={setTab} />;
-      case 'calendar': return <CalendarView source={source} facility={d.facility} resources={d.resources} onBook={tabOn('book') ? (unitId?: string) => { setPreKind(undefined); setPreDay(undefined); setPreUnit(unitId); setBookKey(n => n + 1); setTab('book'); } : undefined} />;
+      case 'home': return <HomeView source={source} data={d} userEmail={email} userName={userDisplayName} isDemo={isDemo} onNavigate={setTab} onOpenBooking={openBooking} onBook={(k, day) => { setPreKind(k); setPreDay(day); setPreStart(undefined); setPreUnit(undefined); setBookKey(n => n + 1); setTab('book'); }} onOpenCalendar={day => { setCalDay(day); setCalKey(n => n + 1); setTab('calendar'); }} />;
+      case 'book': return <BookFlow key={bookKey} preselectKind={preKind} preselectDay={preDay} preselectStart={preStart} preselectUnit={preUnit} source={source} facility={d.facility} resources={d.resources} tables={d.tables} userEmail={email} onSent={sent} onNavigate={setTab} />;
+      case 'calendar': return <CalendarView key={calKey} source={source} facility={d.facility} resources={d.resources} initialDay={calDay} onBook={tabOn('book') ? (day: string, startMin: number) => { setPreKind(undefined); setPreDay(day); setPreStart(startMin); setPreUnit(undefined); setBookKey(n => n + 1); setTab('book'); } : undefined} />;
       case 'bookings': return <MyBookings source={source} facility={d.facility} resources={d.resources} onBook={() => setTab('book')} onCheckIn={(id?: string) => { setCheckInFor(id); setTab('checkin'); }} deepLink={deep} />;
       case 'notices': return <NoticesView source={source} facility={d.facility} notices={notices.data} />;
       default: {
@@ -524,19 +527,13 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
         {wide && (
           <aside className={r.sidebar} aria-label="Avenue navigation">
             <div className={r.brand}>
-              <button type="button" className={r['brand-home']} onClick={() => setTab('home')} aria-label="Avenue, home">
+              {/* 1.17.27 (developer, 4 Dec): the Flavors logo is the top of the sidebar; the Avenue logo is only in the footer. The rail keeps the one-letter mark. */}
+              <button type="button" className={r['brand-home']} onClick={() => setTab('home')} aria-label={`${portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'}, home`} data-testid="sidebar-logo">
                 {rail
-                  ? <img className={r['brand-logo-mark']} src={brandMark} alt="Avenue" />
-                  : <img className={r['brand-logo']} src={brandLogoOnLight} alt="Avenue" />}
+                  ? <span className={r['workspace-icon']} aria-hidden="true">{portal.data ? portal.data.facility.title.charAt(0) : ''}</span>
+                  : <FacilityLogo place="side" decorative title={portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'} />}
               </button>
               <button type="button" className={r['collapse-btn']} aria-label={rail ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!rail} onClick={toggleRail}><RefIcon name="chevron-left" size={16} /></button>
-            </div>
-            {/* Client logo (3 Dec 2026) in place of the facility name; the rail keeps the one-letter mark. */}
-            <div className={r['workspace-switch']} title={portal.data ? portal.data.facility.title : ''} data-testid="facility-switch">
-              {rail
-                ? <span className={r['workspace-icon']} aria-hidden="true">{portal.data ? portal.data.facility.title.charAt(0) : ''}</span>
-                : <span className={r['workspace-logo']}><FacilityLogo place="side" title={portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'} /></span>}
-              <RefIcon name="chevron-down" size={15} />
             </div>
             <nav className={r['nav-groups']} aria-label="Avenue menu">
               {SIDE.map(g => {
@@ -578,9 +575,9 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
         <header className={wide ? r.topbar : s.topbar}>
           {!wide && announceEl}
           <div className={s.bar} data-wide={wide ? '1' : undefined}>
-            {!wide && <button type="button" className={s.brand} onClick={() => setTab('home')} aria-label="Flavors Avenue, home"><span className={s.logoStack}><img className={`${s.brandLogo} ${s.logoOnLight}`} src={brandLogoOnLight} alt="Avenue" /><img className={`${s.brandLogo} ${s.logoOnDark}`} src={brandLogoOnDark} alt="" aria-hidden="true" /></span>
-              {/* 1.17.26: the location's logo beside the platform's on tablet and phone. Coloured on the light bar; white only over the phone Home photo. */}
-              <span className={s.facStack} data-testid="topbar-facility"><FacilityLogo place="bar" title={portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'} /><FacilityLogo place="bar" white decorative title={portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'} /></span></button>}
+            {!wide && <button type="button" className={s.brand} onClick={() => setTab('home')} aria-label={`${portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'}, home`}>
+              {/* The location's logo is the top bar on tablet and phone (1.17.27: no Avenue logo here). Coloured on the light bar; white only over the phone Home photo. */}
+              <span className={s.facStack} data-testid="topbar-facility"><FacilityLogo place="bar" decorative title={portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'} /><FacilityLogo place="bar" white decorative title={portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'} /></span></button>}
             {wide
               ? <span aria-hidden="true" />
               : <p className={s.crumb} aria-label="You are here"><span>{portal.data ? portal.data.facility.title : 'Flavors'}</span><i aria-hidden="true">›</i><strong>{CRUMB[tab] || 'Avenue'}</strong></p>}
@@ -663,7 +660,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
         {source && portal.data && (
           <footer className={`${s.siteFooter} ${s.footCompact} ${s.footSlim}`}>
             <div className={`${s.container} ${s.footRow}`}>
-              <span className={s.footCopy}>© {new Date().getFullYear()} B Street HQ<span className={s.footSite}> · <FacilityLogo place="foot" title={portal.data.facility.title} /></span> · Powered by Avenue™</span>
+              <span className={s.footCopy}>© {new Date().getFullYear()} B Street HQ<span className={s.footPowered} data-testid="powered-by">Powered by <img className={s.footAvenue} src={brandLogoOnLight} alt="Avenue" /></span></span>
               <span className={s.footLinks}>
                 <button type="button" className={s.footLink} onClick={() => setTab('policies')}>All policies and help</button>
                 <button type="button" className={s.footMoreBtn} aria-haspopup="dialog" onClick={() => setFootMore(true)}>More links</button>

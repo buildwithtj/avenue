@@ -20,7 +20,7 @@ export interface IPoliciesViewProps {
 
 /** Section ids, so the footer can jump straight to one. */
 export const POLICY_SECTIONS: { id: string; title: string }[] = [
-  { id: 'booking', title: 'Booking' },
+  { id: 'reservations', title: 'Reservations' },
   { id: 'cancelling', title: 'Cancelling' },
   { id: 'payments', title: 'Plans and payments' },
   { id: 'documents', title: 'Documents' },
@@ -46,20 +46,20 @@ export default function PoliciesView(props: IPoliciesViewProps): React.ReactElem
         {POLICY_SECTIONS.map(x => <button key={x.id} type="button" onClick={() => jump(x.id)}>{x.title}</button>)}
       </nav>
       <div className={s.polBody}>
-        <ModuleCard id="policy-booking" title="Booking">
+        <ModuleCard id="policy-reservations" title="Reservations">
           <ul>
             <li>The kitchen is open 24 hours. Members have their own door code.</li>
-            <li>Book equipment by the hour, in whole or half hours, for at least one hour. Every request waits for Flavors to confirm it.</li>
-            <li>You may come in {early} minutes before your booking to set up and stay {clean} minutes after to clean. That time is free and not taken from your hours.</li>
-            <li>Every equipment booking includes at least {prep} prep tables.</li>
+            <li>Reserve equipment by the hour, in whole or half hours, for at least one hour. Every request waits for Flavors to confirm it.</li>
+            <li>You may come in {early} minutes before your reservation to set up and stay {clean} minutes after to clean. That time is free and not taken from your hours.</li>
+            <li>Every equipment reservation includes at least {prep} prep tables.</li>
             <li>Plan hours reset each month and do not roll over. Extra hours are billed with your next payment.</li>
           </ul>
-          {tabOn('book') && <button type="button" className={rx['primary-button']} onClick={() => props.onNavigate('book')}>Book kitchen time</button>}
+          {tabOn('book') && <button type="button" className={rx['primary-button']} onClick={() => props.onNavigate('book')}>Make a Reservation</button>}
         </ModuleCard>
         <ModuleCard id="policy-cancelling" title="Cancelling">
           <ul>
             <li>Cancel 24 hours or more before the start and your hours come back.</li>
-            <li>Closer than 24 hours, ask Flavors from My bookings. Flavors decides.</li>
+            <li>Closer than 24 hours, ask Flavors from My reservations. Flavors decides.</li>
           </ul>
         </ModuleCard>
         <ModuleCard id="policy-payments" title="Plans and payments">
@@ -82,7 +82,7 @@ export default function PoliciesView(props: IPoliciesViewProps): React.ReactElem
           <ul>
             <li>Keep these current: county food service permit, Maryland good standing, liability insurance, workers’ compensation (or waiver), food safety manager certificate, food manager’s card, and a food handler or manager card for each team member.</li>
             <li>Avenue reminds you 30, 15 and 10 days before a document expires.</li>
-            <li>With an expired document you cannot book until you upload a current one.</li>
+            <li>With an expired document you cannot reserve until you upload a current one.</li>
           </ul>
           {tabOn('documents') && <button type="button" className={rx['secondary-button']} onClick={() => props.onNavigate('documents')}>Open my documents</button>}
         </ModuleCard>

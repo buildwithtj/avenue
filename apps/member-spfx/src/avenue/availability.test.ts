@@ -83,7 +83,7 @@ describe('validateSelection', () => {
   it('taken equipment gives a plain message with the local time', () => {
     const r = validateSelection({ ...base, mode: 'equipment', unitIds: ['s1'], prepTableCount: 2, busy: buildBusyMap([E('b', ['s1'], A, B)]) });
     expect(r.ok).toBe(false);
-    expect(r.problems).toEqual(['Stove #1 is booked until 12:00 PM. Choose another time or equipment.']);
+    expect(r.problems).toEqual(['Stove #1 is reserved until 12:00 PM. Choose another time or equipment.']);
     expect(r.unavailable).toEqual([{ unitId: 's1', title: 'Stove #1', takenUntilUtc: '2026-06-02T16:00:00.000Z' }]);
   });
   it('too few free prep tables', () => {
@@ -107,7 +107,7 @@ describe('validateSelection', () => {
   it('private event needs kitchen units and dining free', () => {
     const p = { ...base, mode: 'private-event' as const, unitIds: [], prepTableCount: 0 };
     expect(validateSelection({ ...p, busy: free }).ok).toBe(true);
-    expect(validateSelection({ ...p, busy: buildBusyMap([E('d', [], A, B, 'Dining')]) }).problems).toEqual(['The dining room is booked until 12:00 PM. Choose another time.']);
+    expect(validateSelection({ ...p, busy: buildBusyMap([E('d', [], A, B, 'Dining')]) }).problems).toEqual(['The dining room is reserved until 12:00 PM. Choose another time.']);
     expect(validateSelection({ ...p, busy: buildBusyMap([E('k', ['s1'], A, B)]) }).ok).toBe(false);
   });
   it('min, max and step are enforced only when the facility defines them', () => {
@@ -115,9 +115,9 @@ describe('validateSelection', () => {
       validateSelection({ ...base, facility: { ...facility, ...f }, endUtc: end, mode: 'dining', unitIds: [], prepTableCount: 0, busy: free }).problems;
     expect(run({}, '2026-06-02T14:05:00Z')).toEqual([]);
     expect(run({}, '2026-06-05T14:00:00Z')).toEqual([]);
-    expect(run({ minBookingMinutes: 60 }, '2026-06-02T14:30:00Z')).toEqual(['Book at least 60 minutes.']);
-    expect(run({ maxBookingMinutes: 120 }, '2026-06-02T17:00:00Z')).toEqual(['Book at most 120 minutes.']);
-    expect(run({ bookingStepMinutes: 30 }, '2026-06-02T14:45:00Z')).toEqual(['Book in steps of 30 minutes.']);
+    expect(run({ minBookingMinutes: 60 }, '2026-06-02T14:30:00Z')).toEqual(['Reserve at least 60 minutes.']);
+    expect(run({ maxBookingMinutes: 120 }, '2026-06-02T17:00:00Z')).toEqual(['Reserve at most 120 minutes.']);
+    expect(run({ bookingStepMinutes: 30 }, '2026-06-02T14:45:00Z')).toEqual(['Reserve in steps of 30 minutes.']);
     expect(run({ bookingStepMinutes: 30, minBookingMinutes: 60, maxBookingMinutes: 240 }, '2026-06-02T16:30:00Z')).toEqual([]);
   });
   it('rejects bad, inverted and past times', () => {
@@ -149,7 +149,7 @@ describe('selectionToRequest', () => {
     const m = assistanceMessage({ requestId: 'req-1', type: 'Cook Station', when: 'Thu, Dec 3 · 3:00 PM - 6:00 PM', equipment: ['Stove 1'] });
     expect(m.subject).toBe('Request assistance: shared equipment');
     expect(m.body).toContain('req-1');
-    expect(m.body).toContain('Stove 1 is already booked');
+    expect(m.body).toContain('Stove 1 is already reserved');
     expect(m.body.length).toBeLessThan(4001); // the support flow refuses longer messages
   });
 });

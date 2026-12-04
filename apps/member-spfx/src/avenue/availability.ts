@@ -166,7 +166,7 @@ export function validateSelection(input: ISelectionInput): ISelectionResult {
     const st: IUnitStatus = unitStatus(id, startUtc, endUtc, busy);
     if (!st.free) {
       unavailable.push({ unitId: id, title: name, takenUntilUtc: st.takenUntilUtc });
-      problems.push(`${name} is booked until ${localTime(st.takenUntilUtc as string, tz)}. ${tail}`);
+      problems.push(`${name} is reserved until ${localTime(st.takenUntilUtc as string, tz)}. ${tail}`);
     }
   };
 
@@ -181,9 +181,9 @@ export function validateSelection(input: ISelectionInput): ISelectionResult {
     if (s < input.nowMs) { problems.push('The start time is in the past.'); }
     const mins: number = (e - s) / MIN_MS;
     const { minBookingMinutes: lo, maxBookingMinutes: hi, bookingStepMinutes: step } = facility;
-    if (lo !== undefined && mins < lo) { problems.push(`Book at least ${lo} minutes.`); }
-    if (hi !== undefined && mins > hi) { problems.push(`Book at most ${hi} minutes.`); }
-    if (step !== undefined && mins % step !== 0) { problems.push(`Book in steps of ${step} minutes.`); }
+    if (lo !== undefined && mins < lo) { problems.push(`Reserve at least ${lo} minutes.`); }
+    if (hi !== undefined && mins > hi) { problems.push(`Reserve at most ${hi} minutes.`); }
+    if (step !== undefined && mins % step !== 0) { problems.push(`Reserve in steps of ${step} minutes.`); }
   }
 
   const cooking: IResource[] = cookingUnits(units);
@@ -195,7 +195,7 @@ export function validateSelection(input: ISelectionInput): ISelectionResult {
       const minPrep: number = facility.minPrepTables === undefined ? DEFAULT_MIN_PREP_TABLES : facility.minPrepTables;
       const picked: string[] = input.unitIds.filter((id, i) => input.unitIds.indexOf(id) === i && !prep.some(p => p.resourceId === id));
       if (picked.some(id => !cooking.some(c => c.resourceId === id))) {
-        problems.push('Some of the equipment you chose is not available to book.');
+        problems.push('Some of the equipment you chose is not available to reserve.');
       }
       picked.filter(id => cooking.some(c => c.resourceId === id)).forEach(id => taken(id, title(id), 'Choose another time or equipment.'));
       if (input.prepTableCount < minPrep) {
@@ -207,7 +207,7 @@ export function validateSelection(input: ISelectionInput): ISelectionResult {
       }
       const fr: IResource[] = fridgeUnits(units);
       const freeFridge: IResource | undefined = fr.filter(u => unitStatus(u.resourceId, startUtc, endUtc, busy).free)[0];
-      if (fr.length > 0 && !freeFridge) { problems.push('No refrigerator is free then (one comes with every booking). Choose another time.'); }
+      if (fr.length > 0 && !freeFridge) { problems.push('No refrigerator is free then (one comes with every reservation). Choose another time.'); }
       resolved = picked.concat(tables.ids, freeFridge ? [freeFridge.resourceId] : []);
     } else if (mode === 'whole-kitchen' || mode === 'private-event') {
       const all: IResource[] = cooking.concat(prep, fridgeUnits(units));

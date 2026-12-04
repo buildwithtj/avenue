@@ -127,7 +127,7 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
       {!billingOn && <p className={s.mbNote} role="status">{PAYMENTS_OFF_NOTE}</p>}
       {billingOn && PAYMENTS_TEST_MODE && !isDemo && <p className={s.testPill} role="note">{TEST_MODE_NOTE}</p>}
       {billingOn && ms && isOverdue(ms.paymentStatus) && (
-        <div className={s.blOverdue} role="alert"><strong>Payment overdue.</strong> Bookings are paused until the payment is made. Pay the open invoice below or update your payment method.</div>
+        <div className={s.blOverdue} role="alert"><strong>Payment overdue.</strong> Reservations are paused until the payment is made. Pay the open invoice below or update your payment method.</div>
       )}
 
       {billingOn && <Section title="Next payment" description={isDemo ? 'Demo: nothing is charged.' : 'Collected automatically on your payment day.'}>
@@ -157,7 +157,7 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
         )}
       </Section>}
 
-      <Section title="Charges this month" description="An estimate from your plan and approved bookings. The final amounts are on your invoice.">
+      <Section title="Charges this month" description="An estimate from your plan and approved reservations. The final amounts are on your invoice.">
         {hoursData.data && !estimate && <Empty>Charges appear once Flavors confirms your plan.</Empty>}
         {plan && estimate && (
           <ul className={s.biLines}>

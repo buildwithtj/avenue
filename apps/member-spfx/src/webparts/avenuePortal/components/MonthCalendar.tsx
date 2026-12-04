@@ -39,13 +39,13 @@ export default function MonthCalendar(props: IMonthCalendarProps): React.ReactEl
   const closeSheet = React.useCallback(() => setSheet(false), []);
   const selTitle: string = facilityDayLabel(sel, today) === 'Today' || facilityDayLabel(sel, today) === 'Tomorrow' ? `${facilityDayLabel(sel, today)}, ${fmt(sel, { month: 'long', day: 'numeric' })}` : fmt(sel, { month: 'long', day: 'numeric', year: 'numeric' });
   const detail: React.ReactElement = !cal.ready ? <Skeleton label="Loading the calendar" height={120} />
-    : !picked || picked.entries.length === 0 ? <p className={s.muted}>No approved bookings. The kitchen is free all day.</p> : (
+    : !picked || picked.entries.length === 0 ? <p className={s.muted}>No approved reservations. The kitchen is free all day.</p> : (
       <ul className={s.mcList}>
         {picked.entries.map(e => (
           <li key={e.bookingId}>
             <b>{localTime(e.startUtc, tz)} - {localTime(e.endUtc, tz)}</b>
             <strong>{e.memberName}</strong>
-            <span>{equipmentChips(e.space || '', e.equipmentIds, resources).join(', ') || 'Booking'}</span>
+            <span>{equipmentChips(e.space || '', e.equipmentIds, resources).join(', ') || 'Reservation'}</span>
           </li>
         ))}
       </ul>
@@ -69,7 +69,7 @@ export default function MonthCalendar(props: IMonthCalendarProps): React.ReactEl
           {days.map(d => {
             const inMonth: boolean = d.day.slice(0, 7) === month.slice(0, 7);
             return (
-              <button key={d.day} type="button" role="gridcell" aria-selected={sel === d.day} aria-label={`${fmt(d.day, { weekday: 'long', month: 'long', day: 'numeric' })}, ${d.entries.length} ${d.entries.length === 1 ? 'booking' : 'bookings'}`}
+              <button key={d.day} type="button" role="gridcell" aria-selected={sel === d.day} aria-label={`${fmt(d.day, { weekday: 'long', month: 'long', day: 'numeric' })}, ${d.entries.length} ${d.entries.length === 1 ? 'reservation' : 'reservations'}`}
                 className={`${s.mcCell} ${inMonth ? '' : s.mcOut} ${d.day === today ? s.mcToday : ''} ${sel === d.day ? s.mcSel : ''}`} onClick={() => { setSel(d.day); if (stacked && d.entries.length > 0) { setSheet(true); } }}>
                 <b>{Number(d.day.slice(8))}</b>
                 {d.entries.length > 0 && <span className={s.mcBars} aria-hidden="true">{d.entries.slice(0, 4).map(e => <i key={e.bookingId} />)}{d.entries.length > 4 && <em>+{d.entries.length - 4}</em>}</span>}

@@ -215,7 +215,7 @@ function DrawerBody(props: IProfileDrawerProps): React.ReactElement {
         {!props.profileOnly && <section aria-label="Help" className={s.pdGroup}>
           <h3>Help</h3>
           {model && model.help.length > 0 && <Rows rows={model.help} onPick={go} start={4} />}
-          <button type="button" className={s.pdPolicies} onClick={() => { onClose(); window.setTimeout(() => onNavigate('policies'), 0); }}><strong>Policies and help</strong><span>Booking, cancelling, payments, documents</span></button>
+          <button type="button" className={s.pdPolicies} onClick={() => { onClose(); window.setTimeout(() => onNavigate('policies'), 0); }}><strong>Policies and help</strong><span>Reservations, cancellations, payments, documents</span></button>
         </section>}
 
         {!isDemo && <a className={s.pdSignOut} href={signOut}>Sign out</a>}

@@ -1,4 +1,4 @@
-import { buildIcs, KITS, agendaDayHeader, agendaGroups, blockTimeHeader, artKeyFor, blockFromSlots, initials, kitSelection, mergeSegments, monthStrip, phaseView, pickSlots, slotFromX, weekHeat, nextReservationLines, openDayText } from './ui-view';
+import { buildIcs, KITS, agendaDayHeader, agendaGroups, blockTimeHeader, artKeyFor, blockFromSlots, initials, kitSelection, mergeSegments, monthStrip, phaseView, pickSlots, slotFromX, weekHeat, nextReservationLines, openDayText, openWindows } from './ui-view';
 import { buildBusyMap } from './availability';
 import type { ICalendarEntry, IFacility, IMyRequest, IResource } from './contracts';
 import { zonedToUtc } from './calendar';
@@ -168,6 +168,21 @@ describe('Home helpers (client feedback, 3 Dec 2026)', () => {
   });
   it('openDayText on the day itself starts at the current slot, so a morning booking already over is not reported', () => {
     expect(openDayText(units, buildBusyMap([e(['s1'], '09:00', '11:00')]), day, TZ, Date.parse(at('13:10'))).state).toBe('free');
+  });
+  it('openWindows: the day as free, part, busy and private-event windows in words; today starts at the next slot', () => {
+    const txt = (ws: { state: string; text: string; detail?: string }[]): string[] => ws.map(w => `${w.state}|${w.text}${w.detail ? `|${w.detail}` : ''}`);
+    expect(txt(openWindows(units, buildBusyMap([]), day, TZ, before))).toEqual(['free|Free all day']);
+    expect(txt(openWindows(units, buildBusyMap([e(['s1'], '09:00', '11:00'), e(['s1', 's2'], '14:00', '16:00'), e([], '20:00', '22:00', 'Whole facility')]), day, TZ, before))).toEqual([
+      'free|Free until 9:00 AM', 'part|Free 9:00 – 11:00 AM|Some equipment busy', 'free|Free 11:00 AM – 2:00 PM', 'busy|Busy 2:00 – 4:00 PM',
+      'free|Free 4:00 – 8:00 PM', 'event|Private event · facility closed 8:00 – 10:00 PM', 'free|Free from 10:00 PM'
+    ]);
+    // 13:10 on the day: everything before 13:30 is one past window, so no start earlier than now can be picked.
+    const now = openWindows(units, buildBusyMap([]), day, TZ, Date.parse(at('13:10')));
+    expect(txt(now)).toEqual(['past|Past', 'free|Free from 1:30 PM']);
+    expect(now[1].startMs).toBe(Date.parse(at('13:30')));
+    // A day already over is all past; no cooking equipment means no windows.
+    expect(txt(openWindows(units, buildBusyMap([]), day, TZ, Date.parse(at('23:50')) + 3600000))).toEqual(['past|Past']);
+    expect(openWindows(units.filter(u => u.resourceId === 'p1'), buildBusyMap([]), day, TZ, before)).toEqual([]);
   });
   it('nextReservationLines: "Starts in", "Entry opens" (early entry) and the day with the times; "Ends in" while it runs', () => {
     const b = { startUtc: at('15:00'), endUtc: at('18:00') };

@@ -3,7 +3,7 @@
 // member-facing sentence about windows still comes from copy.ts. Anything marked [PROPOSED] is an engineering idea, not a
 // client decision.
 
-import { type BookingMode, type BusyMap, type IBusyRange, unitBusyRanges, unitStatus, type IDayTimeline, type ITimelineSegment, DEFAULT_MIN_PREP_TABLES, assignPrepTables, cookingUnits, dayTimeline, prepTables } from './availability';
+import { type BookingMode, type BusyMap, type IBusyInterval, type IBusyRange, WHOLE_FACILITY_KEY, unitBusyRanges, unitStatus, type IDayTimeline, type ITimelineSegment, DEFAULT_MIN_PREP_TABLES, assignPrepTables, cookingUnits, dayTimeline, prepTables } from './availability';
 import { addDays, displayTimeZone, localDay, localTime, zonedToUtc } from './calendar';
 import { approvalNote, cleaningLine, earlyEntryLine, phaseLine } from './copy';
 import { EQUIPMENT_CATEGORIES, type EquipmentCategory, type ICalendarEntry, type IFacility, type IMyRequest, type IResource } from './contracts';
@@ -296,7 +296,7 @@ export function phaseView(b: IWindowBooking & { status?: string }, f: IFacility,
     case 'cleanup':
       return { tone: 'leave', label: 'Cleaning time', headline: `Cleaning time: leave by ${t(w.cleanupEndsUtc)}`, detail: cleaningLine(b, f), extend: false };
     default:
-      return { tone: 'done', label: 'Finished', headline: 'This booking is finished', detail: '', extend: false };
+      return { tone: 'done', label: 'Finished', headline: 'This reservation is finished', detail: '', extend: false };
   }
 }
 
@@ -349,7 +349,7 @@ export function buildIcs(e: IIcsInput, nowIso: string = new Date().toISOString()
 }
 
 export function icsFileName(startUtc: string): string {
-  return `flavors-booking-${new Date(startUtc).toISOString().slice(0, 10)}.ics`;
+  return `flavors-reservation-${new Date(startUtc).toISOString().slice(0, 10)}.ics`;
 }
 
 // ---- Book: equipment availability in words (1.17.17) ----
@@ -420,30 +420,52 @@ export function nextReservationLines(b: IWindowBooking, f: IFacility, tz: string
   };
 }
 
-export interface IOpenDay { ymd: string; text: string; state: 'free' | 'part' | 'busy' }
+export interface IOpenDay { ymd: string; text: string; state: 'free' | 'part' | 'busy'; }
+
+/** One stretch of a day on the Open calendar. `part` can be reserved (some cooking equipment is still free); `event` is a private event. */
+export interface IOpenWindow { startMs: number; endMs: number; state: 'past' | 'free' | 'part' | 'busy' | 'event'; text: string; detail?: string }
 
 /**
- * Home "Open calendar" (client, 3 Dec 2026): can a reservation be made on this day, in words. Checked in `stepMinutes` slots over the
- * cooking equipment (prep tables come with every reservation): "Free all day" when nothing is booked; "Busy 2:00 – 4:00 PM" for the
- * times when every piece is taken (or a private event holds the facility); otherwise "Open all day · some equipment busy 9:00 AM – 1:00 PM".
- * [PROPOSED] wording and the 30-minute check. Today starts from the current slot, so past hours are not reported.
+ * Open calendar (client, 3 Dec 2026: "see what days/times are available"): the day cut into windows in words, checked in `stepMinutes`
+ * slots over the cooking equipment (prep tables come with every reservation). Free when nothing is taken; part when some pieces are
+ * taken (still reservable, "Some equipment busy" as a second line); busy when every piece is taken; event when a private event holds
+ * the facility. Today starts at the next slot (a start earlier than now cannot be picked); earlier is one `past` window.
+ * [PROPOSED] wording and the 30-minute check (Q-P6). No cooking equipment: no windows.
  */
-export function openDayText(units: IResource[], busy: BusyMap, ymd: string, tz: string, nowMs: number, stepMinutes: number = 30): IOpenDay {
+export function openWindows(units: IResource[], busy: BusyMap, ymd: string, tz: string, nowMs: number, stepMinutes: number = 30): IOpenWindow[] {
   const cooking: IResource[] = cookingUnits(units);
+  if (cooking.length === 0) { return []; }
   const a: number = Date.parse(zonedToUtc(ymd, '00:00', tz));
   const b: number = Date.parse(zonedToUtc(addDays(ymd, 1), '00:00', tz));
   const step: number = stepMinutes * 60000;
-  const from: number = Math.max(a, Math.floor(nowMs / step) * step);
-  const full: IBusyRange[] = [];
-  const part: IBusyRange[] = [];
-  const push = (list: IBusyRange[], t: number): void => { const last: IBusyRange | undefined = list[list.length - 1]; if (last && last.endMs === t) { last.endMs = t + step; } else { list.push({ startMs: t, endMs: t + step }); } };
-  for (let t: number = from; t < b && cooking.length > 0; t += step) {
-    const x: string = new Date(t).toISOString(); const y: string = new Date(Math.min(t + step, b)).toISOString();
+  const from: number = Math.min(b, Math.max(a, Math.ceil(nowMs / step) * step));
+  const out: IOpenWindow[] = from > a ? [{ startMs: a, endMs: from, state: 'past', text: 'Past' }] : [];
+  const event: IBusyInterval[] = busy.get(WHOLE_FACILITY_KEY) || [];
+  for (let t: number = from; t < b; t += step) {
+    const e: number = Math.min(t + step, b);
+    const x: string = new Date(t).toISOString(); const y: string = new Date(e).toISOString();
     const taken: number = cooking.filter(u => !unitStatus(u.resourceId, x, y, busy).free).length;
-    if (taken === cooking.length) { push(full, t); } else if (taken > 0) { push(part, t); }
+    const st: IOpenWindow['state'] = event.some(v => v.startMs < e && v.endMs > t) ? 'event' : taken === cooking.length ? 'busy' : taken > 0 ? 'part' : 'free';
+    const last: IOpenWindow | undefined = out[out.length - 1];
+    if (last && last.state === st && last.endMs === t) { last.endMs = e; } else { out.push({ startMs: t, endMs: e, state: st, text: '' }); }
   }
   const dayA: string = new Date(a).toISOString(); const dayB: string = new Date(b).toISOString();
-  const list = (rs: IBusyRange[]): string => `${rs.slice(0, 2).map(r => busyRangeText({ startMs: r.startMs, endMs: Math.min(r.endMs, b) }, dayA, dayB, tz)).join(', ')}${rs.length > 2 ? ` +${rs.length - 2} more` : ''}`;
+  for (const w of out) {
+    if (w.state === 'past') { continue; }
+    const r: string = busyRangeText(w, dayA, dayB, tz);
+    w.text = w.state === 'event' ? `Private event · facility closed ${r}` : `${w.state === 'busy' ? 'Busy' : 'Free'} ${r}`;
+    if (w.state === 'part') { w.detail = 'Some equipment busy'; }
+  }
+  return out;
+}
+
+/** Home "This week" tile: the day in a few words, from the same windows as the Open calendar. */
+export function openDayText(units: IResource[], busy: BusyMap, ymd: string, tz: string, nowMs: number, stepMinutes: number = 30): IOpenDay {
+  const ws: IOpenWindow[] = openWindows(units, busy, ymd, tz, nowMs, stepMinutes);
+  const dayA: string = zonedToUtc(ymd, '00:00', tz); const dayB: string = zonedToUtc(addDays(ymd, 1), '00:00', tz);
+  const list = (rs: IOpenWindow[]): string => `${rs.slice(0, 2).map(r => busyRangeText(r, dayA, dayB, tz)).join(', ')}${rs.length > 2 ? ` +${rs.length - 2} more` : ''}`;
+  const full: IOpenWindow[] = ws.filter(w => w.state === 'busy' || w.state === 'event');
+  const part: IOpenWindow[] = ws.filter(w => w.state === 'part');
   if (full.length > 0) { return { ymd, text: `Busy ${list(full)}`, state: 'busy' }; }
   if (part.length > 0) { return { ymd, text: `Open all day · some equipment busy ${list(part)}`, state: 'part' }; }
   return { ymd, text: 'Free all day', state: 'free' };

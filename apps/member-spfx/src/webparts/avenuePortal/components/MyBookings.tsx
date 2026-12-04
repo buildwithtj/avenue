@@ -228,7 +228,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
             {r.status === 'Approved' && phase.tone !== 'done' && <p className={s.drawerPhase}>{phase.headline}</p>}
           </div>
           {span > 0 && (
-            <div className={s.mbdCard} aria-label="Entry, booked and cleaning times" role="group">
+            <div className={s.mbdCard} aria-label="Entry, reserved and cleaning times" role="group">
               <div className={s.mbdTrack} aria-hidden="true">
                 {early > 0 && <span className={s.mbdEarly} style={{ flexGrow: early }} />}<span className={s.mbdBooked} style={{ flexGrow: total }} />{clean > 0 && <span className={s.mbdClean} style={{ flexGrow: clean }} />}
               </div>
@@ -252,7 +252,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
               <p>{r.note || sentOutcome(r).detail || 'No message yet.'}</p>
             </div>
             {r.cancelRequested && r.status !== 'Cancelled' && <p className={s.muted}>Cancellation requested. Flavors will reply here.</p>}
-            {r.hoursKept && <p className={s.muted}>Cancelled by Flavors. The hours for this booking were not returned.</p>}
+            {r.hoursKept && <p className={s.muted}>Cancelled by Flavors. The hours for this reservation were not returned.</p>}
             {r.extension && <p className={s.muted}>Extra time to {localTime(r.extension.endUtc, tz)}: {r.extension.outcome || 'sent, waiting for Flavors'}</p>}
           </section>
           <details className={s.mbdMore}><summary>More details<RefIcon name="chevron-down" size={16} /></summary><ul>{detailLines(facility).map((l, i) => <li key={i}>{l}</li>)}</ul></details>
@@ -273,7 +273,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
         <div className={`${s.container} ${s.headRow}`}>
           <div className={rf['head-copy']}><h1 className={s.srOnly}>My reservations</h1>
             <dl className={s.factRow}>
-              <div><dt>{liveNow ? 'Now' : 'Next'}</dt><dd>{liveNow ? `In the kitchen until ${localTime(liveNow.endUtc, tz)}` : nextUp ? `${facilityDayLabel(localDay(nextUp.startUtc, tz), todayYmd)}, ${localTime(nextUp.startUtc, tz)}` : 'Nothing booked'}</dd></div>
+              <div><dt>{liveNow ? 'Now' : 'Next'}</dt><dd>{liveNow ? `In the kitchen until ${localTime(liveNow.endUtc, tz)}` : nextUp ? `${facilityDayLabel(localDay(nextUp.startUtc, tz), todayYmd)}, ${localTime(nextUp.startUtc, tz)}` : 'Nothing reserved'}</dd></div>
               <div><dt>Waiting</dt><dd>{waitingCount}</dd></div>
               <div><dt>This month</dt><dd>{monthHours} h</dd></div>
             </dl>
@@ -295,7 +295,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
         <div key={view} className={s.pane} data-dir={pdir}>
         {size === 'phone' && <div className={s.stripHead}><b>{new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(`${stripValue}T12:00:00Z`))}</b><button type="button" onClick={() => pickStripDay(todayYmd)}>Today</button></div>}
         {(() => {
-          const stripLabel: string = view === 'past' ? 'Last 31 days, booked days marked' : 'Next 31 days, booked days marked';
+          const stripLabel: string = view === 'past' ? 'Last 31 days, reserved days marked' : 'Next 31 days, reserved days marked';
           const lead: string[] = view === 'upcoming' ? Array.from({ length: 14 }, (_, i) => addDays(todayYmd, i - 14)) : [];
           const days: string[] = lead.concat(strip.map(d => d.ymd));
           const past = view === 'upcoming' ? (ymd: string): boolean => ymd < todayYmd : undefined;

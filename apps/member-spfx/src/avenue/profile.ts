@@ -53,7 +53,7 @@ export function profileModel(i: IProfileInput): IProfileModel {
     .slice(0, MAX_ATTENTION)
     .map(a => ({ key: a.key, label: a.title, detail: a.consequence, tone: (a.kind === 'compliance-hold' || a.kind === 'document-expired') ? 'bad' : 'warn', target: a.target } as IProfileRow));
   if (i.on('billing') && i.membership && isOverdue(i.membership.paymentStatus)) {
-    attention.unshift({ key: 'payment-overdue', label: 'Payment overdue', detail: 'Bookings are paused until the payment is made.', tone: 'bad', target: 'billing' });
+    attention.unshift({ key: 'payment-overdue', label: 'Payment overdue', detail: 'Reservations are paused until the payment is made.', tone: 'bad', target: 'billing' });
     attention.splice(MAX_ATTENTION);
   }
 

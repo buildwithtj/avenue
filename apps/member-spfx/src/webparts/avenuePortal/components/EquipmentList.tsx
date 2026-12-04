@@ -56,7 +56,7 @@ export function EquipmentList(props: IEquipmentListProps): React.ReactElement {
     <div className={e.eq} data-testid="equipment-list">
       {props.bars && !props.unknown && (
         <div className={e.head}>
-          <ul className={e.legend}><li><i className={e.keyBusy} aria-hidden="true" />Booked by others</li>{timed && <li><i className={e.keyMine} aria-hidden="true" />Your time</li>}</ul>
+          <ul className={e.legend}><li><i className={e.keyBusy} aria-hidden="true" />Reserved by others</li>{timed && <li><i className={e.keyMine} aria-hidden="true" />Your time</li>}</ul>
           <ol className={e.scale} aria-label="24-hour scale, every 3 hours">{TICKS.map((t, i) => <li key={t} style={{ left: `${(i * 180 / 1440) * 100}%` }}>{t}</li>)}</ol>
         </div>
       )}
@@ -85,7 +85,7 @@ export function EquipmentList(props: IEquipmentListProps): React.ReactElement {
                   {props.bars && !props.unknown && (
                     <span className={e.bar} role="img" aria-label={`${u.title}, ${allDay.toLowerCase()}`}>
                       {(row ? row.segments : []).map((sgm, i) => {
-                        const txt: string = `Booked ${clockRange(dayStart + sgm.startMin * 60000, dayStart + sgm.endMin * 60000, tz)}`;
+                        const txt: string = `Reserved ${clockRange(dayStart + sgm.startMin * 60000, dayStart + sgm.endMin * 60000, tz)}`;
                         return <i key={i} className={e.seg} title={txt} style={{ left: `${pct(sgm.startMin)}%`, width: `${pct(sgm.endMin) - pct(sgm.startMin)}%` }} />;
                       })}
                       {timed && startMin !== undefined && endMin !== undefined && <i className={e.mine} title="Your time" style={{ left: `${pct(startMin)}%`, width: `${pct(endMin) - pct(startMin)}%` }} />}
