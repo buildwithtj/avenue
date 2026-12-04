@@ -1,7 +1,7 @@
 - btnGoApproved:
     Control: Button
     Properties:
-      Text: ="Approved bookings →"
+      Text: ="Approved reservations →"
       X: =920
       Y: =12
       Width: =200

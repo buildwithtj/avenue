@@ -99,3 +99,4 @@ members.pa.yaml 9fc2d1964850657114bb1de55542c72dfdfa802d FIXED+PASTED
 setup.pa.yaml a44dc09c54ad5127efd31017ba910096c3709b6c FIXED+PASTED
 payments.pa.yaml 0a3b83dccce487047a527874c977cc6520f053f0 FIXED+PASTED
 sensors.pa.yaml 1b3158a16ab3640d5b7e503c98b11c5e8861f6e8 FIXED+PASTED
+# 2 Dec late: tab-row fix + Support row bar. PASTED staging+live: memberadmin.pa.yaml 06dcddadc789f1bbb5d63c4d746eecef115ec35f, support.pa.yaml 279dae436e65e45375f338ca74adc222d261fcab. Regenerated, NOT pasted: applicants compliance events payments sensors setup storage.

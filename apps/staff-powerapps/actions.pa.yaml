@@ -2,7 +2,7 @@
     Control: Classic/TextInput
     Properties:
       Visible: =!IsBlank(galQueue.Selected)
-      HintText: ="Note about this decision (recorded with the booking)"
+      HintText: ="Note about this decision (recorded with the reservation)"
       Mode: =TextMode.MultiLine
       Default: =""
       X: =470

@@ -170,9 +170,10 @@ describe('stylesheet rules', () => {
     expect(ref).toMatch(/\[data-size='wide'\] \.hero \.hero-copy \{ max-width: 736px;/);
     // Tablet: the copy runs to 77 % of the photo, so the dark part runs to 80 %.
     expect(rules[1]).toMatch(/rgba\(15, 23, 28, \.68\) 80%/);
-    // Phone: only from the bottom, under the copy; the top of the photo stays light.
-    expect(rules[2]).toMatch(/linear-gradient\(0deg, rgba\(15, 23, 28, \.82\) 0, rgba\(15, 23, 28, \.72\) 340px, rgba\(15, 23, 28, 0\) 460px\)/);
-    expect(rules[2]).not.toMatch(/180deg/);
+    // Phone: from the bottom under the copy (.72 up to the greeting at 382 px), plus a short top band behind the white bar logo (4 Dec: 1.0:1 without it).
+    expect(rules[2]).toMatch(/linear-gradient\(0deg, rgba\(15, 23, 28, \.82\) 0, rgba\(15, 23, 28, \.72\) 400px, rgba\(15, 23, 28, 0\) 480px\)/);
+    expect(rules[2]).toMatch(/linear-gradient\(180deg, rgba\(15, 23, 28, \.62\) 0, rgba\(15, 23, 28, \.6\) 56px, rgba\(15, 23, 28, 0\) 110px\)/);
+    expect((1.05) / (onWhite([15, 23, 28], 0.6) + 0.05)).toBeGreaterThanOrEqual(4.5);
     expect(ref).toMatch(/\.hero \.hero-copy h1, \.hero \.hero-copy p \{ text-shadow: 0 1px 12px rgba\(0, 0, 0, \.35\); \}/);
     // The lightest scrim behind any line of copy is .68: white text on it over a white photo.
     expect((1.05) / (onWhite([15, 23, 28], 0.68) + 0.05)).toBeGreaterThanOrEqual(4.5);
@@ -234,7 +235,8 @@ describe('stylesheet rules', () => {
     expect(/brandLogoOnLight|brandLogoOnDark|brandMark|alt="Avenue"/.test(top)).toBe(false);
     expect(foot).toMatch(/Powered by <img className=\{s\.footAvenue\} src=\{brandLogoOnLight\} alt="Avenue" \/>/);
     const avenueImgs: string[] = tsx.match(/src=\{brandLogo(OnLight|OnDark)\}/g) || [];
-    expect(avenueImgs.length).toBe(2); // the footer, and the loading splash shown before any page exists
+    expect(avenueImgs.length).toBe(1); // the footer only; the loading splash shows the Flavors logo (developer, 4 Dec)
+    expect(tsx).toMatch(/className=\{s\.splash\}[^>]*><img src=\{facilityLogoWhite\}/);
     expect(fs.readFileSync(dir + 'RefUi.tsx', 'utf8')).not.toMatch(/brandLogo|brandMark/);
   });
 

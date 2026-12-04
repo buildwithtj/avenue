@@ -58,9 +58,10 @@ export default function CalendarView(props: ICalendarViewProps): React.ReactElem
   const block = (d: string, w: IOpenWindow, i: number): React.ReactElement => {
     const body = <><b>{w.text}</b>{w.detail && <small>{w.detail}</small>}</>;
     const style: React.CSSProperties = { flexGrow: (w.endMs - w.startMs) / 60000 };
+    const short: true | undefined = w.endMs - w.startMs < 90 * 60000 || undefined; // 4 Dec: a 30-minute block is ~23 px; one line, the rest in title / aria-label
     return canReserve(w) && onBook
-      ? <button key={i} type="button" className={s.ocWin} data-state={w.state} style={style} title={w.text} aria-label={label(d, w)} onClick={() => reserve(d, w)}>{body}</button>
-      : <div key={i} className={s.ocWin} data-state={w.state} style={style} title={w.text} aria-label={label(d, w)}>{w.state !== 'past' && body}</div>;
+      ? <button key={i} type="button" className={s.ocWin} data-state={w.state} data-short={short} style={style} title={w.detail ? `${w.text}. ${w.detail}` : w.text} aria-label={label(d, w)} onClick={() => reserve(d, w)}>{body}</button>
+      : <div key={i} className={s.ocWin} data-state={w.state} data-short={short} style={style} title={w.detail ? `${w.text}. ${w.detail}` : w.text} aria-label={label(d, w)}>{w.state !== 'past' && body}</div>;
   };
 
   return (
