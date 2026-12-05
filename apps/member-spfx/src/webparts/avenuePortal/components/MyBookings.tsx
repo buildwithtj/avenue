@@ -21,6 +21,7 @@ import { agendaDayHeader, agendaGroups, blockTimeHeader, buildIcs, icsFileName, 
 import { EquipmentArt } from './EquipmentArt';
 import { BookingProgress, RefIcon } from './RefUi';
 import { Sheet } from './Sheet';
+import { RESERVATION_GUIDELINES } from '../../../avenue/guidelines';
 import { formatWhen, useLoad } from './ui';
 import { Skeleton, WaveLoader } from './Loaders';
 
@@ -64,7 +65,7 @@ function EquipmentRows(props: { items: IEqItem[] }): React.ReactElement {
       </ul>
       {more && (
         <button type="button" className={s.mbdToggle} aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
-          {open ? 'Show fewer' : `Show all ${props.items.length} items`}<RefIcon name="chevron-down" size={16} />
+          {open ? 'Show Fewer' : `Show All ${props.items.length} Items`}<RefIcon name="chevron-down" size={16} />
         </button>
       )}
     </>
@@ -122,7 +123,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
 
   // Not approved yet (Pending, or not echoed back): the member withdraws the request rather than cancelling a booking.
   const isPending = (r: IMyRequest): boolean => r.status === 'Pending' || !r.status;
-  const cancelLabel = (r: IMyRequest): string => (isPending(r) ? 'Withdraw request' : canSelfCancel(r.startUtc, Date.now()) ? 'Cancel' : 'Ask to cancel');
+  const cancelLabel = (r: IMyRequest): string => (isPending(r) ? 'Withdraw Request' : canSelfCancel(r.startUtc, Date.now()) ? 'Cancel Reservation' : 'Ask to Cancel');
   const cancellable = (r: IMyRequest): boolean => !props.readOnly && !r.cancelSent && !r.cancelRequested && (r.status === 'Approved' || r.status === 'Pending' || !r.status) && Date.parse(r.startUtc) > now;
   const hhmm = (iso: string): string => new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
   const extendable = (r: IMyRequest): boolean => !props.readOnly && r.status === 'Approved' && Date.parse(r.endUtc) > now && !extensionWaiting(r.extension);
@@ -213,13 +214,13 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
       ? (r.equipmentIds || []).map(id => { const u = artOf(id); return { key: id, title: (u || { title: id }).title, sub: u && u.category, unit: u, hint: id }; })
       : equipmentChips(r.space, r.equipmentIds, resources).map(c => ({ key: c, title: c, hint: c }));
     return (
-      <Sheet title="Reservation details" onClose={() => setOpenId(undefined)}
+      <Sheet title="Reservation Details" onClose={() => setOpenId(undefined)}
         footer={(
           <div className={s.mbdActs}>
             {extendable(r) && <button type="button" className={`${s.mbdAct} ${s.mbdPrimary}`} onClick={() => openExtend(r)}>Extend</button>}
-            {props.onCheckIn && tabOn('checkin') && eligibleBookings([r], Date.now()).length > 0 && <button type="button" className={`${s.mbdAct} ${extendable(r) ? '' : s.mbdPrimary}`} onClick={() => { setOpenId(undefined); props.onCheckIn!(r.requestId); }}><RefIcon name="clipboard-check" size={17} />Check in</button>}
+            {props.onCheckIn && tabOn('checkin') && eligibleBookings([r], Date.now()).length > 0 && <button type="button" className={`${s.mbdAct} ${extendable(r) ? '' : s.mbdPrimary}`} onClick={() => { setOpenId(undefined); props.onCheckIn!(r.requestId); }}><RefIcon name="clipboard-check" size={17} />Check-In</button>}
             <button type="button" className={s.mbdAct} aria-label="Add to calendar" onClick={() => addToCalendar(r)}><RefIcon name="calendar-plus" size={17} />Calendar</button>
-            {cancellable(r) && <button type="button" className={s.mbdAct} onClick={() => { setDone(undefined); setCancelMsg(''); setConfirm(r); }} aria-label={cancelLabel(r) === 'Cancel' ? 'Cancel reservation' : cancelLabel(r)}><RefIcon name="x-circle" size={17} />{cancelLabel(r)}</button>}
+            {cancellable(r) && <button type="button" className={s.mbdAct} onClick={() => { setDone(undefined); setCancelMsg(''); setConfirm(r); }} aria-label={cancelLabel(r)}><RefIcon name="x-circle" size={17} />{cancelLabel(r)}</button>}
           </div>
         )}>
         <div className={s.mbd}>
@@ -255,9 +256,19 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
             </div>
             {r.cancelRequested && r.status !== 'Cancelled' && <p className={s.muted}>Cancellation requested. Flavors will reply here.</p>}
             {r.hoursKept && <p className={s.muted}>Cancelled by Flavors. The hours for this reservation were not returned.</p>}
-            {r.extension && <p className={s.muted}>Extra time to {localTime(r.extension.endUtc, tz)}: {r.extension.outcome || 'sent, waiting for Flavors'}</p>}
+            {r.extension && <p className={s.muted}>Additional Hours until {localTime(r.extension.endUtc, tz)}: {r.extension.outcome || 'sent, waiting for Flavors'}</p>}
           </section>
-          <details className={s.mbdMore}><summary>More details<RefIcon name="chevron-down" size={16} /></summary><ul>{detailLines(facility).map((l, i) => <li key={i}>{l}</li>)}</ul></details>
+          <details className={s.mbdMore}>
+            <summary>Reservation Guidelines<RefIcon name="chevron-down" size={16} /></summary>
+            <div className={s.mbdGl}>
+              {RESERVATION_GUIDELINES.map(g => (
+                <section key={g.heading}>
+                  <h4><RefIcon name={g.icon} size={16} />{g.heading}</h4>
+                  {g.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+                </section>
+              ))}
+            </div>
+          </details>
         </div>
       </Sheet>
     );
@@ -270,10 +281,10 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
   const monthHours: number = Math.round(hoursThisMonth(all, facility.timeZone, new Date(now)) * 10) / 10;
 
   return (
-    <section aria-label="My reservations" className={s.mb}>
+    <section aria-label="My Reservations" className={s.mb}>
       <div className={s.pageHead}>
         <div className={`${s.container} ${s.headRow}`}>
-          <div className={rf['head-copy']}><h1 className={s.srOnly}>My reservations</h1>
+          <div className={rf['head-copy']}><h1 className={s.srOnly}>My Reservations</h1>
             <dl className={s.factRow}>
               <div><dt>{liveNow ? 'Now' : 'Next'}</dt><dd>{liveNow ? `In the kitchen until ${localTime(liveNow.endUtc, tz)}` : nextUp ? `${facilityDayLabel(localDay(nextUp.startUtc, tz), todayYmd)}, ${localTime(nextUp.startUtc, tz)}` : 'Nothing reserved'}</dd></div>
               <div><dt>Waiting</dt><dd>{waitingCount}</dd></div>
@@ -285,7 +296,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
               <button type="button" aria-pressed={view === 'upcoming'} onClick={() => setView('upcoming')}>Upcoming</button>
               <button type="button" aria-pressed={view === 'past'} onClick={() => setView('past')}>Past</button>
             </div>
-            {props.onCheckIn && tabOn('checkin') && <button type="button" className={`${s.btn} ${s.btnTonal}`} onClick={() => props.onCheckIn!()}><RefIcon name="clipboard-check" size={17} />Check in</button>}
+            {props.onCheckIn && tabOn('checkin') && <button type="button" className={`${s.btn} ${s.btnTonal}`} onClick={() => props.onCheckIn!()}><RefIcon name="clipboard-check" size={17} />Check-In</button>}
           </div>
         </div>
       </div>
@@ -368,8 +379,8 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
 
       {open && drawer(open)}
       {confirm && (
-        <Sheet title={isPending(confirm) ? 'Withdraw this request?' : canSelfCancel(confirm.startUtc, now) ? 'Cancel this reservation?' : 'Ask Flavors to cancel?'} side="center" onClose={() => !busy && setConfirm(undefined)}
-          footer={<div className={s.row}><button type="button" className={`${s.btn} ${s.btnInk}`} onClick={sendCancel} disabled={busy}>{busy ? <><WaveLoader />Sending…</> : isPending(confirm) ? 'Yes, withdraw' : 'Yes, send'}</button><button type="button" className={s.btn} onClick={() => setConfirm(undefined)} disabled={busy}>{isPending(confirm) ? 'Keep request' : 'Keep reservation'}</button></div>}>
+        <Sheet title={isPending(confirm) ? 'Withdraw This Request?' : canSelfCancel(confirm.startUtc, now) ? 'Cancel This Reservation?' : 'Ask Flavors to Cancel?'} side="center" onClose={() => !busy && setConfirm(undefined)}
+          footer={<div className={s.row}><button type="button" className={`${s.btn} ${s.btnInk}`} onClick={sendCancel} disabled={busy}>{busy ? <><WaveLoader />Sending…</> : isPending(confirm) ? 'Yes, Withdraw' : 'Yes, Send'}</button><button type="button" className={s.btn} onClick={() => setConfirm(undefined)} disabled={busy}>{isPending(confirm) ? 'Keep Request' : 'Keep Reservation'}</button></div>}>
           <p>{`${confirm.space}, ${formatWhen(confirm.startUtc, confirm.endUtc, tz)}. `}{isPending(confirm)
             ? (canSelfCancel(confirm.startUtc, now) ? 'Flavors has not approved it yet. It will be withdrawn.' : 'Flavors has not approved it yet. It starts in less than 24 hours, so Flavors staff confirm the withdrawal.')
             : canSelfCancel(confirm.startUtc, now) ? 'It is 24 hours or more away, so it will be cancelled and your hours returned.' : 'It is less than 24 hours away, so Flavors staff review it. They decide whether to cancel it and whether your hours are returned.'}</p>
@@ -381,9 +392,9 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
         </Sheet>
       )}
       {extend && (
-        <Sheet title="Extend your reservation" side="center" onClose={() => !busy && setExtend(undefined)}
-          footer={<div className={s.row}><button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={sendExtend} disabled={busy}>{busy ? <><WaveLoader />Sending…</> : 'Send request'}</button><button type="button" className={s.btn} onClick={() => setExtend(undefined)} disabled={busy}>Close</button></div>}>
-          <p>{`${extend.space}, ${formatWhen(extend.startUtc, extend.endUtc, tz)}. Flavors approves every extension.`}</p>
+        <Sheet title="Extend Your Reservation" side="center" onClose={() => !busy && setExtend(undefined)}
+          footer={<div className={s.row}><button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={sendExtend} disabled={busy}>{busy ? <><WaveLoader />Sending…</> : 'Send Request'}</button><button type="button" className={s.btn} onClick={() => setExtend(undefined)} disabled={busy}>Close</button></div>}>
+          <p>{`${extend.space}, ${formatWhen(extend.startUtc, extend.endUtc, tz)}.`}</p>
           <label className={s.inline}><span>{`New end time (${tz})`}</span><input type="time" value={newEnd} onChange={e => setNewEnd(e.target.value)} required /></label>
           {extendError && <p className={s.problems} role="alert">{extendError}</p>}
         </Sheet>

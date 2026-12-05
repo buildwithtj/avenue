@@ -69,8 +69,8 @@ const PRIMARY: { key: TabKey; label: string; icon: string }[] = [
   // Kitchen icons: chef's hat, stock pot, order ticket, prep calendar, service bell.
   { key: 'home', label: 'Home', icon: 'M7 14.5a4 4 0 1 1 1.6-7.7 4 4 0 0 1 6.8 0A4 4 0 1 1 17 14.5V18H7zM7 21h10M10 18v-3M14 18v-3' },
   { key: 'book', label: 'Reservations', icon: 'M3 10h18M5 10v7a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-7M2 12h3M19 12h3M9 7V5M12 7V3.5M15 7V5' },
-  { key: 'bookings', label: 'My reservations', icon: 'M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4zM9 8h6M9 12h6M9 16h3' },
-  { key: 'calendar', label: 'Open calendar', icon: 'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5M9 15h2M13 15h2' },
+  { key: 'bookings', label: 'My Reservations', icon: 'M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4zM9 8h6M9 12h6M9 16h3' },
+  { key: 'calendar', label: 'Calendar', icon: 'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5M9 15h2M13 15h2' },
   { key: 'notices', label: 'Notices', icon: 'M5 17a7 7 0 0 1 14 0zM12 10V8M10.5 7h3M3 20h18' }
 ];
 
@@ -88,26 +88,26 @@ const IC = {
 };
 const SIDE: { label: string; items: { key: TabKey; label: string; icon: string }[] }[] = [
   { label: 'Member', items: [
-    { key: 'home', label: 'Home', icon: '' }, { key: 'book', label: 'Reservations', icon: '' }, { key: 'bookings', label: 'My reservations', icon: '' },
-    { key: 'calendar', label: 'Open calendar', icon: '' }, { key: 'checkin', label: 'Check in', icon: IC.checkin }] },
+    { key: 'home', label: 'Home', icon: '' }, { key: 'book', label: 'Reservations', icon: '' }, { key: 'bookings', label: 'My Reservations', icon: '' },
+    { key: 'calendar', label: 'Calendar', icon: '' }, { key: 'checkin', label: 'Check-In/Check-Out', icon: IC.checkin }] },
   { label: 'Account', items: [
     { key: 'membership', label: 'Membership', icon: IC.membership }, { key: 'billing', label: 'Billing', icon: IC.billing }, { key: 'documents', label: 'Documents', icon: IC.documents },
     { key: 'notices', label: 'Notices', icon: '' }, { key: 'support', label: 'Messages', icon: IC.support }, { key: 'events', label: 'Events', icon: IC.events },
-    { key: 'storage', label: 'Storage', icon: IC.storage }, { key: 'policies', label: 'Policies and help', icon: IC.policies }] }
+    { key: 'storage', label: 'Storage', icon: IC.storage }, { key: 'policies', label: 'Policies and Help', icon: IC.policies }] }
 ];
-const CRUMB: Partial<Record<TabKey, string>> = { home: 'Overview', book: 'Reservations', bookings: 'My reservations', calendar: 'Open calendar', notices: 'Notices', checkin: 'Check in', documents: 'Documents', billing: 'Billing', membership: 'Membership', support: 'Messages', events: 'Events', storage: 'Storage', team: 'My team', policies: 'Policies and help', join: 'Join' };
+const CRUMB: Partial<Record<TabKey, string>> = { home: 'Overview', book: 'Reservations', bookings: 'My Reservations', calendar: 'Calendar', notices: 'Notices', checkin: 'Check-In/Check-Out', documents: 'Documents', billing: 'Billing', membership: 'Membership', support: 'Messages', events: 'Events', storage: 'Storage', team: 'My Team', policies: 'Policies and Help', join: 'Join' };
 
 /** Header for every screen without its own: eyebrow, title, one line. Same band and type size as the main pages. */
 const PAGE_HEAD: Partial<Record<TabKey, { title: string; lede: string }>> = {
-  checkin: { title: 'Check in', lede: 'Entry and exit checklists, and team wellness.' },
+  checkin: { title: 'Check-In/Check-Out', lede: 'Entry and exit checklists, and team wellness.' },
   documents: { title: 'Documents', lede: 'Permits and insurance, kept current.' },
   billing: { title: 'Billing', lede: 'Invoices and payments.' },
   membership: { title: 'Membership', lede: 'Your plan and hours.' },
   support: { title: 'Messages', lede: 'Ask a question or report a problem. Flavors replies here.' },
   events: { title: 'Events', lede: 'Reserve the dining room for a private event.' },
   storage: { title: 'Storage', lede: 'Fridge, freezer and dry storage on request.' },
-  team: { title: 'My team', lede: 'The people who work with you. Their names fill in the wellness check.' },
-  policies: { title: 'Policies and help', lede: 'How reservations, cancellations, payments and documents work at Flavors.' },
+  team: { title: 'My Team', lede: 'The people who work with you. Their names fill in the wellness check.' },
+  policies: { title: 'Policies and Help', lede: 'How reservations, cancellations, payments and documents work at Flavors.' },
   join: { title: 'Join', lede: 'Choose a plan to start making reservations.' }
 };
 /** Account screens open from the avatar menu; while one is open the avatar shows as the current place. */
@@ -482,7 +482,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
     switch (t) {
       case 'home': if (inactive) { return <InactiveView facilityTitle={d.facility.title} on={navOn} onNavigate={setTab} />; } return <HomeView source={source} data={d} userEmail={email} userName={userDisplayName} isDemo={isDemo} onNavigate={setTab} onOpenBooking={openBooking} onBook={(k, day) => { setPreKind(k); setPreDay(day); setPreStart(undefined); setPreUnit(undefined); setBookKey(n => n + 1); setTab('book'); }} onOpenCalendar={day => { setCalDay(day); setCalKey(n => n + 1); setTab('calendar'); }} />;
       case 'book': return <BookFlow key={bookKey} preselectKind={preKind} preselectDay={preDay} preselectStart={preStart} preselectUnit={preUnit} source={source} facility={d.facility} resources={d.resources} tables={d.tables} userEmail={email} onSent={sent} onNavigate={setTab} />;
-      case 'calendar': return <CalendarView key={calKey} source={source} facility={d.facility} resources={d.resources} initialDay={calDay} onBook={navOn('book') ? (day: string, startMin: number) => { setPreKind(undefined); setPreDay(day); setPreStart(startMin); setPreUnit(undefined); setBookKey(n => n + 1); setTab('book'); } : undefined} />;
+      case 'calendar': return <CalendarView key={calKey} source={source} facility={d.facility} resources={d.resources} initialDay={calDay} onBook={navOn('book') ? (day: string, startMin?: number) => { setPreKind(undefined); setPreDay(day); setPreStart(startMin); setPreUnit(undefined); setBookKey(n => n + 1); setTab('book'); } : undefined} />;
       case 'bookings': return <MyBookings source={source} facility={d.facility} resources={d.resources} readOnly={inactive} onBook={() => setTab('book')} onCheckIn={inactive ? undefined : (id?: string) => { setCheckInFor(id); setTab('checkin'); }} deepLink={deep} />;
       case 'notices': return <NoticesView source={source} facility={d.facility} notices={notices.data} />;
       default: {
@@ -494,8 +494,8 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
               eyebrow={d.facility.title}
               title={h.title}
               lede={h.lede}
-              action={t === 'billing' && tabOn('membership') ? <button type="button" className={s.crossLink} onClick={() => setTab('membership')}>My membership ›</button>
-                : t === 'membership' && tabOn('billing') ? <button type="button" className={s.crossLink} onClick={() => setTab('billing')}>Billing and payments ›</button> : undefined}
+              action={t === 'billing' && tabOn('membership') ? <button type="button" className={s.crossLink} onClick={() => setTab('membership')}>My Membership ›</button>
+                : t === 'membership' && tabOn('billing') ? <button type="button" className={s.crossLink} onClick={() => setTab('billing')}>Billing and Payments ›</button> : undefined}
             />
           )}
         <div className={s.container}>

@@ -33,8 +33,8 @@ export default function TeamView(props: ITeamViewProps): React.ReactElement {
   const active: ITeamMember[] = team.filter(m => m.active);
   const gone: ITeamMember[] = team.filter(m => !m.active);
   return (
-    <section className={s.nm} aria-label="My team">
-      <ModuleCard title="My team">
+    <section className={s.nm} aria-label="My Team">
+      <ModuleCard title="My Team">
       <form className={s.wlAdd} onSubmit={add}>
         <label className={s.srOnly} htmlFor="team-name">Name</label>
         <input id="team-name" value={name} maxLength={80} placeholder="Name" onChange={e => setName(e.target.value)} />

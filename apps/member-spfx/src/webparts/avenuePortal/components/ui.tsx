@@ -64,7 +64,7 @@ export function LoadError(props: { error?: string; what: string; onRetry: () => 
   return props.error ? (
     <div className={rr['ref-alert']} role="alert">
       <strong>{`We could not load ${props.what}.`}</strong><span>Check your connection and try again. If it keeps happening, tell the Flavors team.</span>
-      <button type="button" className={rr['secondary-button']} onClick={props.onRetry}>Try again</button>
+      <button type="button" className={rr['secondary-button']} onClick={props.onRetry}>Try Again</button>
     </div>
   ) : <></>;
 }

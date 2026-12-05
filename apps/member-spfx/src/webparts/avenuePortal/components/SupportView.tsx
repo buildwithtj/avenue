@@ -24,7 +24,7 @@ const topicLabel = (c: string): string => (c === 'Other' ? 'General' : c === 'Bo
 /** Suggested subjects per topic: shortcuts for the subject field only; the member can write anything. */
 const SUGGEST: Record<string, string[]> = {
   Booking: ['Change or cancel a reservation', 'Question about my reservation times', 'Equipment is not available'],
-  Billing: ['Question about an invoice', 'Update my payment method', 'Extra hours on my bill'],
+  Billing: ['Question about an invoice', 'Update my payment method', 'Additional hours on my bill'],
   Documents: ['Upload or renew a document', 'Is my document accepted?', 'A document shows as expired'],
   Equipment: ['Something is broken or missing', 'Cleaning or supplies', 'Question about an appliance'],
   Other: ['General question', 'Access or door code', 'Something else']
@@ -124,7 +124,7 @@ export default function SupportView(props: ISupportViewProps): React.ReactElemen
 
   const topicPane: React.ReactElement = (
     <div className={`${s.msgStep} ${s.pane}`} data-dir={dir}>
-      <header className={s.msgStepHead}><button type="button" className={s.msgBack} aria-label="Back to messages" onClick={() => go('list', 'back')}><RefIcon name="chevron-left" size={20} /></button><div><small>Step 1 of 2</small><h2>What is it about?</h2></div></header>
+      <header className={s.msgStepHead}><button type="button" className={s.msgBack} aria-label="Back to messages" onClick={() => go('list', 'back')}><RefIcon name="chevron-left" size={20} /></button><div><small>Step 1 of 2</small><h2>What Is It About?</h2></div></header>
       <ul className={s.msgTopics}>
         {categories.map((c, i) => (
           <li key={c} style={{ ['--i' as string]: i } as React.CSSProperties}>
@@ -143,7 +143,7 @@ export default function SupportView(props: ISupportViewProps): React.ReactElemen
   const subjectOk: boolean = subject.trim().length >= 3 && subject.trim().length <= 120;
   const subjectPane: React.ReactElement = (
     <div className={`${s.msgStep} ${s.pane}`} data-dir={dir}>
-      <header className={s.msgStepHead}><button type="button" className={s.msgBack} aria-label="Back to topics" onClick={() => go('topic', 'back')}><RefIcon name="chevron-left" size={20} /></button><div><small>Step 2 of 2 · {draft ? topicLabel(draft.category) : ''}</small><h2>What is the subject?</h2></div></header>
+      <header className={s.msgStepHead}><button type="button" className={s.msgBack} aria-label="Back to topics" onClick={() => go('topic', 'back')}><RefIcon name="chevron-left" size={20} /></button><div><small>Step 2 of 2 · {draft ? topicLabel(draft.category) : ''}</small><h2>What Is the Subject?</h2></div></header>
       <div className={s.msgChips} role="group" aria-label="Suggested subjects">
         {draft && suggestions(draft.category).map(t => <button key={t} type="button" aria-pressed={subject === t} className={subject === t ? s.msgChipOn : ''} onClick={() => setSubject(t)}>{t}</button>)}
       </div>

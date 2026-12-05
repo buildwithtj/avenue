@@ -25,7 +25,7 @@ describe('Policies and help', () => {
     expect(text).not.toMatch(/Legacy-Launch/);
     expect(text).toMatch(/30 minutes before/);
     expect(text).toMatch(/3% is added/);
-    await act(async () => { (Array.from(host.querySelectorAll('button')).find(b => /See my plan/.test(b.textContent || '')) as HTMLButtonElement).click(); });
+    await act(async () => { (Array.from(host.querySelectorAll('button')).find(b => /See My Plan/.test(b.textContent || '')) as HTMLButtonElement).click(); });
     expect(went).toContain('membership');
   });
 });

@@ -132,7 +132,7 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
         <div className={s.blOverdue} role="alert"><strong>Payment overdue.</strong> Reservations are paused until the payment is made. Pay the open invoice below or update your payment method.</div>
       )}
 
-      {billingOn && <Section title="Next payment" description={isDemo ? 'Demo: nothing is charged.' : 'Collected automatically on your payment day.'}>
+      {billingOn && <Section title="Next Payment" description={isDemo ? 'Demo: nothing is charged.' : 'Collected automatically on your payment day.'}>
         <LoadError error={hoursData.error} what="your plan and hours" onRetry={hoursData.reload} />
         {!hoursData.data && !hoursData.error && <Skeleton label="Loading your plan" shape="stats" />}
         {hoursData.data && !estimate && <Empty>{due ? `Collected on ${formatDate(due.dueYmd)}. The amount appears once Flavors confirms your plan.` : 'Payment day not set yet.'}</Empty>}
@@ -145,7 +145,7 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
             </div>
             <dl className={s.biBreak}>
               <div><dt>{`${plan.name} monthly`}</dt><dd>{formatCents(estimate.planCents)}</dd></div>
-              {estimate.extraCents > 0 && usage && <div><dt>{`Extra hours (${usage.overHours} h × ${formatCents(Math.round((plan.extraHourRate || 0) * 100))})`}</dt><dd>{formatCents(estimate.extraCents)}</dd></div>}
+              {estimate.extraCents > 0 && usage && <div><dt>{`Additional Hours (${usage.overHours} h × ${formatCents(Math.round((plan.extraHourRate || 0) * 100))})`}</dt><dd>{formatCents(estimate.extraCents)}</dd></div>}
               {estimate.feeCents > 0 && <div><dt>Card fee (3%)</dt><dd>{formatCents(estimate.feeCents)}</dd></div>}
               {estimate.discountCents > 0 && <div><dt>Discount (100%)</dt><dd>{`-${formatCents(estimate.discountCents)}`}</dd></div>}
             </dl>
@@ -159,15 +159,15 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
         )}
       </Section>}
 
-      <Section title="Charges this month" description="An estimate from your plan and approved reservations. The final amounts are on your invoice.">
+      <Section title="Charges This Month" description="An estimate from your plan and approved reservations. The final amounts are on your invoice.">
         {hoursData.data && !estimate && <Empty>Charges appear once Flavors confirms your plan.</Empty>}
         {plan && estimate && (
           <ul className={s.biLines}>
             <li><span>{`${plan.name} · ${plan.monthlyHours ?? '-'} h included`}</span><span>{formatCents(estimate.planCents)}</span></li>
             {extras.map(x => (
-              <li key={x.ymd}><span>{`Extra hours · ${formatDate(x.ymd)} · ${x.hours} h`}</span><span>{formatCents(x.cents)}</span></li>
+              <li key={x.ymd}><span>{`Additional Hours · ${formatDate(x.ymd)} · ${x.hours} h`}</span><span>{formatCents(x.cents)}</span></li>
             ))}
-            {extras.length === 0 && <li className={s.biQuiet}><span>No extra hours so far this month</span><span>{formatCents(0)}</span></li>}
+            {extras.length === 0 && <li className={s.biQuiet}><span>No additional hours so far this month</span><span>{formatCents(0)}</span></li>}
             {openInvoices.map(inv => (
               <li key={inv.invoiceId}><span>{`Open invoice ${inv.number || toInvoiceRow(inv).title}`}</span><span>{formatCents(Math.max(0, inv.amountDueCents - inv.amountPaidCents))}</span></li>
             ))}
@@ -179,7 +179,7 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
         {billing.error && (
           <div className={styles.notConnected}>
             <strong>Invoices are not available right now.</strong>
-            <button type="button" className={s.btn} onClick={billing.reload}>Try again</button>
+            <button type="button" className={s.btn} onClick={billing.reload}>Try Again</button>
           </div>
         )}
         {billing.loading && !billing.data && !billing.error && <Skeleton label="Loading billing" shape="rows" />}
@@ -205,7 +205,7 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
         )}
       </Section>}
 
-      {billingOn && <Section title="Payment method" description="Pay by bank account (ACH, no fee) or card, Apple Pay or Google Pay (3% fee).">
+      {billingOn && <Section title="Payment Method" description="Pay by bank account (ACH, no fee) or card, Apple Pay or Google Pay (3% fee).">
         <p className={s.mbNote}>{ms?.payMethod === 'Bank' ? 'Bank account (ACH).' : ms?.payMethod === 'Card' ? 'Card or other electronic payment (3% fee).' : 'Not set yet.'}</p>
         {!isDemo && (
           <div className={s.blActions}>

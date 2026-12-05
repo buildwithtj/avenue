@@ -211,7 +211,7 @@ export function bookingAlerts(requests: IMyRequest[], when: (r: IMyRequest) => s
     if (r.status === 'Approved') { out.push({ key: `${r.requestId}|Approved`, tone: 'ok', title: 'Reservation confirmed', text: when(r), target: 'bookings', requestId: r.requestId }); }
     if (r.status === 'Declined') { out.push({ key: `${r.requestId}|Declined`, tone: 'bad', title: 'Request declined', text: r.note ? `${when(r)}. ${r.note}` : when(r), target: 'bookings', requestId: r.requestId }); }
     if (r.status === 'Cancelled') { out.push({ key: `${r.requestId}|Cancelled`, tone: 'info', title: 'Reservation cancelled', text: when(r), target: 'bookings', requestId: r.requestId }); }
-    if (r.extension && r.extension.outcome) { out.push({ key: `${r.requestId}|ext|${r.extension.outcome}`, tone: 'info', title: 'Extra time update', text: r.extension.outcome, target: 'bookings', requestId: r.requestId }); }
+    if (r.extension && r.extension.outcome) { out.push({ key: `${r.requestId}|ext|${r.extension.outcome}`, tone: 'info', title: 'Additional Hours Update', text: r.extension.outcome, target: 'bookings', requestId: r.requestId }); }
   }
   return out;
 }
@@ -249,14 +249,14 @@ function ymdIn(iso: string, timeZone: string): string {
 }
 const dayNumber = (ymd: string): number => Date.UTC(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, +ymd.slice(8, 10)) / 86400000;
 
-export type NoticeGroup = 'Pinned' | 'Today' | 'This week' | 'Earlier';
-export const NOTICE_GROUPS: NoticeGroup[] = ['Pinned', 'Today', 'This week', 'Earlier'];
+export type NoticeGroup = 'Pinned' | 'Today' | 'This Week' | 'Earlier';
+export const NOTICE_GROUPS: NoticeGroup[] = ['Pinned', 'Today', 'This Week', 'Earlier'];
 
 /** Group for the notification list: pinned first, then by facility-local day (today, the 6 days before, older). */
 export function noticeGroup(n: { pinned: boolean; publishedUtc: string }, nowMs: number, timeZone: string): NoticeGroup {
   if (n.pinned) { return 'Pinned'; }
   const age: number = dayNumber(ymdIn(new Date(nowMs).toISOString(), timeZone)) - dayNumber(ymdIn(n.publishedUtc, timeZone));
-  return age <= 0 ? 'Today' : age < 7 ? 'This week' : 'Earlier';
+  return age <= 0 ? 'Today' : age < 7 ? 'This Week' : 'Earlier';
 }
 
 /** Short time for a list row: "now", "5 min ago", "3 h ago" today (same units as every countdown); weekday this week; "12 Nov" older; "12 Nov 2025" another year. */

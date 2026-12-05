@@ -273,7 +273,7 @@ describe('billing helpers', () => {
       expect(isOverdue(undefined)).toBe(false);
     });
     it('titles overage and event invoices', () => {
-      expect(toInvoiceRow({ ...DEMO_INVOICES[0], kind: 'Overage' }).title).toBe('Extra hours · Nov 2026');
+      expect(toInvoiceRow({ ...DEMO_INVOICES[0], kind: 'Overage' }).title).toBe('Additional Hours · Nov 2026');
       expect(toInvoiceRow({ ...DEMO_INVOICES[0], kind: 'Event' }).title).toBe('Private event · Nov 2026');
       expect(toInvoiceRow(DEMO_INVOICES[0]).title).toBe('Nov 2026');
     });

@@ -1117,6 +1117,13 @@ $ink2d: #0B3A47;
   summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 16px; font-weight: 700; &::-webkit-details-marker { display: none; } svg { transition: transform .2s ease; color: $subtle; } }
   &[open] summary svg { transform: rotate(180deg); }
   ul { margin: 0; padding: 0 16px 16px 36px; display: grid; gap: 8px; color: $subtle; } }
+// Reservation Guidelines (5 Dec): six headed sections, one hairline between them, a small icon before each heading.
+.mbdGl { padding: 0 16px 16px; display: grid; gap: 0;
+  section { padding: 16px 0; min-width: 0; }
+  section + section { border-top: 1px solid #e6ebee; }
+  h4 { margin: 0 0 8px; display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; line-height: 24px; svg { flex: none; color: var(--av-accent-deep); } }
+  p { margin: 0 0 8px; font-size: 15px; line-height: 24px; color: $subtle; overflow-wrap: anywhere; }
+  p:last-child { margin-bottom: 0; } }
 .mbdActs { width: 100%; display: flex; flex-wrap: wrap; gap: 10px; }
 .mbdAct { flex: 1 1 120px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border-radius: 999px; border: 1.5px solid $ink; background: #fff; color: $ink; font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap;
   &:active { transform: scale(.97); } }

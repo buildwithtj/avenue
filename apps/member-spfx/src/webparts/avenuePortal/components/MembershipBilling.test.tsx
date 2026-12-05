@@ -40,7 +40,7 @@ describe('my membership (P4)', () => {
     expect(host.textContent).toContain('Emerging 10 hours');
     expect(host.textContent).not.toContain('emerging-10 ');
     expect(host.textContent).toContain('12 of 10 h used');
-    expect(host.textContent).toContain('2 h over your plan · about $150.00 extra so far');
+    expect(host.textContent).toContain('2 h over your plan · about $150.00 in additional hours so far');
     const rec = host.querySelector('[aria-label="Emerging-20"]');
     expect(rec?.textContent).toContain('Recommended');
     expect(host.querySelector('[aria-label="Emerging 10 hours"]')?.textContent).toContain('Current plan');
@@ -52,8 +52,8 @@ describe('my membership (P4)', () => {
     await wait();
     const card = host.querySelector('[aria-label="Emerging-40"]') as HTMLElement;
     await act(async () => { (card.querySelector('button') as HTMLButtonElement).click(); });
-    expect(document.body.textContent).toContain('Flavors confirms plan changes and when they start; nothing is charged now.');
-    await click(/^Send request$/);
+    expect(document.body.textContent).toContain('Flavors confirms plan changes and when they start.');
+    await click(/^Send Request$/);
     await wait(250);
     expect(sent).toHaveLength(1);
     const input = sent[0][0] as { category: string; subject: string; facilityId: string };
@@ -69,7 +69,7 @@ describe('my membership (P4)', () => {
     const row = host.querySelector('[data-testid="plan-facts"]') as HTMLElement;
     expect(row.className).toContain('plan-facts');
     const items = Array.from(row.children) as HTMLElement[];
-    expect(items.map(i => i.querySelector('p')?.textContent)).toEqual(['Hours each month', 'Extra hours', 'Next collection']);
+    expect(items.map(i => i.querySelector('p')?.textContent)).toEqual(['Hours each month', 'Additional Hours', 'Next collection']);
     expect(items.map(i => i.querySelector('h3')?.textContent)[0]).toBe('10 h');
     items.forEach(i => { expect(i.querySelector('.kpi-icon svg, [class*="kpi-icon"]')).not.toBeNull(); });
     expect(row.querySelectorAll('button').length).toBe(0);
@@ -81,7 +81,7 @@ describe('my membership (P4)', () => {
     await wait();
     expect(host.textContent).toContain('We could not load your membership.');
     expect(host.textContent).not.toContain('SPException');
-    expect(btn(/^Try again$/)).toBeTruthy();
+    expect(btn(/^Try Again$/)).toBeTruthy();
   });
 });
 
@@ -100,7 +100,7 @@ describe('billing (P4)', () => {
     expect(host.textContent).toContain('$978.50');
     expect(host.textContent).toContain('Card fee (3%)');
     expect(host.textContent).toContain('Estimate until the invoice is issued.');
-    expect(host.textContent).toMatch(/Extra hours · .* · 2 h\$150\.00/);
+    expect(host.textContent).toMatch(/Additional Hours · .* · 2 h\$150\.00/);
     expect(host.textContent).toContain('No invoices yet.');
     await click(/^Manage payment method$/);
     expect(host.textContent).toContain('Test mode: no money is charged');
@@ -142,6 +142,6 @@ describe('billing (P4)', () => {
     await wait();
     expect(host.textContent).toContain('Invoices are not available right now.');
     expect(host.textContent).not.toContain('List does not exist');
-    expect(btn(/^Try again$/)).toBeTruthy();
+    expect(btn(/^Try Again$/)).toBeTruthy();
   });
 });

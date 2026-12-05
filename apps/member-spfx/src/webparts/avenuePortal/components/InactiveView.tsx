@@ -15,12 +15,12 @@ export default function InactiveView(props: { facilityTitle: string; on: (t: Tab
     ? <button type="button" className={`${s.btn} ${primary ? s.btnCitrus : s.btnTonal}`} onClick={() => props.onNavigate(t)}>{label}</button> : null;
   return (
     <section className={s.inactive} aria-labelledby="inactive-title">
-      <h1 id="inactive-title" className={s.pageTitle}>Your membership is not active</h1>
+      <h1 id="inactive-title" className={s.pageTitle}>Your Membership Is Not Active</h1>
       <p>You cannot make new reservations at {props.facilityTitle} right now. Your earlier reservations are kept.</p>
       <p>To start again, or if this looks wrong, message the Flavors team.</p>
       <div className={s.row}>
-        {btn('support', 'Message the Flavors team', true)}
-        {btn('bookings', 'View my past reservations', false)}
+        {btn('support', 'Message the Flavors Team', true)}
+        {btn('bookings', 'View My Past Reservations', false)}
         {btn('billing', 'Billing', false)}
         {btn('notices', 'Notices', false)}
       </div>

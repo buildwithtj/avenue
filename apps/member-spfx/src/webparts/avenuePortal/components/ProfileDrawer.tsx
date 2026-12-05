@@ -162,13 +162,13 @@ function DrawerBody(props: IProfileDrawerProps): React.ReactElement {
 
         {!props.profileOnly && model && model.attention.length > 0 && (
           <section aria-label="Needs attention" className={s.pdGroup}>
-            <h3>Needs attention</h3>
+            <h3>Needs Attention</h3>
             <Rows rows={model.attention} onPick={go} start={0} />
           </section>
         )}
         {model && model.glance.length > 0 && (
           <section aria-label="At a glance" className={s.pdGroup}>
-            <h3>At a glance</h3>
+            <h3>At a Glance</h3>
             <dl className={s.pdGlance}>
               {model.glance.map((g, k) => (
                 <div key={g.key} data-tone={g.tone || 'none'} style={{ ['--i' as string]: k } as React.CSSProperties}>
@@ -180,13 +180,13 @@ function DrawerBody(props: IProfileDrawerProps): React.ReactElement {
         )}
         {!props.profileOnly && model && model.account.length > 0 && (
           <section aria-label="Your account" className={s.pdGroup}>
-            <h3>Your account</h3>
+            <h3>Your Account</h3>
             <Rows rows={model.account} onPick={go} start={2} />
           </section>
         )}
         {props.profileOnly && (
           <section aria-label="Your details" className={s.pdGroup}>
-            <h3>Your details</h3>
+            <h3>Your Details</h3>
             <dl className={s.pdDetails}>
               <div><dt>Name</dt><dd>{props.userName}</dd></div>
               <div><dt>Sign-in e-mail</dt><dd>{isDemo ? 'Demo account' : userEmail}</dd></div>
@@ -198,7 +198,7 @@ function DrawerBody(props: IProfileDrawerProps): React.ReactElement {
         )}
         {model && model.onboarding && (
           <section aria-label="Getting started" className={s.pdGroup}>
-            <h3>Getting started</h3>
+            <h3>Getting Started</h3>
             <div className={s.pdProgress}>
               <span>{model.onboarding.steps.filter(x => x.done).length} of {model.onboarding.steps.length} steps done</span>
               <i aria-hidden="true"><b style={{ width: `${Math.round((model.onboarding.steps.filter(x => x.done).length / model.onboarding.steps.length) * 100)}%` }} /></i>
@@ -220,7 +220,7 @@ function DrawerBody(props: IProfileDrawerProps): React.ReactElement {
         {!props.profileOnly && <section aria-label="Help" className={s.pdGroup}>
           <h3>Help</h3>
           {model && model.help.length > 0 && <Rows rows={model.help} onPick={go} start={4} />}
-          <button type="button" className={s.pdPolicies} onClick={() => { onClose(); window.setTimeout(() => onNavigate('policies'), 0); }}><strong>Policies and help</strong><span>Reservations, cancellations, payments, documents</span></button>
+          <button type="button" className={s.pdPolicies} onClick={() => { onClose(); window.setTimeout(() => onNavigate('policies'), 0); }}><strong>Policies and Help</strong><span>Reservations, cancellations, payments, documents</span></button>
         </section>}
 
         {!isDemo && <a className={s.pdSignOut} href={signOut}>Sign out</a>}

@@ -22,10 +22,10 @@ export interface IPoliciesViewProps {
 export const POLICY_SECTIONS: { id: string; title: string }[] = [
   { id: 'reservations', title: 'Reservations' },
   { id: 'cancelling', title: 'Cancelling' },
-  { id: 'payments', title: 'Plans and payments' },
+  { id: 'payments', title: 'Plans and Payments' },
   { id: 'documents', title: 'Documents' },
-  { id: 'events', title: 'Events and storage' },
-  { id: 'terms', title: 'Terms and privacy' }
+  { id: 'events', title: 'Events and Storage' },
+  { id: 'terms', title: 'Terms and Privacy' }
 ];
 
 /**
@@ -52,21 +52,21 @@ export default function PoliciesView(props: IPoliciesViewProps): React.ReactElem
             <li>Reserve equipment by the hour, in whole or half hours, for at least one hour. Every request waits for Flavors to confirm it.</li>
             <li>You may come in {early} minutes before your reservation to set up and stay {clean} minutes after to clean. That time is free and not taken from your hours.</li>
             <li>Every equipment reservation includes at least {prep} prep tables.</li>
-            <li>Plan hours reset each month and do not roll over. Extra hours are billed with your next payment.</li>
+            <li>Membership hours reset each month and do not roll over. Additional hours appear on your monthly invoice.</li>
           </ul>
           {tabOn('book') && <button type="button" className={rx['primary-button']} onClick={() => props.onNavigate('book')}>Make a Reservation</button>}
         </ModuleCard>
         <ModuleCard id="policy-cancelling" title="Cancelling">
           <ul>
             <li>Cancel 24 hours or more before the start and your hours come back.</li>
-            <li>Closer than 24 hours, ask Flavors from My reservations. Flavors decides.</li>
+            <li>Closer than 24 hours, ask Flavors from My Reservations. Flavors decides.</li>
           </ul>
         </ModuleCard>
-        <ModuleCard id="policy-payments" title="Plans and payments">
+        <ModuleCard id="policy-payments" title="Plans and Payments">
           <ul>
             <li>Your plan is collected once a month on your collection day.</li>
             <li>3% is added to payments made electronically by card.</li>
-            <li>Extra hours over your plan are charged at your plan’s extra-hour rate with your next payment.</li>
+            <li>Additional hours over your plan are charged at your plan’s additional-hour rate and appear on your monthly invoice.</li>
           </ul>
           {open.length > 0 && (
             <div className={s.polTable} role="region" aria-label="Plans" tabIndex={0}>
@@ -76,7 +76,7 @@ export default function PoliciesView(props: IPoliciesViewProps): React.ReactElem
               </table>
             </div>
           )}
-          {tabOn('membership') && <button type="button" className={rx['secondary-button']} onClick={() => props.onNavigate('membership')}>See my plan</button>}
+          {tabOn('membership') && <button type="button" className={rx['secondary-button']} onClick={() => props.onNavigate('membership')}>See My Plan</button>}
         </ModuleCard>
         <ModuleCard id="policy-documents" title="Documents">
           <ul>
@@ -84,17 +84,17 @@ export default function PoliciesView(props: IPoliciesViewProps): React.ReactElem
             <li>Avenue reminds you 30, 15 and 10 days before a document expires.</li>
             <li>With an expired document you cannot reserve until you upload a current one.</li>
           </ul>
-          {tabOn('documents') && <button type="button" className={rx['secondary-button']} onClick={() => props.onNavigate('documents')}>Open my documents</button>}
+          {tabOn('documents') && <button type="button" className={rx['secondary-button']} onClick={() => props.onNavigate('documents')}>Open My Documents</button>}
         </ModuleCard>
-        <ModuleCard id="policy-events" title="Events and storage">
+        <ModuleCard id="policy-events" title="Events and Storage">
           <p>Private events use the dining room. Member packages:</p>
           <ul>{Object.keys(PACKAGES).map(k => <li key={k}>{`${k}: ${PACKAGES[k as keyof typeof PACKAGES].hours} h, ${formatPrice(PACKAGES[k as keyof typeof PACKAGES].priceCents)}`}</li>)}</ul>
-          <p>Extra hours {formatPrice(EXTRA_HOUR_CENTS)} each. A refundable deposit of {formatPrice(DEPOSIT_CENTS)} applies to every event; the balance is due 30 days before the event.</p>
+          <p>Additional hours {formatPrice(EXTRA_HOUR_CENTS)} each. A refundable deposit of {formatPrice(DEPOSIT_CENTS)} applies to every event; the balance is due 30 days before the event.</p>
           <p>Storage on request:</p>
           <ul>{OFFERS.filter(o => o.cents !== undefined).map(o => <li key={o.label}>{`${o.label}: ${formatPrice(o.cents as number)} per ${o.per}`}</li>)}</ul>
           <p>Flavors confirms the price before billing.</p>
         </ModuleCard>
-        <ModuleCard id="policy-terms" title="Terms and privacy">
+        <ModuleCard id="policy-terms" title="Terms and Privacy">
           <p>Flavors will publish its membership terms and privacy notice here. Until then, ask Flavors for a copy.</p>
           {tabOn('support') && <button type="button" className={rx['secondary-button']} onClick={() => props.onNavigate('support')}>Message Flavors</button>}
         </ModuleCard>

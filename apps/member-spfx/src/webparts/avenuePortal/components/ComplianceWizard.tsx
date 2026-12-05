@@ -82,10 +82,10 @@ export default function ComplianceWizard(props: IComplianceWizardProps): React.R
 
   const animCls: string = reduced ? '' : dir === 1 ? s.cwInFwd : s.cwInBack;
   return (
-    <section className={s.cw} aria-label="Compliance check">
+    <section className={s.cw} aria-label="Compliance Check">
       <header className={s.cwHead}>
         <div>
-          <h2>Compliance check</h2>
+          <h2>Compliance Check</h2>
           <p>{done ? 'All questions answered.' : `Question ${i + 1} of ${total}`}</p>
         </div>
         <div className={s.cwBar} aria-hidden="true"><span style={{ width: `${Math.round((Math.min(i, total) / total) * 100)}%` }} /></div>
@@ -126,9 +126,9 @@ export default function ComplianceWizard(props: IComplianceWizardProps): React.R
 
               {!justSent && !justFlagged && !open && !flagging && (
                 <div className={s.cwActions}>
-                  <button type="button" className={s.cwYes} onClick={() => setOpen(true)}>{have ? 'Upload a new one' : 'Yes, upload it'}</button>
-                  <button type="button" className={s.cwSkip} onClick={() => go(i + 1)}>{state === 'current' ? 'Keep this one' : 'Not yet, skip'}</button>
-                  <button type="button" className={s.cwFlag} onClick={() => setFlagging(true)}>Something is not right</button>
+                  <button type="button" className={s.cwYes} onClick={() => setOpen(true)}>{have ? 'Upload a New One' : 'Yes, Upload It'}</button>
+                  <button type="button" className={s.cwSkip} onClick={() => go(i + 1)}>{state === 'current' ? 'Keep This One' : 'Not Yet, Skip'}</button>
+                  <button type="button" className={s.cwFlag} onClick={() => setFlagging(true)}>Something Is Not Right</button>
                 </div>
               )}
               {!justFlagged && flagging && (

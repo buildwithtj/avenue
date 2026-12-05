@@ -38,8 +38,8 @@ describe('profile drawer', () => {
     await draw(true);
     const t = text();
     expect(t).toContain('Maple');
-    expect(t.indexOf('At a glance')).toBeLessThan(t.indexOf('Your account'));
-    expect(t.indexOf('Your account')).toBeLessThan(t.indexOf('Preferences'));
+    expect(t.indexOf('At a Glance')).toBeLessThan(t.indexOf('Your Account'));
+    expect(t.indexOf('Your Account')).toBeLessThan(t.indexOf('Preferences'));
     expect(t.indexOf('Preferences')).toBeLessThan(t.indexOf('Help'));
     expect(t).toContain('$800.00');
     expect(t).toContain('Documents');
@@ -68,10 +68,10 @@ describe('profile drawer', () => {
     await act(async () => { sound.click(); });
     expect(setPrefCalls).toEqual([['sound', false]]);
   });
-  it('a booking hold shows first under Needs attention, in red', async () => {
+  it('a booking hold shows first under Needs Attention, in red', async () => {
     await draw(true, [{ submissionId: 'f', docType: 'County food permit', reason: 'Other', outcome: 'Booking hold: call us' }]);
     const t = text();
-    expect(t.indexOf('Needs attention')).toBeLessThan(t.indexOf('At a glance'));
+    expect(t.indexOf('Needs Attention')).toBeLessThan(t.indexOf('At a Glance'));
     expect(t).toContain('Reservations are paused');
     expect(dlg()!.querySelector('[data-tone="bad"]')).not.toBeNull();
   });
@@ -87,7 +87,7 @@ describe('profile drawer', () => {
   it('still offers preferences (so full screen can be turned off) when no facility is loaded', async () => {
     await draw(true, [], { timeZone: undefined });
     expect(text()).toContain('Full screen');
-    expect(text()).not.toContain('At a glance');
+    expect(text()).not.toContain('At a Glance');
   });
   it('closing restores focus to the element that opened it', async () => {
     const opener = document.createElement('button'); document.body.appendChild(opener); opener.focus();

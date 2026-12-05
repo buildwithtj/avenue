@@ -31,12 +31,12 @@ describe('inactive member', () => {
     await mount();
     const section = document.querySelector('#inactive-title')!.closest('section') as HTMLElement;
     const acts: string[] = Array.from(section.querySelectorAll('button')).map(b => (b.textContent || '').trim());
-    expect(acts[0]).toBe('Message the Flavors team');
-    expect(acts).toEqual(expect.arrayContaining(['View my past reservations', 'Billing', 'Notices']));
+    expect(acts[0]).toBe('Message the Flavors Team');
+    expect(acts).toEqual(expect.arrayContaining(['View My Past Reservations', 'Billing', 'Notices']));
     expect(/\bbook(ing|ings|ed|s)?\b/i.test(section.textContent || '')).toBe(false);
     const side: string[] = labels('nav[aria-label="Avenue menu"]');
-    for (const refused of ['Reservations', 'Check in', 'Documents', 'Membership', 'Events', 'Storage']) { expect(side).not.toContain(refused); }
-    expect(side).toEqual(expect.arrayContaining(['Home', 'My reservations', 'Open calendar', 'Notices', 'Messages', 'Billing']));
+    for (const refused of ['Reservations', 'Check-In/Check-Out', 'Documents', 'Membership', 'Events', 'Storage']) { expect(side).not.toContain(refused); }
+    expect(side).toEqual(expect.arrayContaining(['Home', 'My Reservations', 'Calendar', 'Notices', 'Messages', 'Billing']));
   });
   it('the primary action opens Messages; past reservations are read-only', async () => {
     await mount();
@@ -45,8 +45,8 @@ describe('inactive member', () => {
     await act(async () => { find(/Message the Flavors/).click(); }); await flush();
     expect(document.querySelector('[data-section="support"]:not([hidden])')).not.toBeNull();
     const nav = document.querySelector('nav[aria-label="Avenue menu"]') as HTMLElement;
-    await act(async () => { (Array.from(nav.querySelectorAll('button')).find(b => /My reservations/.test(b.textContent || '')) as HTMLElement).click(); }); await flush();
+    await act(async () => { (Array.from(nav.querySelectorAll('button')).find(b => /My Reservations/.test(b.textContent || '')) as HTMLElement).click(); }); await flush();
     const page = document.querySelector('[data-section="bookings"]') as HTMLElement;
-    expect(page.textContent).not.toMatch(/Make a Reservation|Extend|Check in/);
+    expect(page.textContent).not.toMatch(/Make a Reservation|Extend|Check-In/);
   });
 });

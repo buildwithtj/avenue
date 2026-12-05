@@ -55,14 +55,13 @@ export default function EventsView(props: IEventsViewProps): React.ReactElement 
     if (errors.length > 0) { setError(errors.join(' ')); return; }
     setBusy(true); setError(undefined);
     source.submitEventRequest(input, newSubmissionId('evt'), today)
-      .then(() => { toast('Event request sent. Nothing was charged.'); celebrate('Request sent'); setBusy(false); setPkg(''); setDate(''); setGuests(''); setNotes(''); mine.reload(); })
+      .then(() => { toast('Event request sent'); celebrate('Request sent'); setBusy(false); setPkg(''); setDate(''); setGuests(''); setNotes(''); mine.reload(); })
       .catch((err: Error) => { setError(err.message); setBusy(false); });
   };
 
   return (
-    <section className={s.nm} aria-label="Event request">
-      <ModuleCard title="Event request">
-        <p className={rx['module-lede']}>Flavors confirms every request; sending one charges nothing.</p>
+    <section className={s.nm} aria-label="Event Request">
+      <ModuleCard title="Event Request">
       <form className={s.nmForm} onSubmit={submit}>
         <fieldset className={s.nmPkgs}>
           <legend>Package</legend>
@@ -89,10 +88,10 @@ export default function EventsView(props: IEventsViewProps): React.ReactElement 
           ) : <p>Choose a package and a date to see the price and when it is due. A {formatPrice(DEPOSIT_CENTS)} deposit applies to every event.</p>}
         </div>
         {error && <p className={s.cwErr} role="alert">{error}</p>}
-        <div className={s.cwActions}><button type="submit" className={s.cwYes} disabled={busy}>{busy ? <><WaveLoader />Sending…</> : 'Send request'}</button></div>
+        <div className={s.cwActions}><button type="submit" className={s.cwYes} disabled={busy}>{busy ? <><WaveLoader />Sending…</> : 'Send Request'}</button></div>
       </form>
       </ModuleCard>
-      <ModuleCard title="Your requests">
+      <ModuleCard title="Your Requests">
       <LoadError error={mine.error} what="your event requests" onRetry={mine.reload} />
       {mine.data && mine.data.length === 0 && <Empty>No event requests yet.</Empty>}
       <ul className={s.nmList}>

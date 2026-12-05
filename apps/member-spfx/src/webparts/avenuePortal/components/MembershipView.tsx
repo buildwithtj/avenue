@@ -79,12 +79,12 @@ export default function MembershipView(props: IMembershipViewProps): React.React
 
   return (
     <div className={styles.stack}>
-      <ModuleCard title={m.businessName || 'Not set yet'} ariaLabel="My membership" count={m.status || 'Not set yet'}>{null}</ModuleCard>
+      <ModuleCard title={m.businessName || 'Not Set Yet'} ariaLabel="My membership" count={m.status || 'Not set yet'}>{null}</ModuleCard>
 
       {sent && (
         <div className={s.mbSent} role="status">
           <strong>Plan change request sent.</strong>
-          <span>{`You asked to move to ${sent}. Flavors confirms plan changes and when they start; nothing is charged now. Their reply appears in Messages.`}</span>
+          <span>{`You asked to move to ${sent}. Flavors confirms plan changes and when they start. Their reply appears in Messages.`}</span>
           {props.onNavigate && <button type="button" className={s.btn} onClick={() => props.onNavigate && props.onNavigate('support')}>Open Messages</button>}
         </div>
       )}
@@ -95,7 +95,7 @@ export default function MembershipView(props: IMembershipViewProps): React.React
         <ModuleCard eyebrow="Current plan" title={plan.name} ariaLabel="Current plan" count={plan.priceCents !== undefined ? (facility.discountCouponOn === true ? `${formatPrice(plan.priceCents)}/month · $0 with discount` : `${formatPrice(plan.priceCents)}/month`) : undefined}>
           <div className={`${rx['module-stat-grid']} ${rx['plan-facts']}`} data-testid="plan-facts">
             <StatCard icon="clock-3" title={allowance !== undefined ? `${allowance} h` : 'Not set yet'} sub="Hours each month" />
-            <StatCard icon="credit-card" title={rateText(plan)} sub="Extra hours" />
+            <StatCard icon="credit-card" title={rateText(plan)} sub="Additional Hours" />
             <StatCard icon="calendar-days" title={due ? formatDate(due.dueYmd) : 'Not set yet'} sub="Next collection" />
           </div>
           {plan.priceCents !== undefined && plan.cardPriceCents !== undefined && (
@@ -106,29 +106,29 @@ export default function MembershipView(props: IMembershipViewProps): React.React
         </ModuleCard>
       )}
 
-      <ModuleCard eyebrow="This month" title="Plan hours" ariaLabel="Hours this month">
+      <ModuleCard eyebrow="This month" title="Membership Hours" ariaLabel="Hours this month">
         <div className={`${s.mbUsage} ${usage.level === 'over' ? s.mbOver : usage.level === 'high' ? s.mbHigh : ''}`}>
           {allowance !== undefined ? (
             <>
               <strong className={s.mbUsed}>{`${used} of ${allowance} h used`}<small>{`Resets on ${formatDate(firstOfNextMonth(today))}`}</small></strong>
-              <span className={s.mbMeter} role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Plan hours used"><span style={{ width: `${pct}%` }} /></span>
+              <span className={s.mbMeter} role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Membership hours used"><span style={{ width: `${pct}%` }} /></span>
               {usage.level === 'over' && (
-                <span className={s.mbOverText}>{`${usage.overHours} h over your plan${plan?.extraHourRate !== undefined ? ` · about ${formatCents(usage.extraCents)} extra so far (estimate, before any card fee)` : ''}. Extra hours are billed with your next payment.`}</span>
+                <span className={s.mbOverText}>{`${usage.overHours} h over your plan${plan?.extraHourRate !== undefined ? ` · about ${formatCents(usage.extraCents)} in additional hours so far (estimate, before any card fee)` : ''}. Additional hours appear on your monthly invoice.`}</span>
               )}
-              {usage.level === 'high' && <span>Nearly at your plan hours. Hours do not roll over.</span>}
+              {usage.level === 'high' && <span>Nearly at your membership hours. Hours do not roll over.</span>}
               {usage.level === 'ok' && <span>Hours do not roll over. An estimate from your approved reservations.</span>}
             </>
           ) : (
             <>
               <strong className={s.mbUsed}>{`${used} h reserved this month`}</strong>
-              <span>Your plan hours appear once Flavors sets up your plan.</span>
+              <span>Your membership hours appear once Flavors sets up your plan.</span>
             </>
           )}
         </div>
       </ModuleCard>
 
       {plan && choices.length > 0 && (
-        <ModuleCard title="Compare plans" ariaLabel="Compare plans" count={`${choices.length} plans`}>
+        <ModuleCard title="Compare Plans" ariaLabel="Compare plans" count={`${choices.length} plans`}>
           <div className={s.mbCompare}>
             {choices.map(p => {
               const current: boolean = p.planId === plan.planId;
@@ -142,7 +142,7 @@ export default function MembershipView(props: IMembershipViewProps): React.React
                   <div className={s.mbCardPrice}><strong>{money(p.priceCents)}</strong>{p.priceCents !== undefined && <span>/month</span>}</div>
                   <ul>
                     <li>{p.monthlyHours} h each month</li>
-                    <li>{`Extra hours ${rateText(p)}`}</li>
+                    <li>{`Additional hours ${rateText(p)}`}</li>
                     {p.cardPriceCents !== undefined && p.cardPriceCents !== p.priceCents && <li>{`${formatCents(p.cardPriceCents)} by card (+3%)`}</li>}
                   </ul>
                   {current ? <span className={s.mbYours}>Your plan</span> : <button type="button" className={s.btn} onClick={() => { setTarget(p); setSendError(undefined); }}>Change plan</button>}
@@ -155,14 +155,14 @@ export default function MembershipView(props: IMembershipViewProps): React.React
 
       {plan && isCustomPlan(plan.planId, plan.name) && <p className={s.mbNote}>{CUSTOM_RULE}</p>}
 
-      <ModuleCard title="Fees and storage rates" ariaLabel="Fees and storage rates">
+      <ModuleCard title="Fees and Storage Rates" ariaLabel="Fees and storage rates">
         <OnboardingInfo group={plan ? (offerGroup(plan) === 'Mobile Kitchen' ? 'Mobile Kitchen' : 'Emerging') : undefined} storage />
       </ModuleCard>
 
       {plan && target && (
-        <Sheet title="Change plan" onClose={() => { if (!busy) { setTarget(undefined); } }} footer={
+        <Sheet title="Change Plan" onClose={() => { if (!busy) { setTarget(undefined); } }} footer={
           <div className={s.row}>
-            <button type="button" className={`${s.btn} ${s.btnCitrus}`} disabled={busy} onClick={send}>{busy ? <><WaveLoader />Sending…</> : 'Send request'}</button>
+            <button type="button" className={`${s.btn} ${s.btnCitrus}`} disabled={busy} onClick={send}>{busy ? <><WaveLoader />Sending…</> : 'Send Request'}</button>
             <button type="button" className={s.btn} disabled={busy} onClick={() => setTarget(undefined)}>Cancel</button>
           </div>
         }>
@@ -172,10 +172,10 @@ export default function MembershipView(props: IMembershipViewProps): React.React
               <tr><th scope="row">Plan</th><td>{plan.name}</td><td>{target.name}</td></tr>
               <tr><th scope="row">Price</th><td>{money(plan.priceCents)}</td><td>{money(target.priceCents)}</td></tr>
               <tr><th scope="row">Hours</th><td>{plan.monthlyHours ?? '-'} h</td><td>{target.monthlyHours ?? '-'} h</td></tr>
-              <tr><th scope="row">Extra hours</th><td>{rateText(plan)}</td><td>{rateText(target)}</td></tr>
+              <tr><th scope="row">Additional Hours</th><td>{rateText(plan)}</td><td>{rateText(target)}</td></tr>
             </tbody>
           </table>
-          <p className={s.mbNote}>Flavors confirms plan changes and when they start; nothing is charged now.</p>
+          <p className={s.mbNote}>Flavors confirms plan changes and when they start.</p>
           <label className={s.mbField}>
             <span>Note for Flavors (optional)</span>
             <textarea rows={3} maxLength={1000} value={note} onChange={e => setNote(e.target.value)} />

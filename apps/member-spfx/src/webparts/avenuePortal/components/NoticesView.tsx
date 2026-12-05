@@ -41,7 +41,7 @@ export default function NoticesView(props: INoticesViewProps): React.ReactElemen
   const longDate = (iso: string): string => new Intl.DateTimeFormat('en-US', { timeZone: displayTimeZone(facility), weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
 
   if (notices.error) {
-    return <div className={s.container}><div className={s.errorPanel} role="alert"><strong>We could not load notices.</strong><span>Check your connection and try again.</span><button type="button" className={s.btn} onClick={notices.reload}>Try again</button></div></div>;
+    return <div className={s.container}><div className={s.errorPanel} role="alert"><strong>We could not load notices.</strong><span>Check your connection and try again.</span><button type="button" className={s.btn} onClick={notices.reload}>Try Again</button></div></div>;
   }
   if (!notices.data) { return <div className={s.container}><Skeleton label="Loading notices" shape="rows" /></div>; }
   const recent: INotice[] = sortNotices(notices.data).filter(n => isRecentNotice(n, nowMs));
@@ -68,7 +68,7 @@ export default function NoticesView(props: INoticesViewProps): React.ReactElemen
         lede="News and schedule changes."
         action={totalUnread.length > 0 ? <button type="button" className={r['secondary-button']} onClick={() => mark(totalUnread.map(n => n.id))}>Mark all as read ({totalUnread.length})</button> : undefined}
       />
-      <ModuleCard title="All notices" count={`${all.length} ${shown === 'Recent' ? 'in the last 7 days' : 'total'}`}>
+      <ModuleCard title="All Notices" count={`${all.length} ${shown === 'Recent' ? 'in the last 7 days' : 'total'}`}>
         <Tabs<'Recent' | 'All'> label="Show notices" value={shown} items={[{ key: 'Recent', label: 'Recent' }, { key: 'All', label: 'All' }]} onChange={setTab} />
         <div className={s.ntFilters} role="group" aria-label="Filter notices">
           {/* The Recent/All toggle is the only "All"; a chip filters, and tapping it again clears the filter. */}

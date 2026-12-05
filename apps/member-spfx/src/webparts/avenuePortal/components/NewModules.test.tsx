@@ -43,7 +43,7 @@ describe('SupportView', () => {
     await draw(<SupportView source={src} facilityId="f" />);
     expect(host.textContent).toContain('No messages yet');
     await click(btn(/New message/));
-    expect(host.textContent).toContain('What is it about?');
+    expect(host.textContent).toContain('What Is It About?');
     await click(row(/^Billing/));
     expect(btn(/Start chat/).disabled).toBe(true);
     await set(field(/Subject/), 'Invoice');
@@ -87,7 +87,7 @@ describe('SupportView', () => {
     await draw(<SupportView source={{ listMySupportMessages: async () => { throw new Error('boom'); } } as never} facilityId="f" />);
     expect(host.textContent).toContain('We could not load your conversations.');
     expect(host.textContent).not.toContain('boom');
-    expect(host.querySelector('[role="alert"] button')?.textContent).toBe('Try again');
+    expect(host.querySelector('[role="alert"] button')?.textContent).toBe('Try Again');
   });
 });
 
@@ -106,13 +106,13 @@ describe('EventsView', () => {
     await draw(<EventsView source={src(sent)} facilityId="fac1" timeZone="America/New_York" />);
     await click(host.querySelector('input[value="Simplicity"]')!);
     await set(field(/Event date/), '2099-06-15'); await set(field(/Guests/), '30'); await set(field(/Notes/), 'Birthday');
-    await click(btn(/Send request/));
+    await click(btn(/Send Request/));
     expect(sent[0][0]).toEqual({ facilityId: 'fac1', pkg: 'Simplicity', eventDate: '2099-06-15', guests: 30, notes: 'Birthday' });
   });
   it('refuses without a package, and lists earlier requests with their status and reply', async () => {
     const sent: unknown[][] = [];
     await draw(<EventsView source={src(sent, [{ id: 1, requestId: 'e1', pkg: 'Platinum', eventDate: '2099-01-02', guests: 20, outcome: 'Received.', reply: 'Approved for that date' }])} facilityId="f" timeZone="America/New_York" />);
-    await click(btn(/Send request/));
+    await click(btn(/Send Request/));
     expect(sent.length).toBe(0); expect(host.querySelector('[role="alert"]')?.textContent).toContain('Choose a package');
     expect(host.textContent).toContain('Platinum'); expect(host.textContent).toContain('Approved for that date');
   });
@@ -187,8 +187,8 @@ describe('profile drawer: new entries', () => {
   it('shows Event request, Storage, My team and Messages with Flavors in demo, with a reply dot only when a reply waits', async () => {
     await open({ ...base, listMySupportMessages: async () => [{ id: 1, threadId: 'a', messageId: 'm1', category: 'Billing', subject: 's', body: 'b', reply: 'Hi' }] });
     const t = dlg();
-    expect(t).toContain('Events'); expect(t).toContain('Storage'); expect(t).toContain('My team'); expect(t).toContain('Messages'); expect(t).toContain('Reply received');
-    expect(t.indexOf('Your account')).toBeLessThan(t.indexOf('Reserve the dining room'));
+    expect(t).toContain('Events'); expect(t).toContain('Storage'); expect(t).toContain('My Team'); expect(t).toContain('Messages'); expect(t).toContain('Reply received');
+    expect(t.indexOf('Your Account')).toBeLessThan(t.indexOf('Reserve the dining room'));
     expect(t.indexOf('Help')).toBeLessThan(t.lastIndexOf('Messages'));
   });
   it('has no dot when no reply waits, and survives a source without the new methods', async () => {
@@ -202,7 +202,7 @@ describe('profile drawer: new entries', () => {
     await open(base, false);
     const t = dlg();
     // Follows the real release list: an entry is shown only when its module is listed in release/release.json.
-    expect(t.includes('My team')).toBe((RELEASE_MODULES || []).indexOf('team') >= 0);
+    expect(t.includes('My Team')).toBe((RELEASE_MODULES || []).indexOf('team') >= 0);
     expect(t.includes('Reserve the dining room')).toBe((RELEASE_MODULES || []).indexOf('events') >= 0);
   });
 });

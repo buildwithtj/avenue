@@ -119,7 +119,7 @@ export function toInvoiceRow(inv: IInvoice): IInvoiceRow {
   const [y, m] = inv.periodStart.split('-');
   const mIdx: number = parseInt(m, 10) - 1;
   const month: string = `${MONTHS[mIdx] || m} ${y}`;
-  const title: string = inv.kind === 'Overage' ? `Extra hours · ${month}` : inv.kind === 'Event' ? `Private event · ${month}` : month;
+  const title: string = inv.kind === 'Overage' ? `Additional Hours · ${month}` : inv.kind === 'Event' ? `Private event · ${month}` : month;
   const amountText: string = formatCents(inv.amountDueCents, inv.currency);
   const label: string = statusLabel(inv.status);
   let dueText: string = '';

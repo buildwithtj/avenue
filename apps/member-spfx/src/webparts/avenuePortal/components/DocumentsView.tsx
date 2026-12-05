@@ -160,8 +160,8 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
       {!staffUpload && docs.data && required.data && membership.data !== undefined && (() => {
         const ob = onboarding(membership.data, docs.data, requiredTypesFor(required.data.listed, membership.data), today);
         return ob.complete ? null : (
-          <section className={s.cwCases} aria-label="Getting started">
-            <h2 className={styles.sectionLabel}>Getting started</h2>
+          <section className={s.cwCases} aria-label="Getting Started">
+            <h2 className={styles.sectionLabel}>Getting Started</h2>
             {ob.steps.map(st => (
               <div key={st.key} className={`${s.cwCase} ${st.done ? '' : s.cwCaseInfo}`}>
                 <strong>{st.done ? 'Done: ' : 'To do: '}{st.label}</strong>
@@ -174,7 +174,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
       {!staffUpload && flags.data && hasHold(flags.data) && <div className={s.cwBanner} role="alert"><strong>New reservations are paused.</strong> Flavors is reviewing a compliance issue on your account. Follow the instructions below or contact management.</div>}
       {!staffUpload && flags.data && flags.data.length > 0 && (
         <section aria-label="Your compliance cases" className={s.cwCases}>
-          <h2 className={styles.sectionLabel}>Your compliance cases</h2>
+          <h2 className={styles.sectionLabel}>Your Compliance Cases</h2>
           {flags.data.map(f => { const st = flagState(f.outcome); return (
             <div key={f.submissionId} className={`${s.cwCase} ${st.state === 'hold' ? s.cwCaseHold : st.state === 'info' ? s.cwCaseInfo : ''}`}>
               <strong>{f.docType}: {f.reason}</strong>
@@ -195,7 +195,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
         const n = requiredSummary(rows);
         const renderRows = (list: { def: IOnbDoc; row: IRequiredRow }[], base: number): React.ReactNode => list.map((x, i) => <DocRow key={x.def.key} row={x.row} def={x.def} index={base + i} open={openRow === x.def.key} onToggle={() => setOpenRow(openRow === x.def.key ? '' : x.def.key)} onUpload={() => startUpload(x.def.type)} />);
         return (
-          <ModuleCard title="Required documents" count={`${n.current} of ${rows.length} current`} className={s.dcReq}>
+          <ModuleCard title="Required Documents" count={`${n.current} of ${rows.length} current`} className={s.dcReq}>
             <div className={rx['dc-top']}>
               <Ring pct={rows.length ? (100 * n.current) / rows.length : 0} />
               <div className={rx['dc-legend']}><b>{n.current} of {rows.length} required documents current</b><small>{n.missing + n.expired > 0 ? `${n.missing + n.expired} still to send` : 'Nothing missing'}{n.expiring > 0 ? ` · ${n.expiring} expiring soon` : ''}</small></div>
@@ -206,7 +206,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
               <div role="listitem"><StatCard icon="file-text" title={`${n.expiring} expiring`} sub="Send the renewal soon" /></div>
               <div role="listitem"><StatCard icon="clipboard-check" title={`${n.missing + n.expired} to send`} sub="Missing or expired" /></div>
             </div>
-            <h3 className={styles.sectionLabel}>Section A: required for all members</h3>
+            <h3 className={styles.sectionLabel}>Section A: Required for All Members</h3>
             <div className={rx['dc-rows']}>{renderRows(secA, 0)}</div>
             {secB.length > 0 && <details className={m29.sectionB} open={mobile === true} style={{ marginTop: 16 }}>
               <summary>Section B: mobile kitchen members only{mobile === undefined ? ' (only for food trucks and trailers)' : ''}</summary>
@@ -217,7 +217,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
           </ModuleCard>
         );
       })()}
-      <ModuleCard title="Send a document">
+      <ModuleCard title="Send a Document">
         <p className={styles.muted} style={{ margin: '0 0 14px' }}>Permits, licences, insurance and certifications. Flavors checks each one.</p>
         {sent && <div className={rx['dc-fresh']}><MessageBar messageBarType={MessageBarType.success} onDismiss={() => setSent(false)}>Document sent. Its status appears below.</MessageBar></div>}
         <form ref={formRef} onSubmit={submit} noValidate aria-label="Send a document" style={{ maxWidth: 640 }}>
@@ -245,18 +245,18 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
             <input id="avenue-doc-file" ref={fileInput} type="file" accept={ALLOWED_EXTENSIONS.map(x => `.${x}`).join(',')} onChange={e => setFile(e.target.files && e.target.files[0] ? e.target.files[0] : undefined)} required />
           </label>
           <div style={{ marginBottom: 12 }}><ErrorBar error={errors.length ? errors.join(' ') : undefined} onDismiss={() => setErrors([])} /></div>
-          <button type="submit" className={rx['primary-button']} disabled={sending}>{sending ? <><WaveLoader />Sending…</> : 'Send document'}</button>
+          <button type="submit" className={rx['primary-button']} disabled={sending}>{sending ? <><WaveLoader />Sending…</> : 'Send Document'}</button>
         </form>
       </ModuleCard>
 
  {haccpOpen && (
-        <Sheet title="HACCP questionnaire" onClose={() => setHaccpOpen(false)}>
+        <Sheet title="HACCP Questionnaire" onClose={() => setHaccpOpen(false)}>
           <HaccpForm source={source} today={today} business={membership.data && membership.data.businessName} onSent={() => { setHaccpOpen(false); docs.reload(); }} />
         </Sheet>
       )}
-      <ModuleCard title="My documents" count={docs.data ? `${docs.data.length} sent` : undefined} actions={<button type="button" className={rx['secondary-button']} onClick={docs.reload}>Refresh</button>}>
+      <ModuleCard title="My Documents" count={docs.data ? `${docs.data.length} sent` : undefined} actions={<button type="button" className={rx['secondary-button']} onClick={docs.reload}>Refresh</button>}>
         {staffUpload && <LoadError error={docs.error} what="your documents" onRetry={docs.reload} />}
-        {docs.data && docs.data.length === 0 && <EmptyState icon="file-text" title="No documents sent yet" sub="Use the form above to send your first one." />}
+        {docs.data && docs.data.length === 0 && <EmptyState icon="file-text" title="No Documents Sent Yet" sub="Use the form above to send your first one." />}
         {docs.data && docs.data.length > 0 && (() => {
           const { current, history } = documentCards(docs.data, today);
           return (

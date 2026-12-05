@@ -74,8 +74,8 @@ describe('notice list grouping and times (facility time zone)', () => {
   it('groups pinned first, then today / this week / earlier by local day', () => {
     expect(noticeGroup({ pinned: true, publishedUtc: '2025-01-01T00:00:00Z' }, now, tz)).toBe('Pinned');
     expect(noticeGroup({ pinned: false, publishedUtc: '2026-11-23T06:00:00Z' }, now, tz)).toBe('Today');      // 01:00 local, same day
-    expect(noticeGroup({ pinned: false, publishedUtc: '2026-11-23T03:00:00Z' }, now, tz)).toBe('This week');  // 22:00 local, yesterday
-    expect(noticeGroup({ pinned: false, publishedUtc: '2026-11-17T15:00:00Z' }, now, tz)).toBe('This week');
+    expect(noticeGroup({ pinned: false, publishedUtc: '2026-11-23T03:00:00Z' }, now, tz)).toBe('This Week');  // 22:00 local, yesterday
+    expect(noticeGroup({ pinned: false, publishedUtc: '2026-11-17T15:00:00Z' }, now, tz)).toBe('This Week');
     expect(noticeGroup({ pinned: false, publishedUtc: '2026-11-16T15:00:00Z' }, now, tz)).toBe('Earlier');
   });
   it('writes short relative times', () => {

@@ -17,7 +17,7 @@ describe('More sheet (phone)', () => {
     const dlg = document.querySelector('[role="dialog"]') as HTMLElement;
     expect(dlg.getAttribute('aria-labelledby')).toBe('more-title');
     expect(dlg.textContent).toContain('Billing');
-    expect(dlg.textContent).toContain('Policies and help');
+    expect(dlg.textContent).toContain('Policies and Help');
     expect(dlg.textContent).not.toContain('Sign out');
     expect(dlg.querySelector('[aria-label="3 new"]')).not.toBeNull();
     const tile = Array.from(dlg.querySelectorAll('button')).find(b => /Billing/.test(b.textContent || '')) as HTMLButtonElement;

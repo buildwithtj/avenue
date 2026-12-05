@@ -32,11 +32,11 @@ export interface IHomeViewProps {
   userName?: string;
   isDemo: boolean;
   onNavigate: (tab: TabKey) => void;
-  /** Start a reservation, optionally with its type and day chosen (Open calendar passes the day). */
+  /** Start a reservation, optionally with its type and day chosen (Calendar passes the day). */
   onBook?: (kind?: ReservationKind, day?: string) => void;
-  /** Opens the Open calendar, on a day when given (a This week tile). */
+  /** Opens the Calendar, on a day when given (a This week tile). */
   onOpenCalendar?: (day?: string) => void;
-  /** Open one reservation in My reservations. */
+  /** Open one reservation in My Reservations. */
   onOpenBooking?: (bookingId: string, action?: 'extend') => void;
 }
 
@@ -47,7 +47,7 @@ interface IHomeData {
   /** Active AvenueRequiredDocTypes rows; undefined when the read failed (requiredDocs then uses the bundled checklist). */
   required?: DocType[];
   membership?: IMyMembership;
-  /** Approved calendar entries for the Open calendar (7 days from today). */
+  /** Approved calendar entries for the Calendar (7 days from today). */
   week: ICalendarEntry[];
   /** Notices from Flavors, pinned first then newest; undefined when the read failed. */
   notices?: INotice[];
@@ -64,7 +64,7 @@ const REQ_RANK: Record<string, number> = { expired: 0, missing: 1, expiring: 2, 
 const reqWord = (x: IRequiredRow): string => x.state === 'expired' ? 'Expired' : x.state === 'missing' ? (x.rejected ? 'Not accepted · upload again' : 'Not uploaded')
   : x.state === 'expiring' ? `Expires in ${x.daysLeft} day${x.daysLeft === 1 ? '' : 's'}` : 'Waiting for review';
 
-/** Days shown in the Open calendar. */
+/** Days shown in the Calendar. */
 const OPEN_DAYS: number = 7;
 
 /** A clock that ticks every `ms`, so the countdown moves without a reload. */
@@ -84,7 +84,7 @@ function NextReservation(props: { next: INextBooking; later: IMyRequest[]; more:
     <div className={`${s.nextRes} ${s.upList}`} data-testid="upcoming-list">
       <article className={s.nextResRow} aria-labelledby="next-res-label" data-testid="next-reservation">
         <div className={s.nextResText}>
-          <h3 id="next-res-label" className={s.nextResLabel}>{`Your next reservation · ${SPACE_WORD[rq.space] || rq.space}`}</h3>
+          <h3 id="next-res-label" className={s.nextResLabel}>{`Your Next Reservation · ${SPACE_WORD[rq.space] || rq.space}`}</h3>
           <p className={s.nextResCount}>{l.countdown}</p>
           <p>{l.entry}</p>
           <p>{l.when}</p>
@@ -104,7 +104,7 @@ function NextReservation(props: { next: INextBooking; later: IMyRequest[]; more:
           <button type="button" className={s.pillarLink} aria-label={`View reservation, ${nextReservationLines(q, props.data.facility, tz, props.now).when}`} onClick={() => props.onOpen(q.requestId)}>View<RefIcon name="chevron-right" size={16} /></button>
         </article>
       ))}
-      {props.more > 0 && <button type="button" className={s.pillarLink} onClick={props.onAll}>{`+${props.more} more in My reservations`}<RefIcon name="chevron-right" size={16} /></button>}
+      {props.more > 0 && <button type="button" className={s.pillarLink} onClick={props.onAll}>{`+${props.more} more in My Reservations`}<RefIcon name="chevron-right" size={16} /></button>}
     </div>
   );
 }
@@ -162,7 +162,7 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
 
   useSheetCover(homeRef, markRef, phoneSize, !!home.data);
   if (home.error) {
-    return <div className={s.container}><div className={s.errorPanel} role="alert"><strong>We could not load your overview.</strong><span>{home.error}</span><button type="button" className={s.btn} onClick={home.reload}>Try again</button></div></div>;
+    return <div className={s.container}><div className={s.errorPanel} role="alert"><strong>We could not load your overview.</strong><span>{home.error}</span><button type="button" className={s.btn} onClick={home.reload}>Try Again</button></div></div>;
   }
   if (!home.data) {
     return <div className={s.heroBand} aria-live="polite"><div className={s.container}><Skeleton label="Loading your overview" height={180} dark /></div></div>;
@@ -177,7 +177,7 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
   const next: INextBooking | undefined = pickNextBooking(d.requests, now);
   const rest: IMyRequest[] = next ? d.requests.filter(q => q.requestId !== next.request.requestId && q.status !== 'Cancelled' && q.status !== 'Declined' && Date.parse(q.endUtc) > now).sort((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc)) : [];
   const later: IMyRequest[] = rest.slice(0, 2);
-  const busy = buildBusyMap(d.week, undefined, (data.facility.earlyEntryMinutes || 0) + (data.facility.cleanupMinutes || 0)); // the Open calendar's and Reservations' gap
+  const busy = buildBusyMap(d.week, undefined, (data.facility.earlyEntryMinutes || 0) + (data.facility.cleanupMinutes || 0)); // the Calendar's and Reservations' gap
   const days: IOpenDay[] = Array.from({ length: OPEN_DAYS }, (_, i) => openDayText(data.resources, busy, addDays(todayYmd, i), tz, now));
   const first: string = (props.userName || '').split(' ')[0];
   const hr: number = Number(new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', hour12: false }).format(new Date(now))) % 24;
@@ -193,12 +193,12 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
   const nextWhen: string | undefined = next ? nextReservationLines(next.request, data.facility, tz, now).when : undefined;
   const resourcesGo: TabKey | undefined = (['storage', 'events', 'policies'] as TabKey[]).filter(t => tabOn(t))[0];
   const pillars: { key: string; icon: string; title: string; status: string; state?: 'ok' | 'warn'; link: string; go: TabKey }[] = [
-    ...(tabOn('bookings') ? [{ key: 'res', icon: 'calendar-days', title: 'Manage your reservations', status: nextWhen ? `Next: ${nextWhen}` : 'None coming up', link: 'My reservations', go: 'bookings' as TabKey }] : []),
-    ...(resourcesGo ? [{ key: 'fac', icon: 'archive', title: 'Access facility resources', status: 'Storage, events, policies', link: resourcesGo === 'storage' ? 'Storage' : resourcesGo === 'events' ? 'Events' : 'Policies', go: resourcesGo }] : []),
-    ...(tabOn('documents') ? [{ key: 'docs', icon: 'shield-check', title: 'Maintain your compliance', status: reqRows.length === 0 ? 'Nothing required yet' : docsOk ? 'All documents current' : `${reqN.current} of ${reqRows.length} documents current`, state: (docsOk ? 'ok' : 'warn') as 'ok' | 'warn', link: 'Documents', go: 'documents' as TabKey }] : []),
-    ...(tabOn('notices') ? [{ key: 'com', icon: 'users', title: 'Stay connected to your culinary community', status: d.notices && d.notices[0] ? d.notices[0].title : 'No new notices', link: 'Notices', go: 'notices' as TabKey }] : [])
+    ...(tabOn('bookings') ? [{ key: 'res', icon: 'calendar-days', title: 'Manage Your Reservations', status: nextWhen ? `Next: ${nextWhen}` : 'None coming up', link: 'My Reservations', go: 'bookings' as TabKey }] : []),
+    ...(resourcesGo ? [{ key: 'fac', icon: 'archive', title: 'Access Facility Resources', status: 'Storage, events, policies', link: resourcesGo === 'storage' ? 'Storage' : resourcesGo === 'events' ? 'Events' : 'Policies', go: resourcesGo }] : []),
+    ...(tabOn('documents') ? [{ key: 'docs', icon: 'shield-check', title: 'Maintain Your Compliance', status: reqRows.length === 0 ? 'Nothing required yet' : docsOk ? 'All documents current' : `${reqN.current} of ${reqRows.length} documents current`, state: (docsOk ? 'ok' : 'warn') as 'ok' | 'warn', link: 'Documents', go: 'documents' as TabKey }] : []),
+    ...(tabOn('notices') ? [{ key: 'com', icon: 'users', title: 'Stay Connected to Your Culinary Community', status: d.notices && d.notices[0] ? d.notices[0].title : 'No new notices', link: 'Notices', go: 'notices' as TabKey }] : [])
   ];
-  // Same three states as the Open calendar (`cookingLoad`): a partly busy day is not called Busy (4 Dec audit).
+  // Same three states as the Calendar (`cookingLoad`): a partly busy day is not called Busy (4 Dec audit).
   const dayWord = (x: IOpenDay): string => x.state === 'free' ? 'Free' : x.state === 'part' ? 'Some busy' : 'Busy';
   const dayName = (ymd: string): string => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short' }).format(new Date(`${ymd}T12:00:00Z`));
   // 1.17.27 (developer, 4 Dec: "Home is still too short"): the client's four themes, filled in below the columns.
@@ -261,8 +261,8 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
           {tabOn('book') && (
             <section className={s.homeSec} aria-labelledby="home-week">
               <div className={s.homeSecHeadRow}>
-                <h2 id="home-week" className={s.homeSecHead}>This week</h2>
-                {tabOn('calendar') && <button type="button" className={s.pillarLink} onClick={() => goCal()}>Open calendar<RefIcon name="chevron-right" size={16} /></button>}
+                <h2 id="home-week" className={s.homeSecHead}>This Week</h2>
+                {tabOn('calendar') && <button type="button" className={s.pillarLink} onClick={() => goCal()}>Calendar<RefIcon name="chevron-right" size={16} /></button>}
               </div>
               <ul className={s.weekTiles} data-testid="this-week">
                 {days.map(x => (
@@ -280,7 +280,7 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
 
         {spaces.length > 0 && (
           <section className={s.homeSec} aria-labelledby="home-spaces">
-            <h2 id="home-spaces" className={s.homeSecHead}>Facility resources</h2>
+            <h2 id="home-spaces" className={s.homeSecHead}>Facility Resources</h2>
             <ul className={s.spaceTiles} data-testid="home-spaces">
               {spaces.map(x => (
                 <li key={x.key}>
@@ -300,8 +300,8 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
           {tabOn('documents') && (
             <section className={s.homeSec} aria-labelledby="home-docs">
               <div className={s.homeSecHeadRow}>
-                <h2 id="home-docs" className={s.homeSecHead}>Your compliance</h2>
-                <button type="button" className={s.pillarLink} onClick={() => onNavigate('documents')}>All documents<RefIcon name="chevron-right" size={16} /></button>
+                <h2 id="home-docs" className={s.homeSecHead}>Your Compliance</h2>
+                <button type="button" className={s.pillarLink} onClick={() => onNavigate('documents')}>All Documents<RefIcon name="chevron-right" size={16} /></button>
               </div>
               {reqRows.length === 0 ? <p className={s.homeEmpty} data-testid="docs-line">No documents are required yet.</p>
                 : docsDue.length === 0 ? <p className={s.homeEmpty} data-state="ok" data-testid="docs-line">All documents current</p>
@@ -321,7 +321,7 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
           {tabOn('membership') && (
             <section className={s.homeSec} aria-labelledby="home-plan">
               <div className={s.homeSecHeadRow}>
-                <h2 id="home-plan" className={s.homeSecHead}>Your plan this month</h2>
+                <h2 id="home-plan" className={s.homeSecHead}>Your Plan This Month</h2>
                 <button type="button" className={s.pillarLink} onClick={() => onNavigate('membership')}>Membership<RefIcon name="chevron-right" size={16} /></button>
               </div>
               {d.membershipFailed ? <p className={s.homeEmpty} role="alert">We could not load your plan. Open Membership to try again.</p>

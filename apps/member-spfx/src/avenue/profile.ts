@@ -68,7 +68,7 @@ export function profileModel(i: IProfileInput): IProfileModel {
   const h = hoursSummary(used, m && m.monthlyHours);
   if (i.on('bookings') || i.on('billing')) {
     glance.push(h.allowance === undefined
-      ? { key: 'hours', label: 'Hours this month', value: `${h.used} h`, note: 'Plan hours not set yet' }
+      ? { key: 'hours', label: 'Hours this month', value: `${h.used} h`, note: 'Membership hours not set yet' }
       : { key: 'hours', label: 'Hours this month', value: h.over > 0 ? `${h.over} h over` : `${h.left} h left`, note: `${h.used} of ${h.allowance} h used`, tone: h.over > 0 ? 'bad' : 'ok' });
   }
   if (i.on('billing')) {
@@ -97,11 +97,11 @@ export function profileModel(i: IProfileInput): IProfileModel {
   add('membership', { key: 'membership', label: 'Membership', detail: m && m.planName ? `${m.planName}${m.collectionDay !== undefined ? ` · payment day: the ${ord(m.collectionDay)}` : ''}` : undefined });
   add('documents', { key: 'documents', label: 'Documents', detail: `${reqN.current} of ${reqRows.length} current`, tone: docsNeed ? 'warn' : undefined });
   add('billing', { key: 'billing', label: 'Billing', detail: m && m.collectionDay !== undefined ? `Payment day: the ${ord(m.collectionDay)}` : 'Payment day not set yet' });
-  add('bookings', { key: 'bookings', label: 'My reservations', detail: next ? `Next: ${next}` : undefined });
-  add('checkin', { key: 'checkin', label: 'Check in' });
+  add('bookings', { key: 'bookings', label: 'My Reservations', detail: next ? `Next: ${next}` : undefined });
+  add('checkin', { key: 'checkin', label: 'Check-In/Check-Out' });
   add('events', { key: 'events', label: 'Events', detail: 'Reserve the dining room for a private event' });
   add('storage', { key: 'storage', label: 'Storage', detail: 'Fridge, freezer and dry storage on request' });
-  add('team', { key: 'team', label: 'My team', detail: 'Names for the wellness check' });
+  add('team', { key: 'team', label: 'My Team', detail: 'Names for the wellness check' });
   const help: IProfileRow[] = [];
   if (i.on('support')) { help.push({ key: 'support', label: 'Messages', detail: i.replyWaiting ? 'Reply received' : 'Ask a question or report a problem', tone: i.replyWaiting ? 'warn' : undefined, target: 'support' }); }
 

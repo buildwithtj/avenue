@@ -164,7 +164,7 @@ describe('billing with StripeBillingOn OFF', () => {
     await act(async () => { root.render(<BillingView isDemo={false} source={src} userEmail="a@b.co" timeZone="UTC" stripeBillingOn={false} />); });
     await wait();
     expect(host.textContent).toContain('Online payments are switched off. Flavors will bill you directly.');
-    expect(host.textContent).toContain('Charges this month');
+    expect(host.textContent).toContain('Charges This Month');
     expect(host.textContent).not.toMatch(/Manage payment method|Pay invoice|Payment overdue|Test mode/);
     expect(btn(/^Pay$/)).toBeUndefined();
     expect(calls).toEqual([]);

@@ -12,11 +12,11 @@ import s from './Site.module.scss';
  */
 export interface IFootLink { tab: TabKey; label: string; anchor?: string }
 export const FOOT_GROUPS: { title: string; links: IFootLink[] }[] = [
-  { title: 'Help and policies', links: [
-    { tab: 'policies', label: 'Policies and help' },
-    { tab: 'policies', label: 'Reservation rules', anchor: 'policy-reservations' },
-    { tab: 'policies', label: 'Terms and privacy', anchor: 'policy-terms' }] },
-  { title: 'Your account', links: [
+  { title: 'Help and Policies', links: [
+    { tab: 'policies', label: 'Policies and Help' },
+    { tab: 'policies', label: 'Reservation Rules', anchor: 'policy-reservations' },
+    { tab: 'policies', label: 'Terms and Privacy', anchor: 'policy-terms' }] },
+  { title: 'Your Account', links: [
     { tab: 'membership', label: 'Membership' }, { tab: 'billing', label: 'Billing' }, { tab: 'documents', label: 'Documents' }] },
   { title: 'At Flavors', links: [
     { tab: 'events', label: 'Events' }, { tab: 'storage', label: 'Storage' }, { tab: 'notices', label: 'Notices' }] }

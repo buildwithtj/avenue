@@ -70,7 +70,7 @@ describe('top bar and shell', () => {
     const gone = { ...(source as object), getMyMembership: async () => undefined, listMyRequests: async () => [{ requestId: 'r1', status: 'Approved' }], listPlans: async () => [], listMyHostRequests: async () => [] } as never;
     await act(async () => { root.render(<AvenuePortal source={gone} isDemo={false} userDisplayName="Ana Cook" userEmail="a@b.co" />); });
     await flush();
-    expect(host.textContent).toContain('Your membership is not active');
+    expect(host.textContent).toContain('Your Membership Is Not Active');
     expect(host.textContent).not.toContain('Become a member');
   });
   it('a failed membership read never shows the join screen', async () => {
@@ -83,21 +83,21 @@ describe('top bar and shell', () => {
     await mountPortal(false);
     const side = document.querySelector('nav[aria-label="Avenue menu"]') as HTMLElement;
     const labels: string[] = Array.from(side.querySelectorAll('button')).map(b => (b.textContent || '').trim());
-    expect(labels.slice(0, 4)).toEqual(['Home', 'Reservations', 'My reservations', 'Open calendar']);
+    expect(labels.slice(0, 4)).toEqual(['Home', 'Reservations', 'My Reservations', 'Calendar']);
     expect(side.querySelector('[aria-current="page"]')?.textContent).toContain('Home');
     expect(document.body.textContent).toContain('Need a hand?');
   });
   it('moves the active state with navigation and shows initials (sidebar, wide layout)', async () => {
     await mountPortal(false);
     const nav = document.querySelector('nav[aria-label="Avenue menu"]') as HTMLElement;
-    expect(Array.from(nav.querySelectorAll('button')).map(b => (b.textContent || '').trim()).slice(0, 4)).toEqual(['Home', 'Reservations', 'My reservations', 'Open calendar']);
+    expect(Array.from(nav.querySelectorAll('button')).map(b => (b.textContent || '').trim()).slice(0, 4)).toEqual(['Home', 'Reservations', 'My Reservations', 'Calendar']);
     const current = (): string => (nav.querySelector('[aria-current="page"]')?.textContent || '').trim();
     expect(current()).toBe('Home');
     await click(button(/^Reservations$/, nav));
     expect(current()).toBe('Reservations');
     expect(document.querySelector('[aria-label="Make a reservation"]')).not.toBeNull();
-    await click(button(/^Open calendar$/, nav));
-    expect(current()).toBe('Open calendar');
+    await click(button(/^Calendar$/, nav));
+    expect(current()).toBe('Calendar');
     expect(document.querySelector('button[aria-label$="account menu"]')?.textContent).toContain('AC');
   });
   it('works with and without full screen: the menu toggles the page chrome', async () => {
@@ -134,7 +134,7 @@ describe('my bookings', () => {
     expect(sheet.textContent).toContain('See you then');
     expect(button(/^Extend$/, sheet)).toBeDefined();
     expect((document.querySelector('aside[aria-label="Your booking"]') || sheet).getBoundingClientRect).toBeDefined();
-    expect(button(/Cancel reservation/, sheet)).toBeDefined();
+    expect(button(/Cancel Reservation/, sheet)).toBeDefined();
     let href = '';
     const spy = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { href = this.href; });
     await click(button(/Add to calendar/, sheet));
@@ -162,10 +162,10 @@ describe('my bookings', () => {
     await act(async () => { root.render(<MyBookings source={s2} facility={facility} resources={resources} onBook={() => undefined} />); });
     await flush();
     await click(document.querySelector('[data-booking="req-1"] button'));
-    await click(button(/^Ask to cancel$/, document.querySelector('[role="dialog"]') as HTMLElement));
+    await click(button(/^Ask to Cancel$/, document.querySelector('[role="dialog"]') as HTMLElement));
     await typeKeys(document.querySelector('textarea') as HTMLTextAreaElement, 'gaptest cancel, the delivery fell through');
     expect((document.querySelector('textarea') as HTMLTextAreaElement).value).toBe('gaptest cancel, the delivery fell through');
-    await click(button(/^Yes, send$/));
+    await click(button(/^Yes, Send$/));
     await flush();
     expect(sent[0][0]).toBe('req-1');
     expect(sent[0][2]).toBe('gaptest cancel, the delivery fell through');
@@ -177,11 +177,11 @@ describe('my bookings', () => {
     await flush();
     await click(document.querySelector('[data-booking="req-1"] button'));
     const drawer = document.querySelector('[role="dialog"]') as HTMLElement;
-    expect(button(/Ask to cancel/, drawer)).toBeUndefined();
-    await click(button(/^Withdraw request$/, drawer));
-    expect(document.body.textContent).toContain('Withdraw this request?');
+    expect(button(/Ask to Cancel/, drawer)).toBeUndefined();
+    await click(button(/^Withdraw Request$/, drawer));
+    expect(document.body.textContent).toContain('Withdraw This Request?');
     expect(document.querySelector('textarea')).toBeNull();
-    await click(button(/^Yes, withdraw$/));
+    await click(button(/^Yes, Withdraw$/));
     await flush();
     expect(sent[0][0]).toBe('req-1');
     expect(sent[0][2]).toBeUndefined();
@@ -195,9 +195,9 @@ describe('my bookings', () => {
     await click(document.querySelector('[data-booking="req-1"] button'));
     const rows = (): number => document.querySelectorAll('[data-testid="equipment-rows"] li').length;
     expect(rows()).toBe(5);
-    await click(button(/^Show all 7 items$/));
+    await click(button(/^Show All 7 Items$/));
     expect(rows()).toBe(7);
-    expect(button(/^Show fewer$/)?.getAttribute('aria-expanded')).toBe('true');
+    expect(button(/^Show Fewer$/)?.getAttribute('aria-expanded')).toBe('true');
   });
   it('the details sheet offers Check in only for an approved booking starting within 24 h, and passes its id', async () => {
     const soon: IMyRequest = { ...req, requestId: 'req-soon', startUtc: new Date(Date.now() + 3 * 3600000).toISOString(), endUtc: new Date(Date.now() + 6 * 3600000).toISOString() };
@@ -206,10 +206,10 @@ describe('my bookings', () => {
     await act(async () => { root.render(<MyBookings source={two} facility={facility} resources={resources} onBook={() => undefined} onCheckIn={id => picked.push(id)} />); });
     await flush();
     await click(document.querySelector('[data-booking="req-1"] button'));
-    expect(button(/^Check in$/, document.querySelector('[role="dialog"]') as HTMLElement)).toBeUndefined();
+    expect(button(/^Check-In$/, document.querySelector('[role="dialog"]') as HTMLElement)).toBeUndefined();
     await act(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
     await click(document.querySelector('[data-booking="req-soon"] button'));
-    await click(button(/^Check in$/, document.querySelector('[role="dialog"]') as HTMLElement));
+    await click(button(/^Check-In$/, document.querySelector('[role="dialog"]') as HTMLElement));
     expect(picked).toEqual(['req-soon']);
   });
   it('the Upcoming and Past switch changes the list', async () => {
@@ -217,10 +217,32 @@ describe('my bookings', () => {
     await click(button(/^Past$/));
     expect(document.querySelector('[data-booking="req-1"]')).toBeNull();
   });
+  it('5 Dec Reservation Guidelines: six headed sections with an icon each and the client\'s text, word for word; no "More details"', async () => {
+    await mount();
+    await click(document.querySelector('[data-booking="req-1"] button'));
+    const sheet = document.querySelector('[role="dialog"]') as HTMLElement;
+    expect(sheet.textContent).not.toContain('More details');
+    const more = sheet.querySelector('details') as HTMLElement;
+    expect(more.querySelector('summary')!.textContent).toBe('Reservation Guidelines');
+    const heads = Array.from(more.querySelectorAll('h4'));
+    expect(heads.map(h => h.textContent)).toEqual(['Early Access', 'Post-Reservation Cleanup', 'Membership Utilization', 'Reservation Management & Accountability', 'Reservation Extensions', 'Cancellation Policy']);
+    heads.forEach(h => expect(h.querySelector('svg')).not.toBeNull());
+    const paras: string[] = Array.from(more.querySelectorAll('p')).map(p => p.textContent || '');
+    expect(paras).toEqual([
+      'Members may access the facility up to 30 minutes before their scheduled reservation for preparation and setup. This time is complimentary and may not be used for production.',
+      'Members have 30 complimentary minutes following their scheduled reservation to complete cleanup, sanitize equipment and restore their assigned workspace. All production activities must conclude by the scheduled reservation end time.',
+      'Complimentary setup and cleanup periods do not count toward your monthly membership-hour allowance.',
+      'Members are responsible for reserving sufficient time to complete their production activities, arriving on time and adhering to their scheduled reservation period. Late arrivals and production overruns must not interfere with another member\'s reservation.',
+      'Reserved time represents a commitment of facility capacity, equipment and workspace that would otherwise be available to other members. Accordingly, reservations will not be reduced, credited or refunded due to late arrival, early completion or unused reserved time.',
+      'Once a reservation has commenced, requests to reduce or otherwise adjust the original reserved hours will only be considered under extenuating circumstances and are subject to facility management approval.',
+      'Members requiring additional production time must request an extension through Avenue before their scheduled reservation ends. Extensions are subject to equipment and workspace availability and must not interfere with subsequent reservations. Applicable additional charges will be reflected on your monthly invoice.',
+      'Reservations may be cancelled without penalty at least 24 hours before the scheduled start time. Cancellation requests within 24 hours are subject to facility management approval and applicable policies.'
+    ]);
+  });
   it('?booking=<id>&action=extend opens the drawer and the Extend dialog', async () => {
     await mount({ bookingId: 'req-1', action: 'extend' });
     const titles = Array.from(document.querySelectorAll('[role="dialog"]')).map(d => d.getAttribute('aria-label'));
-    expect(titles).toEqual(['Reservation details', 'Extend your reservation']);
+    expect(titles).toEqual(['Reservation Details', 'Extend Your Reservation']);
   });
 });
 
@@ -258,7 +280,7 @@ describe('home (client feedback, 3 Dec 2026)', () => {
     const went: string[] = [];
     await mountAt(src([]), 'wide', undefined, t => went.push(t));
     const cols = Array.from(document.querySelectorAll('[data-testid="home-pillars"] > li')) as HTMLElement[];
-    expect(cols.map(c => c.querySelector('h2')!.textContent)).toEqual(['Manage your reservations', 'Access facility resources', 'Maintain your compliance', 'Stay connected to your culinary community']);
+    expect(cols.map(c => c.querySelector('h2')!.textContent)).toEqual(['Manage Your Reservations', 'Access Facility Resources', 'Maintain Your Compliance', 'Stay Connected to Your Culinary Community']);
     expect(cols[0].querySelector('p')!.textContent).toBe('None coming up');
     expect(cols[3].querySelector('p')!.textContent).toBe('No new notices');
     for (const c of cols) { await click(c.querySelector('button') as HTMLElement); }
@@ -266,7 +288,7 @@ describe('home (client feedback, 3 Dec 2026)', () => {
     expect(went.slice(2)).toEqual(['documents', 'notices']);
     expect(document.querySelector('[data-testid="home-glance"]')).toBeNull();
   });
-  it('Upcoming Reservations: up to three blocks; the first with Starts in, Entry opens, the day and times; +N more opens My reservations', async () => {
+  it('Upcoming Reservations: up to three blocks; the first with Starts in, Entry opens, the day and times; +N more opens My Reservations', async () => {
     const opened: string[] = []; const went: string[] = [];
     await act(async () => { root.render(<HomeView source={src([R('a', 2, 3), R('b', 30, 2), R('c', 50, 2, 'Pending'), R('d', 80, 2), R('e', 99, 2), R('old', -5, 1, 'Declined')])} data={{ facility, resources, tables: [] }} userEmail="a@b.co" userName="Ana Cook" isDemo={false} onNavigate={t => went.push(t)} onOpenBooking={id => opened.push(id)} />); });
     await flush();
@@ -275,7 +297,7 @@ describe('home (client feedback, 3 Dec 2026)', () => {
     expect(later.map(x => x.querySelector('h3')!.textContent)).toEqual(['Kitchen', 'Kitchen']);
     expect(later[1].textContent).toContain('Waiting for Flavors to confirm');
     for (const x of later) { expect(x.textContent).not.toMatch(/Starts in/); }
-    await click(button(/^\+2 more in My reservations$/));
+    await click(button(/^\+2 more in My Reservations$/));
     expect(went).toEqual(['bookings']);
     await click(later[0].querySelector('button') as HTMLElement);
     const card = document.querySelector('[data-testid="next-reservation"]') as HTMLElement;
@@ -283,11 +305,11 @@ describe('home (client feedback, 3 Dec 2026)', () => {
     expect(lines[0]).toMatch(/^Starts in (1 h 5\d min|2 h( \d+ min)?)$/);
     expect(lines[1]).toMatch(/^Entry opens \d{1,2}:\d\d\s[AP]M$/);
     expect(lines[2]).toMatch(/^(Today|Tomorrow), \d{1,2}:\d\d\s[AP]M – \d{1,2}:\d\d\s[AP]M$/);
-    expect(card.querySelector('h3')!.textContent).toBe('Your next reservation · Kitchen');
+    expect(card.querySelector('h3')!.textContent).toBe('Your Next Reservation · Kitchen');
     await click(button(/^View Reservation$/, card));
     expect(opened).toEqual(['b', 'a']);
   });
-  it('This week: seven compact day tiles (day, date, Free or Busy, the times only in the label); a tile and the title link open the Open calendar', async () => {
+  it('This week: seven compact day tiles (day, date, Free or Busy, the times only in the label); a tile and the title link open the Calendar', async () => {
     const opened: unknown[] = [];
     const dtz: string = Intl.DateTimeFormat().resolvedOptions().timeZone; // Home shows the device clock
     const d3: string = addDays(localDay(new Date(), dtz), 3);
@@ -303,14 +325,14 @@ describe('home (client feedback, 3 Dec 2026)', () => {
     expect(tiles[3].getAttribute('aria-label')).toMatch(/9:00( AM)? – 1:00 PM\. Open in the calendar$/);
     expect(tiles[4].querySelector('span')!.textContent).toBe('Free');
     await click(tiles[3]);
-    await click(button(/^Open calendar$/));
+    await click(button(/^Calendar$/));
     expect(opened).toEqual([d3, undefined]);
   });  // Developer, 4 Dec: "Home is still too short" - the client's four themes filled in below the columns.
   const full = (over: Record<string, unknown> = {}): never => ({ ...(src([]) as unknown as Record<string, unknown>), ...over }) as never;
   it('filled out, in order: Upcoming and This week, Facility resources, Your compliance with Your plan this month, Community', async () => {
     await mountAt(full(), 'wide');
     const heads = Array.from(document.querySelectorAll('h2[id^="home-"]')).map(h => h.textContent);
-    expect(heads).toEqual(['Upcoming Reservations', 'This week', 'Facility resources', 'Your compliance', 'Your plan this month', 'Community']);
+    expect(heads).toEqual(['Upcoming Reservations', 'This Week', 'Facility Resources', 'Your Compliance', 'Your Plan This Month', 'Community']);
     // Nothing on Home says book or booking (client wording).
     const words: string = document.body.textContent + Array.from(document.querySelectorAll('[aria-label],[title]')).map(e => `${e.getAttribute('aria-label')} ${e.getAttribute('title')}`).join(' ');
     expect(words).not.toMatch(/\bbook(ing|ings|ed)?\b/i);
@@ -334,7 +356,7 @@ describe('home (client feedback, 3 Dec 2026)', () => {
     expect(rows.length).toBe(Math.min(3, types.length));
     for (const r of rows) { expect(r.querySelector('small')!.textContent).toBe('Not uploaded'); expect(r.querySelector('button')!.textContent).toBe('Upload'); }
     await click(rows[0].querySelector('button') as HTMLElement);
-    await click(button(/^All documents$/));
+    await click(button(/^All Documents$/));
     expect(went).toEqual(['documents', 'documents']);
     const docs = types.map((docType, i) => ({ submissionId: `s${i}`, docType, issueDate: '2026-01-01', expiryDate: '2030-01-01', verified: true }));
     await mountAt(full({ listRequiredDocTypes: () => Promise.reject(new Error('x')), listMyDocuments: async () => docs }), 'wide');
@@ -400,7 +422,7 @@ describe('shell wordmark', () => {
     const marks = (): number => document.querySelectorAll('main [data-testid="facility-logo"], [data-testid="shell-wordmark"]').length;
     expect(marks()).toBe(0);
     expect(document.querySelectorAll('[data-testid="facility-logo"]').length).toBeGreaterThan(0); // the shell's own logo
-    for (const name of [/^Reservations$/, /^Open calendar$/, /^My reservations$/, /^Membership$/, /^Documents$/]) {
+    for (const name of [/^Reservations$/, /^Calendar$/, /^My Reservations$/, /^Membership$/, /^Documents$/]) {
       const b = Array.from(document.querySelectorAll('nav button, nav a')).filter(x => name.test((x.textContent || '').trim()))[0] as HTMLElement;
       expect(b).toBeDefined();
       await click(b); await flush();
@@ -417,16 +439,16 @@ describe('footer', () => {
     const foot = document.querySelector('footer') as HTMLElement;
     expect(foot).not.toBeNull();
     expect(Array.from(document.querySelectorAll('button')).filter(b => b.textContent === 'More links').length).toBe(0);
-    expect(foot.querySelectorAll('nav[aria-label="Help and policies"] button').length).toBeGreaterThan(0);
+    expect(foot.querySelectorAll('nav[aria-label="Help and Policies"] button').length).toBeGreaterThan(0);
     expect(foot.querySelectorAll('img[alt="Avenue"]').length).toBe(1);
-    const link = button(/^Policies and help$/, foot) as HTMLButtonElement;
+    const link = button(/^Policies and Help$/, foot) as HTMLButtonElement;
     expect(link).toBeDefined();
     await click(link);
     expect(document.querySelector('[data-section="policies"]:not([hidden])')).not.toBeNull();
   });
 });
 
-describe('open calendar', () => {
+describe('calendar', () => {
   const dtz: string = Intl.DateTimeFormat().resolvedOptions().timeZone; // the page shows the device clock
   const today = localDay(new Date(), dtz);
   const d2 = addDays(today, 2);
@@ -436,84 +458,71 @@ describe('open calendar', () => {
     { bookingId: 'b', resourceId: '', space: 'Whole facility', equipmentIds: [], memberName: 'Sample Bakery', startUtc: at(d2, '18:00'), endUtc: at(d2, '20:00') }
   ];
   const src = { listCalendar: async () => entries } as never;
-  const mount = async (size: 'wide' | 'phone', onBook?: (day: string, startMin: number) => void, source: never = src): Promise<void> => {
+  const mount = async (size: 'wide' | 'phone', onBook?: (day: string, startMin?: number) => void, source: never = src): Promise<void> => {
     await act(async () => { root.render(<SizeContext.Provider value={size}><CalendarView source={source} facility={facility} resources={resources} initialDay={d2} onBook={onBook} /></SizeContext.Provider>); });
     await flush();
   };
-  it('shows a week of free, busy and private-event windows in words; free time opens Reservations on that day and start', async () => {
+  const said = (): string => [document.body.textContent || ''].concat(Array.from(document.querySelectorAll('[aria-label],[title]')).map(e => `${e.getAttribute('aria-label') || ''} ${e.getAttribute('title') || ''}`)).join(' ');
+  it('5 Dec: the page is the Calendar with Month and Week only (no Availability view or toggle), Month first', async () => {
+    for (const size of ['wide', 'phone'] as const) {
+      await act(async () => { root.render(<div />); });
+      await mount(size);
+      const toggles: string[] = Array.from(document.querySelectorAll('[role="group"] button')).map(b => (b.textContent || '').trim());
+      expect(toggles).toEqual(['Month', 'Week']);
+      expect(document.querySelector('[data-testid="cal-mode"]')).toBeNull();
+      expect(document.querySelector('[data-testid="open-calendar"]')).toBeNull();
+      expect(button(/^Month$/)!.getAttribute('aria-pressed')).toBe('true');
+      expect(document.querySelector('[role="grid"][aria-label="Shared facility calendar"]')).not.toBeNull();
+      expect(said()).not.toMatch(/Availability|Open calendar/);
+    }
+  });
+  it('Month: the chosen day lists only its reservations (time and equipment), never Free or Busy, then Make a Reservation opens Reservations on that day', async () => {
     const booked: unknown[][] = [];
     await mount('wide', (...a) => booked.push(a));
-    const col = document.querySelector(`[data-testid="open-week"] [role="group"][aria-label*="${new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric' }).format(new Date(`${d2}T12:00:00Z`))}"]`) as HTMLElement;
-    expect(document.querySelectorAll('[data-testid="open-week"] [role="group"]').length).toBe(7);
-    const words: string[] = Array.from(col.children).map(c => c.getAttribute('title') || '');
-    expect(words.some(w => /^Busy 11:00 AM – 3:00 PM$/.test(w))).toBe(true); // 30 min early entry + 30 min cleaning either side
-    expect(words.some(w => /^Private event · facility closed/.test(w))).toBe(true);
-    const free = Array.from(col.querySelectorAll('button')).filter(b => /^Free 3:00 – 5:00 PM$/.test(b.getAttribute('title') || ''))[0] as HTMLElement;
-    expect(free).toBeDefined();
-    await click(free);
-    expect(booked[0]).toEqual([d2, 15 * 60]);
-    expect(document.body.textContent).not.toContain('Sample Bakery'); // availability only, never who
+    const side = document.querySelector('aside[aria-label="Selected day"]') as HTMLElement;
+    expect(side.querySelectorAll('li').length).toBe(2);
+    expect(side.textContent).toMatch(/12:00 PM - 2:00 PM/);
+    expect(side.textContent).toContain('Whole kitchen');
+    expect(said()).not.toMatch(/\b(Free|Busy|Some equipment busy)\b/);
+    const make = side.querySelector('[data-testid="make-reservation"]') as HTMLElement;
+    expect(make.textContent).toBe('Make a Reservation');
+    await click(make);
+    expect(booked).toEqual([[d2, undefined]]);
   });
-  it('on a phone lists the chosen day under the shared date strip, with a Reserve link on free windows only', async () => {
-    await mount('phone', () => undefined);
-    expect(document.querySelector('[role="listbox"][aria-label="Pick a day"]')).not.toBeNull();
-    const rows = Array.from(document.querySelectorAll('[data-testid="open-day"] li')) as HTMLElement[];
-    expect(rows.map(r => r.getAttribute('data-state'))).toContain('busy');
-    for (const r of rows) { expect(!!r.querySelector('button')).toBe(r.getAttribute('data-state') === 'free' || r.getAttribute('data-state') === 'part'); }
+  it('Month: a day with nothing reserved says so, and a past day offers no button', async () => {
+    const booked: unknown[][] = [];
+    await mount('wide', (...a) => booked.push(a), { listCalendar: async () => [] } as never);
+    const side = document.querySelector('aside[aria-label="Selected day"]') as HTMLElement;
+    expect(side.textContent).toContain('No reservations.');
+    expect(said()).not.toMatch(/\b(Free|Busy)\b/i);
+    expect(side.querySelector('[data-testid="make-reservation"]')).not.toBeNull();
+    await act(async () => { root.render(<div />); });
+    await act(async () => { root.render(<SizeContext.Provider value="wide"><CalendarView source={{ listCalendar: async () => [] } as never} facility={facility} resources={resources} initialDay={addDays(today, -3)} onBook={() => undefined} /></SizeContext.Provider>); });
+    await flush();
+    expect(document.querySelector('[data-testid="make-reservation"]')).toBeNull();
+    expect(document.querySelector('aside[aria-label="Selected day"]')!.textContent).toContain('This day has passed.');
   });
-  it('previous and next week and Today move the week (desktop)', async () => {
-    await mount('wide', () => undefined);
+  it('Week: seven day boxes with no Free label, the chosen day lists its reservations, Make a Reservation opens that day; paging works', async () => {
+    const booked: unknown[][] = [];
+    await mount('wide', (...a) => booked.push(a));
+    await click(button(/^Week$/)); await flush();
+    expect(document.querySelectorAll('[role="grid"][aria-label="Week calendar"] [role="gridcell"]').length).toBe(7);
+    expect(said()).not.toMatch(/\b(Free|Busy|Some equipment busy)\b/);
+    const panel = document.querySelector('[aria-label="Selected day"]') as HTMLElement;
+    expect(panel.querySelectorAll('li').length).toBe(2);
+    await click(panel.querySelector('[data-testid="make-reservation"]'));
+    expect(booked).toEqual([[d2, undefined]]);
     const title = (): string => document.querySelector('h2')?.textContent || '';
     const first = title();
     await click(button(/^Next week$/)); await flush();
     expect(title()).not.toBe(first);
-    expect((button(/^Today$/) as HTMLButtonElement).disabled).toBe(false);
     await click(button(/^Today$/)); await flush();
-    expect(title()).toBe(first);
-    expect((button(/^Today$/) as HTMLButtonElement).disabled).toBe(true);
+    expect(button(/^Today$/)).toBeUndefined(); // back on today's week: the pill is gone
   });
   it('never says book or booking, in text, labels or tooltips', async () => {
     await mount('wide', () => undefined);
-    const said: string = [document.body.textContent || ''].concat(Array.from(document.querySelectorAll('[aria-label],[title]')).map(e => `${e.getAttribute('aria-label') || ''} ${e.getAttribute('title') || ''}`)).join(' ');
-    expect(said).not.toMatch(/\bbook(s|ed|ing|ings)?\b/i);
-    expect(said).toMatch(/Make a reservation/);
-  });
-  it('1.17.34 toggle: Availability by default, Calendar shows Month and Week with free time that opens Reservations, the choice is remembered, no "booking" word', async () => {
-    try { window.localStorage.removeItem('avenue-opencal-mode'); } catch { /* none */ }
-    const booked: unknown[][] = [];
-    for (const size of ['wide', 'phone'] as const) {
-      try { window.localStorage.removeItem('avenue-opencal-mode'); } catch { /* none */ }
-      await act(async () => { root.render(<div />); });
-      await mount(size, (...a) => booked.push(a));
-      const mode = (n: string): HTMLElement => Array.from(document.querySelectorAll('[data-testid="cal-mode"] button')).filter(b => b.textContent === n)[0] as HTMLElement;
-      expect(mode('Availability').getAttribute('aria-pressed')).toBe('true');
-      expect(document.querySelector('[data-testid="open-calendar"]')).not.toBeNull();
-      await click(mode('Calendar')); await flush();
-      expect(document.querySelector('[data-testid="open-calendar"]')).toBeNull();
-      expect(document.querySelector('[role="grid"][aria-label="Shared facility calendar"]')).not.toBeNull(); // Month first
-      await click(button(/^Week$/)); await flush();
-      expect(document.querySelectorAll('[role="grid"][aria-label="Week calendar"] [role="gridcell"]').length).toBe(7);
-      expect(document.querySelectorAll('[data-testid="day-windows"] button').length).toBeGreaterThan(0); // today's free time, as a Reserve link
-      const said: string = [document.body.textContent || ''].concat(Array.from(document.querySelectorAll('[aria-label],[title]')).map(e => `${e.getAttribute('aria-label') || ''} ${e.getAttribute('title') || ''}`)).join(' ');
-      expect(said).not.toMatch(/\bbook(s|ed|ing|ings)?\b/i);
-      expect(window.localStorage.getItem('avenue-opencal-mode')).toBe('calendar');
-      await act(async () => { root.render(<div />); });
-      await mount(size, () => undefined); // remembered
-      expect(document.querySelector('[data-testid="schedule-calendar"]')).not.toBeNull();
-    }
-    // free time in Calendar mode opens Reservations on that day and start
-    try { window.localStorage.setItem('avenue-opencal-mode', 'calendar'); } catch { /* none */ }
-    await act(async () => { root.render(<div />); });
-    await mount('wide', (...a) => booked.push(a));
-    await click(button(/^Week$/)); await flush();
-    await click(button(/^Next week$/)); await flush(); // the chosen day is a week on, all in the future
-
-    const free = Array.from(document.querySelectorAll('[data-testid="day-windows"] button')).filter(b => /Make a reservation/.test(b.getAttribute('aria-label') || ''))[0] as HTMLElement;
-    expect(free).toBeDefined();
-    booked.length = 0; await click(free);
-    expect(booked[0] && booked[0][0]).toBe(addDays(today, 7));
-    expect(typeof (booked[0] || [])[1]).toBe('number');
-    try { window.localStorage.removeItem('avenue-opencal-mode'); } catch { /* none */ }
+    expect(said()).not.toMatch(/\bbook(s|ed|ing|ings)?\b/i);
+    expect(said()).toMatch(/Make a Reservation/);
   });
   it('shows an error instead of an empty calendar when loading fails', async () => {
     await mount('wide', undefined, { listCalendar: async () => { throw new Error('offline'); } } as never);

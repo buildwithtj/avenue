@@ -9,9 +9,9 @@ import { useCalendarDay } from './ui';
 import { Skeleton } from './Loaders';
 import { useSize } from './motion';
 import { Sheet } from './Sheet';
-import { DayWindows } from './DayWindows';
+import { MakeReservation } from './MakeReservation';
 
-export interface IMonthCalendarProps { source: AvenueReadSource; facility: IFacility; resources: IResource[]; onBook?: (day: string, startMin: number) => void }
+export interface IMonthCalendarProps { source: AvenueReadSource; facility: IFacility; resources: IResource[]; initialDay?: string; onBook?: (day: string, startMin?: number) => void }
 
 const WEEK: string[] = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const dow = (ymd: string): number => new Date(`${ymd}T12:00:00Z`).getUTCDay();
@@ -22,8 +22,9 @@ export default function MonthCalendar(props: IMonthCalendarProps): React.ReactEl
   const { source, facility, resources } = props;
   const tz: string = displayTimeZone(facility);
   const today: string = localDay(new Date(), tz);
-  const [month, setMonth] = React.useState<string>(`${today.slice(0, 7)}-01`);
-  const [sel, setSel] = React.useState<string>(today);
+  const start: string = props.initialDay || today;
+  const [month, setMonth] = React.useState<string>(`${start.slice(0, 7)}-01`);
+  const [sel, setSel] = React.useState<string>(start);
   const gridStart: string = addDays(month, -dow(month));
   const cal = useCalendarDay(source, gridStart, 42);
   const days = React.useMemo(() => groupByDay(cal.entries, tz, gridStart, 42), [cal.entries, tz, gridStart]);
@@ -41,7 +42,7 @@ export default function MonthCalendar(props: IMonthCalendarProps): React.ReactEl
   const selTitle: string = facilityDayLabel(sel, today) === 'Today' || facilityDayLabel(sel, today) === 'Tomorrow' ? `${facilityDayLabel(sel, today)}, ${fmt(sel, { month: 'long', day: 'numeric' })}` : fmt(sel, { month: 'long', day: 'numeric', year: 'numeric' });
   const detail: React.ReactElement = !cal.ready ? <Skeleton label="Loading the calendar" height={120} />
     : (<>
-      {(!picked || picked.entries.length === 0) && <p className={s.muted}>No approved reservations. The kitchen is free all day.</p>}
+      {(!picked || picked.entries.length === 0) && <p className={s.muted}>No reservations.</p>}
       {picked && picked.entries.length > 0 && <ul className={s.mcList}>
         {picked.entries.map(e => (
           <li key={e.bookingId}>
@@ -51,7 +52,7 @@ export default function MonthCalendar(props: IMonthCalendarProps): React.ReactEl
           </li>
         ))}
       </ul>}
-      <DayWindows entries={cal.entries} resources={resources} facility={facility} day={sel} tz={tz} label={fmt(sel, { weekday: 'long', month: 'long', day: 'numeric' })} onBook={props.onBook} />
+      <MakeReservation day={sel} today={today} label={fmt(sel, { weekday: 'long', month: 'long', day: 'numeric' })} onBook={props.onBook} />
     </>);
 
   return (
@@ -64,7 +65,7 @@ export default function MonthCalendar(props: IMonthCalendarProps): React.ReactEl
           <button type="button" className={s.iconBtn} aria-label="Next month" onClick={() => shift(1)}>›</button>
         </div>
       </div>
-      {cal.failed && <div className={s.errorPanel} role="alert"><strong>We could not load the calendar.</strong><button type="button" className={s.btn} onClick={cal.reload}>Try again</button></div>}
+      {cal.failed && <div className={s.errorPanel} role="alert"><strong>We could not load the calendar.</strong><button type="button" className={s.btn} onClick={cal.reload}>Try Again</button></div>}
       <div className={s.mcLayout}>
         <div className={s.mcGrid} role="grid" aria-label="Shared facility calendar" aria-busy={!cal.ready}>
           {WEEK.map(w => <div key={w} className={s.mcDow} role="columnheader">{w}</div>)}
