@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-05 — client e-mail "Part 2 — Portal Feedback #1" recorded (no code change)
+- Requirements in `references/client-2026-12-05/FEEDBACK_PORTAL_1_PART2.md`: Title Case and terminology table platform-wide; Reservations (Storage type, dates to 12/31/2027, Requested Time slider, Requested Equipment AVAILABLE/REQUESTED, Complimentary Equipment, Storage Notice and additional-storage question, Paid Add-Ons step and Reservation Summary per the two mock-ups, new storage rates from the sheet rows 40–51); My Reservations "Reservation Guidelines"; alert texts; Calendar (Month and Week only, company/time/type); Check-In/Check-Out (today only, Wellness inside Check-In, pre-filled session info, FSM drop-down, required photos 74–79, wording 74 and 92, LIGHTS item). Originals and attachments in `.private/client-docs-2026-12-05-part2/`. Questions Q-P8 to Q-P15. Part 3 (Account) still to come.
+
 ## 2026-12-05 — LIVE member portal 2.29.0.0 (= staging 1.17.35.0)
 - Staging 1.17.35.0 deployed (TDDAdmin, App Catalog no errors); checked on the staging page: Manage payment method → "Open payment page" link to billing.stripe.com (Stripe test mode).
 - Live: PR #7 release/2026-12-05 → live (CI passed; release tree: portal 630 tests, host 170, billing 34, domain 48, sensors 10, invariants 11, schema and staff checks), live 2.29.0.0 deployed (rollback label 153.0 = 2.28.0.0), live page loads bundle e679fd73aba2d53dd8c9, approved Home shows, no "booking" on Home. Tag live-2.29.0.0; PR #8 live → main merged (trees equal). Allowlist gained apps/staff-powerapps/dataadmin_cards.yaml (CI caught gen.py missing it).
