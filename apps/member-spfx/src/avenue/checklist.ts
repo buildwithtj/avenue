@@ -1,12 +1,13 @@
 // Pure helpers for the member check-in screen. Rules stay as approved: a checklist is recorded only for the member's own
 // APPROVED booking (the flow re-checks), the question set and pass criteria are Flavors' (Q-10), and no automatic consequence
-// follows a "No" (CHK-05): staff see every answer. Nothing here invents a time window beyond the existing one
-// (approved bookings from 12 h ago to 24 h ahead).
+// follows a "No" (CHK-05): staff see every answer. The member screen uses todaysReservations (client 5 Dec); eligibleBookings
+// keeps the older loose rule for callers that have no facility.
 
 import type { CheckInKind, IChecklistQuestion, IFacility, IMyCheckIn, IMyRequest } from './contracts';
 import { bookingWindows } from './windows';
 import type { Answer } from './checkin';
 import { dateParts } from './home';
+import { displayTimeZone } from './calendar';
 
 const HOUR_MS: number = 60 * 60 * 1000;
 
@@ -31,6 +32,23 @@ export function eligibleBookings(bookings: IMyRequest[], now: number, opts?: { f
     .filter(b => o
       ? (o.kind ? checklistAllowed(o.kind, b, o.facility, now) : checklistAllowed('Entry', b, o.facility, now) || checklistAllowed('Exit', b, o.facility, now))
       : b.status === 'Approved' && Date.parse(b.endUtc) > now - 12 * HOUR_MS && Date.parse(b.startUtc) < now + 24 * HOUR_MS)
+    .sort((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc));
+}
+
+/**
+ * Client 5 Dec 2026 (Part 2 §6.1): Check-In/Check-Out shows only a reservation that day, current or active; a later one is never
+ * offered ("too easy to make a mistake"). It opens `earlyEntryMinutes` before the start (30 when the setting is unset) and does not
+ * close until it is completed: there is no countdown and no grace limit. Inside the windows (checklistAllowed) it is offered; after
+ * them, on the reservation's own day (facility calendar), it stays while its Check-In or Check-Out is still to do. Soonest first.
+ */
+export function todaysReservations(bookings: IMyRequest[], history: IMyCheckIn[], facility: IFacility, now: number): IMyRequest[] {
+  const f: IFacility = { ...facility, earlyEntryMinutes: facility.earlyEntryMinutes ?? 30 };
+  const tz: string = displayTimeZone(facility);
+  const day = (ms: number): string => new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(new Date(ms));
+  const done = (id: string, k: CheckInKind): boolean => !!sentFor(history, id, k).sent;
+  return bookings
+    .filter(b => b.status === 'Approved' && !isNaN(Date.parse(b.startUtc)) && (checklistAllowed('Entry', b, f, now) || checklistAllowed('Exit', b, f, now)
+      || (now >= Date.parse(b.startUtc) && day(Date.parse(b.startUtc)) === day(now) && !(done(b.requestId, 'Entry') && done(b.requestId, 'Exit')))))
     .sort((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc));
 }
 
@@ -64,6 +82,9 @@ export type RecordState = 'recording' | 'recorded' | 'not-recorded';
 export function recordState(item: IMyCheckIn | undefined): { state: RecordState; text: string } {
   const o: string = ((item && item.outcome) || '').trim();
   if (!item || !o) { return { state: 'recording', text: 'Being recorded…' }; }
+  // Part 2 §6.3: photos go up after the item is created (marked "Uploading", cleared when done). A mark left behind means the
+  // upload failed: the flow ignores the item, so the member must send again.
+  if (o === 'Uploading') { return { state: 'not-recorded', text: 'Not recorded: the photos did not finish uploading, so Flavors has not received this checklist.' }; }
   if (o.indexOf('Not recorded') === 0) { return { state: 'not-recorded', text: o }; }
   if (o.indexOf('Recorded') === 0 || o.indexOf('Already recorded') === 0) { return { state: 'recorded', text: o }; }
   return { state: 'recording', text: o };
@@ -74,18 +95,6 @@ export function sentFor(history: IMyCheckIn[], bookingId: string, kind: CheckInK
   const mine: IMyCheckIn[] = history.filter(h => h.bookingId === bookingId && h.kind === kind);
   const ok: IMyCheckIn[] = mine.filter(h => recordState(h).state !== 'not-recorded');
   return { sent: ok[ok.length - 1], refused: mine[mine.length - 1] };
-}
-
-const MIN_MS: number = 60 * 1000;
-
-/**
- * Minutes left to check in, while the check-in window is open: from `earlyMin` before the start until `graceMin` after it
- * (sheet: 10-minute check-in grace). Undefined outside the window. Display only; the flows decide what is missed.
- */
-export function checkInCountdown(startUtc: string, nowMs: number, earlyMin: number = 30, graceMin: number = 10): number | undefined {
-  const start: number = Date.parse(startUtc);
-  if (isNaN(start) || nowMs < start - earlyMin * MIN_MS || nowMs > start + graceMin * MIN_MS) { return undefined; }
-  return Math.max(0, Math.ceil((start + graceMin * MIN_MS - nowMs) / MIN_MS));
 }
 
 /**

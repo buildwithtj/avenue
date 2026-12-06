@@ -593,7 +593,7 @@
                   - stoHead:
                       Control: Label
                       Properties:
-                        Text: ="Storage requests"
+                        Text: ="Storage Requests"
                         Size: =21
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(15,76,92,1)
@@ -981,7 +981,7 @@
                               - stoItemMeta:
                                   Control: Label
                                   Properties:
-                                    Text: =Coalesce(LookUp(AvenueMembers, MemberId = ThisItem.MemberId).BusinessName, If(IsBlank(Find("@", ThisItem.MemberId)), ThisItem.MemberId, Left(ThisItem.MemberId, Find("@", ThisItem.MemberId) - 1))) & If(Coalesce(ThisItem.MonthlyCents, 0) > 0, " · $" & Text(ThisItem.MonthlyCents / 100, "#,##0.00") & " a month", "")
+                                    Text: =Coalesce(LookUp(AvenueMembers, MemberId = ThisItem.MemberId).BusinessName, If(IsBlank(Find("@", ThisItem.MemberId)), ThisItem.MemberId, Left(ThisItem.MemberId, Find("@", ThisItem.MemberId) - 1))) & If(Coalesce(ThisItem.MonthlyCents, 0) > 0, " · $" & Text(ThisItem.MonthlyCents / 100, "#,##0.00") & " a month", "") & If(IsBlank(ThisItem.RentalPeriod.Value), "", " · " & ThisItem.RentalPeriod.Value) & If(IsBlank(ThisItem.Portion.Value), "", " · " & ThisItem.Portion.Value)
                                     X: =8
                                     Y: =Max(34, stoItemTitle.Y + stoItemTitle.Height + 2)
                                     Width: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), Parent.TemplateWidth - 20, Parent.TemplateWidth - 160)
@@ -1113,7 +1113,7 @@
                             Control: Label
                             Properties:
                               Text: |-
-                                =If(IsBlank(stoGal.Selected), "", "From " & Coalesce(LookUp(AvenueMembers, MemberId = stoGal.Selected.MemberId).BusinessName, If(IsBlank(Find("@", stoGal.Selected.MemberId)), stoGal.Selected.MemberId, Left(stoGal.Selected.MemberId, Find("@", stoGal.Selected.MemberId) - 1))) & " (" & stoGal.Selected.MemberId & ")" & " · " & stoGal.Selected.Status.Value & Char(10) & If(IsBlank(stoGal.Selected.Notes), "No notes from the member.", "Notes: " & stoGal.Selected.Notes) & If(IsBlank(stoGal.Selected.DecidedBy), "", Char(10) & "Decided by " & stoGal.Selected.DecidedBy & " · " & With({tLocal: stoGal.Selected.DecidedAt}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy")))))
+                                =If(IsBlank(stoGal.Selected), "", "From " & Coalesce(LookUp(AvenueMembers, MemberId = stoGal.Selected.MemberId).BusinessName, If(IsBlank(Find("@", stoGal.Selected.MemberId)), stoGal.Selected.MemberId, Left(stoGal.Selected.MemberId, Find("@", stoGal.Selected.MemberId) - 1))) & " (" & stoGal.Selected.MemberId & ")" & " · " & stoGal.Selected.Status.Value & Char(10) & If(IsBlank(stoGal.Selected.Notes), "No notes from the member.", "Notes: " & stoGal.Selected.Notes) & If(IsBlank(stoGal.Selected.DecidedBy), "", Char(10) & "Decided by " & stoGal.Selected.DecidedBy & " · " & With({tLocal: stoGal.Selected.DecidedAt}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy")))) & If(IsBlank(stoGal.Selected.RentalPeriod.Value) && IsBlank(stoGal.Selected.Portion.Value) && IsBlank(stoGal.Selected.ReservationRequestId), "", Char(10) & "Rental period: " & Coalesce(stoGal.Selected.RentalPeriod.Value, "-") & " · Portion: " & Coalesce(stoGal.Selected.Portion.Value, "-") & " · Reservation: " & Coalesce(stoGal.Selected.ReservationRequestId, "-")))
                               Size: =11
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(31,31,31,1)
@@ -1172,7 +1172,7 @@
                               - stoAmtCap:
                                   Control: Label
                                   Properties:
-                                    Text: ="Monthly amount in dollars"
+                                    Text: ="Monthly Amount in Dollars"
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -1370,7 +1370,7 @@
                               - stoSaveAmt:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Save amount"
+                                    Text: ="Save Amount"
                                     OnSelect: |-
                                       =IfError(Patch(AvenueStorageCases, LookUp(AvenueStorageCases, CaseId = stoGal.Selected.CaseId), {MonthlyCents: Round(Value(stoAmt.Text) * 100, 0), Notes: Trim(Coalesce(stoGal.Selected.Notes, "") & Char(10) & "Amount changed to $" & Text(Value(stoAmt.Text), "0.00") & " by " & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))))}); Notify("Amount saved.", NotificationType.Success), Notify("Could not save.", NotificationType.Error))
                                     Size: =10.5
@@ -1403,7 +1403,7 @@
                               - stoReopen:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Re-open (back to Requested)"
+                                    Text: ="Re-open (Back to Requested)"
                                     OnSelect: |-
                                       =If(IsBlank(Trim(stoReason.Text)), Notify("Write why in the reason box first.", NotificationType.Warning), IfError(Patch(AvenueStorageCases, LookUp(AvenueStorageCases, CaseId = stoGal.Selected.CaseId), {Status: {Value: "Requested"}, Notes: Trim(Coalesce(stoGal.Selected.Notes, "") & Char(10) & "Re-opened: " & Trim(stoReason.Text) & " by " & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))))}); Reset(stoReason); Notify("Re-opened.", NotificationType.Success), Notify("Could not save.", NotificationType.Error)))
                                     Size: =10.5

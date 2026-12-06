@@ -671,7 +671,7 @@
                         - ixKpiCap0:
                             Control: Label
                             Properties:
-                              Text: ="Approved, next 7 days"
+                              Text: ="Approved, Next 7 Days"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -754,7 +754,7 @@
                         - ixKpiCap1:
                             Control: Label
                             Properties:
-                              Text: ="Waiting for approval"
+                              Text: ="Waiting for Approval"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -837,7 +837,7 @@
                         - ixKpiCap2:
                             Control: Label
                             Properties:
-                              Text: ="Reservations this month"
+                              Text: ="Reservations This Month"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -921,7 +921,7 @@
                         - ixKpiCap3:
                             Control: Label
                             Properties:
-                              Text: ="Hours used this month"
+                              Text: ="Hours Used This Month"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -1005,7 +1005,7 @@
                         - ixKpiCap4:
                             Control: Label
                             Properties:
-                              Text: ="Plan hours available"
+                              Text: ="Membership Hours Available"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -1128,7 +1128,7 @@
                         - ixKpiSub5:
                             Control: Label
                             Properties:
-                              Text: ="hours used / plan hours"
+                              Text: ="hours used / membership hours"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -1173,7 +1173,7 @@
                         - ixKpiCap6:
                             Control: Label
                             Properties:
-                              Text: ="Active members"
+                              Text: ="Active Members"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -1256,7 +1256,7 @@
                         - ixKpiCap7:
                             Control: Label
                             Properties:
-                              Text: ="Members who reserved"
+                              Text: ="Members Who Reserved"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -1340,7 +1340,7 @@
                         - ixKpiCap8:
                             Control: Label
                             Properties:
-                              Text: ="Average reservation"
+                              Text: ="Average Reservation"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -1424,7 +1424,7 @@
                         - ixKpiCap9:
                             Control: Label
                             Properties:
-                              Text: ="Approval rate"
+                              Text: ="Approval Rate"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -1508,7 +1508,7 @@
                         - ixKpiCap10:
                             Control: Label
                             Properties:
-                              Text: ="Cancel rate"
+                              Text: ="Cancel Rate"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -1592,7 +1592,7 @@
                         - ixKpiCap11:
                             Control: Label
                             Properties:
-                              Text: ="Cancel / withdraw asks"
+                              Text: ="Cancel / Withdraw Asks"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -1689,7 +1689,7 @@
                         - ixWeekGalHd:
                             Control: Label
                             Properties:
-                              Text: ="Approved reservations, next 7 days"
+                              Text: ="Approved Reservations, Next 7 Days"
                               Size: =12
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(31,31,31,1)
@@ -1863,7 +1863,7 @@
                         - ixMixGalHd:
                             Control: Label
                             Properties:
-                              Text: ="Requests by status"
+                              Text: ="Requests by Status"
                               Size: =12
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(31,31,31,1)
@@ -2057,7 +2057,7 @@
                         - ixPlansGalHd:
                             Control: Label
                             Properties:
-                              Text: ="Active members by plan"
+                              Text: ="Active Members by Plan"
                               Size: =12
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(31,31,31,1)
@@ -2231,7 +2231,7 @@
                         - ixEqGalHd:
                             Control: Label
                             Properties:
-                              Text: ="Reserved hours by equipment, last 30 days"
+                              Text: ="Reserved Hours by Equipment, Last 30 Days"
                               Size: =12
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(31,31,31,1)

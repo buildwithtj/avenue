@@ -127,3 +127,26 @@ $rust: #9a3412;
   .wellRow .ans { grid-column: 2; display: flex; align-items: center; gap: 8px;
     &::before { content: attr(data-person); min-width: 0; flex: 1 1 auto; font-size: 13px; font-weight: 600; color: $muted; overflow-wrap: anywhere; } }
 }
+
+// Check-In / Check-Out photos and the overnight storage declaration (client 5 Dec 2026, Part 2 §6.3 and §2.5). Same compact table look.
+.uploadRows { list-style: none; margin: 0; padding: 0; border-top: 1px solid $line; }
+.uploadRow { display: grid; grid-template-columns: 36px minmax(0, 1fr) minmax(0, 260px); gap: 8px; align-items: start; padding: 6px; border: 1px solid $line; border-top: 0; background: #fff; }
+.uploadRow.isMissing { box-shadow: inset 3px 0 0 $rust; }
+.uploadText { min-width: 0; overflow-wrap: anywhere; padding-top: 6px; }
+.uploadSlot { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.uploadList { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; min-width: 0; }
+.uploadChip { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; height: 32px; padding: 0 4px 0 6px; border: 1px solid $line; border-radius: 6px; background: $head; font-size: 12px; }
+.uploadName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.uploadRemove { flex: none; width: 24px; height: 24px; border: 0; border-radius: 50%; background: transparent; color: $muted; font: inherit; font-size: 16px; line-height: 1; cursor: pointer;
+  &:focus-visible { outline: 2px solid $band; outline-offset: 1px; } }
+.uploadAdd { position: relative; display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border: 1.5px solid $band; border-radius: 999px; color: $band; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  &:focus-within { outline: 2px solid $band; outline-offset: 2px; }
+  &:has(input:disabled) { border-color: #c3c9cc; color: #4b5563; cursor: not-allowed; } }
+.uploadMissing { border-color: $rust; color: $rust; }
+.declareFields { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; border: 0; min-width: 0;
+  legend { padding: 0; margin-bottom: 2px; width: 100%; } }
+@media (max-width: 600px) {
+  .uploadRow { grid-template-columns: 30px minmax(0, 1fr); }
+  .uploadRow .uploadSlot { grid-column: 2; }
+  .uploadAdd { height: 36px; }
+}

@@ -1066,7 +1066,7 @@
                                     - sFacHead:
                                         Control: Label
                                         Properties:
-                                          Text: ="Facility timings"
+                                          Text: ="Facility Timings"
                                           Size: =12
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -1137,7 +1137,7 @@
                                     - sEntryLbl:
                                         Control: Label
                                         Properties:
-                                          Text: ="Minutes after the start before a missing entry checklist is chased"
+                                          Text: ="Minutes After the Start Before a Missing Entry Checklist Is Chased"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -1185,7 +1185,7 @@
                                     - sExitLbl:
                                         Control: Label
                                         Properties:
-                                          Text: ="Minutes after the end before a missing exit checklist is chased"
+                                          Text: ="Minutes After the End Before a Missing Exit Checklist Is Chased"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -1233,7 +1233,7 @@
                                     - sSave:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Save minutes"
+                                          Text: ="Save Minutes"
                                           OnSelect: |-
                                             =If(!(Value(sEntry.Text) >= 0 && Value(sEntry.Text) <= 240 && Value(sExit.Text) >= 0 && Value(sExit.Text) <= 240), Notify("Minutes must be between 0 and 240.", NotificationType.Warning), IfError(Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {EntryGraceMinutes: Value(sEntry.Text), ExitGraceMinutes: Value(sExit.Text)}); Refresh(AvenueFacilities); Notify("Settings saved.", NotificationType.Success), Notify("Could not save the settings.", NotificationType.Error)))
                                           Size: =10.5
@@ -1329,7 +1329,7 @@
                                     - sPayTest:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Stripe test mode (STR-06)"
+                                          Text: ="Stripe Test Mode (STR-06)"
                                           DisplayMode: =DisplayMode.Disabled
                                           Fill: =RGBA(244,235,211,1)
                                           DisabledFill: =RGBA(244,235,211,1)
@@ -1427,7 +1427,7 @@
                                                 - swPayLbl:
                                                     Control: Label
                                                     Properties:
-                                                      Text: ="Payments required"
+                                                      Text: ="Payments Required"
                                                       Size: =11
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(31,31,31,1)
@@ -1649,7 +1649,7 @@
                                                       - sCfPayYes:
                                                           Control: Classic/Button
                                                           Properties:
-                                                            Text: =If(varSwTo, "Yes, turn on", "Yes, turn off")
+                                                            Text: =If(varSwTo, "Yes, Turn On", "Yes, Turn Off")
                                                             OnSelect: |-
                                                               =IfError(Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {PaymentsRequired: varSwTo}); Refresh(AvenueFacilities); Notify("Switch saved: " & If(varSwTo, "ON", "OFF") & ".", NotificationType.Success); Set(varSwConfirm, ""), Notify("Could not save the switch.", NotificationType.Error); Reset(swPay); Reset(swBill); Reset(swCoupon); Reset(swOver); Reset(swMail); Reset(swRenew); Reset(swStripeMail); Set(varSwConfirm, ""))
                                                             Size: =10.5
@@ -1752,7 +1752,7 @@
                                                 - swBillLbl:
                                                     Control: Label
                                                     Properties:
-                                                      Text: ="Stripe billing"
+                                                      Text: ="Stripe Billing"
                                                       Size: =11
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(31,31,31,1)
@@ -1974,7 +1974,7 @@
                                                       - sCfBillYes:
                                                           Control: Classic/Button
                                                           Properties:
-                                                            Text: =If(varSwTo, "Yes, turn on", "Yes, turn off")
+                                                            Text: =If(varSwTo, "Yes, Turn On", "Yes, Turn Off")
                                                             OnSelect: |-
                                                               =IfError(Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {StripeBillingOn: varSwTo}); Refresh(AvenueFacilities); Notify("Switch saved: " & If(varSwTo, "ON", "OFF") & ".", NotificationType.Success); Set(varSwConfirm, ""), Notify("Could not save the switch.", NotificationType.Error); Reset(swPay); Reset(swBill); Reset(swCoupon); Reset(swOver); Reset(swMail); Reset(swRenew); Reset(swStripeMail); Set(varSwConfirm, ""))
                                                             Size: =10.5
@@ -2077,7 +2077,7 @@
                                                 - swCouponLbl:
                                                     Control: Label
                                                     Properties:
-                                                      Text: ="100% discount coupon"
+                                                      Text: ="100% Discount Coupon"
                                                       Size: =11
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(31,31,31,1)
@@ -2299,7 +2299,7 @@
                                                       - sCfCouponYes:
                                                           Control: Classic/Button
                                                           Properties:
-                                                            Text: =If(varSwTo, "Yes, turn on", "Yes, turn off")
+                                                            Text: =If(varSwTo, "Yes, Turn On", "Yes, Turn Off")
                                                             OnSelect: |-
                                                               =IfError(Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {DiscountCouponOn: varSwTo}); Refresh(AvenueFacilities); Notify("Switch saved: " & If(varSwTo, "ON", "OFF") & ".", NotificationType.Success); Set(varSwConfirm, ""), Notify("Could not save the switch.", NotificationType.Error); Reset(swPay); Reset(swBill); Reset(swCoupon); Reset(swOver); Reset(swMail); Reset(swRenew); Reset(swStripeMail); Set(varSwConfirm, ""))
                                                             Size: =10.5
@@ -2402,7 +2402,7 @@
                                                 - swOverLbl:
                                                     Control: Label
                                                     Properties:
-                                                      Text: ="Bill extra hours"
+                                                      Text: ="Bill Additional Hours"
                                                       Size: =11
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(31,31,31,1)
@@ -2421,7 +2421,7 @@
                                                 - swOverWhy:
                                                     Control: Label
                                                     Properties:
-                                                      Text: ="Extra hours are billed on the monthly invoice (when off they are only recorded)."
+                                                      Text: ="Additional hours are billed on the monthly invoice (when off they are only recorded)."
                                                       Size: =9.5
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(91,99,112,1)
@@ -2453,7 +2453,7 @@
                                                 DisabledColor: =RGBA(138,145,156,1)
                                                 Default: =Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").OverageBillingOn, false)
                                                 OnChange: |-
-                                                  =If(Self.Value = Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").OverageBillingOn, false), false, If(Self.Value, Set(varSwConfirm, "OverageBillingOn"); Set(varSwTo, Self.Value); Notify("Confirm the change in the strip under the switch.", NotificationType.Warning), IfError(Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {OverageBillingOn: Self.Value}); Refresh(AvenueFacilities); Notify("Bill extra hours: " & If(Self.Value, "ON", "OFF") & ".", NotificationType.Success), Notify("Could not save the switch.", NotificationType.Error); Reset(swOver))))
+                                                  =If(Self.Value = Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").OverageBillingOn, false), false, If(Self.Value, Set(varSwConfirm, "OverageBillingOn"); Set(varSwTo, Self.Value); Notify("Confirm the change in the strip under the switch.", NotificationType.Warning), IfError(Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {OverageBillingOn: Self.Value}); Refresh(AvenueFacilities); Notify("Bill Additional Hours: " & If(Self.Value, "ON", "OFF") & ".", NotificationType.Success), Notify("Could not save the switch.", NotificationType.Error); Reset(swOver))))
                                                 TrueText: ="On"
                                                 FalseText: ="Off"
                                                 Size: =11
@@ -2554,7 +2554,7 @@
                                                 - sCfOverTx:
                                                     Control: Label
                                                     Properties:
-                                                      Text: ="Turn ON Bill extra hours? Extra hours will be added to members' monthly invoices."
+                                                      Text: ="Turn ON Bill Additional Hours? Additional hours will be added to members' monthly invoices."
                                                       Size: =9.5
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(107,79,16,1)
@@ -2624,7 +2624,7 @@
                                                       - sCfOverYes:
                                                           Control: Classic/Button
                                                           Properties:
-                                                            Text: =If(varSwTo, "Yes, turn on", "Yes, turn off")
+                                                            Text: =If(varSwTo, "Yes, Turn On", "Yes, Turn Off")
                                                             OnSelect: |-
                                                               =IfError(Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {OverageBillingOn: varSwTo}); Refresh(AvenueFacilities); Notify("Switch saved: " & If(varSwTo, "ON", "OFF") & ".", NotificationType.Success); Set(varSwConfirm, ""), Notify("Could not save the switch.", NotificationType.Error); Reset(swPay); Reset(swBill); Reset(swCoupon); Reset(swOver); Reset(swMail); Reset(swRenew); Reset(swStripeMail); Set(varSwConfirm, ""))
                                                             Size: =10.5
@@ -2688,7 +2688,7 @@
                                     - sStripeHead:
                                         Control: Label
                                         Properties:
-                                          Text: ="Stripe account"
+                                          Text: ="Stripe Account"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -2747,7 +2747,7 @@
                                           - sStripeLink:
                                               Control: Classic/Button
                                               Properties:
-                                                Text: =If(IsBlank(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StripeAccountId), "Set up Stripe", !Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StripeChargesEnabled, false), "Continue Stripe setup", "Update Stripe details")
+                                                Text: =If(IsBlank(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StripeAccountId), "Set Up Stripe", !Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StripeChargesEnabled, false), "Continue Stripe Setup", "Update Stripe Details")
                                                 OnSelect: |-
                                                   =Set(varStripeReq, "acct-" & Text(GUID())); IfError(Patch(AvenueHostRequests, Defaults(AvenueHostRequests), {Title: "AccountLink", FacilityId: "flavors-hyattsville", RequestId: varStripeReq, Kind: {Value: "AccountLink"}, Payload: "{}"}); Notify("Asking Stripe. The answer can take up to two minutes; press Check again.", NotificationType.Information), Notify("Could not send the request.", NotificationType.Error))
                                                 Size: =10.5
@@ -2778,7 +2778,7 @@
                                           - sStripeStatus:
                                               Control: Classic/Button
                                               Properties:
-                                                Text: ="Refresh status"
+                                                Text: ="Refresh Status"
                                                 OnSelect: |-
                                                   =Set(varStripeReq, "conn-" & Text(GUID())); IfError(Patch(AvenueHostRequests, Defaults(AvenueHostRequests), {Title: "ConnectStatus", FacilityId: "flavors-hyattsville", RequestId: varStripeReq, Kind: {Value: "ConnectStatus"}, Payload: "{}"}); Notify("Asking Stripe. The answer can take up to two minutes; press Check again.", NotificationType.Information), Notify("Could not send the request.", NotificationType.Error))
                                                 Size: =10.5
@@ -2810,7 +2810,7 @@
                                           - sStripeCheck:
                                               Control: Classic/Button
                                               Properties:
-                                                Text: ="Check again"
+                                                Text: ="Check Again"
                                                 OnSelect: =Refresh(AvenueHostRequests); Refresh(AvenueFacilities)
                                                 Size: =10.5
                                                 Font: =Font.'Segoe UI'
@@ -3049,7 +3049,7 @@
                                                 - swMailLbl:
                                                     Control: Label
                                                     Properties:
-                                                      Text: ="Member e-mails"
+                                                      Text: ="Member E-mails"
                                                       Size: =11
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(31,31,31,1)
@@ -3271,7 +3271,7 @@
                                                       - sCfMailYes:
                                                           Control: Classic/Button
                                                           Properties:
-                                                            Text: =If(varSwTo, "Yes, turn on", "Yes, turn off")
+                                                            Text: =If(varSwTo, "Yes, Turn On", "Yes, Turn Off")
                                                             OnSelect: |-
                                                               =IfError(Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {MemberEmailsOn: varSwTo}); Refresh(AvenueFacilities); Notify("Switch saved: " & If(varSwTo, "ON", "OFF") & ".", NotificationType.Success); Set(varSwConfirm, ""), Notify("Could not save the switch.", NotificationType.Error); Reset(swPay); Reset(swBill); Reset(swCoupon); Reset(swOver); Reset(swMail); Reset(swRenew); Reset(swStripeMail); Set(varSwConfirm, ""))
                                                             Size: =10.5
@@ -3374,7 +3374,7 @@
                                                 - swRenewLbl:
                                                     Control: Label
                                                     Properties:
-                                                      Text: ="Document renewal reminders"
+                                                      Text: ="Document Renewal Reminders"
                                                       Size: =11
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(31,31,31,1)
@@ -3596,7 +3596,7 @@
                                                       - sCfRenewYes:
                                                           Control: Classic/Button
                                                           Properties:
-                                                            Text: =If(varSwTo, "Yes, turn on", "Yes, turn off")
+                                                            Text: =If(varSwTo, "Yes, Turn On", "Yes, Turn Off")
                                                             OnSelect: |-
                                                               =IfError(Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {RenewalRemindersOn: varSwTo}); Refresh(AvenueFacilities); Notify("Switch saved: " & If(varSwTo, "ON", "OFF") & ".", NotificationType.Success); Set(varSwConfirm, ""), Notify("Could not save the switch.", NotificationType.Error); Reset(swPay); Reset(swBill); Reset(swCoupon); Reset(swOver); Reset(swMail); Reset(swRenew); Reset(swStripeMail); Set(varSwConfirm, ""))
                                                             Size: =10.5
@@ -3699,7 +3699,7 @@
                                                 - swStripeMailLbl:
                                                     Control: Label
                                                     Properties:
-                                                      Text: ="Stripe receipts and invoices by e-mail"
+                                                      Text: ="Stripe Receipts and Invoices by E-mail"
                                                       Size: =11
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(31,31,31,1)
@@ -3921,7 +3921,7 @@
                                                       - sCfStripeMailYes:
                                                           Control: Classic/Button
                                                           Properties:
-                                                            Text: =If(varSwTo, "Yes, turn on", "Yes, turn off")
+                                                            Text: =If(varSwTo, "Yes, Turn On", "Yes, Turn Off")
                                                             OnSelect: |-
                                                               =IfError(Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {StripeEmailsOn: varSwTo}); Refresh(AvenueFacilities); Notify("Switch saved: " & If(varSwTo, "ON", "OFF") & ".", NotificationType.Success); Set(varSwConfirm, ""), Notify("Could not save the switch.", NotificationType.Error); Reset(swPay); Reset(swBill); Reset(swCoupon); Reset(swOver); Reset(swMail); Reset(swRenew); Reset(swStripeMail); Set(varSwConfirm, ""))
                                                             Size: =10.5
@@ -3984,7 +3984,7 @@
                                     - sEmailLbl:
                                         Control: Label
                                         Properties:
-                                          Text: ="Staff alerts go to"
+                                          Text: ="Staff Alerts Go to"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -4135,7 +4135,7 @@
                                     - sReplyToLbl:
                                         Control: Label
                                         Properties:
-                                          Text: ="Members' replies go to"
+                                          Text: ="Members' Replies Go to"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -4286,7 +4286,7 @@
                                     - sFromNameLbl:
                                         Control: Label
                                         Properties:
-                                          Text: ="Name shown in e-mails"
+                                          Text: ="Name Shown in E-mails"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -4663,7 +4663,7 @@
                                                 - swTestLbl:
                                                     Control: Label
                                                     Properties:
-                                                      Text: ="Test tools"
+                                                      Text: ="Test Tools"
                                                       Size: =11
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(31,31,31,1)
@@ -4776,7 +4776,7 @@
                                     - sPlHead:
                                         Control: Label
                                         Properties:
-                                          Text: ="Plans and billing"
+                                          Text: ="Plans and Billing"
                                           Size: =12
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)

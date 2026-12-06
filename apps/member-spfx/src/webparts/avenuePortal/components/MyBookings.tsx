@@ -16,7 +16,7 @@ import ds from './DateSelect.module.scss';
 import { DateArc } from './DateArc';
 import { DateStrip } from './DateStrip';
 import { useSize } from './motion';
-import { eligibleBookings } from '../../../avenue/checklist';
+import { todaysReservations } from '../../../avenue/checklist';
 import { agendaDayHeader, agendaGroups, blockTimeHeader, buildIcs, icsFileName, monthStrip, phaseView } from '../../../avenue/ui-view';
 import { EquipmentArt } from './EquipmentArt';
 import { BookingProgress, RefIcon } from './RefUi';
@@ -218,7 +218,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
         footer={(
           <div className={s.mbdActs}>
             {extendable(r) && <button type="button" className={`${s.mbdAct} ${s.mbdPrimary}`} onClick={() => openExtend(r)}>Extend</button>}
-            {props.onCheckIn && tabOn('checkin') && eligibleBookings([r], Date.now()).length > 0 && <button type="button" className={`${s.mbdAct} ${extendable(r) ? '' : s.mbdPrimary}`} onClick={() => { setOpenId(undefined); props.onCheckIn!(r.requestId); }}><RefIcon name="clipboard-check" size={17} />Check-In</button>}
+            {props.onCheckIn && tabOn('checkin') && todaysReservations([r], [], props.facility, Date.now()).length > 0 && <button type="button" className={`${s.mbdAct} ${extendable(r) ? '' : s.mbdPrimary}`} onClick={() => { setOpenId(undefined); props.onCheckIn!(r.requestId); }}><RefIcon name="clipboard-check" size={17} />Check-In</button>}
             <button type="button" className={s.mbdAct} aria-label="Add to calendar" onClick={() => addToCalendar(r)}><RefIcon name="calendar-plus" size={17} />Calendar</button>
             {cancellable(r) && <button type="button" className={s.mbdAct} onClick={() => { setDone(undefined); setCancelMsg(''); setConfirm(r); }} aria-label={cancelLabel(r)}><RefIcon name="x-circle" size={17} />{cancelLabel(r)}</button>}
           </div>
@@ -244,6 +244,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
               <p className={s.mbdFoot}>{hoursNote(facility)}</p>
             </div>
           )}
+          {r.reservationType && <section><h4 className={s.mbdLabel}>Reservation Type</h4><p>{r.reservationType}</p></section>}
           <section>
             <h4 className={s.mbdLabel}>{r.space === 'Kitchen' ? 'Equipment' : 'Space'}</h4>
             <EquipmentRows key={r.requestId} items={items} />
@@ -357,6 +358,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
                           <span className={s.mbWhen}><b>{blockTimeHeader(r.startUtc, r.endUtc, tz)}</b><em>{lengthOf(r)}</em></span>
                           <span className={s.mbBody}>
                             {live && <span className={s.mbNow}><i aria-hidden="true" />In the kitchen until {localTime(r.endUtc, tz)}</span>}
+                            {r.reservationType && <small className={s.muted}>{r.reservationType}</small>}
                             <strong className={s.kitChips}>{chips.slice(0, 2).map(c => <i key={c}>{c}</i>)}{chips.length > 2 && <i>+{chips.length - 2}</i>}</strong>
                             {r.note && <em className={s.mbNote}>{r.note}</em>}
                           </span>

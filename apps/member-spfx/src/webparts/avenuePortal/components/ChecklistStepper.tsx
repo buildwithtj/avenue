@@ -126,7 +126,7 @@ export default function ChecklistStepper(props: IChecklistStepperProps): React.R
           {questions.some(x => answers[x.id] === 'No') && <p className={rx['cl-hint']}>Flavors can see every answer, including the ones marked No.</p>}
           <div className={rx['cl-nav']}>
             <button type="button" className={rx['secondary-button']} onClick={() => go(total - 1, -1)} disabled={total === 0}>Back</button>
-            <button type="button" className={rx['primary-button']} onClick={props.onSend} disabled={props.sending || !props.canSend || answered < total}>{props.sending ? <><WaveLoader />Sending…</> : 'Send checklist'}</button>
+            <button type="button" className={rx['primary-button']} onClick={props.onSend} disabled={props.sending || !props.canSend || answered < total}>{props.sending ? <><WaveLoader />Sending…</> : 'Send Checklist'}</button>
           </div>
         </div>
       )}

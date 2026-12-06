@@ -324,6 +324,17 @@
         {
           "name": "EndUtc",
           "type": "DateTime"
+        },
+        {
+          "name": "ReservationType",
+          "type": "Choice",
+          "choices": [
+            "Cook Station",
+            "Private Event",
+            "Client Tasting",
+            "Annual Food Safety Inspection",
+            "Storage"
+          ]
         }
       ]
     },
@@ -568,6 +579,17 @@
         {
           "name": "ActualEndUtc",
           "type": "DateTime"
+        },
+        {
+          "name": "ReservationType",
+          "type": "Choice",
+          "choices": [
+            "Cook Station",
+            "Private Event",
+            "Client Tasting",
+            "Annual Food Safety Inspection",
+            "Storage"
+          ]
         }
       ]
     },
@@ -635,6 +657,17 @@
         {
           "name": "Message",
           "type": "Note"
+        },
+        {
+          "name": "ReservationType",
+          "type": "Choice",
+          "choices": [
+            "Cook Station",
+            "Private Event",
+            "Client Tasting",
+            "Annual Food Safety Inspection",
+            "Storage"
+          ]
         }
       ]
     },
@@ -794,6 +827,10 @@
         {
           "name": "RejectedReason",
           "type": "Note"
+        },
+        {
+          "name": "DocNumber",
+          "type": "Text"
         }
       ],
       "description": "Applied 30 Nov 2026: VerifiedBy, VerifiedAt, RejectedAt, RejectedBy, RejectedReason; DocType gains 8 values."
@@ -879,6 +916,10 @@
         {
           "name": "OnBehalfOf",
           "type": "Text"
+        },
+        {
+          "name": "DocNumber",
+          "type": "Text"
         }
       ]
     },
@@ -886,6 +927,7 @@
       "title": "AvenueCheckInSubmissions",
       "access": "intake",
       "itemLevel": true,
+      "attachments": true,
       "fields": [
         {
           "name": "FacilityId",
@@ -928,6 +970,11 @@
         {
           "name": "PersonName",
           "type": "Text"
+        },
+        {
+          "name": "PhotoCount",
+          "type": "Number",
+          "default": 0
         }
       ],
       "description": "Applied 30 Nov 2026: Kind gains EventArrival, EventDeparture (docs/PROVISION_30NOV.md)."
@@ -995,6 +1042,11 @@
         {
           "name": "PersonName",
           "type": "Text"
+        },
+        {
+          "name": "PhotoCount",
+          "type": "Number",
+          "default": 0
         }
       ]
     },
@@ -2104,7 +2156,13 @@
             "Dry shelf single",
             "Dry shelf double",
             "Daily dry shelf",
-            "Daily cold shelf"
+            "Daily cold shelf",
+            "Full Refrigerator",
+            "Full Freezer",
+            "Half Door Refrigerator",
+            "Half Door Freezer",
+            "Single Dry Storage Cage",
+            "Double Dry Storage Cage"
           ]
         },
         {
@@ -2122,6 +2180,28 @@
         {
           "name": "Reply",
           "type": "Note"
+        },
+        {
+          "name": "RentalPeriod",
+          "type": "Choice",
+          "choices": [
+            "Monthly",
+            "Weekly",
+            "Daily"
+          ]
+        },
+        {
+          "name": "Portion",
+          "type": "Choice",
+          "choices": [
+            "Full Unit",
+            "1 Door",
+            "1 Shelf"
+          ]
+        },
+        {
+          "name": "ReservationRequestId",
+          "type": "Text"
         }
       ]
     },
@@ -2156,6 +2236,15 @@
         {
           "name": "Active",
           "type": "Boolean"
+        },
+        {
+          "name": "CertNumber",
+          "type": "Text"
+        },
+        {
+          "name": "IsFSM",
+          "type": "Boolean",
+          "default": false
         }
       ]
     },
@@ -2364,7 +2453,13 @@
             "Dry shelf single",
             "Dry shelf double",
             "Daily dry shelf",
-            "Daily cold shelf"
+            "Daily cold shelf",
+            "Full Refrigerator",
+            "Full Freezer",
+            "Half Door Refrigerator",
+            "Half Door Freezer",
+            "Single Dry Storage Cage",
+            "Double Dry Storage Cage"
           ]
         },
         {
@@ -2395,6 +2490,28 @@
         {
           "name": "DecidedAt",
           "type": "DateTime"
+        },
+        {
+          "name": "RentalPeriod",
+          "type": "Choice",
+          "choices": [
+            "Monthly",
+            "Weekly",
+            "Daily"
+          ]
+        },
+        {
+          "name": "Portion",
+          "type": "Choice",
+          "choices": [
+            "Full Unit",
+            "1 Door",
+            "1 Shelf"
+          ]
+        },
+        {
+          "name": "ReservationRequestId",
+          "type": "Text"
         }
       ]
     },

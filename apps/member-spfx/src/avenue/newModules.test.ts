@@ -61,10 +61,10 @@ describe('event, storage and team reads and writes', () => {
     const added: Array<[string, Record<string, unknown>]> = [];
     const s = src([], [], writer(added));
     await s.submitEventRequest({ facilityId: 'f1', pkg: 'Simplicity', eventDate: '2099-01-02', guests: 10, notes: '' }, 'evt-1', '2026-11-23');
-    await s.submitStorageRequest({ facilityId: 'f1', item: 'Daily dry shelf', quantity: 1, notes: '' }, 'sto-1');
+    await s.submitStorageRequest({ facilityId: 'f1', item: 'Single Dry Storage Cage', portion: '1 Shelf', rentalPeriod: 'Daily', quantity: 1, notes: '' }, 'sto-1');
     expect(added.map(a => a[0])).toEqual([LISTS.eventRequests, LISTS.storageRequests]);
     await expect(s.submitEventRequest({ facilityId: 'f1', pkg: 'Simplicity', eventDate: '2020-01-01', guests: 10, notes: '' }, 'evt-2', '2026-11-23')).rejects.toThrow(/after today/);
-    await expect(s.submitStorageRequest({ facilityId: 'f1', item: '', quantity: 1, notes: '' }, 'sto-2')).rejects.toThrow(/Choose what you need/);
+    await expect(s.submitStorageRequest({ facilityId: 'f1', item: '', portion: '', rentalPeriod: 'Daily', quantity: 1, notes: '' }, 'sto-2')).rejects.toThrow(/Choose a unit/);
     expect(added.length).toBe(2);
   });
   it('reads the team with active defaulting to true, and adds, deactivates through the writer', async () => {
@@ -90,7 +90,7 @@ describe('demo mode', () => {
     expect(mine.length).toBe(2); expect(mine[1].outcome).toMatch(/Received/);
     await s.submitEventRequest({ facilityId: DEMO_FACILITY_ID, pkg: 'Simplicity', eventDate: '2099-01-02', guests: 5, notes: '' }, 'demo-evt-1', '2026-11-23');
     expect((await s.listMyEventRequests())[0].outcome).toMatch(/Received/);
-    await s.submitStorageRequest({ facilityId: DEMO_FACILITY_ID, item: 'Daily cold shelf', quantity: 1, notes: '' }, 'demo-sto-1');
+    await s.submitStorageRequest({ facilityId: DEMO_FACILITY_ID, item: 'Half Door Freezer', portion: '1 Door', rentalPeriod: 'Daily', quantity: 1, notes: '' }, 'demo-sto-1');
     expect((await s.listMyStorageRequests())[0].outcome).toMatch(/Received/);
     await s.setTeamMemberActive(9102, false);
     expect((await s.listMyTeam()).filter(t => t.active).map(t => t.personName)).toEqual(['Sample Lead']);

@@ -120,31 +120,43 @@ describe('EventsView', () => {
 
 describe('StorageView', () => {
   const src = (sent: unknown[][], mine: object[] = []): never => ({ listMyStorageRequests: async () => mine, submitStorageRequest: async (...a: unknown[]) => { sent.push(a); } }) as never;
-  it('prices every item from the 3 Dec onboarding document and shows the unit price notes', async () => {
+  const quote = (): string => host.querySelector('[aria-live="polite"]')!.textContent || '';
+  it('prices every unit from the 5 Dec rates: Unit, Portion and Rental Period choose the estimate; the rates table is shown', async () => {
     await draw(<StorageView source={src([])} facilityId="f" />);
-    const opts = Array.from(host.querySelectorAll('option')).map(o => o.textContent || '');
-    expect(opts.filter(o => /Half door refrigerator/.test(o))[0]).toContain('$250');
-    expect(opts.filter(o => /single lockable unit/.test(o))[0]).toContain('$135');
-    expect(opts.some(o => /price on request/.test(o))).toBe(false);
+    const units = Array.from(field(/^Unit/).querySelectorAll('option')).map(o => o.textContent);
+    expect(units).toEqual(['Choose…', 'Full Refrigerator', 'Full Freezer', 'Half Door Refrigerator', 'Half Door Freezer', 'Single Dry Storage Cage', 'Double Dry Storage Cage']);
     expect(host.textContent).toContain('bundled rate');
-    await set(field(/What do you need/), 'Half-door freezer'); await set(field(/Quantity/), '2');
-    expect(host.querySelector('[aria-live="polite"]')!.textContent).toContain('$500.00');
-    await set(field(/What do you need/), 'Dry shelf double');
-    expect(host.querySelector('[aria-live="polite"]')!.textContent).toContain('$470.00');
-    expect(host.querySelector('[aria-live="polite"]')!.textContent).toContain('$450 a month for the whole double lockable unit');
+    expect(host.querySelector('table[aria-label="Storage rates"]')!.textContent).toContain('$385.00');
+    expect(quote()).toContain('Choose a unit, portion and rental period');
+    await set(field(/^Unit/), 'Full Refrigerator');
+    expect(Array.from(field(/^Portion/).querySelectorAll('option')).map(o => o.textContent)).toEqual(['Choose…', 'Full Unit', '1 Door', '1 Shelf']);
+    await set(field(/^Portion/), '1 Door'); await set(field(/Rental Period/), 'Monthly');
+    expect(quote()).toContain('$385.00');
+    await set(field(/Quantity/), '2');
+    expect(quote()).toContain('$770.00');
+    await set(field(/^Unit/), 'Half Door Freezer');                       // one portion only: chosen for the member
+    expect((field(/^Portion/) as HTMLSelectElement).value).toBe('1 Door');
+    await set(field(/Rental Period/), 'Weekly');
+    expect(quote()).toContain('$200.00');
+    await set(field(/^Unit/), 'Double Dry Storage Cage'); await set(field(/^Portion/), 'Full Unit'); await set(field(/Rental Period/), 'Daily'); await set(field(/Quantity/), '1');
+    expect(quote()).toContain('$100.00');
   });
-  it('sends the request and shows earlier ones', async () => {
+  it('sends the request with portion and rental period, and shows earlier ones', async () => {
     const sent: unknown[][] = [];
-    await draw(<StorageView source={src(sent, [{ id: 1, requestId: 's1', item: 'Daily cold shelf', quantity: 3, outcome: 'Received.', reply: 'Shelf A' }])} facilityId="f" />);
-    expect(host.textContent).toContain('Cold storage, daily × 3'); expect(host.textContent).toContain('Shelf A');
-    await set(field(/What do you need/), 'Daily dry shelf'); await click(btn(/Send request/));
-    expect(sent[0][0]).toEqual({ facilityId: 'f', item: 'Daily dry shelf', quantity: 1, notes: '' });
+    await draw(<StorageView source={src(sent, [{ id: 1, requestId: 's1', item: 'Full Refrigerator', quantity: 3, outcome: 'Received.', reply: 'Shelf A' }])} facilityId="f" />);
+    expect(host.querySelector('[aria-label="Your Requests"], section')!.textContent).toContain('Full Refrigerator × 3'); expect(host.textContent).toContain('Shelf A');
+    await set(field(/^Unit/), 'Half Door Freezer'); await set(field(/Rental Period/), 'Daily'); await set(field(/Notes/), 'Near the door'); await click(btn(/Send Request/));
+    expect(sent[0][0]).toEqual({ facilityId: 'f', item: 'Half Door Freezer', portion: '1 Door', rentalPeriod: 'Daily', quantity: 1, notes: 'Near the door' });
+    expect(String(sent[0][1])).toMatch(/^sto/);
   });
-  it('refuses with no item', async () => {
+  it('refuses an incomplete choice: no unit and no rental period', async () => {
     const sent: unknown[][] = [];
     await draw(<StorageView source={src(sent)} facilityId="f" />);
-    await click(btn(/Send request/));
-    expect(sent.length).toBe(0); expect(host.querySelector('[role="alert"]')?.textContent).toContain('Choose what you need');
+    await click(btn(/Send Request/));
+    const alert = host.querySelector('[role="alert"]')?.textContent || '';
+    expect(sent.length).toBe(0); expect(alert).toContain('Choose a unit.'); expect(alert).toContain('Choose a rental period.');
+    await set(field(/^Unit/), 'Full Freezer'); await set(field(/Rental Period/), 'Weekly'); await click(btn(/Send Request/));
+    expect(sent.length).toBe(0); expect(host.querySelector('[role="alert"]')?.textContent).toContain('Choose a portion for this unit.');   // Full Freezer has three portions
   });
 });
 
@@ -172,11 +184,17 @@ describe('TeamView', () => {
 describe('WellnessCheck roster', () => {
   it('prefills the names from the roster and still lets the lead remove one for today', async () => {
     const src = { submitCheckIn: async () => undefined } as never;
-    await draw(<WellnessCheck source={src} facilityId="f" timeZone="America/New_York" bookingId="b1" roster={['Ana', 'Bo']} questions={[{ id: 1, kind: 'Wellness', text: 'Well?', order: 1 }]} onDone={() => undefined} />);
+    await draw(<WellnessCheck source={src} facilityId="f" timeZone="America/New_York" bookingId="b1" roster={['Ana', 'Bo']} leadName="Lead" questions={[{ id: 1, kind: 'Wellness', text: 'Well?', order: 1 }]} onDone={() => undefined} />);
+    await click(btn(/^Check-In$/));
     expect(Array.from(host.querySelectorAll('li span')).map(x => x.textContent)).toEqual(['Ana', 'Bo']);
     await click(host.querySelector('[aria-label="Remove Bo"]')!);
     expect(Array.from(host.querySelectorAll('li span')).map(x => x.textContent)).toEqual(['Ana']);
-    expect((btn(/Start wellness check/)).disabled).toBe(false);
+    expect((btn(/Start Check-In Process/)).disabled).toBe(false);
+  });
+  it('without a roster the member is the first person', async () => {
+    await draw(<WellnessCheck source={{} as never} facilityId="f" timeZone="UTC" bookingId="b1" leadName="Lead Cook" questions={[]} onDone={() => undefined} />);
+    await click(btn(/^Check-In$/));
+    expect(Array.from(host.querySelectorAll('li span')).map(x => x.textContent)).toEqual(['Lead Cook']);
   });
 });
 
@@ -211,12 +229,12 @@ describe('OnboardingInfo (New Member Onboarding, 3 Dec 2026)', () => {
   it('shows fees with who is paid, the permit fee for the plan kind, and storage rates when asked', async () => {
     await draw(<OnboardingInfo group="Mobile Kitchen" steps storage />);
     const text = host.textContent || '';
-    ['Step 1: Membership and fees', 'Annual Membership Admin & Technology Fee', '$500', '$508.20', 'Prince George\'s County', 'WSSC', 'Membership rates will be increasing on 1/1/2027.', 'Half door refrigerator', 'bundled rate'].forEach(t => expect(text).toContain(t));
+    ['Step 1: Membership and fees', 'Annual Membership Admin & Technology Fee', '$500', '$508.20', 'Prince George\'s County', 'WSSC', 'Membership rates will be increasing on 1/1/2027.', 'Half Door Refrigerator', 'Full Refrigerator', '$385.00', '$265.00', 'bundled rate'].forEach(t => expect(text).toContain(t));
     expect(text).not.toContain('$1,003');
-    expect(Array.from(host.querySelectorAll('td[data-h]')).length).toBeGreaterThan(20);   // labels for the stacked phone layout
+    expect(Array.from(host.querySelectorAll('td[data-h]')).length).toBeGreaterThanOrEqual(20);   // fee table: 5 fees x 4 labelled cells for the stacked phone layout (the rates table scrolls sideways instead)
     await draw(<OnboardingInfo group="Emerging" />);
     expect(host.textContent).toContain('$1,003');
     expect(host.textContent).toContain('High-Priority Food Service Facility: typically a healthcare facility');
-    expect(host.textContent).not.toContain('Half door refrigerator');
+    expect(host.textContent).not.toContain('Half Door Refrigerator');
   });
 });

@@ -16,6 +16,10 @@ export default function TeamView(props: ITeamViewProps): React.ReactElement {
   const team: ITeamMember[] = data.data || [];
   const [name, setName] = React.useState<string>('');
   const [role, setRole] = React.useState<'Lead' | 'Member'>('Member');
+  // Part 2 B4: FSM (yes/no) and FSM Certificate Number, saved as IsFSM and CertNumber; Check-In offers these people as FSM On Duty.
+  const [fsm, setFsm] = React.useState<boolean>(false);
+  const [cert, setCert] = React.useState<string>('');
+  const [editing, setEditing] = React.useState<{ id: number; fsm: boolean; cert: string } | undefined>();
   const [busy, setBusy] = React.useState<boolean>(false);
   const [error, setError] = React.useState<string | undefined>();
 
@@ -25,9 +29,15 @@ export default function TeamView(props: ITeamViewProps): React.ReactElement {
   };
   const add = (e: React.FormEvent): void => {
     e.preventDefault();
-    const errors: string[] = validateTeamName(name, team);
+    const errors: string[] = validateTeamName(name, team).concat(fsm && !cert.trim() ? ['Enter the FSM Certificate Number.'] : []);
     if (errors.length > 0) { setError(errors.join(' ')); return; }
-    run(source.addTeamMember(name, role, newSubmissionId('team'), team).then(() => setName('')), 'Added to your team.');
+    run(source.addTeamMember(name, role, newSubmissionId('team'), team, fsm ? { certNumber: cert } : undefined).then(() => { setName(''); setFsm(false); setCert(''); }), 'Added to your team.');
+  };
+  const saveFsm = (e: React.FormEvent): void => {
+    e.preventDefault();
+    if (!editing) { return; }
+    if (editing.fsm && !editing.cert.trim()) { setError('Enter the FSM Certificate Number.'); return; }
+    run(source.setTeamMemberFsm(editing.id, editing.fsm, editing.cert).then(() => setEditing(undefined)), 'FSM details saved.');
   };
 
   const active: ITeamMember[] = team.filter(m => m.active);
@@ -40,6 +50,9 @@ export default function TeamView(props: ITeamViewProps): React.ReactElement {
         <input id="team-name" value={name} maxLength={80} placeholder="Name" onChange={e => setName(e.target.value)} />
         <label className={s.srOnly} htmlFor="team-role">Role</label>
         <select id="team-role" value={role} onChange={e => setRole(e.target.value as 'Lead' | 'Member')}><option value="Member">Team member</option><option value="Lead">Lead</option></select>
+        <label htmlFor="team-fsm"><input id="team-fsm" type="checkbox" checked={fsm} onChange={e => setFsm(e.target.checked)} /> FSM</label>
+        {fsm && <><label className={s.srOnly} htmlFor="team-cert">FSM Certificate Number</label>
+          <input id="team-cert" value={cert} maxLength={100} placeholder="FSM Certificate Number" autoComplete="off" onChange={e => setCert(e.target.value)} /></>}
         <button type="submit" className={s.cwYes} disabled={busy}>Add</button>
       </form>
       {error && <p className={s.cwErr} role="alert">{error}</p>}
@@ -48,7 +61,16 @@ export default function TeamView(props: ITeamViewProps): React.ReactElement {
       <ul className={s.nmList}>
         {active.map(m => (
           <li key={m.id} className={s.nmItem}>
-            <strong>{m.personName}</strong><small>{m.role === 'Lead' ? 'Lead' : 'Team member'}</small>
+            <strong>{m.personName}</strong><small>{m.role === 'Lead' ? 'Lead' : 'Team member'}{m.isFSM ? ` · FSM${m.certNumber ? ` · FSM Certificate Number ${m.certNumber}` : ''}` : ''}</small>
+            {editing && editing.id === m.id ? (
+              <form className={s.wlAdd} onSubmit={saveFsm} aria-label={`FSM details for ${m.personName}`}>
+                <label htmlFor={`fsm-${m.id}`}><input id={`fsm-${m.id}`} type="checkbox" checked={editing.fsm} onChange={e => setEditing({ ...editing, fsm: e.target.checked })} /> FSM</label>
+                {editing.fsm && <><label className={s.srOnly} htmlFor={`cert-${m.id}`}>FSM Certificate Number</label>
+                  <input id={`cert-${m.id}`} value={editing.cert} maxLength={100} placeholder="FSM Certificate Number" autoComplete="off" onChange={e => setEditing({ ...editing, cert: e.target.value })} /></>}
+                <button type="submit" className={s.cwYes} disabled={busy}>Save</button>
+                <button type="button" className={s.cwSkip} disabled={busy} onClick={() => setEditing(undefined)}>Cancel</button>
+              </form>
+            ) : <button type="button" className={s.cwSkip} disabled={busy} aria-label={`FSM details for ${m.personName}`} onClick={() => setEditing({ id: m.id, fsm: !!m.isFSM, cert: m.certNumber || '' })}>FSM Details</button>}
             <button type="button" className={s.cwSkip} disabled={busy} aria-label={`Remove ${m.personName}`} onClick={() => run(source.setTeamMemberActive(m.id, false), 'Removed from your team.')}>Remove</button>
           </li>
         ))}

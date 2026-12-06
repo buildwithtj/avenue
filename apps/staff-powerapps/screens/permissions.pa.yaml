@@ -451,7 +451,7 @@
                   - perHead:
                       Control: Label
                       Properties:
-                        Text: ="Staff permissions"
+                        Text: ="Staff Permissions"
                         Size: =21
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(15,76,92,1)
@@ -746,7 +746,7 @@
                                     - perAdd:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Add staff member"
+                                          Text: ="Add Staff Member"
                                           OnSelect: |-
                                             =IfError(Patch(AvenueStaffCapabilities, Defaults(AvenueStaffCapabilities), {Title: Lower(Trim(perNew.Text)), FacilityId: "flavors-hyattsville", StaffEmail: Lower(Trim(perNew.Text)), ApproveBookings: false, ManageDocuments: false, ViewPayments: false, ManageMembers: false, PostNotices: false, ManageEquipment: false, ViewEnvironment: false}); Reset(perNew); Notify("Added with every capability off. Switch on what they may do and Save.", NotificationType.Success), Notify("Could not add the row.", NotificationType.Error))
                                           Size: =10.5
@@ -858,7 +858,7 @@
                                     - perCap0:
                                         Control: Label
                                         Properties:
-                                          Text: ="Approve reservations"
+                                          Text: ="Approve Reservations"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -925,7 +925,7 @@
                                     - perCap1:
                                         Control: Label
                                         Properties:
-                                          Text: ="Review documents"
+                                          Text: ="Review Documents"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -992,7 +992,7 @@
                                     - perCap2:
                                         Control: Label
                                         Properties:
-                                          Text: ="See payments"
+                                          Text: ="See Payments"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -1059,7 +1059,7 @@
                                     - perCap3:
                                         Control: Label
                                         Properties:
-                                          Text: ="Manage members"
+                                          Text: ="Manage Members"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -1126,7 +1126,7 @@
                                     - perCap4:
                                         Control: Label
                                         Properties:
-                                          Text: ="Post notices"
+                                          Text: ="Post Notices"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -1193,7 +1193,7 @@
                                     - perCap5:
                                         Control: Label
                                         Properties:
-                                          Text: ="Edit equipment"
+                                          Text: ="Edit Equipment"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -1260,7 +1260,7 @@
                                     - perCap6:
                                         Control: Label
                                         Properties:
-                                          Text: ="See sensors"
+                                          Text: ="See Sensors"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -1359,7 +1359,7 @@
                                     - perOff:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Deactivate (all off)"
+                                          Text: ="Deactivate (All Off)"
                                           OnSelect: |-
                                             =IfError(Patch(AvenueStaffCapabilities, LookUp(AvenueStaffCapabilities, StaffEmail = perGal.Selected.StaffEmail), {ApproveBookings: false, ManageDocuments: false, ViewPayments: false, ManageMembers: false, PostNotices: false, ManageEquipment: false, ViewEnvironment: false, Note: "Deactivated by " & User().Email & " on " & Text(Today(), "d mmm yyyy")}); Notify("Deactivated: every capability is off. The row is kept.", NotificationType.Success), Notify("Could not save.", NotificationType.Error))
                                           Size: =10.5

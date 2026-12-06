@@ -199,18 +199,26 @@ describe('my bookings', () => {
     expect(rows()).toBe(7);
     expect(button(/^Show Fewer$/)?.getAttribute('aria-expanded')).toBe('true');
   });
-  it('the details sheet offers Check in only for an approved booking starting within 24 h, and passes its id', async () => {
-    const soon: IMyRequest = { ...req, requestId: 'req-soon', startUtc: new Date(Date.now() + 3 * 3600000).toISOString(), endUtc: new Date(Date.now() + 6 * 3600000).toISOString() };
+  it('the details sheet offers Check-In only for an approved reservation that is open today (early window or running), and passes its id', async () => {
+    const H = 3600000;
+    const open: IMyRequest = { ...req, requestId: 'req-open', startUtc: new Date(Date.now() + 10 * 60000).toISOString(), endUtc: new Date(Date.now() + 3 * H).toISOString() };   // inside the 30 min early window
+    const tomorrow: IMyRequest = { ...req, requestId: 'req-tmrw', startUtc: new Date(Date.now() + 30 * H).toISOString(), endUtc: new Date(Date.now() + 33 * H).toISOString() };
+    const pending: IMyRequest = { ...open, requestId: 'req-pend', status: 'Pending' };
     const picked: (string | undefined)[] = [];
-    const two = { listMyRequests: async () => [soon, req], submitCancel: async () => undefined, submitExtension: async () => undefined } as never;
-    await act(async () => { root.render(<MyBookings source={two} facility={facility} resources={resources} onBook={() => undefined} onCheckIn={id => picked.push(id)} />); });
+    const three = { listMyRequests: async () => [open, tomorrow, pending], submitCancel: async () => undefined, submitExtension: async () => undefined } as never;
+    await act(async () => { root.render(<MyBookings source={three} facility={facility} resources={resources} onBook={() => undefined} onCheckIn={id => picked.push(id)} />); });
     await flush();
-    await click(document.querySelector('[data-booking="req-1"] button'));
-    expect(button(/^Check-In$/, document.querySelector('[role="dialog"]') as HTMLElement)).toBeUndefined();
-    await act(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
-    await click(document.querySelector('[data-booking="req-soon"] button'));
-    await click(button(/^Check-In$/, document.querySelector('[role="dialog"]') as HTMLElement));
-    expect(picked).toEqual(['req-soon']);
+    const sheetCheckIn = (): HTMLButtonElement | undefined => button(/^Check-In$/, document.querySelector('[role="dialog"]') as HTMLElement);
+    const esc = async (): Promise<void> => { await act(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); }); };
+    await click(document.querySelector('[data-booking="req-tmrw"] button'));
+    expect(sheetCheckIn()).toBeUndefined();                       // tomorrow: not offered
+    await esc();
+    await click(document.querySelector('[data-booking="req-pend"] button'));
+    expect(sheetCheckIn()).toBeUndefined();                       // not approved: not offered
+    await esc();
+    await click(document.querySelector('[data-booking="req-open"] button'));
+    await click(sheetCheckIn());
+    expect(picked).toEqual(['req-open']);
   });
   it('the Upcoming and Past switch changes the list', async () => {
     await mount();

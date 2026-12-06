@@ -102,7 +102,7 @@
             - zkosTitle:
                 Control: Label
                 Properties:
-                  Text: ="KOS daily operations"
+                  Text: ="KOS Daily Operations"
                   Size: =13
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(255,255,255,1)
@@ -593,7 +593,7 @@
                   - kosHead:
                       Control: Label
                       Properties:
-                        Text: ="KOS daily operations"
+                        Text: ="KOS Daily Operations"
                         Size: =21
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(15,76,92,1)
@@ -895,7 +895,7 @@
                   - kosStart:
                       Control: Classic/Button
                       Properties:
-                        Text: ="Start today's run"
+                        Text: ="Start Today's Run"
                         OnSelect: |-
                           =With({rid: "kos-" & Text(GUID())}, IfError(Set(varkosSel, Patch(AvenueStaffChecklistRuns, Defaults(AvenueStaffChecklistRuns), {Title: rid, FacilityId: "flavors-hyattsville", RunId: rid, ChecklistKey: {Value: "KOS"}, RunDay: With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "yyyy-mm-dd"))), StaffEmail: User().Email, Status: {Value: "Open"}, FacilityStatus: kosFs.Selected.Value, MembersOnSite: Trim(kosOn.Text), PriorOpenIssues: kosPrior.Value, IncidentLogReviewed: kosInc.Value})); Refresh(AvenueStaffChecklistRuns); Notify("Run started. Pick it in the list and answer by section.", NotificationType.Success), Notify("Could not start the run.", NotificationType.Error)))
                         Size: =10.5
@@ -947,7 +947,7 @@
                   - kosHistHead:
                       Control: Label
                       Properties:
-                        Text: ="Runs (newest first)"
+                        Text: ="Runs (Newest First)"
                         Size: =15
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(31,31,31,1)
@@ -1521,7 +1521,7 @@
             - kosSign:
                 Control: Classic/Button
                 Properties:
-                  Text: ="Sign off with my account"
+                  Text: ="Sign Off With My Account"
                   OnSelect: |-
                     =IfError(Patch(AvenueStaffChecklistRuns, LookUp(AvenueStaffChecklistRuns, RunId = kosRuns.Selected.RunId), {Status: {Value: "Signed off"}, Notes: Trim(kosNotes.Text), IssueCount: CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC")), CriticalCount: CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Critical = true, Answer = "NC" || Answer = "No" || Answer = "Fail")), SignedOffBy: User().Email, SignedOffAt: Now()}); Refresh(AvenueStaffChecklistRuns); Notify("Signed off as " & User().Email & ".", NotificationType.Success), Notify("Could not sign off.", NotificationType.Error))
                   Size: =10.5

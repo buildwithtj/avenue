@@ -102,7 +102,7 @@
             - zmaTitle:
                 Control: Label
                 Properties:
-                  Text: ="Member admin"
+                  Text: ="Member Admin"
                   Size: =13
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(255,255,255,1)
@@ -593,7 +593,7 @@
                   - maHead:
                       Control: Label
                       Properties:
-                        Text: ="Member admin"
+                        Text: ="Member Admin"
                         Size: =21
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(15,76,92,1)
@@ -744,7 +744,7 @@
                         - maTabLedger:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Hours ledger"
+                              Text: ="Hours Ledger"
                               OnSelect: =Set(varMaTab, "ledger")
                               Size: =10.5
                               Font: =Font.'Segoe UI'
@@ -925,7 +925,7 @@
                         - maTabReset:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Reset (testing)"
+                              Text: ="Reset (Testing)"
                               OnSelect: =Set(varMaTab, "reset")
                               Size: =10.5
                               Font: =Font.'Segoe UI'
@@ -1140,7 +1140,7 @@
                               - maNewHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Add a member (starts as Onboarding)"
+                                    Text: ="Add a Member (Starts as Onboarding)"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -1235,7 +1235,7 @@
                         - maAdd:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Add member"
+                              Text: ="Add Member"
                               OnSelect: |-
                                 =If(!IsBlank(LookUp(AvenueMembers, MemberId = Lower(Trim(maNewEmail.Text)))), Notify("This e-mail is already a member.", NotificationType.Warning), IfError(Patch(AvenueMembers, Defaults(AvenueMembers), {Title: Left(Trim(maNewBiz.Text), 255), FacilityId: "flavors-hyattsville", MemberId: Lower(Trim(maNewEmail.Text)), BusinessName: Trim(maNewBiz.Text), Status: {Value: "Onboarding"}, ChangeReason: "Added by staff" & " (" & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & ")"}); Reset(maNewBiz); Reset(maNewEmail); Notify("Member added as Onboarding. Set the plan and day, then make them Active when ready. A SharePoint admin grants site access.", NotificationType.Success), Notify("Could not add the member.", NotificationType.Error)))
                               Size: =10.5
@@ -1389,7 +1389,7 @@
                                           - maBizLbl:
                                               Control: Label
                                               Properties:
-                                                Text: ="Business name"
+                                                Text: ="Business Name"
                                                 Size: =9.5
                                                 Font: =Font.'Segoe UI'
                                                 Color: =RGBA(91,99,112,1)
@@ -1458,7 +1458,7 @@
                                           - maPlanLbl:
                                               Control: Label
                                               Properties:
-                                                Text: ="Plan (active plans; empty keeps the current one)"
+                                                Text: ="Plan (Active Plans; Empty Keeps the Current One)"
                                                 Size: =9.5
                                                 Font: =Font.'Segoe UI'
                                                 Color: =RGBA(91,99,112,1)
@@ -1680,7 +1680,7 @@
                                           - maDeactivate:
                                               Control: Classic/Button
                                               Properties:
-                                                Text: ="Deactivate and cancel reservations"
+                                                Text: ="Deactivate and Cancel Reservations"
                                                 OnSelect: |-
                                                   =With({m: maGal.Selected}, IfError(Patch(AvenueMembers, m, {Status: {Value: "Inactive"}, ChangeReason: Trim(maReason.Text) & " (" & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & ")"}); Reset(maReason); ForAll(Filter(Filter(AvenueBookings, MemberId = m.MemberId, StartUtc > Now()) As b0, Lower(b0.MemberId) = Lower(m.MemberId) && (b0.Status.Value = "Approved" || b0.Status.Value = "Pending")) As b, Patch(AvenueBookings, b, {Status: {Value: "Cancelled"}, OverlapNote: "Cancelled because the membership was deactivated."})); If(!IsBlank(m.SubscriptionId), Patch(AvenueHostRequests, Defaults(AvenueHostRequests), {Title: "CancelSubscription", FacilityId: "flavors-hyattsville", RequestId: "cancel-" & Text(GUID()), Kind: {Value: "CancelSubscription"}, Payload: "{""memberEmail"":""" & m.MemberId & """}"})); Notify("Member deactivated; future reservations cancelled and hours returned. Their Stripe subscription ends at the end of the paid period.", NotificationType.Success), Notify("Could not deactivate the member.", NotificationType.Error)))
                                                 Size: =10.5
@@ -1753,7 +1753,7 @@
                                     - maRstHead:
                                         Control: Label
                                         Properties:
-                                          Text: ="Reset member (testing)"
+                                          Text: ="Reset Member (Testing)"
                                           Size: =15
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -1884,7 +1884,7 @@
                                           - maRstGo:
                                               Control: Classic/Button
                                               Properties:
-                                                Text: ="Request reset"
+                                                Text: ="Request Reset"
                                                 OnSelect: |-
                                                   =IfError(Set(varRstReq, Patch(AvenueResetRequests, Defaults(AvenueResetRequests), {Title: "reset-" & Text(GUID()), MemberId: Lower(maGal.Selected.MemberId), FacilityId: "flavors-hyattsville"})); Reset(maRstConfirm); Notify("Reset requested. The flow reports the result below.", NotificationType.Success), Notify("Could not write the request.", NotificationType.Error))
                                                 Size: =10.5
@@ -1916,7 +1916,7 @@
                                     - maRstRefresh:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Refresh result"
+                                          Text: ="Refresh Result"
                                           OnSelect: =Refresh(AvenueResetRequests)
                                           Size: =10.5
                                           Font: =Font.'Segoe UI'
@@ -1967,7 +1967,7 @@
                                           - maRstOutHead:
                                               Control: Label
                                               Properties:
-                                                Text: ="Requests for this member (newest first)"
+                                                Text: ="Requests for This Member (Newest First)"
                                                 Size: =12
                                                 Font: =Font.'Segoe UI'
                                                 Color: =RGBA(31,31,31,1)
@@ -2253,7 +2253,7 @@
                                           - maLgReverse:
                                               Control: Classic/Button
                                               Properties:
-                                                Text: ="Counter-adjust selected"
+                                                Text: ="Counter-adjust Selected"
                                                 OnSelect: |-
                                                   =With({r: maLgGal.Selected, id: "adj-" & Text(GUID())}, IfError(Patch(AvenueHoursLedger, Defaults(AvenueHoursLedger), {Title: "Adjustment", FacilityId: "flavors-hyattsville", EntryId: id, ChargeKey: id, MemberId: Lower(r.MemberId), BookingId: "", Period: r.Period, Hours: -r.Hours, Reason: {Value: "Adjustment"}, Note: "Reverses " & r.EntryId & ": " & Trim(maLgWhy.Text) & " (by " & User().Email & ")"}); Reset(maLgWhy); Notify("Counter-adjustment recorded in the same month.", NotificationType.Success), Notify("Could not record it.", NotificationType.Error)))
                                                 Size: =10.5
@@ -2463,7 +2463,7 @@
                                           - maUpHead:
                                               Control: Label
                                               Properties:
-                                                Text: ="Upload a document for this member"
+                                                Text: ="Upload a Document for This Member"
                                                 Size: =12
                                                 Font: =Font.'Segoe UI'
                                                 Color: =RGBA(31,31,31,1)
@@ -2582,7 +2582,7 @@
                                     - maDocStart:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="1. Start upload"
+                                          Text: ="1. Start Upload"
                                           OnSelect: |-
                                             =With({sid: "staff-doc-" & Text(GUID())}, IfError(Set(varMaDoc, Patch(AvenueDocumentSubmissions, Defaults(AvenueDocumentSubmissions), {Title: sid, FacilityId: "flavors-hyattsville", SubmissionId: sid, DocType: {Value: maDocType.Selected.Value}, IssueDate: maIssue.SelectedDate, ExpiryDate: maExpiry.SelectedDate, OnBehalfOf: Lower(maGal.Selected.MemberId), Outcome: "Uploading"})); EditForm(maDocForm); Notify("Now attach the file(s) below and press 2. Upload and send.", NotificationType.Information), Notify("Could not start the upload.", NotificationType.Error)))
                                           Size: =10.5
@@ -2650,7 +2650,7 @@
                                           - maDocSend:
                                               Control: Classic/Button
                                               Properties:
-                                                Text: ="2. Upload and send"
+                                                Text: ="2. Upload and Send"
                                                 OnSelect: =SubmitForm(maDocForm)
                                                 Size: =10.5
                                                 Font: =Font.'Segoe UI'
@@ -2680,7 +2680,7 @@
                                           - maDocCancel:
                                               Control: Classic/Button
                                               Properties:
-                                                Text: ="Cancel upload"
+                                                Text: ="Cancel Upload"
                                                 OnSelect: |-
                                                   =IfError(Patch(AvenueDocumentSubmissions, LookUp(AvenueDocumentSubmissions, SubmissionId = varMaDoc.SubmissionId), {Outcome: "Cancelled by staff"}); Set(varMaDoc, Blank()); ResetForm(maDocForm), Notify("Could not cancel.", NotificationType.Error))
                                                 Size: =10.5

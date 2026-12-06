@@ -1132,7 +1132,7 @@
                               - mDeactivate:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Deactivate and cancel reservations"
+                                    Text: ="Deactivate and Cancel Reservations"
                                     OnSelect: |-
                                       =With({m: mList.Selected}, IfError(Patch(AvenueMembers, m, {Status: {Value: "Inactive"}, ChangeReason: Trim(mReason.Text) & " (" & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & ")"}); Reset(mReason); ForAll(Filter(Filter(AvenueBookings, MemberId = m.MemberId, StartUtc > Now()) As b0, Lower(b0.MemberId) = Lower(m.MemberId) && (b0.Status.Value = "Approved" || b0.Status.Value = "Pending")) As b, Patch(AvenueBookings, b, {Status: {Value: "Cancelled"}, OverlapNote: "Cancelled because the membership was deactivated."})); If(!IsBlank(m.SubscriptionId), Patch(AvenueHostRequests, Defaults(AvenueHostRequests), {Title: "CancelSubscription", FacilityId: "flavors-hyattsville", RequestId: "cancel-" & Text(GUID()), Kind: {Value: "CancelSubscription"}, Payload: "{""memberEmail"":""" & m.MemberId & """}"})); Notify("Member deactivated; future reservations cancelled and hours returned. Their Stripe subscription ends at the end of the paid period.", NotificationType.Success), Notify("Could not deactivate the member.", NotificationType.Error)))
                                     Size: =10.5
@@ -1212,7 +1212,7 @@
                         - mOverride:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Allow reservations (override)"
+                              Text: ="Allow Reservations (Override)"
                               OnSelect: |-
                                 =IfError(Patch(AvenueMembers, mList.Selected, {PaymentStatus: {Value: "OwnerOverride"}, ChangeReason: "Overdue reservation block lifted by " & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM")))}); Notify("Override saved: new reservations are allowed until the next payment status change.", NotificationType.Success), Notify("Could not save the override.", NotificationType.Error))
                               Size: =10.5
@@ -1263,7 +1263,7 @@
                               - mUpHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Upcoming reservations"
+                                    Text: ="Upcoming Reservations"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -1369,7 +1369,7 @@
                               - mAddHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Add a member"
+                                    Text: ="Add a Member"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -1539,7 +1539,7 @@
                         - mAdd:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Add member"
+                              Text: ="Add Member"
                               OnSelect: |-
                                 =If(IsBlank(Trim(mBiz.Text)) || !IsMatch(Trim(mEmail.Text), Match.Email), Notify("Enter a business name and a valid e-mail.", NotificationType.Warning), !IsBlank(mDay.Text) && !(Value(mDay.Text) >= 1 && Value(mDay.Text) <= 15 && Value(mDay.Text) = RoundDown(Value(mDay.Text), 0)), Notify("Collection day must be a whole number from 1 to 15.", NotificationType.Warning), IfError(Patch(AvenueMembers, Defaults(AvenueMembers), {Title: Left(Trim(mBiz.Text), 255), FacilityId: "flavors-hyattsville", MemberId: Lower(Trim(mEmail.Text)), BusinessName: Trim(mBiz.Text), PlanId: Trim(mPlan.Text), CollectionDay: If(IsBlank(mDay.Text), Blank(), Value(mDay.Text)), Status: {Value: "Active"}}); Reset(mBiz); Reset(mEmail); Reset(mPlan); Reset(mDay); Notify("Member added.", NotificationType.Success), Notify("Could not add the member. The e-mail may already be registered.", NotificationType.Error)))
                               Size: =10.5

@@ -5,10 +5,11 @@ import { brandLogoOnDark } from '../assets';
 import { MessageBar, MessageBarType } from '@fluentui/react';
 import styles from './AvenuePortal.module.scss';
 import s from './Site.module.scss';
-import type { IDiningTable, IFacility, INotice, IResource } from '../../../avenue/contracts';
+import { fsmList, pickPermitNumber, type IDiningTable, type IFacility, type IMyDocumentSubmission, type INotice, type IResource, type ITeamMember } from '../../../avenue/contracts';
 import type { AvenueReadSource } from '../../../avenue/readSource';
 import CalendarView from './CalendarView';
-import CheckInView from './CheckInView';
+import CheckInView, { type ICheckInViewProps } from './CheckInView';
+import { Skeleton } from './Loaders';
 import DocumentsView from './DocumentsView';
 import HomeView from './HomeView';
 import { type IFeedbackPrefs, type IToast, buzz, chime, notify, readPrefs, toast, writePrefs } from './feedback';
@@ -120,6 +121,22 @@ const TAB_LABEL: Partial<Record<TabKey, string>> = { book: 'Reserve', bookings: 
 const PHONE: TabKey[] = ['home', 'bookings', 'book', 'calendar'];
 
 /** ?reservation=<id>&action=extend (1.17.27); ?booking=<id> still works for links the flows already send. */
+/**
+ * Part 2 B4: Check-In's Permit # (the number on the newest current permit) and FSM On Duty choices (team members marked FSM with a
+ * certificate number). Waits for both reads so the form opens pre-filled; a failed or missing read leaves that field empty.
+ */
+function CheckInWithSession(props: ICheckInViewProps): React.ReactElement {
+  const { source, facility } = props;
+  const info = useLoad<{ permitNo?: string; fsms: { name: string; certNo: string }[] }>(async () => {
+    const [docs, team] = await Promise.all([
+      Promise.resolve().then(() => source.listMyDocuments()).catch((): IMyDocumentSubmission[] => []),
+      Promise.resolve().then(() => source.listMyTeam()).catch((): ITeamMember[] => [])
+    ]);
+    return { permitNo: pickPermitNumber(docs, localDay(new Date(), displayTimeZone(facility))), fsms: fsmList(team) };
+  }, [source, facility]);
+  return info.data ? <CheckInView {...props} permitNo={info.data.permitNo} fsms={info.data.fsms} /> : <Skeleton label="Loading Check-In" shape="rows" />;
+}
+
 function readDeepLink(): { bookingId: string; action?: string } | undefined {
   try {
     const q: URLSearchParams = new URLSearchParams(window.location.search);
@@ -500,7 +517,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
           )}
         <div className={s.container}>
           <div className={`${s.legacy} ${s.pgBody}`}>
-            {t === 'checkin' && <CheckInView key={checkInFor || 'any'} source={source} facility={d.facility} userEmail={email} userName={userDisplayName} rosterOn={tabOn('team', isDemo)} resources={d.resources} initialBookingId={checkInFor} onExtend={(id) => openBooking(id, 'extend')} />}
+            {t === 'checkin' && <CheckInWithSession key={checkInFor || 'any'} source={source} facility={d.facility} userEmail={email} userName={userDisplayName} rosterOn={tabOn('team', isDemo)} resources={d.resources} initialBookingId={checkInFor} onExtend={(id) => openBooking(id, 'extend')} />}
             {t === 'documents' && <DocumentsView source={source} timeZone={displayTimeZone(d.facility)} staffUpload={staffUpload} userEmail={email} />}
             {t === 'billing' && <BillingView isDemo={isDemo} source={source} userEmail={email} timeZone={d.facility.timeZone} mockPayments={MOCK_PAYMENTS} stripeBillingOn={d.facility.stripeBillingOn === true} discountCouponOn={d.facility.discountCouponOn === true} />}
             {t === 'membership' && <MembershipView source={source} userEmail={email} onNavigate={setTab} />}

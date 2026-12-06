@@ -704,7 +704,7 @@
                         - uTabRules:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Facility rules"
+                              Text: ="Facility Rules"
                               OnSelect: =Set(varSetupTab, "rules")
                               Size: =10.5
                               Font: =Font.'Segoe UI'
@@ -764,7 +764,7 @@
                         - uTabPlans:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Plans, documents, hours"
+                              Text: ="Plans, Documents, Hours"
                               OnSelect: =Set(varSetupTab, "plans")
                               Size: =10.5
                               Font: =Font.'Segoe UI'
@@ -824,7 +824,7 @@
                         - uTabTables:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Dining tables"
+                              Text: ="Dining Tables"
                               OnSelect: =Set(varSetupTab, "tables")
                               Size: =10.5
                               Font: =Font.'Segoe UI'
@@ -884,7 +884,7 @@
                         - uTabTopics:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Support topics"
+                              Text: ="Support Topics"
                               OnSelect: =Set(varSetupTab, "topics")
                               Size: =10.5
                               Font: =Font.'Segoe UI'
@@ -984,7 +984,7 @@
                               - uEqHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Equipment units"
+                                    Text: ="Equipment Units"
                                     Size: =15
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -1159,7 +1159,7 @@
                                     - uEqAddHead:
                                         Control: Label
                                         Properties:
-                                          Text: ="Add a unit"
+                                          Text: ="Add a Unit"
                                           Size: =12
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -1725,7 +1725,7 @@
                                     - uEqBookLbl:
                                         Control: Label
                                         Properties:
-                                          Text: ="Reservable by members"
+                                          Text: ="Reservable by Members"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -1819,7 +1819,7 @@
                               - uEqSave:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Save unit"
+                                    Text: ="Save Unit"
                                     OnSelect: |-
                                       =IfError(Patch(AvenueEquipment, uEqGal.Selected, {Title: Left(Trim(uEqTitle.Text), 255), Category: {Value: uEqCat.Selected.Value}, Kind: {Value: If(uEqCat.Selected.Value = "Prep table", "Prep table", "Equipment")}, GroupId: Trim(uEqGroup.Text), SortOrder: If(IsBlank(Trim(uEqSort.Text)), Blank(), Value(uEqSort.Text)), Description: uEqDesc.Text, Location: Trim(uEqLoc.Text), PhotoUrl: Trim(uEqPhoto.Text), BookableByMembers: uEqBook.Value, Active: uEqActive.Value}); Refresh(AvenueEquipment); Notify("Unit saved.", NotificationType.Success), Notify("Could not save the unit.", NotificationType.Error))
                                     Size: =10.5
@@ -1932,7 +1932,7 @@
                               - uRuHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Around a reservation"
+                                    Text: ="Around a Reservation"
                                     Size: =15
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -1973,7 +1973,7 @@
                                         Control: Label
                                         Properties:
                                           Text: |-
-                                            ="Early entry: minutes before the start"
+                                            ="Early Entry: Minutes Before the Start"
                                           Size: =12
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -2084,7 +2084,7 @@
                                         Control: Label
                                         Properties:
                                           Text: |-
-                                            ="Clean-up: minutes after the end"
+                                            ="Clean-up: Minutes After the End"
                                           Size: =12
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -2195,7 +2195,7 @@
                                         Control: Label
                                         Properties:
                                           Text: |-
-                                            ="Clean-up reminder: minutes before the end"
+                                            ="Clean-up Reminder: Minutes Before the End"
                                           Size: =12
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -2306,7 +2306,7 @@
                                         Control: Label
                                         Properties:
                                           Text: |-
-                                            ="Entry check-in alert: minutes after the start"
+                                            ="Entry Check-in Alert: Minutes After the Start"
                                           Size: =12
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -2417,7 +2417,7 @@
                                         Control: Label
                                         Properties:
                                           Text: |-
-                                            ="Exit check-in alert: minutes after the end"
+                                            ="Exit Check-in Alert: Minutes After the End"
                                           Size: =12
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -2568,7 +2568,7 @@
                               - uRuLimHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Reservation limits"
+                                    Text: ="Reservation Limits"
                                     Size: =15
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -2617,7 +2617,7 @@
                               - uRuMinLbl:
                                   Control: Label
                                   Properties:
-                                    Text: ="Minimum reservation, minutes"
+                                    Text: ="Minimum Reservation, Minutes"
                                     Size: =11
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -2666,7 +2666,7 @@
                               - uRuMaxLbl:
                                   Control: Label
                                   Properties:
-                                    Text: ="Maximum reservation, minutes"
+                                    Text: ="Maximum Reservation, Minutes"
                                     Size: =11
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -2715,7 +2715,7 @@
                               - uRuStepLbl:
                                   Control: Label
                                   Properties:
-                                    Text: ="Reservation step, minutes"
+                                    Text: ="Reservation Step, Minutes"
                                     Size: =11
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -2764,7 +2764,7 @@
                               - uRuCompLbl:
                                   Control: Label
                                   Properties:
-                                    Text: ="Max companies in the kitchen at once"
+                                    Text: ="Max Companies in the Kitchen at Once"
                                     Size: =11
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -2813,7 +2813,7 @@
                               - uRuPrepLbl:
                                   Control: Label
                                   Properties:
-                                    Text: ="Minimum prep tables per company"
+                                    Text: ="Minimum Prep Tables per Company"
                                     Size: =11
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -2893,7 +2893,7 @@
                                     - uRuAutoLbl:
                                         Control: Label
                                         Properties:
-                                          Text: ="Approve automatically when everything is free"
+                                          Text: ="Approve Automatically When Everything Is Free"
                                           Size: =12
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -2981,7 +2981,7 @@
                                     - uRuSave:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Save rules"
+                                          Text: ="Save Rules"
                                           OnSelect: |-
                                             =If(!((IsBlank(Trim(uRuEarly.Text)) || (IsNumeric(uRuEarly.Text) && Value(uRuEarly.Text) >= 0)) && (IsBlank(Trim(uRuClean.Text)) || (IsNumeric(uRuClean.Text) && Value(uRuClean.Text) >= 0)) && (IsBlank(Trim(uRuAlert.Text)) || (IsNumeric(uRuAlert.Text) && Value(uRuAlert.Text) >= 0)) && (IsBlank(Trim(uRuEntry.Text)) || (IsNumeric(uRuEntry.Text) && Value(uRuEntry.Text) >= 0)) && (IsBlank(Trim(uRuExit.Text)) || (IsNumeric(uRuExit.Text) && Value(uRuExit.Text) >= 0)) && (IsBlank(Trim(uRuMin.Text)) || (IsNumeric(uRuMin.Text) && Value(uRuMin.Text) >= 0)) && (IsBlank(Trim(uRuMax.Text)) || (IsNumeric(uRuMax.Text) && Value(uRuMax.Text) >= 0)) && (IsBlank(Trim(uRuStep.Text)) || (IsNumeric(uRuStep.Text) && Value(uRuStep.Text) >= 0)) && (IsBlank(Trim(uRuComp.Text)) || (IsNumeric(uRuComp.Text) && Value(uRuComp.Text) >= 0)) && (IsBlank(Trim(uRuPrep.Text)) || (IsNumeric(uRuPrep.Text) && Value(uRuPrep.Text) >= 0))), Notify("Each rule must be empty or a number from 0 up.", NotificationType.Warning), !(!(!IsBlank(Trim(uRuMin.Text)) && !IsBlank(Trim(uRuMax.Text)) && Value(uRuMin.Text) > Value(uRuMax.Text)) && (IsBlank(Trim(uRuStep.Text)) || Value(uRuStep.Text) > 0)), Notify("Minimum cannot be above maximum, and the step must be above 0.", NotificationType.Warning), IfError(Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {EarlyEntryMinutes: If(IsBlank(Trim(uRuEarly.Text)), Blank(), Value(uRuEarly.Text)), CleanupMinutes: If(IsBlank(Trim(uRuClean.Text)), Blank(), Value(uRuClean.Text)), CheckoutAlertMinutes: If(IsBlank(Trim(uRuAlert.Text)), Blank(), Value(uRuAlert.Text)), EntryGraceMinutes: If(IsBlank(Trim(uRuEntry.Text)), Blank(), Value(uRuEntry.Text)), ExitGraceMinutes: If(IsBlank(Trim(uRuExit.Text)), Blank(), Value(uRuExit.Text)), MinBookingMinutes: If(IsBlank(Trim(uRuMin.Text)), Blank(), Value(uRuMin.Text)), MaxBookingMinutes: If(IsBlank(Trim(uRuMax.Text)), Blank(), Value(uRuMax.Text)), BookingStepMinutes: If(IsBlank(Trim(uRuStep.Text)), Blank(), Value(uRuStep.Text)), MaxCompaniesInKitchen: If(IsBlank(Trim(uRuComp.Text)), Blank(), Value(uRuComp.Text)), MinPrepTables: If(IsBlank(Trim(uRuPrep.Text)), Blank(), Value(uRuPrep.Text)), AutoApproveWhenFree: uRuAuto.Value}); Refresh(AvenueFacilities); Notify("Rules saved. Members see the new times in the portal.", NotificationType.Success), Notify("Could not save the rules.", NotificationType.Error)))
                                           Size: =10.5
@@ -3093,7 +3093,7 @@
                               - uPlanHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Plans (select one to load it; inactive plans are greyed)"
+                                    Text: ="Plans (Select One to Load It; Inactive Plans Are Greyed)"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -3432,7 +3432,7 @@
                                     - uPlanOpenLbl:
                                         Control: Label
                                         Properties:
-                                          Text: ="Open to new members"
+                                          Text: ="Open to New Members"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -3499,7 +3499,7 @@
                               - uPlanSave:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Save plan"
+                                    Text: ="Save Plan"
                                     OnSelect: |-
                                       =If(IsBlank(Trim(uPlanId.Text)) || !IsNumeric(uPlanHours.Text), Notify("Enter a plan id and its hours per month.", NotificationType.Warning), !((IsBlank(Trim(uPlanPrice.Text)) || (IsNumeric(uPlanPrice.Text) && Value(uPlanPrice.Text) >= 0)) && (IsBlank(Trim(uPlanCard.Text)) || (IsNumeric(uPlanCard.Text) && Value(uPlanCard.Text) >= 0)) && (IsBlank(Trim(uPlanRate.Text)) || (IsNumeric(uPlanRate.Text) && Value(uPlanRate.Text) >= 0))), Notify("Prices and the rate must be empty or a number from 0 up.", NotificationType.Warning), With({ex: LookUp(AvenuePlans, PlanId = Trim(uPlanId.Text))}, IfError(Patch(AvenuePlans, Coalesce(ex, Defaults(AvenuePlans)), {Title: Coalesce(ex.Title, Trim(uPlanId.Text)), FacilityId: "flavors-hyattsville", PlanId: Trim(uPlanId.Text), MonthlyHours: Value(uPlanHours.Text), ExtraHourRate: If(IsBlank(uPlanRate.Text), Blank(), Value(uPlanRate.Text)), PriceCents: If(IsBlank(Trim(uPlanPrice.Text)), Blank(), Round(Value(uPlanPrice.Text) * 100, 0)), CardPriceCents: If(IsBlank(Trim(uPlanCard.Text)), Blank(), Round(Value(uPlanCard.Text) * 100, 0)), PlanGroup: {Value: uPlanGroup.Selected.Value}, OpenToNew: uPlanOpen.Value, Active: true}); Notify("Plan saved. An existing id is updated; its display name is kept.", NotificationType.Success), Notify("Could not save the plan.", NotificationType.Error))))
                                     Size: =10.5
@@ -3551,7 +3551,7 @@
                                   Control: Label
                                   Properties:
                                     Text: |-
-                                      ="Required documents (Section B types: mobile kitchens only)"
+                                      ="Required Documents (Section B Types: Mobile Kitchens Only)"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -3792,7 +3792,7 @@
                                     - uMissHead:
                                         Control: Label
                                         Properties:
-                                          Text: ="Members missing or expired on a required document"
+                                          Text: ="Members Missing or Expired on a Required Document"
                                           Size: =12
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -3921,7 +3921,7 @@
                                     - uAdjHead:
                                         Control: Label
                                         Properties:
-                                          Text: ="Hours adjustment (staff or owner; recorded with who and why)"
+                                          Text: ="Hours Adjustment (Staff or Owner; Recorded With Who and Why)"
                                           Size: =12
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -4055,7 +4055,7 @@
                               - uAdjSave:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Record adjustment"
+                                    Text: ="Record Adjustment"
                                     OnSelect: |-
                                       =With({id: "adj-" & Text(GUID())}, IfError(Patch(AvenueHoursLedger, Defaults(AvenueHoursLedger), {Title: "Adjustment", FacilityId: "flavors-hyattsville", EntryId: id, ChargeKey: id, MemberId: Lower(uAdjMember.Selected.Id), BookingId: "", Period: With({u: DateAdd(Now(), TimeZoneOffset(Now()), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, Text(DateAdd(u, -If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5), TimeUnit.Hours), "yyyy-mm"))), Hours: Value(uAdjHours.Text), Reason: {Value: "Adjustment"}, Note: Trim(uAdjWhy.Text) & " (by " & User().Email & ")"}); Reset(uAdjHours); Reset(uAdjWhy); Notify("Adjustment recorded.", NotificationType.Success), Notify("Could not record the adjustment.", NotificationType.Error)))
                                     Size: =10.5
@@ -4168,7 +4168,7 @@
                               - uTbHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Dining tables"
+                                    Text: ="Dining Tables"
                                     Size: =15
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -4421,7 +4421,7 @@
                               - uTbSave:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Save table"
+                                    Text: ="Save Table"
                                     OnSelect: |-
                                       =If(IsBlank(Trim(uTbId.Text)) || !IsNumeric(uTbSeats.Text) || Value(uTbSeats.Text) < 1, Notify("Enter a table id and a seat count from 1.", NotificationType.Warning), IfError(Patch(AvenueDiningTables, Coalesce(LookUp(AvenueDiningTables, TableId = Lower(Trim(uTbId.Text))), Defaults(AvenueDiningTables)), {Title: Lower(Trim(uTbId.Text)), FacilityId: "flavors-hyattsville", TableId: Lower(Trim(uTbId.Text)), Seats: Value(uTbSeats.Text), Active: uTbActive.Value}); Notify("Table saved. An existing id is updated.", NotificationType.Success), Notify("Could not save the table.", NotificationType.Error)))
                                     Size: =10.5
@@ -4534,7 +4534,7 @@
                               - uTpHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Support topics members can choose"
+                                    Text: ="Support Topics Members Can Choose"
                                     Size: =15
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -4741,7 +4741,7 @@
                                     - uTpActLbl:
                                         Control: Label
                                         Properties:
-                                          Text: ="Shown to members"
+                                          Text: ="Shown to Members"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -4808,7 +4808,7 @@
                                     - uTpSave:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Save changes"
+                                          Text: ="Save Changes"
                                           OnSelect: |-
                                             =If(CountRows(Filter(AvenueSupportCases, FacilityId = "flavors-hyattsville", Category = uTpGal.Selected.Title)) > 0 && Trim(uTpTitle.Text) <> uTpGal.Selected.Title, Notify("Cases use this topic, so it cannot be renamed. Hide it and add a new topic instead.", NotificationType.Warning), IfError(Patch(AvenueSupportCategories, LookUp(AvenueSupportCategories, ID = uTpGal.Selected.ID), {Title: Left(Trim(uTpTitle.Text), 255), SortOrder: Value(uTpOrder.Text), Active: uTpActive.Value}); Notify("Topic saved.", NotificationType.Success), Notify("Could not save the topic.", NotificationType.Error)))
                                           Size: =10.5
@@ -4840,7 +4840,7 @@
                                     - uTpAdd:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Add as new topic"
+                                          Text: ="Add as New Topic"
                                           OnSelect: |-
                                             =If(!IsBlank(LookUp(AvenueSupportCategories, FacilityId = "flavors-hyattsville" && Title = Trim(uTpTitle.Text))), Notify("That topic already exists.", NotificationType.Warning), IfError(Patch(AvenueSupportCategories, Defaults(AvenueSupportCategories), {Title: Left(Trim(uTpTitle.Text), 255), FacilityId: "flavors-hyattsville", SortOrder: Value(uTpOrder.Text), Active: uTpActive.Value}); Notify("Topic added.", NotificationType.Success), Notify("Could not add the topic.", NotificationType.Error)))
                                           Size: =10.5
@@ -4873,7 +4873,7 @@
                                     - uTpDelete:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete (owner, unused only)"
+                                          Text: ="Delete (Owner, Unused Only)"
                                           OnSelect: |-
                                             =If(CountRows(Filter(AvenueSupportCases, FacilityId = "flavors-hyattsville", Category = uTpGal.Selected.Title)) > 0, Notify("Cases use this topic: untick Shown to members instead.", NotificationType.Warning), IfError(Remove(AvenueSupportCategories, LookUp(AvenueSupportCategories, ID = uTpGal.Selected.ID)); Notify("Topic deleted.", NotificationType.Information), Notify("Could not delete the topic.", NotificationType.Error)))
                                           Size: =10.5

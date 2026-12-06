@@ -102,7 +102,7 @@
             - zobTitle:
                 Control: Label
                 Properties:
-                  Text: ="Onboarding documents"
+                  Text: ="Onboarding Documents"
                   Size: =13
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(255,255,255,1)
@@ -451,7 +451,7 @@
                   - obHead:
                       Control: Label
                       Properties:
-                        Text: ="Onboarding documents per member"
+                        Text: ="Onboarding Documents per Member"
                         Size: =21
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(15,76,92,1)

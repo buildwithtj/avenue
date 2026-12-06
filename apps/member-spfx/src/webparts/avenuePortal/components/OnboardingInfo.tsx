@@ -1,7 +1,8 @@
 import * as React from 'react';
 import { FEES, FSM_COURSES, HIGH_PRIORITY_NOTE, RATE_INCREASE, REQUIREMENTS, STEPS, feesFor, type FeeGroup } from '../../../avenue/onboardingFees';
-import { BUNDLE_NOTE, OFFERS } from '../../../avenue/storage';
+import { BUNDLE_NOTE, STORAGE_CHARGE_NOTE, STORAGE_RULES } from '../../../avenue/storage';
 import { formatPrice } from '../../../avenue/billing';
+import StorageRates from './StorageRates';
 import o from './OnboardingInfo.module.scss';
 
 export interface IOnboardingInfoProps {
@@ -38,13 +39,8 @@ export default function OnboardingInfo(props: IOnboardingInfoProps): React.React
       <p className={o.small}><strong>{RATE_INCREASE}</strong></p>
       {props.storage && (
         <>
-          <table className={o.table} aria-label="Food storage rates">
-            <thead><tr><th scope="col">Food storage (optional)</th><th scope="col">Price</th><th scope="col">Per</th><th scope="col">Note</th></tr></thead>
-            <tbody>
-              {OFFERS.map(x => <tr key={x.item}><td data-h="Storage">{x.label}</td><td data-h="Price" className={o.amt}>{x.cents !== undefined ? formatPrice(x.cents) : 'On request'}</td><td data-h="Per">{x.per}</td><td data-h="Note">{x.note || ''}</td></tr>)}
-            </tbody>
-          </table>
-          <p className={o.small}>{BUNDLE_NOTE}</p>
+          <StorageRates />
+          <p className={o.small}>{BUNDLE_NOTE} {STORAGE_RULES} {STORAGE_CHARGE_NOTE}</p>
         </>
       )}
     </div>

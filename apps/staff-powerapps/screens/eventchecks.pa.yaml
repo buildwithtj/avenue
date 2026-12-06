@@ -102,7 +102,7 @@
             - zecTitle:
                 Control: Label
                 Properties:
-                  Text: ="Event checklists"
+                  Text: ="Event Checklists"
                   Size: =13
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(255,255,255,1)
@@ -593,7 +593,7 @@
                   - ecHead:
                       Control: Label
                       Properties:
-                        Text: ="Event arrival and departure checklists"
+                        Text: ="Event Arrival and Departure Checklists"
                         Size: =21
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(15,76,92,1)
@@ -1022,7 +1022,7 @@
             - ecReview:
                 Control: Classic/Button
                 Properties:
-                  Text: ="Mark reviewed"
+                  Text: ="Mark Reviewed"
                   OnSelect: |-
                     =IfError(Patch(AvenueEventChecklists, LookUp(AvenueEventChecklists, ID = ecList.Selected.ID), {ReviewedAt: Now(), ReviewedBy: User().Email, ReviewNote: Trim(ecNote.Text)}); Reset(ecNote); Notify("Marked reviewed.", NotificationType.Success), Notify("Could not save.", NotificationType.Error))
                   Size: =10.5

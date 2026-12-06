@@ -106,7 +106,7 @@ describe('AvenueReadSource', () => {
     for (const url of urls) {
       expect(url).toContain("$filter=FacilityId eq 'f1' and ");
     }
-    expect(urls[1]).toContain("/sites/a/_api/web/lists/getbytitle('AvenueCalendar')/items?$select=FacilityId,BookingId,ResourceId,Space,EquipmentIds,MemberDisplayName,StartUtc,EndUtc&");
+    expect(urls[1]).toContain("/sites/a/_api/web/lists/getbytitle('AvenueCalendar')/items?$select=FacilityId,BookingId,ResourceId,Space,EquipmentIds,MemberDisplayName,StartUtc,EndUtc,ReservationType&");
     expect(urls[1]).toContain("StartUtc lt datetime'2026-11-18T00:00:00.000Z' and EndUtc gt datetime'2026-11-09T00:00:00.000Z'");
   });
 

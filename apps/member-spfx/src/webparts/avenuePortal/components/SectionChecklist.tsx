@@ -1,26 +1,30 @@
 import * as React from 'react';
-import type { Answer } from '../../../avenue/checkin';
+import { type Answer, missingPhotos, photoError, requiredPhotoSlots } from '../../../avenue/checkin';
 import type { IChecklistQuestion } from '../../../avenue/contracts';
 import {
-  STRUCTURED, applies, choices, criticalNeedsNote, emptyState, fieldErrors, itemDone, sectionProgress, sectionsOf, validateStructured,
+  STORAGE_KEY, STRUCTURED, applies, parseQuestion, storageError, choices, criticalNeedsNote, emptyState, fieldErrors, itemDone, sectionProgress, sectionsOf, validateStructured,
   type IParsedQuestion, type ISessionField, type IStructuredState, type ISection, type StructuredKind
 } from '../../../avenue/checklistModel';
 import { ATTEST_LEAD, ATTEST_TITLE, PROTOCOL, RECORD_NOTE, answerHeading, itemNumber, partDoc, sectionDoc, splitSection } from '../../../avenue/checklistDoc';
 import { WaveLoader } from './Loaders';
 import { useReducedMotion } from './motion';
+import CheckInPhotos, { StorageDeclaration, type Photo } from './CheckInPhotos';
 import m from './ChecklistTable.module.scss';
 
 export interface ISectionChecklistProps {
   kind: StructuredKind;
   /** Questions of this kind, in order. */
   questions: IChecklistQuestion[];
-  onSend: (st: IStructuredState) => void;
+  /** `photos`: Check-In / Check-Out photos per slot (item number or "issue"); empty for the event checklists. */
+  onSend: (st: IStructuredState, photos: Record<string, Photo[]>) => void;
   sending: boolean;
   /** A booking or event is chosen: sending is allowed. */
   canSend: boolean;
   sendLabel?: string;
   /** Read-only session facts Avenue already knows (Member / Business Name, Date, check-in time), shown in the header table. */
   facts?: { label: string; value: string }[];
+  /** Header fields filled from the member's records (fields marked fromData). Each shows only when its data is present (Part 2 §6.2). */
+  fromData?: { permitNo?: string; fsms?: { name: string; certNo: string }[] };
 }
 
 function Field(props: { f: ISessionField; value: string; invalid: boolean; onChange: (v: string) => void }): React.ReactElement {
@@ -112,8 +116,17 @@ export default function SectionChecklist(props: ISectionChecklistProps): React.R
     props.questions.forEach(q => { i += 1; out.set(q.id, numbered ? itemNumber(q.order) || String(i) : String(i)); });
     return out;
   }, [props.questions, numbered]);
-  const [st, setSt] = React.useState<IStructuredState>(emptyState);
+  const fsms: { name: string; certNo: string }[] = (props.fromData && props.fromData.fsms) || [];
+  const permitNo: string = ((props.fromData && props.fromData.permitNo) || '').trim();
+  const [st, setSt] = React.useState<IStructuredState>(() => ({ ...emptyState(), session: (permitNo ? { permitNo } : {}) as Record<string, string> }));
   const [shown, setShown] = React.useState<boolean>(false);
+  const [photos, setPhotos] = React.useState<Record<string, Photo[]>>({});
+  // Part 2 §6.3: Check-Out items 74 to 79 need a photo (by the client's item number); counts decide, the source checks again.
+  const required: { no: string; text: string }[] = React.useMemo(() => props.kind !== 'Exit' ? [] : requiredPhotoSlots(props.questions)
+    .map(no => ({ no, text: parseQuestion(props.questions.filter(q => numberOf.get(q.id) === no)[0]).text })), [props.questions, props.kind, numberOf]);
+  const counts: Record<string, number> = {};
+  Object.keys(photos).forEach(k => { counts[k] = photos[k].length; });
+  const noPhoto: string[] = props.kind === 'Exit' ? missingPhotos(props.questions, counts) : [];
   const root: React.RefObject<HTMLDivElement> = React.useRef<HTMLDivElement>(null);
 
   const onAnswer = React.useCallback((id: number, a: Answer) => setSt(prev => ({ ...prev, answers: { ...prev.answers, [id]: a } })), []);
@@ -124,7 +137,9 @@ export default function SectionChecklist(props: ISectionChecklistProps): React.R
   const progress = sections.map(s => sectionProgress(s, st));
   const all: number = progress.reduce((n, x) => n + x.total, 0);
   const done: number = progress.reduce((n, x) => n + x.answered, 0);
-  const problems: string[] = validateStructured(props.kind, props.questions, st);
+  const problems: string[] = validateStructured(props.kind, props.questions, st)
+    .concat(fsms.length > 0 && !(st.session.fsmName || '').trim() ? ['Choose the FSM on duty.'] : [])
+    .concat(noPhoto.length > 0 ? [photoError(noPhoto)] : []);
   const fails: { no: string; text: string; critical: boolean }[] = [];
   sections.forEach(s => s.items.forEach(p => { if (applies(p, st) && st.answers[p.id] === 'No') { fails.push({ no: numberOf.get(p.id) || '', text: p.text, critical: p.critical }); } }));
   const criticalFails: number = fails.filter(f => f.critical).length;
@@ -140,14 +155,16 @@ export default function SectionChecklist(props: ISectionChecklistProps): React.R
     if (problems.length > 0) {
       setShown(true);
       // Take the member to the first thing missing: a header field, else the first unfinished row, else the sign-off.
-      const badHead: ISessionField | undefined = cfg.head.filter(f => fieldErrors([f], st.session).length > 0)[0];
+      const badHead: ISessionField | undefined = cfg.head.filter(f => fieldErrors([f], st.session).length > 0 || (f.key === 'fsmName' && fsms.length > 0 && !(st.session.fsmName || '').trim()))[0];
       const badRow: IParsedQuestion | undefined = sections.reduce<IParsedQuestion[]>((a, s) => a.concat(s.items), []).filter(p => applies(p, st) && (!itemDone(p, st) || criticalNeedsNote(p, st)))[0];
       const el: Element | null = !root.current ? null : badHead ? root.current.querySelector(`#sc-${badHead.key}`)?.closest('label') || null
-        : badRow ? root.current.querySelector(`[data-item="${badRow.id}"]`) : root.current.querySelector('[aria-label="Sign-off"]');
+        : badRow ? root.current.querySelector(`[data-item="${badRow.id}"]`)
+        : noPhoto.length > 0 ? root.current.querySelector(`[data-photo-item="${noPhoto[0]}"]`)
+        : cfg.storage && storageError(st.session[STORAGE_KEY]) ? root.current.querySelector('[data-storage]') : root.current.querySelector('[aria-label="Sign-off"]');
       scrollTo(el);
       return;
     }
-    props.onSend(st);
+    props.onSend(st, photos);
   };
 
   let lastPart: string = '';
@@ -169,7 +186,19 @@ export default function SectionChecklist(props: ISectionChecklistProps): React.R
           <h4 className={m.part}>{props.kind === 'Entry' ? 'MEMBER SESSION INFORMATION' : 'SESSION INFORMATION'}</h4>
           <div className={m.grid} data-head="">
             {(props.facts || []).map(f => <div key={f.label} className={m.cell}><span className={m.cellLabel}>{f.label}:</span><span className={m.fact}>{f.value}</span></div>)}
-            {cfg.head.map(f => <Field key={f.key} f={f} value={st.session[f.key] || ''} invalid={shown && fieldErrors([f], st.session).length > 0} onChange={v => setSession(f.key, v)} />)}
+            {cfg.head.map(f => !f.fromData
+              ? <Field key={f.key} f={f} value={st.session[f.key] || ''} invalid={shown && fieldErrors([f], st.session).length > 0} onChange={v => setSession(f.key, v)} />
+              : f.key === 'permitNo' ? (permitNo ? <div key={f.key} className={m.cell}><span className={m.cellLabel}>{f.docLabel}:</span><span className={m.fact}>{permitNo}</span></div> : null)
+              : f.key === 'fsmName' ? (fsms.length > 0 ? (
+                <label key={f.key} className={m.cell} htmlFor={`sc-${f.key}`}>
+                  <span className={m.cellLabel}>{f.docLabel}:</span>
+                  <select id={`sc-${f.key}`} value={st.session.fsmName || ''} aria-invalid={shown && !(st.session.fsmName || '').trim()}
+                    onChange={e => { const pick = fsms.filter(x => x.name === e.target.value)[0]; setSt(prev => ({ ...prev, session: { ...prev.session, fsmName: pick ? pick.name : '', fsmCert: pick ? pick.certNo : '' } })); }}>
+                    <option value="">Choose</option>{fsms.map(x => <option key={x.name} value={x.name}>{x.name}</option>)}
+                  </select>
+                </label>) : null)
+              : f.key === 'fsmCert' ? (fsms.length > 0 ? <div key={f.key} className={m.cell}><span className={m.cellLabel}>{f.docLabel}:</span><span className={m.fact}>{st.session.fsmCert || '—'}</span></div> : null)
+              : null)}
           </div>
         </section>
       )}
@@ -225,6 +254,12 @@ export default function SectionChecklist(props: ISectionChecklistProps): React.R
         );
       })}
 
+      {cfg.issue && (
+        <CheckInPhotos kind={props.kind === 'Exit' ? 'Exit' : 'Entry'} required={required} photos={photos} shown={shown}
+          onChange={(slot, files) => setPhotos(prev => ({ ...prev, [slot]: files }))} note={st.session.issueNote || ''} onNote={v => setSession('issueNote', v)} />
+      )}
+      {cfg.storage && <StorageDeclaration value={st.session[STORAGE_KEY] || ''} onChange={v => setSession(STORAGE_KEY, v)} invalid={shown && !!storageError(st.session[STORAGE_KEY])} />}
+
       {(cfg.attest || cfg.foot.length > 0) && (
         <section className={m.block} aria-label="Sign-off">
           <h4 className={m.part}>{cfg.attest ? ATTEST_TITLE : 'SIGN-OFF'}</h4>
@@ -257,7 +292,7 @@ export default function SectionChecklist(props: ISectionChecklistProps): React.R
         <div className={m.actions}>
           <span className={m.count}>{done} of {all} answered</span>
           <button type="button" className={m.send} disabled={props.sending || !props.canSend} onClick={send}>
-            {props.sending ? <><WaveLoader />Sending…</> : props.sendLabel || 'Send checklist'}
+            {props.sending ? <><WaveLoader />Sending…</> : props.sendLabel || 'Send Checklist'}
           </button>
         </div>
         {!props.canSend && <p className={m.note}>Choose a reservation above to send this checklist.</p>}

@@ -1,5 +1,9 @@
-import { defaultBooking, eligibleBookings, progress, recordState, suggestKind } from './checklist';
-import type { IChecklistQuestion, IMyCheckIn, IMyRequest } from './contracts';
+import { defaultBooking, eligibleBookings, progress, recordState, suggestKind, todaysReservations } from './checklist';
+import type { IChecklistQuestion, IFacility, IIntakeWriter, IMyCheckIn, IMyRequest } from './contracts';
+import { ISSUE_SLOT, missingPhotos, photoSummary, photoTotal, requiredPhotoSlots, toCheckInItem, validateCheckIn, validatePhotos, type ICheckInInput } from './checkin';
+import { FALLBACK_ENTRY, FALLBACK_EXIT } from './checklistFallback';
+import { NO_STORAGE, emptyState, parseQuestion, storageError, storageFridges, storageValue, validateStructured, type IStructuredState } from './checklistModel';
+import { AvenueReadSource } from './readSource';
 
 const NOW = Date.parse('2026-11-14T15:00:00Z');
 const H = 3600e3;
@@ -57,5 +61,104 @@ describe('recordState', () => {
     const n = recordState(ci('b', 'Entry', 'Not recorded: this is not one of your approved bookings'));
     expect(n.state).toBe('not-recorded');
     expect(n.text).toMatch(/approved bookings/);
+  });
+});
+
+describe('todaysReservations (client 5 Dec, Part 2 §6.1)', () => {
+  // NOW = 10:00 in New York (15:00 UTC).
+  const F: IFacility = { facilityId: 'f', title: 'F', timeZone: 'America/New_York', cleanupMinutes: 30 };
+  it('only a reservation that day, current or opening within 30 minutes; never a later one', () => {
+    const all = [bk('tomorrow', 24, 26), bk('later', 2, 4), bk('soon', 0.4, 2), bk('now', -1, 2), bk('pending', -1, 2, 'Pending')];
+    expect(todaysReservations(all, [], F, NOW).map(b => b.requestId)).toEqual(['now', 'soon']);
+  });
+  it('the early window is 30 minutes when the facility has no setting, else the setting', () => {
+    expect(todaysReservations([bk('a', 0.6, 2)], [], F, NOW)).toEqual([]);
+    expect(todaysReservations([bk('a', 0.5, 2)], [], F, NOW)).toHaveLength(1);
+    expect(todaysReservations([bk('a', 0.9, 2)], [], { ...F, earlyEntryMinutes: 60 }, NOW)).toHaveLength(1);
+  });
+  it('no countdown: Check-In stays open after the start and after the reservation ends that day until it is completed', () => {
+    const ended = bk('ended', -4, -2);
+    expect(todaysReservations([ended], [], F, NOW)).toHaveLength(1);
+    expect(todaysReservations([ended], [ci('ended', 'Entry'), ci('ended', 'Exit')], F, NOW)).toEqual([]);
+    expect(todaysReservations([bk('yesterday', -20, -18)], [], F, NOW)).toEqual([]);
+  });
+});
+
+// Client 5 Dec 2026, Part 2 §6.3 (photos) and §2.5 (overnight storage declaration at Check-Out).
+describe('Check-In / Check-Out photos and the overnight storage declaration', () => {
+  const fill = (qs: IChecklistQuestion[]): IStructuredState => {
+    const st: IStructuredState = emptyState();
+    qs.map(parseQuestion).forEach(p => { st.answers[p.id] = 'Yes'; if (p.unit) { st.values[p.id] = '38'; } });
+    return st;
+  };
+  const six: Record<string, number> = { 74: 1, 75: 1, 76: 1, 77: 1, 78: 1, 79: 1 };
+  const exitInput = (session: Record<string, string>, photos?: Record<string, number>): ICheckInInput => {
+    const st = fill(FALLBACK_EXIT);
+    return { facilityId: 'f1', bookingId: 'b1', kind: 'Exit', answers: st.answers, values: st.values, session: { signedName: 'Ana Diaz', attested: 'yes', ...session }, photos };
+  };
+
+  it('finds the required photo items by the client\'s item number (74 to 79), on the Check-Out only', () => {
+    expect(requiredPhotoSlots(FALLBACK_EXIT)).toEqual(['74', '75', '76', '77', '78', '79']);
+    expect(requiredPhotoSlots(FALLBACK_ENTRY)).toEqual([]);
+    expect(missingPhotos(FALLBACK_EXIT, { 74: 2, 76: 1, [ISSUE_SLOT]: 3 })).toEqual(['75', '77', '78', '79']);
+    expect(missingPhotos(FALLBACK_EXIT, six)).toEqual([]);
+  });
+  it('the Check-Out cannot be sent without the six photos or the declaration; the message names the missing items', () => {
+    expect(validateCheckIn(exitInput({ overnightStorage: NO_STORAGE }), FALLBACK_EXIT)).toEqual(['Add a photo for items 74, 75, 76, 77, 78, 79.']);
+    expect(validateCheckIn(exitInput({ overnightStorage: NO_STORAGE }, { ...six, 78: 0 }), FALLBACK_EXIT)).toEqual(['Add a photo for item 78.']);
+    expect(validateCheckIn(exitInput({}, six), FALLBACK_EXIT)).toEqual(['Answer the Overnight Storage Declaration.']);
+    expect(validateCheckIn(exitInput({ overnightStorage: 'Yes' }, six), FALLBACK_EXIT)).toEqual(['Choose the Member Refrigerator(s) used for overnight storage.']);
+    expect(validateCheckIn(exitInput({ overnightStorage: NO_STORAGE }, six), FALLBACK_EXIT)).toEqual([]);
+    const st = fill(FALLBACK_ENTRY);   // the Check-In needs neither (its issue photos are optional)
+    expect(validateStructured('Entry', FALLBACK_ENTRY, st)).toEqual([]);
+  });
+  it('declaration values: No, or Yes with either or both Member Refrigerators', () => {
+    expect(storageValue(false, ['Member Refrigerator 1'])).toBe('No Overnight Storage');
+    expect(storageValue(true, ['Member Refrigerator 2', 'Member Refrigerator 1'])).toBe('Yes: Member Refrigerator 1 and Member Refrigerator 2');
+    expect(storageValue(true, [])).toBe('Yes');
+    expect(storageFridges('Yes: Member Refrigerator 2')).toEqual(['Member Refrigerator 2']);
+    ['No Overnight Storage', 'Yes: Member Refrigerator 1', 'Yes: Member Refrigerator 2', 'Yes: Member Refrigerator 1 and Member Refrigerator 2'].forEach(v => expect(storageError(v)).toBeUndefined());
+    ['', 'Yes', 'Yes: Member Refrigerator 3', 'maybe'].forEach(v => expect(storageError(v)).toBeTruthy());
+  });
+  it('the answers record the declaration and the photos per item number; PhotoCount is the total (absent without photos)', () => {
+    const item = toCheckInItem(exitInput({ overnightStorage: 'Yes: Member Refrigerator 2', issueNote: 'Grill knob loose' }, { ...six, 75: 2, [ISSUE_SLOT]: 1 }), FALLBACK_EXIT, 's1');
+    const rows = JSON.parse(item.Answers as string) as Record<string, unknown>[];
+    expect(rows).toContainEqual({ q: 'Overnight Storage Declaration', a: 'Info', v: 'Yes: Member Refrigerator 2' });
+    expect(rows).toContainEqual({ q: 'Issue or concern reported', a: 'Info', v: 'Grill knob loose' });
+    expect(rows).toContainEqual({ q: 'Photos', a: 'Info', v: '74: 1, 75: 2, 76: 1, 77: 1, 78: 1, 79: 1, Issue: 1' });
+    expect(item.PhotoCount).toBe(8);
+    expect(item.AllPassed).toBe(true);
+    expect(photoTotal({})).toBe(0);
+    expect(photoSummary({ [ISSUE_SLOT]: 2 })).toBe('Issue: 2');
+    const st = fill(FALLBACK_ENTRY);
+    expect('PhotoCount' in toCheckInItem({ facilityId: 'f1', bookingId: 'b1', kind: 'Entry', answers: st.answers, values: st.values }, FALLBACK_ENTRY, 's2')).toBe(false);
+  });
+  it('photos only (no PDF), each under the Messages limit of 10 MB', () => {
+    expect(validatePhotos([{ name: 'a.JPG', size: 10 }, { name: 'b.heic', size: 10 }, { name: 'c.png', size: 10 }])).toEqual([]);
+    expect(validatePhotos([{ name: 'a.pdf', size: 10 }]).length).toBe(1);
+    expect(validatePhotos([{ name: 'a.jpg', size: 11 * 1024 * 1024 }]).length).toBe(1);
+  });
+  it('a check-in item left "Uploading" (photos did not finish) is not recorded, so the member can send again', () => {
+    expect(recordState(ci('b', 'Exit', 'Uploading')).state).toBe('not-recorded');
+  });
+  it('submitCheckIn with photos: creates the item marked Uploading, attaches each photo named by its item, then clears the mark', async () => {
+    const calls: string[] = [];
+    const w: IIntakeWriter = {
+      add: (list: string, item: Record<string, unknown>) => { calls.push(`add ${item.Outcome} ${item.PhotoCount}`); return Promise.resolve(9); },
+      update: (list: string, id: number, f: Record<string, unknown>) => { calls.push(`update ${id} ${JSON.stringify(f)}`); return Promise.resolve(); },
+      attach: (list: string, id: number, name: string) => { calls.push(`attach ${id} ${name}`); return Promise.resolve(); }
+    };
+    const source = new AvenueReadSource('https://x', 'f1', jest.fn(), w);
+    const pic = (name: string): Blob & { name: string } => Object.assign(new Blob(['x']), { name });
+    const files: Record<string, Array<Blob & { name: string }>> = {};
+    ['74', '75', '76', '77', '78'].forEach(n => { files[n] = [pic(`IMG ${n}.jpg`)]; });
+    const input = exitInput({ overnightStorage: NO_STORAGE });
+    await expect(source.submitCheckIn(input, FALLBACK_EXIT, 's1', files)).rejects.toThrow('Add a photo for item 79.');
+    expect(calls).toEqual([]);
+    await expect(source.submitCheckIn(input, FALLBACK_EXIT, 's1', { ...files, 79: [pic('doc.pdf')] })).rejects.toThrow();
+    expect(calls).toEqual([]);
+    await source.submitCheckIn({ ...input, photos: { 74: 99 } }, FALLBACK_EXIT, 's1', { ...files, 79: [pic('a.png'), pic('b.HEIC')] });
+    expect(calls).toEqual(['add Uploading 7', 'attach 9 item-74-1.jpg', 'attach 9 item-75-1.jpg', 'attach 9 item-76-1.jpg', 'attach 9 item-77-1.jpg', 'attach 9 item-78-1.jpg',
+      'attach 9 item-79-1.png', 'attach 9 item-79-2.heic', 'update 9 {"Outcome":null}']);
   });
 });

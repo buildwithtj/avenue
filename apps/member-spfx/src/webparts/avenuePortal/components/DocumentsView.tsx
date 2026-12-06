@@ -4,7 +4,7 @@ import { celebrate } from './feedback';
 import { MessageBar, MessageBarType } from '@fluentui/react';
 import styles from './AvenuePortal.module.scss';
 import { ALLOWED_EXTENSIONS, validateDocument } from '../../../avenue/documents';
-import { DOC_TYPES, type DocType, type IMyDocumentSubmission } from '../../../avenue/contracts';
+import { DOC_TYPES, docNumberLabel, type DocType, type IMyDocumentSubmission } from '../../../avenue/contracts';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
 import { documentCards } from '../../../avenue/home';
 import ComplianceWizard from './ComplianceWizard';
@@ -105,6 +105,9 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
   const [docType, setDocType] = React.useState<DocType | undefined>();
   const [issueDate, setIssueDate] = React.useState<string>('');
   const [expiryDate, setExpiryDate] = React.useState<string>('');
+  // Part 2 B4: a permit or FSM upload asks for its number (DocNumber), which Check-In pre-fills.
+  const [docNumber, setDocNumber] = React.useState<string>('');
+  const numberLabel: string | undefined = docNumberLabel(docType);
   const [file, setFile] = React.useState<File | undefined>();
   const [errors, setErrors] = React.useState<string[]>([]);
   const [sending, setSending] = React.useState<boolean>(false);
@@ -129,7 +132,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
     e.preventDefault();
     const noExp: boolean = !!onbByType(docType) && !!onbByType(docType)!.noExpiry;
     const input = { facilityId: source.facilityId, docType, issueDate: noExp ? today : issueDate, expiryDate: noExp ? NO_EXPIRY : expiryDate, file: file ? { name: file.name, size: file.size } : undefined, ...(staffUpload && forMember.trim() ? { onBehalfOf: forMember } : {}) };
-    const problems: string[] = validateDocument(input);
+    const problems: string[] = validateDocument(input).concat(numberLabel && !docNumber.trim() ? [`Enter the ${numberLabel}.`] : []);
     setErrors(problems);
     if (problems.length > 0 || !file) {
       return;
@@ -137,13 +140,14 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
     if (inFlight.current) { return; }
     inFlight.current = true;
     setSending(true);
-    source.submitDocument(input, file, newSubmissionId('doc'))
+    source.submitDocument(input, file, newSubmissionId('doc'), numberLabel ? docNumber : undefined)
       .then(() => {
         setSent(true);
         celebrate('Document sent');
         setDocType(undefined);
         setIssueDate('');
         setExpiryDate('');
+        setDocNumber('');
         setFile(undefined);
         if (fileInput.current) {
           fileInput.current.value = '';
@@ -241,6 +245,9 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
               <input id="avenue-doc-expiry" type="date" value={expiryDate} onChange={e => setExpiryDate(e.target.value)} required />
             </label>
           </div>}
+          {numberLabel && <label className={rx['modal-field']} htmlFor="avenue-doc-number">{numberLabel}
+            <input id="avenue-doc-number" type="text" value={docNumber} maxLength={100} autoComplete="off" onChange={e => setDocNumber(e.target.value)} required />
+          </label>}
           <label className={rx['modal-field']} htmlFor="avenue-doc-file">File (PDF, JPEG or PNG, up to 10 MB)
             <input id="avenue-doc-file" ref={fileInput} type="file" accept={ALLOWED_EXTENSIONS.map(x => `.${x}`).join(',')} onChange={e => setFile(e.target.files && e.target.files[0] ? e.target.files[0] : undefined)} required />
           </label>
@@ -273,7 +280,10 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
                       : 'Being processed.'}
                     time={`${c.dateState === 'expired' ? 'Expired' : 'Expires'} ${formatDate(c.submission.expiryDate)}`}
                     status={c.dateState === 'current' ? (c.submission.verified ? 'Current' : 'Waiting') : c.dateState === 'expiring' ? 'Expiring soon' : 'Expired'} statusTone={c.dateState === 'current' ? (c.submission.verified ? 'ok' : 'wait') : c.dateState === 'expiring' ? 'wait' : 'bad'}
-                    extra={c.dateState === 'expired' ? <span>You cannot reserve until a current one is on file. Send a renewal above.</span> : undefined} />
+                    extra={c.dateState === 'expired' || c.submission.docNumber ? <>
+                      {c.submission.docNumber && <span>{`${docNumberLabel(c.submission.docType) || 'Number'}: ${c.submission.docNumber}`}</span>}
+                      {c.dateState === 'expired' && <span>You cannot reserve until a current one is on file. Send a renewal above.</span>}
+                    </> : undefined} />
                 ))}
               </div>
               {history.length > 0 && (

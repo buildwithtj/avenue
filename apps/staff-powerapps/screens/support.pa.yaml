@@ -593,7 +593,7 @@
                   - supHead:
                       Control: Label
                       Properties:
-                        Text: ="Messages from members"
+                        Text: ="Messages From Members"
                         Size: =21
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(15,76,92,1)
@@ -1385,7 +1385,7 @@
                         - supFilesCap:
                             Control: Label
                             Properties:
-                              Text: ="Attachments (private copies; click to open)"
+                              Text: ="Attachments (Private Copies; Click to Open)"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -1490,7 +1490,7 @@
                         - supPrevCap:
                             Control: Label
                             Properties:
-                              Text: ="Your last reply"
+                              Text: ="Your Last Reply"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -1577,7 +1577,7 @@
                               - supSend:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Send reply"
+                                    Text: ="Send Reply"
                                     OnSelect: |-
                                       =IfError(Patch(AvenueSupportCases, LookUp(AvenueSupportCases, CaseId = supGal.Selected.CaseId), {StaffReply: Trim(supReplyIn.Text), RepliedBy: User().Email, RepliedAt: Now(), Status: {Value: "Answered"}}); Reset(supReplyIn); Notify("Reply saved. The member sees it in the portal.", NotificationType.Success), Notify("Could not save the reply.", NotificationType.Error))
                                     Size: =10.5
@@ -1795,7 +1795,7 @@
                               - supSaveMeta:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Save topic and status"
+                                    Text: ="Save Topic and Status"
                                     OnSelect: |-
                                       =IfError(Patch(AvenueSupportCases, LookUp(AvenueSupportCases, CaseId = supGal.Selected.CaseId), {Category: Coalesce(supCatEdit.Selected.Value, supGal.Selected.Category), Status: {Value: supStEdit.Selected.Value}, ArchivedBy: If(supStEdit.Selected.Value = "Archived", User().Email, ""), ArchivedAt: If(supStEdit.Selected.Value = "Archived", Now(), Blank())}); Notify("Saved (" & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & ").", NotificationType.Success), Notify("Could not save.", NotificationType.Error))
                                     Size: =10.5

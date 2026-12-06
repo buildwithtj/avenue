@@ -2,7 +2,7 @@ import * as React from 'react';
 import e from './Equip.module.scss';
 import { type BusyMap, type IDayTimeline, cookingLoad } from '../../../avenue/availability';
 import type { IResource } from '../../../avenue/contracts';
-import { categoryFreeText, categoryGroups, clockRange, unitAtTime, unitDayText } from '../../../avenue/ui-view';
+import { categoryGroups, clockRange, unitAtTime, unitDayText } from '../../../avenue/ui-view';
 import { EquipmentArt } from './EquipmentArt';
 
 export interface IEquipmentListProps {
@@ -32,7 +32,7 @@ export interface IEquipmentListProps {
 const TICKS: string[] = ['12a', '3a', '6a', '9a', '12p', '3p', '6p', '9p'];
 
 /**
- * Book "Your equipment" (1.17.17). Each unit says in words what the member needs to decide: before a time is picked, its day
+ * "Requested Equipment" (1.17.17; renamed 5 Dec 2026). Each unit says in words what the member needs to decide: before a time is picked, its day
  * ("Free all day", "Busy 2:00 – 4:00 PM"); after, "Free at your time" or "Busy · free from 4:00 PM". A busy unit
  * can still be added (Book then warns, 3 Dec 2026) and offers the nearest time it fits. Free units come first in each category.
  */
@@ -64,14 +64,16 @@ export function EquipmentList(props: IEquipmentListProps): React.ReactElement {
       )}
       {groups.map(({ g, rows, free }) => (
         <section key={g.category} className={e.group} aria-label={g.title}>
-          <div className={e.groupHead}><h3>{g.title}</h3>{!props.unknown && <span data-testid="group-count">{categoryFreeText(free, g.units.length, timed)}</span>}</div>
+          <div className={e.groupHead}><h3>{g.title}</h3>{!props.unknown && <span data-testid="group-count">{`${free} of ${g.units.length} available${timed ? '' : ' all day'}`}</span>}</div>
           <ul className={e.rows}>
             {rows.map(({ u, at, allDay }) => {
               const on: boolean = picked.indexOf(u.resourceId) >= 0;
               // A busy piece can still be added (client, 3 Dec 2026): Book then warns and offers another time, other equipment or assistance.
               const busyNow: boolean = !!at && !at.free;
-              const status: string = at ? at.text : allDay;
-              const tone: string | undefined = at ? (at.free ? 'ok' : 'bad') : allDay === 'Free all day' ? 'ok' : undefined;
+              // Client, 5 Dec 2026 (Part 2 sec. 2.4): a free piece says AVAILABLE, and REQUESTED once picked; busy times stay in words.
+              const freeNow: boolean = at ? at.free : allDay === 'Free all day';
+              const status: string = freeNow ? (on ? 'REQUESTED' : 'AVAILABLE') : at ? at.text : allDay;
+              const tone: string | undefined = at ? (at.free ? 'ok' : 'bad') : freeNow ? 'ok' : undefined;
               const alt: number | undefined = at && !at.free && at.freeFromUtc && props.moveTo ? props.moveTo(u.resourceId, at.freeFromUtc) : undefined;
               const row = timeline.rows.filter(r => r.unitId === u.resourceId)[0];
               const label: string = on ? `Remove ${u.title}` : busyNow ? `Add ${u.title} (${status})` : `Add ${u.title}`;

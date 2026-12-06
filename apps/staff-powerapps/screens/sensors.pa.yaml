@@ -707,7 +707,7 @@
                         - senTabLog:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Daily log"
+                              Text: ="Daily Log"
                               OnSelect: =Set(varSenTab, "log")
                               Size: =10.5
                               Font: =Font.'Segoe UI'
@@ -768,7 +768,7 @@
                         - senTabSet:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Settings (owner)"
+                              Text: ="Settings (Owner)"
                               OnSelect: =Set(varSenTab, "set")
                               Size: =10.5
                               Font: =Font.'Segoe UI'
@@ -903,7 +903,7 @@
                         - snTc0:
                             Control: Label
                             Properties:
-                              Text: ="Units reporting"
+                              Text: ="Units Reporting"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -986,7 +986,7 @@
                         - snTc1:
                             Control: Label
                             Properties:
-                              Text: ="Out of range now"
+                              Text: ="Out of Range Now"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -1069,7 +1069,7 @@
                         - snTc2:
                             Control: Label
                             Properties:
-                              Text: ="Stale or offline"
+                              Text: ="Stale or Offline"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -1153,7 +1153,7 @@
                         - snTc3:
                             Control: Label
                             Properties:
-                              Text: ="Open excursions"
+                              Text: ="Open Excursions"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -1913,7 +1913,7 @@
                                     - senHrCap4:
                                         Control: Label
                                         Properties:
-                                          Text: ="Out of range"
+                                          Text: ="Out of Range"
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -2096,7 +2096,7 @@
                                     - senUxHead:
                                         Control: Label
                                         Properties:
-                                          Text: ="Open excursions for this unit"
+                                          Text: ="Open Excursions for This Unit"
                                           Size: =12
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -2265,7 +2265,7 @@
                               - senExHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Temperature excursions (open first, then newest)"
+                                    Text: ="Temperature Excursions (Open First, Then Newest)"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -2558,7 +2558,7 @@
                   - senLogHead:
                       Control: Label
                       Properties:
-                        Text: ="Daily log (this device's time zone)"
+                        Text: ="Daily Log (This Device's Time Zone)"
                         Size: =12
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(31,31,31,1)
@@ -2720,7 +2720,7 @@
                         - senLgCap5:
                             Control: Label
                             Properties:
-                              Text: ="Out of range"
+                              Text: ="Out of Range"
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -2984,7 +2984,7 @@
                               - senSetHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Units (owner)"
+                                    Text: ="Units (Owner)"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -3152,7 +3152,7 @@
                                     - senSetNameCap:
                                         Control: Label
                                         Properties:
-                                          Text: ="Unit name"
+                                          Text: ="Unit Name"
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -3242,7 +3242,7 @@
                                           - senSetMinCap:
                                               Control: Label
                                               Properties:
-                                                Text: ="Safe minimum (°F)"
+                                                Text: ="Safe Minimum (°F)"
                                                 Size: =9.5
                                                 Font: =Font.'Segoe UI'
                                                 Color: =RGBA(91,99,112,1)
@@ -3312,7 +3312,7 @@
                                           - senSetMaxCap:
                                               Control: Label
                                               Properties:
-                                                Text: ="Safe maximum (°F)"
+                                                Text: ="Safe Maximum (°F)"
                                                 Size: =9.5
                                                 Font: =Font.'Segoe UI'
                                                 Color: =RGBA(91,99,112,1)
@@ -3387,7 +3387,7 @@
                               - senSetSave:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Save unit"
+                                    Text: ="Save Unit"
                                     OnSelect: |-
                                       =IfError(Patch(AvenueSensors, LookUp(AvenueSensors, SensorId = senSetGal.Selected.SensorId), {UnitName: Trim(senSetName.Text), MinF: Value(senSetMin.Text), MaxF: Value(senSetMax.Text), Active: senSetActive.Value}); Notify("Saved. The server reads the new range within the hour.", NotificationType.Success), Notify("Could not save the unit.", NotificationType.Error))
                                     Size: =10.5

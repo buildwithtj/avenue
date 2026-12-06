@@ -102,7 +102,7 @@
             - zmcTitle:
                 Control: Label
                 Properties:
-                  Text: ="Member session checklists"
+                  Text: ="Member Session Checklists"
                   Size: =13
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(255,255,255,1)
@@ -593,7 +593,7 @@
                   - mcHead:
                       Control: Label
                       Properties:
-                        Text: ="Member session checklists"
+                        Text: ="Member Session Checklists"
                         Size: =21
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(15,76,92,1)
@@ -1040,7 +1040,7 @@
             - mcResolve:
                 Control: Classic/Button
                 Properties:
-                  Text: ="Log follow-up and resolve"
+                  Text: ="Log Follow-up and Resolve"
                   OnSelect: |-
                     =IfError(Patch(AvenueCheckIns, LookUp(AvenueCheckIns, ID = mcList.Selected.ID), {ResolvedAt: Now(), ResolvedBy: User().Email, ResolutionNote: Trim(mcNote.Text)}); Reset(mcNote); Notify("Follow-up logged.", NotificationType.Success), Notify("Could not save.", NotificationType.Error))
                   Size: =10.5

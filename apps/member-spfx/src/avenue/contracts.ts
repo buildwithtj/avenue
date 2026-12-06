@@ -72,6 +72,8 @@ export interface ICalendarEntry {
   /** ISO-8601 UTC instants. */
   startUtc: string;
   endUtc: string;
+  /** Part 2 B2: copied by the flow from the request; undefined until the column exists and the flow fills it. */
+  reservationType?: string;
 }
 
 /** What a member asks for. The member's identity is NOT part of it: it comes from the signed-in author of the item. */
@@ -83,7 +85,7 @@ export interface IBookingRequestInput {
   peopleCount?: number;
   startUtc: string;
   endUtc: string;
-  /** Reservation type the member chose ("Cook Station", "Client Tasting", ...). Written only to the intake item's Title, which no flow reads. */
+  /** Reservation type the member chose ("Cook Station", "Client Tasting", ...). Sent in the Title and, when it is one of RESERVATION_TYPE_CHOICES, as ReservationType (Part 2 B2). */
   reservationType?: string;
 }
 
@@ -111,7 +113,12 @@ export interface IMyRequest {
   hoursKept?: boolean;
   /** Latest extra-time request for this booking, if any. */
   extension?: IMyExtension;
+  /** Part 2 B2: the request's ReservationType; undefined for older rows or before the column exists. */
+  reservationType?: string;
 }
+
+/** AvenueBookingRequests / AvenueBookings / AvenueCalendar ReservationType choices (schema, Part 2 B2). */
+export const RESERVATION_TYPE_CHOICES: string[] = ['Cook Station', 'Private Event', 'Client Tasting', 'Annual Food Safety Inspection', 'Storage'];
 
 /** A request for extra time on one of the member's own bookings (BKG-08). Outcome is echoed by the flows; display only. */
 export interface IMyExtension {
@@ -227,6 +234,21 @@ export interface IMyDocumentSubmission {
   verified?: boolean;
   /** Record status from the mirror (e.g. Current, Superseded, Rejected). Display only. */
   recordStatus?: string;
+  /** Part 2 B4: permit or certificate number the member gave with the upload (DocNumber). */
+  docNumber?: string;
+}
+
+/** Part 2 B4: types whose upload asks for a number, and the label of that field. */
+const PERMIT_TYPES: DocType[] = ['County food permit', 'Permit'];
+const FSM_TYPES: DocType[] = ['Food safety manager', 'Food manager card'];
+export function docNumberLabel(t: DocType | undefined): 'Permit Number' | 'Certificate Number' | undefined {
+  return !t ? undefined : PERMIT_TYPES.indexOf(t) >= 0 ? 'Permit Number' : FSM_TYPES.indexOf(t) >= 0 ? 'Certificate Number' : undefined;
+}
+
+/** Check-In's Permit #: the number on the member's newest permit (latest expiry) that has not expired by `today` (YYYY-MM-DD). */
+export function pickPermitNumber(docs: IMyDocumentSubmission[], today: string): string | undefined {
+  const ok: IMyDocumentSubmission[] = docs.filter(d => PERMIT_TYPES.indexOf(d.docType) >= 0 && !!d.docNumber && d.expiryDate >= today && !/^(not accepted|rejected)/i.test(d.outcome || ''));
+  return ok.sort((a, b) => b.expiryDate.localeCompare(a.expiryDate))[0]?.docNumber;
 }
 
 export interface INotice {
@@ -305,9 +327,13 @@ export interface IMyEventRequest {
   reply?: string;
 }
 
-/** Storage rental request (not a booking; staff approve and bill by hand). */
-export type StorageItem = 'Half-door fridge' | 'Half-door freezer' | 'Full-door fridge' | 'Full-door freezer' | 'Dry shelf single' | 'Dry shelf double' | 'Daily dry shelf' | 'Daily cold shelf';
-export const STORAGE_ITEMS: StorageItem[] = ['Half-door fridge', 'Half-door freezer', 'Full-door fridge', 'Full-door freezer', 'Dry shelf single', 'Dry shelf double', 'Daily dry shelf', 'Daily cold shelf'];
+/** Storage rental request (staff approve and bill by hand). Legacy values (3 Dec rates) stay so existing rows still read; new requests use STORAGE_UNITS (5 Dec, Part 2 sec. 2.6). */
+export type LegacyStorageItem = 'Half-door fridge' | 'Half-door freezer' | 'Full-door fridge' | 'Full-door freezer' | 'Dry shelf single' | 'Dry shelf double' | 'Daily dry shelf' | 'Daily cold shelf';
+export type StorageUnit = 'Full Refrigerator' | 'Full Freezer' | 'Half Door Refrigerator' | 'Half Door Freezer' | 'Single Dry Storage Cage' | 'Double Dry Storage Cage';
+export type StorageItem = LegacyStorageItem | StorageUnit;
+export const LEGACY_STORAGE_ITEMS: LegacyStorageItem[] = ['Half-door fridge', 'Half-door freezer', 'Full-door fridge', 'Full-door freezer', 'Dry shelf single', 'Dry shelf double', 'Daily dry shelf', 'Daily cold shelf'];
+export const STORAGE_UNITS: StorageUnit[] = ['Full Refrigerator', 'Full Freezer', 'Half Door Refrigerator', 'Half Door Freezer', 'Single Dry Storage Cage', 'Double Dry Storage Cage'];
+export const STORAGE_ITEMS: StorageItem[] = [...LEGACY_STORAGE_ITEMS, ...STORAGE_UNITS];
 
 export interface IMyStorageRequest {
   id: number;
@@ -327,4 +353,12 @@ export interface ITeamMember {
   personName: string;
   role: 'Lead' | 'Member';
   active: boolean;
+  /** Part 2 B4: holds the Food Service Manager certificate (IsFSM, CertNumber). */
+  isFSM?: boolean;
+  certNumber?: string;
+}
+
+/** Check-In's FSM On Duty choices: active team members marked FSM with a certificate number. */
+export function fsmList(team: ITeamMember[]): { name: string; certNo: string }[] {
+  return team.filter(m => m.active && m.isFSM && !!m.certNumber).map(m => ({ name: m.personName, certNo: m.certNumber as string }));
 }

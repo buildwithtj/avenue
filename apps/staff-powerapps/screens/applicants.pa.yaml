@@ -513,7 +513,7 @@
                   - appHead:
                       Control: Label
                       Properties:
-                        Text: ="Membership applications"
+                        Text: ="Membership Applications"
                         Size: =12
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(31,31,31,1)
@@ -634,7 +634,7 @@
                         - appChipPaymentPending:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Payment pending"
+                              Text: ="Payment Pending"
                               OnSelect: =Set(varAppStage, "PaymentPending")
                               Size: =10.5
                               Font: =Font.'Segoe UI'
@@ -694,7 +694,7 @@
                         - appChipInviteNeeded:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Invite needed"
+                              Text: ="Invite Needed"
                               OnSelect: =Set(varAppStage, "InviteNeeded")
                               Size: =10.5
                               Font: =Font.'Segoe UI'
@@ -1144,7 +1144,7 @@
                               - appNewHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="New application (made by staff)"
+                                    Text: ="New Application (Made by Staff)"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -1429,7 +1429,7 @@
                               - appNewAdd:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Create application"
+                                    Text: ="Create Application"
                                     OnSelect: |-
                                       =If(!IsBlank(LookUp(AvenueMembers, MemberId = Lower(Trim(appNewEmail.Text)))), Notify("This e-mail already has a member record: edit it in Member admin.", NotificationType.Warning), IfError(Patch(AvenueApplicants, Defaults(AvenueApplicants), {Title: Left(Trim(appNewBiz.Text), 255), FacilityId: "flavors-hyattsville", ApplicantId: "app-staff-" & Text(GUID()), Email: Lower(Trim(appNewEmail.Text)), BusinessName: Trim(appNewBiz.Text), ContactName: Trim(appNewContact.Text), Phone: Trim(appNewPhone.Text), PlanId: appNewPlan.Selected.Value, CollectionDay: If(IsBlank(Trim(appNewDay.Text)), Blank(), Value(appNewDay.Text)), TeamSize: If(IsBlank(Trim(appNewTeam.Text)), 1, Value(appNewTeam.Text)), Stage: {Value: "InviteNeeded"}, Source: {Value: "Staff"}, InviteSent: false, InviteAccepted: false, GroupAdded: false, Note: "Created by staff" & " (" & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & ")" & ". No payment link was sent; payment is arranged outside Avenue until STR-06."}); Reset(appNewBiz); Reset(appNewContact); Reset(appNewEmail); Reset(appNewPhone); Reset(appNewPlan); Reset(appNewDay); Reset(appNewTeam); Notify("Application created at Invite needed.", NotificationType.Success), Notify("Could not create the application.", NotificationType.Error)))
                                     Size: =10.5
@@ -1500,7 +1500,7 @@
                               - appPipeHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Onboarding pipeline"
+                                    Text: ="Onboarding Pipeline"
                                     Size: =15
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -1558,7 +1558,7 @@
                               - appPipePaidCap:
                                   Control: Label
                                   Properties:
-                                    Text: ="Paid / skipped (" & CountRows(appPipePaidGal.AllItems) & ")"
+                                    Text: ="Paid / Skipped (" & CountRows(appPipePaidGal.AllItems) & ")"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -2003,7 +2003,7 @@
                                   Control: Classic/Button
                                   Properties:
                                     Text: |-
-                                      ="Approve: make active"
+                                      ="Approve: Make Active"
                                     OnSelect: |-
                                       =With({mm: LookUp(AvenueMembers, MemberId = Lower(appGal.Selected.Email))}, If(IsBlank(mm), IfError(Patch(AvenueMembers, Defaults(AvenueMembers), {Title: Left(Coalesce(appGal.Selected.BusinessName, appGal.Selected.Email), 255), FacilityId: "flavors-hyattsville", MemberId: Lower(appGal.Selected.Email), BusinessName: appGal.Selected.BusinessName, PlanId: appGal.Selected.PlanId, CollectionDay: appGal.Selected.CollectionDay, Status: {Value: "Onboarding"}, PayMethod: If(IsBlank(appGal.Selected.PayMethod.Value), Blank(), {Value: appGal.Selected.PayMethod.Value}), ChangeReason: "Created from application " & appGal.Selected.ApplicantId & " (" & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & ")"}); Patch(AvenueApplicants, appGal.Selected, {Stage: {Value: "Onboarding"}, DecidedBy: User().Email, DecidedAt: Now(), Note: If(IsBlank(Trim(appNoteIn.Text)), appGal.Selected.Note, Trim(appNoteIn.Text))}); Reset(appNoteIn); Notify("There was no member record, so one was created with status Onboarding (no reservations yet). Press Approve again when the documents are in.", NotificationType.Information), Notify("Could not create the member record.", NotificationType.Error)), IfError(Patch(AvenueMembers, mm, {Status: {Value: "Active"}, ChangeReason: "Approved from application " & appGal.Selected.ApplicantId & " (" & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & ")"}); Patch(AvenueApplicants, appGal.Selected, {Stage: {Value: "Active"}, DecidedBy: User().Email, DecidedAt: Now(), Note: If(IsBlank(Trim(appNoteIn.Text)), appGal.Selected.Note, Trim(appNoteIn.Text))}); Reset(appNoteIn); Notify("Approved. The member can reserve once their membership card updates (about a minute).", NotificationType.Success), Notify("Could not approve.", NotificationType.Error))))
                                     Size: =10.5
@@ -2035,7 +2035,7 @@
                                   Control: Classic/Button
                                   Properties:
                                     Text: |-
-                                      ="Invite sent: to onboarding"
+                                      ="Invite Sent: To Onboarding"
                                     OnSelect: |-
                                       =IfError(Patch(AvenueApplicants, appGal.Selected, {Stage: {Value: "Onboarding"}, DecidedBy: User().Email, DecidedAt: Now(), Note: If(IsBlank(Trim(appNoteIn.Text)), appGal.Selected.Note, Trim(appNoteIn.Text))}); Reset(appNoteIn); Notify("Moved to onboarding. They upload documents after signing in.", NotificationType.Success), Notify("Could not save.", NotificationType.Error))
                                     Size: =10.5
@@ -2086,7 +2086,7 @@
                                     - appReopen:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Re-open application"
+                                          Text: ="Re-open Application"
                                           OnSelect: |-
                                             =If(IsBlank(Trim(appNoteIn.Text)), Notify("Write why in the note first.", NotificationType.Warning), With({paid: !IsBlank(appGal.Selected.PaidAt) || appGal.Selected.Source.Value = "Staff"}, IfError(Patch(AvenueApplicants, LookUp(AvenueApplicants, ApplicantId = appGal.Selected.ApplicantId), {Stage: {Value: If(paid, "InviteNeeded", "PaymentPending")}, ExpiresAt: If(paid, appGal.Selected.ExpiresAt, DateAdd(Now(), 14, TimeUnit.Days)), Note: Trim(Coalesce(appGal.Selected.Note, "") & Char(10) & "Re-opened: " & Trim(appNoteIn.Text) & " (" & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & ")")}); Reset(appNoteIn); Notify("Re-opened.", NotificationType.Success), Notify("Could not re-open.", NotificationType.Error))))
                                           Size: =10.5
@@ -2567,7 +2567,7 @@
                                     - appEdHead:
                                         Control: Label
                                         Properties:
-                                          Text: ="Edit application"
+                                          Text: ="Edit Application"
                                           Size: =12
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -2782,7 +2782,7 @@
                                           - appEdSave:
                                               Control: Classic/Button
                                               Properties:
-                                                Text: ="Save changes"
+                                                Text: ="Save Changes"
                                                 OnSelect: |-
                                                   =If(!((IsBlank(Trim(appEdDay.Text)) || (Value(appEdDay.Text) >= 1 && Value(appEdDay.Text) <= 15 && Value(appEdDay.Text) = RoundDown(Value(appEdDay.Text), 0))) && (IsBlank(Trim(appEdTeam.Text)) || (Value(appEdTeam.Text) >= 1 && Value(appEdTeam.Text) <= 50 && Value(appEdTeam.Text) = RoundDown(Value(appEdTeam.Text), 0)))), Notify("Collection day must be 1 to 15 and team size 1 to 50.", NotificationType.Warning), IfError(Patch(AvenueApplicants, LookUp(AvenueApplicants, ApplicantId = appGal.Selected.ApplicantId), {ContactName: Trim(appEdContact.Text), Phone: Trim(appEdPhone.Text), PlanId: Coalesce(appEdPlan.Selected.Value, appGal.Selected.PlanId), CollectionDay: If(IsBlank(Trim(appEdDay.Text)), Blank(), Value(appEdDay.Text)), TeamSize: If(IsBlank(Trim(appEdTeam.Text)), Blank(), Value(appEdTeam.Text)), Note: Trim(Coalesce(appGal.Selected.Note, "") & Char(10) & "Edited" & " (" & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & ")" & If(IsBlank(Trim(appNoteIn.Text)), "", ": " & Trim(appNoteIn.Text)))}); Reset(appNoteIn); Notify("Application saved. The e-mail cannot be changed (it becomes the sign-in): reject and create a new application instead.", NotificationType.Success), Notify("Could not save.", NotificationType.Error)))
                                                 Size: =10.5
@@ -2833,7 +2833,7 @@
                                           - appInvHead:
                                               Control: Label
                                               Properties:
-                                                Text: ="Invite checklist (recorded by staff)"
+                                                Text: ="Invite Checklist (Recorded by Staff)"
                                                 Size: =12
                                                 Font: =Font.'Segoe UI'
                                                 Color: =RGBA(31,31,31,1)
@@ -2873,7 +2873,7 @@
                                           - appInviteSentLbl:
                                               Control: Label
                                               Properties:
-                                                Text: ="Invite sent"
+                                                Text: ="Invite Sent"
                                                 Size: =11
                                                 Font: =Font.'Segoe UI'
                                                 Color: =RGBA(31,31,31,1)
@@ -2893,7 +2893,7 @@
                                           - appInviteAcceptedLbl:
                                               Control: Label
                                               Properties:
-                                                Text: ="Invite accepted"
+                                                Text: ="Invite Accepted"
                                                 Size: =11
                                                 Font: =Font.'Segoe UI'
                                                 Color: =RGBA(31,31,31,1)
@@ -2913,7 +2913,7 @@
                                           - appGroupAddedLbl:
                                               Control: Label
                                               Properties:
-                                                Text: ="In Members group"
+                                                Text: ="In Members Group"
                                                 Size: =11
                                                 Font: =Font.'Segoe UI'
                                                 Color: =RGBA(31,31,31,1)
@@ -3034,7 +3034,7 @@
                                     - appInvSave:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Save checklist"
+                                          Text: ="Save Checklist"
                                           OnSelect: |-
                                             =IfError(Patch(AvenueApplicants, LookUp(AvenueApplicants, ApplicantId = appGal.Selected.ApplicantId), {InviteSent: appInviteSent.Value, InviteAccepted: appInviteAccepted.Value, GroupAdded: appGroupAdded.Value, Note: Trim(Coalesce(appGal.Selected.Note, "") & Char(10) & "Checklist: sent " & If(appInviteSent.Value, "yes", "no") & ", accepted " & If(appInviteAccepted.Value, "yes", "no") & ", group " & If(appGroupAdded.Value, "yes", "no") & " (" & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & ")")}); Notify("Checklist saved.", NotificationType.Success), Notify("Could not save.", NotificationType.Error))
                                           Size: =10.5

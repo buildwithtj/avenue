@@ -102,7 +102,7 @@
             - zqTitle:
                 Control: Label
                 Properties:
-                  Text: ="Checklist setup"
+                  Text: ="Checklist Setup"
                   Size: =13
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(255,255,255,1)
@@ -893,7 +893,7 @@
                   - qAdd:
                       Control: Classic/Button
                       Properties:
-                        Text: ="Add question"
+                        Text: ="Add Question"
                         OnSelect: |-
                           =If(IsBlank(Trim(qText.Text)), Notify("Enter the question.", NotificationType.Warning), Patch(AvenueChecklistQuestions, Defaults(AvenueChecklistQuestions), {Title: Left(Trim(qText.Text), 255), FacilityId: "flavors-hyattsville", Kind: {Value: qKind.Selected.Value}, Question: Trim(qText.Text), SortOrder: Value(qOrder.Text), Active: true}); Reset(qText); Notify("Question added.", NotificationType.Success))
                         Size: =10.5
@@ -963,7 +963,7 @@
                         - qEntryHead:
                             Control: Label
                             Properties:
-                              Text: ="Entry checklist"
+                              Text: ="Entry Checklist"
                               Size: =12
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(31,31,31,1)
@@ -1157,7 +1157,7 @@
                         - qExitHead:
                             Control: Label
                             Properties:
-                              Text: ="Exit checklist"
+                              Text: ="Exit Checklist"
                               Size: =12
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(31,31,31,1)
@@ -1351,7 +1351,7 @@
                         - qWellnessHead:
                             Control: Label
                             Properties:
-                              Text: ="Wellness checklist"
+                              Text: ="Wellness Checklist"
                               Size: =12
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(31,31,31,1)

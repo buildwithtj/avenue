@@ -792,7 +792,7 @@
                                     - nPinLbl:
                                         Control: Label
                                         Properties:
-                                          Text: ="Pin to top"
+                                          Text: ="Pin to Top"
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -858,7 +858,7 @@
                                     - nExpLbl:
                                         Control: Label
                                         Properties:
-                                          Text: ="Hide after (hours)"
+                                          Text: ="Hide After (Hours)"
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -975,7 +975,7 @@
                               - nDraft:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Save as draft"
+                                    Text: ="Save as Draft"
                                     OnSelect: |-
                                       =If(!(!IsBlank(Trim(nNoticeTitle.Text)) && !IsBlank(Trim(nBody.Text)) && (IsBlank(Trim(nExpHours.Text)) || (IsNumeric(nExpHours.Text) && Value(nExpHours.Text) > 0))), Notify("Enter a title and the notice text; hide-after must be empty or a number of hours above 0.", NotificationType.Warning), IfError(Patch(AvenueNoticeDrafts, If(IsBlank(varNEdit), Defaults(AvenueNoticeDrafts), LookUp(AvenueNoticeDrafts, ID = varNEdit.ID)), {Title: Left(Trim(nNoticeTitle.Text), 255), Body: nBody.Text, FacilityId: "flavors-hyattsville", State: {Value: "Draft"}, Category: {Value: nCategory.Selected.Value}, Pinned: nPinned.Value, ExpiresAt: If(IsBlank(Trim(nExpHours.Text)), Blank(), DateAdd(Now(), Value(nExpHours.Text), TimeUnit.Hours))}); Set(varNEdit, Blank()); Reset(nNoticeTitle); Reset(nBody); Reset(nCategory); Reset(nPinned); Reset(nExpHours); Notify("Draft saved. Members cannot see it.", NotificationType.Success), Notify("Could not save the draft.", NotificationType.Error)))
                                     Size: =10.5
@@ -1007,7 +1007,7 @@
                               - nEditCancel:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Stop editing"
+                                    Text: ="Stop Editing"
                                     OnSelect: =Set(varNEdit, Blank()); Reset(nNoticeTitle); Reset(nBody); Reset(nCategory); Reset(nPinned); Reset(nExpHours)
                                     Size: =10.5
                                     Font: =Font.'Segoe UI'
@@ -1078,7 +1078,7 @@
                         - nListHead:
                             Control: Label
                             Properties:
-                              Text: ="Published (members can read these)"
+                              Text: ="Published (Members Can Read These)"
                               Size: =15
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(31,31,31,1)
@@ -1264,7 +1264,7 @@
                               - nDraftHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Drafts and withdrawn (staff only)"
+                                    Text: ="Drafts and Withdrawn (Staff Only)"
                                     Size: =15
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)

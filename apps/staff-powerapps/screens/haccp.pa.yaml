@@ -102,7 +102,7 @@
             - zhcTitle:
                 Control: Label
                 Properties:
-                  Text: ="HACCP answers"
+                  Text: ="HACCP Answers"
                   Size: =13
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(255,255,255,1)
@@ -593,7 +593,7 @@
                   - hcHead:
                       Control: Label
                       Properties:
-                        Text: ="HACCP questionnaire answers"
+                        Text: ="HACCP Questionnaire Answers"
                         Size: =21
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(15,76,92,1)
@@ -788,7 +788,7 @@
             - hcQ0:
                 Control: Label
                 Properties:
-                  Text: ="1. Full menu (copy)"
+                  Text: ="1. Full Menu (Copy)"
                   Size: =9.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(91,99,112,1)
@@ -827,7 +827,7 @@
                 Control: Label
                 Properties:
                   Text: |-
-                    ="1a. Process 1: no-cook items and their raw ingredients"
+                    ="1a. Process 1: No-cook Items and Their Raw Ingredients"
                   Size: =9.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(91,99,112,1)
@@ -866,7 +866,7 @@
                 Control: Label
                 Properties:
                   Text: |-
-                    ="1a. Process 2: cook and serve items and their raw ingredients"
+                    ="1a. Process 2: Cook and Serve Items and Their Raw Ingredients"
                   Size: =9.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(91,99,112,1)
@@ -905,7 +905,7 @@
                 Control: Label
                 Properties:
                   Text: |-
-                    ="1a. Process 3: cook, cool and reheat items and their raw ingredients"
+                    ="1a. Process 3: Cook, Cool and Reheat Items and Their Raw Ingredients"
                   Size: =9.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(91,99,112,1)
@@ -943,7 +943,7 @@
             - hcQ4:
                 Control: Label
                 Properties:
-                  Text: ="2. Packaging materials and where they are bought"
+                  Text: ="2. Packaging Materials and Where They Are Bought"
                   Size: =9.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(91,99,112,1)
@@ -981,7 +981,7 @@
             - hcQ5:
                 Control: Label
                 Properties:
-                  Text: ="3. Shelf life of finished products"
+                  Text: ="3. Shelf Life of Finished Products"
                   Size: =9.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(91,99,112,1)
@@ -1019,7 +1019,7 @@
             - hcQ6:
                 Control: Label
                 Properties:
-                  Text: ="4. Storage of raw and finished items (chilled, frozen, room temperature)"
+                  Text: ="4. Storage of Raw and Finished Items (Chilled, Frozen, Room Temperature)"
                   Size: =9.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(91,99,112,1)
@@ -1135,7 +1135,7 @@
                   - hcReturn:
                       Control: Classic/Button
                       Properties:
-                        Text: ="Return (needs a note)"
+                        Text: ="Return (Needs a Note)"
                         OnSelect: |-
                           =IfError(Patch(AvenueHaccpAnswers, LookUp(AvenueHaccpAnswers, ID = hcList.Selected.ID), {ReviewStatus: {Value: "Returned"}, ReviewedBy: User().Email, ReviewedAt: Now(), ReviewNote: Trim(hcNote.Text)}); Notify("Marked returned. The member is not e-mailed from here.", NotificationType.Success), Notify("Could not save.", NotificationType.Error))
                         Size: =10.5

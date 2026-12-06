@@ -506,7 +506,7 @@
                         - payTabInv:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Invoices (Stripe, test mode)"
+                              Text: ="Invoices (Stripe, Test Mode)"
                               OnSelect: =Set(varPayTab, "inv")
                               Size: =10.5
                               Font: =Font.'Segoe UI'
@@ -566,7 +566,7 @@
                         - payTabExp:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Expected this month"
+                              Text: ="Expected This Month"
                               OnSelect: =Set(varPayTab, "exp")
                               Size: =10.5
                               Font: =Font.'Segoe UI'
@@ -723,7 +723,7 @@
                               - piTc0:
                                   Control: Label
                                   Properties:
-                                    Text: ="Paid this month"
+                                    Text: ="Paid This Month"
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -811,7 +811,7 @@
                               - piTc1:
                                   Control: Label
                                   Properties:
-                                    Text: ="Open this month"
+                                    Text: ="Open This Month"
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -987,7 +987,7 @@
                               - piTc3:
                                   Control: Label
                                   Properties:
-                                    Text: ="Overdue invoices"
+                                    Text: ="Overdue Invoices"
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -1143,7 +1143,7 @@
                                     - piListHead:
                                         Control: Label
                                         Properties:
-                                          Text: ="Invoices (newest first)"
+                                          Text: ="Invoices (Newest First)"
                                           Size: =12
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -1335,7 +1335,7 @@
                               - piOpen:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Open in Stripe page"
+                                    Text: ="Open in Stripe Page"
                                     OnSelect: =Launch(piGal.Selected.HostedUrl)
                                     Size: =10.5
                                     Font: =Font.'Segoe UI'
@@ -1426,7 +1426,7 @@
                   - piAcctHead:
                       Control: Label
                       Properties:
-                        Text: ="Flavors Stripe account"
+                        Text: ="Flavors Stripe Account"
                         Size: =12
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(31,31,31,1)
@@ -1538,7 +1538,7 @@
                         - piEvtHead:
                             Control: Label
                             Properties:
-                              Text: ="Private event invoice"
+                              Text: ="Private Event Invoice"
                               Size: =12
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(31,31,31,1)
@@ -1712,7 +1712,7 @@
                         - piEvtGo:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Create event invoice"
+                              Text: ="Create Event Invoice"
                               OnSelect: |-
                                 =If(!IsMatch(Trim(piEvtWho.Text), Match.Email) || IsBlank(piEvtDate.SelectedDate) || piEvtDate.SelectedDate <= Today(), Notify("Enter the member e-mail and a future event date.", NotificationType.Warning), Set(varEvtReq, "event-" & Text(GUID())); IfError(Patch(AvenueHostRequests, Defaults(AvenueHostRequests), {Title: "EventInvoice", FacilityId: "flavors-hyattsville", RequestId: varEvtReq, Kind: {Value: "EventInvoice"}, Payload: "{""memberEmail"":""" & Lower(Trim(piEvtWho.Text)) & """,""packageName"":""" & piEvtPkg.Selected.Value & """,""eventDate"":""" & Text(piEvtDate.SelectedDate, "yyyy-mm-dd") & """,""member"":" & If(piEvtMem.Value, "true", "false") & "}"}); Notify("Sent to the server. The invoices appear in the list once Stripe confirms.", NotificationType.Information), Notify("Could not send the request.", NotificationType.Error)))
                               Size: =10.5
@@ -1852,7 +1852,7 @@
                               - payTc0:
                                   Control: Label
                                   Properties:
-                                    Text: ="Expected monthly membership"
+                                    Text: ="Expected Monthly Membership"
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -1939,7 +1939,7 @@
                               - payTc1:
                                   Control: Label
                                   Properties:
-                                    Text: ="Extra hours so far (estimate)"
+                                    Text: ="Additional Hours So Far (Estimate)"
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -2026,7 +2026,7 @@
                               - payTc2:
                                   Control: Label
                                   Properties:
-                                    Text: ="Members without a known price"
+                                    Text: ="Members Without a Known Price"
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -2114,7 +2114,7 @@
                               - payTc3:
                                   Control: Label
                                   Properties:
-                                    Text: ="Active members"
+                                    Text: ="Active Members"
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -2214,7 +2214,7 @@
                               - payListHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="By member (this month)"
+                                    Text: ="By Member (This Month)"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -2383,7 +2383,7 @@
                                   Control: Label
                                   Properties:
                                     Text: |-
-                                      =If(IsBlank(payGal.Selected), "", "Plan " & payGal.Selected.Plan & Char(10) & "Monthly: " & If(payGal.Selected.Priced, "$" & Text(Round(payGal.Selected.Monthly, 2), "#,##0.00"), "price unknown") & Char(10) & "Extra hours: " & Text(Round(payGal.Selected.Over, 1)) & " h at $" & Text(payGal.Selected.Rate) & "/h = $" & Text(Round(payGal.Selected.Extra, 2), "#,##0.00") & Char(10) & "Collected on day " & Coalesce(Text(payGal.Selected.Day), "not set") & ". A $99 late fee applies after the due date.")
+                                      =If(IsBlank(payGal.Selected), "", "Plan " & payGal.Selected.Plan & Char(10) & "Monthly: " & If(payGal.Selected.Priced, "$" & Text(Round(payGal.Selected.Monthly, 2), "#,##0.00"), "price unknown") & Char(10) & "Additional hours: " & Text(Round(payGal.Selected.Over, 1)) & " h at $" & Text(payGal.Selected.Rate) & "/h = $" & Text(Round(payGal.Selected.Extra, 2), "#,##0.00") & Char(10) & "Collected on day " & Coalesce(Text(payGal.Selected.Day), "not set") & ". A $99 late fee applies after the due date.")
                                     Size: =11
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)

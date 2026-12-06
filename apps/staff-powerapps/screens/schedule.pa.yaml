@@ -1086,7 +1086,7 @@
                               - schDayView:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: =If(App.Width < 600, "By equipment", "Day by equipment")
+                                    Text: =If(App.Width < 600, "By Equipment", "Day by Equipment")
                                     OnSelect: =Set(varScheduleWeek, false); Set(varSchedMonth, false)
                                     Size: =10.5
                                     Font: =Font.'Segoe UI'
@@ -1116,7 +1116,7 @@
                               - schWeekView:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: =If(App.Width < 600, "7 days", "7-day overview")
+                                    Text: =If(App.Width < 600, "7 Days", "7-Day Overview")
                                     OnSelect: =Set(varScheduleWeek, true); Set(varSchedMonth, false)
                                     Size: =10.5
                                     Font: =Font.'Segoe UI'
@@ -1492,13 +1492,13 @@
                             Properties:
                               Items: |-
                                 =SortByColumns(Filter(With({s: With({tLocal: Coalesce(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), e: With({tLocal: Coalesce(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal)))}, Filter(AvenueBookings, FacilityId = "flavors-hyattsville", Status.Value = "Approved", StartUtc < e, EndUtc > s)) As b, b.Space.Value = "Whole facility" || CountRows(Filter(Split(b.EquipmentIds, ";"), Trim(Value) = schUnits.Selected.Id)) > 0), "StartUtc", SortOrder.Ascending)
-                              TemplateSize: =104
+                              TemplateSize: =120
                               Fill: =RGBA(0,0,0,0)
                               BorderThickness: =0
                               TemplatePadding: =0
                               ShowScrollbar: =false
                               TemplateFill: =RGBA(0,0,0,0)
-                              Height: =CountRows(Self.AllItems) * (104)
+                              Height: =CountRows(Self.AllItems) * (120)
                               FillPortions: =0
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
@@ -1589,9 +1589,29 @@
                               - schStatus:
                                   Control: Label
                                   Properties:
-                                    Text: =If(Now() < ThisItem.StartUtc, "Upcoming", If(Now() < Coalesce(ThisItem.ActualEndUtc, ThisItem.EndUtc), "In progress", "Finished")) & " · " & ThisItem.Space.Value & If(IsBlank(ThisItem.CancelRequestedAt), "", " · cancel requested") & If(ThisItem.ExtensionDecision = "Pending", " · extra time requested", "")
+                                    Text: =If(Now() < ThisItem.StartUtc, "Upcoming", If(Now() < Coalesce(ThisItem.ActualEndUtc, ThisItem.EndUtc), "In progress", "Finished")) & " · " & ThisItem.Space.Value & If(IsBlank(ThisItem.CancelRequestedAt), "", " · cancel requested") & If(ThisItem.ExtensionDecision = "Pending", " · additional hours requested", "")
                                     X: =12
                                     Y: =76
+                                    Width: =Parent.TemplateWidth - 12 - 12
+                                    Height: =18
+                                    Size: =9.5
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(91,99,112,1)
+                                    Wrap: =false
+                                    FontWeight: =FontWeight.Normal
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    OnSelect: =Select(Parent)
+                              - schType:
+                                  Control: Label
+                                  Properties:
+                                    Text: |-
+                                      =If(IsBlank(ThisItem.ReservationType.Value), "", "Type: " & ThisItem.ReservationType.Value)
+                                    X: =12
+                                    Y: =94
                                     Width: =Parent.TemplateWidth - 12 - 12
                                     Height: =18
                                     Size: =9.5
@@ -1737,7 +1757,7 @@
                         - schWeekHead:
                             Control: Label
                             Properties:
-                              Text: ="The week at a glance"
+                              Text: ="The Week at a Glance"
                               Size: =12
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(31,31,31,1)
@@ -2879,7 +2899,7 @@
                               - schMonthHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Shared calendar"
+                                    Text: ="Shared Calendar"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)

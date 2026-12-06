@@ -402,7 +402,7 @@
             - morHead:
                 Control: Label
                 Properties:
-                  Text: ="More features and administration"
+                  Text: ="More Features and Administration"
                   Size: =15
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(15,76,92,1)
@@ -1496,7 +1496,7 @@
                                     - morTitle9:
                                         Control: Label
                                         Properties:
-                                          Text: ="10. Member admin"
+                                          Text: ="10. Member Admin"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -1604,7 +1604,7 @@
                                     - morTitle10:
                                         Control: Label
                                         Properties:
-                                          Text: ="11. Data admin"
+                                          Text: ="11. Data Admin"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -1712,7 +1712,7 @@
                                     - morTitle11:
                                         Control: Label
                                         Properties:
-                                          Text: ="12. KOS daily operations"
+                                          Text: ="12. KOS Daily Operations"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -1820,7 +1820,7 @@
                                     - morTitle12:
                                         Control: Label
                                         Properties:
-                                          Text: ="13. Food compliance"
+                                          Text: ="13. Food Compliance"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -1928,7 +1928,7 @@
                                     - morTitle13:
                                         Control: Label
                                         Properties:
-                                          Text: ="14. Member sessions"
+                                          Text: ="14. Member Sessions"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -2036,7 +2036,7 @@
                                     - morTitle14:
                                         Control: Label
                                         Properties:
-                                          Text: ="15. Event checklists"
+                                          Text: ="15. Event Checklists"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -2144,7 +2144,7 @@
                                     - morTitle15:
                                         Control: Label
                                         Properties:
-                                          Text: ="16. Onboarding documents"
+                                          Text: ="16. Onboarding Documents"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -2253,7 +2253,7 @@
                                     - morTitle16:
                                         Control: Label
                                         Properties:
-                                          Text: ="17. HACCP answers"
+                                          Text: ="17. HACCP Answers"
                                           Size: =11
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)

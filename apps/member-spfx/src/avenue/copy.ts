@@ -146,3 +146,37 @@ export function lengthText(f: IFacility, minutes: number): string {
   if (set(f.maxBookingMinutes) && minutes > f.maxBookingMinutes) { return `Make it at most ${minutesText(f.maxBookingMinutes)} long, or send two requests.`; }
   return '';
 }
+
+// ---- Storage Notice on the reservation form (client, 5 Dec 2026, Part 2 sec. 2.5): VERBATIM, do not edit the wording. ----
+export interface INoticeBlock { heading: string; lines: string[]; bullets?: string[]; after?: string[] }
+export const STORAGE_NOTICE_TITLE: string = 'Storage Requirements';
+export const STORAGE_NOTICE: INoticeBlock[] = [
+  {
+    heading: 'Complimentary Storage',
+    lines: ['Two designated Member Refrigerators are available for complimentary storage, subject to availability.', 'Each company is allotted:'],
+    bullets: [
+      'One (1) full Member Refrigerator during its scheduled reservation.',
+      'One (1) full Member Refrigerator for a single overnight storage period immediately following its reservation.'
+    ],
+    after: [
+      'Members may utilize both Member Refrigerators provided there are no other company reservations or existing storage allocations requiring their use during the requested period. Members are responsible for reviewing the reservation calendar before utilizing both refrigerators.',
+      'All complimentary overnight storage must be declared during checkout through Avenue, including the refrigerator(s) utilized, so the Flavors Team can properly coordinate storage availability and upcoming reservations.'
+    ]
+  },
+  {
+    heading: 'Advance & Extended Storage',
+    lines: [
+      'Food, ingredients, products and supplies delivered or brought to the facility in advance of your scheduled reservation date require an active paid storage allocation.',
+      'Storage extending beyond one (1) complimentary overnight period also requires a paid storage allocation.',
+      'Daily, weekly and monthly cold, freezer and dry storage options are available through Paid Add-Ons.'
+    ]
+  },
+  { heading: 'Unauthorized Storage', lines: ['Unoccupied storage space does not authorize complimentary use outside your designated reservation and overnight storage periods.'] }
+];
+/** The second notice, on the Paid Add-Ons step. */
+export const ADD_ONS_STORAGE_NOTICE: INoticeBlock = {
+  heading: 'Unauthorized Storage',
+  lines: ['Items may not be delivered, dropped off or stored outside authorized reservation or storage periods without an active paid storage allocation.']
+};
+/** Included Amenities (sec. 2.4). */
+export const MEMBER_REFRIGERATOR: { title: string; detail: string; tag: string } = { title: 'Member Refrigerator', detail: 'One full refrigerator per company, subject to availability.', tag: 'Included' };

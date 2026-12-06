@@ -102,7 +102,7 @@
             - bTitle:
                 Control: Label
                 Properties:
-                  Text: ="Reserve on behalf of a member"
+                  Text: ="Reserve on Behalf of a Member"
                   Size: =13
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(255,255,255,1)
@@ -844,7 +844,7 @@
                               - bFormHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Reservation details"
+                                    Text: ="Reservation Details"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -1082,7 +1082,7 @@
                                     - bDateLbl:
                                         Control: Label
                                         Properties:
-                                          Text: ="Date, from, to (HH:MM, this device's time zone)"
+                                          Text: ="Date, From, to (HH:MM, This Device's Time Zone)"
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -1287,7 +1287,7 @@
                                     - bPeopleLbl:
                                         Control: Label
                                         Properties:
-                                          Text: ="Number of people"
+                                          Text: ="Number of People"
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -1355,7 +1355,7 @@
                                     - bNoteLbl:
                                         Control: Label
                                         Properties:
-                                          Text: ="Note to the member (optional)"
+                                          Text: ="Note to the Member (Optional)"
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -1441,7 +1441,7 @@
                               - bCheckHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Availability and checks"
+                                    Text: ="Availability and Checks"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -1675,7 +1675,7 @@
                               - bRefresh:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Refresh result"
+                                    Text: ="Refresh Result"
                                     OnSelect: =Refresh(AvenueBookingRequests); Refresh(AvenueBookings)
                                     Size: =10.5
                                     Font: =Font.'Segoe UI'

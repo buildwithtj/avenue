@@ -298,7 +298,8 @@ describe('stylesheet rules', () => {
   it('1.17.29 one date picker at every size: Book uses the straight DateStrip on phone too, never the curved wheel', () => {
     const book: string = fs.readFileSync(dir + 'BookFlow.tsx', 'utf8');
     expect(book).not.toMatch(/<DateArc\b/);
-    expect(book).toMatch(/<DateStrip [^>]*hideHead=\{size === 'phone'\}/);
+    // Part 2 (5 Dec 2026): the form's own month row (month arrows, calendar) is the strip's head at every size.
+    expect(book).toMatch(/<DateStrip [^\n]*hideHead \/>/);   // [^\n]: the props hold arrow functions, so [^>] would stop early
     expect(sheets[0].css).toMatch(/\[data-size='phone'\] \.bkSide \.bkDateHead \.bkLabel \{ margin: 0; \}/);
   });
   it('1.17.34 footer: one Avenue logo in the brand column, no Flavors logo, nothing Avenue in the bottom row, no More links pill, every link a known tab, no "booking"', () => {

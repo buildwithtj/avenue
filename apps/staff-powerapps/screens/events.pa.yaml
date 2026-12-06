@@ -593,7 +593,7 @@
                   - evHead:
                       Control: Label
                       Properties:
-                        Text: ="Event requests"
+                        Text: ="Event Requests"
                         Size: =21
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(15,76,92,1)
@@ -1287,7 +1287,7 @@
                         - evApprove:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Approve and request invoices"
+                              Text: ="Approve and Request Invoices"
                               OnSelect: |-
                                 =With({c: LookUp(AvenueEventCases, CaseId = evGal.Selected.CaseId), rid: "event-" & Text(GUID())}, IfError(Patch(AvenueEventCases, c, {Status: {Value: "Approved"}, QuoteCents: Round(Value(evQuote.Text) * 100, 0), DecidedBy: User().Email, DecidedAt: Now()}); Patch(AvenueHostRequests, Defaults(AvenueHostRequests), {Title: "EventInvoice", FacilityId: "flavors-hyattsville", RequestId: rid, Kind: {Value: "EventInvoice"}, Payload: "{""memberEmail"":""" & Lower(c.MemberId) & """,""packageName"":""" & c.Package.Value & """,""eventDate"":""" & With({tLocal: c.EventDate}, If(IsBlank(tLocal), "", Text(tLocal, "yyyy-mm-dd"))) & """,""member"":true}"}); Set(varEvReq, rid); Notify("Approved. The invoice request went to the server: press Check again for its result.", NotificationType.Success), Notify("Could not approve or send the invoice request.", NotificationType.Error)))
                               Size: =10.5
@@ -1339,7 +1339,7 @@
                               - evInvoiced:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Mark invoiced"
+                                    Text: ="Mark Invoiced"
                                     OnSelect: |-
                                       =IfError(Patch(AvenueEventCases, LookUp(AvenueEventCases, CaseId = evGal.Selected.CaseId), {Status: {Value: "Invoiced"}}); Notify("Marked invoiced.", NotificationType.Success), Notify("Could not save.", NotificationType.Error))
                                     Size: =10.5
@@ -1404,7 +1404,7 @@
                               - evCheck:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Check again"
+                                    Text: ="Check Again"
                                     OnSelect: =Refresh(AvenueHostRequests); Refresh(AvenueEventCases)
                                     Size: =10.5
                                     Font: =Font.'Segoe UI'
@@ -1493,7 +1493,7 @@
                               - evSaveQuote:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Save quote"
+                                    Text: ="Save Quote"
                                     OnSelect: |-
                                       =IfError(Patch(AvenueEventCases, LookUp(AvenueEventCases, CaseId = evGal.Selected.CaseId), {QuoteCents: Round(Value(evQuote.Text) * 100, 0), Notes: Trim(Coalesce(evGal.Selected.Notes, "") & Char(10) & "Quote changed to $" & Text(Value(evQuote.Text), "0.00") & " by " & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))))}); Notify("Quote saved. Invoices already requested keep the sheet price.", NotificationType.Success), Notify("Could not save.", NotificationType.Error))
                                     Size: =10.5
@@ -1526,7 +1526,7 @@
                               - evReopen:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Re-open (back to Requested)"
+                                    Text: ="Re-open (Back to Requested)"
                                     OnSelect: |-
                                       =If(IsBlank(Trim(evReason.Text)), Notify("Write why in the reason box first.", NotificationType.Warning), IfError(Patch(AvenueEventCases, LookUp(AvenueEventCases, CaseId = evGal.Selected.CaseId), {Status: {Value: "Requested"}, Notes: Trim(Coalesce(evGal.Selected.Notes, "") & Char(10) & "Re-opened: " & Trim(evReason.Text) & " by " & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))))}); Reset(evReason); Notify(If(evGal.Selected.Status.Value = "Approved", "Re-opened. If invoices were already created, the owner voids them in Stripe (test mode).", "Re-opened."), NotificationType.Success), Notify("Could not save.", NotificationType.Error)))
                                     Size: =10.5

@@ -6,18 +6,21 @@ import { facilityDayLabel } from '../../../avenue/home';
 import type { AvenueReadSource } from '../../../avenue/readSource';
 import { equipmentChips } from '../../../avenue/ui-helpers';
 import { useCalendarDay } from './ui';
+import { calendarWho } from '../../../avenue/calendarPrivacy';
 import { Skeleton } from './Loaders';
 import { useSize } from './motion';
 import { Sheet } from './Sheet';
 import { MakeReservation } from './MakeReservation';
 
-export interface IMonthCalendarProps { source: AvenueReadSource; facility: IFacility; resources: IResource[]; initialDay?: string; onBook?: (day: string, startMin?: number) => void }
+export interface IMonthCalendarProps { source: AvenueReadSource; facility: IFacility; resources: IResource[]; initialDay?: string; onBook?: (day: string, startMin?: number) => void;
+  /** The member's own request ids: their entries show the company name (Q-P10, calendarPrivacy.ts). */
+  ownIds?: string[] }
 
 const WEEK: string[] = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const dow = (ymd: string): number => new Date(`${ymd}T12:00:00Z`).getUTCDay();
 const fmt = (ymd: string, o: Intl.DateTimeFormatOptions): string => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...o }).format(new Date(`${ymd}T12:00:00Z`));
 
-/** The shared facility calendar as a month grid: who has what and when (member display name only). Pick a day to read it in full. */
+/** The shared facility calendar as a month grid: who has what and when (company names per calendarPrivacy.ts, Q-P10). Pick a day to read it in full. */
 export default function MonthCalendar(props: IMonthCalendarProps): React.ReactElement {
   const { source, facility, resources } = props;
   const tz: string = displayTimeZone(facility);
@@ -47,8 +50,8 @@ export default function MonthCalendar(props: IMonthCalendarProps): React.ReactEl
         {picked.entries.map(e => (
           <li key={e.bookingId}>
             <b>{localTime(e.startUtc, tz)} - {localTime(e.endUtc, tz)}</b>
-            <strong>{e.memberName}</strong>
-            <span>{equipmentChips(e.space || '', e.equipmentIds, resources).join(', ') || 'Reservation'}</span>
+            <strong>{calendarWho(e, props.ownIds || [])}</strong>
+            <span>{[e.reservationType, equipmentChips(e.space || '', e.equipmentIds, resources).join(', ')].filter(Boolean).join(' · ') || 'Reservation'}</span>
           </li>
         ))}
       </ul>}

@@ -6,6 +6,28 @@
 import re, os, json
 from release import *
 import responsive
+
+# Title Case for staff-visible headings, tab labels and buttons (client Part 2, 5 Dec 2026): first letter of every major word is a capital.
+# Only capitalises, never lowercases; formulas, ids, abbreviations and tokens that start with a digit or symbol are left alone.
+TC_SMALL = {'a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'in', 'of', 'on', 'or', 'per', 'the', 'to', 'vs'}
+TC_TERMS = [('Plan hours', 'Membership Hours'), ('Extra time', 'Additional Hours'), ('Extra hours', 'Additional Hours'), ('Review request', 'Review Reservation'),
+            ('Booked equipment', 'Reserved Resources'), ('Booking history', 'Reservation History'), ('Cancel booking', 'Cancel Reservation')]
+def tc(s):
+    if re.search(r'[&{}"]', s) or s.startswith(('If(', 'Switch(')): return s
+    for a, b in TC_TERMS: s = re.sub(a, b, s, flags=re.I)
+    out = []
+    for i, w in enumerate(s.split(' ')):
+        m = re.match(r'^([^A-Za-z0-9]*)([a-z])(.*)$', w)
+        if m and (i == 0 or out[-1].endswith(':') or m.group(2) + m.group(3) not in TC_SMALL) and not re.match(r'^(e\.g\.|i\.e\.|etc)', m.group(2) + m.group(3)):
+            w = m.group(1) + m.group(2).upper() + m.group(3)
+        out.append(w)
+    return ' '.join(out)
+def tc_head(q):
+    """Title Case a quoted literal heading (`"Text"`); sentences (end punctuation, long) and formulas pass through."""
+    if not (q.startswith('"') and q.endswith('"') and q.count('"') == 2): return q
+    t = q[1:-1]
+    if len(t.split()) > 12 or re.search(r'[.?!:,;]$', t): return q
+    return '"' + tc(t) + '"'
 FAC = '"flavors-hyattsville"'
 S_FAC = 'LookUp(AvenueFacilities, FacilityId = ' + FAC + ')'
 
@@ -90,13 +112,14 @@ def ctl(name, control, props, variant=None, children=None, indent=0):
     return '\n'.join(out)
 
 def label(name, text, x, y, w, h, **extra):
+    if 'Bold' in str(extra.get('FontWeight', '')) or extra.get('Size', 0) >= 12: text = tc_head(text)
     p = {'Text': text, 'X': x, 'Y': y, 'Width': w, 'Height': h, 'Color': TEXT}; p.update(extra)
     return ctl(name, 'Label', p)
 
 _RAD = {'RadiusTopLeft': 8, 'RadiusTopRight': 8, 'RadiusBottomLeft': 8, 'RadiusBottomRight': 8}
 def button(name, text, x, y, w, h, onselect, **extra):
     """Primary (citrus) action button. Pass Fill/Color overrides for other roles; see button2 for the quiet variant."""
-    p = {'Text': f'"{text}"', 'X': x, 'Y': y, 'Width': w, 'Height': h, 'OnSelect': onselect, 'Fill': CITRUS, 'Color': TEXT, 'HoverFill': CITRUS_DK, 'HoverColor': TEXT,
+    p = {'Text': f'"{tc(text)}"', 'X': x, 'Y': y, 'Width': w, 'Height': h, 'OnSelect': onselect, 'Fill': CITRUS, 'Color': TEXT, 'HoverFill': CITRUS_DK, 'HoverColor': TEXT,
          'PressedFill': CITRUS_DK, 'DisabledFill': BORDER, 'DisabledColor': SUBTLE, 'BorderThickness': 0, 'Size': 12, 'FontWeight': SEMI}
     p.update(_RAD); p.update(extra)
     return ctl(name, 'Classic/Button', p)
@@ -118,7 +141,7 @@ def panel(name, x, y, w, h, fill=GLASS, radius=14, **extra):
 
 def head(name, text, x, y, w, size=16, **extra):
     p = {'Size': size, 'FontWeight': 'FontWeight.Bold', 'Color': INK}; p.update(extra)
-    return label(name, text, x, y, w, size + 14, **p)
+    return label(name, tc_head(text), x, y, w, size + 14, **p)
 
 def hint(name, text, x, y, w, h=24, **extra):
     p = {'Size': 11, 'Color': SUBTLE}; p.update(extra)
@@ -487,6 +510,7 @@ def card(name, kids, **kw):
 
 def txt(name, text, pt=PT['body'], bold=False, color=TEXT, one_line=False, align=None, onselect=None, **place):
     """Label. Wraps and grows (AutoHeight) unless one_line: then Wrap off and the height of one measured line."""
+    if bold or pt >= PT['h3']: text = tc_head(text)
     p = {'Text': text, 'Size': pt, 'Font': V2_FONT, 'Color': color, 'FontWeight': 'FontWeight.Semibold' if bold else 'FontWeight.Normal',
          'PaddingTop': 0, 'PaddingBottom': 0, 'PaddingLeft': 0, 'PaddingRight': 0, 'VerticalAlign': 'VerticalAlign.Middle'}
     if one_line: p.update(Wrap='false', Height=lh(pt))
@@ -507,6 +531,8 @@ def btn(name, text, onselect, kind='pri', label=None, h=40, style=None, **place)
            'out': dict(Fill=SURFACE, Color=INK, HoverFill=PAGE, PressedFill=MUTEDTINT, BorderColor=_c('D5DCE0'), BorderThickness=1),
            'bad': dict(Fill=SURFACE, Color=BAD, HoverFill=BADTINT, PressedFill=BADTINT, BorderColor=BAD, BorderThickness=1),
            'nav': dict(Fill=CLEAR, Color='RGBA(255,255,255,0.8)', HoverFill='RGBA(255,255,255,0.12)', PressedFill='RGBA(255,255,255,0.2)', BorderThickness=0)}[kind]
+    if not text.startswith(('If(', 'Switch(')): text = tc(text)
+    label = tc(label) if label else label
     longest = label or text
     p = {'Text': text if text.startswith(('If(', 'Switch(')) else f'"{text}"', 'OnSelect': onselect, 'Size': PT['btn'], 'Font': V2_FONT, 'FontWeight': SEMI,
          'DisabledFill': MUTEDTINT, 'DisabledColor': MUTED, 'DisabledBorderColor': MUTEDTINT, 'HoverColor': sty['Color'],
@@ -637,7 +663,7 @@ def confirm_strip(cn, text, yes_text, yes, no, vis):
     inner = rowcol(cn + 'In', [icirc(cn + 'Ic', 'warning', 'wait', size=32, fill=SURFACE, ain='Start', vis=NP),
                                txt(cn + 'Tx', text, pt=PT['small'], bold=True, color=WAIT, fp=f'If({NP}, 1, 0)'),
                                box(cn + 'Bt', [pbtn(cn + 'No', 'Cancel', no, kind='out', fp=f'If({PHONE}, 1, 0)'),
-                                               pbtn(cn + 'Yes', 'If(varSwTo, "Yes, turn on", "Yes, turn off")', yes, label=yes_text, fp=f'If({PHONE}, 1, 0)')],
+                                               pbtn(cn + 'Yes', 'If(varSwTo, "Yes, Turn On", "Yes, Turn Off")', yes, label=yes_text, fp=f'If({PHONE}, 1, 0)')],
                                    d='h', gap=8, justify='End', w=bw)],
                    row_if=NP, gap=12, pad=16, fill=WAITTINT, r=12)
     return box(cn + 'W', [inner], pad=(0, 12, 12, 12), vis=vis)
@@ -647,6 +673,7 @@ def sec_tabs(name, items, var, cur, narrow, reset):
     """Section list: a column of buttons on desktop (selected = teal tint), a tab row with a gold underline below `narrow`. Choosing a section cancels an open confirm (fail closed)."""
     tabs = []
     for i, (text, key) in enumerate(items):
+        text = tc(text)
         on_ = f'{cur} = "{key}"'
         bw = tpx(text, PT['btn'], True) + 16
         b = btn(f'{name}B{i}', text, f'{reset}; Set({var}, "{key}")', kind='nav', h=41,
@@ -739,7 +766,7 @@ def shell_v2(px, screen, title, body, right=None, tab_count=None):
     tabs = []
     for i, (text, scr) in enumerate(items):
         on_ = scr == screen
-        b = btn(f'{px}Tab{_lblname(text)}', text, f'Navigate({scr})', kind='nav', h=41,
+        b = btn(f'{px}Tab{_lblname(text)}', tc(text), f'Navigate({scr})', kind='nav', h=41,
                 style=dict(Fill=CLEAR, HoverFill=PAGE, PressedFill=MUTEDTINT, Color=INK if on_ else SUBTLE, HoverColor=INK,
                            FontWeight='FontWeight.Semibold' if on_ else 'FontWeight.Normal', RadiusTopLeft=0, RadiusTopRight=0, RadiusBottomLeft=0, RadiusBottomRight=0))
         b.props['Width'] = tpx(text, PT['btn'], True) + 8
@@ -828,7 +855,7 @@ ATT = [  # caption, sub-line, count formula, target screen number, icon, tone
     ('Applicants waiting', 'Onboarding or invite', 'CountRows(Filter(AvenueApplicants, FacilityId = ' + FAC + ', Stage.Value = "Onboarding" || Stage.Value = "InviteNeeded"))', 16, 'person_add', 'wait'),
     ('Invoices overdue', 'Past the due date', 'CountRows(Filter(AvenueInvoices, FacilityId = ' + FAC + ', Status.Value = "open", DueDate < Today()))', 13, 'receipt_money', 'bad'),
     ('Staff alert e-mail not set', 'Settings › E-mail', 'If(IsBlank(' + S_FAC + '.StaffAlertEmail), 1, 0)', 10, 'mail_warning', 'wait')]
-ATT_COLLECT = 'ClearCollect(colAtt, ' + ', '.join('{Cap: "' + c + '", Sub: "' + s + '", N: ' + n + ', T: ' + str(t) + ', Ic: "' + ic + '", Tone: "' + tn + '"}' for c, s, n, t, ic, tn in ATT) + ')'
+ATT_COLLECT = 'ClearCollect(colAtt, ' + ', '.join('{Cap: "' + tc(c) + '", Sub: "' + s + '", N: ' + n + ', T: ' + str(t) + ', Ic: "' + ic + '", Tone: "' + tn + '"}' for c, s, n, t, ic, tn in ATT) + ')'
 ATT_GO = 'Switch(ThisItem.T, ' + ', '.join(f'{t}, Navigate(Screen{t})' for t in sorted({a[3] for a in ATT})) + ')'
 D_REFRESH = ('Refresh(AvenueBookings); Refresh(AvenueHoursLedger); Refresh(AvenueMemberDocuments); Refresh(AvenueCheckIns); Refresh(AvenueMembers); Refresh(AvenueFacilities); '
              'Refresh(AvenuePlans); Refresh(AvenueApplicants); Refresh(AvenueInvoices); Refresh(AvenueComplianceCases); ' + ATT_COLLECT + '; Set(varRefreshed, Now())')
@@ -836,10 +863,10 @@ ATT_ICON = ('Switch(ThisItem.Ic, ' + ', '.join(f'"{a}", If(ThisItem.Tone = "bad"
 ATT_FILL = f'If(ThisItem.Tone = "bad", {BADTINT}, {WAITTINT})'
 
 KP = [  # caption (wide), caption (phone), value, target, icon, tone, value colour rule
-    ('"Waiting for approval"', '"Waiting"', kpis[0][1], 'Screen1', 'hourglass_half', 'wait', None),
+    ('"Waiting for Approval"', '"Waiting"', kpis[0][1], 'Screen1', 'hourglass_half', 'wait', None),
     ('"Conflicts"', '"Conflicts"', kpis[1][1], 'Screen1', 'warning', None, 'conf'),
-    ('"Starting in 2 hours"', '"Starting in 2 h"', kpis[2][1], 'Screen19', 'calendar_clock', 'teal', None),
-    ('"Ending in " & ' + ENDM + ' & " min"', '"Ending soon"', kpis[3][1], 'Screen2', 'clock', 'teal', None)]
+    ('"Starting in 2 Hours"', '"Starting in 2 h"', kpis[2][1], 'Screen19', 'calendar_clock', 'teal', None),
+    ('"Ending in " & ' + ENDM + ' & " min"', '"Ending Soon"', kpis[3][1], 'Screen2', 'clock', 'teal', None)]
 KW = f'If({PHONE}, 150, 240)'
 KPER = f'If(dKpis.Width >= 4 * {KW} + 3 * 16, 4, dKpis.Width >= 2 * {KW} + 16, 2, 1)'        # cards per line: 4, 2 or 1 (never 3 + 1)
 KMIN = f'RoundDown((dKpis.Width - ({KPER} - 1) * 16) / {KPER}, 0) - 1'
@@ -954,7 +981,7 @@ ik = [
     ('Reservations this month', 'CountRows(' + MONTH_APPROVED + ')', 'approved, facility month'),
     ('Hours used this month', f'Text(Round({monthHours}, 1)) & " h"', 'all members'),
     ('Plan hours available', 'Text(' + PLAN_H + ') & " h"', 'active members, per month'),
-    ('Utilisation', 'With({ph: ' + PLAN_H + '}, If(ph = 0, "n/a", Text(Round(100 * ' + monthHours + ' / ph, 0)) & "%"))', 'hours used / plan hours'),
+    ('Utilisation', 'With({ph: ' + PLAN_H + '}, If(ph = 0, "n/a", Text(Round(100 * ' + monthHours + ' / ph, 0)) & "%"))', 'hours used / membership hours'),
     ('Active members', 'CountRows(' + ACTIVE_M + ')', 'on a plan today'),
     # Numerator = active members with a ledger row this facility month (same set as the denominator; e-mails compared lower-cased).
     ('Members who reserved', 'With({p: ' + EPERIOD + '}, With({ids: ForAll(Distinct(Filter(AvenueHoursLedger, Period = p), Lower(MemberId)), Value)}, Text(CountRows(Filter(' + ACTIVE_M + ' As m, Lower(m.MemberId) in ids))) & " of " & Text(CountRows(' + ACTIVE_M + '))))', 'active members, this month'),
@@ -1035,7 +1062,7 @@ parts.append(label('cDocHelp', '"Something wrong with this document? Open the Ca
 # ----- Tab 2: cases (member flags and staff holds) -----
 _VIS = CC_VIS
 CASE_SORT = 'Sort(Filter(AvenueComplianceCases, FacilityId = ' + FAC + '), If(Status.Value = "Open", 0, If(Status.Value = "Hold", 1, If(Status.Value = "More information", 2, 3))), SortOrder.Ascending)'
-parts.append(label('cCaseHead', '"Compliance cases (open first) · " & CountRows(Filter(AvenueComplianceCases, FacilityId = ' + FAC + ', Active = true)) & " reservation hold(s) active"', 20, 104, 640, 30, FontWeight='FontWeight.Semibold'))
+parts.append(label('cCaseHead', '"Compliance Cases (Open First) · " & CountRows(Filter(AvenueComplianceCases, FacilityId = ' + FAC + ', Active = true)) & " reservation hold(s) active"', 20, 104, 640, 30, FontWeight='FontWeight.Semibold'))
 parts.append(gallery('cCases', CASE_SORT, 20, 138, 640, 586, 70, [
     child('cCaseTitle', 'ThisItem.DocType.Value & " · " & ThisItem.MemberId', 8, 4, 600, 28, FontWeight='FontWeight.Semibold'),
     child('cCaseMeta', 'ThisItem.Status.Value & If(ThisItem.Active, " · RESERVATION HOLD", "") & " · " & Text(ThisItem.Created, "d mmm, h:mm AM/PM")', 8, 34, 600, 26,
@@ -1083,7 +1110,7 @@ _DY = cy('Screen5') - 60
 parts.append(label('kRecentHead', '"Recent checklists (failed in red)"', 20, 60, 640, 30, FontWeight='FontWeight.Semibold'))
 parts.append(gallery('kRecent', 'SortByColumns(Filter(AvenueCheckIns, FacilityId = ' + FAC + '), "SubmittedAt", SortOrder.Descending)', 20, 95, 640, 330, 64, [
     child('kRecTitle', 'ThisItem.Kind.Value & " · " & ThisItem.MemberId', 8, 4, 600, 28, FontWeight='FontWeight.Semibold', Color='If(ThisItem.AllPassed, RGBA(36,36,36,1), RGBA(164,38,44,1))'),
-    child('kRecMeta', 'Text(ThisItem.SubmittedAt, "ddd d mmm, h:mm AM/PM") & " · reservation " & ThisItem.BookingId & If(ThisItem.AllPassed, "", If(IsBlank(ThisItem.ResolvedAt), " · FAILED", " · failed, resolved"))', 8, 32, 600, 24, Size=12, Color='RGBA(96,94,92,1)')]))
+    child('kRecMeta', 'Text(ThisItem.SubmittedAt, "ddd d mmm, h:mm AM/PM") & " · reservation " & ThisItem.BookingId & If(ThisItem.AllPassed, "", If(IsBlank(ThisItem.ResolvedAt), " · FAILED", " · failed, resolved")) & If(IsBlank(ThisItem.PhotoCount), "", " · Photos " & ThisItem.PhotoCount)', 8, 32, 600, 24, Size=12, Color='RGBA(96,94,92,1)')]))
 parts.append(label('kAnsHead', 'If(IsBlank(kRecent.Selected), "Select a checklist to see the answers", "Answers")', 690, 60, 640, 30, FontWeight='FontWeight.Semibold'))
 parts.append(label('kAnswers', 'If(IsBlank(kRecent.Selected), "", IfError(Concat(Table(ParseJSON(kRecent.Selected.Answers)), Text(ThisRecord.Value.q) & "  →  " & Text(ThisRecord.Value.a), Char(10)), kRecent.Selected.Answers))',
                    690, 95, 640, 150, VerticalAlign='VerticalAlign.Top'))
@@ -1337,7 +1364,7 @@ _SF = S_FAC
 STRIPE_ACCT_STATE = ('If(IsBlank(' + _SF + '.StripeAccountId), "Not connected yet", !Coalesce(' + _SF + '.StripeChargesEnabled, false), "Details needed: " & Coalesce(' + _SF + '.StripeStatusNote, "finish the Stripe setup"), '
                      '"Ready to receive payments" & If(Coalesce(' + _SF + '.StripePayoutsEnabled, false), "", ". Payouts not enabled yet")) & '
                      'If(IsBlank(' + _SF + '.StripeStatusAt), "", " · Checked " & ' + f_local(_SF + '.StripeStatusAt', 'd mmm yyyy h:mm AM/PM') + ')')
-STRIPE_ACCT_BTN = 'If(IsBlank(' + _SF + '.StripeAccountId), "Set up Stripe", !Coalesce(' + _SF + '.StripeChargesEnabled, false), "Continue Stripe setup", "Update Stripe details")'
+STRIPE_ACCT_BTN = 'If(IsBlank(' + _SF + '.StripeAccountId), "Set Up Stripe", !Coalesce(' + _SF + '.StripeChargesEnabled, false), "Continue Stripe Setup", "Update Stripe Details")'
 HR_STRIPE = 'LookUp(AvenueHostRequests, RequestId = varStripeReq)'
 def host_req(kind, pfx):
     """Staff host request (same pattern as the other staff kinds): one AvenueHostRequests item; the answer comes back in Outcome / Link."""
@@ -1348,7 +1375,7 @@ SW_GROUPS = [
         ('swPay', 'PaymentsRequired', 'Payments required', 'A new member must complete Stripe checkout before onboarding continues.', False, 'on'),
         ('swBill', 'StripeBillingOn', 'Stripe billing', 'Plans, invoices, checkout and payment actions run through Stripe (test mode until STR-06).', False, 'on'),
         ('swCoupon', 'DiscountCouponOn', '100% discount coupon', 'The server attaches the 100% coupon to everything it charges, so members pay $0.', False, 'both'),
-        ('swOver', 'OverageBillingOn', 'Bill extra hours', 'Extra hours are billed on the monthly invoice (when off they are only recorded).', False, 'on')]),
+        ('swOver', 'OverageBillingOn', 'Bill Additional Hours', 'Additional hours are billed on the monthly invoice (when off they are only recorded).', False, 'on')]),
     ('sGrMail', 'E-mail', [
         ('swMail', 'MemberEmailsOn', 'Member e-mails', 'Flows e-mail members: reservation decisions, 3-2-1 h reminders, missed check-in nudges and new notices.', True, 'both'),
         ('swRenew', 'RenewalRemindersOn', 'Document renewal reminders', 'A daily flow e-mails members whose documents are expiring or expired (also needs Member e-mails).', False, 'on'),
@@ -1364,7 +1391,7 @@ SW_ASK = {('PaymentsRequired', True): 'Turn ON Payments required? New members mu
           ('StripeBillingOn', True): 'Turn ON Stripe billing? Plans, invoices, checkout and overage billing will run through Stripe (test mode until STR-06) and the server may create Stripe objects.',
           ('DiscountCouponOn', True): 'Turn ON the 100% discount coupon? The server attaches it to everything it charges: members pay $0.',
           ('DiscountCouponOn', False): 'Turn OFF the 100% discount coupon? Members will be charged the plan price from the next charge on.',
-          ('OverageBillingOn', True): 'Turn ON Bill extra hours? Extra hours will be added to members\' monthly invoices.',
+          ('OverageBillingOn', True): 'Turn ON Bill Additional Hours? Additional hours will be added to members\' monthly invoices.',
           ('MemberEmailsOn', True): 'Turn ON Member e-mails? Flows will e-mail members again (reservation decisions, reminders, nudges, notices).',
           ('MemberEmailsOn', False): 'Turn OFF Member e-mails? Flows keep working but members get no reservation, reminder, nudge or notice e-mails.',
           ('RenewalRemindersOn', True): 'Turn ON Document renewal reminders? Members with expiring or expired documents will be e-mailed daily.',
@@ -1444,7 +1471,7 @@ stripe_blk = box('sStripeB', [
     txt('sStripeWhy', '"Stripe asks for the business and bank details on its own secure page. Avenue never sees them."', pt=PT['small'], color=SUBTLE)],
     d='v', gap=12, pad=PAD_ROW, vis=SV)
 pay_units = [sw_unit(*r) for r in rows]
-payments = card('sCardPay', with_rules('sCardPay', [card_head(gname, gtitle, spill('sPayTest', '"Stripe test mode (STR-06)"', 'wait', ['Stripe test mode (STR-06)']))] + pay_units + [stripe_blk]),
+payments = card('sCardPay', with_rules('sCardPay', [card_head(gname, gtitle, spill('sPayTest', '"Stripe Test Mode (STR-06)"', 'wait', ['Stripe Test Mode (STR-06)']))] + pay_units + [stripe_blk]),
                 d='v', vis=SEC + ' = "Payments"')
 
 # ---- E-mail: three switches, then the three e-mail fields (each with its own Save) ----
@@ -1746,8 +1773,8 @@ def vbtn(name, text, label, go, on_):
                 style=dict(Fill=f'If({on_}, {INK}, {SURFACE})', Color=f'If({on_}, RGBA(255,255,255,1), {INK})', HoverFill=f'If({on_}, {INK2}, {PAGE})', HoverColor=f'If({on_}, RGBA(255,255,255,1), {INK})',
                            PressedFill=INK2, BorderColor=f'If({on_}, {INK}, {_c("D5DCE0")})'))
 v_cal = vbtn('schMonthView', 'Calendar', 'Calendar', 'Set(varSchedMonth, true); Set(varScheduleWeek, false); ' + LOADM, MONTH)
-v_day = vbtn('schDayView', f'If({PHONE}, "By equipment", "Day by equipment")', 'Day by equipment', 'Set(varScheduleWeek, false); Set(varSchedMonth, false)', DV)
-v_week = vbtn('schWeekView', f'If({PHONE}, "7 days", "7-day overview")', '7-day overview', 'Set(varScheduleWeek, true); Set(varSchedMonth, false)', WV)
+v_day = vbtn('schDayView', f'If({PHONE}, "By Equipment", "Day by Equipment")', 'Day by Equipment', 'Set(varScheduleWeek, false); Set(varSchedMonth, false)', DV)
+v_week = vbtn('schWeekView', f'If({PHONE}, "7 Days", "7-Day Overview")', '7-Day Overview', 'Set(varScheduleWeek, true); Set(varSchedMonth, false)', WV)
 views = box('schViews', [v_cal, v_day, v_week], d='h', gap=8, w=sum(b.props['Width'] for b in (v_cal, v_day, v_week)) + 16)
 BARW = navt.props['Width'] + views.props['Width'] + 16
 bar = flat('schBar', [rowcol('schBarR', [navt, txt('schBarGap', '""', one_line=True, fp=f'If(schBarR.Width >= {BARW}, 1, 0)', vis=f'schBarR.Width >= {BARW}'), views], min_w=BARW, gap=16)])
@@ -1771,12 +1798,13 @@ book_card = flat('schBookCard', [
     box('schBookH', [txt('schBookHead', 'If(IsBlank(schUnits.Selected), "Select a unit", schUnits.Selected.Name)', pt=PT['h3'], bold=True),
                      txt('schBookSub', '"Approved reservations that day: when the member may come in, the reserved time, and the free clean-up window."', pt=PT['small'], color=SUBTLE)], d='v', gap=4, pad=(16, 12, 12, 12)),
     rule('schBookL'),
-    gal('schBookings', 'SortByColumns(' + SCH_ON_UNIT + ', "StartUtc", SortOrder.Ascending)', 104, [
+    gal('schBookings', 'SortByColumns(' + SCH_ON_UNIT + ', "StartUtc", SortOrder.Ascending)', 120, [
         gtxt('schWho', WHO, 12, 10, f'{TW} - 12 - 12 - 124 - 8', bold=True),
         gpill('schChip', STATUS_T, STATUS_TONE, ['Waiting', 'Approved', 'Declined', 'Cancelled'], f'{TW} - 12 - 124', 10),
         gtxt('schWhen', f_when('ThisItem.StartUtc', END_I) + ' & If(IsBlank(ThisItem.ActualEndUtc), "", " (departure corrected)")', 12, 34, f'{TW} - 12 - 12'),
         gtxt('schWin', 'Substitute(' + f_window('ThisItem.StartUtc', END_I, short=True) + ', " · ", "  ·  ")', 12, 56, f'{TW} - 12 - 12', pt=PT['small'], color=SUBTLE),
-        gtxt('schStatus', 'If(Now() < ThisItem.StartUtc, "Upcoming", If(Now() < ' + END_I + ', "In progress", "Finished")) & " · " & ThisItem.Space.Value & If(IsBlank(ThisItem.CancelRequestedAt), "", " · cancel requested") & If(ThisItem.ExtensionDecision = "Pending", " · extra time requested", "")', 12, 76, f'{TW} - 12 - 12', pt=PT['small'], color=SUBTLE)]),
+        gtxt('schStatus', 'If(Now() < ThisItem.StartUtc, "Upcoming", If(Now() < ' + END_I + ', "In progress", "Finished")) & " · " & ThisItem.Space.Value & If(IsBlank(ThisItem.CancelRequestedAt), "", " · cancel requested") & If(ThisItem.ExtensionDecision = "Pending", " · additional hours requested", "")', 12, 76, f'{TW} - 12 - 12', pt=PT['small'], color=SUBTLE),
+        gtxt('schType', 'If(IsBlank(ThisItem.ReservationType.Value), "", "Type: " & ThisItem.ReservationType.Value)', 12, 94, f'{TW} - 12 - 12', pt=PT['small'], color=SUBTLE)]),
     box('schEmptyB', [txt('schEmpty', 'If(!IsBlank(schUnits.Selected) && CountRows(schBookings.AllItems) = 0, "No approved reservations for this unit on this day.", "")', pt=PT['small'], color=SUBTLE)],
         d='v', pad=(12, 12, 4, 12), vis='!IsBlank(schUnits.Selected) && CountRows(schBookings.AllItems) = 0'),
     box('schNoteB', [txt('schNote', '"Whole-facility reservations show on every unit. Times are in ' + TZ_WORD + '. Pending requests are not shown here; they are on Requests."', pt=PT['small'], color=SUBTLE)], d='v', pad=(8, 12, 16, 12))],
@@ -1910,14 +1938,15 @@ q_list = card('rqList', [
                         d='h', justify='Center', items='Center', fill=SURFACE, border=True, r=20, w=40, h=40)],
         d='h', gap=12, pad=(12, 16, 12, 24)),
     rule('rqListL'),
-    gal('galQueue', 'SortByColumns(Filter(AvenueBookings, Status.Value = "Pending"), "StartUtc", SortOrder.Ascending)', 80, [
+    gal('galQueue', 'SortByColumns(Filter(AvenueBookings, Status.Value = "Pending"), "StartUtc", SortOrder.Ascending)', 96, [
         El('rqRowBar', 'Label', {'Text': '""', 'X': 0, 'Y': 0, 'Width': 4, 'Height': 'Parent.TemplateHeight', 'Fill': INK, 'Visible': f'ThisItem.IsSelected && !({RQ_ONE})'}),
         gtxt('lblRowMember', BIZ.format(m='ThisItem.MemberId'), 24, 12, f'{TW} - 24 - 16 - 124 - 12', bold=True),
         gpill('rqRowChip', 'If(IsBlank(ThisItem.CancelRequestedAt), "Waiting", "Withdraw asked")', 'If(IsBlank(ThisItem.CancelRequestedAt), "wait", "bad")', ['Waiting', 'Withdraw asked'],
               f'{TW} - 16 - Self.Width', 12),
         gtxt('lblRowWhen', nb(f_when('ThisItem.StartUtc', 'ThisItem.EndUtc')), 24, 34, f'{TW} - 24 - 16'),
         gtxt('lblRowWin', 'If(ThisItem.Space.Value = "Whole facility", "Whole kitchen", ThisItem.Space.Value) & If(ThisItem.Space.Value = "Dining", " · " & ThisItem.PeopleCount & " people", '
-             '" · " & CountRows(Filter(Split(ThisItem.EquipmentIds, ";"), !IsBlank(Trim(Value)))) & " items")', 24, 56, f'{TW} - 24 - 16', pt=PT['small'], color=SUBTLE)],
+             '" · " & CountRows(Filter(Split(ThisItem.EquipmentIds, ";"), !IsBlank(Trim(Value)))) & " items")', 24, 56, f'{TW} - 24 - 16', pt=PT['small'], color=SUBTLE),
+        gtxt('lblRowType', 'If(IsBlank(ThisItem.ReservationType.Value), "", "Type: " & ThisItem.ReservationType.Value)', 24, 74, f'{TW} - 24 - 16', pt=PT['small'], color=SUBTLE)],
         fill_sel=f'If(ThisItem.IsSelected && !({RQ_ONE}), {TEALSEL}, {CLEAR})', onselect='Set(varRqDetail, true)'),
     box('rqListF', [txt('rqListFT', f'If({N_WAIT} = 0, "Nothing is waiting for approval.", "That is everything waiting. New requests appear here within a minute.")', pt=PT['small'], color=SUBTLE)],
         d='v', pad=(12, 24, 16, 24))],
@@ -1934,7 +1963,8 @@ facts = box('rqFacts', [
     box('rqFa', [fact('rqF1', 'When · your time zone', when2(SEL + '.StartUtc', SEL + '.EndUtc')),
                  fact('rqF2', 'Entry and clean-up', win2(SEL + '.StartUtc', SEL + '.EndUtc'))], d='h', gap=24, items='Start', fp=f'If({FACTS_ROW}, 1, 0)'),
     box('rqFb', [fact('rqF3', 'Space', 'If(' + SEL + '.Space.Value = "Whole facility", "Whole kitchen", ' + SEL + '.Space.Value) & If(' + SEL + '.Space.Value = "Dining", " · " & ' + SEL + '.PeopleCount & " people", "")'),
-                 fact('rqF4', 'Length', 'Text(Round(DateDiff(' + SEL + '.StartUtc, ' + SEL + '.EndUtc, TimeUnit.Minutes) / 60, 1)) & " h"')], d='h', gap=24, items='Start', fp=f'If({FACTS_ROW}, 1, 0)')],
+                 fact('rqF4', 'Length', 'Text(Round(DateDiff(' + SEL + '.StartUtc, ' + SEL + '.EndUtc, TimeUnit.Minutes) / 60, 1)) & " h"'),
+                 fact('rqF5', 'Type', 'Coalesce(' + SEL + '.ReservationType.Value, "")')], d='h', gap=24, items='Start', fp=f'If({FACTS_ROW}, 1, 0)')],
     d='h', gap=24, items='Start', h=f'If({FACTS_ROW}, Max(rqFa.Height, rqFb.Height), rqFa.Height + 16 + rqFb.Height)')
 facts.props['LayoutDirection'] = f'If({FACTS_ROW}, LayoutDirection.Horizontal, LayoutDirection.Vertical)'
 facts.props['LayoutGap'] = f'If({FACTS_ROW}, 24, 16)'
@@ -2045,13 +2075,14 @@ ap_list = card('apList', [
                         d='h', justify='Center', items='Center', fill=SURFACE, border=True, r=20, w=40, h=40)],
         d='h', gap=12, pad=(12, 16, 12, 24)),
     rule('apListL'),
-    gal('galApproved', 'SortByColumns(Filter(AvenueBookings, Status.Value = "Approved"), "StartUtc", SortOrder.Ascending)', 80, [
+    gal('galApproved', 'SortByColumns(Filter(AvenueBookings, Status.Value = "Approved"), "StartUtc", SortOrder.Ascending)', 96, [
         El('apRowBar', 'Label', {'Text': '""', 'X': 0, 'Y': 0, 'Width': 4, 'Height': 'Parent.TemplateHeight', 'Fill': INK, 'Visible': f'ThisItem.IsSelected && !({RQ_ONE})'}),
         gtxt('lblAppRow1', ROW_TITLE, 24, 12, f'{TW} - 24 - 16 - {CW} - 12', bold=True),
         gpill('apRowChip', 'If(!IsBlank(ThisItem.CancelRequestedAt), "Cancel requested", "Approved")', 'If(!IsBlank(ThisItem.CancelRequestedAt), "wait", "ok")', ['Approved', 'Cancel requested'],
               f'{TW} - 16 - {CW}', 12),
         gtxt('lblAppRow2', f_when('ThisItem.StartUtc', 'Coalesce(ThisItem.ActualEndUtc, ThisItem.EndUtc)'), 24, 34, f'{TW} - 24 - 16'),
-        gtxt('lblAppRow3', SPACE_TXT + ' & If(IsBlank(ThisItem.ActualEndUtc), "", " · departure corrected")', 24, 56, f'{TW} - 24 - 16', pt=PT['small'], color=SUBTLE)],
+        gtxt('lblAppRow3', SPACE_TXT + ' & If(IsBlank(ThisItem.ActualEndUtc), "", " · departure corrected")', 24, 56, f'{TW} - 24 - 16', pt=PT['small'], color=SUBTLE),
+        gtxt('lblAppRowType', 'If(IsBlank(ThisItem.ReservationType.Value), "", "Type: " & ThisItem.ReservationType.Value)', 24, 74, f'{TW} - 24 - 16', pt=PT['small'], color=SUBTLE)],
         fill_sel=f'If(ThisItem.IsSelected && !({RQ_ONE}), {TEALSEL}, {CLEAR})', onselect='Set(varApDetail, true)'),
     box('apListF', [txt('apListFT', f'If({N_APP} = 0, "No approved reservations.", "That is everything approved.")', pt=PT['small'], color=SUBTLE)], d='v', pad=(12, 24, 16, 24))],
     d='v', fp=f'If({RQ_ONE}, 1, 0)', w='If(App.Width < 1200, 340, 400)', vis=AP_LIST)
@@ -2062,7 +2093,8 @@ apfacts = box('apFacts', [
     box('apFa', [fact('apF1', 'When · your time zone', f_local(SA + '.StartUtc', 'ddd d mmm') + ' & Char(10) & ' + nb(f_local(SA + '.StartUtc', 'h:mm AM/PM') + ' & "–" & ' + f_local(A_END, 'h:mm AM/PM'))),
                  fact('apF2', 'Entry and clean-up', nb('Substitute(' + f_window(SA + '.StartUtc', A_END, short=True) + ', " · ", Char(10))'))], d='h', gap=24, items='Start', fp=f'If({AP_FACTS_ROW}, 1, 0)'),
     box('apFb', [fact('apF3', 'Space', 'If(' + SA + '.Space.Value = "Whole facility", "Whole kitchen", ' + SA + '.Space.Value)'),
-                 fact('apF4', 'Length', 'Text(Round(DateDiff(' + SA + '.StartUtc, ' + A_END + ', TimeUnit.Minutes) / 60, 1)) & " h"')], d='h', gap=24, items='Start', fp=f'If({AP_FACTS_ROW}, 1, 0)')],
+                 fact('apF4', 'Length', 'Text(Round(DateDiff(' + SA + '.StartUtc, ' + A_END + ', TimeUnit.Minutes) / 60, 1)) & " h"'),
+                 fact('apF5', 'Type', 'Coalesce(' + SA + '.ReservationType.Value, "")')], d='h', gap=24, items='Start', fp=f'If({AP_FACTS_ROW}, 1, 0)')],
     d='h', gap=24, items='Start', h=f'If({AP_FACTS_ROW}, Max(apFa.Height, apFb.Height), apFa.Height + 16 + apFb.Height)')
 apfacts.props['LayoutDirection'] = f'If({AP_FACTS_ROW}, LayoutDirection.Horizontal, LayoutDirection.Vertical)'
 apfacts.props['LayoutGap'] = f'If({AP_FACTS_ROW}, 24, 16)'
@@ -2113,14 +2145,14 @@ ext_card = card('apExtCard', [
         gtxt('xRow2', 'ThisItem.Space.Value & " · ends " & Text(ThisItem.EndUtc, "ddd d mmm, h:mm AM/PM") & " → " & Text(ThisItem.ExtensionTo, "h:mm AM/PM")', 24, 34, f'{TW} - 24 - 16'),
         gtxt('xRow3', 'ThisItem.ExtensionConflict', 24, 56, f'{TW} - 24 - 16', pt=PT['small'], color='If(StartsWith(ThisItem.ExtensionConflict, "No other"), ' + SUBTLE + ', ' + BAD + ')')],
         fill_sel=f'If(ThisItem.IsSelected, {TEALSEL}, {CLEAR})'),
-    box('xEmptyB', [txt('xEmpty', '"No extra-time requests are waiting."', pt=PT['small'], color=SUBTLE)], d='v', pad=(12, 24, 16, 24), vis=N_EXT + ' = 0'),
-    box('xActB', [pbtn('xApprove', 'Approve extra time',
+    box('xEmptyB', [txt('xEmpty', '"No additional-hours requests are waiting."', pt=PT['small'], color=SUBTLE)], d='v', pad=(12, 24, 16, 24), vis=N_EXT + ' = 0'),
+    rowcol('xActB', [pbtn('xApprove', 'Approve extra time',
                        'Patch(AvenueBookings, xGal.Selected, {ExtensionDecision: "Approved", ExtendedBy: User().Email, ExtendedAt: Now()}); Notify("Approved. The reservation, calendar and hours update and the member is e-mailed within a minute.", NotificationType.Success)',
                        kind='pri', style={'DisplayMode': 'If(IsBlank(xGal.Selected), DisplayMode.Disabled, DisplayMode.Edit)'}),
                   pbtn('xDecline', 'Decline',
                        'Patch(AvenueBookings, xGal.Selected, {ExtensionDecision: "Declined", ExtendedBy: User().Email, ExtendedAt: Now()}); Notify("Declined. The member is e-mailed.", NotificationType.Information)',
                        kind='bad', style={'DisplayMode': 'If(IsBlank(xGal.Selected), DisplayMode.Disabled, DisplayMode.Edit)'})],
-        d='h', gap=12, pad=(12, 24, 16, 24), vis=N_EXT + ' > 0')],
+        min_w=360, gap=12, pad=(12, 24, 16, 24), items_row='Center', vis=N_EXT + ' > 0')],
     d='v', vis=AP_LIST)
 ap_tz = [txt('apTz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis=TZ_VIS)]
 root = shell_v2('ap', 'Screen2', 'Approved reservations', [ap_page, ext_card], right=ap_tz)
@@ -2242,7 +2274,7 @@ parts.append(gallery('payGal', PAY_ROWS, 20, 296, 780, 430, 64, [
     child('payRowMeta', 'If(ThisItem.Priced, "$" & Text(Round(ThisItem.Monthly, 2), "#,##0.00") & If(ThisItem.FeeIn, " (fee included)", ""), "price unknown") & " · due day " & Coalesce(Text(ThisItem.Day), "not set") & " · " & Text(Round(ThisItem.Used, 1)) & " of " & Text(ThisItem.Allow) & " h used"', 8, 34, 640, 24, Size=12, Color='If(ThisItem.Priced, RGBA(96,94,92,1), RGBA(164,38,44,1))'),
     child('payRowExtra', 'If(ThisItem.Over > 0, "+$" & Text(Round(ThisItem.Extra, 2), "#,##0.00") & " extra (" & Text(Round(ThisItem.Over, 1)) & " h)", "")', 560, 4, 200, 28, Size=12, Align='Align.Right', Color='RGBA(164,38,44,1)')]))
 parts.append(label('paySel', 'If(IsBlank(payGal.Selected), "Select a member", payGal.Selected.Biz)', 830, 262, 500, 30, FontWeight='FontWeight.Semibold'))
-parts.append(label('payDetail', 'If(IsBlank(payGal.Selected), "", "Plan " & payGal.Selected.Plan & Char(10) & "Monthly: " & If(payGal.Selected.Priced, "$" & Text(Round(payGal.Selected.Monthly, 2), "#,##0.00"), "price unknown") & Char(10) & "Extra hours: " & Text(Round(payGal.Selected.Over, 1)) & " h at $" & Text(payGal.Selected.Rate) & "/h = $" & Text(Round(payGal.Selected.Extra, 2), "#,##0.00") & Char(10) & "Collected on day " & Coalesce(Text(payGal.Selected.Day), "not set") & ". A $99 late fee applies after the due date.")', 830, 296, 500, 160, Size=13))
+parts.append(label('payDetail', 'If(IsBlank(payGal.Selected), "", "Plan " & payGal.Selected.Plan & Char(10) & "Monthly: " & If(payGal.Selected.Priced, "$" & Text(Round(payGal.Selected.Monthly, 2), "#,##0.00"), "price unknown") & Char(10) & "Additional hours: " & Text(Round(payGal.Selected.Over, 1)) & " h at $" & Text(payGal.Selected.Rate) & "/h = $" & Text(Round(payGal.Selected.Extra, 2), "#,##0.00") & Char(10) & "Collected on day " & Coalesce(Text(payGal.Selected.Day), "not set") & ". A $99 late fee applies after the due date.")', 830, 296, 500, 160, Size=13))
 _VIS = None
 write('payments.pa.yaml', parts)
 _DY = 0
@@ -2566,6 +2598,7 @@ _DY = 0
 # ---------- Storage (Screen22): fridge, freezer and dry-storage requests (Q-25) ----------
 # Reads AvenueStorageCases. Billing is by hand: nothing here creates an invoice or a Stripe object.
 STO_SEL = 'stoGal.Selected'
+STO_NEW = lambda r: ('If(IsBlank(' + r + '.RentalPeriod.Value) && IsBlank(' + r + '.Portion.Value) && IsBlank(' + r + '.ReservationRequestId), "", Char(10) & "Rental period: " & Coalesce(' + r + '.RentalPeriod.Value, "-") & " · Portion: " & Coalesce(' + r + '.Portion.Value, "-") & " · Reservation: " & Coalesce(' + r + '.ReservationRequestId, "-"))')   # new Part 2 fields (schema 2.30), read-only
 STO_REAL = 'LookUp(AvenueStorageCases, CaseId = ' + STO_SEL + '.CaseId)'
 parts = nav('sto', 'Screen12', 'Storage')
 _DY = cy('Screen22') - 60
@@ -2575,30 +2608,30 @@ parts.append(button2('stoRefresh', 'Refresh', 1190, 60, 140, 34, 'Refresh(Avenue
 case_chips('sto', 'varStoStage', 'AvenueStorageCases', [('All', 'All'), ('Requested', 'Requested'), ('Approved', 'Approved'), ('Declined', 'Declined')])
 parts.append(gallery('stoGal', case_rows('AvenueStorageCases', 'varStoStage', 'Switch(Status.Value, "Requested", 0, "Approved", 1, 2)', '"DecidedAt", SortOrder.Descending'), 20, 150, 640, 580, 66, [
     child('stoItemTitle', 'ThisItem.Item.Value & " × " & Coalesce(Text(ThisItem.Quantity), "?")', 8, 4, 480, 28, FontWeight='FontWeight.Semibold'),
-    child('stoItemMeta', 'ThisItem.MemberId & If(Coalesce(ThisItem.MonthlyCents, 0) > 0, " · $" & Text(ThisItem.MonthlyCents / 100, "#,##0.00") & " a month", "")', 8, 34, 480, 22, Size=11, Color=SUBTLE),
+    child('stoItemMeta', 'ThisItem.MemberId & If(Coalesce(ThisItem.MonthlyCents, 0) > 0, " · $" & Text(ThisItem.MonthlyCents / 100, "#,##0.00") & " a month", "") & If(IsBlank(ThisItem.RentalPeriod.Value), "", " · " & ThisItem.RentalPeriod.Value) & If(IsBlank(ThisItem.Portion.Value), "", " · " & ThisItem.Portion.Value)', 8, 34, 480, 22, Size=11, Color=SUBTLE),
     status_pill('stoItemPill', 'ThisItem.Status.Value', ['Requested'], ['Approved'])]))
 parts.append(label('stoEmpty', '"No storage requests yet. Members send them from Storage in the portal."', 28, 170, 620, 40, Size=12, Color=SUBTLE, Visible='CountRows(AvenueStorageCases) = 0'))
 parts.append(label('stoSelHead', 'If(IsBlank(' + STO_SEL + '), "Select a request", ' + STO_SEL + '.Item.Value & " × " & Coalesce(Text(' + STO_SEL + '.Quantity), "?"))', 690, 150, 640, 30, FontWeight='FontWeight.Semibold'))
 parts.append(label('stoSelInfo', 'If(IsBlank(' + STO_SEL + '), "", "From " & ' + STO_SEL + '.MemberId & " · " & ' + STO_SEL + '.Status.Value & Char(10) & If(IsBlank(' + STO_SEL + '.Notes), "No notes from the member.", "Notes: " & ' + STO_SEL + '.Notes) & '
-                   'If(IsBlank(' + STO_SEL + '.DecidedBy), "", Char(10) & "Decided by " & ' + STO_SEL + '.DecidedBy & " · " & ' + f_local(STO_SEL + '.DecidedAt', 'd mmm yyyy') + '))', 690, 184, 640, 90, Size=12))
-parts.append(label('stoPrices', '"Sheet prices: half-door fridge or freezer $250 per door; full door $400 per door or $700 per unit; dry shelf $250 (single unit) or $135 a shelf, $450 and $235 for a double unit; daily dry $50 and daily cold $75 per shelf. The sheet is ambiguous in places: confirm the amount with Flavors before approving."', 690, 280, 640, 76, Size=11, Color=SUBTLE))
-parts.append(label('stoAmtCap', '"Monthly amount in dollars"', 690, 364, 300, 20, Size=11, FontWeight='FontWeight.Bold', Color=SUBTLE))
-parts.append(ctl('stoAmt', 'Classic/TextInput', {'Default': 'If(IsBlank(' + STO_SEL + ') || Coalesce(' + STO_SEL + '.MonthlyCents, 0) <= 0, "", Text(' + STO_SEL + '.MonthlyCents / 100, "0.00"))', 'HintText': '"e.g. 250.00"', 'X': 690, 'Y': 386, 'Width': 200, 'Height': 34}))
-parts.append(ctl('stoReason', 'Classic/TextInput', {'Default': '""', 'HintText': '"Reason (needed to decline)"', 'Mode': 'TextMode.MultiLine', 'X': 690, 'Y': 430, 'Width': 640, 'Height': 60}))
+                   'If(IsBlank(' + STO_SEL + '.DecidedBy), "", Char(10) & "Decided by " & ' + STO_SEL + '.DecidedBy & " · " & ' + f_local(STO_SEL + '.DecidedAt', 'd mmm yyyy') + ') & ' + STO_NEW(STO_SEL) + ')', 690, 184, 640, 110, Size=12))
+parts.append(label('stoPrices', '"Sheet prices: half-door fridge or freezer $250 per door; full door $400 per door or $700 per unit; dry shelf $250 (single unit) or $135 a shelf, $450 and $235 for a double unit; daily dry $50 and daily cold $75 per shelf. The sheet is ambiguous in places: confirm the amount with Flavors before approving."', 690, 300, 640, 76, Size=11, Color=SUBTLE))
+parts.append(label('stoAmtCap', '"Monthly amount in dollars"', 690, 384, 300, 20, Size=11, FontWeight='FontWeight.Bold', Color=SUBTLE))
+parts.append(ctl('stoAmt', 'Classic/TextInput', {'Default': 'If(IsBlank(' + STO_SEL + ') || Coalesce(' + STO_SEL + '.MonthlyCents, 0) <= 0, "", Text(' + STO_SEL + '.MonthlyCents / 100, "0.00"))', 'HintText': '"e.g. 250.00"', 'X': 690, 'Y': 406, 'Width': 200, 'Height': 34}))
+parts.append(ctl('stoReason', 'Classic/TextInput', {'Default': '""', 'HintText': '"Reason (needed to decline)"', 'Mode': 'TextMode.MultiLine', 'X': 690, 'Y': 450, 'Width': 640, 'Height': 60}))
 STO_OPEN = '!IsBlank(' + STO_SEL + ') && ' + STO_SEL + '.Status.Value = "Requested"'
-parts.append(button('stoApprove', 'Approve', 690, 502, 200, 40,
+parts.append(button('stoApprove', 'Approve', 690, 522, 200, 40,
     'IfError(Patch(AvenueStorageCases, ' + STO_REAL + ', {Status: {Value: "Approved"}, MonthlyCents: Round(Value(stoAmt.Text) * 100, 0), DecidedBy: User().Email, DecidedAt: Now()}); Notify("Approved. Billing is done by hand.", NotificationType.Success), Notify("Could not save.", NotificationType.Error))',
     DisplayMode='If(' + STO_OPEN + ' && IsNumeric(stoAmt.Text) && Value(stoAmt.Text) > 0, DisplayMode.Edit, DisplayMode.Disabled)', Visible=STO_OPEN))
-parts.append(button('stoDecline', 'Decline', 900, 502, 140, 40,
+parts.append(button('stoDecline', 'Decline', 900, 522, 140, 40,
     'IfError(Patch(AvenueStorageCases, ' + STO_REAL + ', {Status: {Value: "Declined"}, Notes: Trim(Coalesce(' + STO_SEL + '.Notes, "") & Char(10) & "Declined: " & Trim(stoReason.Text)), DecidedBy: User().Email, DecidedAt: Now()}); Reset(stoReason); '
     'Notify("Declined.", NotificationType.Success), Notify("Could not save.", NotificationType.Error))',
     DisplayMode='If(' + STO_OPEN + ' && !IsBlank(Trim(stoReason.Text)), DisplayMode.Edit, DisplayMode.Disabled)', Visible=STO_OPEN, **DANGER))
-parts.append(hint('stoHelp', '"Nothing is charged or invoiced from this screen: the owner bills storage by hand (Q-25: storage is not confirmed for Phase 1)."', 690, 552, 640, 40))
+parts.append(hint('stoHelp', '"Nothing is charged or invoiced from this screen: the owner bills storage by hand (Q-25: storage is not confirmed for Phase 1)."', 690, 572, 640, 40))
 STO_WHO = '" by " & User().Email & ", " & Text(Now(), "d mmm yyyy h:mm AM/PM")'
-parts.append(button2('stoSaveAmt', 'Save amount', 690, 600, 200, 40,
+parts.append(button2('stoSaveAmt', 'Save amount', 690, 620, 200, 40,
     'IfError(Patch(AvenueStorageCases, ' + STO_REAL + ', {MonthlyCents: Round(Value(stoAmt.Text) * 100, 0), Notes: Trim(Coalesce(' + STO_SEL + '.Notes, "") & Char(10) & "Amount changed to $" & Text(Value(stoAmt.Text), "0.00") & ' + STO_WHO + ')}); Notify("Amount saved.", NotificationType.Success), Notify("Could not save.", NotificationType.Error))',
     DisplayMode='If(IsNumeric(stoAmt.Text) && Value(stoAmt.Text) > 0, DisplayMode.Edit, DisplayMode.Disabled)', Visible='!IsBlank(' + STO_SEL + ') && ' + STO_SEL + '.Status.Value = "Approved"'))
-parts.append(button2('stoReopen', 'Re-open (back to Requested)', 900, 600, 260, 40,
+parts.append(button2('stoReopen', 'Re-open (back to Requested)', 900, 620, 260, 40,
     'If(IsBlank(Trim(stoReason.Text)), Notify("Write why in the reason box first.", NotificationType.Warning), IfError(Patch(AvenueStorageCases, ' + STO_REAL + ', {Status: {Value: "Requested"}, Notes: Trim(Coalesce(' + STO_SEL + '.Notes, "") & Char(10) & "Re-opened: " & Trim(stoReason.Text) & ' + STO_WHO + ')}); Reset(stoReason); Notify("Re-opened.", NotificationType.Success), Notify("Could not save.", NotificationType.Error)))',
     Visible='!IsBlank(' + STO_SEL + ') && (' + STO_SEL + '.Status.Value = "Approved" || ' + STO_SEL + '.Status.Value = "Declined")'))
 write('storage.pa.yaml', parts)
@@ -2725,7 +2758,7 @@ PIPE = ('AddColumns(Filter(AvenueApplicants, FacilityId = ' + FAC + '), PipeDocs
         'st = "Onboarding", "Documents", st = "Active", If(LookUp(AvenueMembers, MemberId = em).Status.Value = "Active", "Active", "Approved"), "Closed")))')
 parts.append(head('appPipeHead', '"Onboarding pipeline"', 24, 970, 800, 18))
 parts.append(hint('appPipeHelp', '"Every open application by stage. Select it in the list above to act on it. Documents counts only the required types (Setup)."', 24, 1000, 1300, 22))
-for i, (key, cap) in enumerate([('Applied', 'Applied'), ('Paid', 'Paid / skipped'), ('Invited', 'Invited'), ('Documents', 'Documents'), ('Approved', 'Approved'), ('Active', 'Active')]):
+for i, (key, cap) in enumerate([('Applied', 'Applied'), ('Paid', 'Paid / Skipped'), ('Invited', 'Invited'), ('Documents', 'Documents'), ('Approved', 'Approved'), ('Active', 'Active')]):
     x = 20 + i * 222
     parts.append(panel(f'appPipe{key}Panel', x, 1030, 214, 340))
     parts.append(label(f'appPipe{key}Cap', f'"{cap} (" & CountRows(appPipe{key}Gal.AllItems) & ")"', x + 12, 1038, 190, 26, Size=12, FontWeight='FontWeight.Bold', Color=OLIVE))
@@ -2741,8 +2774,8 @@ PREV_EPERIOD = ('With({curP: ' + EPERIOD + '}, With({y: Value(Left(curP, 4)), m:
 
 # ---------- Permissions (Screen17): owner edits which staff may use which screens (ADM-02, Q-15) ----------
 # [PROPOSED] capability set. This hides buttons only: SharePoint still lets staff edit lists, so real enforcement needs checks in the flows or list permissions (Q-15).
-CAPS = [('ApproveBookings', 'Approve reservations'), ('ManageDocuments', 'Review documents'), ('ViewPayments', 'See payments'), ('ManageMembers', 'Manage members'),
-        ('PostNotices', 'Post notices'), ('ManageEquipment', 'Edit equipment'), ('ViewEnvironment', 'See sensors')]
+CAPS = [('ApproveBookings', 'Approve Reservations'), ('ManageDocuments', 'Review Documents'), ('ViewPayments', 'See Payments'), ('ManageMembers', 'Manage Members'),
+        ('PostNotices', 'Post Notices'), ('ManageEquipment', 'Edit Equipment'), ('ViewEnvironment', 'See Sensors')]
 PER_SEL = 'perGal.Selected'
 PER_REAL = 'LookUp(AvenueStaffCapabilities, StaffEmail = perGal.Selected.StaffEmail)'
 parts = nav('per', 'Screen12', 'Permissions')

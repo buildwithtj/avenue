@@ -3,15 +3,18 @@ import { PageHead, RefIcon, shortSite } from './RefUi';
 import s from './Site.module.scss';
 import {
   type BookingMode, type ISelectionInput, type ISelectionResult, DEFAULT_MIN_PREP_TABLES, DINING_KEY,
-  buildBusyMap, cookingUnits, dayTimeline, hoursPreview, prepTables, unitStatus, validateSelection
+  buildBusyMap, cookingUnits, dayTimeline, prepTables, unitStatus, validateSelection
 } from '../../../avenue/availability';
-import { formatPrice } from '../../../avenue/billing';
 import { hoursUsed, monthPhrase } from '../../../avenue/booking';
-import { type ReservationKind, RESERVATION_TYPES, assistanceMessage, equipmentClash, reservationType, selectionToRequest, sentOutcome } from '../../../avenue/bookingFlow';
+import {
+  type IAddOnLine, type IAddOnPick, type IAllowance, type ReservationKind, type StorageAnswer, LAST_RESERVABLE_DAY, RESERVATION_TYPES, STORAGE_ANSWERS, STORAGE_QUESTION,
+  addOnLines, addOnStorageInput, addOnsMessage, additionalHoursText, allowanceBarText, assistanceMessage, equipmentClash, hasAddOns, memberAllowance, monthStart,
+  reservableDay, reservationSteps, reservationType, selectionToRequest, sentOutcome, wantsStorage
+} from '../../../avenue/bookingFlow';
 import { addDays, displayTimeZone, localDay, localTime, sameClock, zoneOffsetLabel } from '../../../avenue/calendar';
 import type { IBookingRequestInput, IDiningTable, IFacility, IMyMembership, IMyRequest, IResource } from '../../../avenue/contracts';
-import { CANCEL_NOTICE_HOURS } from '../../../avenue/copy';
-import { bookingWindows } from '../../../avenue/windows';
+import { CANCEL_NOTICE_HOURS, MEMBER_REFRIGERATOR, STORAGE_NOTICE, STORAGE_NOTICE_TITLE } from '../../../avenue/copy';
+import type { IStorageInput } from '../../../avenue/storage';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
 import { hoursLabel, lengthBounds, lengthLabel, minuteToUtc } from '../../../avenue/ui-helpers';
 import { categoryGroups } from '../../../avenue/ui-view';
@@ -20,10 +23,13 @@ import { EquipmentList } from './EquipmentList';
 import { formatWhen, useCalendarDay, useLoad } from './ui';
 import { Skeleton, WaveLoader } from './Loaders';
 import { buzz, celebrate, toast } from './feedback';
-import { ClockPicker } from './ClockPicker';
+import { RangeSlider } from './RangeSlider';
 import { Sheet } from './Sheet';
 import ds from './DateSelect.module.scss';
+import rv from './Reservation.module.scss';
 import { DateStrip } from './DateStrip';
+import { AddOnsStep } from './AddOnsStep';
+import { ReservationSummary } from './ReservationSummary';
 import { useSize } from './motion';
 import { popIn, useFlipList, useSheetMotion } from './gsapMotion';
 
@@ -67,9 +73,11 @@ function SendMark(props: { state: MarkState }): React.ReactElement {
 }
 
 /**
- * BOOK: left column picks the window (what, day, start time, then end time); right column lists the equipment with its
- * availability for that window right under each piece. Taken pieces offer the next start time they are free.
- * The request always goes to Flavors; nothing is booked until it is approved.
+ * Make a Reservation (client Part 2, 5 Dec 2026): Resource -> Date & Time -> Add-Ons -> Reservation Summary.
+ * The form: left column the type, the date (month arrows, strip, calendar; today to 12/31/2027) and Requested Time (the slider);
+ * right column Equipment & Amenities (Complimentary Equipment, Included Amenities, the Storage Notice and the storage question).
+ * Any "Yes" opens Paid Add-Ons (Cook Station, Private Event, Client Tasting only); the Reservation Summary sends the request
+ * and one storage request per add-on. Every request goes to Flavors; nothing is reserved until it is approved.
  */
 export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   const { source, facility, resources, tables, userEmail } = props;
@@ -84,17 +92,21 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   const today: string = localDay(new Date(), tz);
 
   const pre: boolean = !!props.preselectUnit && cooking.some(u => u.resourceId === props.preselectUnit);
-  const [reviewOpen, setReviewOpen] = React.useState<boolean>(false);
+  // Part 2 (5 Dec 2026): Resource and Date & Time on the form, then Add-Ons (when storage is wanted), then the Reservation Summary.
+  const [phase, setPhase] = React.useState<'form' | 'addons' | 'summary'>('form');
+  const [storageAnswer, setStorageAnswer] = React.useState<StorageAnswer | undefined>();
+  const [picks, setPicks] = React.useState<IAddOnPick[]>([]);
   const size = useSize();
   const reviewRef: React.RefObject<HTMLDivElement> = React.useRef<HTMLDivElement>(null);
   const cartRef: React.RefObject<HTMLUListElement> = React.useRef<HTMLUListElement>(null);
-  const closeSheet = useSheetMotion(reviewRef, reviewOpen, size === 'phone');
+  const topRef: React.RefObject<HTMLElement> = React.useRef<HTMLElement>(null);
+  const timeRef: React.RefObject<HTMLDivElement> = React.useRef<HTMLDivElement>(null);
   const [kind, setKind] = React.useState<ReservationKind>(props.preselectKind || 'cook-station');
   const rt = reservationType(kind);
   const mode: BookingMode = rt.mode;
   // Client sheet (19 Nov 2026): private events are booked as 4 / 6 / 8 / 12-hour packages, so the shortest is 4 hours (UI limit; further hours are extra).
   const bounds = mode === 'private-event' ? { ...baseBounds, min: Math.max(baseBounds.min, 240), max: Math.max(baseBounds.max, 240) } : baseBounds;
-  const preOk: boolean = !!props.preselectDay && props.preselectDay >= today;
+  const preOk: boolean = !!props.preselectDay && reservableDay(props.preselectDay, today);
   const preStart: number | undefined = preOk ? props.preselectStart : undefined;
   const [day, setDay] = React.useState<string>(preOk && props.preselectDay ? props.preselectDay : today);
   const [startMin, setStartMin] = React.useState<number | undefined>(preStart);
@@ -108,6 +120,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   const [sentRequest, setSentRequest] = React.useState<IMyRequest | undefined>();
   const [sentSummary, setSentSummary] = React.useState<string>('');
   const inFlight: React.MutableRefObject<boolean> = React.useRef<boolean>(false);
+  const closeSheet = useSheetMotion(reviewRef, !!sentId, size === 'phone');
 
   const cal = useCalendarDay(source, day, 3);
   const busy = React.useMemo(() => buildBusyMap(cal.entries, undefined, (facility.earlyEntryMinutes || 0) + (facility.cleanupMinutes || 0)), [cal.entries, facility.earlyEntryMinutes, facility.cleanupMinutes]);
@@ -177,62 +190,58 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
 
   const planHours: number | undefined = me.data && me.data.membership ? me.data.membership.monthlyHours : undefined;
   const rate: number | undefined = me.data && me.data.membership ? me.data.membership.extraHourRate : undefined;
-  // Plan hours: this booking against the plan, and an extra-hours estimate only when it goes over.
-  // The short figures (thisH, usedOf, leftAfter, month) are the review sheet's row of three; uses/left are the cart's sentences.
-  let usage: { uses: string; left?: string; extra?: string; thisH: string; usedOf: string; leftAfter?: string; month: string } | undefined;
+  // Member Hours Allowance (Part 2 sec. 2.7): the plan's monthly hours, the hours already used in the reservation's own facility-local
+  // month (a December reservation is not "this month"), this reservation, what remains, and Additional Hours only when it goes over.
+  let allowance: IAllowance | undefined;
+  let month: string = '';
   if (planHours !== undefined && startUtc && endUtc && me.data) {
-    // The booking's own facility-local month, named when it is not the current one (a December booking is not "this month").
     const used: number = hoursUsed(me.data.requests, facility.timeZone, new Date(startUtc), me.data.membership ? me.data.membership.hoursByPeriod : undefined);
-    const month: string = monthPhrase(startUtc, Date.now(), facility.timeZone);
-    const p = hoursPreview(Date.parse(endUtc) - Date.parse(startUtc), planHours, used);
-    // Extra time added by THIS booking only: a member already over plan is not charged the month's earlier overage again here.
-    const extraThis: number = Math.round((p.over - Math.max(0, used - planHours)) * 100) / 100;
-    usage = {
-      uses: `This reservation: ${hoursLabel(p.thisBooking)} · ${Math.round(used * 100) / 100} of ${planHours} plan hours used ${month}`, left: p.over > 0 ? undefined : `${hoursLabel(p.leftAfter)} left ${month} after this reservation`,
-      thisH: hoursLabel(p.thisBooking), usedOf: `${Math.round(used * 100) / 100} of ${hoursLabel(planHours)}`, leftAfter: p.over > 0 ? undefined : hoursLabel(p.leftAfter), month
-    };
-    if (extraThis > 0) {
-      const usd: string | undefined = rate !== undefined ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(extraThis * rate) : undefined;
-      usage.extra = `${extraThis >= p.thisBooking ? 'All of it is extra time' : `${hoursLabel(extraThis)} of it is extra time`}${usd ? `: ${hoursLabel(extraThis)} × ${formatPrice(Math.round((rate || 0) * 100))} = ${usd}` : ''} (estimate, billed with your next payment)`;
-    }
+    month = monthPhrase(startUtc, Date.now(), facility.timeZone);
+    allowance = memberAllowance(planHours, used, (Date.parse(endUtc) - Date.parse(startUtc)) / 3600000);
   }
   const fridge: string | undefined = result ? result.resolvedUnitIds.filter(id => resources.some(r => r.resourceId === id && r.category === 'Fridge'))[0] : undefined;
   const prepShown: number = result && result.resolvedUnitIds.length > 0 ? result.resolvedUnitIds.filter(id => prep.some(p => p.resourceId === id)).length : prepCount;
   const groupOf = (id: string): string => (categoryGroups(resources).filter(g => g.units.some(u => u.resourceId === id))[0] || { title: 'Equipment' }).title;
-  // What is in "Your booking": picked pieces (removable), then what comes with them.
-  // `included` pieces come with the booking (prep tables, the fridge): shown with a small "included" tag, not in brackets.
+  // What is in the reservation: picked pieces (removable), then what comes with them.
+  // `included` pieces come with the reservation (prep tables, the fridge): shown with a small "Included" tag, apart from charges.
   const rows: { id: string; label: string; group: string; removable: boolean; included?: boolean }[] = mode === 'equipment'
     ? (rt.dining ? [{ id: DINING_KEY, label: `Dining room${peopleOk ? ` · ${peopleNum} people` : ''}`, group: 'Dining room', removable: false }] : []).concat(unitIds.map((id): { id: string; label: string; group: string; removable: boolean; included?: boolean } => ({ id, label: title(id), group: groupOf(id), removable: true }))
-      .concat(prepShown > 0 ? [{ id: 'prep', label: `${prepShown} prep ${prepShown === 1 ? 'table' : 'tables'}`, group: 'Included', removable: false, included: true }] : [])
+      .concat(prepShown > 0 ? [{ id: 'prep', label: `${prepShown} Prep ${prepShown === 1 ? 'Table' : 'Tables'}`, group: 'Included', removable: false, included: true }] : [])
       .concat(fridge ? [{ id: fridge, label: title(fridge), group: 'Included', removable: false, included: true }] : []))
-    : [{ id: mode, label: 'Kitchen and dining room', group: rt.title, removable: false }];
-  const inclTag = (x: { included?: boolean }): React.ReactNode => (x.included ? <em className={s.rvTag}>included</em> : undefined);
+    : [{ id: mode, label: 'Kitchen and Dining Room', group: rt.title, removable: false }];
+  const inclTag = (x: { included?: boolean }): React.ReactNode => (x.included ? <em className={s.rvTag}>Included</em> : undefined);
   const itemCount: number = mode === 'equipment' ? rows.length : 1;
 
-  // Why Review is not available yet, in the member's words (first reason wins).
-  // The request flow accepts bookings only from an Active membership (flows/expressions.md: "exactly one ACTIVE membership").
+  // Why Continue is not available yet, in the member's words (first reason wins).
+  // The request flow accepts reservations only from an Active membership (flows/expressions.md: "exactly one ACTIVE membership").
   // Say so here, before the member picks anything, instead of letting them send a request that comes back refused.
   const mStatus: string | undefined = me.data && me.data.membership ? me.data.membership.status : undefined;
   const notActive: boolean = !!mStatus && mStatus !== 'Active';
   const settingUp: boolean = mStatus === 'Onboarding' || mStatus === 'Invited' || mStatus === 'Paid';
+  const addOnsOn: boolean = hasAddOns(kind);
   const missing: string | undefined = notActive ? 'Reservations open once Flavors approves your account'
-    : !timed ? 'Pick your hours'
+    : !timed ? 'Choose your Requested Time'
     : itemCount === 0 ? 'Add at least one item'
     : problems.length > 0 ? problems[0]
     : startMin !== undefined && !slotOk(startMin) ? 'Those hours are no longer free. Pick other hours.'
-    : clash.length > 0 && !assist ? 'Pick another time, other equipment, or request assistance' : undefined;
+    : clash.length > 0 && !assist ? 'Pick another time, other equipment, or request assistance'
+    : addOnsOn && storageAnswer === undefined ? `Answer "${STORAGE_QUESTION}"` : undefined;
   const ready: boolean = missing === undefined;
+  const lines: IAddOnLine[] = addOnsOn && wantsStorage(storageAnswer) ? addOnLines(picks) : [];
   const capture = useFlipList(cartRef, rows.map(x => x.id).join('|'));
   const removeUnit = (id: string): void => { buzz('tap'); capture(); setUnitIds(unitIds.filter(x => x !== id)); };
-  const openReview = (): void => { if (!ready) { return; } buzz('tap'); setErrors([]); setReviewOpen(true); };
-  // Closing after a send starts a fresh booking, so the same request is not sent twice. Stable, so the Sheet does not
+  const go = (p: 'form' | 'addons' | 'summary'): void => {
+    setPhase(p);
+    const top: HTMLElement | null = topRef.current;
+    if (top && top.scrollIntoView) { top.scrollIntoView({ block: 'start' }); }
+  };
+  // Any "Yes" to the storage question opens Paid Add-Ons (sec. 2.5); otherwise straight to the Reservation Summary.
+  const next = (): void => { if (!ready) { return; } buzz('tap'); setErrors([]); go(addOnsOn && wantsStorage(storageAnswer) ? 'addons' : 'summary'); };
+  // Closing after a send starts a fresh reservation, so the same request is not sent twice. Stable, so the Sheet does not
   // re-run its focus effect on every render (polling re-renders while it is open).
-  const sentRef: React.MutableRefObject<string | undefined> = React.useRef<string | undefined>();
-  sentRef.current = sentId;
   const closeReview = React.useCallback((): void => {
     closeSheet(() => {
-      setReviewOpen(false);
-      if (sentRef.current) { setSentId(undefined); setSentRequest(undefined); setStartMin(undefined); setEndMin(undefined); setUnitIds([]); setErrors([]); }
+      setSentId(undefined); setSentRequest(undefined); setStartMin(undefined); setEndMin(undefined); setUnitIds([]); setErrors([]); setPicks([]); setStorageAnswer(undefined); setPhase('form');
     });
   }, [closeSheet]);
   const send = (): void => {
@@ -253,16 +262,32 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
       return source.submitSupportMessage({ facilityId: facility.facilityId, category: 'Booking', subject: m.subject, body: m.body }, newSubmissionId('msg'))
         .catch(() => { toast('Reservation sent, but the note to Flavors was not. Please message Flavors.', 'bad'); });
     };
+    // Paid add-ons: one storage request each (the existing storage flow; staff bill by hand, nothing is charged in Stripe), with the
+    // reservation's RequestId in Notes and ReservationRequestId. Any that cannot be sent go to Flavors as one message instead.
+    const addOns = (): Promise<void> => {
+      const failed: IAddOnLine[] = [];
+      return lines.reduce((p: Promise<void>, l) => p.then(() => Promise.resolve()
+        .then(() => source.submitStorageRequest(addOnStorageInput(l, facility.facilityId, id) as unknown as IStorageInput, newSubmissionId('sto')))
+        .catch(() => { failed.push(l); })), Promise.resolve())
+        .then(() => {
+          if (failed.length === 0) { return undefined; }
+          const m = addOnsMessage(id, failed);
+          return source.submitSupportMessage({ facilityId: facility.facilityId, category: 'Booking', subject: m.subject, body: m.body }, newSubmissionId('msg'))
+            .then(() => undefined, () => { toast('Reservation sent, but the add-ons were not. Please message Flavors.', 'bad'); });
+        });
+    };
     source.submitRequest(body, id, catalog, Date.now())
       .then(help)
+      .then(addOns)
       .then(() => { setSentSummary(`${rt.title} · ${when}`); setSentId(id); toast('Request sent to Flavors'); celebrate('Request sent'); })
       .catch((err: Error) => { setErrors([`${err.message} Your choices are kept; you can send again.`]); toast('Could not send. Your choices are kept.', 'bad'); })
       .then(() => { inFlight.current = false; setSending(false); }, () => { inFlight.current = false; setSending(false); });
   };
 
-  const at: number = reviewOpen ? 1 : 0;
-  const steps: string[] = ['Choose', 'Review'];
-  const dayOpts: string[] = Array.from({ length: 60 }, (_, i) => addDays(today, i));
+  const steps: string[] = reservationSteps(kind);
+  // Resource is done once something is picked (a Private Event is the whole facility); the form then stands at Date & Time.
+  const at: number = phase === 'summary' ? steps.length - 1 : phase === 'addons' ? 2 : mode !== 'equipment' || unitIds.length > 0 ? 1 : 0;
+  const dayOpts: string[] = Array.from({ length: 60 }, (_, i) => addDays(today, i)).filter(d => d <= LAST_RESERVABLE_DAY);
   const fmt = (d: string, o: Intl.DateTimeFormatOptions): string => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...o }).format(new Date(`${d}T12:00:00Z`));
   const at12 = (m: number): string => (m >= timeline.totalMinutes ? 'Midnight' : localTime(minuteToUtc(timeline, m), tz));
   // 1.17.14: times are the member's device clock (displayTimeZone); say so, and give the kitchen's clock when it differs.
@@ -271,15 +296,15 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
     <p className={s.bkZone} data-testid="facility-clock">{`At ${shortSite(facility.title)}: ${new Intl.DateTimeFormat('en-US', { timeZone: facility.timeZone, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(a))} · ${localTime(a, facility.timeZone)} - ${new Intl.DateTimeFormat('en-US', { timeZone: facility.timeZone, hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(new Date(b))}`}</p>
   );
   const okStarts: number[] = starts.filter(m => slotOk(m, bounds.min));
-  const pickDay = (d: string): void => { buzz('tap'); setDay(d); setStartMin(undefined); setEndMin(undefined); };
-  const pickKind = (k: ReservationKind): void => { buzz('tap'); setKind(k); setUnitIds([]); setStartMin(undefined); setEndMin(undefined); };
+  const pickDay = (d: string): void => { if (!reservableDay(d, today)) { return; } buzz('tap'); setDay(d); setStartMin(undefined); setEndMin(undefined); };
+  const pickKind = (k: ReservationKind): void => { buzz('tap'); setKind(k); setUnitIds([]); setStartMin(undefined); setEndMin(undefined); if (!hasAddOns(k)) { setStorageAnswer(undefined); setPicks([]); } };
   // Taken piece: offer the first start (on the step) when it is free again, keeping the chosen length if the day allows it.
   const moveTo = (untilUtc: string, unitId: string): number | undefined => {
     const raw: number = (Date.parse(untilUtc) - Date.parse(timeline.dayStartUtc)) / 60000;
     const m: number = Math.ceil(raw / bounds.step) * bounds.step;
     return m + lengthMin <= timeline.totalMinutes && slotOk(m, lengthMin) && unitStatus(unitId, minuteToUtc(timeline, m), minuteToUtc(timeline, m + lengthMin), busy).free ? m : undefined;
   };
-  // When the kitchen is actually free: consecutive offered starts merge into one window; the gaps between are one block each.
+  // When the kitchen is actually free: consecutive offered starts merge into one window.
   const windows: { a: number; b: number }[] = [];
   let lastStart: number = -1;
   okStarts.forEach(m => {
@@ -287,51 +312,45 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
     if (w && m === lastStart + bounds.step) { w.b = Math.min(m + bounds.min, timeline.totalMinutes); } else { windows.push({ a: m, b: Math.min(m + bounds.min, timeline.totalMinutes) }); }
     lastStart = m;
   });
-  const blocks: { a: number; b: number; free: boolean }[] = [];
-  let cursor: number = starts.length > 0 ? starts[0] : timeline.totalMinutes;
-  windows.forEach(w => { if (w.a > cursor) { blocks.push({ a: cursor, b: w.a, free: false }); } blocks.push({ a: w.a, b: w.b, free: true }); cursor = Math.max(cursor, w.b); });
-  if (cursor < timeline.totalMinutes && starts.length > 0) { blocks.push({ a: cursor, b: timeline.totalMinutes, free: false }); }
-  const win = startMin !== undefined ? windows.filter(w => startMin >= w.a && startMin < w.b)[0] : undefined;
   const defLen: number = Math.max(bounds.min, Math.min(120, bounds.max));
-  const pickStart = (a: number): void => {
-    buzz('tap');
-    const w = windows.filter(k => a >= k.a && a < k.b)[0];
-    const keep: number | undefined = startMin !== undefined && endMin !== undefined && w && a + (endMin - startMin) <= w.b ? a + (endMin - startMin) : undefined;
-    setStartMin(a);
-    setEndMin(keep !== undefined ? keep : Math.min(w ? w.b : timeline.totalMinutes, a + defLen));
-  };
-  const pickEnd = (m: number): void => { buzz('tap'); setEndMin(m); };
-  const [clock, setClock] = React.useState<'start' | 'end' | undefined>(undefined);
-  const endOpts: number[] = startMin !== undefined && win ? Array.from({ length: Math.max(0, Math.floor((Math.min(startMin + bounds.max, win.b) - (startMin + bounds.min)) / bounds.step) + 1) }, (_, i) => startMin + bounds.min + i * bounds.step) : [];
-  const dur = (m: number): string => { const h: number = Math.floor(m / 60); return `${h > 0 ? `${h} h` : ''}${m % 60 ? ` ${m % 60} min` : ''}`.trim(); };
-  const DAY0: number = 0;
-  const pastEnd: number = starts.length > 0 ? starts[0] : timeline.totalMinutes;
-  const span: number = timeline.totalMinutes - DAY0;
-  const pct = (m: number): number => Math.max(0, Math.min(100, ((m - DAY0) / span) * 100));
+  // Requested Time opens on the first free time of the day (never earlier than now) at the default length; the member drags from there.
+  const firstA: number | undefined = windows.length > 0 ? windows[0].a : undefined;
+  const firstB: number | undefined = windows.length > 0 ? windows[0].b : undefined;
+  React.useEffect(() => {
+    if (cal.ready && startMin === undefined && firstA !== undefined && firstB !== undefined) { setStartMin(firstA); setEndMin(Math.min(firstB, firstA + defLen)); }
+  }, [cal.ready, startMin, firstA, firstB, defLen]);
+  // The slider spans the rest of the day from the first start that is not in the past.
+  const slideMin: number = starts.length > 0 ? starts[0] : timeline.totalMinutes;
   const whenText: string | undefined = startUtc && endUtc ? formatWhen(startUtc, endUtc, tz) : undefined;
-  const usageLines: React.ReactElement | undefined = usage && (
-    <div className={s.bk7Usage}>
-      <p><strong>{usage.uses}</strong>{usage.left ? <span>{usage.left}</span> : undefined}</p>
-      {usage.extra && <p className={s.bk7Extra}>{usage.extra}</p>}
+  const usageLines: React.ReactElement | undefined = allowance && (
+    <div className={s.bk7Usage} data-testid="cart-hours">
+      <p><strong>{`Membership Hours ${month}: ${allowanceBarText(allowance)}`}</strong></p>
+      {allowance.additional > 0 && <p className={s.bk7Extra}>{`Additional Hours: ${additionalHoursText(allowance, rate)}`}</p>}
     </div>
   );
+  const focusTime = (): void => {
+    const el: HTMLElement | null = timeRef.current ? timeRef.current.querySelector('[role="slider"]') : null;
+    if (el) { if (el.scrollIntoView) { el.scrollIntoView({ block: 'center' }); } el.focus(); }
+  };
   // Equipment someone already has at the picked time: say so before sending and offer the client's three choices (3 Dec 2026).
   const clashNames: string = clash.map(c => c.title).join(', ');
   const clashPanel: React.ReactElement | undefined = clash.length === 0 ? undefined : (
     <div className={s.clash} role="status" data-testid="clash">
       <p><strong>{clashNames} {clash.length === 1 ? 'is' : 'are'} already reserved at this time.</strong>{assist ? ' Flavors will ask the member who has it about sharing, then confirm.' : ''}</p>
       <div className={s.clashActs}>
-        <button type="button" className={s.btn} onClick={() => setClock('start')}>Pick Another Time</button>
+        <button type="button" className={s.btn} onClick={focusTime}>Pick Another Time</button>
         <button type="button" className={s.btn} onClick={() => { capture(); setUnitIds(unitIds.filter(id => !clash.some(c => c.unitId === id))); }}>Pick Other Equipment</button>
         <button type="button" className={`${s.btn} ${assist ? s.btnInk : ''}`} aria-pressed={assist} onClick={() => { buzz('tap'); setAssist(true); }}>{assist ? 'Assistance Requested' : 'Request Assistance'}</button>
       </div>
     </div>
   );
-  // Desktop: the "Your reservation" cart column, always in view next to the equipment.
+  const nextLabel: string = addOnsOn && wantsStorage(storageAnswer) ? 'Continue to Add-Ons' : 'Continue to Summary';
+  // Desktop: the Reservation Summary column, always in view next to the equipment.
   const cart: React.ReactElement = (
-    <aside className={s.bk7Cart} aria-label="Your reservation">
-      <h2>Your reservation</h2>
-      <p className={s.bk7When}>{whenText ? <><strong>{whenText}</strong><span>{lengthLabel(lengthMin)}</span></> : <span>{rt.title} · no hours picked yet</span>}</p>
+    <aside className={s.bk7Cart} aria-label="Reservation Summary">
+      <h2>Reservation Summary</h2>
+      <p className={s.bk7When}>{whenText ? <><strong>{whenText}</strong><span>{lengthLabel(lengthMin)}</span></> : <span>{rt.title}</span>}</p>
+      <h3 className={rv.subHead}>Requested Equipment</h3>
       <ul ref={cartRef} className={s.bk7Items}>
         {rows.map(x => (
           <li key={x.id} data-flip-id={x.id}>
@@ -343,112 +362,91 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
       {usageLines}
       {clashPanel}
       {missing && <p id="bk-why" className={s.bk7Missing} role="status">{missing}</p>}
-      <button type="button" className={`${s.btn} ${s.btnCitrus} ${s.bk7Go}`} disabled={!ready} aria-describedby={missing ? 'bk-why' : undefined} title={missing} onClick={openReview}>Review request</button>
-      <p className={s.bfFine}>Nothing to pay now.</p>
+      <button type="button" className={`${s.btn} ${s.btnCitrus} ${s.bk7Go}`} disabled={!ready} aria-describedby={missing ? 'bk-why' : undefined} title={missing} onClick={next}>{nextLabel}</button>
     </aside>
   );
 
-  // Review sheet, built for scanning: day, then the time large; entry / booked / clean-up as three label-over-value steps.
-  const win7 = startUtc && endUtc ? bookingWindows({ startUtc, endUtc }, facility) : undefined;
-  const hm = (iso: string): string => localTime(iso, tz);
-  const ampm = (t: string): string => t.slice(-2);
-  const bookedShort: string = win7 ? (ampm(hm(win7.startUtc)) === ampm(hm(win7.endUtc)) ? `${hm(win7.startUtc).slice(0, -3)} - ${hm(win7.endUtc)}` : `${hm(win7.startUtc)} - ${hm(win7.endUtc)}`) : '';
-  const hasEarly: boolean = (facility.earlyEntryMinutes || 0) > 0;
-  const hasClean: boolean = (facility.cleanupMinutes || 0) > 0;
-  // Nothing is ever charged at this step; it is said only where a payment could be expected (extra hours, an event deposit).
-  const payNote: boolean = !!(usage && usage.extra) || mode === 'private-event';
   const outcome = sentOutcome(sentRequest);
-  let sheetBody: React.ReactElement;
-  let sheetFoot: React.ReactElement;
-  if (sentId) {
-    sheetBody = (
-      <section className={`${s.bk7Sent} ${outcome.state === 'approved' ? s.resultOk : outcome.state === 'declined' ? s.resultBad : ''}`} aria-live="polite" aria-label="Reservation request result">
-        <SendMark state={outcome.state as MarkState} />
-        <h3>{outcome.final ? outcome.title : 'Request sent. Flavors will confirm'}</h3>
-        {outcome.detail && <p>{outcome.detail}</p>}
-        <p className={s.muted}>{sentSummary}</p>
-        {!outcome.final && <p className={s.muted}><WaveLoader />Checking with Flavors</p>}
-        {!outcome.final && <p className={s.muted}>You can close this; the result also appears in My reservations.</p>}
-      </section>
-    );
-    sheetFoot = (
-      <div className={s.row}>
-        <button type="button" className={`${s.btn} ${s.btnInk}`} onClick={props.onSent}>View my reservations</button>
-        <button type="button" className={s.btn} onClick={closeReview}>New reservation</button>
+  const sheetBody: React.ReactElement = (
+    <section className={`${s.bk7Sent} ${outcome.state === 'approved' ? s.resultOk : outcome.state === 'declined' ? s.resultBad : ''}`} aria-live="polite" aria-label="Reservation request result">
+      <SendMark state={outcome.state as MarkState} />
+      <h3>{outcome.final ? outcome.title : 'Reservation Request Sent'}</h3>
+      {outcome.detail && <p>{outcome.detail}</p>}
+      <p className={s.muted}>{sentSummary}</p>
+      {!outcome.final && <p className={s.muted}><WaveLoader />Checking with Flavors</p>}
+      {!outcome.final && <p className={s.muted}>You can close this; the result also appears in My Reservations.</p>}
+    </section>
+  );
+  const sheetFoot: React.ReactElement = (
+    <div className={s.row}>
+      <button type="button" className={`${s.btn} ${s.btnInk}`} onClick={props.onSent}>View My Reservations</button>
+      <button type="button" className={s.btn} onClick={closeReview}>New Reservation</button>
+    </div>
+  );
+
+  // Equipment & Amenities (Part 2 sec. 2.4 and 2.5): Complimentary Equipment, Included Amenities, the Storage Notice and the storage question.
+  const amenities: React.ReactElement = (
+    <>
+      <h3 className={rv.subHead}>Included Amenities</h3>
+      <div className={rv.amenity} data-testid="amenity">
+        <span className={rv.ico} aria-hidden="true"><RefIcon name="archive" size={18} /></span>
+        <div><strong>{MEMBER_REFRIGERATOR.title}</strong><span>{MEMBER_REFRIGERATOR.detail}</span></div>
+        <em className={rv.tag}>{MEMBER_REFRIGERATOR.tag}</em>
       </div>
+      {addOnsOn && (
+        <>
+          <section className={rv.notice} aria-label={STORAGE_NOTICE_TITLE} data-testid="storage-notice">
+            <h3>{STORAGE_NOTICE_TITLE}</h3>
+            {STORAGE_NOTICE.map(b => (
+              <div key={b.heading}>
+                <h4>{b.heading}</h4>
+                {b.lines.map((l, i) => <p key={i}>{l}</p>)}
+                {b.bullets && <ul>{b.bullets.map((l, i) => <li key={i}>{l}</li>)}</ul>}
+                {(b.after || []).map((l, i) => <p key={i}>{l}</p>)}
+              </div>
+            ))}
+          </section>
+          <fieldset className={rv.question} data-testid="storage-question">
+            <legend>{STORAGE_QUESTION}</legend>
+            {STORAGE_ANSWERS.map(o => (
+              <label key={o.value} className={rv.option}>
+                <input type="radio" name="bk-storage" value={o.value} checked={storageAnswer === o.value} onChange={() => { buzz('tap'); setStorageAnswer(o.value); }} />
+                <span>{o.label}</span>
+              </label>
+            ))}
+          </fieldset>
+        </>
+      )}
+    </>
+  );
+  const monthPrev: string = monthStart(day, -1, today);
+  const monthNext: string = monthStart(day, 1, today);
+
+  let page: React.ReactElement;
+  if (phase === 'addons') {
+    page = <AddOnsStep picks={picks} onChange={setPicks} onBack={() => go('form')} onContinue={() => go('summary')} />;
+  } else if (phase === 'summary' && startUtc && endUtc) {
+    page = (
+      <ReservationSummary kindTitle={rt.title} resources={rows} hours={(Date.parse(endUtc) - Date.parse(startUtc)) / 3600000}
+        dayText={new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(startUtc))}
+        timeText={`${localTime(startUtc, tz)} - ${localTime(endUtc, tz)}`} zone={<>{zoneLine(startUtc)}{facilityLine(startUtc, endUtc)}</>}
+        allowance={allowance} monthText={month} extraHourRate={rate} addOns={lines} addOnsOffered={addOnsOn}
+        onEditReservation={() => go('form')} onEditAddOns={() => go(wantsStorage(storageAnswer) ? 'addons' : 'form')}
+        onBack={() => go(addOnsOn && wantsStorage(storageAnswer) ? 'addons' : 'form')} onConfirm={send} sending={sending} canConfirm={ready}>
+        {assist && clash.length > 0 && (
+          <p className={rv.note} data-testid="review-assist">{clashNames} {clash.length === 1 ? 'is' : 'are'} already reserved for part of this time. Flavors will ask the member who has {clash.length === 1 ? 'it' : 'them'} about sharing, then confirm.</p>
+        )}
+        {mode === 'private-event' && <p className={rv.note}>Event packages: 4 hours, 6 hours, 8 hours or 12 hours of access, each with a $500 refundable deposit. Hours beyond your package are added at the member rate.</p>}
+        {(errors.length > 0 || problems.length > 0) && <ul className={s.problems} role="alert">{(errors.length > 0 ? errors : problems).map((x, i) => <li key={i}>{x}</li>)}</ul>}
+        <p className={rv.foot}>Reservations may be cancelled without penalty at least {CANCEL_NOTICE_HOURS} hours before the scheduled start time.</p>
+      </ReservationSummary>
     );
   } else {
-    sheetBody = (
+    page = (
       <>
-        {startUtc && endUtc && win7 && (
-          <>
-            <header className={s.rvHead} data-testid="review-when">
-              <p className={s.rvDay}>{new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(startUtc))}</p>
-              <p className={s.rvTime}><strong>{hm(startUtc)} - {hm(endUtc)}</strong><em className={s.rvTag}>{lengthLabel(lengthMin)}</em></p>
-              {zoneLine(startUtc)}
-              {facilityLine(startUtc, endUtc)}
-            </header>
-            <ol className={s.rvSteps} aria-label="Your time">
-              <li><span className={s.rvLabel}>Entry</span><b>{hm(hasEarly ? win7.entryOpensUtc : startUtc)}</b></li>
-              <li><span className={s.rvLabel}>Reserved</span><b>{bookedShort}</b></li>
-              <li><span className={s.rvLabel}>Clean-up</span><b>{hasClean ? `until ${hm(win7.cleanupEndsUtc)}` : `out by ${hm(endUtc)}`}</b>{hasClean && <em className={s.rvTag}>free</em>}</li>
-            </ol>
-          </>
-        )}
-        <section className={s.rvSec} aria-label={rt.title}>
-          <div className={s.rvSecHead}><h3 className={s.rvLabel}>{rt.title}</h3><button type="button" className={s.linkBtn} onClick={closeReview}>Edit</button></div>
-          <ul className={s.rvList}>
-            {rows.map(x => (
-              <li key={x.id}>
-                <span>{x.label}{inclTag(x)}</span>
-                {x.removable && <button type="button" className={s.linkBtn} aria-label={`Remove ${x.label}`} onClick={() => removeUnit(x.id)}>Remove</button>}
-              </li>
-            ))}
-          </ul>
-        </section>
-        {assist && clash.length > 0 && (
-          <section className={s.rvSec} aria-label="Shared equipment" data-testid="review-assist">
-            <h3 className={s.rvLabel}>Shared equipment</h3>
-            <p>{clash.map(c => c.title).join(', ')} {clash.length === 1 ? 'is' : 'are'} already reserved for part of this time. Flavors will ask the member who has {clash.length === 1 ? 'it' : 'them'} about sharing, then confirm.</p>
-          </section>
-        )}
-        {usage && (
-          <section className={s.rvSec} aria-label="Plan hours" data-testid="review-hours">
-            <h3 className={s.rvLabel}>Plan hours {usage.month}</h3>
-            <dl className={s.rvFigs}>
-              <div><dt>This reservation</dt><dd>{usage.thisH}</dd></div>
-              <div><dt>Used</dt><dd>{usage.usedOf}</dd></div>
-              {usage.leftAfter && <div><dt>Left after</dt><dd>{usage.leftAfter}</dd></div>}
-            </dl>
-            {usage.extra && <p className={s.bk7Extra}>{usage.extra}</p>}
-          </section>
-        )}
-        {(errors.length > 0 || problems.length > 0) && <ul className={s.problems} role="alert">{(errors.length > 0 ? errors : problems).map((x, i) => <li key={i}>{x}</li>)}</ul>}
-        <p className={s.rvFoot}>{payNote ? 'Nothing to pay now. ' : ''}Free to cancel up to {CANCEL_NOTICE_HOURS} hours before. Flavors confirms each request.</p>
-      </>
-    );
-    sheetFoot = (
-      <div className={s.row}>
-        <button type="button" className={s.btn} onClick={closeReview} disabled={sending}>Back</button>
-        <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={send} disabled={sending || !ready}>{sending ? <><WaveLoader />Sending…</> : 'Send request'}</button>
-      </div>
-    );
-  }
-
-  return (
-    <section className={s.bf} aria-label="Make a reservation">
-      <div className={s.container}>
-        <PageHead eyebrow={props.facility.title} title="Reservations" />
-        <div className={s.flowRow}>
-        <ol className={s.steps} aria-label="Reservation steps">
-          {steps.map((n, i) => <li key={n} className={i < at ? s.stepDone : i === at ? s.stepNow : ''} aria-current={i === at ? 'step' : undefined}><b>{i < at ? '✓' : i + 1}</b>{n}</li>)}
-        </ol>
-        <span className={s.srOnly}>Pick the type, a day, your hours and the equipment.</span>
-          {props.onNavigate && <button type="button" className={s.flowHow} onClick={() => { if (props.onNavigate) { props.onNavigate('policies'); } }}><RefIcon name="circle-question-mark" size={16} />How reservations work</button>}
-        </div>
         <div className={`${s.bk} ${size === 'wide' ? s.bk7Wide : ''}`}>
             <div className={s.bkSide} role="group" aria-label="When">
-              
+
               <div className={`${s.bkModes} ${s.modeRow}`} role="group" aria-label="Reservation type">
                 {RESERVATION_TYPES.map(w => (
                   <button key={w.kind} type="button" aria-pressed={kind === w.kind} className={`${s.modeCard} ${kind === w.kind ? s.bkModeOn : ''}`} onClick={e => { pickKind(w.kind); const b: HTMLElement = e.currentTarget; if (b.scrollIntoView) { b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } }}>
@@ -465,45 +463,38 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
                   {settingUp ? 'You can look at the kitchen and the schedule now. Reservations open once Flavors approves your account; sending your documents is the next step.' : 'Reservations are closed for this account. Please contact Flavors.'}
                 </p>
               )}
-              <div className={s.bkDateHead}>
-                <h2 className={s.bkLabel}>1 · Date</h2>
-                {size === 'phone' && <strong>{fmt(day, { month: 'long', year: 'numeric' })}</strong>}
-                {size === 'phone' && <label className={s.bkCalBtn} title="Pick any date"><RefIcon name="calendar-days" size={18} /><span>Calendar</span><input type="date" min={today} value={day} aria-label="Pick any date" onChange={e => { if (e.target.value && e.target.value >= today) { pickDay(e.target.value); } }} /></label>}
+              {/* Date (Part 2 sec. 2.2): the month with previous / next month arrows, the one strip, and a calendar field; today to 12/31/2027. */}
+              <div className={rv.dateHead}>
+                <h2 className={s.bkLabel}>Date</h2>
+                <div className={rv.monthNav}>
+                  <button type="button" className={rv.monthBtn} aria-label="Previous Month" disabled={monthPrev.slice(0, 7) === day.slice(0, 7)} onClick={() => pickDay(monthPrev)}>‹</button>
+                  <strong data-testid="month">{fmt(day, { month: 'long', year: 'numeric' })}</strong>
+                  <button type="button" className={rv.monthBtn} aria-label="Next Month" disabled={monthNext.slice(0, 7) === day.slice(0, 7)} onClick={() => pickDay(monthNext)}>›</button>
+                </div>
+                <label className={s.bkCalBtn} title="Pick any date"><RefIcon name="calendar-days" size={18} /><span>Calendar</span><input type="date" min={today} max={LAST_RESERVABLE_DAY} value={day} aria-label="Pick any date" onChange={e => { if (e.target.value) { pickDay(e.target.value); } }} /></label>
               </div>
               {(() => {
-                const base: string[] = dayOpts.indexOf(day) < 0 ? dayOpts.concat(day) : dayOpts;
-                const list: string[] = Array.from({ length: 14 }, (_, i) => addDays(today, i - 14)).concat(base); // past days stay visible but greyed
-                const past = (d: string): boolean => d < today;
+                const lastGiven: string = dayOpts[dayOpts.length - 1] || today;
+                const list: string[] = Array.from({ length: 14 }, (_, i) => addDays(today, i - 14)).concat(dayOpts); // past days stay visible but greyed
+                const horizon: number = Math.max(0, Math.round((Date.parse(`${LAST_RESERVABLE_DAY}T00:00:00Z`) - Date.parse(`${lastGiven}T00:00:00Z`)) / 86400000));
                 const cell = (d: string): React.ReactNode => <><span className={ds.wd}>{fmt(d, { weekday: 'short' })}</span><b className={ds.num}>{fmt(d, { day: 'numeric' })}</b></>;
-                // One date picker at every size (UI rule; 4 Dec audit replaced the phone's curved wheel): the straight strip, no card behind it.
-                // On a phone the row above ("1 · Date", the month, Calendar) stands in for the strip's own head, so both stay on one line.
-                return <DateStrip days={list} value={day} onChange={pickDay} renderDay={cell} label="Pick a day" today={today} disabled={past} showToday hideHead={size === 'phone'} />;
+                // One date picker at every size (UI rule): the straight strip, no card behind it. The row above is its head at every size.
+                return <DateStrip days={list} value={day} onChange={pickDay} renderDay={cell} label="Pick a day" today={today} disabled={d => !reservableDay(d, today)} horizonDays={horizon} hideHead />;
               })()}
 
-              <div className={s.bkHours}>
-              <h2 className={s.bkLabel}>2 · Pick your time</h2>
+              <div className={s.bkHours} ref={timeRef}>
+              <h2 className={s.bkLabel}>Requested Time</h2>
               {zoneLine(startUtc || timeline.dayStartUtc)}
               {!cal.ready ? <Skeleton label="Checking what is reserved" height={120} />
                 : windows.length === 0 ? <p className={s.bfEmpty}>Nothing is free on this day for a {rt.title}. Try another day.</p> : (
                   <>
-                    <div className={s.bkTimes}>
-                      <button type="button" className={s.bkField} aria-haspopup="dialog" onClick={() => setClock('start')}>
-                        <span>Start</span>
-                        <b>{startMin === undefined ? 'Choose' : at12(startMin)}<RefIcon name="clock-3" size={18} /></b>
-                      </button>
-                      <button type="button" className={s.bkField} aria-haspopup="dialog" disabled={startMin === undefined || !win} onClick={() => setClock('end')}>
-                        <span>End</span>
-                        <b>{endMin === undefined ? 'Choose' : at12(endMin)}<RefIcon name="clock-3" size={18} /></b>
-                      </button>
-                    </div>
-                    {clock && <ClockPicker title={clock === 'start' ? 'Start time' : 'End time'} value={clock === 'start' ? startMin : endMin} allowed={clock === 'start' ? okStarts : endOpts} step={bounds.step} format={at12} onPick={clock === 'start' ? pickStart : pickEnd} onClose={() => setClock(undefined)} />}
-                    <p className={s.bkSum} aria-live="polite">{timed && startMin !== undefined && endMin !== undefined ? `${dur(endMin - startMin)} · ${at12(startMin)} - ${at12(endMin)}`
-                      : `Free ${day === today ? 'today' : `on ${fmt(day, { weekday: 'short', month: 'short', day: 'numeric' })}`}: ${windows.slice(0, 3).map(k => `${at12(k.a)} - ${at12(k.b)}`).join(', ')}${windows.length > 3 ? ` +${windows.length - 3} more` : ''}`}</p>
-                    <div className={s.dayTrack} aria-hidden="true">
-                      {pastEnd > DAY0 && <i className={s.dtPast} style={{ left: 0, width: `${pct(pastEnd)}%` }} />}
-                      {blocks.map((k, i) => <i key={i} className={k.free ? s.dtFree : s.dtBusy} style={{ left: `${pct(k.a)}%`, width: `${pct(k.b) - pct(k.a)}%` }} />)}
-                      {timed && startMin !== undefined && endMin !== undefined && <b className={s.dtSel} style={{ left: `${pct(startMin)}%`, width: `${pct(endMin) - pct(startMin)}%` }} />}
-                    </div>
+                    {startMin !== undefined && endMin !== undefined && (
+                      <div className={rv.slider} role="group" aria-label="Start and end time">
+                        <RangeSlider min={Math.min(slideMin, startMin)} max={timeline.totalMinutes} step={bounds.step} start={startMin} end={endMin} minLen={bounds.min} maxLen={bounds.max} format={at12}
+                          onChange={(a2, b2) => { if (a2 !== startMin) { setStartMin(a2); } if (b2 !== endMin) { setEndMin(b2); } }} />
+                      </div>
+                    )}
+                    <p className={s.bkSum} aria-live="polite">{`Free ${day === today ? 'today' : `on ${fmt(day, { weekday: 'short', month: 'short', day: 'numeric' })}`}: ${windows.slice(0, 3).map(k => `${at12(k.a)} - ${at12(k.b)}`).join(', ')}${windows.length > 3 ? ` +${windows.length - 3} more` : ''}`}</p>
                   </>
                 )}
               {cal.failed && <p className={s.muted}>We could not check what is reserved. You can still send a request; Flavors will check it.</p>}
@@ -512,12 +503,13 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
 
             <div className={s.bkMain}>
               <div className={s.bkHead}>
-                <h2>{mode === 'equipment' ? (kind === 'cook-station' ? 'Build your cook station' : 'Your equipment') : rt.title}</h2>
-                <p>{timed && startUtc && endUtc ? `Availability for ${formatWhen(startUtc, endUtc, tz)}` : `Availability on ${fmt(day, { weekday: 'short', month: 'short', day: 'numeric' })}. Pick your hours to see what is free then.`}</p>
+                <h2>Equipment & Amenities</h2>
+                <p>{timed && startUtc && endUtc ? `Availability for ${formatWhen(startUtc, endUtc, tz)}` : `Availability on ${fmt(day, { weekday: 'short', month: 'short', day: 'numeric' })}.`}</p>
               </div>
 
               {mode === 'equipment' && (
                 <>
+                  <h3 className={rv.subHead}>Complimentary Equipment</h3>
                   {size !== 'wide' && clashPanel}
                   {!cal.ready ? <Skeleton label="Checking what is reserved" shape="rows" /> : <EquipmentList unknown={cal.failed} resources={resources} busy={busy} timeline={timeline} tz={tz} picked={unitIds} startUtc={startUtc} endUtc={endUtc} startMin={startMin} endMin={endMin}
                     bars={size === 'wide'} formatMin={at12} lengthMin={lengthMin}
@@ -529,7 +521,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
                     }}
                     moveTo={(id, until) => moveTo(until, id)} onMove={m => { buzz('success'); setStartMin(m); setEndMin(m + lengthMin); }} />}
                   <div className={s.bfPrep}>
-                    <EquipmentArt hint="Prep table" size="sm" /><div className={s.bkUnitText}><strong>Prep tables</strong><small className={s.prepCap}>Every reservation includes at least {minPrep}</small></div>
+                    <EquipmentArt hint="Prep table" size="sm" /><div className={s.bkUnitText}><strong>Prep Tables</strong><small className={s.prepCap}>Every reservation includes at least {minPrep}</small></div>
                     <div className={s.stepper} role="group" aria-label="Number of prep tables">
                       <button type="button" className={s.iconBtn} aria-label="Fewer prep tables" disabled={prepCount <= minPrep} onClick={() => setPrepCount(prepCount - 1)}>−</button>
                       <b aria-live="polite">{prepCount}</b>
@@ -542,10 +534,10 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
 
               {rt.dining && (
                 <section className={s.bkGroup} aria-label="Guests">
-                  <h3>How many guests?</h3>
+                  <h3>Guests</h3>
                   <div className={s.diningForm}>
                     <label className={s.inline}><span>Number of people</span><input type="number" inputMode="numeric" min={1} step={1} value={people} onChange={e => setPeople(e.target.value)} /></label>
-                    {totalSeats !== undefined && <button type="button" className={s.btn} onClick={() => setPeople(String(totalSeats))}>Whole room ({totalSeats})</button>}
+                    {totalSeats !== undefined && <button type="button" className={s.btn} onClick={() => setPeople(String(totalSeats))}>Whole Room ({totalSeats})</button>}
                   </div>
                   {problems.length > 0 && people !== '' && <p className={s.inlineErr} role="alert">{problems[0]}</p>}
                 </section>
@@ -553,18 +545,19 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
 
               {mode === 'private-event' && (
                 <section className={s.bkGroup} aria-label="Included">
-                  <h3>The kitchen and the dining room are yours</h3>
+                  <h3>Kitchen and Dining Room</h3>
                   <p className={s.muted}>Only times when everything is free are offered.</p>
-                  {mode === 'private-event' && <p className={s.muted}>Event packages: 4 hours, 6 hours, 8 hours or 12 hours of access, each with a $500 refundable deposit. Hours beyond your package are added at the member rate. Flavors confirms the price with your request.</p>}
+                  <p className={s.muted}>Event packages: 4 hours, 6 hours, 8 hours or 12 hours of access, each with a $500 refundable deposit. Hours beyond your package are added at the member rate.</p>
                   {problems.length > 0 && timed && <p className={s.inlineErr} role="alert">{problems[0]}</p>}
                 </section>
               )}
+              {amenities}
             </div>
             {size === 'wide' && cart}
           </div>
         {me.data && me.data.requests.length > 0 && (
           <section className={s.bfRecent} aria-label="Recent reservations">
-            <h2>Recent reservations</h2>
+            <h2>Recent Reservations</h2>
             <ul>
               {me.data.requests.slice().sort((a, b) => Date.parse(b.startUtc) - Date.parse(a.startUtc)).slice(0, 3).map(r => (
                 <li key={r.requestId}>
@@ -575,9 +568,25 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
             </ul>
           </section>
         )}
+      </>
+    );
+  }
+
+  return (
+    <section className={s.bf} aria-label="Make a reservation" ref={topRef}>
+      <div className={s.container}>
+        <PageHead eyebrow={props.facility.title} title="Reservations" />
+        <div className={s.flowRow}>
+        <ol className={s.steps} aria-label="Reservation steps">
+          {steps.map((n, i) => <li key={n} className={i < at ? s.stepDone : i === at ? s.stepNow : ''} aria-current={i === at ? 'step' : undefined}><b>{i < at ? '✓' : i + 1}</b>{n}</li>)}
+        </ol>
+        <span className={s.srOnly}>Pick the type, a day, your time and the equipment.</span>
+          {props.onNavigate && <button type="button" className={s.flowHow} onClick={() => { if (props.onNavigate) { props.onNavigate('policies'); } }}><RefIcon name="circle-question-mark" size={16} />How Reservations Work</button>}
+        </div>
+        {page}
       </div>
 
-      {size !== 'wide' && (
+      {size !== 'wide' && phase === 'form' && (
         <div className={`${s.bfBar} ${s.bk7Bar}`} data-floatbar="" data-empty={!timed && (mode !== 'equipment' || unitIds.length === 0) ? '1' : '0'}>
           <div className={s.container}>
             <span className={s.capIco} aria-hidden="true"><span className={`${s.ico3d} ${s.ico40}`}><RefIcon name="cooking-pot" size={18} /></span>{itemCount > 0 && ready && <b key={itemCount} className={s.capBadge}>{itemCount}</b>}</span>
@@ -585,12 +594,12 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
               <span key={ready ? itemCount : 'm'} className={s.bfBarText}>{ready ? `${itemCount} ${itemCount === 1 ? 'item' : 'items'} · ${hoursLabel(lengthMin / 60)}` : missing}</span>
               {startUtc && endUtc && <small className={s.capWhen}>{formatWhen(startUtc, endUtc, tz)}</small>}
             </span>
-            <button type="button" className={`${s.btn} ${s.btnCitrus} ${s.capGo}`} disabled={!ready} aria-label={ready ? 'Review' : `Review (not yet: ${missing})`} title={missing} onClick={openReview}>Review<RefIcon name="chevron-right" size={16} /></button>
+            <button type="button" className={`${s.btn} ${s.btnCitrus} ${s.capGo}`} disabled={!ready} aria-label={ready ? nextLabel : `Continue (not yet: ${missing})`} title={missing} onClick={next}>Continue<RefIcon name="chevron-right" size={16} /></button>
           </div>
         </div>
       )}
-      {reviewOpen && (
-        <Sheet title={sentId ? 'Request sent' : 'Review and send'} side={size === 'phone' ? 'auto' : 'center'} motion="external" onClose={closeReview} footer={sheetFoot}>
+      {sentId && (
+        <Sheet title="Reservation Sent" side={size === 'phone' ? 'auto' : 'center'} motion="external" onClose={closeReview} footer={sheetFoot}>
           <div ref={reviewRef} className={s.bk7Review}>{sheetBody}</div>
         </Sheet>
       )}

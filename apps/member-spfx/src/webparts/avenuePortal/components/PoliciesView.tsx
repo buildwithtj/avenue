@@ -5,7 +5,7 @@ import type { IFacility, IPlan } from '../../../avenue/contracts';
 import type { AvenueReadSource } from '../../../avenue/readSource';
 import { formatPrice } from '../../../avenue/billing';
 import { DEPOSIT_CENTS, EXTRA_HOUR_CENTS, PACKAGES } from '../../../avenue/events';
-import { OFFERS } from '../../../avenue/storage';
+import StorageRates from './StorageRates';
 import { tabOn } from '../../../avenue/release';
 import type { TabKey } from './AvenuePortal';
 import { useLoad } from './ui';
@@ -90,9 +90,9 @@ export default function PoliciesView(props: IPoliciesViewProps): React.ReactElem
           <p>Private events use the dining room. Member packages:</p>
           <ul>{Object.keys(PACKAGES).map(k => <li key={k}>{`${k}: ${PACKAGES[k as keyof typeof PACKAGES].hours} h, ${formatPrice(PACKAGES[k as keyof typeof PACKAGES].priceCents)}`}</li>)}</ul>
           <p>Additional hours {formatPrice(EXTRA_HOUR_CENTS)} each. A refundable deposit of {formatPrice(DEPOSIT_CENTS)} applies to every event; the balance is due 30 days before the event.</p>
-          <p>Storage on request:</p>
-          <ul>{OFFERS.filter(o => o.cents !== undefined).map(o => <li key={o.label}>{`${o.label}: ${formatPrice(o.cents as number)} per ${o.per}`}</li>)}</ul>
-          <p>Flavors confirms the price before billing.</p>
+          <p>Storage rates:</p>
+          <StorageRates />
+          <p>Charges appear on your monthly invoice once staff confirm your request.</p>
         </ModuleCard>
         <ModuleCard id="policy-terms" title="Terms and Privacy">
           <p>Flavors will publish its membership terms and privacy notice here. Until then, ask Flavors for a copy.</p>

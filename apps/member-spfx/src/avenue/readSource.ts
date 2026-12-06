@@ -7,9 +7,9 @@
 // against misconfigured or malformed rows. They are not authorization.
 
 import { type EventPackage, EVENT_PACKAGES, type IMyEventRequest, type IMyStorageRequest, type IMySupportMessage, type ITeamMember, type StorageItem, STORAGE_ITEMS, SUPPORT_CATEGORIES, BOOKING_STATUSES, type BookingStatus, type FlagReason, FLAG_REASONS, type IMyFlag, type CheckInKind, CHECKIN_KINDS, type EventChecklistKind, EVENT_CHECKLIST_KINDS, type IMyEventChecklist, type HostRequestKind, type IMyHostRequest, type IPlan, type PayMethod, DOC_TYPES, type DocType, type IBookingRequestInput, type ICalendarEntry, type IChecklistQuestion, type EquipmentCategory, EQUIPMENT_CATEGORIES, type IDiningTable, type IFacility,
-  type IIntakeWriter, type IMyCheckIn, type IMyDocumentSubmission, type IMyExtension, type IMyMembership, type IMyRequest, type INotice, type IResource, NOTICE_CATEGORIES, type NoticeCategory, SPACES, type Space } from './contracts';
+  type IIntakeWriter, type IMyCheckIn, type IMyDocumentSubmission, type IMyExtension, type IMyMembership, type IMyRequest, type INotice, type IResource, NOTICE_CATEGORIES, RESERVATION_TYPE_CHOICES, docNumberLabel, type NoticeCategory, SPACES, type Space } from './contracts';
 import { toCancelItem, toExtendItem, toIntakeItem, validateExtension, validateRequest } from './booking';
-import { type ICheckInInput, toCheckInItem, validateCheckIn } from './checkin';
+import { type ICheckInInput, ISSUE_SLOT, MAX_PHOTOS_PER_SLOT, toCheckInItem, validateCheckIn, validatePhotos } from './checkin';
 import { type IDocumentInput, safeFileName, toDocumentItem, validateDocument } from './documents';
 import { type IFlagInput, toFlagItem, validateFlag } from './compliance';
 import { parseOutcome } from './outcome';
@@ -294,7 +294,8 @@ export function toCalendarEntry(row: Row, facilityId: string): ICalendarEntry | 
     return undefined;
   }
   const equipmentIds: string[] = (text(row, 'EquipmentIds') || '').split(';').map(s => s.trim()).filter(Boolean);
-  return { bookingId, resourceId, space, equipmentIds, memberName, startUtc, endUtc };
+  const reservationType: string | undefined = text(row, 'ReservationType');
+  return { bookingId, resourceId, space, equipmentIds, memberName, startUtc, endUtc, ...(reservationType ? { reservationType } : {}) };
 }
 
 function defined<T>(value: T | undefined): value is T {
@@ -356,7 +357,26 @@ export function toMirrorDocument(row: Row): IMyDocumentSubmission | undefined {
 export function mergeDocuments(records: IMyDocumentSubmission[], submissions: IMyDocumentSubmission[]): IMyDocumentSubmission[] {
   const key = (d: IMyDocumentSubmission): string => `${d.docType}|${d.expiryDate}`;
   const recorded: string[] = records.map(key);
-  return records.concat(submissions.filter(d => recorded.indexOf(key(d)) < 0));
+  // The mirror has no DocNumber (B4): a record keeps the number the member gave with the same upload.
+  const withNumber: IMyDocumentSubmission[] = records.map(r => {
+    const n: string | undefined = r.docNumber || (submissions.filter(d => key(d) === key(r) && d.docNumber)[0] || {}).docNumber;
+    return n ? { ...r, docNumber: n } : r;
+  });
+  return withNumber.concat(submissions.filter(d => recorded.indexOf(key(d)) < 0));
+}
+
+/**
+ * Adds `item` plus the Part 2 columns in `extra` (empty values left out). Until the schema run creates those columns SharePoint answers
+ * 400 and creates nothing, so the item is then added once more without them: the request is never lost and never doubled.
+ */
+export async function addWithNewFields(writer: IIntakeWriter, list: string, item: Record<string, unknown>, extra: Record<string, unknown>): Promise<number> {
+  const add: Record<string, unknown> = {};
+  Object.keys(extra).forEach(k => { if (extra[k] !== undefined && extra[k] !== '') { add[k] = extra[k]; } });
+  if (Object.keys(add).length === 0) { return writer.add(list, item); }
+  return writer.add(list, { ...item, ...add }).catch((e: Error) => {
+    if (/returned 400\b/.test(e.message)) { return writer.add(list, item); }
+    throw e;
+  });
 }
 
 export class AvenueReadSource {
@@ -428,7 +448,8 @@ export class AvenueReadSource {
     if (errors.length > 0) {
       throw new Error(errors.join(' '));
     }
-    await writer.add(LISTS.requests, toIntakeItem(input, requestId));
+    const type: string | undefined = RESERVATION_TYPE_CHOICES.indexOf(input.reservationType || '') >= 0 ? input.reservationType : undefined;
+    await addWithNewFields(writer, LISTS.requests, toIntakeItem(input, requestId), { ReservationType: type });
   }
 
   /**
@@ -436,7 +457,9 @@ export class AvenueReadSource {
    * latest extra-time request. An approved extension moves the displayed end, as the booking itself was moved by the flow.
    */
   public async listMyRequests(): Promise<IMyRequest[]> {
-    const rows: Row[] = (await this._items(LISTS.requests, 'FacilityId,RequestId,Space,EquipmentIds,StartUtc,EndUtc,CancelBookingId,ExtendBookingId,Outcome', ''))
+    // ReservationType (Part 2 B2) may not exist yet: SharePoint answers 400 for an unknown $select column, so fall back to the old select.
+    const select: string = 'FacilityId,RequestId,Space,EquipmentIds,StartUtc,EndUtc,CancelBookingId,ExtendBookingId,Outcome';
+    const rows: Row[] = (await this._items(LISTS.requests, `${select},ReservationType`, '').catch(() => this._items(LISTS.requests, select, '')))
       .filter(r => text(r, 'FacilityId') === this.facilityId);
     const cancelled: string[] = rows.map(r => text(r, 'CancelBookingId')).filter(defined);
     const extensions: IMyExtension[] = [];
@@ -463,7 +486,8 @@ export class AvenueReadSource {
           requestId, space: space as Space, equipmentIds: (text(r, 'EquipmentIds') || '').split(';').map(x => x.trim()).filter(Boolean),
           startUtc: new Date(startUtc).toISOString(), endUtc: shownEnd,
           cancelSent: cancelled.indexOf(requestId) >= 0, status: outcome.status, note: outcome.note, cancelRequested: outcome.cancelRequested, hoursKept: outcome.hoursKept,
-          extension: mine[mine.length - 1]
+          extension: mine[mine.length - 1],
+          ...(text(r, 'ReservationType') ? { reservationType: text(r, 'ReservationType') } : {})
         });
       }
     }
@@ -596,16 +620,40 @@ export class AvenueReadSource {
     }).filter(defined);
   }
 
-  public async submitCheckIn(input: ICheckInInput, questions: IChecklistQuestion[], submissionId: string): Promise<void> {
+  /**
+   * Part 2 §6.3: `photos` per slot (Check-Out item number or "issue"). With photos: the Messages sequence (item marked "Uploading"
+   * → attach each photo → clear the mark), so the flow sees the item only with every photo on it. The photo counts recorded in
+   * the answers and PhotoCount come from the files attached here, never from the caller.
+   */
+  public async submitCheckIn(input: ICheckInInput, questions: IChecklistQuestion[], submissionId: string, photos: Record<string, Array<Blob & { name: string }>> = {}): Promise<void> {
     const writer: IIntakeWriter = this._requireWriter();
     if (input.facilityId !== this.facilityId) {
       throw new Error('Avenue: checklist is for a different facility.');
     }
-    const errors: string[] = validateCheckIn(input, questions);
+    const slots: string[] = Object.keys(photos).filter(k => photos[k].length > 0);
+    const counts: Record<string, number> = {};
+    slots.forEach(k => { counts[k] = photos[k].length; });
+    const full: ICheckInInput = { ...input, photos: counts };
+    const errors: string[] = validateCheckIn(full, questions)
+      .concat(slots.some(k => !/^(issue|\d{1,3}A?)$/.test(k) || photos[k].length > MAX_PHOTOS_PER_SLOT) ? ['Avenue: too many photos.'] : [])
+      .concat(validatePhotos(slots.reduce<Array<Blob & { name: string }>>((a, k) => a.concat(photos[k]), [])));
     if (errors.length > 0) {
       throw new Error(errors.join(' '));
     }
-    await writer.add(LISTS.checkInSubmissions, toCheckInItem(input, questions, submissionId));
+    if (slots.length === 0) {
+      await writer.add(LISTS.checkInSubmissions, toCheckInItem(full, questions, submissionId));
+      return;
+    }
+    const id: number = await writer.add(LISTS.checkInSubmissions, { ...toCheckInItem(full, questions, submissionId), Outcome: 'Uploading' });
+    for (const k of slots) {
+      // File names say what each photo is for: item-74-1.jpg, issue-2.png (unique by construction).
+      for (let n: number = 0; n < photos[k].length; n++) {
+        const f: Blob & { name: string } = photos[k][n];
+        const ext: string = ((/\.([A-Za-z0-9]{1,5})$/.exec(f.name) || ['', 'jpg'])[1]).toLowerCase();
+        await writer.attach(LISTS.checkInSubmissions, id, safeFileName(`${k === ISSUE_SLOT ? 'issue' : `item-${k}`}-${n + 1}.${ext}`), f);
+      }
+    }
+    await writer.update(LISTS.checkInSubmissions, id, { Outcome: null });
   }
 
   /** [PROPOSED] The member's own event arrival and departure checklists (same intake list; BookingId holds the event request id). */
@@ -633,14 +681,16 @@ export class AvenueReadSource {
 
   /** The member's own document submissions and what happened to each. */
   public async listMyDocuments(): Promise<IMyDocumentSubmission[]> {
-    const rows: Row[] = await this._items(LISTS.documentSubmissions, 'FacilityId,SubmissionId,DocType,IssueDate,ExpiryDate,Outcome', '');
+    // DocNumber (Part 2 B4) may not exist yet (400 on an unknown column): fall back to the old select.
+    const docSelect: string = 'FacilityId,SubmissionId,DocType,IssueDate,ExpiryDate,Outcome';
+    const rows: Row[] = await this._items(LISTS.documentSubmissions, `${docSelect},DocNumber`, '').catch(() => this._items(LISTS.documentSubmissions, docSelect, ''));
     const submissions: IMyDocumentSubmission[] = rows.map(r => {
       const submissionId: string | undefined = text(r, 'SubmissionId');
       const docType: string | undefined = text(r, 'DocType');
       const issueDate: string | undefined = ymd(text(r, 'IssueDate'));
       const expiryDate: string | undefined = ymd(text(r, 'ExpiryDate'));
       return submissionId && docType && DOC_TYPES.indexOf(docType as DocType) >= 0 && issueDate && expiryDate
-        ? { submissionId, docType: docType as DocType, issueDate, expiryDate, outcome: text(r, 'Outcome') }
+        ? { submissionId, docType: docType as DocType, issueDate, expiryDate, outcome: text(r, 'Outcome'), ...(text(r, 'DocNumber') ? { docNumber: text(r, 'DocNumber') } : {}) }
         : undefined;
     }).filter(defined);
     // [PROPOSED] AvenueMyDocuments: verified records incl. staff uploads. Missing list or any error = submissions only, as before.
@@ -656,16 +706,19 @@ export class AvenueReadSource {
    * Sends a document: creates the submission marked "Uploading" (the flow ignores it), attaches the file, then clears
    * the mark so the flow processes it with the file present.
    */
-  public async submitDocument(input: IDocumentInput, file: Blob & { name: string }, submissionId: string): Promise<void> {
+  /** `docNumber`: the Permit Number / Certificate Number for the types docNumberLabel names (Part 2 B4), sent as DocNumber. The Documents form
+   * requires it; it is not enforced here because the step-by-step compliance check (ComplianceWizard) does not ask for it yet. */
+  public async submitDocument(input: IDocumentInput, file: Blob & { name: string }, submissionId: string, docNumber?: string): Promise<void> {
     const writer: IIntakeWriter = this._requireWriter();
     if (input.facilityId !== this.facilityId) {
       throw new Error('Avenue: document is for a different facility.');
     }
+    const numberLabel: string | undefined = docNumberLabel(input.docType);
     const errors: string[] = validateDocument(input);
     if (errors.length > 0) {
       throw new Error(errors.join(' '));
     }
-    const id: number = await writer.add(LISTS.documentSubmissions, toDocumentItem(input, submissionId));
+    const id: number = await addWithNewFields(writer, LISTS.documentSubmissions, toDocumentItem(input, submissionId), { DocNumber: numberLabel ? (docNumber || '').trim().slice(0, 100) : undefined });
     await writer.attach(LISTS.documentSubmissions, id, safeFileName(file.name), file);
     await writer.update(LISTS.documentSubmissions, id, { Outcome: null });
   }
@@ -795,21 +848,34 @@ export class AvenueReadSource {
 
   /** The member's own team roster, including people made inactive (so a name can be brought back). */
   public async listMyTeam(): Promise<ITeamMember[]> {
-    const rows: Row[] = await this._items(LISTS.teamMembers, 'Id,FacilityId,TeamMemberId,PersonName,Role,Active', '');
+    // IsFSM and CertNumber (Part 2 B4) may not exist yet (400 on an unknown column): fall back to the old select.
+    const teamSelect: string = 'Id,FacilityId,TeamMemberId,PersonName,Role,Active';
+    const rows: Row[] = await this._items(LISTS.teamMembers, `${teamSelect},IsFSM,CertNumber`, '').catch(() => this._items(LISTS.teamMembers, teamSelect, ''));
     return rows.map(r => {
-      const teamMemberId: string | undefined = text(r, 'TeamMemberId'), personName: string | undefined = text(r, 'PersonName');
+      const teamMemberId: string | undefined = text(r, 'TeamMemberId'), personName: string | undefined = text(r, 'PersonName'), certNumber: string | undefined = text(r, 'CertNumber');
       return typeof r.Id === 'number' && teamMemberId && personName
-        ? { id: r.Id, teamMemberId, personName, role: text(r, 'Role') === 'Lead' ? 'Lead' : 'Member', active: flag(r, 'Active') !== false } as ITeamMember
+        ? { id: r.Id, teamMemberId, personName, role: text(r, 'Role') === 'Lead' ? 'Lead' : 'Member', active: flag(r, 'Active') !== false,
+          ...(flag(r, 'IsFSM') === true ? { isFSM: true } : {}), ...(certNumber ? { certNumber } : {}) } as ITeamMember
         : undefined;
     }).filter(defined);
   }
 
-  public async addTeamMember(name: string, role: 'Lead' | 'Member', teamMemberId: string, existing: ITeamMember[]): Promise<void> {
+  /** `fsm` (Part 2 B4): the person holds the FSM certificate; its number is required then. Sent as IsFSM and CertNumber. */
+  public async addTeamMember(name: string, role: 'Lead' | 'Member', teamMemberId: string, existing: ITeamMember[], fsm?: { certNumber: string }): Promise<void> {
     const writer: IIntakeWriter = this._requireWriter();
     if (!REF_ID.test(teamMemberId)) { throw new Error('Avenue: invalid id.'); }
-    const errors: string[] = validateTeamName(name, existing);
+    const cert: string = fsm ? fsm.certNumber.trim().slice(0, 100) : '';
+    const errors: string[] = validateTeamName(name, existing).concat(fsm && !cert ? ['Enter the FSM Certificate Number.'] : []);
     if (errors.length > 0) { throw new Error(errors.join(' ')); }
-    await writer.add(LISTS.teamMembers, toTeamItem(this.facilityId, name, role, teamMemberId));
+    // Without the new columns the person is still added (no FSM details): the request is not lost.
+    await addWithNewFields(writer, LISTS.teamMembers, toTeamItem(this.facilityId, name, role, teamMemberId), fsm ? { IsFSM: true, CertNumber: cert } : {});
+  }
+
+  /** Part 2 B4: marks an existing person as the FSM holder with their certificate number, or clears it. */
+  public async setTeamMemberFsm(id: number, isFSM: boolean, certNumber: string): Promise<void> {
+    const cert: string = certNumber.trim().slice(0, 100);
+    if (isFSM && !cert) { throw new Error('Enter the FSM Certificate Number.'); }
+    await this._requireWriter().update(LISTS.teamMembers, id, { IsFSM: isFSM, CertNumber: isFSM ? cert : null });
   }
 
   /** "Removing" a person turns them off; the row stays so history is not lost. Only the member's own rows can be changed (item permissions). */
@@ -850,11 +916,10 @@ export class AvenueReadSource {
   public async listCalendar(fromUtc: string, toUtc: string): Promise<ICalendarEntry[]> {
     const from: string = new Date(fromUtc).toISOString();
     const to: string = new Date(toUtc).toISOString();
-    const rows: Row[] = await this._items(
-      LISTS.calendar,
-      'FacilityId,BookingId,ResourceId,Space,EquipmentIds,MemberDisplayName,StartUtc,EndUtc',
-      ` and StartUtc lt datetime'${to}' and EndUtc gt datetime'${from}'`
-    );
+    const select: string = 'FacilityId,BookingId,ResourceId,Space,EquipmentIds,MemberDisplayName,StartUtc,EndUtc';
+    const when: string = ` and StartUtc lt datetime'${to}' and EndUtc gt datetime'${from}'`;
+    // ReservationType (Part 2 B2) may not exist yet (400 on an unknown column): fall back to the old select.
+    const rows: Row[] = await this._items(LISTS.calendar, `${select},ReservationType`, when).catch(() => this._items(LISTS.calendar, select, when));
     return rows.map(r => toCalendarEntry(r, this.facilityId)).filter(defined);
   }
 

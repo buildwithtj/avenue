@@ -824,7 +824,7 @@
                         - kRecentHead:
                             Control: Label
                             Properties:
-                              Text: ="Recent checklists (failed in red)"
+                              Text: ="Recent Checklists (Failed in Red)"
                               Size: =12
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(31,31,31,1)
@@ -881,7 +881,7 @@
                                   Control: Label
                                   Properties:
                                     Text: |-
-                                      =Substitute(Substitute(With({tLocal: ThisItem.SubmittedAt}, If(IsBlank(tLocal), "", Text(tLocal, "ddd d mmm, h:mm AM/PM"))) & " · reservation " & ThisItem.BookingId & If(ThisItem.AllPassed, "", If(IsBlank(ThisItem.ResolvedAt), " · FAILED", " · failed, resolved")), " AM", Char(160) & "AM"), " PM", Char(160) & "PM")
+                                      =Substitute(Substitute(With({tLocal: ThisItem.SubmittedAt}, If(IsBlank(tLocal), "", Text(tLocal, "ddd d mmm, h:mm AM/PM"))) & " · reservation " & ThisItem.BookingId & If(ThisItem.AllPassed, "", If(IsBlank(ThisItem.ResolvedAt), " · FAILED", " · failed, resolved")) & If(IsBlank(ThisItem.PhotoCount), "", " · Photos " & ThisItem.PhotoCount), " AM", Char(160) & "AM"), " PM", Char(160) & "PM")
                                     X: =8
                                     Y: =Max(32, kRecTitle.Y + kRecTitle.Height + 2)
                                     Width: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), Parent.TemplateWidth - 20, Parent.TemplateWidth - 20)
@@ -951,7 +951,7 @@
                                   Control: Label
                                   Properties:
                                     Text: |-
-                                      ="Exit checklist overdue: member reminded, staff to follow up"
+                                      ="Exit Checklist Overdue: Member Reminded, Staff to Follow Up"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -1084,7 +1084,7 @@
                         - kExitResolve:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Log outreach and resolve"
+                              Text: ="Log Outreach and Resolve"
                               OnSelect: |-
                                 =Patch(AvenueBookings, kExits.Selected, {ExitOutreachAt: Now(), ExitOutreachBy: User().Email, ExitOutreachNote: kExitNote.Text}); Reset(kExitNote); Refresh(AvenueBookings)
                               Size: =10.5
@@ -1221,7 +1221,7 @@
                         - kFailResolve:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Log follow-up and resolve"
+                              Text: ="Log Follow-up and Resolve"
                               OnSelect: |-
                                 =Patch(AvenueCheckIns, kRecent.Selected, {ResolvedAt: Now(), ResolvedBy: User().Email, ResolutionNote: kFailNote.Text}); Reset(kFailNote); Refresh(AvenueCheckIns)
                               Size: =10.5
@@ -1274,7 +1274,7 @@
                                   Control: Label
                                   Properties:
                                     Text: |-
-                                      ="Missed entry checklist: member reminded, staff to follow up"
+                                      ="Missed Entry Checklist: Member Reminded, Staff to Follow Up"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -1456,7 +1456,7 @@
                               - kResolve:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Log outreach and resolve"
+                                    Text: ="Log Outreach and Resolve"
                                     OnSelect: |-
                                       =Patch(AvenueBookings, kMissed.Selected, {OutreachAt: Now(), OutreachBy: User().Email, OutreachNote: kOutreachNote.Text}); Reset(kOutreachNote); Refresh(AvenueBookings)
                                     Size: =10.5

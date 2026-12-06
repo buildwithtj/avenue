@@ -102,7 +102,7 @@
             - zdaTitle:
                 Control: Label
                 Properties:
-                  Text: ="Data admin"
+                  Text: ="Data Admin"
                   Size: =13
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(255,255,255,1)
@@ -464,7 +464,7 @@
             - daHead:
                 Control: Label
                 Properties:
-                  Text: ="Data admin · every workflow list"
+                  Text: ="Data Admin · Every Workflow List"
                   Size: =15
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(31,31,31,1)
@@ -3450,7 +3450,7 @@
                               - daBackT:
                                   Control: Label
                                   Properties:
-                                    Text: ="All rows"
+                                    Text: ="All Rows"
                                     Size: =11
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(15,76,92,1)
@@ -4721,7 +4721,7 @@
                                     - daOpenMembers:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Open Member admin"
+                                          Text: ="Open Member Admin"
                                           OnSelect: =Navigate(Screen23)
                                           Size: =10.5
                                           Font: =Font.'Segoe UI'
@@ -15287,7 +15287,7 @@
                                     - daDelApplicants:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueApplicants, LookUp(AvenueApplicants, ID = daGalApplicants.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -15320,7 +15320,7 @@
                                     - daDelPlans:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenuePlans, LookUp(AvenuePlans, ID = daGalPlans.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -15353,7 +15353,7 @@
                                     - daDelEquipment:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueEquipment, LookUp(AvenueEquipment, ID = daGalEquipment.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -15386,7 +15386,7 @@
                                     - daDelDiningtables:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueDiningTables, LookUp(AvenueDiningTables, ID = daGalDiningtables.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -15419,7 +15419,7 @@
                                     - daDelRequireddocuments:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueRequiredDocTypes, LookUp(AvenueRequiredDocTypes, ID = daGalRequireddocuments.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -15452,7 +15452,7 @@
                                     - daDelChecklistquestions:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueChecklistQuestions, LookUp(AvenueChecklistQuestions, ID = daGalChecklistquestions.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -15485,7 +15485,7 @@
                                     - daDelSupporttopics:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueSupportCategories, LookUp(AvenueSupportCategories, ID = daGalSupporttopics.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -15518,7 +15518,7 @@
                                     - daDelSensors:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueSensors, LookUp(AvenueSensors, ID = daGalSensors.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -15551,7 +15551,7 @@
                                     - daDelBookings:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueBookings, LookUp(AvenueBookings, ID = daGalBookings.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -15584,7 +15584,7 @@
                                     - daDelBookingrequests:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueBookingRequests, LookUp(AvenueBookingRequests, ID = daGalBookingrequests.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -15617,7 +15617,7 @@
                                     - daDelHoursledger:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueHoursLedger, LookUp(AvenueHoursLedger, ID = daGalHoursledger.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -15650,7 +15650,7 @@
                                     - daDelCheckins:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueCheckIns, LookUp(AvenueCheckIns, ID = daGalCheckins.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -15683,7 +15683,7 @@
                                     - daDelInvoices:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueInvoices, LookUp(AvenueInvoices, ID = daGalInvoices.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -15716,7 +15716,7 @@
                                     - daDelMemberdocuments:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueMemberDocuments, LookUp(AvenueMemberDocuments, ID = daGalMemberdocuments.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -15749,7 +15749,7 @@
                                     - daDelDocumentsubmissions:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueDocumentSubmissions, LookUp(AvenueDocumentSubmissions, ID = daGalDocumentsubmissions.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -15782,7 +15782,7 @@
                                     - daDelCompliancecases:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueComplianceCases, LookUp(AvenueComplianceCases, ID = daGalCompliancecases.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -15815,7 +15815,7 @@
                                     - daDelComplianceoverrides:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueComplianceOverrides, LookUp(AvenueComplianceOverrides, ID = daGalComplianceoverrides.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -15848,7 +15848,7 @@
                                     - daDelSupportcases:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueSupportCases, LookUp(AvenueSupportCases, ID = daGalSupportcases.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -15881,7 +15881,7 @@
                                     - daDelEventcases:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueEventCases, LookUp(AvenueEventCases, ID = daGalEventcases.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -15914,7 +15914,7 @@
                                     - daDelStoragecases:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueStorageCases, LookUp(AvenueStorageCases, ID = daGalStoragecases.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -15947,7 +15947,7 @@
                                     - daDelNotices:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueNotices, LookUp(AvenueNotices, ID = daGalNotices.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -15980,7 +15980,7 @@
                                     - daDelStaffaccess:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueStaffCapabilities, LookUp(AvenueStaffCapabilities, ID = daGalStaffaccess.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -16013,7 +16013,7 @@
                                     - daDelStaffchecklistruns:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueStaffChecklistRuns, LookUp(AvenueStaffChecklistRuns, ID = daGalStaffchecklistruns.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -16046,7 +16046,7 @@
                                     - daDelStaffchecklistanswers:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueStaffChecklistAnswers, LookUp(AvenueStaffChecklistAnswers, ID = daGalStaffchecklistanswers.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -16079,7 +16079,7 @@
                                     - daDelEventchecklists:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueEventChecklists, LookUp(AvenueEventChecklists, ID = daGalEventchecklists.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5
@@ -16112,7 +16112,7 @@
                                     - daDelHACCPanswers:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Delete selected"
+                                          Text: ="Delete Selected"
                                           OnSelect: |-
                                             =If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), IfError(Remove(AvenueHaccpAnswers, LookUp(AvenueHaccpAnswers, ID = daGalHACCPanswers.Selected.ID)); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))
                                           Size: =10.5

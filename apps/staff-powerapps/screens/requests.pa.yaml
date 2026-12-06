@@ -878,7 +878,7 @@
                               - lblQueueHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Waiting for approval"
+                                    Text: ="Waiting for Approval"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -979,13 +979,13 @@
                             Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
                             Properties:
                               Items: =SortByColumns(Filter(AvenueBookings, Status.Value = "Pending"), "StartUtc", SortOrder.Ascending)
-                              TemplateSize: =80
+                              TemplateSize: =96
                               Fill: =RGBA(0,0,0,0)
                               BorderThickness: =0
                               TemplatePadding: =0
                               ShowScrollbar: =false
                               TemplateFill: =If(ThisItem.IsSelected && !(App.Width < 900), RGBA(238,245,247,1), RGBA(0,0,0,0))
-                              Height: =CountRows(Self.AllItems) * (80)
+                              Height: =CountRows(Self.AllItems) * (96)
                               OnSelect: =Set(varRqDetail, true)
                               FillPortions: =0
                               LayoutMinWidth: =0
@@ -1070,6 +1070,26 @@
                                     Text: =If(ThisItem.Space.Value = "Whole facility", "Whole kitchen", ThisItem.Space.Value) & If(ThisItem.Space.Value = "Dining", " · " & ThisItem.PeopleCount & " people", " · " & CountRows(Filter(Split(ThisItem.EquipmentIds, ";"), !IsBlank(Trim(Value)))) & " items")
                                     X: =24
                                     Y: =56
+                                    Width: =Parent.TemplateWidth - 24 - 16
+                                    Height: =18
+                                    Size: =9.5
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(91,99,112,1)
+                                    Wrap: =false
+                                    FontWeight: =FontWeight.Normal
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    OnSelect: =Select(Parent)
+                              - lblRowType:
+                                  Control: Label
+                                  Properties:
+                                    Text: |-
+                                      =If(IsBlank(ThisItem.ReservationType.Value), "", "Type: " & ThisItem.ReservationType.Value)
+                                    X: =24
+                                    Y: =74
                                     Width: =Parent.TemplateWidth - 24 - 16
                                     Height: =18
                                     Size: =9.5
@@ -1198,7 +1218,7 @@
                               - rqBackT:
                                   Control: Label
                                   Properties:
-                                    Text: ="All requests"
+                                    Text: ="All Requests"
                                     Size: =11
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(15,76,92,1)
@@ -1444,7 +1464,7 @@
                               - btnWithdraw:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Withdraw request"
+                                    Text: ="Withdraw Request"
                                     OnSelect: |-
                                       =IfError(Patch(AvenueBookings, galQueue.Selected, {Status: {Value: "Cancelled"}, CancelRequestedAt: Blank(), DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: Coalesce(Trim(txtNote.Text), "Withdrawn at the member's request")}); Reset(txtNote); Refresh(AvenueBookings); Refresh(AvenueBookingRequests); Refresh(AvenueCalendar); Set(varRqDetail, false); Notify("Request withdrawn. The member sees it as cancelled.", NotificationType.Success), Notify("Could not update the request.", NotificationType.Error))
                                     Size: =10.5
@@ -1596,7 +1616,7 @@
                                                 - rqF1C:
                                                     Control: Label
                                                     Properties:
-                                                      Text: ="When · your time zone"
+                                                      Text: ="When · Your Time Zone"
                                                       Size: =9.5
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(91,99,112,1)
@@ -1655,7 +1675,7 @@
                                                 - rqF2C:
                                                     Control: Label
                                                     Properties:
-                                                      Text: ="Entry and clean-up"
+                                                      Text: ="Entry and Clean-up"
                                                       Size: =9.5
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(91,99,112,1)
@@ -1706,7 +1726,7 @@
                                           LayoutJustifyContent: =LayoutJustifyContent.Start
                                           DropShadow: =DropShadow.None
                                           FillPortions: =If(rqFacts.Width >= 4 * 150 + 3 * 24, 1, 0)
-                                          Height: =0 + 0 + Max(If(rqF3.Visible, rqF3.Height, 0), If(rqF4.Visible, rqF4.Height, 0))
+                                          Height: =0 + 0 + Max(If(rqF3.Visible, rqF3.Height, 0), If(rqF4.Visible, rqF4.Height, 0), If(rqF5.Visible, rqF5.Height, 0))
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
@@ -1812,6 +1832,64 @@
                                                     Control: Label
                                                     Properties:
                                                       Text: =Text(Round(DateDiff(galQueue.Selected.StartUtc, galQueue.Selected.EndUtc, TimeUnit.Minutes) / 60, 1)) & " h"
+                                                      Size: =11
+                                                      Font: =Font.'Segoe UI'
+                                                      Color: =RGBA(31,31,31,1)
+                                                      FontWeight: =FontWeight.Normal
+                                                      PaddingTop: =0
+                                                      PaddingBottom: =0
+                                                      PaddingLeft: =0
+                                                      PaddingRight: =0
+                                                      VerticalAlign: =VerticalAlign.Middle
+                                                      Wrap: =true
+                                                      AutoHeight: =true
+                                                      FillPortions: =0
+                                                      LayoutMinWidth: =0
+                                                      LayoutMinHeight: =0
+                                                      AlignInContainer: =AlignInContainer.SetByContainer
+                                          - rqF5:
+                                              Control: GroupContainer@1.3.0
+                                              Variant: AutoLayout
+                                              Properties:
+                                                LayoutDirection: =LayoutDirection.Vertical
+                                                LayoutGap: =2
+                                                PaddingTop: =0
+                                                PaddingRight: =0
+                                                PaddingBottom: =0
+                                                PaddingLeft: =0
+                                                Fill: =RGBA(0,0,0,0)
+                                                LayoutAlignItems: =LayoutAlignItems.Stretch
+                                                LayoutJustifyContent: =LayoutJustifyContent.Start
+                                                DropShadow: =DropShadow.None
+                                                FillPortions: =1
+                                                Height: =0 + 0 + Max(0, If(rqF5C.Visible, rqF5C.Height + 2, 0) + If(rqF5V.Visible, rqF5V.Height + 2, 0) - 2)
+                                                LayoutMinWidth: =0
+                                                LayoutMinHeight: =0
+                                                AlignInContainer: =AlignInContainer.SetByContainer
+                                              Children:
+                                                - rqF5C:
+                                                    Control: Label
+                                                    Properties:
+                                                      Text: ="Type"
+                                                      Size: =9.5
+                                                      Font: =Font.'Segoe UI'
+                                                      Color: =RGBA(91,99,112,1)
+                                                      FontWeight: =FontWeight.Semibold
+                                                      PaddingTop: =0
+                                                      PaddingBottom: =0
+                                                      PaddingLeft: =0
+                                                      PaddingRight: =0
+                                                      VerticalAlign: =VerticalAlign.Middle
+                                                      Wrap: =true
+                                                      AutoHeight: =true
+                                                      FillPortions: =0
+                                                      LayoutMinWidth: =0
+                                                      LayoutMinHeight: =0
+                                                      AlignInContainer: =AlignInContainer.SetByContainer
+                                                - rqF5V:
+                                                    Control: Label
+                                                    Properties:
+                                                      Text: =Coalesce(galQueue.Selected.ReservationType.Value, "")
                                                       Size: =11
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(31,31,31,1)
@@ -2130,7 +2208,7 @@
                                                 - rqChkWhyTt:
                                                     Control: Label
                                                     Properties:
-                                                      Text: ="Cannot be approved as it stands"
+                                                      Text: ="Cannot Be Approved as It Stands"
                                                       Size: =11
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(31,31,31,1)
@@ -2250,7 +2328,7 @@
                                                 - rqChkWdTt:
                                                     Control: Label
                                                     Properties:
-                                                      Text: ="Member asked to withdraw"
+                                                      Text: ="Member Asked to Withdraw"
                                                       Size: =11
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(31,31,31,1)
@@ -2494,7 +2572,7 @@
                                     - btnWithdrawP:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Withdraw request"
+                                          Text: ="Withdraw Request"
                                           OnSelect: |-
                                             =IfError(Patch(AvenueBookings, galQueue.Selected, {Status: {Value: "Cancelled"}, CancelRequestedAt: Blank(), DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: Coalesce(Trim(txtNote.Text), "Withdrawn at the member's request")}); Reset(txtNote); Refresh(AvenueBookings); Refresh(AvenueBookingRequests); Refresh(AvenueCalendar); Set(varRqDetail, false); Notify("Request withdrawn. The member sees it as cancelled.", NotificationType.Success), Notify("Could not update the request.", NotificationType.Error))
                                           Size: =10.5

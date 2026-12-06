@@ -66,7 +66,7 @@ test('every list with access "intake" has itemLevel true, no unique field and no
   }
 });
 
-test('AvenueCalendar fields are exactly: FacilityId, BookingId, ResourceId, Space, EquipmentIds, MemberDisplayName, StartUtc, EndUtc', () => {
+test('AvenueCalendar fields are exactly: FacilityId, BookingId, ResourceId, Space, EquipmentIds, MemberDisplayName, StartUtc, EndUtc, ReservationType (added 6 Dec 2026)', () => {
   const cal = defs.lists.find((l) => l.title === 'AvenueCalendar');
   assert(cal, 'AvenueCalendar list must exist');
   const expectedFields = [
@@ -77,7 +77,8 @@ test('AvenueCalendar fields are exactly: FacilityId, BookingId, ResourceId, Spac
     'EquipmentIds',
     'MemberDisplayName',
     'StartUtc',
-    'EndUtc'
+    'EndUtc',
+    'ReservationType'
   ];
   const actualFields = cal.fields.map((f) => f.name);
   assert.deepEqual(actualFields, expectedFields);
@@ -205,4 +206,29 @@ test('applicants: staff-made applications and the recorded invite checklist', ()
   const app = defs.lists.find((l) => l.title === 'AvenueApplicants');
   assert.ok(app.fields.find((f) => f.name === 'Source').choices.includes('Staff'));
   for (const n of ['InviteSent', 'InviteAccepted', 'GroupAdded']) assert.equal(app.fields.find((f) => f.name === n)?.type, 'Boolean');
+});
+
+test('Part 2 (6 Dec 2026): additive fields, old choices kept, attachments only on the check-in intake list', () => {
+  const f = (t, n) => defs.lists.find((l) => l.title === t).fields.find((x) => x.name === n);
+  const old = ['Half-door fridge', 'Half-door freezer', 'Full-door fridge', 'Full-door freezer', 'Dry shelf single', 'Dry shelf double', 'Daily dry shelf', 'Daily cold shelf'];
+  const added = ['Full Refrigerator', 'Full Freezer', 'Half Door Refrigerator', 'Half Door Freezer', 'Single Dry Storage Cage', 'Double Dry Storage Cage'];
+  for (const t of ['AvenueStorageRequests', 'AvenueStorageCases']) {
+    assert.deepEqual(f(t, 'Item').choices, [...old, ...added]);
+    assert.deepEqual(f(t, 'RentalPeriod').choices, ['Monthly', 'Weekly', 'Daily']);
+    assert.deepEqual(f(t, 'Portion').choices, ['Full Unit', '1 Door', '1 Shelf']);
+    assert.equal(f(t, 'ReservationRequestId').type, 'Text');
+  }
+  const types = ['Cook Station', 'Private Event', 'Client Tasting', 'Annual Food Safety Inspection', 'Storage'];
+  for (const t of ['AvenueBookingRequests', 'AvenueBookings', 'AvenueCalendar']) assert.deepEqual(f(t, 'ReservationType').choices, types);
+  for (const t of ['AvenueDocumentSubmissions', 'AvenueMemberDocuments']) assert.equal(f(t, 'DocNumber').type, 'Text');
+  assert.equal(f('AvenueTeamMembers', 'CertNumber').type, 'Text');
+  assert.equal(f('AvenueTeamMembers', 'IsFSM').type, 'Boolean');
+  assert.equal(f('AvenueTeamMembers', 'IsFSM').default, false);
+  assert.deepEqual(f('AvenueTeamMembers', 'Role').choices, ['Lead', 'Member']);
+  assert.equal(f('AvenueCheckInSubmissions', 'PhotoCount').default, 0);
+  assert.equal(f('AvenueCheckIns', 'PhotoCount').type, 'Number');
+  assert.equal(f('AvenueCheckIns', 'PhotoCount').default, 0);
+  assert.equal(defs.lists.find((l) => l.title === 'AvenueCheckIns').attachments, undefined);
+  assert.deepEqual(defs.lists.filter((l) => l.attachments).map((l) => l.title), ['AvenueCheckInSubmissions']);
+  assert.equal(defs.lists.find((l) => l.title === 'AvenueCheckInSubmissions').access, 'intake');
 });

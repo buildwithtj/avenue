@@ -132,35 +132,46 @@ describe('billing', () => {
   });
 });
 
-describe('team wellness', () => {
-  it('sends one Wellness submission per person with that person\'s answers', async () => {
+describe('team wellness (Check-In, client 5 Dec: team, questions, wellness, reminders, sign)', () => {
+  it('sends one Wellness submission per person with that person\'s answers, faces, reminders and signature', async () => {
     const calls: Array<Record<string, unknown>> = [];
     const src = { submitCheckIn: async (input: Record<string, unknown>) => { calls.push(input); } } as never;
     const qs = [{ id: 7, kind: 'Wellness' as const, text: 'Feeling well today?', order: 1 }];
-    let done = 0;
-    await act(async () => { root.render(<WellnessCheck source={src} facilityId="f" timeZone="America/New_York" bookingId="b1" questions={qs} onDone={() => { done++; }} />); });
+    const done: string[][] = [];
+    await act(async () => { root.render(<WellnessCheck source={src} facilityId="f" timeZone="America/New_York" bookingId="b1" questions={qs} onDone={n => { done.push(n); }} />); });
+    await click(/^Check-In$/);
     const input = host.querySelector('input') as HTMLInputElement;
-    await type(input, 'Ana'); await click(/^Add$/);
-    await type(input, 'Ben'); await click(/^Add$/);
-    await click(/Start wellness check/);
-    // One table: a row per question, a YES / NO column per person; Send stays off until every cell is answered.
+    await type(input, 'Ana'); await click(/^Add New Employee$/);
+    await type(input, 'Ben'); await click(/^Add New Employee$/);
+    await click(/Start Check-In Process/);
+    // One table: a row per question, a YES / NO column per person; Next stays off until every cell is answered.
     expect(host.querySelector('table')?.textContent).toContain('Feeling well today?');
     expect(Array.from(host.querySelectorAll('th')).map(t => t.textContent)).toEqual(['#', 'Question', 'Ana', 'Ben']);
-    const send = (): HTMLButtonElement => Array.from(host.querySelectorAll('button')).filter(b => /^Send for 2 people$/.test(b.textContent || ''))[0] as HTMLButtonElement;
-    expect(send().disabled).toBe(true);
+    expect(btn(/^Next$/).disabled).toBe(true);
     await act(async () => { (host.querySelectorAll('input[name="wl-0-7"]')[0] as HTMLInputElement).click(); });
     await act(async () => { (host.querySelectorAll('input[name="wl-1-7"]')[1] as HTMLInputElement).click(); });
-    expect(host.textContent).toContain('2 of 2 answered');
-    await act(async () => { send().click(); });
+    await click(/^Next$/);
+    for (const k of [0, 1]) { for (const f of ['Mental Wellness', 'Emotional Wellness', 'Physical Wellness']) { await act(async () => { (host.querySelectorAll(`input[name="wl-${k}-${f}"]`)[k] as HTMLInputElement).click(); }); } }
+    await click(/^Next$/);
+    expect(btn(/^Next$/).disabled).toBe(true);                                  // every reminder must be acknowledged
+    for (const c of Array.from(host.querySelectorAll('input[type="checkbox"]'))) { await act(async () => { (c as HTMLInputElement).click(); }); }
+    await click(/^Next$/);
+    expect(btn(/^Complete Check-In$/).disabled).toBe(true);                     // no signature yet
+    await type(host.querySelector('#wl-sign') as HTMLInputElement, 'Ana Diaz');
+    await click(/^Complete Check-In$/);
     await wait();
-    expect(calls.map(c => [c.personName, c.kind, (c.answers as Record<number, string>)[7]])).toEqual([['Ana', 'Wellness', 'Yes'], ['Ben', 'Wellness', 'No']]);
-    expect(host.textContent).toContain('Wellness sent for 2 people');
-    await click(/^Done$/);
-    expect(done).toBe(1);
+    expect(calls.map(c => [c.personName, c.kind, (c.answers as Record<number, string>)[7], (c.session as Record<string, string>)['Mental Wellness']])).toEqual([['Ana', 'Wellness', 'Yes', 'Good'], ['Ben', 'Wellness', 'No', 'Okay']]);
+    expect((calls[0].session as Record<string, string>)['Kitchen Check-In signed by']).toBe('Ana Diaz');
+    expect(host.textContent).toContain('Wellness Check-In Sent for 2 People');
+    await click(/^Continue to Entry Checklist$/);
+    expect(done).toEqual([['Ana', 'Ben']]);
   });
-  it('shows a quiet note when Flavors has no wellness questions', async () => {
-    await act(async () => { root.render(<WellnessCheck source={{} as never} facilityId="f" timeZone="UTC" bookingId="b1" questions={[]} onDone={() => undefined} />); });
-    expect(host.textContent).toContain('has not added wellness questions');
+  it('without list questions it goes from the team straight to the Wellness Check (the faces are always asked)', async () => {
+    await act(async () => { root.render(<WellnessCheck source={{} as never} facilityId="f" timeZone="UTC" bookingId="b1" questions={[]} leadName="Ana" onDone={() => undefined} />); });
+    await click(/^Check-In$/);
+    await click(/Start Check-In Process/);
+    expect(host.querySelector('h4')?.textContent).toBe('Wellness Check');
+    expect(host.textContent).toContain('Step 2 of 4');
     expect(host.querySelector('[role="alert"]')).toBeNull();
   });
 });

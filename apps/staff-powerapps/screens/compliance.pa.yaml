@@ -946,7 +946,7 @@
                         - cTabOver:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Owner overrides"
+                              Text: ="Owner Overrides"
                               OnSelect: =Set(varCmpTab, "over")
                               Size: =10.5
                               Font: =Font.'Segoe UI'
@@ -1046,7 +1046,7 @@
                               - cDocsHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Member documents (expired first)"
+                                    Text: ="Member Documents (Expired First)"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -1213,7 +1213,7 @@
                                     - cOpen:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Open file"
+                                          Text: ="Open File"
                                           OnSelect: =Launch(LookUp(AvenueDocumentFiles, SourceSubmissionId = cDocs.Selected.SourceSubmissionId).'Link to item')
                                           Size: =10.5
                                           Font: =Font.'Segoe UI'
@@ -1243,7 +1243,7 @@
                                     - cVerify:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Mark verified"
+                                          Text: ="Mark Verified"
                                           OnSelect: |-
                                             =Patch(AvenueMemberDocuments, cDocs.Selected, {Verified: true}); Notify("Marked as verified.", NotificationType.Success)
                                           Size: =10.5
@@ -1355,7 +1355,7 @@
                               - cCaseHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Compliance cases (open first) · " & CountRows(Filter(AvenueComplianceCases, FacilityId = "flavors-hyattsville", Active = true)) & " reservation hold(s) active"
+                                    Text: ="Compliance Cases (Open First) · " & CountRows(Filter(AvenueComplianceCases, FacilityId = "flavors-hyattsville", Active = true)) & " reservation hold(s) active"
                                     Size: =12
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
@@ -1573,7 +1573,7 @@
                                         Control: Classic/Button
                                         Properties:
                                           Text: |-
-                                            ="Clear: no issue"
+                                            ="Clear: No Issue"
                                           OnSelect: |-
                                             =IfError(Patch(AvenueComplianceCases, cCases.Selected, {Status: {Value: "Cleared"}, StaffMessage: Trim(cCaseMsg.Text), Active: false}); Reset(cCaseMsg); Notify("Saved. The member is told within a minute.", NotificationType.Success), Notify("Could not save the case.", NotificationType.Error))
                                           Size: =10.5
@@ -1604,7 +1604,7 @@
                                     - cCaseInfo:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Ask for more information"
+                                          Text: ="Ask for More Information"
                                           OnSelect: |-
                                             =If(IsBlank(Trim(cCaseMsg.Text)), Notify("Write a message the member will see.", NotificationType.Warning), IfError(Patch(AvenueComplianceCases, cCases.Selected, {Status: {Value: "More information"}, StaffMessage: Trim(cCaseMsg.Text), Active: false}); Reset(cCaseMsg); Notify("Saved. The member is told within a minute.", NotificationType.Success), Notify("Could not save the case.", NotificationType.Error)))
                                           Size: =10.5
@@ -1655,7 +1655,7 @@
                                     - cCaseHold:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Reservation hold"
+                                          Text: ="Reservation Hold"
                                           OnSelect: |-
                                             =If(IsBlank(Trim(cCaseMsg.Text)), Notify("Write a message the member will see.", NotificationType.Warning), IfError(Patch(AvenueComplianceCases, cCases.Selected, {Status: {Value: "Hold"}, StaffMessage: Trim(cCaseMsg.Text), Active: true}); Reset(cCaseMsg); Notify("Saved. The member is told within a minute.", NotificationType.Success), Notify("Could not save the case.", NotificationType.Error)))
                                           Size: =10.5
@@ -1687,7 +1687,7 @@
                                     - cCaseRelease:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Release hold"
+                                          Text: ="Release Hold"
                                           OnSelect: |-
                                             =IfError(Patch(AvenueComplianceCases, cCases.Selected, {Status: {Value: "Released"}, StaffMessage: Trim(cCaseMsg.Text), Active: false}); Reset(cCaseMsg); Notify("Saved. The member is told within a minute.", NotificationType.Success), Notify("Could not save the case.", NotificationType.Error))
                                           Size: =10.5
@@ -1758,7 +1758,7 @@
                                     - cHoldHead:
                                         Control: Label
                                         Properties:
-                                          Text: ="Hold a member without a flag"
+                                          Text: ="Hold a Member Without a Flag"
                                           Size: =12
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -1834,7 +1834,7 @@
                               - cHoldGo:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Place hold"
+                                    Text: ="Place Hold"
                                     OnSelect: |-
                                       =If(!IsMatch(Trim(cHoldWho.Text), Match.Email) || IsBlank(Trim(cHoldWhy.Text)), Notify("Enter the member e-mail and a reason.", NotificationType.Warning), IfError(Patch(AvenueComplianceCases, Defaults(AvenueComplianceCases), {Title: "Hold", FacilityId: "flavors-hyattsville", MemberId: Lower(Trim(cHoldWho.Text)), Reason: "Placed by staff", Status: {Value: "Hold"}, StaffMessage: Trim(cHoldWhy.Text), Active: true}); Reset(cHoldWho); Reset(cHoldWhy); Notify("Hold placed.", NotificationType.Success), Notify("Could not place the hold.", NotificationType.Error)))
                                     Size: =10.5
@@ -1887,7 +1887,7 @@
                   - cOvHead:
                       Control: Label
                       Properties:
-                        Text: ="Owner override (expired documents)"
+                        Text: ="Owner Override (Expired Documents)"
                         Size: =12
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(31,31,31,1)
@@ -1983,7 +1983,7 @@
                   - cOvGrant:
                       Control: Classic/Button
                       Properties:
-                        Text: ="Grant override"
+                        Text: ="Grant Override"
                         OnSelect: |-
                           =If(IsBlank(cOvMember.Text) || IsBlank(cOvReason.Text), Notify("Enter the member and a reason.", NotificationType.Warning), IfError(Patch(AvenueComplianceOverrides, Defaults(AvenueComplianceOverrides), {Title: "Override", FacilityId: "flavors-hyattsville", MemberId: Lower(Trim(cOvMember.Text)), Reason: cOvReason.Text, Active: true}); Reset(cOvReason); Notify("Override granted.", NotificationType.Success), Notify("Only the Flavors owner can grant overrides.", NotificationType.Error)))
                         Size: =10.5
@@ -2034,7 +2034,7 @@
                         - cOvListHead:
                             Control: Label
                             Properties:
-                              Text: ="Active overrides"
+                              Text: ="Active Overrides"
                               Size: =12
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(31,31,31,1)

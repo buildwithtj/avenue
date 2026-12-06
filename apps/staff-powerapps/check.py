@@ -728,7 +728,14 @@ def check_screens(screens_dir):
         filename = os.path.basename(fp)
         with open(fp, encoding="utf-8") as fh:
             for ln, w in banned_visible_words(fh.read().split("\n")):
-                errors.append(f"[{filename}:{ln}] Visible text says '{w}'; use reservation/reserve.")
+                errors.append(f"[{filename}:{ln}] Visible text says '{w}'; use reservation/reserve and the Part 2 terms (Membership Hours, Additional Hours, Review Reservation, Reserved Resources).")
+
+    # 7c. Title Case on buttons and tab labels (client Part 2, 5 Dec 2026)
+    for fp in files:
+        filename = os.path.basename(fp)
+        with open(fp, encoding="utf-8") as fh:
+            for ln, t, w in sentence_case_buttons(fh.read().split("\n")):
+                errors.append(f"[{filename}:{ln}] Button/tab label '{t}' is not Title Case ('{w}' needs a capital).")
 
     # 8. Check duplicate control names across screens
     for ctrl_name, occurrences in control_locations.items():
@@ -752,6 +759,29 @@ def check_screens(screens_dir):
 BANNED_WORD = re.compile(r"\bbook(ing|ings|ed|s)?\b", re.I)
 STR_LIT = re.compile(r'"(?:[^"]|"")*"')
 VISIBLE_KEYS = {"Text", "Tooltip", "AccessibleLabel", "HintText"}
+# Old Part 2 terms ("extra time" is left out: two stored conflict messages still use it, see PASTE_LIST_PART2.md).
+OLD_TERMS = re.compile(r"\b(plan hours|extra hours|review request|booked equipment)\b", re.I)
+SMALL_WORDS = {"a", "an", "and", "as", "at", "but", "by", "for", "in", "of", "on", "or", "per", "the", "to", "vs"}
+
+
+def sentence_case_buttons(lines):
+    """Yield (line, label, word) for a Classic/Button whose whole Text is one plain string literal and has a lowercase major word.
+    Formulas (If/Switch/&), status chips built by formula, ids and tokens starting with a digit or symbol are not checked; a lowercase
+    word right after ':' must also be a capital. Data values never reach this rule: it only reads the Text property of buttons."""
+    ctype = None
+    for i, l in enumerate(lines):
+        m = re.match(r"^\s*Control: (\S+)", l)
+        if m:
+            ctype = m.group(1)
+        m = re.match(r'^\s*Text: ="((?:[^"]|"")*)"\s*$', l)
+        if not m or ctype != "Classic/Button":
+            continue
+        t = m.group(1)
+        words = t.split(" ")
+        for k, w in enumerate(words):
+            if re.match(r"^[^A-Za-z0-9]*[a-z]", w) and (k == 0 or words[k - 1].endswith(":") or w.strip("()") not in SMALL_WORDS) and not w.startswith(("e.g.", "i.e.")):
+                yield i + 1, t, w
+                break
 
 
 def banned_visible_words(lines):
@@ -783,7 +813,7 @@ def banned_visible_words(lines):
                 depth += (text[k] == "(") - (text[k] == ")")
                 k += 1
         for lit in lits:
-            for w in BANNED_WORD.finditer(lit):
+            for w in list(BANNED_WORD.finditer(lit)) + list(OLD_TERMS.finditer(lit)):
                 yield i + 1, w.group(0)
         i += 1
 

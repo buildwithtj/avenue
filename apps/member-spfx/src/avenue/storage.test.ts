@@ -1,30 +1,38 @@
-import { estimateCents, offerFor, OFFERS, toStorageItem, validateStorage } from './storage';
-import { STORAGE_ITEMS } from './contracts';
+import { estimateUsd, portionsFor, toStorageItem, validateStorage, type IStorageInput } from './storage';
+import { STORAGE_ITEMS, STORAGE_UNITS } from './contracts';
+
+const ok: IStorageInput = { facilityId: 'f', item: 'Full Refrigerator', portion: '1 Door', rentalPeriod: 'Weekly', quantity: 2, notes: ' ok ' };
 
 describe('storage', () => {
-  it('has an offer for every item, priced from the 3 Dec onboarding document', () => {
-    expect(OFFERS.map(o => o.item)).toEqual(STORAGE_ITEMS);
-    expect(offerFor('Half-door fridge')?.cents).toBe(25000);
-    expect(offerFor('Daily cold shelf')?.cents).toBe(7500);
-    expect(offerFor('Dry shelf single')?.cents).toBe(13500);
-    expect(offerFor('Dry shelf double')?.cents).toBe(23500);
-    expect(offerFor('Dry shelf single')?.note).toContain('$250');
-    expect(offerFor('Dry shelf double')?.note).toContain('$450');
-    expect(offerFor('Full-door fridge')?.note).toContain('$700');
-    expect(OFFERS.every(o => o.cents !== undefined)).toBe(true);
+  it('keeps legacy values readable and adds the six new units', () => {
+    expect(STORAGE_UNITS.length).toBe(6);
+    expect(STORAGE_ITEMS).toContain('Half-door fridge');
+    expect(STORAGE_ITEMS).toContain('Double Dry Storage Cage');
   });
-  it('estimates priced items and says nothing for an unknown item', () => {
-    expect(estimateCents('Full-door freezer', 2)).toBe(80000);
-    expect(estimateCents('Dry shelf double', 2)).toBe(47000);
-    expect(estimateCents('nonsense', 1)).toBeUndefined();
+  it('offers only the portions that exist for a unit', () => {
+    expect(portionsFor('Full Freezer')).toEqual(['Full Unit', '1 Door', '1 Shelf']);
+    expect(portionsFor('Half Door Refrigerator')).toEqual(['1 Door']);
+    expect(portionsFor('Single Dry Storage Cage')).toEqual(['Full Unit', '1 Shelf']);
   });
-  it('validates item and quantity', () => {
-    expect(validateStorage({ facilityId: 'f', item: 'Half-door fridge', quantity: 1, notes: '' })).toEqual([]);
-    expect(validateStorage({ facilityId: 'f', item: '', quantity: 0, notes: '' }).length).toBe(2);
-    expect(validateStorage({ facilityId: 'f', item: 'Daily dry shelf', quantity: 21, notes: '' }).length).toBe(1);
-    expect(validateStorage({ facilityId: 'f', item: 'Daily dry shelf', quantity: 1.5, notes: '' }).length).toBe(1);
+  it('estimates quantity x the new rate', () => {
+    expect(estimateUsd('Full Refrigerator', 'Full Unit', 'Monthly', 2)).toBe(1400);
+    expect(estimateUsd('Double Dry Storage Cage', '1 Shelf', 'Daily', 3)).toBe(255);
+    expect(estimateUsd('Half Door Freezer', '1 Door', 'Weekly', 1)).toBe(100);
+    expect(estimateUsd('Half Door Freezer', '1 Shelf', 'Weekly', 1)).toBeUndefined();
+    expect(estimateUsd('nonsense', '1 Door', 'Daily', 1)).toBeUndefined();
   });
-  it('builds the intake item', () => {
-    expect(toStorageItem({ facilityId: 'f', item: 'Half-door fridge', quantity: 2, notes: ' ok ' }, 'r1')).toMatchObject({ RequestId: 'r1', Item: 'Half-door fridge', Quantity: 2, Notes: 'ok' });
+  it('validates unit, portion, period and quantity', () => {
+    expect(validateStorage(ok)).toEqual([]);
+    expect(validateStorage({ ...ok, item: '', portion: '' })).toEqual(['Choose a unit.']);
+    expect(validateStorage({ ...ok, item: 'Half Door Refrigerator', portion: '1 Shelf' })).toEqual(['Choose a portion for this unit.']);
+    expect(validateStorage({ ...ok, rentalPeriod: '' })).toEqual(['Choose a rental period.']);
+    expect(validateStorage({ ...ok, quantity: 21 }).length).toBe(1);
+    expect(validateStorage({ ...ok, quantity: 1.5 }).length).toBe(1);
+  });
+  it('builds the intake item with the new fields', () => {
+    const p = toStorageItem(ok, 'r1');
+    expect(p).toMatchObject({ RequestId: 'r1', FacilityId: 'f', Item: 'Full Refrigerator', RentalPeriod: 'Weekly', Portion: '1 Door', Quantity: 2, Notes: 'ok' });
+    expect(p.ReservationRequestId).toBeUndefined();
+    expect(toStorageItem({ ...ok, reservationRequestId: 'bk-1' }, 'r1').ReservationRequestId).toBe('bk-1');
   });
 });

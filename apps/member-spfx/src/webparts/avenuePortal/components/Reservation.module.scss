@@ -1,0 +1,121 @@
+@use 'tokens' as *;
+// Reservations form, Part 2 (client, 5 Dec 2026): Requested Time numbers, month head, Equipment & Amenities, Storage Notice,
+// Paid Add-Ons and Reservation Summary. Our design (mock-ups give the fields only): one level of cards, 1px hairlines inside,
+// Fraunces only for headings and key figures, nothing under 12px.
+$line: #e6ebee;
+$quiet: #5b6370;
+$tint: #eef4f5;
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+// ---- Requested Time: large start / end / total over the slider ----
+.timeBig { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0;
+  div { min-width: 0; }
+  dt { font-size: 13px; line-height: 20px; font-weight: 600; color: $quiet; }
+  dd { margin: 0; font-family: var(--av-heading-font); font-size: 28px; line-height: 36px; font-weight: 600; color: $text; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+[data-size='phone'] .timeBig dd { font-size: 22px; line-height: 28px; }
+.slider { margin-top: 12px; }
+
+// ---- Date: month with previous / next month arrows ----
+.dateHead { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 12px; }
+.monthNav { display: inline-flex; align-items: center; gap: 4px; min-width: 0;
+  strong { font-family: var(--av-heading-font); font-size: 20px; line-height: 28px; font-weight: 600; color: $text; min-width: 0; white-space: nowrap; padding: 0 4px; } }
+.monthBtn { width: 44px; height: 44px; flex: none; display: inline-grid; place-items: center; padding: 0; border: 1.5px solid $ink; border-radius: 50%; background: #fff; color: $ink; font: inherit; font-size: 20px; line-height: 1; cursor: pointer; transition: transform 140ms $ease;
+  &:active:not(:disabled) { transform: scale(.96); }
+  &:disabled { border-color: transparent; background: #e3e8eb; color: $quiet; cursor: not-allowed; }
+  &:focus-visible { outline: 2px solid $gold; outline-offset: 2px; } }
+
+// ---- Equipment & Amenities ----
+.subHead { margin: 24px 0 8px; padding-bottom: 8px; border-bottom: 1px solid $line; font-family: var(--av-font); font-size: 13px; line-height: 20px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: $text; }
+.amenity { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 0; min-width: 0;
+  div { min-width: 0; display: grid; gap: 4px; }
+  strong { font-size: 16px; line-height: 22px; font-weight: 600; color: $text; }
+  span { font-size: 14px; line-height: 20px; color: $quiet; } }
+.ico { width: 40px; height: 40px; flex: none; display: inline-grid; place-items: center; border-radius: 50%; background: $tint; color: $ink; }
+.tag { padding: 2px 10px; border-radius: 999px; font-style: normal; font-size: 13px; line-height: 20px; font-weight: 600; color: #0e5a45; background: #dcefe9; white-space: nowrap; }
+
+// ---- Storage Notice (verbatim text) ----
+.notice { margin: 24px 0 0; padding: 16px 0 0; border-top: 1px solid $line; color: $text; font-size: 15px; line-height: 24px;
+  h3 { margin: 0 0 8px; font-family: var(--av-heading-font); font-size: 20px; line-height: 28px; font-weight: 600; }
+  h4 { margin: 16px 0 4px; font-size: 15px; line-height: 24px; font-weight: 700; }
+  p { margin: 0 0 8px; }
+  ul { margin: 0 0 8px; padding-left: 20px; } }
+.question { margin: 24px 0 0; padding: 16px 0 0; border: 0; border-top: 1px solid $line; min-width: 0;
+  legend { padding: 0; margin: 0 0 8px; font-size: 16px; line-height: 24px; font-weight: 700; color: $text; } }
+.option { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; line-height: 22px; color: $text; cursor: pointer;
+  input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: $ink; } }
+
+// ---- Paid Add-Ons ----
+.step { display: grid; gap: 24px; min-width: 0; }
+.card { min-width: 0; padding: 24px; background: #fff; border: 1px solid $line; border-radius: 16px; }
+[data-size='phone'] .card { padding: 16px; }
+.cardHead { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 12px;
+  h2, h3 { margin: 0; font-family: var(--av-heading-font); font-size: 20px; line-height: 28px; font-weight: 600; color: $text; }
+  em { font-style: normal; font-size: 15px; color: $quiet; } }
+.lead { margin: 0 0 16px; font-size: 15px; line-height: 24px; color: $quiet; }
+.group { margin: 16px 0 0; font-size: 13px; line-height: 20px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: $quiet; }
+.items { list-style: none; margin: 0; padding: 0; }
+.item { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 12px 0; min-width: 0; }
+.item + .item { border-top: 1px solid $line; }
+.check { width: 44px; height: 44px; display: inline-grid; place-items: center; cursor: pointer;
+  input { width: 22px; height: 22px; margin: 0; accent-color: $ink; cursor: pointer; } }
+.itemText { display: grid; gap: 4px; min-width: 0;
+  label { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; line-height: 22px; font-weight: 600; color: $text; cursor: pointer; min-width: 0; }
+  small { font-size: 13px; line-height: 20px; color: $quiet; } }
+.info { display: inline-grid; place-items: center; flex: none; color: $quiet; cursor: help; }
+.price { font-size: 16px; line-height: 22px; font-weight: 700; color: $text; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.itemCtl { grid-column: 2 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; min-width: 0; }
+.select { min-height: 44px; max-width: 100%; padding: 0 12px; border: 1px solid #c9d3d8; border-radius: 999px; background: #fff; color: $text; font: inherit; font-size: 15px; }
+.qty { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: $text;
+  b { min-width: 24px; text-align: center; font-size: 16px; } }
+.empty { margin: 16px 0 0; font-size: 15px; line-height: 24px; color: $quiet; }
+.tabs { margin: 0 0 8px; }
+.rateLink { margin-top: 16px; padding-top: 12px; border-top: 1px solid $line; }
+.actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.ratesWrap { overflow-x: auto; max-width: 100%; }
+.rates { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; color: $text;
+  th, td { padding: 8px; text-align: left; border-bottom: 1px solid $line; white-space: nowrap; }
+  th { font-size: 13px; font-weight: 700; color: $quiet; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; } }
+
+// ---- Reservation Summary ----
+.title { margin: 0 0 4px; font-family: var(--av-heading-font); font-size: 20px; line-height: 28px; font-weight: 600; color: $text; }
+.summary { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+[data-size='wide'] .summary { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
+.mainCol { display: grid; gap: 24px; min-width: 0; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px 24px; margin: 0; padding: 0 0 16px; border-bottom: 1px solid $line;
+  dt { font-size: 13px; line-height: 20px; color: $quiet; }
+  dd { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: $text; min-width: 0; overflow-wrap: anywhere; } }
+.resList { list-style: none; margin: 0; padding: 12px 0; border-bottom: 1px solid $line;
+  li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 15px; line-height: 24px; color: $text; min-width: 0; } }
+.allow { padding: 16px 0; border-bottom: 1px solid $line;
+  h4 { margin: 0 0 4px; font-size: 16px; line-height: 24px; font-weight: 700; color: $text; }
+  > .note { margin: 0 0 12px; } }
+.figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 16px;
+  div { min-width: 0; }
+  dt { font-size: 13px; line-height: 20px; color: $quiet; }
+  dd { margin: 0; font-family: var(--av-heading-font); font-size: 28px; line-height: 36px; font-weight: 600; color: $text; white-space: nowrap; } }
+[data-size='phone'] .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.barText { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 8px; font-size: 14px; line-height: 20px; color: $text; }
+.bar { position: relative; height: 8px; border-radius: 999px; background: #e1e8ea; overflow: hidden;
+  i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 999px; background: $ink; transform-origin: left center; } }
+.bar[data-over='1'] i { background: $gold; }
+.rowLine { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0 0; font-size: 15px; line-height: 24px; color: $text;
+  strong { font-weight: 700; } span { min-width: 0; } b { white-space: nowrap; font-variant-numeric: tabular-nums; } }
+.note { margin: 8px 0 0; font-size: 14px; line-height: 20px; color: $quiet; }
+.tableWrap { overflow-x: auto; max-width: 100%; }
+.addTable { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 22px; color: $text;
+  th, td { padding: 8px; text-align: left; border-bottom: 1px solid $line; }
+  th { font-size: 13px; font-weight: 700; color: $quiet; white-space: nowrap; }
+  td { white-space: nowrap; }
+  td:first-child { white-space: normal; min-width: 160px; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; } }
+.order { display: grid; gap: 0; }
+.total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid $line;
+  span { font-size: 16px; font-weight: 700; color: $text; }
+  b { font-family: var(--av-heading-font); font-size: 28px; line-height: 36px; font-weight: 600; color: $ink; } }
+.hoursList { margin: 16px 0 0; padding: 16px 0 0; border-top: 1px solid $line;
+  h4 { margin: 0 0 8px; font-size: 16px; line-height: 24px; font-weight: 700; color: $text; }
+  div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 15px; line-height: 24px; }
+  dt { color: $quiet; } dd { margin: 0; font-weight: 600; color: $text; white-space: nowrap; } }
+.foot { margin: 0; font-size: 14px; line-height: 20px; color: $quiet; }

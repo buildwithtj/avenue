@@ -102,7 +102,7 @@
             - zfcTitle:
                 Control: Label
                 Properties:
-                  Text: ="Food compliance checklist"
+                  Text: ="Food Compliance Checklist"
                   Size: =13
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(255,255,255,1)
@@ -593,7 +593,7 @@
                   - fcHead:
                       Control: Label
                       Properties:
-                        Text: ="Food compliance checklist"
+                        Text: ="Food Compliance Checklist"
                         Size: =21
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(15,76,92,1)
@@ -715,7 +715,7 @@
                   - fcStart:
                       Control: Classic/Button
                       Properties:
-                        Text: ="Start today's run"
+                        Text: ="Start Today's Run"
                         OnSelect: |-
                           =With({rid: "fc-" & Text(GUID())}, IfError(Set(varfcSel, Patch(AvenueStaffChecklistRuns, Defaults(AvenueStaffChecklistRuns), {Title: rid, FacilityId: "flavors-hyattsville", RunId: rid, ChecklistKey: {Value: "FoodCompliance"}, RunDay: With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "yyyy-mm-dd"))), StaffEmail: User().Email, Status: {Value: "Open"}, OperatorMemberId: Lower(fcOp.Selected.MemberId), OperatorName: fcOp.Selected.BusinessName})); Refresh(AvenueStaffChecklistRuns); Notify("Run started. Pick it in the list and answer by section.", NotificationType.Success), Notify("Could not start the run.", NotificationType.Error)))
                         Size: =10.5
@@ -786,7 +786,7 @@
                   - fcHistHead:
                       Control: Label
                       Properties:
-                        Text: ="Runs (newest first)"
+                        Text: ="Runs (Newest First)"
                         Size: =15
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(31,31,31,1)
@@ -1395,7 +1395,7 @@
                   - fcSign:
                       Control: Classic/Button
                       Properties:
-                        Text: ="Sign off with my account"
+                        Text: ="Sign Off With My Account"
                         OnSelect: |-
                           =IfError(Patch(AvenueStaffChecklistRuns, LookUp(AvenueStaffChecklistRuns, RunId = fcRuns.Selected.RunId), {Status: {Value: "Signed off"}, Result: {Value: fcRes.Selected.Value}, Notes: Trim(fcNotes.Text), IssueCount: CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC")), CriticalCount: CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Critical = true, Answer = "NC" || Answer = "No" || Answer = "Fail")), SignedOffBy: User().Email, SignedOffAt: Now()}); Refresh(AvenueStaffChecklistRuns); Notify("Signed off as " & User().Email & ".", NotificationType.Success), Notify("Could not sign off.", NotificationType.Error))
                         Size: =10.5
