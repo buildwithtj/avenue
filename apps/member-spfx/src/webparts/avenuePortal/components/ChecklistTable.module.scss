@@ -114,6 +114,15 @@ $rust: #9a3412;
   .opts { gap: 4px 8px; }
 }
 
+// Wellness answers are emoji only (4 Dec meeting): a 44px circle per face, no box; the chosen one is ringed.
+.optFace { padding: 0; min-height: 44px; border-radius: 50%;
+  input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  .emoji { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; font-size: 26px; line-height: 1; filter: grayscale(.6); opacity: .7;
+    transition: transform 140ms $ease, opacity 140ms $ease, filter 140ms $ease; @include still; }
+  input:checked + .emoji { filter: none; opacity: 1; background: #e8f1f3; box-shadow: 0 0 0 2px $band; transform: scale(1.06); }
+  input:focus-visible + .emoji { outline: 2px solid $band; outline-offset: 2px; }
+  &:active .emoji { transform: scale(.96); } }
+
 // Wellness: one row per question, one YES / NO column per person; on a phone each person becomes a labelled line.
 .wellTable { table-layout: auto; th { overflow-wrap: anywhere; } }
 .wellRow { background: #fff; }

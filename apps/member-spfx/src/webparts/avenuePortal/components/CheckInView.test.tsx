@@ -119,14 +119,16 @@ describe('CheckInView journey', () => {
     expect(host.textContent).toContain('Checked-In Team');
     expect(Array.from(host.querySelectorAll('li span')).map(x => x.textContent)).toEqual(['Ana Cook']);
     await press(host, /^Start Check-In Process$/); title();
-    // Check-In Questions: section 1B (items 4-10) plus the list's own wellness question, one YES / NO column per person.
+    // Check-In Questions: section 1B (items 4-10), one YES / NO column per person. The list's wellness question moves to the Wellness Check.
     expect(host.textContent).toContain('You and all team members are wearing clean clothes and non-slip, closed-toe shoes (no open-toed shoes or Crocs).');
     const rows = Array.from(host.querySelectorAll('tbody tr'));
-    expect(rows.map(r => r.querySelector('td')!.textContent)).toEqual(['4', '5', '6', '7', '8', '9', '10', '8']);
+    expect(rows.map(r => r.querySelector('td')!.textContent)).toEqual(['4', '5', '6', '7', '8', '9', '10']);
     for (const r of rows) { await act(async () => { (r.querySelector('input[type="radio"]') as HTMLInputElement).click(); }); }
     await press(host, /^Next$/); title();
     for (const r of Array.from(host.querySelectorAll('tbody tr'))) { await act(async () => { (r.querySelector('input[type="radio"]') as HTMLInputElement).click(); }); }
-    expect(Array.from(host.querySelectorAll('tbody tr td:nth-child(2)')).map(x => x.textContent)).toEqual(['Mental Wellness', 'Emotional Wellness', 'Physical Wellness']);
+    // Wellness Check: the three faces, then the list's wellness question, all answered with emoji only (4 Dec meeting).
+    expect(Array.from(host.querySelectorAll('tbody tr td:nth-child(2)')).map(x => x.textContent).slice(0, 3)).toEqual(['Mental Wellness', 'Emotional Wellness', 'Physical Wellness']);
+    expect(host.querySelectorAll('tbody tr').length).toBe(4);
     await press(host, /^Next$/); title();
     expect(host.textContent).toContain('Rinse food and dishes only in the rinse sink, not in the 3-compartment sink.');
     for (const c of Array.from(host.querySelectorAll('input[type="checkbox"]'))) { await act(async () => { (c as HTMLInputElement).click(); }); }

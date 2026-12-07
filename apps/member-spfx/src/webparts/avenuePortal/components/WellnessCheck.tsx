@@ -62,8 +62,9 @@ export function CheckedInTeam(props: { rows: { name: string; status: string }[] 
 export default function WellnessCheck(props: IWellnessCheckProps): React.ReactElement {
   const { source } = props;
   const qs: IChecklistQuestion[] = React.useMemo(
-    () => (props.checkInQuestions || []).map((q): IChecklistQuestion => ({ ...q, kind: 'Wellness' })).concat(props.questions),
-    [props.checkInQuestions, props.questions]);
+    () => (props.checkInQuestions || []).map((q): IChecklistQuestion => ({ ...q, kind: 'Wellness' })),
+    [props.checkInQuestions]);
+  const wq: IChecklistQuestion[] = props.questions;
   const [phase, setPhase] = React.useState<Phase>('welcome');
   const [names, setNames] = React.useState<string[]>(props.roster && props.roster.length ? props.roster : props.leadName ? [props.leadName] : []);
   const [draft, setDraft] = React.useState<string>('');
@@ -190,15 +191,22 @@ export default function WellnessCheck(props: IWellnessCheckProps): React.ReactEl
   }
 
   if (phase === 'wellness') {
-    const allDone: boolean = names.every((_n, k) => WELLNESS_FACES.every(f => faces[k] && faces[k][f]));
+    // Emoji options only (4 Dec meeting): the face is the answer, no box and no text.
+    const emoji = (face: string, value: string): React.ReactNode => <><span className={t.emoji} aria-hidden="true" title={value}>{face}</span><span className={t.sr}>{value}</span></>;
+    const parsedW = wq.map(parseQuestion);
+    const allDone: boolean = names.every((_n, k) => WELLNESS_FACES.every(f => faces[k] && faces[k][f]) && wq.every(x => answers[k] && answers[k][x.id] !== undefined));
     return (
       <section className={t.wrap} aria-label="Wellness Check">
         {head}
         {grid(WELLNESS_FACES.map((f, i) => ({ key: f, no: String(i + 1), text: f })),
-          FACE_CHOICES.map(c => ({ value: c.value, label: <><span aria-hidden="true" title={c.value}>{c.face}</span><span className={t.sr}>{c.value}</span></>, tone: t.optYes })),
+          FACE_CHOICES.map(c => ({ value: c.value, label: emoji(c.face, c.value), tone: t.optFace })),
           (k, key) => faces[k] && faces[k][key], (k, key, v) => setFaces(prev => names.map((_n, i) => (i === k ? { ...(prev[i] || {}), [key]: v } : { ...(prev[i] || {}) }))),
           'Wellness Check')}
-        {nav(allDone, 'Next', next, 'Choose a face for every person.')}
+        {wq.length > 0 && grid(wq.map((x, i) => ({ key: String(x.id), no: String(WELLNESS_FACES.length + i + 1), text: parsedW[i].text, critical: parsedW[i].critical })),
+          [{ value: 'Yes', label: emoji('👍', 'Yes'), tone: t.optFace }, { value: 'No', label: emoji('👎', 'No'), tone: t.optFace }],
+          (k, key) => answers[k] && answers[k][Number(key)], (k, key, v) => setAnswers(prev => names.map((_n, i) => (i === k ? { ...(prev[i] || {}), [Number(key)]: v as Answer } : { ...(prev[i] || {}) }))),
+          'Wellness Questions')}
+        {nav(allDone, 'Next', next, 'Choose an answer for every person.')}
       </section>
     );
   }
@@ -241,7 +249,7 @@ export default function WellnessCheck(props: IWellnessCheckProps): React.ReactEl
       if (i >= todo.length) { setSent(done); setBusy(false); setPhase('done'); return; }
       const k: number = todo[i];
       const session: Record<string, string> = { ...(faces[k] || {}), [REMINDERS_KEY]: 'Yes', [SIGN_KEY]: sig };
-      source.submitCheckIn({ facilityId: props.facilityId, bookingId: props.bookingId, kind: 'Wellness', answers: answers[k] || {}, personName: names[k], session }, qs, newSubmissionId('well'))
+      source.submitCheckIn({ facilityId: props.facilityId, bookingId: props.bookingId, kind: 'Wellness', answers: answers[k] || {}, personName: names[k], session }, qs.concat(wq), newSubmissionId('well'))
         .then(() => { done.push(names[k]); step(i + 1); })
         .catch((e: Error) => { setSent(done.slice()); setBusy(false); setError(`${e.message} ${done.length} of ${names.length} sent; press Complete Check-In again for the rest.`); });
     };

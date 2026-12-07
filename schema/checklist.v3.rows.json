@@ -636,7 +636,7 @@
   "Kind": "Exit",
   "SortOrder": 740,
   "Active": true,
-  "Question": "PART 3|3A SECURE & LABEL ALL FOOD ITEMS|yn|-|Wok oil: cooled oil is placed in the large oil pans near the refrigerator. Wok is clean and empty."
+  "Question": "PART 3|3A SECURE & LABEL ALL FOOD ITEMS|yn|-|Fryer Oil: cooled oil is placed in the large oil pans. Fryer is clean, empty, and unplugged."
  },
  {
   "Title": "mc3-q075",
@@ -798,7 +798,7 @@
   "Kind": "Exit",
   "SortOrder": 920,
   "Active": true,
-  "Question": "PART 3|3E TRASH, LINENS & SHARED SUPPLIES|yn|-|All trash bags are tied closed and removed from cans. Taken to the dumpster next to Carolina Kitchen — use keypad code (ask Flavors staff) for entry."
+  "Question": "PART 3|3E TRASH, LINENS & SHARED SUPPLIES|yn|-|All trash bags are tied closed and removed from cans. Taken to the dumpster next to Carolina Kitchen — use keypad code (ask Flavors staff)"
  },
  {
   "Title": "mc3-q093",
@@ -880,5 +880,14 @@
   "SortOrder": 1010,
   "Active": true,
   "Question": "PART 3|3G IF YOU ARE THE LAST PERSON ON-SITE|yn|c|Back door lock is pulled close- please leave the sliding lock in the UNLOCKED position at all times to ensure access from loading dock."
+ },
+ {
+  "Title": "mc3-q101a",
+  "QuestionKey": "mc3-q101a",
+  "FacilityId": "flavors-hyattsville",
+  "Kind": "Exit",
+  "SortOrder": 1015,
+  "Active": true,
+  "Question": "PART 3|3G IF YOU ARE THE LAST PERSON ON-SITE|yn|-|LIGHTS- if you are the last person on-site, ALL lights must be turned off before departure. Please NOTE: There is one light near the back sink that is not controlled by the front light switches that you will need to ensure is switched off before departure."
  }
 ]

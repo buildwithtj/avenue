@@ -144,13 +144,17 @@ describe('team wellness (Check-In, client 5 Dec: team, questions, wellness, remi
     await type(input, 'Ana'); await click(/^Add New Employee$/);
     await type(input, 'Ben'); await click(/^Add New Employee$/);
     await click(/Start Check-In Process/);
-    // One table: a row per question, a YES / NO column per person; Next stays off until every cell is answered.
-    expect(host.querySelector('table')?.textContent).toContain('Feeling well today?');
-    expect(Array.from(host.querySelectorAll('th')).map(t => t.textContent)).toEqual(['#', 'Question', 'Ana', 'Ben']);
+    // Wellness Check: list questions and the three faces, a column per person, answered with emoji only (4 Dec meeting).
+    expect(host.querySelector('h4')?.textContent).toBe('Wellness Check');
+    expect(host.textContent).toContain('Feeling well today?');
+    expect(Array.from(host.querySelectorAll('table')[0].querySelectorAll('th')).map(t => t.textContent)).toEqual(['#', 'Question', 'Ana', 'Ben']);
+    const opts = Array.from(host.querySelectorAll('[role="radiogroup"] label')) as HTMLElement[];
+    expect(opts.length).toBeGreaterThan(0);
+    opts.forEach(o => expect(o.querySelector('[aria-hidden="true"]')?.textContent).toMatch(/^(😊|😐|☹️|👍|👎)$/));
+    expect(host.textContent).not.toMatch(/\bYES\b|\bNO\b/);
     expect(btn(/^Next$/).disabled).toBe(true);
     await act(async () => { (host.querySelectorAll('input[name="wl-0-7"]')[0] as HTMLInputElement).click(); });
     await act(async () => { (host.querySelectorAll('input[name="wl-1-7"]')[1] as HTMLInputElement).click(); });
-    await click(/^Next$/);
     for (const k of [0, 1]) { for (const f of ['Mental Wellness', 'Emotional Wellness', 'Physical Wellness']) { await act(async () => { (host.querySelectorAll(`input[name="wl-${k}-${f}"]`)[k] as HTMLInputElement).click(); }); } }
     await click(/^Next$/);
     expect(btn(/^Next$/).disabled).toBe(true);                                  // every reminder must be acknowledged
