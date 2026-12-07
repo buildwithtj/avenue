@@ -1,0 +1,19 @@
+{
+  "_note": "Pre-edit Code view of Create_item (AvenueMemberDocuments), 7 Dec 2026, whitespace normalised; no item/DocNumber",
+  "type": "OpenApiConnection",
+  "inputs": {"parameters": {
+    "dataset": "https://bstreethq.sharepoint.com/sites/Avenue",
+    "table": "ffe5fa1e-b7a9-446a-87f2-3881eeb7f0cc",
+    "item/Title": "@{triggerOutputs()?['body/DocType/Value']}",
+    "item/FacilityId": "@{triggerOutputs()?['body/FacilityId']}",
+    "item/MemberId": "@{outputs('Member')}",
+    "item/DocType/Value": "@{triggerOutputs()?['body/DocType/Value']}",
+    "item/IssueDate": "@{triggerOutputs()?['body/IssueDate']}",
+    "item/ExpiryDate": "@{triggerOutputs()?['body/ExpiryDate']}",
+    "item/DocStatus/Value": "@{if(less(substring(triggerOutputs()?['body/ExpiryDate'], 0, 10), utcNow('yyyy-MM-dd')), 'Expired', if(less(substring(triggerOutputs()?['body/ExpiryDate'], 0, 10), addDays(utcNow(), 30, 'yyyy-MM-dd')), 'Expiring', 'Current'))}",
+    "item/SourceSubmissionId": "@{triggerOutputs()?['body/SubmissionId']}",
+    "item/Verified": false,
+    "item/UploadedBy": "@{triggerOutputs()?['body/Author/Email']}"
+  }},
+  "runAfter": {"Apply_to_each": ["Succeeded"]}
+}

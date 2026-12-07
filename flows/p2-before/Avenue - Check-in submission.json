@@ -1,0 +1,26 @@
+{
+  "_note": "Hand-copied from the designer Code view of 'Avenue - Check-in submission' (85b9e552-7f0b-4a09-8779-a92b1f342888) on 7 Dec 2026 before Part 2 edits (F3). Flow last modified 4 Dec 2026 01:21 PM per flow page. The designer shows decodeUriComponent forms for the quoted strings.",
+  "trigger": {"type":"OpenApiConnection","inputs":{"parameters":{"dataset":"https://bstreethq.sharepoint.com/sites/Avenue","table":"d250267a-be36-483b-a80d-dfcfa4cc571c"},"host":{"apiId":"/providers/Microsoft.PowerApps/apis/shared_sharepointonline","connection":"shared_sharepointonline","operationId":"GetOnNewItems"}},"recurrence":{"frequency":"Minute","interval":1},"runtimeConfiguration":{"concurrency":{"runs":1}},"splitOn":"@triggerOutputs()?['body/value']"},
+  "Update_item_parameters": {
+    "dataset":"https://bstreethq.sharepoint.com/sites/Avenue",
+    "table":"d250267a-be36-483b-a80d-dfcfa4cc571c",
+    "id":"@{triggerOutputs()?['body/ID']}",
+    "item/Title":"@{triggerOutputs()?['body/Title']}",
+    "item/Outcome":"@if(startsWith(coalesce(triggerOutputs()?['body/Kind/Value'],''),'Event'),if(or(not(equals(length(outputs('Get_items_3')?['body/value']),1)),empty(triggerOutputs()?['body/SubmissionId'])),'Not recorded: this is not one of your approved events',if(equals(length(outputs('Get_items_2')?['body/value']),0),'Recorded','Already recorded')),if(and(equals(length(outputs('Get_items')?['body/value']), 1), equals(length(outputs('Get_items_1')?['body/value']), 0)), 'Recorded', if(greater(length(outputs('Get_items_1')?['body/value']), 0), 'Already recorded', 'Not recorded: this is not one of your approved reservations')))",
+    "_note": "item 7a wording already applied before this edit"
+  },
+  "Create_item_parameters": {
+    "dataset":"https://bstreethq.sharepoint.com/sites/Avenue",
+    "table":"84bdfc20-1cac-4913-b4f7-95d3f88d3275",
+    "item/Title":"@{triggerOutputs()?['body/Kind/Value']} checklist",
+    "item/FacilityId":"@{first(outputs('Get_items')?['body/value'])?['FacilityId']}",
+    "item/BookingId":"@{first(outputs('Get_items')?['body/value'])?['BookingId']}",
+    "item/MemberId":"@{triggerOutputs()?['body/Author/Email']}",
+    "item/Kind/Value":"@{triggerOutputs()?['body/Kind/Value']}",
+    "item/Answers":"@{triggerOutputs()?['body/Answers']}",
+    "item/AllPassed":"@if(or(contains(coalesce(triggerOutputs()?['body/Answers'],'[]'),decodeUriComponent('%22a%22%3A%22Info%22')),contains(coalesce(triggerOutputs()?['body/Answers'],'[]'),decodeUriComponent('%22a%22%3A%22N%2FA%22')),contains(coalesce(triggerOutputs()?['body/Answers'],'[]'),decodeUriComponent('%22s%22%3A%22'))),and(greater(length(coalesce(triggerOutputs()?['body/Answers'],'[]')),2),not(contains(coalesce(triggerOutputs()?['body/Answers'],'[]'),decodeUriComponent('%22a%22%3A%22No%22')))),and(equals(length(json(coalesce(triggerOutputs()?['body/Answers'],'[]'))),length(outputs('Questions')?['body/value'])),equals(length(body('Yes_answers')),length(outputs('Questions')?['body/value']))))",
+    "item/SubmittedAt":"@{utcNow()}",
+    "item/SubmissionId":"@{triggerOutputs()?['body/SubmissionId']}",
+    "item/CriticalFail":"@and(or(contains(coalesce(triggerOutputs()?['body/Answers'],'[]'),decodeUriComponent('%22a%22%3A%22Info%22')),contains(coalesce(triggerOutputs()?['body/Answers'],'[]'),decodeUriComponent('%22a%22%3A%22N%2FA%22')),contains(coalesce(triggerOutputs()?['body/Answers'],'[]'),decodeUriComponent('%22s%22%3A%22'))),greater(xpath(xml(json(concat(decodeUriComponent('%7B%22r%22%3A%7B%22i%22%3A'),coalesce(triggerOutputs()?['body/Answers'],'[]'),'}}'))),decodeUriComponent('count(%2F%2Fi%5Ba%3D%22No%22%20and%20(c%3D%221%22%20or%20c%3D%22true%22)%5D)')),0))"
+  }
+}

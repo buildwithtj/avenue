@@ -545,3 +545,57 @@ All runs after each save Succeeded (scheduled runs of reminders, missed entry an
 
 ### Test e-mail to the developer, 2 Dec 2026 (renewal reminder, 15-day stage)
 Developer approved in session (recipient tech@dkd.co.in only). As automations@: one `AvenueMemberDocuments` row id 29 (Title `test-renewal-tech`, MemberId tech@dkd.co.in, DocType Licence, ExpiryDate 14 Dec 2026), manual run 08584053831704083730625224254CU20 (15:02Z) Succeeded; row 29 marked stage 15, row 10 unchanged (only row marked, so one send). Row 29 recycled (recycle bin) right after. The per-action Send status was not opened in the run view; arrival at tech@dkd.co.in is to be confirmed by the developer.
+
+## Part 2 flows built 7 Dec 2026
+
+Built through the Power Automate designer as `automations@poweredbyavenue.com` (Browser 2). Before-copies of the changed actions are in `flows/p2-before/`. Tests used `gaptest-p2-` ids, created as `automations@` over SharePoint REST; every test row was recycled by explicit id. No e-mail was sent by any test.
+
+**F3 Avenue - Check-in submission (85b9e552-…): DONE, tested.**
+- Trigger: `GetOnUpdatedItems` on AvenueCheckInSubmissions, 1-minute poll, concurrency 1, condition `@empty(triggerOutputs()?['body/Outcome'])`.
+- New `Get_attachments` (Id `@triggerOutputs()?['body/ID']`). `Create_item` `item/PhotoCount` = `@length(outputs('Get_attachments')?['body'])`.
+- `FacilityId` and `BookingId` on Create_item are now stored in the bare form `@first(outputs('Get_items')?['body/value'])?['FacilityId']` / `['BookingId']` (same value, harmless form change).
+- "approved reservations" Outcome wording was already applied (7a).
+- Tests T1-T4 passed (account: automations@). Run history Succeeded. Ledger row 112 and the AvenueMyHours mirror were cleaned/restored.
+- UNKNOWN: trigger Code view was not re-read after the final save (run history is the evidence).
+
+**F1 Avenue - Booking request to Pending booking (eef19366-…): PARTIAL.**
+- Done: `item/ReservationType/Value` on Create_item (AvenueBookings), stored bare: `@if(contains(createArray('Cook Station', 'Private Event', 'Client Tasting', 'Annual Food Safety Inspection', 'Storage'), coalesce(triggerOutputs()?['body/ReservationType/Value'], '')), triggerOutputs()?['body/ReservationType/Value'], null)`. Verified in Code view; T1 and T3 passed (automations@).
+- Done: Refusal literal "can reserve for another member" (7b).
+- NOT done (7c): the Refusal literal "is booked for a private event" is still "booked". The designer's expression editor did not keep an edit near the end of that long expression after 4+ attempts. The flow was left in its last good saved state. [PROPOSED] apply it once by hand in the expression editor, or retype the whole Refusal expression.
+- Test preconditions that were changed temporarily and restored: AvenueMembers row 19 (MERGEd to `flavors-hyattsville`, restored) and one AvenueComplianceOverrides row (recycled).
+
+**F2 Avenue - Publish approved booking to calendar (e3331e76-…): DONE, tested.**
+- `Create_item` (AvenueCalendar) new `item/ReservationType/Value`, stored bare: `@if(empty(coalesce(triggerOutputs()?['body/ReservationType/Value'], '')), null, triggerOutputs()?['body/ReservationType/Value'])`. Verified in Code view after save.
+- T1 `gaptest-p2-f2-1` (Cook Station): calendar row 88 got ReservationType `Cook Station`. T2 `gaptest-p2-f2-2` (no type): calendar row 89 created, type empty. Both as automations@.
+- Cleaned: AvenueBookings 150, 151; AvenueCalendar 88, 89; AvenueHoursLedger 114, 115. AvenueMyHours row 8 was unchanged by the tests (UsedHours 2.5).
+
+**F4 Avenue - Document submission (10d022e9-…): DONE, tested.**
+- `Create_item` (AvenueMemberDocuments) new `item/DocNumber`. The designer stored it as `@take(trim(coalesce(triggerOutputs()?['body/DocNumber'], '')), 255)` (bare, not `@{...}`; the result is text, so the value is the same).
+- Flow checker shows the existing circular-trigger warning only (no errors); the trigger condition `@empty(Outcome)` guards it.
+- T1 `gaptest-p2-doc-1` (Floor plan, DocNumber `GT-P2-123`): Outcome `Received. Flavors will verify it.`, row 30 DocNumber `GT-P2-123`. T2 `gaptest-p2-doc-2` (Menu, no number): row 31 DocNumber empty. Different DocTypes were used so no real row was superseded. Account: automations@.
+- Cleaned: AvenueDocumentSubmissions 21, 22; AvenueMemberDocuments 30, 31. No file and no AvenueMyDocuments mirror row was created.
+
+**F6 Support category: SKIPPED.** It is a data change (a `Reservation` row in AvenueSupportCategories) that the spec says must wait for the portal release. The `createArray(` check in flow aa9db7b4-… was not run, so "no hard-coded list" is UNKNOWN (spec says there is none).
+
+**F7 wording items 1-6: already applied, no change made, nothing saved.** Verified in the designer (Subject and Body text of each Send an email action): 1 Booking reminders (subject and body say reservation), 2 Booking decision e-mail (subject "Your Flavors reservation is", body "reservation"), 3 Failed checklist alert (member subject "Checklist flagged for your Flavors reservation"), 4 Overlap note ("Another reservation overlaps yours"), 5 Missed entry checklist (body "…staff can see this reservation"), 6 New request alert ("New reservation request waiting for approval"). Not inspected: literals hidden inside expression chips (toLower/if/coalesce) and the Update item / Compose actions.
+
+## F5 alert flows built 7 Dec 2026
+
+Built as `automations@poweredbyavenue.com` (Browser 2). Package import failed ("Package has unsupported schema version <null>"), so both flows were built by designer copy/paste of scope actions (right-click a "+" connector, "Paste an action"; keyboard paste does not work; non-scope items need `isScopeNode:true`). Connections: SharePoint (existing), Office 365 "Avenue mail (automations)".
+
+| Flow | Id | State |
+|---|---|---|
+| Avenue - Reservation alerts (N1) | 8157f810-efc5-4423-92e4-960675512b0c | On, saved, runs Succeeded |
+| Avenue - Check-in reminders (N2) | 00a7cc63-906b-4856-9dd3-b84efbb218ed | On, saved, runs Succeeded |
+
+- Trigger: Recurrence every 5 min, concurrency 1 run. `Test_only` Compose is the bare `@true` (left that way: going live is the developer's word only).
+- `Alerts_on` (N1): `@and(equals(coalesce(first(outputs('Get_facility_switches')?['body/value'])?['ReservationAlertsOn'], false), true), equals(coalesce(first(outputs('Get_facility_switches')?['body/value'])?['MemberEmailsOn'], true), true))`. N2 uses the same expression (not re-compared character by character after save: UNKNOWN).
+- N2 `Due_checkin`: `@and(equals(length(outputs('Entry_checkin')?['body/value']), 0), less(outputs('Reminded_count'), 6), or(empty(items('Each_current')?['CheckInRemindedAt']), lessOrEquals(ticks(items('Each_current')?['CheckInRemindedAt']), ticks(addMinutes(utcNow(), -9)))), <recipient guard>)`.
+- Update item runs before Send email V2, so the marker is written first; a retry sends nothing. Markers: `RemindersSent` tokens `24h`/`end`/`exit`, `EndAlertSentAt`, `CheckInRemindedAt`, `CheckInReminderCount`.
+- Designer note: the `Test only` Compose shows "contains a token that does not exist in the current workflow" in the designer; spurious, it saves and runs.
+
+**Tests** (account: automations@, test window with `ReservationAlertsOn` Yes 06:18:43Z to 06:42:46Z, then No; `Test_only` @true; ids `gaptest-p2-n...`): markers set exactly once, second runs idempotent, Pending and automations@ negatives untouched, reminders stopped once a check-in existed (count stopped rising). E-mails went only to tech@dkd.co.in / automations@; receipt in the inbox was not independently checked by me beyond the run results (UNKNOWN).
+
+**Cleanup** (recycled by explicit id): AvenueBookings 152-159, AvenueCalendar 90-96, AvenueHoursLedger 116-122, AvenueCheckIns 51, AvenueMyHours 11. Re-query: no gaptest-p2 rows in any of the five lists. `ReservationAlertsOn` read back false.
+
+**Existing "ending soon" flow:** result of the pre-save search was not carried over after a context reset: UNKNOWN, re-check the flow list before go-live (§1.4). No other flow was turned off.

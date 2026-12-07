@@ -1,0 +1,8 @@
+Before-copy, 7 Dec 2026, Code view of Create_item (AvenueCalendar create, inside Condition > True > Condition 1 > True), read by automations@.
+{ "type": "OpenApiConnection", "inputs": { "parameters": {
+"dataset": "https://bstreethq.sharepoint.com/sites/Avenue", "table": "59c4132a-51eb-4c54-a5ef-a9c2135c51cb",
+"item/Title": "@{triggerOutputs()?['body/Title']}", "item/FacilityId": "@{triggerOutputs()?['body/FacilityId']}", "item/BookingId": "@{triggerOutputs()?['body/BookingId']}",
+"item/Space/Value": "@{triggerOutputs()?['body/Space/Value']}", "item/EquipmentIds": "@{triggerOutputs()?['body/EquipmentIds']}",
+"item/MemberDisplayName": "@{coalesce(first(outputs('Get_items_1')?['body/value'])?['BusinessName'], 'Member')}",
+"item/StartUtc": "@{triggerOutputs()?['body/StartUtc']}", "item/EndUtc": "@{triggerOutputs()?['body/EndUtc']}" },
+"host": { "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline", "connection": "shared_sharepointonline", "operationId": "PostItem" } } }
