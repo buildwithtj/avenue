@@ -79,7 +79,8 @@ describe('Notices: AvenueNoticeReads read state', () => {
 
 describe('My bookings strip', () => {
   it('fills booked days by status with the start time and tags the first upcoming one "Next"', async () => {
-    const day = (d: number, h: number): string => iso(now + d * 24 * H + h * H);
+    const noon = Math.floor(now / (24 * H)) * 24 * H + 17 * H; // 12:00 New York, so 2 h never crosses midnight
+    const day = (d: number, h: number): string => iso(noon + d * 24 * H + h * H);
     const reqs: IMyRequest[] = [
       { requestId: 'a', space: 'Kitchen', startUtc: day(2, 0), endUtc: day(2, 2), cancelSent: false, cancelRequested: false, status: 'Approved' },
       { requestId: 'b', space: 'Kitchen', startUtc: day(5, 0), endUtc: day(5, 2), cancelSent: false, cancelRequested: false, status: 'Pending' },

@@ -298,9 +298,9 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
 
         <div className={s.homeGrid}>
           {tabOn('documents') && (
-            <section className={s.homeSec} aria-labelledby="home-docs">
+            <section className={`${s.homeSec} ${s.homeCard}`} aria-labelledby="home-docs">
               <div className={s.homeSecHeadRow}>
-                <h2 id="home-docs" className={s.homeSecHead}>Your Compliance</h2>
+                <span className={s.homeSecTitle}><span className={s.homeSecIcon} data-tone={docsDue.length > 0 ? 'warn' : 'ok'} aria-hidden="true"><RefIcon name="shield-check" size={20} /></span><h2 id="home-docs" className={s.homeSecHead}>Your Compliance</h2></span>
                 <button type="button" className={s.pillarLink} onClick={() => onNavigate('documents')}>All Documents<RefIcon name="chevron-right" size={16} /></button>
               </div>
               {reqRows.length === 0 ? <p className={s.homeEmpty} data-testid="docs-line">No documents are required yet.</p>
@@ -319,9 +319,9 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
           )}
 
           {tabOn('membership') && (
-            <section className={s.homeSec} aria-labelledby="home-plan">
+            <section className={`${s.homeSec} ${s.homeCard}`} aria-labelledby="home-plan">
               <div className={s.homeSecHeadRow}>
-                <h2 id="home-plan" className={s.homeSecHead}>Your Plan This Month</h2>
+                <span className={s.homeSecTitle}><span className={s.homeSecIcon} data-tone={used > (allowance || Infinity) ? 'warn' : undefined} aria-hidden="true"><RefIcon name="id-card" size={20} /></span><h2 id="home-plan" className={s.homeSecHead}>Your Plan This Month</h2></span>
                 <button type="button" className={s.pillarLink} onClick={() => onNavigate('membership')}>Membership<RefIcon name="chevron-right" size={16} /></button>
               </div>
               {d.membershipFailed ? <p className={s.homeEmpty} role="alert">We could not load your plan. Open Membership to try again.</p>
@@ -345,9 +345,9 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
         </div>
 
         {(tabOn('notices') || tabOn('events')) && (
-          <section className={s.homeSec} aria-labelledby="home-community">
+          <section className={`${s.homeSec} ${s.homeCard}`} aria-labelledby="home-community">
             <div className={s.homeSecHeadRow}>
-              <h2 id="home-community" className={s.homeSecHead}>Community</h2>
+              <span className={s.homeSecTitle}><span className={s.homeSecIcon} data-tone={undefined} aria-hidden="true"><RefIcon name="users" size={20} /></span><h2 id="home-community" className={s.homeSecHead}>Community</h2></span>
               <span className={s.homeLinks}>
                 {tabOn('notices') && <button type="button" className={s.pillarLink} onClick={() => onNavigate('notices')}>Notices<RefIcon name="chevron-right" size={16} /></button>}
                 {tabOn('events') && <button type="button" className={s.pillarLink} onClick={() => onNavigate('events')}>Events<RefIcon name="chevron-right" size={16} /></button>}

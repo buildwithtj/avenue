@@ -115,7 +115,7 @@ describe('top bar and shell', () => {
 });
 
 describe('my bookings', () => {
-  const start = new Date(Date.now() + 2 * 86400000).toISOString();
+  const start = new Date(Math.floor(Date.now() / 86400000) * 86400000 + 2 * 86400000 + 17 * 3600000).toISOString(); // 12:00 New York, never crosses midnight
   const req: IMyRequest = { requestId: 'req-1', space: 'Kitchen', equipmentIds: ['stove-1', 'prep-1'], startUtc: start, endUtc: new Date(Date.parse(start) + 3 * 3600000).toISOString(), cancelSent: false, cancelRequested: false, status: 'Approved', note: 'See you then' };
   const src = { listMyRequests: async () => [req], submitCancel: async () => undefined, submitExtension: async () => undefined } as never;
   const mount = async (deepLink?: { bookingId: string; action?: string }): Promise<void> => {

@@ -3606,3 +3606,15 @@ dl.pdDetails { padding: 0; }
 
 // 1.17.34 Open calendar mode toggle and Month / Week switch: 16 px of air under each (they sat flush against the week header).
 .ocToggle { margin: 0 0 16px; flex-wrap: wrap; gap: 12px; align-items: center; } /* mode toggle and Month / Week on one row; wraps on a phone */
+
+// Developer meeting 4 Dec + client Part 1 ("headers should stand out", "compliance, plan and community look like plain text and blend in"):
+// each of these Home sections is one card (one level only; rows inside stay hairline rows), with its colour in a 40px circular icon.
+.site .homeCard { background: #fff; border: 1px solid #e6ebee; border-radius: 16px; padding: 24px; }
+.site[data-size='phone'] .homeCard { padding: 16px; }
+.site .homeCard .homeSecHeadRow { margin-bottom: 16px; }
+.homeSecTitle { display: inline-flex; align-items: center; gap: 12px; min-width: 0; }
+.homeSecIcon { flex: none; width: 40px; height: 40px; border-radius: 50%; display: inline-grid; place-items: center; background: #e8f1f3; color: #0f4c5c; }
+.homeSecIcon[data-tone='warn'] { background: #fdf3dc; color: #8a5a00; }
+.homeSecIcon[data-tone='ok'] { background: #e6f4ec; color: #1b6b45; }
+
+.site .homeGrid { gap: 0 24px; align-items: stretch; }
