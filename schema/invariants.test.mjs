@@ -222,6 +222,11 @@ test('Part 2 (6 Dec 2026): additive fields, old choices kept, attachments only o
   for (const t of ['AvenueBookingRequests', 'AvenueBookings', 'AvenueCalendar']) assert.deepEqual(f(t, 'ReservationType').choices, types);
   for (const t of ['AvenueDocumentSubmissions', 'AvenueMemberDocuments']) assert.equal(f(t, 'DocNumber').type, 'Text');
   assert.equal(f('AvenueTeamMembers', 'CertNumber').type, 'Text');
+  assert.equal(f('AvenueFacilities', 'ReservationAlertsOn').type, 'Boolean');
+  assert.equal(f('AvenueFacilities', 'ReservationAlertsOn').default, false);
+  assert.equal(f('AvenueBookings', 'CheckInRemindedAt').type, 'DateTime');
+  assert.equal(f('AvenueBookings', 'CheckInReminderCount').type, 'Number');
+  assert.equal(f('AvenueBookings', 'CheckInReminderCount').default, 0);
   assert.equal(f('AvenueTeamMembers', 'IsFSM').type, 'Boolean');
   assert.equal(f('AvenueTeamMembers', 'IsFSM').default, false);
   assert.deepEqual(f('AvenueTeamMembers', 'Role').choices, ['Lead', 'Member']);

@@ -121,6 +121,7 @@
         },
         { "name": "MemberEmailsOn", "type": "Boolean", "default": true },
         { "name": "RenewalRemindersOn", "type": "Boolean", "default": false },
+        { "name": "ReservationAlertsOn", "type": "Boolean", "default": false },
         { "name": "StripeEmailsOn", "type": "Boolean", "default": false },
         { "name": "DiscountCouponOn", "type": "Boolean", "default": true },
         { "name": "OverageBillingOn", "type": "Boolean", "default": false },
@@ -590,6 +591,15 @@
             "Annual Food Safety Inspection",
             "Storage"
           ]
+        },
+        {
+          "name": "CheckInRemindedAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "CheckInReminderCount",
+          "type": "Number",
+          "default": 0
         }
       ]
     },
