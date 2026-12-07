@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-07: Portal 1.17.37.0 on staging (Home cards, emoji-only Wellness). Checklist rows 74/92 reworded and LIGHTS (101A) added on the site; builder updated. Schema Part 2 confirmed applied. F5/F7 wording approved.
+
 ## 2026-12-06 — client Part 2 phases A and B (portal), staging 1.17.36.0 deployed (commit 110e8a4; live still 2.29.0.0)
 - Reservation form (A2/A3): Requested Time range slider with large numbers and total hours, month + arrows and dates through 12/31/2027, Requested Equipment / Equipment & Amenities / Complimentary Equipment (AVAILABLE, REQUESTED), Included Amenities, Storage Notice verbatim and the additional-storage question, steps Resource > Date & Time > Add-Ons > Reservation Summary, Paid Add-Ons (Storage tab) and Reservation Summary with computed Member Hours Allowance. Add-ons are sent as storage requests carrying the reservation's RequestId; if they cannot be stored they go to Flavors as one message. Storage is not a fifth reservation type (Q-P12 open).
 - Storage (A4): the 12-row rates table from the client sheet (`storageRates.ts`) replaces the 3 Dec prices on Storage, Join and Policies; request form takes Unit, Portion, Rental Period, Quantity; charges are worded "on your monthly invoice" (Q-P11 open).
