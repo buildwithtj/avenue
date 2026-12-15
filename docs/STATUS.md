@@ -1,5 +1,8 @@
 # Status
 
+## 16 Dec 2026: live 2.38.0.0, staging 1.17.76.0 deployed (not looked at on the pages)
+- Calendar company names, Home overage cost, draggable time bar (see CHANGELOG 16 Dec). Tests 82 suites, 0 failed. Pages not opened (site sign-in needs the developer's passkey): look at Make a Reservation, Calendar and Home at desktop and phone. Still pending: 17 staff screens paste, live flow edits, e-mail templates, client questions (docs/handover/client-questions-2026-12-14.md).
+
 ## 14 Dec 2026: live staff app = staging
 - Live 'Avenue Staff Console' (05e28a9d) now runs the staging app's contents (package import, Version 53 published, developer's word). Rollback: Version 52. Still not pasted in either app: the 17 regenerated screens (`gen.py`), on the developer's word.
 
