@@ -4,8 +4,29 @@
     {
       "name": "member-spfx",
       "runtimeExecutable": "/bin/zsh",
-      "runtimeArgs": ["-c", "cd apps/member-spfx && PATH=\"$HOME/.nvm/versions/node/v22.23.2/bin:$PATH\" npm start"],
+      "runtimeArgs": [
+        "-c",
+        "cd apps/member-spfx && PATH=\"$HOME/.nvm/versions/node/v22.23.2/bin:$PATH\" npm start"
+      ],
       "port": 4321
+    },
+    {
+      "name": "design-proposal",
+      "runtimeExecutable": "/bin/zsh",
+      "runtimeArgs": [
+        "-c",
+        "PATH=\"$HOME/.nvm/versions/node/v22.23.2/bin:$PATH\" node docs/proposals/member-ui-next/serve.mjs"
+      ],
+      "port": 4399
+    },
+    {
+      "name": "email-template",
+      "runtimeExecutable": "/bin/zsh",
+      "runtimeArgs": [
+        "-c",
+        "PATH=\"$HOME/.nvm/versions/node/v22.23.2/bin:$PATH\" node flows/email-template/serve.mjs"
+      ],
+      "port": 4398
     }
   ]
 }

@@ -69,6 +69,15 @@ export function durationText(ms: number): string {
   return `${m} min`;
 }
 
+/** A reservation's length in words: "2 hours", "30 minutes", "1 hour 30 minutes" (Home, developer 8 Dec 2026). Nearest minute. */
+export function reservationLength(ms: number): string {
+  const t: number = Math.max(0, Math.round(ms / MIN_MS));
+  const h: number = Math.floor(t / 60);
+  const m: number = t % 60;
+  const w = (n: number, u: string): string => `${n} ${u}${n === 1 ? '' : 's'}`;
+  return h > 0 && m > 0 ? `${w(h, 'hour')} ${w(m, 'minute')}` : h > 0 ? w(h, 'hour') : w(m, 'minute');
+}
+
 /** "starts in 2 h 10 min". Empty once the booking has started. */
 export function startsInText(booking: IWindowBooking, nowMs: number): string {
   const ms: number = Date.parse(booking.startUtc) - nowMs;

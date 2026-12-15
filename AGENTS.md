@@ -31,6 +31,12 @@ Shared project policy for any AI coding agent. Tool-specific startup is in [CLAU
 - Do not claim live setup, licence compliance or liability allocation from documentation alone.
 - Deactivate members; never delete them. Recycle test data by explicit id; never bulk-delete.
 
+## Admin CRUD for everything (developer, 8 Dec 2026)
+- Every operation and every piece of data or configuration Avenue uses (every list, setting, option, question, reminder, rate, notice, wording list) must have full create, view, edit and delete from the admin side (the staff console). Nothing member-facing is hard-coded when it can live in a list; a bundled copy is only a fallback.
+- Any feature that adds data or an operation ships with its admin CRUD screen in the same piece of work. A feature without admin CRUD is not done.
+- Deletion asks for confirmation. **Critical data asks twice before deletion**: a first confirm, then a second that names the item and what it affects. Critical means members, bookings/reservations, check-ins, compliance documents and holds, invoices and payments, hours ledger, checklist questions, facilities and equipment, plans and rates, and anything a flow depends on.
+- Where the rules above require keeping a record (members are deactivated, never deleted; audit and money records), "delete" means deactivate, with a Restore action.
+
 ## Traceability and records
 - After meaningful work update the document that owns the changed information ([docs/INDEX.md](docs/INDEX.md) lists owners), [docs/STATUS.md](docs/STATUS.md) when progress, blockers or next steps change, and add a concise [docs/CHANGELOG.md](docs/CHANGELOG.md) entry.
 - Record agreed decisions with source and date in [docs/DECISIONS_AND_OPEN_QUESTIONS.md](docs/DECISIONS_AND_OPEN_QUESTIONS.md). Maintain stage → feature → acceptance-evidence traceability ([docs/REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md)).

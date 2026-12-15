@@ -8,7 +8,7 @@
       PaddingRight: =0
       PaddingBottom: =0
       PaddingLeft: =0
-      Fill: =RGBA(244,245,247,1)
+      Fill: =RGBA(245,246,248,1)
       LayoutAlignItems: =LayoutAlignItems.Stretch
       LayoutJustifyContent: =LayoutJustifyContent.Start
       DropShadow: =DropShadow.None
@@ -303,7 +303,7 @@
                 Control: Label
                 Properties:
                   Text: =""
-                  Size: =11
+                  Size: =10.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(31,31,31,1)
                   FontWeight: =FontWeight.Normal
@@ -313,7 +313,7 @@
                   PaddingRight: =0
                   VerticalAlign: =VerticalAlign.Middle
                   Wrap: =false
-                  Height: =21
+                  Height: =20
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -446,7 +446,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =RGBA(91,99,112,1)
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -526,7 +526,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =RGBA(15,76,92,1)
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -549,7 +549,7 @@
                 Control: Label
                 Properties:
                   Text: =""
-                  Size: =11
+                  Size: =10.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(31,31,31,1)
                   FontWeight: =FontWeight.Normal
@@ -559,7 +559,7 @@
                   PaddingRight: =0
                   VerticalAlign: =VerticalAlign.Middle
                   Wrap: =false
-                  Height: =21
+                  Height: =20
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -610,7 +610,7 @@
             PaddingRight: =If(App.Width < 600, 16, 24)
             PaddingBottom: =If(App.Width < 600, 16, 24)
             PaddingLeft: =If(App.Width < 600, 16, 24)
-            Fill: =RGBA(244,245,247,1)
+            Fill: =RGBA(245,246,248,1)
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutJustifyContent: =LayoutJustifyContent.Start
             DropShadow: =DropShadow.None
@@ -621,6 +621,157 @@
             LayoutMinHeight: =0
             AlignInContainer: =AlignInContainer.SetByContainer
           Children:
+            - sPh:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =If(!(App.Width < 600), LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutGap: =16
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =If(!(App.Width < 600), LayoutAlignItems.End, LayoutAlignItems.Stretch)
+                  LayoutJustifyContent: =LayoutJustifyContent.Start
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =If(!(App.Width < 600), 0 + 0 + Max(If(sPhT.Visible, sPhT.Height, 0)), 0 + 0 + Max(0, If(sPhT.Visible, sPhT.Height + 16, 0) - 16))
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - sPhT:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4
+                        PaddingTop: =0
+                        PaddingRight: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutJustifyContent: =LayoutJustifyContent.Start
+                        DropShadow: =DropShadow.None
+                        FillPortions: =If(!(App.Width < 600), 1, 0)
+                        Height: =0 + 0 + Max(0, If(sPhC.Visible, sPhC.Height + 4, 0) + If(sPhH.Visible, sPhH.Height + 4, 0) + If(sPhS.Visible, sPhS.Height + 4, 0) - 4)
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                      Children:
+                        - sPhC:
+                            Control: GroupContainer@1.3.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =4
+                              PaddingTop: =0
+                              PaddingRight: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              Fill: =RGBA(0,0,0,0)
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutJustifyContent: =LayoutJustifyContent.Start
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =0 + 0 + Max(If(sPhG.Visible, sPhG.Height, 0), If(sPhN.Visible, sPhN.Height, 0))
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                            Children:
+                              - sPhG:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="Setup /"
+                                    Size: =9.75
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(91,99,112,1)
+                                    FontWeight: =FontWeight.Normal
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    Height: =19
+                                    FillPortions: =0
+                                    Width: =57
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                                    Visible: ="Setup" <> "Settings"
+                              - sPhN:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="Settings"
+                                    Size: =9.75
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(31,31,31,1)
+                                    FontWeight: =FontWeight.Semibold
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    Height: =19
+                                    FillPortions: =0
+                                    Width: =71
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                        - sPhH:
+                            Control: Label
+                            Properties:
+                              Text: ="Settings"
+                              Size: =18
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(15,76,92,1)
+                              FontWeight: =FontWeight.Semibold
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                        - sPhS:
+                            Control: Label
+                            Properties:
+                              Text: ="Facility switches and settings that Avenue's automations read. Choose a section to see its settings."
+                              Size: =10.5
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(91,99,112,1)
+                              FontWeight: =FontWeight.Normal
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+            - sPhL:
+                Control: Label
+                Properties:
+                  Text: =""
+                  Fill: =RGBA(230,235,238,1)
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  FillPortions: =0
+                  Height: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
             - sPage:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
@@ -705,9 +856,9 @@
                                     RadiusBottomRight: =If(App.Width < 900, 0, 22)
                                     PaddingLeft: =If(App.Width < 900, 0, 16)
                                     PaddingRight: =0
-                                    Fill: =If(Coalesce(varSetSec, "Payments") = "Timings" && !(App.Width < 900), RGBA(238,245,247,1), RGBA(0,0,0,0))
+                                    Fill: =If(Coalesce(varSetSec, "Payments") = "Timings" && !(App.Width < 900), RGBA(240,246,248,1), RGBA(0,0,0,0))
                                     Color: =If(Coalesce(varSetSec, "Payments") = "Timings", RGBA(15,76,92,1), RGBA(91,99,112,1))
-                                    HoverFill: =RGBA(244,245,247,1)
+                                    HoverFill: =RGBA(245,246,248,1)
                                     PressedFill: =RGBA(229,231,235,1)
                                     BorderThickness: =0
                                     Align: =If(App.Width < 900, Align.Center, Align.Left)
@@ -767,9 +918,9 @@
                                     RadiusBottomRight: =If(App.Width < 900, 0, 22)
                                     PaddingLeft: =If(App.Width < 900, 0, 16)
                                     PaddingRight: =0
-                                    Fill: =If(Coalesce(varSetSec, "Payments") = "Payments" && !(App.Width < 900), RGBA(238,245,247,1), RGBA(0,0,0,0))
+                                    Fill: =If(Coalesce(varSetSec, "Payments") = "Payments" && !(App.Width < 900), RGBA(240,246,248,1), RGBA(0,0,0,0))
                                     Color: =If(Coalesce(varSetSec, "Payments") = "Payments", RGBA(15,76,92,1), RGBA(91,99,112,1))
-                                    HoverFill: =RGBA(244,245,247,1)
+                                    HoverFill: =RGBA(245,246,248,1)
                                     PressedFill: =RGBA(229,231,235,1)
                                     BorderThickness: =0
                                     Align: =If(App.Width < 900, Align.Center, Align.Left)
@@ -829,9 +980,9 @@
                                     RadiusBottomRight: =If(App.Width < 900, 0, 22)
                                     PaddingLeft: =If(App.Width < 900, 0, 16)
                                     PaddingRight: =0
-                                    Fill: =If(Coalesce(varSetSec, "Payments") = "E-mail" && !(App.Width < 900), RGBA(238,245,247,1), RGBA(0,0,0,0))
+                                    Fill: =If(Coalesce(varSetSec, "Payments") = "E-mail" && !(App.Width < 900), RGBA(240,246,248,1), RGBA(0,0,0,0))
                                     Color: =If(Coalesce(varSetSec, "Payments") = "E-mail", RGBA(15,76,92,1), RGBA(91,99,112,1))
-                                    HoverFill: =RGBA(244,245,247,1)
+                                    HoverFill: =RGBA(245,246,248,1)
                                     PressedFill: =RGBA(229,231,235,1)
                                     BorderThickness: =0
                                     Align: =If(App.Width < 900, Align.Center, Align.Left)
@@ -891,9 +1042,9 @@
                                     RadiusBottomRight: =If(App.Width < 900, 0, 22)
                                     PaddingLeft: =If(App.Width < 900, 0, 16)
                                     PaddingRight: =0
-                                    Fill: =If(Coalesce(varSetSec, "Payments") = "Other" && !(App.Width < 900), RGBA(238,245,247,1), RGBA(0,0,0,0))
+                                    Fill: =If(Coalesce(varSetSec, "Payments") = "Other" && !(App.Width < 900), RGBA(240,246,248,1), RGBA(0,0,0,0))
                                     Color: =If(Coalesce(varSetSec, "Payments") = "Other", RGBA(15,76,92,1), RGBA(91,99,112,1))
-                                    HoverFill: =RGBA(244,245,247,1)
+                                    HoverFill: =RGBA(245,246,248,1)
                                     PressedFill: =RGBA(229,231,235,1)
                                     BorderThickness: =0
                                     Align: =If(App.Width < 900, Align.Center, Align.Left)
@@ -953,9 +1104,9 @@
                                     RadiusBottomRight: =If(App.Width < 900, 0, 22)
                                     PaddingLeft: =If(App.Width < 900, 0, 16)
                                     PaddingRight: =0
-                                    Fill: =If(Coalesce(varSetSec, "Payments") = "Plans" && !(App.Width < 900), RGBA(238,245,247,1), RGBA(0,0,0,0))
+                                    Fill: =If(Coalesce(varSetSec, "Payments") = "Plans" && !(App.Width < 900), RGBA(240,246,248,1), RGBA(0,0,0,0))
                                     Color: =If(Coalesce(varSetSec, "Payments") = "Plans", RGBA(15,76,92,1), RGBA(91,99,112,1))
-                                    HoverFill: =RGBA(244,245,247,1)
+                                    HoverFill: =RGBA(245,246,248,1)
                                     PressedFill: =RGBA(229,231,235,1)
                                     BorderThickness: =0
                                     Align: =If(App.Width < 900, Align.Center, Align.Left)
@@ -1029,11 +1180,11 @@
                               Fill: =RGBA(255,255,255,1)
                               LayoutAlignItems: =LayoutAlignItems.Stretch
                               LayoutJustifyContent: =LayoutJustifyContent.Start
-                              DropShadow: =DropShadow.Light
-                              RadiusTopLeft: =16
-                              RadiusTopRight: =16
-                              RadiusBottomLeft: =16
-                              RadiusBottomRight: =16
+                              DropShadow: =DropShadow.None
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
                               BorderColor: =RGBA(230,235,238,1)
                               BorderThickness: =1
                               FillPortions: =0
@@ -1067,7 +1218,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="Facility Timings"
-                                          Size: =12
+                                          Size: =11.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -1138,7 +1289,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="Minutes After the Start Before a Missing Entry Checklist Is Chased"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -1161,9 +1312,9 @@
                                           PressedFill: =RGBA(255,255,255,1)
                                           Default: =Text(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").EntryGraceMinutes)
                                           Mode: =TextMode.SingleLine
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
-                                          BorderColor: =RGBA(213,220,224,1)
+                                          BorderColor: =RGBA(213,220,225,1)
                                           BorderThickness: =1
                                           Color: =RGBA(31,31,31,1)
                                           Fill: =RGBA(255,255,255,1)
@@ -1178,7 +1329,7 @@
                                           Format: =TextFormat.Number
                                           FillPortions: =0
                                           Width: =160
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.Start
@@ -1186,7 +1337,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="Minutes After the End Before a Missing Exit Checklist Is Chased"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -1209,9 +1360,9 @@
                                           PressedFill: =RGBA(255,255,255,1)
                                           Default: =Text(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").ExitGraceMinutes)
                                           Mode: =TextMode.SingleLine
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
-                                          BorderColor: =RGBA(213,220,224,1)
+                                          BorderColor: =RGBA(213,220,225,1)
                                           BorderThickness: =1
                                           Color: =RGBA(31,31,31,1)
                                           Fill: =RGBA(255,255,255,1)
@@ -1226,7 +1377,7 @@
                                           Format: =TextFormat.Number
                                           FillPortions: =0
                                           Width: =160
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.Start
@@ -1243,10 +1394,10 @@
                                           DisabledColor: =RGBA(91,99,112,1)
                                           DisabledBorderColor: =RGBA(229,231,235,1)
                                           HoverColor: =RGBA(31,31,31,1)
-                                          RadiusTopLeft: =22
-                                          RadiusTopRight: =22
-                                          RadiusBottomLeft: =22
-                                          RadiusBottomRight: =22
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
                                           PaddingLeft: =0
                                           PaddingRight: =0
                                           Fill: =RGBA(201,162,77,1)
@@ -1256,7 +1407,7 @@
                                           BorderThickness: =0
                                           FillPortions: =0
                                           Width: =141
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.Start
@@ -1273,11 +1424,11 @@
                               Fill: =RGBA(255,255,255,1)
                               LayoutAlignItems: =LayoutAlignItems.Stretch
                               LayoutJustifyContent: =LayoutJustifyContent.Start
-                              DropShadow: =DropShadow.Light
-                              RadiusTopLeft: =16
-                              RadiusTopRight: =16
-                              RadiusBottomLeft: =16
-                              RadiusBottomRight: =16
+                              DropShadow: =DropShadow.None
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
                               BorderColor: =RGBA(230,235,238,1)
                               BorderThickness: =1
                               FillPortions: =0
@@ -1311,7 +1462,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="Payments"
-                                          Size: =12
+                                          Size: =11.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -1336,7 +1487,7 @@
                                           DisabledColor: =RGBA(107,79,16,1)
                                           Color: =RGBA(107,79,16,1)
                                           BorderThickness: =0
-                                          Size: =9
+                                          Size: =9.5
                                           FontWeight: =FontWeight.Semibold
                                           RadiusTopLeft: =12
                                           RadiusTopRight: =12
@@ -1346,7 +1497,7 @@
                                           PaddingLeft: =0
                                           PaddingRight: =0
                                           FillPortions: =0
-                                          Width: =204
+                                          Width: =214
                                           Height: =24
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
@@ -1428,7 +1579,7 @@
                                                     Control: Label
                                                     Properties:
                                                       Text: ="Payments Required"
-                                                      Size: =11
+                                                      Size: =10.5
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(31,31,31,1)
                                                       FontWeight: =FontWeight.Semibold
@@ -1481,7 +1632,7 @@
                                                   =If(Self.Value = Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").PaymentsRequired, false), false, If(Self.Value, Set(varSwConfirm, "PaymentsRequired"); Set(varSwTo, Self.Value); Notify("Confirm the change in the strip under the switch.", NotificationType.Warning), IfError(Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {PaymentsRequired: Self.Value}); Refresh(AvenueFacilities); Notify("Payments required: " & If(Self.Value, "ON", "OFF") & ".", NotificationType.Success), Notify("Could not save the switch.", NotificationType.Error); Reset(swPay))))
                                                 TrueText: ="On"
                                                 FalseText: ="Off"
-                                                Size: =11
+                                                Size: =10.5
                                                 Font: =Font.'Segoe UI'
                                                 DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)) && IsBlank(varSwConfirm), DisplayMode.Edit, DisplayMode.Disabled)
                                                 FillPortions: =0
@@ -1628,21 +1779,21 @@
                                                             DisabledColor: =RGBA(91,99,112,1)
                                                             DisabledBorderColor: =RGBA(229,231,235,1)
                                                             HoverColor: =RGBA(15,76,92,1)
-                                                            RadiusTopLeft: =22
-                                                            RadiusTopRight: =22
-                                                            RadiusBottomLeft: =22
-                                                            RadiusBottomRight: =22
+                                                            RadiusTopLeft: =8
+                                                            RadiusTopRight: =8
+                                                            RadiusBottomLeft: =8
+                                                            RadiusBottomRight: =8
                                                             PaddingLeft: =0
                                                             PaddingRight: =0
                                                             Fill: =RGBA(255,255,255,1)
                                                             Color: =RGBA(15,76,92,1)
-                                                            HoverFill: =RGBA(244,245,247,1)
+                                                            HoverFill: =RGBA(245,246,248,1)
                                                             PressedFill: =RGBA(229,231,235,1)
                                                             BorderColor: =RGBA(213,220,224,1)
                                                             BorderThickness: =1
                                                             FillPortions: =If(App.Width < 600, 1, 0)
                                                             Width: =91
-                                                            Height: =If(App.Width < 600, 44, 40)
+                                                            Height: =If(App.Width < 600, 44, 36)
                                                             LayoutMinWidth: =0
                                                             LayoutMinHeight: =0
                                                             AlignInContainer: =AlignInContainer.SetByContainer
@@ -1659,10 +1810,10 @@
                                                             DisabledColor: =RGBA(91,99,112,1)
                                                             DisabledBorderColor: =RGBA(229,231,235,1)
                                                             HoverColor: =RGBA(31,31,31,1)
-                                                            RadiusTopLeft: =22
-                                                            RadiusTopRight: =22
-                                                            RadiusBottomLeft: =22
-                                                            RadiusBottomRight: =22
+                                                            RadiusTopLeft: =8
+                                                            RadiusTopRight: =8
+                                                            RadiusBottomLeft: =8
+                                                            RadiusBottomRight: =8
                                                             PaddingLeft: =0
                                                             PaddingRight: =0
                                                             Fill: =RGBA(201,162,77,1)
@@ -1672,7 +1823,7 @@
                                                             BorderThickness: =0
                                                             FillPortions: =If(App.Width < 600, 1, 0)
                                                             Width: =150
-                                                            Height: =If(App.Width < 600, 44, 40)
+                                                            Height: =If(App.Width < 600, 44, 36)
                                                             LayoutMinWidth: =0
                                                             LayoutMinHeight: =0
                                                             AlignInContainer: =AlignInContainer.SetByContainer
@@ -1753,7 +1904,7 @@
                                                     Control: Label
                                                     Properties:
                                                       Text: ="Stripe Billing"
-                                                      Size: =11
+                                                      Size: =10.5
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(31,31,31,1)
                                                       FontWeight: =FontWeight.Semibold
@@ -1806,7 +1957,7 @@
                                                   =If(Self.Value = Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StripeBillingOn, false), false, If(Self.Value, Set(varSwConfirm, "StripeBillingOn"); Set(varSwTo, Self.Value); Notify("Confirm the change in the strip under the switch.", NotificationType.Warning), IfError(Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {StripeBillingOn: Self.Value}); Refresh(AvenueFacilities); Notify("Stripe billing: " & If(Self.Value, "ON", "OFF") & ".", NotificationType.Success), Notify("Could not save the switch.", NotificationType.Error); Reset(swBill))))
                                                 TrueText: ="On"
                                                 FalseText: ="Off"
-                                                Size: =11
+                                                Size: =10.5
                                                 Font: =Font.'Segoe UI'
                                                 DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)) && IsBlank(varSwConfirm), DisplayMode.Edit, DisplayMode.Disabled)
                                                 FillPortions: =0
@@ -1953,21 +2104,21 @@
                                                             DisabledColor: =RGBA(91,99,112,1)
                                                             DisabledBorderColor: =RGBA(229,231,235,1)
                                                             HoverColor: =RGBA(15,76,92,1)
-                                                            RadiusTopLeft: =22
-                                                            RadiusTopRight: =22
-                                                            RadiusBottomLeft: =22
-                                                            RadiusBottomRight: =22
+                                                            RadiusTopLeft: =8
+                                                            RadiusTopRight: =8
+                                                            RadiusBottomLeft: =8
+                                                            RadiusBottomRight: =8
                                                             PaddingLeft: =0
                                                             PaddingRight: =0
                                                             Fill: =RGBA(255,255,255,1)
                                                             Color: =RGBA(15,76,92,1)
-                                                            HoverFill: =RGBA(244,245,247,1)
+                                                            HoverFill: =RGBA(245,246,248,1)
                                                             PressedFill: =RGBA(229,231,235,1)
                                                             BorderColor: =RGBA(213,220,224,1)
                                                             BorderThickness: =1
                                                             FillPortions: =If(App.Width < 600, 1, 0)
                                                             Width: =91
-                                                            Height: =If(App.Width < 600, 44, 40)
+                                                            Height: =If(App.Width < 600, 44, 36)
                                                             LayoutMinWidth: =0
                                                             LayoutMinHeight: =0
                                                             AlignInContainer: =AlignInContainer.SetByContainer
@@ -1984,10 +2135,10 @@
                                                             DisabledColor: =RGBA(91,99,112,1)
                                                             DisabledBorderColor: =RGBA(229,231,235,1)
                                                             HoverColor: =RGBA(31,31,31,1)
-                                                            RadiusTopLeft: =22
-                                                            RadiusTopRight: =22
-                                                            RadiusBottomLeft: =22
-                                                            RadiusBottomRight: =22
+                                                            RadiusTopLeft: =8
+                                                            RadiusTopRight: =8
+                                                            RadiusBottomLeft: =8
+                                                            RadiusBottomRight: =8
                                                             PaddingLeft: =0
                                                             PaddingRight: =0
                                                             Fill: =RGBA(201,162,77,1)
@@ -1997,7 +2148,7 @@
                                                             BorderThickness: =0
                                                             FillPortions: =If(App.Width < 600, 1, 0)
                                                             Width: =150
-                                                            Height: =If(App.Width < 600, 44, 40)
+                                                            Height: =If(App.Width < 600, 44, 36)
                                                             LayoutMinWidth: =0
                                                             LayoutMinHeight: =0
                                                             AlignInContainer: =AlignInContainer.SetByContainer
@@ -2078,7 +2229,7 @@
                                                     Control: Label
                                                     Properties:
                                                       Text: ="100% Discount Coupon"
-                                                      Size: =11
+                                                      Size: =10.5
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(31,31,31,1)
                                                       FontWeight: =FontWeight.Semibold
@@ -2130,7 +2281,7 @@
                                                 OnChange: =If(Self.Value = Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").DiscountCouponOn, false), false, Set(varSwConfirm, "DiscountCouponOn"); Set(varSwTo, Self.Value); Notify("Confirm the change in the strip under the switch.", NotificationType.Warning))
                                                 TrueText: ="On"
                                                 FalseText: ="Off"
-                                                Size: =11
+                                                Size: =10.5
                                                 Font: =Font.'Segoe UI'
                                                 DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)) && IsBlank(varSwConfirm), DisplayMode.Edit, DisplayMode.Disabled)
                                                 FillPortions: =0
@@ -2278,21 +2429,21 @@
                                                             DisabledColor: =RGBA(91,99,112,1)
                                                             DisabledBorderColor: =RGBA(229,231,235,1)
                                                             HoverColor: =RGBA(15,76,92,1)
-                                                            RadiusTopLeft: =22
-                                                            RadiusTopRight: =22
-                                                            RadiusBottomLeft: =22
-                                                            RadiusBottomRight: =22
+                                                            RadiusTopLeft: =8
+                                                            RadiusTopRight: =8
+                                                            RadiusBottomLeft: =8
+                                                            RadiusBottomRight: =8
                                                             PaddingLeft: =0
                                                             PaddingRight: =0
                                                             Fill: =RGBA(255,255,255,1)
                                                             Color: =RGBA(15,76,92,1)
-                                                            HoverFill: =RGBA(244,245,247,1)
+                                                            HoverFill: =RGBA(245,246,248,1)
                                                             PressedFill: =RGBA(229,231,235,1)
                                                             BorderColor: =RGBA(213,220,224,1)
                                                             BorderThickness: =1
                                                             FillPortions: =If(App.Width < 600, 1, 0)
                                                             Width: =91
-                                                            Height: =If(App.Width < 600, 44, 40)
+                                                            Height: =If(App.Width < 600, 44, 36)
                                                             LayoutMinWidth: =0
                                                             LayoutMinHeight: =0
                                                             AlignInContainer: =AlignInContainer.SetByContainer
@@ -2309,10 +2460,10 @@
                                                             DisabledColor: =RGBA(91,99,112,1)
                                                             DisabledBorderColor: =RGBA(229,231,235,1)
                                                             HoverColor: =RGBA(31,31,31,1)
-                                                            RadiusTopLeft: =22
-                                                            RadiusTopRight: =22
-                                                            RadiusBottomLeft: =22
-                                                            RadiusBottomRight: =22
+                                                            RadiusTopLeft: =8
+                                                            RadiusTopRight: =8
+                                                            RadiusBottomLeft: =8
+                                                            RadiusBottomRight: =8
                                                             PaddingLeft: =0
                                                             PaddingRight: =0
                                                             Fill: =RGBA(201,162,77,1)
@@ -2322,7 +2473,7 @@
                                                             BorderThickness: =0
                                                             FillPortions: =If(App.Width < 600, 1, 0)
                                                             Width: =150
-                                                            Height: =If(App.Width < 600, 44, 40)
+                                                            Height: =If(App.Width < 600, 44, 36)
                                                             LayoutMinWidth: =0
                                                             LayoutMinHeight: =0
                                                             AlignInContainer: =AlignInContainer.SetByContainer
@@ -2403,7 +2554,7 @@
                                                     Control: Label
                                                     Properties:
                                                       Text: ="Bill Additional Hours"
-                                                      Size: =11
+                                                      Size: =10.5
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(31,31,31,1)
                                                       FontWeight: =FontWeight.Semibold
@@ -2456,7 +2607,7 @@
                                                   =If(Self.Value = Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").OverageBillingOn, false), false, If(Self.Value, Set(varSwConfirm, "OverageBillingOn"); Set(varSwTo, Self.Value); Notify("Confirm the change in the strip under the switch.", NotificationType.Warning), IfError(Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {OverageBillingOn: Self.Value}); Refresh(AvenueFacilities); Notify("Bill Additional Hours: " & If(Self.Value, "ON", "OFF") & ".", NotificationType.Success), Notify("Could not save the switch.", NotificationType.Error); Reset(swOver))))
                                                 TrueText: ="On"
                                                 FalseText: ="Off"
-                                                Size: =11
+                                                Size: =10.5
                                                 Font: =Font.'Segoe UI'
                                                 DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)) && IsBlank(varSwConfirm), DisplayMode.Edit, DisplayMode.Disabled)
                                                 FillPortions: =0
@@ -2603,21 +2754,21 @@
                                                             DisabledColor: =RGBA(91,99,112,1)
                                                             DisabledBorderColor: =RGBA(229,231,235,1)
                                                             HoverColor: =RGBA(15,76,92,1)
-                                                            RadiusTopLeft: =22
-                                                            RadiusTopRight: =22
-                                                            RadiusBottomLeft: =22
-                                                            RadiusBottomRight: =22
+                                                            RadiusTopLeft: =8
+                                                            RadiusTopRight: =8
+                                                            RadiusBottomLeft: =8
+                                                            RadiusBottomRight: =8
                                                             PaddingLeft: =0
                                                             PaddingRight: =0
                                                             Fill: =RGBA(255,255,255,1)
                                                             Color: =RGBA(15,76,92,1)
-                                                            HoverFill: =RGBA(244,245,247,1)
+                                                            HoverFill: =RGBA(245,246,248,1)
                                                             PressedFill: =RGBA(229,231,235,1)
                                                             BorderColor: =RGBA(213,220,224,1)
                                                             BorderThickness: =1
                                                             FillPortions: =If(App.Width < 600, 1, 0)
                                                             Width: =91
-                                                            Height: =If(App.Width < 600, 44, 40)
+                                                            Height: =If(App.Width < 600, 44, 36)
                                                             LayoutMinWidth: =0
                                                             LayoutMinHeight: =0
                                                             AlignInContainer: =AlignInContainer.SetByContainer
@@ -2634,10 +2785,10 @@
                                                             DisabledColor: =RGBA(91,99,112,1)
                                                             DisabledBorderColor: =RGBA(229,231,235,1)
                                                             HoverColor: =RGBA(31,31,31,1)
-                                                            RadiusTopLeft: =22
-                                                            RadiusTopRight: =22
-                                                            RadiusBottomLeft: =22
-                                                            RadiusBottomRight: =22
+                                                            RadiusTopLeft: =8
+                                                            RadiusTopRight: =8
+                                                            RadiusBottomLeft: =8
+                                                            RadiusBottomRight: =8
                                                             PaddingLeft: =0
                                                             PaddingRight: =0
                                                             Fill: =RGBA(201,162,77,1)
@@ -2647,7 +2798,7 @@
                                                             BorderThickness: =0
                                                             FillPortions: =If(App.Width < 600, 1, 0)
                                                             Width: =150
-                                                            Height: =If(App.Width < 600, 44, 40)
+                                                            Height: =If(App.Width < 600, 44, 36)
                                                             LayoutMinWidth: =0
                                                             LayoutMinHeight: =0
                                                             AlignInContainer: =AlignInContainer.SetByContainer
@@ -2689,7 +2840,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="Stripe Account"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -2709,7 +2860,7 @@
                                         Properties:
                                           Text: |-
                                             =If(IsBlank(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StripeAccountId), "Not connected yet", !Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StripeChargesEnabled, false), "Details needed: " & Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StripeStatusNote, "finish the Stripe setup"), "Ready to receive payments" & If(Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StripePayoutsEnabled, false), "", ". Payouts not enabled yet")) & If(IsBlank(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StripeStatusAt), "", " · Checked " & With({tLocal: LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StripeStatusAt}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))))
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(15,76,92,1)
                                           FontWeight: =FontWeight.Normal
@@ -2757,10 +2908,10 @@
                                                 DisabledColor: =RGBA(91,99,112,1)
                                                 DisabledBorderColor: =RGBA(229,231,235,1)
                                                 HoverColor: =RGBA(31,31,31,1)
-                                                RadiusTopLeft: =22
-                                                RadiusTopRight: =22
-                                                RadiusBottomLeft: =22
-                                                RadiusBottomRight: =22
+                                                RadiusTopLeft: =8
+                                                RadiusTopRight: =8
+                                                RadiusBottomLeft: =8
+                                                RadiusBottomRight: =8
                                                 PaddingLeft: =0
                                                 PaddingRight: =0
                                                 Fill: =RGBA(201,162,77,1)
@@ -2771,7 +2922,7 @@
                                                 DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)), DisplayMode.Edit, DisplayMode.Disabled)
                                                 FillPortions: =0
                                                 Width: =217
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -2788,22 +2939,22 @@
                                                 DisabledColor: =RGBA(91,99,112,1)
                                                 DisabledBorderColor: =RGBA(229,231,235,1)
                                                 HoverColor: =RGBA(15,76,92,1)
-                                                RadiusTopLeft: =22
-                                                RadiusTopRight: =22
-                                                RadiusBottomLeft: =22
-                                                RadiusBottomRight: =22
+                                                RadiusTopLeft: =8
+                                                RadiusTopRight: =8
+                                                RadiusBottomLeft: =8
+                                                RadiusBottomRight: =8
                                                 PaddingLeft: =0
                                                 PaddingRight: =0
                                                 Fill: =RGBA(255,255,255,1)
                                                 Color: =RGBA(15,76,92,1)
-                                                HoverFill: =RGBA(244,245,247,1)
+                                                HoverFill: =RGBA(245,246,248,1)
                                                 PressedFill: =RGBA(229,231,235,1)
                                                 BorderColor: =RGBA(213,220,224,1)
                                                 BorderThickness: =1
                                                 DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)), DisplayMode.Edit, DisplayMode.Disabled)
                                                 FillPortions: =0
                                                 Width: =158
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -2819,21 +2970,21 @@
                                                 DisabledColor: =RGBA(91,99,112,1)
                                                 DisabledBorderColor: =RGBA(229,231,235,1)
                                                 HoverColor: =RGBA(15,76,92,1)
-                                                RadiusTopLeft: =22
-                                                RadiusTopRight: =22
-                                                RadiusBottomLeft: =22
-                                                RadiusBottomRight: =22
+                                                RadiusTopLeft: =8
+                                                RadiusTopRight: =8
+                                                RadiusBottomLeft: =8
+                                                RadiusBottomRight: =8
                                                 PaddingLeft: =0
                                                 PaddingRight: =0
                                                 Fill: =RGBA(255,255,255,1)
                                                 Color: =RGBA(15,76,92,1)
-                                                HoverFill: =RGBA(244,245,247,1)
+                                                HoverFill: =RGBA(245,246,248,1)
                                                 PressedFill: =RGBA(229,231,235,1)
                                                 BorderColor: =RGBA(213,220,224,1)
                                                 BorderThickness: =1
                                                 FillPortions: =0
                                                 Width: =133
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -2850,10 +3001,10 @@
                                                 DisabledColor: =RGBA(91,99,112,1)
                                                 DisabledBorderColor: =RGBA(229,231,235,1)
                                                 HoverColor: =RGBA(31,31,31,1)
-                                                RadiusTopLeft: =22
-                                                RadiusTopRight: =22
-                                                RadiusBottomLeft: =22
-                                                RadiusBottomRight: =22
+                                                RadiusTopLeft: =8
+                                                RadiusTopRight: =8
+                                                RadiusBottomLeft: =8
+                                                RadiusBottomRight: =8
                                                 PaddingLeft: =0
                                                 PaddingRight: =0
                                                 Fill: =RGBA(201,162,77,1)
@@ -2863,7 +3014,7 @@
                                                 BorderThickness: =0
                                                 FillPortions: =0
                                                 Width: =133
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -2920,11 +3071,11 @@
                               Fill: =RGBA(255,255,255,1)
                               LayoutAlignItems: =LayoutAlignItems.Stretch
                               LayoutJustifyContent: =LayoutJustifyContent.Start
-                              DropShadow: =DropShadow.Light
-                              RadiusTopLeft: =16
-                              RadiusTopRight: =16
-                              RadiusBottomLeft: =16
-                              RadiusBottomRight: =16
+                              DropShadow: =DropShadow.None
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
                               BorderColor: =RGBA(230,235,238,1)
                               BorderThickness: =1
                               FillPortions: =0
@@ -2958,7 +3109,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="E-mail"
-                                          Size: =12
+                                          Size: =11.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -3050,7 +3201,7 @@
                                                     Control: Label
                                                     Properties:
                                                       Text: ="Member E-mails"
-                                                      Size: =11
+                                                      Size: =10.5
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(31,31,31,1)
                                                       FontWeight: =FontWeight.Semibold
@@ -3103,7 +3254,7 @@
                                                 OnChange: =If(Self.Value = Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").MemberEmailsOn, true), false, Set(varSwConfirm, "MemberEmailsOn"); Set(varSwTo, Self.Value); Notify("Confirm the change in the strip under the switch.", NotificationType.Warning))
                                                 TrueText: ="On"
                                                 FalseText: ="Off"
-                                                Size: =11
+                                                Size: =10.5
                                                 Font: =Font.'Segoe UI'
                                                 DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)) && IsBlank(varSwConfirm), DisplayMode.Edit, DisplayMode.Disabled)
                                                 FillPortions: =0
@@ -3250,21 +3401,21 @@
                                                             DisabledColor: =RGBA(91,99,112,1)
                                                             DisabledBorderColor: =RGBA(229,231,235,1)
                                                             HoverColor: =RGBA(15,76,92,1)
-                                                            RadiusTopLeft: =22
-                                                            RadiusTopRight: =22
-                                                            RadiusBottomLeft: =22
-                                                            RadiusBottomRight: =22
+                                                            RadiusTopLeft: =8
+                                                            RadiusTopRight: =8
+                                                            RadiusBottomLeft: =8
+                                                            RadiusBottomRight: =8
                                                             PaddingLeft: =0
                                                             PaddingRight: =0
                                                             Fill: =RGBA(255,255,255,1)
                                                             Color: =RGBA(15,76,92,1)
-                                                            HoverFill: =RGBA(244,245,247,1)
+                                                            HoverFill: =RGBA(245,246,248,1)
                                                             PressedFill: =RGBA(229,231,235,1)
                                                             BorderColor: =RGBA(213,220,224,1)
                                                             BorderThickness: =1
                                                             FillPortions: =If(App.Width < 600, 1, 0)
                                                             Width: =91
-                                                            Height: =If(App.Width < 600, 44, 40)
+                                                            Height: =If(App.Width < 600, 44, 36)
                                                             LayoutMinWidth: =0
                                                             LayoutMinHeight: =0
                                                             AlignInContainer: =AlignInContainer.SetByContainer
@@ -3281,10 +3432,10 @@
                                                             DisabledColor: =RGBA(91,99,112,1)
                                                             DisabledBorderColor: =RGBA(229,231,235,1)
                                                             HoverColor: =RGBA(31,31,31,1)
-                                                            RadiusTopLeft: =22
-                                                            RadiusTopRight: =22
-                                                            RadiusBottomLeft: =22
-                                                            RadiusBottomRight: =22
+                                                            RadiusTopLeft: =8
+                                                            RadiusTopRight: =8
+                                                            RadiusBottomLeft: =8
+                                                            RadiusBottomRight: =8
                                                             PaddingLeft: =0
                                                             PaddingRight: =0
                                                             Fill: =RGBA(201,162,77,1)
@@ -3294,7 +3445,7 @@
                                                             BorderThickness: =0
                                                             FillPortions: =If(App.Width < 600, 1, 0)
                                                             Width: =150
-                                                            Height: =If(App.Width < 600, 44, 40)
+                                                            Height: =If(App.Width < 600, 44, 36)
                                                             LayoutMinWidth: =0
                                                             LayoutMinHeight: =0
                                                             AlignInContainer: =AlignInContainer.SetByContainer
@@ -3375,7 +3526,7 @@
                                                     Control: Label
                                                     Properties:
                                                       Text: ="Document Renewal Reminders"
-                                                      Size: =11
+                                                      Size: =10.5
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(31,31,31,1)
                                                       FontWeight: =FontWeight.Semibold
@@ -3428,7 +3579,7 @@
                                                   =If(Self.Value = Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").RenewalRemindersOn, false), false, If(Self.Value, Set(varSwConfirm, "RenewalRemindersOn"); Set(varSwTo, Self.Value); Notify("Confirm the change in the strip under the switch.", NotificationType.Warning), IfError(Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {RenewalRemindersOn: Self.Value}); Refresh(AvenueFacilities); Notify("Document renewal reminders: " & If(Self.Value, "ON", "OFF") & ".", NotificationType.Success), Notify("Could not save the switch.", NotificationType.Error); Reset(swRenew))))
                                                 TrueText: ="On"
                                                 FalseText: ="Off"
-                                                Size: =11
+                                                Size: =10.5
                                                 Font: =Font.'Segoe UI'
                                                 DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)) && IsBlank(varSwConfirm), DisplayMode.Edit, DisplayMode.Disabled)
                                                 FillPortions: =0
@@ -3575,21 +3726,21 @@
                                                             DisabledColor: =RGBA(91,99,112,1)
                                                             DisabledBorderColor: =RGBA(229,231,235,1)
                                                             HoverColor: =RGBA(15,76,92,1)
-                                                            RadiusTopLeft: =22
-                                                            RadiusTopRight: =22
-                                                            RadiusBottomLeft: =22
-                                                            RadiusBottomRight: =22
+                                                            RadiusTopLeft: =8
+                                                            RadiusTopRight: =8
+                                                            RadiusBottomLeft: =8
+                                                            RadiusBottomRight: =8
                                                             PaddingLeft: =0
                                                             PaddingRight: =0
                                                             Fill: =RGBA(255,255,255,1)
                                                             Color: =RGBA(15,76,92,1)
-                                                            HoverFill: =RGBA(244,245,247,1)
+                                                            HoverFill: =RGBA(245,246,248,1)
                                                             PressedFill: =RGBA(229,231,235,1)
                                                             BorderColor: =RGBA(213,220,224,1)
                                                             BorderThickness: =1
                                                             FillPortions: =If(App.Width < 600, 1, 0)
                                                             Width: =91
-                                                            Height: =If(App.Width < 600, 44, 40)
+                                                            Height: =If(App.Width < 600, 44, 36)
                                                             LayoutMinWidth: =0
                                                             LayoutMinHeight: =0
                                                             AlignInContainer: =AlignInContainer.SetByContainer
@@ -3606,10 +3757,10 @@
                                                             DisabledColor: =RGBA(91,99,112,1)
                                                             DisabledBorderColor: =RGBA(229,231,235,1)
                                                             HoverColor: =RGBA(31,31,31,1)
-                                                            RadiusTopLeft: =22
-                                                            RadiusTopRight: =22
-                                                            RadiusBottomLeft: =22
-                                                            RadiusBottomRight: =22
+                                                            RadiusTopLeft: =8
+                                                            RadiusTopRight: =8
+                                                            RadiusBottomLeft: =8
+                                                            RadiusBottomRight: =8
                                                             PaddingLeft: =0
                                                             PaddingRight: =0
                                                             Fill: =RGBA(201,162,77,1)
@@ -3619,7 +3770,7 @@
                                                             BorderThickness: =0
                                                             FillPortions: =If(App.Width < 600, 1, 0)
                                                             Width: =150
-                                                            Height: =If(App.Width < 600, 44, 40)
+                                                            Height: =If(App.Width < 600, 44, 36)
                                                             LayoutMinWidth: =0
                                                             LayoutMinHeight: =0
                                                             AlignInContainer: =AlignInContainer.SetByContainer
@@ -3700,7 +3851,7 @@
                                                     Control: Label
                                                     Properties:
                                                       Text: ="Stripe Receipts and Invoices by E-mail"
-                                                      Size: =11
+                                                      Size: =10.5
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(31,31,31,1)
                                                       FontWeight: =FontWeight.Semibold
@@ -3753,7 +3904,7 @@
                                                   =If(Self.Value = Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StripeEmailsOn, false), false, If(Self.Value, Set(varSwConfirm, "StripeEmailsOn"); Set(varSwTo, Self.Value); Notify("Confirm the change in the strip under the switch.", NotificationType.Warning), IfError(Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {StripeEmailsOn: Self.Value}); Refresh(AvenueFacilities); Notify("Stripe receipts and invoices by e-mail: " & If(Self.Value, "ON", "OFF") & ".", NotificationType.Success), Notify("Could not save the switch.", NotificationType.Error); Reset(swStripeMail))))
                                                 TrueText: ="On"
                                                 FalseText: ="Off"
-                                                Size: =11
+                                                Size: =10.5
                                                 Font: =Font.'Segoe UI'
                                                 DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)) && IsBlank(varSwConfirm), DisplayMode.Edit, DisplayMode.Disabled)
                                                 FillPortions: =0
@@ -3900,21 +4051,21 @@
                                                             DisabledColor: =RGBA(91,99,112,1)
                                                             DisabledBorderColor: =RGBA(229,231,235,1)
                                                             HoverColor: =RGBA(15,76,92,1)
-                                                            RadiusTopLeft: =22
-                                                            RadiusTopRight: =22
-                                                            RadiusBottomLeft: =22
-                                                            RadiusBottomRight: =22
+                                                            RadiusTopLeft: =8
+                                                            RadiusTopRight: =8
+                                                            RadiusBottomLeft: =8
+                                                            RadiusBottomRight: =8
                                                             PaddingLeft: =0
                                                             PaddingRight: =0
                                                             Fill: =RGBA(255,255,255,1)
                                                             Color: =RGBA(15,76,92,1)
-                                                            HoverFill: =RGBA(244,245,247,1)
+                                                            HoverFill: =RGBA(245,246,248,1)
                                                             PressedFill: =RGBA(229,231,235,1)
                                                             BorderColor: =RGBA(213,220,224,1)
                                                             BorderThickness: =1
                                                             FillPortions: =If(App.Width < 600, 1, 0)
                                                             Width: =91
-                                                            Height: =If(App.Width < 600, 44, 40)
+                                                            Height: =If(App.Width < 600, 44, 36)
                                                             LayoutMinWidth: =0
                                                             LayoutMinHeight: =0
                                                             AlignInContainer: =AlignInContainer.SetByContainer
@@ -3931,10 +4082,10 @@
                                                             DisabledColor: =RGBA(91,99,112,1)
                                                             DisabledBorderColor: =RGBA(229,231,235,1)
                                                             HoverColor: =RGBA(31,31,31,1)
-                                                            RadiusTopLeft: =22
-                                                            RadiusTopRight: =22
-                                                            RadiusBottomLeft: =22
-                                                            RadiusBottomRight: =22
+                                                            RadiusTopLeft: =8
+                                                            RadiusTopRight: =8
+                                                            RadiusBottomLeft: =8
+                                                            RadiusBottomRight: =8
                                                             PaddingLeft: =0
                                                             PaddingRight: =0
                                                             Fill: =RGBA(201,162,77,1)
@@ -3944,7 +4095,7 @@
                                                             BorderThickness: =0
                                                             FillPortions: =If(App.Width < 600, 1, 0)
                                                             Width: =150
-                                                            Height: =If(App.Width < 600, 44, 40)
+                                                            Height: =If(App.Width < 600, 44, 36)
                                                             LayoutMinWidth: =0
                                                             LayoutMinHeight: =0
                                                             AlignInContainer: =AlignInContainer.SetByContainer
@@ -3985,7 +4136,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="Staff Alerts Go to"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -4028,9 +4179,9 @@
                                                 PressedFill: =RGBA(255,255,255,1)
                                                 Default: =LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StaffAlertEmail
                                                 Mode: =TextMode.SingleLine
-                                                Size: =11
+                                                Size: =10.5
                                                 Font: =Font.'Segoe UI'
-                                                BorderColor: =RGBA(213,220,224,1)
+                                                BorderColor: =RGBA(213,220,225,1)
                                                 BorderThickness: =1
                                                 Color: =RGBA(31,31,31,1)
                                                 Fill: =RGBA(255,255,255,1)
@@ -4044,7 +4195,7 @@
                                                 PaddingLeft: =12
                                                 DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)), DisplayMode.Edit, DisplayMode.Disabled)
                                                 FillPortions: =1
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -4061,22 +4212,22 @@
                                                 DisabledColor: =RGBA(91,99,112,1)
                                                 DisabledBorderColor: =RGBA(229,231,235,1)
                                                 HoverColor: =RGBA(15,76,92,1)
-                                                RadiusTopLeft: =22
-                                                RadiusTopRight: =22
-                                                RadiusBottomLeft: =22
-                                                RadiusBottomRight: =22
+                                                RadiusTopLeft: =8
+                                                RadiusTopRight: =8
+                                                RadiusBottomLeft: =8
+                                                RadiusBottomRight: =8
                                                 PaddingLeft: =0
                                                 PaddingRight: =0
                                                 Fill: =RGBA(255,255,255,1)
                                                 Color: =RGBA(15,76,92,1)
-                                                HoverFill: =RGBA(244,245,247,1)
+                                                HoverFill: =RGBA(245,246,248,1)
                                                 PressedFill: =RGBA(229,231,235,1)
                                                 BorderColor: =RGBA(213,220,224,1)
                                                 BorderThickness: =1
                                                 DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)), DisplayMode.Edit, DisplayMode.Disabled)
                                                 FillPortions: =0
                                                 Width: =88
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -4136,7 +4287,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="Members' Replies Go to"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -4179,9 +4330,9 @@
                                                 PressedFill: =RGBA(255,255,255,1)
                                                 Default: =LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").ReplyToEmail
                                                 Mode: =TextMode.SingleLine
-                                                Size: =11
+                                                Size: =10.5
                                                 Font: =Font.'Segoe UI'
-                                                BorderColor: =RGBA(213,220,224,1)
+                                                BorderColor: =RGBA(213,220,225,1)
                                                 BorderThickness: =1
                                                 Color: =RGBA(31,31,31,1)
                                                 Fill: =RGBA(255,255,255,1)
@@ -4195,7 +4346,7 @@
                                                 PaddingLeft: =12
                                                 DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)), DisplayMode.Edit, DisplayMode.Disabled)
                                                 FillPortions: =1
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -4212,22 +4363,22 @@
                                                 DisabledColor: =RGBA(91,99,112,1)
                                                 DisabledBorderColor: =RGBA(229,231,235,1)
                                                 HoverColor: =RGBA(15,76,92,1)
-                                                RadiusTopLeft: =22
-                                                RadiusTopRight: =22
-                                                RadiusBottomLeft: =22
-                                                RadiusBottomRight: =22
+                                                RadiusTopLeft: =8
+                                                RadiusTopRight: =8
+                                                RadiusBottomLeft: =8
+                                                RadiusBottomRight: =8
                                                 PaddingLeft: =0
                                                 PaddingRight: =0
                                                 Fill: =RGBA(255,255,255,1)
                                                 Color: =RGBA(15,76,92,1)
-                                                HoverFill: =RGBA(244,245,247,1)
+                                                HoverFill: =RGBA(245,246,248,1)
                                                 PressedFill: =RGBA(229,231,235,1)
                                                 BorderColor: =RGBA(213,220,224,1)
                                                 BorderThickness: =1
                                                 DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)), DisplayMode.Edit, DisplayMode.Disabled)
                                                 FillPortions: =0
                                                 Width: =88
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -4287,7 +4438,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="Name Shown in E-mails"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -4330,9 +4481,9 @@
                                                 PressedFill: =RGBA(255,255,255,1)
                                                 Default: =LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").FromName
                                                 Mode: =TextMode.SingleLine
-                                                Size: =11
+                                                Size: =10.5
                                                 Font: =Font.'Segoe UI'
-                                                BorderColor: =RGBA(213,220,224,1)
+                                                BorderColor: =RGBA(213,220,225,1)
                                                 BorderThickness: =1
                                                 Color: =RGBA(31,31,31,1)
                                                 Fill: =RGBA(255,255,255,1)
@@ -4346,7 +4497,7 @@
                                                 PaddingLeft: =12
                                                 DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)), DisplayMode.Edit, DisplayMode.Disabled)
                                                 FillPortions: =1
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -4363,22 +4514,22 @@
                                                 DisabledColor: =RGBA(91,99,112,1)
                                                 DisabledBorderColor: =RGBA(229,231,235,1)
                                                 HoverColor: =RGBA(15,76,92,1)
-                                                RadiusTopLeft: =22
-                                                RadiusTopRight: =22
-                                                RadiusBottomLeft: =22
-                                                RadiusBottomRight: =22
+                                                RadiusTopLeft: =8
+                                                RadiusTopRight: =8
+                                                RadiusBottomLeft: =8
+                                                RadiusBottomRight: =8
                                                 PaddingLeft: =0
                                                 PaddingRight: =0
                                                 Fill: =RGBA(255,255,255,1)
                                                 Color: =RGBA(15,76,92,1)
-                                                HoverFill: =RGBA(244,245,247,1)
+                                                HoverFill: =RGBA(245,246,248,1)
                                                 PressedFill: =RGBA(229,231,235,1)
                                                 BorderColor: =RGBA(213,220,224,1)
                                                 BorderThickness: =1
                                                 DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)), DisplayMode.Edit, DisplayMode.Disabled)
                                                 FillPortions: =0
                                                 Width: =88
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -4395,11 +4546,11 @@
                               Fill: =RGBA(255,255,255,1)
                               LayoutAlignItems: =LayoutAlignItems.Stretch
                               LayoutJustifyContent: =LayoutJustifyContent.Start
-                              DropShadow: =DropShadow.Light
-                              RadiusTopLeft: =16
-                              RadiusTopRight: =16
-                              RadiusBottomLeft: =16
-                              RadiusBottomRight: =16
+                              DropShadow: =DropShadow.None
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
                               BorderColor: =RGBA(230,235,238,1)
                               BorderThickness: =1
                               FillPortions: =0
@@ -4433,7 +4584,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="Other"
-                                          Size: =12
+                                          Size: =11.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -4525,7 +4676,7 @@
                                                     Control: Label
                                                     Properties:
                                                       Text: ="Sensors"
-                                                      Size: =11
+                                                      Size: =10.5
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(31,31,31,1)
                                                       FontWeight: =FontWeight.Semibold
@@ -4578,7 +4729,7 @@
                                                   =If(Self.Value = Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").SensorsOn, false), false, IfError(Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {SensorsOn: Self.Value}); Refresh(AvenueFacilities); Notify("Sensors: " & If(Self.Value, "ON", "OFF") & ".", NotificationType.Success), Notify("Could not save the switch.", NotificationType.Error); Reset(swSensors)))
                                                 TrueText: ="On"
                                                 FalseText: ="Off"
-                                                Size: =11
+                                                Size: =10.5
                                                 Font: =Font.'Segoe UI'
                                                 DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)) && IsBlank(varSwConfirm), DisplayMode.Edit, DisplayMode.Disabled)
                                                 FillPortions: =0
@@ -4664,7 +4815,7 @@
                                                     Control: Label
                                                     Properties:
                                                       Text: ="Test Tools"
-                                                      Size: =11
+                                                      Size: =10.5
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(31,31,31,1)
                                                       FontWeight: =FontWeight.Semibold
@@ -4717,7 +4868,7 @@
                                                   =If(Self.Value = Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").TestToolsOn, false), false, IfError(Patch(AvenueFacilities, LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville"), {TestToolsOn: Self.Value}); Refresh(AvenueFacilities); Notify("Test tools: " & If(Self.Value, "ON", "OFF") & ".", NotificationType.Success), Notify("Could not save the switch.", NotificationType.Error); Reset(swTest)))
                                                 TrueText: ="On"
                                                 FalseText: ="Off"
-                                                Size: =11
+                                                Size: =10.5
                                                 Font: =Font.'Segoe UI'
                                                 DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)) && IsBlank(varSwConfirm), DisplayMode.Edit, DisplayMode.Disabled)
                                                 FillPortions: =0
@@ -4739,11 +4890,11 @@
                               Fill: =RGBA(255,255,255,1)
                               LayoutAlignItems: =LayoutAlignItems.Stretch
                               LayoutJustifyContent: =LayoutJustifyContent.Start
-                              DropShadow: =DropShadow.Light
-                              RadiusTopLeft: =16
-                              RadiusTopRight: =16
-                              RadiusBottomLeft: =16
-                              RadiusBottomRight: =16
+                              DropShadow: =DropShadow.None
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
                               BorderColor: =RGBA(230,235,238,1)
                               BorderThickness: =1
                               FillPortions: =0
@@ -4777,7 +4928,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="Plans and Billing"
-                                          Size: =12
+                                          Size: =11.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -4882,8 +5033,8 @@
                                           X: =24
                                           Y: =12
                                           Width: =Parent.TemplateWidth - 48
-                                          Height: =21
-                                          Size: =11
+                                          Height: =20
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           Wrap: =false
@@ -4934,7 +5085,7 @@
                                           Y: =62
                                           Width: =130
                                           Height: =32
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)), DisplayMode.Edit, DisplayMode.Disabled)
                                           OnChange: |-
@@ -4960,7 +5111,7 @@
                                           Y: =If(App.Width < 600, 100, 62)
                                           Width: =230
                                           Height: =32
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           DisplayMode: =If((Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)), DisplayMode.Edit, DisplayMode.Disabled)
                                           OnChange: |-

@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avenue Portal Design Direction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..700,0..100&family=Manrope:wght@400..700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a left-aligned report column; each proposal is shown as a framed board of the real screen, built from the same tokens the portal would use. */
+:root {
+  color-scheme: light;
+  --ink: #0f4c5c;
+  --ink-deep: #0b3a47;
+  --gold: #c9a24d;
+  --gold-text: #7d5f17;
+  --paper: #f2f5f5;
+  --surface: #fcfdfd;
+  --line: #dfe6e8;
+  --text: #17292e;
+  --muted: #55676f;
+  --ok: #1b6b45;
+  --warn: #8a5a00;
+  --bad: #a4262c;
+  --display: Fraunces, Georgia, 'Times New Roman', serif;
+  --body: Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --ease-out: cubic-bezier(.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(.3, 0, .8, .15);
+  --spring: linear(0, .18 4%, .55 10%, .93 18%, 1.06 26%, 1.06 32%, 1.02 42%, .995 56%, 1 70%, 1);
+  --shadow: 0 1px 2px rgb(15 76 92 / .06), 0 8px 24px -8px rgb(15 76 92 / .14);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--text); font: 400 16px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--ink); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+.d { font-family: var(--display); font-optical-sizing: auto; font-variation-settings: 'SOFT' 60; font-weight: 380; letter-spacing: -.02em; }
+.d em { font-style: italic; color: var(--gold-text); }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+
+/* report chrome */
+.top { padding: 56px 0 32px; }
+.tag { display: inline-block; font: 600 13px/20px var(--body); color: var(--gold-text); border: 1px solid #e3d3a6; background: #faf5e6; border-radius: 999px; padding: 2px 12px; }
+h1 { font-size: clamp(34px, 2.2rem + 2vw, 60px); line-height: 1.06; margin: 16px 0 16px; max-width: 16ch; text-wrap: balance; }
+.lede { font-size: 18px; line-height: 1.55; max-width: 62ch; color: var(--text); margin: 0; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 28px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); font: 600 14px/22px var(--body); }
+.toc a { text-decoration: none; }
+.toc a:hover { text-decoration: underline; }
+section { padding: 48px 0; border-top: 1px solid var(--line); }
+h2 { font-size: clamp(26px, 1.4rem + 1vw, 36px); line-height: 1.15; margin: 0 0 12px; text-wrap: balance; }
+h3 { font: 700 16px/24px var(--body); margin: 28px 0 8px; }
+p { margin: 0 0 12px; max-width: 68ch; text-wrap: pretty; }
+.sub { color: var(--muted); max-width: 68ch; margin-bottom: 24px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0; margin: 24px 0 8px; border-top: 1px solid var(--line); }
+.fact { padding: 16px 16px 16px 0; border-bottom: 1px solid var(--line); }
+.fact b { display: block; font: 380 34px/40px var(--display); font-variation-settings: 'SOFT' 60; letter-spacing: -.02em; color: var(--ink); }
+.fact span { font-size: 14px; line-height: 20px; color: var(--muted); display: block; }
+.note { font-size: 14px; line-height: 21px; color: var(--muted); max-width: 72ch; }
+ol.prin { list-style: none; padding: 0; margin: 20px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 40px; counter-reset: p; }
+ol.prin li { counter-increment: p; padding: 16px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 36px minmax(0, 1fr); }
+ol.prin li::before { content: counter(p); font: 380 24px/28px var(--display); color: var(--gold-text); }
+ol.prin b { display: block; }
+ol.prin span { color: var(--muted); font-size: 15px; line-height: 22px; }
+.tw { overflow-x: auto; margin: 16px 0 8px; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14.5px; line-height: 21px; }
+th { text-align: left; font: 600 13px/20px var(--body); color: var(--muted); padding: 8px 16px 8px 0; border-bottom: 1px solid var(--text); white-space: nowrap; }
+td { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+td:first-child { font-weight: 600; }
+code { font: 500 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: #e8eeef; padding: 1px 5px; border-radius: 4px; }
+
+/* boards */
+.board { margin: 24px 0 8px; border: 1px solid var(--line); border-radius: 16px; background: #e9eeef; overflow: hidden; }
+.board-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 10px 16px; font: 600 13px/20px var(--body); color: var(--muted); background: var(--surface); border-bottom: 1px solid var(--line); }
+.board-in { overflow-x: auto; padding: 24px; }
+.cap { font-size: 14px; line-height: 21px; color: var(--muted); max-width: 76ch; margin: 8px 0 0; }
+.cap b { color: var(--text); }
+
+/* mock shell */
+.m { font: 400 15px/22px var(--body); color: var(--text); background: var(--paper); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; }
+.m-desk { width: 1180px; display: grid; grid-template-columns: 224px minmax(0, 1fr); }
+.m-side { background: var(--surface); border-right: 1px solid var(--line); padding: 20px 12px; display: flex; flex-direction: column; gap: 2px; }
+.m-logo { font: 500 13px/16px var(--display); letter-spacing: .14em; color: #8a2c3a; padding: 0 12px 20px; }
+.m-logo small { display: block; font: 600 9px/14px var(--body); letter-spacing: .32em; color: var(--muted); }
+.m-grp { font: 600 12px/18px var(--body); color: var(--muted); padding: 14px 12px 4px; }
+.m-nav { position: relative; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: 10px; font: 500 14px/20px var(--body); color: var(--muted); white-space: nowrap; }
+.m-nav svg { flex: none; }
+.m-nav.on { color: var(--ink); font-weight: 700; background: #e7eff0; }
+.m-nav.on::before { content: ''; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--ink); }
+.m-main { padding: 36px 40px 0; min-width: 0; }
+.m-hello { font-size: 44px; line-height: 1.08; margin: 0 0 6px; }
+.m-status { color: var(--muted); margin: 0 0 28px; font-size: 16px; }
+.m-lead { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 24px; }
+.m-desk .m-plan { grid-template-columns: 1fr; justify-items: start; align-content: center; }
+.m-next { background: var(--ink-deep); color: #eef4f5; border-radius: 16px; display: grid; grid-template-columns: minmax(0, 1fr) 200px; overflow: hidden; }
+.m-next-t { padding: 28px; display: flex; flex-direction: column; }
+.m-lab { font: 600 13px/20px var(--body); color: var(--muted); }
+.m-next .m-lab { color: #a9c3c9; }
+.m-when { font-size: 34px; line-height: 1.12; margin: 8px 0 8px; color: #fff; }
+.m-when em { color: #e3c57a; }
+.m-what { color: #c6d8dc; margin: 0 0 24px; font-size: 14.5px; }
+.m-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: auto; }
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 22px; border: 0; border-radius: 999px; font: 600 15px/1 var(--body); cursor: pointer; transition: transform 140ms var(--ease-out); white-space: nowrap; }
+.btn:active { transform: scale(.96); }
+.btn-gold { background: var(--gold); color: #1d2b2f; }
+.btn-ink { background: var(--ink); color: #fff; }
+.btn-line { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px #b9c9cd; }
+.m-next .lnk { color: #e8f0f1; font: 600 14px/20px var(--body); text-decoration: underline; text-underline-offset: 3px; }
+.m-photo { position: relative; background: radial-gradient(120% 90% at 30% 20%, #2f6c78 0, #174a56 45%, #0b2f39 100%); min-height: 150px; }
+.m-photo::after { content: attr(data-l); position: absolute; left: 12px; bottom: 10px; font: 600 11px/16px var(--body); color: rgb(255 255 255 / .7); }
+.m-plan { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 24px; display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; align-items: center; }
+.m-fig { font: 380 30px/34px var(--display); font-variation-settings: 'SOFT' 60; letter-spacing: -.02em; color: var(--ink); margin: 2px 0; }
+.m-fig small { font: 500 14px/20px var(--body); color: var(--muted); letter-spacing: 0; }
+.m-sm { font-size: 13.5px; line-height: 20px; color: var(--muted); margin: 0; }
+.m-sec { margin: 36px 0 0; }
+.m-h { font: 420 22px/28px var(--display); font-variation-settings: 'SOFT' 60; letter-spacing: -.01em; margin: 0 0 8px; }
+.m-list { border-top: 1px solid var(--line); }
+.m-li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.m-li p { margin: 0; max-width: none; }
+.m-li small { display: block; color: var(--muted); font-size: 13.5px; line-height: 20px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.dot.w { background: var(--gold); } .dot.o { background: var(--ok); } .dot.i { background: var(--ink); } .dot.b { background: var(--bad); }
+.m-act { font: 700 14px/20px var(--body); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.m-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; }
+.m-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.m-day { border-radius: 12px; padding: 10px 8px; background: var(--surface); text-align: center; box-shadow: inset 0 0 0 1px var(--line); }
+.m-day b { display: block; font: 420 20px/24px var(--display); }
+.m-day span { font: 600 12px/16px var(--body); color: var(--muted); display: block; }
+.m-day i { font: 600 11.5px/16px var(--body); font-style: normal; color: var(--muted); display: block; margin-top: 4px; }
+.m-day.sel { background: var(--ink); color: #fff; box-shadow: none; } .m-day.sel span, .m-day.sel i { color: #cfe0e3; }
+.m-day.has i { color: var(--ink); }
+.m-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.m-card { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 22px; }
+.m-ico { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #e3ecee; color: var(--ink); margin-bottom: 12px; }
+.m-ico.g { background: #f6edd3; color: var(--gold-text); }
+.m-card h4 { font: 420 20px/26px var(--display); font-variation-settings: 'SOFT' 60; margin: 0 0 4px; }
+.m-tiles { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; }
+.m-tile { position: relative; height: 170px; border-radius: 16px; overflow: hidden; background: radial-gradient(110% 100% at 70% 10%, #a9784a 0, #6b4a2c 40%, #2a2019 100%); }
+.m-tile:nth-child(2) { background: radial-gradient(110% 100% at 30% 10%, #6f8a6a 0, #3e5a41 45%, #172419 100%); }
+.m-tile:nth-child(3) { background: radial-gradient(110% 100% at 50% 0, #8a8f96 0, #4a5058 45%, #1c2025 100%); }
+.m-tile::before { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgb(0 0 0 / .62)); }
+.m-tile b { position: absolute; left: 16px; bottom: 14px; right: 80px; color: #fff; font: 420 20px/24px var(--display); font-variation-settings: 'SOFT' 60; }
+.m-tile span { position: absolute; right: 12px; bottom: 14px; font: 600 12px/18px var(--body); color: #fff; background: rgb(255 255 255 / .18); border-radius: 999px; padding: 2px 10px; }
+.m-foot { margin: 40px -40px 0; background: #10262c; color: #c9d7da; padding: 24px 40px; display: flex; justify-content: space-between; gap: 16px; font-size: 13px; }
+
+/* phone */
+.phones { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
+.m-phone { width: 344px; border-radius: 32px; border: 8px solid #17292e; flex: none; display: flex; flex-direction: column; }
+.m-phone .scr { padding: 18px 18px 16px; }
+.m-phone .m-hello { font-size: 30px; }
+.m-phone .m-status { font-size: 14.5px; margin-bottom: 18px; }
+.m-phone .m-next { grid-template-columns: 1fr; }
+.m-phone .m-next-t { padding: 20px; }
+.m-phone .m-when { font-size: 26px; }
+.m-phone .m-plan { margin-top: 14px; padding: 16px; grid-template-columns: 76px minmax(0, 1fr); }
+.m-phone .m-sec { margin-top: 24px; }
+.m-tab { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--surface); border-top: 1px solid var(--line); height: 60px; margin-top: auto; }
+.m-tab button { background: none; border: 0; font: 600 11px/14px var(--body); color: var(--muted); display: grid; place-items: center; align-content: center; gap: 3px; cursor: pointer; position: relative; z-index: 1; }
+.m-tab button.on { color: var(--ink); }
+.m-tab .pill { position: absolute; top: 6px; left: 0; width: 20%; height: 28px; display: grid; place-items: center; transition: transform 240ms var(--ease-out); }
+.m-tab .pill::before { content: ''; width: 52px; height: 28px; border-radius: 999px; background: #e3ecee; }
+
+/* reserve */
+.m-res { width: 1000px; padding: 32px 36px 36px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; }
+.m-prog { display: flex; align-items: center; gap: 12px; font: 600 13px/20px var(--body); color: var(--muted); margin-bottom: 8px; }
+.m-prog i { flex: 1; height: 2px; background: var(--line); border-radius: 2px; position: relative; }
+.m-prog i::after { content: ''; position: absolute; inset: 0 50% 0 0; background: var(--ink); border-radius: 2px; }
+.m-title { font-size: 36px; line-height: 44px; margin: 0 0 20px; }
+.m-strip { display: flex; gap: 8px; margin: 0 0 28px; -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent); mask-image: linear-gradient(90deg, #000 86%, transparent); }
+.m-strip .m-day { width: 68px; flex: none; }
+.m-time { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0 0 20px; }
+.m-time div { border-top: 1px solid var(--line); padding-top: 10px; }
+.m-time b { display: block; font: 380 32px/38px var(--display); font-variation-settings: 'SOFT' 60; letter-spacing: -.02em; color: var(--ink); white-space: nowrap; }
+.m-rail { position: relative; height: 44px; margin: 0 12px 12px; }
+.m-rail::before { content: ''; position: absolute; left: 0; right: 0; top: 19px; height: 6px; border-radius: 6px; background: #d5dfe1; }
+.m-rail::after { content: ''; position: absolute; left: 22%; right: 44%; top: 19px; height: 6px; background: var(--ink); }
+.m-rail i { position: absolute; top: 8px; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px var(--ink), 0 4px 10px -2px rgb(15 76 92 / .3); z-index: 1; }
+.m-avail { display: inline-flex; align-items: center; gap: 8px; font: 600 14px/20px var(--body); color: var(--ok); background: #e4f1ea; border-radius: 999px; padding: 6px 14px; }
+.m-sum { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 24px; align-self: start; }
+.m-sum dl { margin: 16px 0; border-top: 1px solid var(--line); }
+.m-sum dl div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+.m-sum dt { color: var(--muted); } .m-sum dd { margin: 0; font-weight: 600; text-align: right; }
+.m-sum .btn { width: 100%; }
+
+/* calendar + reservations */
+.m-cal { width: 1000px; padding: 32px 36px 36px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; }
+.m-mon { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font: 500 14px/20px var(--body); }
+.m-mon span { color: var(--muted); font: 600 12px/28px var(--body); }
+.m-mon b { font-weight: 500; height: 40px; display: grid; place-items: center; align-content: center; border-radius: 50%; position: relative; }
+.m-mon b.r::after { content: ''; position: absolute; bottom: 5px; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
+.m-mon b.t { box-shadow: inset 0 0 0 1.5px var(--gold); }
+.m-mon b.s { background: var(--ink); color: #fff; } .m-mon b.s::after { background: #fff; }
+.m-mon b.o { color: #a9b6ba; }
+.m-ag { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.m-ag time { font: 420 18px/24px var(--display); font-variation-settings: 'SOFT' 60; color: var(--ink); }
+.m-ag.free time, .m-ag.free p { color: var(--muted); }
+.m-ag p { margin: 0; } .m-ag small { display: block; color: var(--muted); font-size: 13.5px; }
+.icb { width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; box-shadow: inset 0 0 0 1px #c5d2d5; color: var(--ink); display: inline-grid; place-items: center; cursor: pointer; transition: transform 140ms var(--ease-out); }
+.icb:active { transform: scale(.96); }
+
+/* specimens */
+.spec { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin: 20px 0 8px; }
+.spec > div { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+.spec .a { font: 600 40px/1.15 var(--display); font-variation-settings: 'SOFT' 0, 'opsz' 14; color: var(--text); margin: 8px 0 0; }
+.spec .b { font: 370 44px/1.06 var(--display); font-variation-settings: 'SOFT' 70, 'opsz' 144; letter-spacing: -.025em; color: var(--text); margin: 8px 0 0; }
+.spec .b em { font-style: italic; color: var(--gold-text); }
+.sw { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin: 16px 0 8px; }
+.sw div { border-radius: 12px; padding: 44px 12px 10px; font: 600 12.5px/18px var(--body); border: 1px solid var(--line); }
+.sw small { display: block; font-weight: 500; opacity: .8; }
+
+/* motion lab */
+.lab { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin: 20px 0 8px; }
+.cell { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; min-height: 216px; }
+.cell h4 { margin: 0; font: 700 15px/22px var(--body); }
+.cell p { margin: 0; font-size: 13.5px; line-height: 20px; color: var(--muted); }
+.stage { flex: 1; display: grid; place-items: center; min-height: 84px; }
+.replay { align-self: flex-start; background: none; border: 0; padding: 0; font: 700 13.5px/20px var(--body); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tick circle { fill: none; stroke: var(--ok); stroke-width: 3; stroke-dasharray: 164; stroke-dashoffset: 0; }
+.tick path { fill: none; stroke: var(--ok); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 36; stroke-dashoffset: 0; }
+.tick.go circle { animation: draw 320ms var(--ease-out) both; --from: 164; }
+.tick.go path { animation: draw 260ms var(--ease-out) 220ms both; --from: 36; }
+.tick.go { animation: pop 450ms var(--spring) 180ms both; }
+@keyframes draw { from { stroke-dashoffset: var(--from); } to { stroke-dashoffset: 0; } }
+@keyframes pop { from { transform: scale(.86); } to { transform: scale(1); } }
+.roll { font: 380 40px/44px var(--display); font-variation-settings: 'SOFT' 60; color: var(--ink); letter-spacing: -.02em; }
+.sk { width: 100%; display: grid; gap: 10px; position: relative; }
+.sk .bars, .sk .real { grid-area: 1 / 1; transition: opacity 160ms linear; }
+.sk .bars { display: grid; gap: 10px; opacity: 0; }
+.sk .bars i { height: 14px; border-radius: 7px; background: #dfe6e8; animation: breathe 1.3s ease-in-out infinite; }
+.sk .bars i:nth-child(2) { width: 70%; } .sk .bars i:nth-child(3) { width: 45%; }
+.sk.load .bars { opacity: 1; } .sk.load .real { opacity: 0; }
+@keyframes breathe { 50% { opacity: .4; } }
+.stag { width: 100%; display: grid; gap: 0; }
+.stag div { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; display: flex; justify-content: space-between; }
+.stag.go div { animation: rise 280ms cubic-bezier(.05, .7, .1, 1) both; animation-delay: calc(var(--i) * 35ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.addon { width: 100%; }
+.sw-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font: 600 14.5px/20px var(--body); }
+.tog { width: 48px; height: 28px; border-radius: 999px; border: 0; background: #c5d2d5; position: relative; cursor: pointer; transition: background-color 160ms var(--ease-out); flex: none; }
+.tog::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform 160ms var(--ease-out); }
+.tog[aria-pressed='true'] { background: var(--ink); } .tog[aria-pressed='true']::after { transform: translateX(20px); }
+.exp { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 240ms var(--ease-out); }
+.exp > div { overflow: hidden; }
+.exp.open { grid-template-rows: 1fr; }
+.exp p { padding-top: 10px; display: flex; justify-content: space-between; color: var(--text); font-size: 14px; }
+.steps { width: 100%; overflow: hidden; }
+.steps > div { font: 420 22px/28px var(--display); font-variation-settings: 'SOFT' 60; }
+.steps.fwd > div { animation: sin 280ms cubic-bezier(.05, .7, .1, 1) both; }
+@keyframes sin { from { opacity: 0; transform: translateX(24px); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } html { scroll-behavior: auto; } }
+footer { padding: 32px 0 64px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+@media (max-width: 640px) { .wrap { padding: 0 16px; } .board-in { padding: 14px; } section { padding: 36px 0; } .top { padding-top: 36px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <span class="tag">Proposed · 7 Dec 2026 · Nothing built or deployed</span>
+  <h1 class="d">The portal, designed like a <em>place</em></h1>
+  <p class="lede">The member portal works and is tidy. It does not yet look like Flavors. This page collects what the research found, shows the proposed direction as mockups of real screens, and lists the work in the order I would do it. It covers the member portal only.</p>
+  <nav class="toc" aria-label="Contents">
+    <a href="#today">Where It Stands</a><a href="#direction">Direction</a><a href="#screens">Screens</a><a href="#system">Type and Colour</a><a href="#motion">Motion</a><a href="#words">Words</a><a href="#changes">Changes by Screen</a><a href="#references">References</a><a href="#skills">Skills</a><a href="#plan">Plan</a><a href="#decisions">Your Decisions</a>
+  </nav>
+</header>
+
+<section id="today">
+  <h2 class="d">Where the portal stands</h2>
+  <p class="sub">A read of the portal's code against its own rules file. The counts come from the style sheets, not from measuring the screen.</p>
+  <div class="facts">
+    <div class="fact"><b class="num">20</b><span>font sizes in use. The approved scale has 5.</span></div>
+    <div class="fact"><b class="num">7</b><span>greys drawing the same hairline</span></div>
+    <div class="fact"><b class="num">15</b><span>corner radii. The rules name 2.</span></div>
+    <div class="fact"><b class="num">20</b><span>easing curves, 8 of them bouncy</span></div>
+    <div class="fact"><b class="num">8</b><span>blocks of equal weight on Home</span></div>
+    <div class="fact"><b class="num">0</b><span>visible page titles on inner pages</span></div>
+  </div>
+  <p>That drift is why the portal reads as a template. Each screen was built correctly on its own, so no single screen is wrong. Together they have no lead element, no shared rhythm and too many small variations. The fix is mostly subtraction, and most of it is CSS.</p>
+</section>
+
+<section id="direction">
+  <h2 class="d">Five rules that decide the rest</h2>
+  <ol class="prin">
+    <li><div><b>One lead per screen</b><span>Every screen has one element about twice the size of anything else. On Home it is the next reservation.</span></div></li>
+    <li><div><b>The member's state before the menu</b><span>Open with what is happening and what needs doing. Navigation already lives in the sidebar and tab bar.</span></div></li>
+    <li><div><b>Cards only for things you act on</b><span>Lists and facts sit on the page, separated by space and one hairline. A card means "this is an object".</span></div></li>
+    <li><div><b>Type does the decorating</b><span>Fraunces set light and large, with one italic word in gold. No gradients, no gloss, no extra ornaments.</span></div></li>
+    <li><div><b>Motion confirms and never delays</b><span>Things used many times a shift do not animate. One earned moment: the reservation is confirmed.</span></div></li>
+  </ol>
+</section>
+
+<section id="screens">
+  <h2 class="d">The direction on real screens</h2>
+  <p class="sub">Mockups drawn in the browser with the portal's own fonts and colours. Names, times and amounts are sample data. Dark and coloured panels stand in for Flavors photographs.</p>
+
+  <h3>Home, desktop</h3>
+  <div class="board">
+    <div class="board-bar"><span>Home · desktop</span><span>Proposed</span></div>
+    <div class="board-in">
+      <div class="m m-desk">
+        <aside class="m-side">
+          <div class="m-logo">FLAVORS CULINARY HUB<small>HYATTSVILLE</small></div>
+          <div class="m-nav on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11l8-7 8 7v9H4z"/></svg>Home</div>
+          <div class="m-nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Reservations</div>
+          <div class="m-nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 6h14M5 12h14M5 18h9"/></svg>My Reservations</div>
+          <div class="m-nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Calendar</div>
+          <div class="m-nav"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12l4 4 10-10"/></svg>Check-In/Check-Out</div>
+          <div class="m-grp">Account</div>
+          <div class="m-nav">Membership</div><div class="m-nav">Billing</div><div class="m-nav">Documents</div><div class="m-nav">Notices</div><div class="m-nav">Messages</div>
+        </aside>
+        <div class="m-main">
+          <p class="m-hello d">Good morning, Maya. Thursday is <em>yours</em>.</p>
+          <p class="m-status">One reservation this week. One document needs a new copy.</p>
+          <div class="m-lead">
+            <div class="m-next">
+              <div class="m-next-t">
+                <span class="m-lab">Your Next Reservation</span>
+                <p class="m-when d num">Thu, Dec 10<br>9:00 AM – 1:00 PM</p>
+                <p class="m-what">Kitchen · Gas Stove w/Under Oven #1, 2 prep tables · Starts in 3 days</p>
+                <div class="m-row"><button class="btn btn-gold" type="button">Make a Reservation</button><span class="lnk">View My Reservations</span></div>
+              </div>
+              <div class="m-photo" data-l="Photo: the reserved station"></div>
+            </div>
+            <div class="m-plan">
+              <svg width="104" height="104" viewBox="0 0 120 120" role="img" aria-label="14 of 20 hours used"><circle cx="60" cy="60" r="52" fill="none" stroke="#e3ecee" stroke-width="9"/><circle cx="60" cy="60" r="52" fill="none" stroke="#0f4c5c" stroke-width="9" stroke-linecap="round" stroke-dasharray="228.7 326.7" transform="rotate(-90 60 60)"/></svg>
+              <div><span class="m-lab">Plan Hours</span><p class="m-fig num">14 <small>of 20 h</small></p><p class="m-sm">6 hours left in December</p></div>
+            </div>
+          </div>
+          <div class="m-sec m-cols">
+            <div>
+              <h4 class="m-h">Needs Your Attention</h4>
+              <div class="m-list">
+                <div class="m-li"><i class="dot w"></i><p>Liability insurance expires Jan 12<small>Upload a new copy to keep reserving.</small></p><span class="m-act">Upload</span></div>
+                <div class="m-li"><i class="dot i"></i><p>December invoice is ready<small>Collected on the facility's billing day.</small></p><span class="m-act">View</span></div>
+                <div class="m-li"><i class="dot i"></i><p>1 new notice from Flavors<small>Posted this morning.</small></p><span class="m-act">Read</span></div>
+              </div>
+            </div>
+            <div>
+              <h4 class="m-h">This Week</h4>
+              <div class="m-week">
+                <div class="m-day sel"><span>Mon</span><b>7</b><i>Today</i></div><div class="m-day"><span>Tue</span><b>8</b><i>Free</i></div><div class="m-day"><span>Wed</span><b>9</b><i>Free</i></div><div class="m-day has"><span>Thu</span><b>10</b><i>9 AM</i></div><div class="m-day"><span>Fri</span><b>11</b><i>Free</i></div><div class="m-day"><span>Sat</span><b>12</b><i>Busy</i></div><div class="m-day"><span>Sun</span><b>13</b><i>Free</i></div>
+              </div>
+            </div>
+          </div>
+          <div class="m-sec m-cards">
+            <div class="m-card"><div class="m-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h4>Compliance</h4><p class="m-sm">2 of 3 documents current</p></div>
+            <div class="m-card"><div class="m-ico g"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></div><h4>Plan</h4><p class="m-sm">Sample plan name · renews Jan 1</p></div>
+            <div class="m-card"><div class="m-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1 6 4"/></svg></div><h4>Community</h4><p class="m-sm">2 events this month</p></div>
+          </div>
+          <div class="m-sec m-tiles">
+            <div class="m-tile"><b>Reserve the Kitchen</b><span>Stations</span></div>
+            <div class="m-tile"><b>Events</b><span>2 soon</span></div>
+            <div class="m-tile"><b>Storage</b><span>Yours</span></div>
+          </div>
+          <div class="m-foot"><span>© B Street HQ</span><span>Powered by Avenue</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="cap"><b>What changed.</b> The greeting states the member's week. The next reservation is the only dark block and holds the single Reserve button. Plan hours become one figure and one ring. Alerts become a plain list with one verb each. The Compliance, Plan and Community cards with icons stay, as asked on 4 Dec. Photo tiles go from three equal boxes to 2 : 1 : 1.</p>
+
+  <h3>Home and Calendar, phone</h3>
+  <div class="board">
+    <div class="board-bar"><span>Phone</span><span>Proposed · tap the tab bar</span></div>
+    <div class="board-in">
+      <div class="phones">
+        <div class="m m-phone">
+          <div class="scr">
+            <div class="m-logo" style="padding:0 0 14px">FLAVORS CULINARY HUB<small>HYATTSVILLE</small></div>
+            <p class="m-hello d">Good morning, Maya. Thursday is <em>yours</em>.</p>
+            <p class="m-status">One reservation this week.</p>
+            <div class="m-next"><div class="m-next-t"><span class="m-lab">Your Next Reservation</span><p class="m-when d num">Thu, Dec 10<br>9:00 AM – 1:00 PM</p><p class="m-what">Kitchen · Gas Stove w/Under Oven #1</p><button class="btn btn-gold" type="button">Make a Reservation</button></div></div>
+            <div class="m-plan"><svg width="76" height="76" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#e3ecee" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="#0f4c5c" stroke-width="10" stroke-linecap="round" stroke-dasharray="228.7 326.7" transform="rotate(-90 60 60)"/></svg><div><span class="m-lab">Plan Hours</span><p class="m-fig num">14 <small>of 20 h</small></p></div></div>
+            <div class="m-sec"><h4 class="m-h">Needs Your Attention</h4><div class="m-list"><div class="m-li"><i class="dot w"></i><p>Liability insurance expires Jan 12</p><span class="m-act">Upload</span></div><div class="m-li"><i class="dot i"></i><p>1 new notice from Flavors</p><span class="m-act">Read</span></div></div></div>
+          </div>
+          <div class="m-tab" id="tabs"><span class="pill" aria-hidden="true"></span><button class="on" type="button">Home</button><button type="button">Reserve</button><button type="button">Mine</button><button type="button">Check-In</button><button type="button">More</button></div>
+        </div>
+        <div class="m m-phone">
+          <div class="scr">
+            <p class="m-hello d" style="margin-bottom:14px">December <em>2026</em></p>
+            <div class="m-mon"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+              <b class="o">29</b><b class="o">30</b><b class="r">1</b><b class="r">2</b><b class="r">3</b><b>4</b><b class="r">5</b><b class="r">6</b><b class="t">7</b><b class="r">8</b><b>9</b><b class="s r">10</b><b>11</b><b>12</b><b>13</b><b>14</b><b>15</b><b>16</b><b>17</b><b class="r">18</b><b>19</b><b>20</b><b>21</b><b>22</b><b>23</b><b>24</b><b>25</b><b>26</b></div>
+            <div class="m-sec"><h4 class="m-h">Thursday, December 10</h4>
+              <div class="m-list">
+                <div class="m-li"><i class="dot i"></i><p><b class="num">9:00 AM – 1:00 PM</b><small>Reserved · Kitchen</small></p><span class="m-act">Open</span></div>
+                <div class="m-li"><i class="dot"></i><p style="color:var(--muted)">Free 1:00 – 9:00 PM</p><span class="m-act">Reserve</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="m-tab"><span class="pill" aria-hidden="true" style="transform:translateX(200%)"></span><button type="button">Home</button><button type="button">Reserve</button><button class="on" type="button">Mine</button><button type="button">Check-In</button><button type="button">More</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="cap"><b>What changed.</b> The same order as desktop in one column. The month is a compact grid with a dot under days that have a reservation, a gold ring for today and a filled circle for the selected day. The day's agenda sits under it and states free time in words.</p>
+
+  <h3>Reservations, time step</h3>
+  <div class="board">
+    <div class="board-bar"><span>Reservations · step 2</span><span>Proposed</span></div>
+    <div class="board-in">
+      <div class="m m-res">
+        <div>
+          <div class="m-prog"><span>Step 2 of 4 · Time</span><i></i></div>
+          <p class="m-title d">When do you need the kitchen?</p>
+          <div class="m-strip">
+            <div class="m-day"><span>Mon</span><b>7</b><i>Today</i></div><div class="m-day"><span>Tue</span><b>8</b><i>Free</i></div><div class="m-day"><span>Wed</span><b>9</b><i>Free</i></div><div class="m-day sel"><span>Thu</span><b>10</b><i>Picked</i></div><div class="m-day"><span>Fri</span><b>11</b><i>Free</i></div><div class="m-day"><span>Sat</span><b>12</b><i>Busy</i></div><div class="m-day"><span>Sun</span><b>13</b><i>Free</i></div><div class="m-day"><span>Mon</span><b>14</b><i>Free</i></div>
+          </div>
+          <div class="m-time">
+            <div><span class="m-lab">Start</span><b class="num">9:00 AM</b></div>
+            <div><span class="m-lab">End</span><b class="num">1:00 PM</b></div>
+            <div><span class="m-lab">Length</span><b class="num">4 hours</b></div>
+          </div>
+          <div class="m-rail"><i style="left:22%"></i><i style="left:56%"></i></div>
+          <span class="m-avail"><i class="dot o"></i>Free at your time</span>
+          <p class="m-sm" style="margin-top:12px">Times are in your time zone (EST). Kitchen time is the same.</p>
+        </div>
+        <aside class="m-sum">
+          <span class="m-lab">Reservation Summary</span>
+          <p class="m-fig num" style="font-size:36px;line-height:42px">4 hours</p>
+          <p class="m-sm">Thu, Dec 10 · 9:00 AM – 1:00 PM</p>
+          <dl><div><dt>Station</dt><dd>Gas Stove w/Under Oven #1</dd></div><div><dt>Plan hours after this</dt><dd class="num">2 of 20 left</dd></div><div><dt>Add-Ons</dt><dd>None yet</dd></div></dl>
+          <button class="btn btn-ink" type="button">Continue to Equipment</button>
+        </aside>
+      </div>
+    </div>
+  </div>
+  <p class="cap"><b>What changed.</b> The stepper is one line of text and a hairline. The three time figures lead the page in Fraunces. The slider is flat, with no gradient or gloss. Availability is a word in a pill. The summary shows the one figure that matters at the top and has the only filled button.</p>
+
+  <h3>My Reservations and day agenda, desktop</h3>
+  <div class="board">
+    <div class="board-bar"><span>Calendar · desktop</span><span>Proposed</span></div>
+    <div class="board-in">
+      <div class="m m-cal">
+        <div>
+          <p class="m-title d" style="font-size:30px;line-height:36px;margin-bottom:16px">December <em>2026</em></p>
+          <div class="m-mon"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+            <b class="o">29</b><b class="o">30</b><b class="r">1</b><b class="r">2</b><b class="r">3</b><b>4</b><b class="r">5</b><b class="r">6</b><b class="t">7</b><b class="r">8</b><b>9</b><b class="s r">10</b><b>11</b><b>12</b><b>13</b><b>14</b><b>15</b><b>16</b><b>17</b><b class="r">18</b><b>19</b><b>20</b><b>21</b><b>22</b><b>23</b><b>24</b><b>25</b><b>26</b><b>27</b><b>28</b><b>29</b><b>30</b><b>31</b></div>
+        </div>
+        <div>
+          <span class="m-lab">Thursday</span>
+          <p class="m-title d" style="margin-bottom:8px">December 10</p>
+          <div class="m-list">
+            <div class="m-ag"><time class="num">9:00 AM – 1:00 PM</time><p>Reserved · Kitchen<small>Gas Stove w/Under Oven #1, 2 prep tables</small></p><span style="display:flex;gap:8px;align-items:center"><button class="btn btn-ink" type="button">Extend</button><button class="icb" type="button" aria-label="More actions"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></span></div>
+            <div class="m-ag free"><time class="num">1:00 – 9:00 PM</time><p>Free</p><button class="btn btn-line" type="button">Make a Reservation</button></div>
+          </div>
+          <p class="m-sm" style="margin-top:16px">On the day, the filled button becomes Check In. Cancel and Add to Calendar move into the menu.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="cap"><b>What changed.</b> Month view and agenda share one screen. Status is a word and a dot. Each reservation has one filled action chosen by context, and the rest sit in a 44px menu button.</p>
+</section>
+
+<section id="system">
+  <h2 class="d">Type and colour</h2>
+  <p class="sub">The Fraunces and Manrope pairing is right for a kitchen. It looks generic because Fraunces is used at its defaults. The font has optical-size and softness controls that cost nothing to turn on.</p>
+  <div class="spec">
+    <div><span class="m-lab">Default settings, weight 600</span><p class="a">Your week at Flavors</p></div>
+    <div><span class="m-lab">Proposed: light, display cut, soft, one italic word</span><p class="b">Your <em>week</em> at Flavors</p></div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Token</th><th>Size / line</th><th>Face</th><th>Used for</th></tr></thead>
+    <tbody>
+      <tr><td>Display</td><td class="num">44 / 48 (30 / 34 phone)</td><td>Fraunces 380, soft, -0.02em</td><td>Home greeting only</td></tr>
+      <tr><td>Page title</td><td class="num">36 / 44 (28 / 36 phone)</td><td>Fraunces 400</td><td>Visible h1 on every page</td></tr>
+      <tr><td>Key figure</td><td class="num">28 / 36</td><td>Fraunces 400, lining figures</td><td>Hours, totals, times</td></tr>
+      <tr><td>Section</td><td class="num">20 / 28</td><td>Fraunces 420</td><td>Section headings, tile titles</td></tr>
+      <tr><td>Body</td><td class="num">16 / 24</td><td>Manrope 400</td><td>Text, rows</td></tr>
+      <tr><td>Label</td><td class="num">13 / 20</td><td>Manrope 600, Title Case, no tracking</td><td>One label style replaces seven uppercase variants</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Other rules: <code>text-wrap: balance</code> on headings, <code>tabular-nums</code> on money and times, body lines no longer than 65 characters, at most two weights per family on a screen. The 11px floor for tab-bar labels stays.</p>
+  <h3>Colour and surfaces</h3>
+  <div class="sw">
+    <div style="background:#f2f5f5">Page<small>tinted toward ink</small></div>
+    <div style="background:#fcfdfd">Surface<small>cards, sidebar</small></div>
+    <div style="background:#0b3a47;color:#fff;border-color:transparent">Ink deep<small>the lead block</small></div>
+    <div style="background:#0f4c5c;color:#fff;border-color:transparent">Ink<small>text, fills</small></div>
+    <div style="background:#c9a24d;color:#1d2b2f;border-color:transparent">Gold<small>one use per screen</small></div>
+    <div style="background:#fff;color:#7d5f17">Gold text<small>italic accent</small></div>
+    <div style="background:#dfe6e8">Hairline<small>the only one</small></div>
+  </div>
+  <p class="note">One hairline grey replaces seven. Four text greys become two. Each status (ok, waiting, problem) gets one colour, always with a word. Shadows are tinted with ink and used only on objects that float. Gold on white fails contrast for text, so the italic accent uses the darker gold. Radii reduce to 16 (cards, tiles), 12 (thumbnails, inputs) and full pills.</p>
+  <h3>Photos and icons</h3>
+  <p>Real Flavors photographs only, graded alike, in fixed ratios (3:2 tiles, 16:9 lead). One icon family at one stroke weight (1.5px at 24px). Empty states get a one-colour line drawing of a kitchen object with one sentence and one action.</p>
+</section>
+
+<section id="motion">
+  <h2 class="d">Motion</h2>
+  <p class="sub">Cooks use this with wet hands between tasks. Motion has to confirm a tap and get out of the way. The code today has about 20 easing curves, eight bouncy springs, a ripple on every button and three looping pulses. The proposal is seven tokens and one earned moment.</p>
+  <div class="lab">
+    <div class="cell"><h4>Press</h4><p>Scale .96 in 140ms on every button. The hover lift and ripple go.</p><div class="stage"><button class="btn btn-ink" type="button">Confirm Reservation</button></div></div>
+    <div class="cell"><h4>Reservation confirmed</h4><p>The one celebration: ring and tick draw in 320ms, then a small spring.</p><div class="stage"><svg class="tick" id="tick" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><path d="M21 33l8 8 15-17"/></svg></div><button class="replay" type="button" data-go="tick">Replay</button></div>
+    <div class="cell"><h4>Total changes</h4><p>The figure counts to its new value in 240ms. Digits keep their width.</p><div class="stage"><span class="roll num" id="roll">$850.00</span></div><button class="replay" type="button" id="rollb">Add an add-on</button></div>
+    <div class="cell"><h4>Step change</h4><p>The next step slides in 24px from the direction of travel, 280ms.</p><div class="stage"><div class="steps" id="steps"><div>Choose your equipment</div></div></div><button class="replay" type="button" data-go="steps" data-cls="fwd">Replay</button></div>
+    <div class="cell"><h4>Loading to content</h4><p>Skeleton shaped like the real layout, then a 160ms crossfade. Nothing jumps.</p><div class="stage"><div class="sk" id="sk"><div class="bars"><i></i><i></i><i></i></div><div class="real"><b>Thu, Dec 10</b><br><span style="color:var(--muted);font-size:14px">9:00 AM – 1:00 PM · Kitchen</span></div></div></div><button class="replay" type="button" id="skb">Replay</button></div>
+    <div class="cell"><h4>List arrives</h4><p>Rows rise 8px, 35ms apart, on first load only. Never on refresh.</p><div class="stage"><div class="stag" id="stag"><div style="--i:0"><span>Dec 10</span><span>9:00 AM</span></div><div style="--i:1"><span>Dec 18</span><span>2:00 PM</span></div><div style="--i:2"><span>Dec 22</span><span>8:00 AM</span></div></div></div><button class="replay" type="button" data-go="stag">Replay</button></div>
+    <div class="cell"><h4>Add-on toggle</h4><p>The knob moves in 160ms and the price row opens without a height jump.</p><div class="stage"><div class="addon"><div class="sw-row"><span>Paid Storage</span><button class="tog" type="button" id="tog" aria-pressed="false" aria-label="Paid Storage"></button></div><div class="exp" id="exp"><div><p><span>Added to your order</span><b class="num">sample price</b></p></div></div></div></div></div>
+    <div class="cell"><h4>Tab indicator</h4><p>A pill slides between tabs in 240ms. Try it on the phone mockup above.</p><div class="stage"><a href="#screens" style="font-weight:700">Go to the phone mockup</a></div></div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Token</th><th>Duration</th><th>Easing</th><th>Used for</th></tr></thead>
+    <tbody>
+      <tr><td>press</td><td class="num">140ms</td><td><code>cubic-bezier(.2,0,0,1)</code></td><td>Button press</td></tr>
+      <tr><td>micro</td><td class="num">160ms</td><td>same</td><td>Toggle, tick, chip, badge, crossfade</td></tr>
+      <tr><td>move</td><td class="num">240ms</td><td>same</td><td>Indicators, opening rows, totals</td></tr>
+      <tr><td>enter</td><td class="num">280ms</td><td><code>cubic-bezier(.05,.7,.1,1)</code></td><td>Step, card and list entrance</td></tr>
+      <tr><td>exit</td><td class="num">180ms</td><td><code>cubic-bezier(.3,0,.8,.15)</code></td><td>Anything leaving, always faster than entering</td></tr>
+      <tr><td>page</td><td class="num">320ms</td><td>as press</td><td>Month change, page change</td></tr>
+      <tr><td>spring</td><td class="num">450ms</td><td><code>linear()</code> spring</td><td>Confirm tick and slider release only</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><b>Remove:</b> the eight bouncy springs, the button ripple, the hover lift, the hero zoom and pulse, the 3D tilt on entrance, looping dot pulses (keep one "now" marker), and rises longer than 12px. The page change currently animates <code>left</code>, which forces layout; it moves to <code>transform</code>. <b>Reduced motion:</b> slides and scales drop, 100ms fades stay. <b>Browser features:</b> <code>linear()</code> and <code>@starting-style</code> are safe with fallbacks. View Transitions are optional polish behind a feature check. <code>interpolate-size</code> is Chrome-only, so opening rows use the grid-rows method shown above.</p>
+</section>
+
+<section id="words">
+  <h2 class="d">Words</h2>
+  <p class="sub">The voice of a good host: warm, plain and on the member's side. Lead with time, place and cost. Stay calm when something fails and say what to do next. Policy, fee and checklist wording stays exactly as the client wrote it.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Moment</th><th>Proposed line</th><th>Rule behind it</th></tr></thead>
+    <tbody>
+      <tr><td>No reservations</td><td>No reservations yet. Reserve your first kitchen time.</td><td>Explain, then one action</td></tr>
+      <tr><td>Start in the past</td><td>Pick a start time later than now.</td><td>An instruction, never "invalid"</td></tr>
+      <tr><td>Could not save</td><td>Couldn't save your reservation. Nothing was lost. Try again.</td><td>What happened, then the fix</td></tr>
+      <tr><td>Confirmed</td><td>Reservation confirmed: Thu, Dec 10, 9:00 AM.</td><td>What, when, then what happens next</td></tr>
+      <tr><td>Hours nearly used</td><td>You've used 18 of 20 plan hours this month.</td><td>The number first</td></tr>
+      <tr><td>Document expiring</td><td>Your insurance expires Jan 12. Upload a new copy.</td><td>Date, then the verb</td></tr>
+      <tr><td>Check-in open</td><td>Your reservation starts at 9:00 AM. Check In Now.</td><td>State, then the button's own words</td></tr>
+      <tr><td>Cancel</td><td>Buttons read "Cancel Reservation" and "Keep Reservation"</td><td>Never Yes and No</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Also: buttons are verb plus object in Title Case. One date format everywhere (Thu, Dec 10) and one time format (9:00 AM – 1:00 PM). Real typographic characters (… and – ). Status messages are announced to screen readers without moving focus.</p>
+</section>
+
+<section id="changes">
+  <h2 class="d">Changes by screen</h2>
+  <p class="sub">Highest effect first. S is under a day, M is one to three days.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Screen</th><th>Now</th><th>Proposed</th><th>Size</th></tr></thead>
+    <tbody>
+      <tr><td>All inner pages</td><td>Page title is hidden; pages open straight into content</td><td>Visible Fraunces title and one status line ("2 of 3 documents current")</td><td>S</td></tr>
+      <tr><td>Home</td><td>About eight blocks of equal weight; next reservation sits low</td><td>State-led Home as in the mockup</td><td>M</td></tr>
+      <tr><td>Whole portal</td><td>20 font sizes, 7 hairlines, 15 radii, 365 <code>!important</code> in one file</td><td>One token layer, with a style test that fails on values outside it</td><td>M</td></tr>
+      <tr><td>Reservations</td><td>Numbered stepper, three competing white panels, glossy slider</td><td>Text progress line, figures lead, flat slider, one summary</td><td>M</td></tr>
+      <tr><td>My Reservations</td><td>Four equal buttons per reservation, loud status chip</td><td>One action chosen by context, the rest in a menu, status as word and dot</td><td>M</td></tr>
+      <tr><td>Calendar</td><td>Six tile colour styles carry status</td><td>One tile shape; selected, today and "has reservation" only; agenda beside it</td><td>M</td></tr>
+      <tr><td>Sidebar</td><td>12px items at 39px, boxed help card, uppercase group labels</td><td>14px items at 44px, a single Message Flavors row, ink bar on the active item</td><td>S</td></tr>
+      <tr><td>Membership</td><td>Plan cards with two badges each</td><td>One comparison table with the current plan column marked</td><td>M</td></tr>
+      <tr><td>Billing</td><td>Balance, breakdown, lines and chips at similar weight</td><td>Amount due as the lead figure with one Pay button; invoices as a plain table</td><td>M</td></tr>
+      <tr><td>Documents</td><td>Organised like the paperwork ("Section A")</td><td>Lead with the next action; group by Needs Action and Current</td><td>M</td></tr>
+      <tr><td>Notices</td><td>Pinned and routine notices look alike</td><td>Pinned notice larger at the top; unread marked with an ink dot</td><td>S</td></tr>
+      <tr><td>Buttons and inputs</td><td>Hover lift, three press timings, heavy dark input borders</td><td>One press rule; inputs with a 1px light border and a 2px ink focus ring</td><td>S</td></tr>
+      <tr><td>Loaders</td><td>Generic skeleton shapes, so content jumps on load</td><td>Skeletons shaped like each real layout</td><td>S</td></tr>
+      <tr><td>Checklists</td><td>Paper-form tables</td><td>No layout change. Only a send confirmation tick</td><td>S</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="references">
+  <h2 class="d">References</h2>
+  <p class="sub">Products worth opening side by side with the portal. Five screenshots are saved in the project folder at <code>.private/design-refs-2026-12-07/</code>. The pages were confirmed to load; the notes on what to borrow are a designer's reading, and most public pages show marketing shots more than the product itself.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Reference</th><th>For</th><th>What to borrow</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://www.saasframe.io/examples/mercury-checking-dashboard">Mercury dashboard</a></td><td>Billing, Plan</td><td>One balance figure, one trend, five plain rows. Money right-aligned. Status as a word.</td></tr>
+      <tr><td><a href="https://linear.app/now/how-we-redesigned-the-linear-ui">Linear redesign notes</a></td><td>Shell, sidebar</td><td>How they cut visual noise: fewer borders, a quiet sidebar, hierarchy through alignment.</td></tr>
+      <tr><td><a href="https://www.notion.com/product/calendar">Notion Calendar</a></td><td>Calendar</td><td>Mini month beside the schedule; a time-zone marker in the header.</td></tr>
+      <tr><td><a href="https://www.skedda.com/">Skedda</a></td><td>Reservations, Calendar</td><td>Reservation rules stated beside the picker; a status word on each request.</td></tr>
+      <tr><td><a href="https://stripe.com/payments/checkout">Stripe Checkout</a></td><td>Summary, Billing</td><td>The review as labels over values with the total pinned.</td></tr>
+      <tr><td><a href="https://brentburelle.pages.dev/work/soho-works.html">Soho Works portal case study</a></td><td>Reservations</td><td>An hour-by-hour availability timeline; filters that apply on tap. Text only, no screenshots.</td></tr>
+      <tr><td><a href="https://www.apple.com/watch/close-your-rings/">Apple activity rings</a></td><td>Plan hours</td><td>One ring and one number for a monthly allowance.</td></tr>
+      <tr><td><a href="https://apps.apple.com/us/app/resy/id866163372">Resy</a></td><td>Reservations, tab bar</td><td>Free times as a row of pills; a "notify me" action when full.</td></tr>
+      <tr><td><a href="https://baymard.com/ecommerce-design-examples/date-picker/19313-airbnb">Airbnb date picker (Baymard)</a></td><td>Date strip</td><td>Unavailable days struck through; the range fills as a band.</td></tr>
+      <tr><td><a href="https://apps.apple.com/us/app/jolt/id1440535681">Jolt</a></td><td>Checklists</td><td>Pass or fail shown at the point of entry. Reference only; the paper layout stays.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Galleries for more: <a href="https://mobbin.com/explore/mobile/screens">Mobbin screens</a>, <a href="https://pageflows.com/">Page Flows</a> (booking flows), <a href="https://www.awwwards.com/websites/dashboard/">Awwwards dashboards</a>, <a href="https://refero.design/">Refero</a>. Rule sources: <a href="https://m3.material.io/styles/motion/easing-and-duration">Material 3 motion</a>, <a href="https://emilkowal.ski/ui/you-dont-need-animations">Emil Kowalski on when not to animate</a>, <a href="https://design-system.service.gov.uk/components/error-message/">GOV.UK error messages</a>, <a href="https://www.nngroup.com/articles/error-message-guidelines/">NN/g error guidelines</a>, <a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html">WCAG 2.2 target size</a>, <a href="https://utopia.fyi">Utopia fluid type</a>, <a href="https://vercel.com/design/guidelines">Vercel interface guidelines</a>.</p>
+</section>
+
+<section id="skills">
+  <h2 class="d">Skills for Claude</h2>
+  <p class="sub">Already installed and used for this review: ui-engineering, frontend-design, apple-design, emil-design-eng, animate, choreograph, gestures, mobile-native, find-animation-opportunities, break-ui and unslop. Four more are worth adding. None is installed yet; installing downloads third-party code, so it waits for your word.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Skill</th><th>Adds</th><th>Fit</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://github.com/vercel-labs/agent-skills">web-design-guidelines</a> (Vercel)</td><td>Audits code against 100+ interface rules and reports file and line</td><td>High. Rules are plain HTML and CSS.</td></tr>
+      <tr><td><a href="https://github.com/pbakaus/impeccable">impeccable</a> (Paul Bakaus)</td><td>Scored critique, polish, harden and typeset passes; a detector for template-looking UI</td><td>High for the review passes</td></tr>
+      <tr><td><a href="https://github.com/AccessLint/skills">AccessLint</a></td><td>WCAG 2.2 scan of the rendered page, keyboard and zoom checks, before-and-after diff</td><td>High. Works on the DOM.</td></tr>
+      <tr><td><a href="https://github.com/content-designer/ux-writing-skill">ux-writing</a></td><td>Microcopy patterns for errors, empty states, forms and notifications</td><td>High. Text only.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Not needed: ui-ux-pro-max and taste-skill (they push a new look onto an approved one and assume Tailwind), Figma skills (no Figma files in this project), shadcn and Tailwind skills (the portal uses SCSS modules).</p>
+</section>
+
+<section id="plan">
+  <h2 class="d">Order of work</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Phase</th><th>What</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>1. Foundations</td><td>One token layer (type, greys, hairline, radii, motion). One label style. One press rule. Visible page titles. Fraunces settings.</td><td>Every screen improves without layout changes</td></tr>
+      <tr><td>2. Home</td><td>State-led Home at desktop, tablet and phone</td><td>The first screen looks designed</td></tr>
+      <tr><td>3. Reservations</td><td>Flow, summary, slider, My Reservations actions</td><td>The main task feels simple</td></tr>
+      <tr><td>4. Account screens</td><td>Calendar, Membership, Billing, Documents, Notices, sidebar</td><td>Consistency across the portal</td></tr>
+      <tr><td>5. Motion and words</td><td>The seven tokens, removals, the confirm moment, the copy pass</td><td>It feels finished</td></tr>
+      <tr><td>6. Check</td><td>Worst-case data, contrast, keyboard, 200% zoom, three widths on staging</td><td>Ready for your review</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Each phase is built with tests, looked at on staging at three widths, and deployed to staging only on your word.</p>
+</section>
+
+<section id="decisions">
+  <h2 class="d">What needs your decision</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Item</th><th>Why it needs you</th></tr></thead>
+    <tbody>
+      <tr><td>Home layout</td><td>The current Home is the approved baseline. The state-led Home changes its composition, so it needs your approval, and the client's if they signed off the current one.</td></tr>
+      <tr><td>Type scale</td><td>Adds a 44px display size and lighter Fraunces weights. The rules file changes only on your word.</td></tr>
+      <tr><td>Page tint</td><td>Mockups use a neutral tinted toward the ink teal. A warm paper tone is the alternative.</td></tr>
+      <tr><td>Greeting copy</td><td>"Thursday is yours" style lines are new wording, not the client's.</td></tr>
+      <tr><td>New skills</td><td>Installing the four skills downloads third-party code.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><b>Kept as approved:</b> Title Case headings and buttons, "reservation" wording, the Flavors logo at the top only and "Powered by Avenue" in the footer only, the Compliance, Plan and Community cards with icons, emoji-only Wellness answers, the paper-form checklists, 44px pill buttons, one Reserve button on Home.</p>
+  <p class="note"><b>Not verified:</b> the audit read code and did not measure the live screens. Several rule sources were cited from an agent's knowledge without re-reading the page. Star counts and install commands for the skills are as their pages showed them. Reference notes describe products from prior knowledge where the public page showed no interface. The check of today's portal on staging at tablet and phone width is still open.</p>
+</section>
+
+<footer>Avenue member portal · Flavors Culinary Hub Hyattsville · Proposal for review</footer>
+</div>
+
+<script>
+(function () {
+  function replay(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  document.querySelectorAll('[data-go]').forEach(function (b) {
+    b.addEventListener('click', function () { replay(document.getElementById(b.dataset.go), b.dataset.cls || 'go'); });
+  });
+  // phone tab bars: slide the pill to the tapped tab
+  document.querySelectorAll('.m-tab').forEach(function (bar) {
+    var btns = bar.querySelectorAll('button'), pill = bar.querySelector('.pill');
+    btns.forEach(function (b, i) {
+      b.addEventListener('click', function () {
+        btns.forEach(function (x) { x.classList.remove('on'); });
+        b.classList.add('on'); pill.style.transform = 'translateX(' + i * 100 + '%)';
+      });
+    });
+  });
+  // total: count between two sample values
+  var roll = document.getElementById('roll'), high = false, raf;
+  document.getElementById('rollb').addEventListener('click', function () {
+    var from = high ? 1550 : 850, to = high ? 850 : 1550, t0 = performance.now();
+    high = !high; this.textContent = high ? 'Remove the add-on' : 'Add an add-on';
+    cancelAnimationFrame(raf);
+    (function step(now) {
+      var p = Math.min(1, (now - t0) / 240), e = 1 - Math.pow(1 - p, 3);
+      roll.textContent = '$' + (from + (to - from) * e).toFixed(2);
+      if (p < 1) raf = requestAnimationFrame(step);
+    })(t0);
+  });
+  var sk = document.getElementById('sk');
+  document.getElementById('skb').addEventListener('click', function () {
+    sk.classList.add('load'); setTimeout(function () { sk.classList.remove('load'); }, 1100);
+  });
+  var tog = document.getElementById('tog'), exp = document.getElementById('exp');
+  tog.addEventListener('click', function () {
+    var on = tog.getAttribute('aria-pressed') !== 'true';
+    tog.setAttribute('aria-pressed', on); exp.classList.toggle('open', on);
+  });
+})();
+</script>
+</body>
+</html>

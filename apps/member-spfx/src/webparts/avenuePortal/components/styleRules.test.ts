@@ -6,28 +6,34 @@ const fs: { readFileSync(p: string, enc: string): string; readdirSync(p: string)
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const cwd: () => string = require('process').cwd;
 const dir = cwd() + '/src/webparts/avenuePortal/components/';
-const sheets = ['Site.module.scss', 'AvenuePortal.module.scss', 'Ref.module.scss'].map(f => ({ f, css: fs.readFileSync(dir + f, 'utf8') }));
+// Locked components (developer, 8 Dec 2026): the blocks between LOCKED-BEGIN and LOCKED-END keep their shipped look and are not checked.
+const unlocked = (s: string): string => s.replace(/\/\/ LOCKED-BEGIN[\s\S]*?\/\/ LOCKED-END/g, '');
+const sheets = ['Site.module.scss', 'AvenuePortal.module.scss', 'Ref.module.scss'].map(f => ({ f, css: unlocked(fs.readFileSync(dir + f, 'utf8')) }));
 
 describe('stylesheet rules', () => {
   it('never squeezes the font (no font-stretch)', () => {
     for (const { f, css } of sheets) { expect([f, /font-stretch\s*:/.test(css)]).toEqual([f, false]); }
   });
-  it('has no text smaller than 12px, except the 11px phone tab label (developer, 1.17.15)', () => {
+  it('has no text smaller than 12px (developer, 7 Dec 2026: the phone tab label is 13px, so the 11px exception is gone)', () => {
     for (const { f, css } of sheets) {
-      const small = (css.split('\n').filter(l => l.indexOf('.tabbar .tab span') < 0).join('\n').match(/font-size:\s*\d+(\.\d+)?px/g) || []).filter((d: string) => parseFloat(d.replace(/[^\d.]/g, '')) < 12);
+      const small = (css.match(/font-size:\s*\d+(\.\d+)?px/g) || []).filter((d: string) => parseFloat(d.replace(/[^\d.]/g, '')) < 12);
       expect([f, small]).toEqual([f, []]);
     }
   });
-  it('keeps the phone tab bar compact: one --tab-h of 56px, 11px labels (1.17.15)', () => {
+  it('keeps the phone tab bar compact: one --tab-h of 56px; 7 Dec 2026 capsule labels 13px on one line, only the open tab named (320ms reshape)', () => {
     const site = sheets[0].css;
     expect((site.match(/--tab-h:\s*[^;]+;/g) || []).filter(d => d.indexOf('0px') < 0)).toEqual(['--tab-h: 56px;']);
-    expect(/\.tabbar \.tab span[^{]*\{[^}]*font-size: 11px;[^}]*white-space: nowrap/.test(site)).toBe(true);
+    const span: string = site.split('\n').filter(l => l.indexOf('.capTab span {') === 0)[0] || '';
+    expect(span).toMatch(/max-width: 0; opacity: 0;[^}]*white-space: nowrap;[^}]*font-size: 13px;/);
+    expect(span).toMatch(/transition: max-width 320ms/);
+    expect(site).toMatch(/^\.capOn span \{ max-width: min\(130px, calc\(100vw - 260px\)\); opacity: 1;/m);
+    expect(site).not.toMatch(/\.tabbar|\.tabOn|\.tabInk/);
   });
   it('renders photos only through the Media slot: no img or photo rule elsewhere, nothing absolute, sized boxes (1.17.17)', () => {
     // Every stylesheet in the folder except the slot's own. Allowed img lines: the brand logo on the loading splash and the
     // phone safety cap (max-width only). Photo-ish class names (img/photo/bleed) may not be styled outside Media.
     const all: string[] = fs.readdirSync(dir).filter((f: string) => /\.scss$/.test(f) && f !== 'Media.module.scss');
-    const allowed = [/^\s*img \{ width: min\(260px, 60vw\); animation: fade/, /:where\(img, svg, video, canvas, table\) \{ max-width: 100%; \}/];
+    const allowed = [/\[data-(rvp|parallax)[^{]* img \{/, /^\s*img \{ width: min\(260px, 60vw\); animation: fade/, /:where\(img, svg, video, canvas, table\) \{ max-width: 100%; \}/];
     for (const f of all) {
       const css: string = fs.readFileSync(dir + f, 'utf8');
       const bad = css.split('\n').filter(l => !/^\s*\/\//.test(l) && !allowed.some(a => a.test(l)) &&
@@ -50,14 +56,15 @@ describe('stylesheet rules', () => {
     const eq = read('Equip.module.scss');
     expect(rule(eq, '.row {')).toMatch(/grid-template-columns: auto minmax\(0, 1fr\) auto;.*min-width: 0;/);
     expect(rule(eq, '.text {')).toMatch(/min-width: 0;/);
-    expect(rule(eq, '.name {')).toMatch(/text-overflow: ellipsis; white-space: nowrap;/);
+    expect(rule(eq, '.name {')).toMatch(/overflow-wrap: anywhere;/); // 7 Dec 2026 (all pages): long names wrap, never cut
+    expect(rule(eq, '.name {')).not.toMatch(/white-space: nowrap/);
     expect(rule(eq, '.add {')).toMatch(/width: 44px; height: 44px; flex: none;/);
     const site = read('Site.module.scss');
     expect(rule(site, '.mbBlockMain {')).toMatch(/min-width: 0;/);
     expect(rule(site, '.avFootBrand {')).toMatch(/min-width: 0;/);
     const ds = read('DateSelect.module.scss');
     expect(rule(ds, '.tile {')).toMatch(/flex: 0 0 var\(--tile-w\); width: var\(--tile-w\); height: var\(--tile-h\);/);
-    expect(ds).toContain('.track { --tile-w: 56px; --tile-h: 64px;');
+    expect(ds).toContain('.track { --tile-w: 64px; --tile-h: 72px;'); // 7 Dec 2026: 13 + 24 + 13 text, gaps, padding and border make 66px, so a 64px tile clipped the time on phone
     expect(ds).toContain("[data-size='wide'] .track { --tile-w: 64px; --tile-h: 72px; }");
     for (const f of fs.readdirSync(dir).filter((x: string) => /\.scss$/.test(x))) { expect([f, /content:\s*['"]›['"]/.test(read(f))]).toEqual([f, false]); }
   });
@@ -104,9 +111,8 @@ describe('stylesheet rules', () => {
     for (const r of [rule(site, '.site .btn { min-height'), rule(site, '.cwYes { background'), rule(site, '.cwSkip { border'), rule(site, '.sheetFoot .btn {'), rule(ref, '.primary-button { height'), rule(ref, '.secondary-button { height')]) {
       expect([r, /border-radius:\s*999px/.test(r), /(min-)?height:\s*44px/.test(r)]).toEqual([r, true, true]);
     }
-    expect(site).toContain('.site .btn:active:not(:disabled) { transform: scale(.96); }');
-    expect(site).toContain('.sheetFoot .btn:active:not(:disabled) { transform: scale(.96); }');
-    expect(ref).toMatch(/\.primary-button:active:not\(:disabled\)[^{]*\{ transform: scale\(\.96\); \}/);
+    // 7 Dec 2026: the press is ONE central rule (see the next test); no per-class scale is left to double it.
+    expect(site).not.toMatch(/\.site \.btn:active:not\(:disabled\) \{ transform: scale/);
     expect(/\.iconBtn, \.site \.iconBtn[^{]*\{[^}]*border-radius: 50% !important/.test(site)).toBe(true);
   });
   it('loads the brand faces through the two font tokens only', () => {
@@ -121,35 +127,81 @@ describe('stylesheet rules', () => {
       expect([f, loose]).toEqual([f, []]);
     }
   });
-  it('checklist tables (developer, 3 Dec 2026): compact, small square answers, 36px send, stacked rows under 600px, nothing under 12px', () => {
+  it('checklists (developer, 7 Dec 2026, supersedes the 3 Dec small-box exception; 8 Dec tick boxes): 44px pill buttons, 44px+ answer boxes, one section at a time, nothing under 12px', () => {
     const css: string = fs.readFileSync(dir + 'ChecklistTable.module.scss', 'utf8');
+    const ref: string = fs.readFileSync(dir + 'Ref.module.scss', 'utf8');
     expect((css.match(/font-size:\s*\d+px/g) || []).filter(d => parseInt(d.replace(/\D/g, ''), 10) < 12)).toEqual([]);
-    expect(/\.send \{[^}]*height: 36px;[^}]*border-radius: 999px/.test(css)).toBe(true);           // pill, smaller than the 44px rule: recorded exception
-    expect(/\.opt \{[^}]*min-height: 32px/.test(css)).toBe(true);
-    expect(/input \{ appearance: none;[^}]*width: 16px; height: 16px/.test(css)).toBe(true);           // small square boxes like the document
-    expect(/@media \(max-width: 600px\) \{[\s\S]*\.table thead \{ display: none; \}[\s\S]*\.opt \{ min-height: 36px/.test(css)).toBe(true);
-    expect(/\.bar \{ position: sticky; top: var\(--bar-h, 0px\);/.test(css)).toBe(true);   // under the portal's sticky top bar
-    expect((css.match(/:hover/g) || []).length).toBe((css.match(/@media \(hover: hover\)/g) || []).length * 2);   // both hovers sit in the one hover block
+    expect(/\.send, \.back \{[^}]*height: 44px;[^}]*border-radius: 999px/.test(css)).toBe(true);   // Back and Next are 44px pills
+    expect(/\.opt \{[^}]*min-height: 44px/.test(css)).toBe(true);
+    expect(/\.face \{[^}]*width: 44px; height: 44px/.test(css)).toBe(true);                         // faces keep 44px targets
+    expect(/\.items \.noteIn \{[^}]*max-width: 480px; margin-left: calc\(32px \+ 8px\);[^}]*height: 36px;[^}]*font-size: 13px; line-height: 20px;/.test(css)).toBe(true);   // 9 Dec 2026: compact notes
+    expect(css).not.toMatch(/appearance: none;[^}]*width: 16px/);                                         // the 3 Dec 16px square boxes are gone
+    expect(css).toMatch(/\.tickCell \{[^}]*width: 56px; min-height: 56px;/);                       // 8 Dec 2026: the answers are YES / NO tick boxes, 44px+ targets (TickAnswer.test.tsx)
+    expect(ref).toMatch(/\.segThumb \{[^}]*transition: transform 240ms cubic-bezier\(\.2, 0, 0, 1\)/);   // other switches: the thumb travels at 240ms
+    expect(/\.meter \{[\s\S]*?transition: transform 240ms \$ease/.test(css)).toBe(true);              // the progress bar scales (transform only)
+    expect(/@keyframes stageInFwd \{ from \{ opacity: 0; transform: translateX\(32px\); \}/.test(css)).toBe(true);
+    expect(css).toMatch(/\.enterFwd \{ animation: stageInFwd 320ms cubic-bezier\(\.05, \.7, \.1, 1\)/);   // section change: 320ms enter curve
+    expect(css).toMatch(/\.leaveFwd \{ animation: stageOutFwd 180ms cubic-bezier\(\.3, 0, \.8, \.15\)/);  // exit curve
+    expect(/\.faces\[data-chosen='1'\] \.face \{ opacity: \.45; \}/.test(css)).toBe(true);           // the others settle to .45
+    expect(/\.face \{[^}]*transform: scale\(\.9\)/.test(css) && /\.face\[aria-pressed='true'\] \{ transform: scale\(1\); opacity: 1; \}/.test(css)).toBe(true);
+    expect(/\.faceRing \{[^}]*transform: translateX\(calc\(var\(--i\) \* 52px\)\); transition: transform 240ms/.test(css)).toBe(true);   // the ring travels by transform
+    expect(/@media \(max-width: 600px\) \{[\s\S]*\.table thead \{ display: none; \}/.test(css)).toBe(true);
+    expect((css.match(/:hover/g) || []).length).toBe((css.match(/@media \(hover: hover\)/g) || []).length * 3);   // all three hovers sit in the one hover block
     const info: string = fs.readFileSync(dir + 'OnboardingInfo.module.scss', 'utf8');
     expect(/@media \(max-width: 600px\)[\s\S]*\.table thead \{ display: none; \}/.test(info)).toBe(true);
   });
-  it('1.17.26 the Flavors logo is in the sidebar and the tablet/phone top bar only (never a page head); white only over the phone Home photo', () => {
+  it('the press animation is one central rule for every tappable: scale .96 over 140ms, touch-action manipulation, off under reduced motion (7 Dec 2026)', () => {
+    const site: string = fs.readFileSync(dir + 'Site.module.scss', 'utf8');
+    expect(site).toMatch(/\$tappable: "button, a\[href\], \[role='button'\], \[role='radio'\], \[role='tab'\], \[role='menuitem'\], \[role='switch'\], \[role='slider'\], summary, label:has\(> input\[type='radio'\]\), label:has\(> input\[type='checkbox'\]\)";/);
+    expect(site).toContain("transition: scale 140ms cubic-bezier(.2, 0, 0, 1); }");
+    expect(site).toMatch(/:active:not\(:disabled\):not\(\[aria-disabled='true'\]\) \{ scale: \.96; animation: pressIn 140ms cubic-bezier\(\.2, 0, 0, 1\); \}/);
+    expect(site).toContain('@keyframes pressIn { from { scale: 1; } to { scale: .96; } }');
+    expect(site).toMatch(/button, a, \[role='button'\], input, select, textarea, summary, \[role='radio'\][^{]*\{ touch-action: manipulation; \}/);
+    // the off-switch: the OS setting and the portal's own [data-motion='reduce']
+    expect(site).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*:where\(#\{\$tappable\}\) \{ transition: none; \}\s*:where\(#\{\$tappable\}\):active:not\(:disabled\):not\(\[aria-disabled='true'\]\) \{ scale: none; animation: none; \}/);
+    expect(site).toContain("[data-motion='reduce'] :where(#{$tappable}):active:not(:disabled):not([aria-disabled='true']) { scale: none; animation: none; }");
+    // no component keeps its own scale-on-press (it would double the central one)
+    for (const { f, css } of sheets) { expect([f, /:active[^{}]*\{[^}]*transform:\s*[^;}]*scale\(\.\d/.test(css)]).toEqual([f, false]); }
+    // iOS needs a touch listener for :active
+    const portal: string = fs.readFileSync(dir + 'AvenuePortal.tsx', 'utf8');
+    expect(portal).toMatch(/addEventListener\('touchstart', noop, \{ passive: true \}\)/);
+  });
+  it('checklist section change keeps the progress header in view (scroll-margin-top on .wrap)', () => {
+    expect(fs.readFileSync(dir + 'ChecklistTable.module.scss', 'utf8')).toMatch(/\.wrap \{ scroll-margin-top:/);
+  });
+  it('sent state: the sent line and the team are spaced by the shared .ciFlow gap (24px), not a one-off margin', () => {
+    const view: string = fs.readFileSync(dir + 'CheckInView.tsx', 'utf8');
+    expect(view).toMatch(/<div className=\{s\.ciFlow\} aria-live="polite" aria-label="Checklist already sent">/);
+    expect(fs.readFileSync(dir + 'Site.module.scss', 'utf8')).toMatch(/\.ciFlow \{ display: flex; flex-direction: column; gap: 24px/);
+  });
+  it('Check-In landing (7 Dec 2026): flat reservation block, spaced segmented control, flat team rows, no table borders', () => {
+    const site: string = fs.readFileSync(dir + 'Site.module.scss', 'utf8');
+    const css: string = fs.readFileSync(dir + 'ChecklistTable.module.scss', 'utf8');
+    const rule = (src: string, sel: string): string => (src.split('\n').filter(l => l.indexOf(sel + ' {') === 0)[0] || '');
+    expect(rule(site, '.ciFlow')).toMatch(/flex-direction: column; gap: 24px/);          // root cause of the touching control: no gap in the flow container
+    const res: string = rule(site, '.ciResRow');
+    expect(res).not.toMatch(/border:\s*[1-9]|border-radius|background:\s*#|box-shadow/);   // no outlined, rounded or tinted box
+    expect(res).toMatch(/border-top: 1px solid #e6ebee/);
+    const team: string = css.slice(css.indexOf('// Checked-In Team'), css.indexOf('// Plain choices'));
+    expect(team).not.toMatch(/border:\s*1px|border-bottom|border-left|border-right|2px solid/);   // hairlines between rows only (border-top), no cell boxes
+    expect(team).toMatch(/\.teamList li \{[^}]*border-top: 1px solid \$line/); // the checklist hairline, #d5dbdf as on 6 Dec (9 Dec 2026)
+    const view: string = fs.readFileSync(dir + 'CheckInView.tsx', 'utf8');
+    expect(view).not.toMatch(/title="Checklist"/);                                         // the h1 is the only heading above Today's Reservation
+  });
+  it('1.17.26 the Flavors logo is in the sidebar and the tablet/phone top bar only (never a page head); 7 Dec 2026: always the coloured logo (the phone capsule is light)', () => {
     const read = (f: string): string => fs.readFileSync(dir + f, 'utf8');
     const tsx: string = read('AvenuePortal.tsx');
     const aside: string = tsx.slice(tsx.indexOf('<aside className={r.sidebar}'), tsx.indexOf('</aside>'));
-    const bar: string = tsx.slice(tsx.indexOf('<header className={wide ? r.topbar : s.topbar}>'), tsx.indexOf('</header>'));
+    const bar: string = tsx.slice(tsx.indexOf('<header className={wide ? `${r.topbar} ${s.deskTools}` : s.topbar}>'), tsx.indexOf('</header>'));
     expect(aside).toMatch(/<FacilityLogo place="side"/);
     expect(bar).toMatch(/<FacilityLogo place="bar" decorative title=/);          // coloured, on the light bar
-    expect(bar).toMatch(/<FacilityLogo place="bar" tone="white" decorative/); // white twin for the photo
+    expect(bar).not.toMatch(/tone="white"/); // 7 Dec 2026: the logo sits in a light glass capsule, so no white twin
     expect(/SiteEyebrow|shellMark|shell-wordmark/.test(tsx + read('RefUi.tsx'))).toBe(false); // 1.17.34: no page-head logo anywhere; the sidebar (wide) or the top bar (tablet, phone) carries the one Flavors logo
     expect(tsx).toMatch(/\{!wide && <button type="button" className=\{s\.brand\}/);
     expect(read('RefUi.tsx')).toMatch(/variant === 'mark' \? brandMarkF : tone === 'white' \? facilityLogoWhite : facilityLogo/);
-    // White is shown only under the phone + hero selector (the bar over the Home photo), never at mid.
     const site: string = read('Site.module.scss');
-    const whiteOn: string[] = site.split('\n').filter(l => /(logoOnDark|\[data-tone='white'\])[^{]*\{[^}]*opacity: 1/.test(l));
-    expect(whiteOn.length).toBe(1);
-    for (const l of whiteOn) { expect(l).toMatch(/^\.site\[data-size='phone'\]\[data-hero='top'\] /); expect(l).not.toMatch(/mid/); }
-    expect(site).toMatch(/^\.facStack > \[data-tone='white'\] \{ opacity: 0; \}/m);
+    expect(site.split('\n').filter(l => /(logoOnDark|\[data-tone='white'\])[^{]*\{[^}]*opacity: 1/.test(l))).toEqual([]);
+    expect(site).not.toMatch(/facStack/);
   });
   it('client feedback 3 Dec 2026: logo with nothing behind it, the next-reservation text can shrink, clash note is not a box', () => {
     const read = (f: string): string => fs.readFileSync(dir + f, 'utf8');
@@ -157,7 +209,6 @@ describe('stylesheet rules', () => {
     expect(rule(read('Media.module.scss'), ".media[data-m='logo']")).toMatch(/aspect-ratio: 1703 \/ 279; border-radius: 0; background: none;/);
     const site = read('Site.module.scss');
     expect(rule(site, '.nextResText {')).toMatch(/min-width: 0;/);
-    expect(rule(site, '.nextRes {')).toMatch(/border-radius: 16px;/);
     expect(rule(site, '.clash {')).not.toMatch(/background|border-radius/);
     expect(rule(site, '.site .heroActs .btn.btnCitrus {')).not.toMatch(/gradient|inset/);
   });
@@ -179,49 +230,48 @@ describe('stylesheet rules', () => {
     // The lightest scrim behind any line of copy is .68: white text on it over a white photo.
     expect((1.05) / (onWhite([15, 23, 28], 0.68) + 0.05)).toBeGreaterThanOrEqual(4.5);
   });
-  it('1.17.27 buttons: the secondary on the photo is solid white with dark text; the secondary elsewhere has a 3:1 teal edge', () => {
+  it('1.17.27 buttons: the secondary on the photo has the 6 Dec colours (white, dark text; developer, 9 Dec 2026) through the glass mixin; the secondary elsewhere has a 3:1 teal edge', () => {
     const site = sheets[0].css;
     const rule = (sel: string): string => (site.split('\n').filter(l => l.indexOf(sel) === 0)[0] || '');
     const onPhoto = rule('.site .heroActs .btn.heroBtn2 {');
-    expect(onPhoto).toMatch(/background: #fff; color: #14262e; border: 1px solid #fff;/);
-    expect(onPhoto).not.toMatch(/none|transparent|rgba/);
+    expect(onPhoto).toMatch(/color: #14262e; border: 1px solid #fff; @include liquid-glass\(#fff, #fff, #fff, false, null, 10px\);/);
+    // #14262e on the solid white stays far above 4.5:1 whatever the photo.
+    const lum = (c: number): number => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    const ink = [0x14, 0x26, 0x2e];
+    expect(1.05 / (0.2126 * lum(ink[0]) + 0.7152 * lum(ink[1]) + 0.0722 * lum(ink[2]) + 0.05)).toBeGreaterThanOrEqual(4.5);
     expect(rule('.site .heroActs .btn.btnCitrus {')).toMatch(/background: #c9a24d !important;.*color: #14262e !important;/);
     expect(rule('.site .btn { min-height')).toMatch(/border: 1px solid #0f4c5c; border-radius: 999px; background: #fff; color: #0f4c5c;/);
     expect(rule("[data-size='phone'] .btn:not(.btnCitrus) {")).toMatch(/background: #fff;/);
   });
-  it('1.17.27 Home: the photo is full width at a normal height (460 / 380 / 320), no scroll cue; title 52/60 (44/52 tablet, 36/44 phone), the client line 18/28 (17/26 phone); stacked buttons on phone', () => {
+  it('1.17.27 Home: the photo is full width at a normal height (460 / 380 / 320), no scroll cue; title 52/60 (44/52 tablet, 24/32 phone since 8 Dec 2026 option B), the client line 20/28 (15/22 phone); stacked buttons on phone', () => {
     const ref = sheets[2].css; const site = sheets[0].css;
     expect(ref).toContain("[data-size='wide'] .hero { min-height: 0; height: 460px; }");
     expect(ref).toContain("[data-size='mid'] .hero { height: 380px; }");
-    expect(ref).toContain("[data-size='phone'] .hero { min-height: 0; height: 320px; }");
+    expect(ref).toContain("[data-size='phone'] .hero { min-height: 0; height: 368px; }"); // 7 Dec 2026: room for the two stacked hero buttons
     expect(ref).not.toMatch(/100svh|--hero-h|hero-cue/);
-    expect(ref).toMatch(/\[data-size='wide'\] \.hero \{[^}]*margin: -32px -35px 0;/); // flush with the sidebar edge and the screen edge
+    expect(ref).toMatch(/\[data-size='wide'\] \.hero \{[^}]*margin: -32px -32px 0 -12px;/); // 9 Dec 2026 (developer): starts right of the floating sidebar, never under it
     expect(ref).toContain('.hero { border-radius: 0 !important; }');
     expect(ref).toContain('.hero .hero-copy h1 { font-size: 52px; line-height: 60px;');
     expect(ref).toContain("[data-size='mid'] .hero .hero-copy h1 { font-size: 44px; line-height: 52px; }");
-    expect(ref).toContain("[data-size='phone'] .hero .hero-copy h1 { font-size: 36px; line-height: 44px;");
-    expect(ref).toContain('.hero .hero-copy p:not(.hero-greet) { font-size: 18px; line-height: 28px; font-weight: 500; color: #fff; max-width: 640px; }');
-    expect(ref).toContain("[data-size='phone'] .hero .hero-copy p:not(.hero-greet) { font-size: 17px; line-height: 26px; max-width: none; }");
-    expect(site).toContain(".site[data-size='phone'] .heroActs { flex-direction: row; flex-wrap: nowrap; gap: 8px; }");
-    expect(site).toMatch(/\.site\[data-size='phone'\] \.heroActs \.btn \{ flex: 1 1 0; min-width: 0; width: auto; min-height: 44px;/);
+    expect(ref).toContain("[data-size='phone'] .hero .hero-copy h1 { font-size: 24px; line-height: 32px;"); // phone Home option B (8 Dec 2026)
+    expect(ref).toContain('.hero .hero-copy p:not(.hero-greet) { font-size: 20px; line-height: 28px; font-weight: 500; color: #fff; max-width: 640px; }');
+    expect(ref).toContain("[data-size='phone'] .hero .hero-copy p:not(.hero-greet) { font-size: 15px; line-height: 22px; max-width: none; }"); // phone Home option B (8 Dec 2026): body 15/22
+    // 7 Dec 2026: each hero label stays on one line (390 and 360): side by side when both fit, else they wrap to full-width rows
+    expect(site).toContain(".site[data-size='phone'] .heroActs { flex-direction: row; flex-wrap: wrap; gap: 8px; }");
+    expect(site).toMatch(/\.site\[data-size='phone'\] \.heroActs \.btn \{ flex: 1 1 auto; min-width: 0; width: auto; min-height: 44px;[^}]*white-space: nowrap; \}/);
   });
-  it('1.17.27 Home below the photo: four client columns split by hairlines (2 x 2 off desktop), two equal columns, seven day tiles, a slim alert row', () => {
+  it('8 Dec 2026 Home below the photo (option B): flat day columns (the four-fact strip removed 9 Dec 2026); the sections are the bento (developer, 8 Dec 2026, supersedes the flat pairs)', () => {
     const site = sheets[0].css;
     const rule = (sel: string): string => (site.split('\n').filter(l => l.indexOf(sel) === 0).pop() || ''); // the last one wins
-    expect(rule('.pillars {')).toMatch(/grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
-    expect(rule('.pillars > li {')).toMatch(/min-width: 0;.*border-left: 1px solid #e6ebee;/);
-    expect(rule('.pillars > li {')).not.toMatch(/background|border-radius|box-shadow/);
-    expect(rule(".site:not([data-size='wide']) .pillars {")).toMatch(/repeat\(2, minmax\(0, 1fr\)\)/);
-    expect(site).toContain(".site[data-size='wide'] .homeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }");
+    expect(site).not.toMatch(/\.homeFacts/); // 9 Dec 2026 (developer): the facts strip is gone, each fact repeated a section
+    expect(site).not.toMatch(/\.homeBlock|\.homePair|\.upList/); // Home bento (8 Dec 2026): no 32px + hairline splits, no pairs
     expect(rule('.weekTiles {')).toMatch(/repeat\(7, minmax\(0, 1fr\)\)/);
-    expect(rule('.site .weekTile {')).toMatch(/border: 1px solid #e6ebee; border-radius: 16px; background: #fff;/);
-    expect(rule(".site[data-size='phone'] .weekTiles {")).toMatch(/overflow-x: auto;/);
-    // Developer, 4 Dec: compact day tiles like the Reservations date strip (84 px tall, 68 px on phone), equal heights; link 8-12 px under the status.
-    expect(rule('.site .weekTile {')).toMatch(/height: 84px; min-height: 0;/);
-    expect(rule('.weekTile b {')).toMatch(/font-size: 22px; line-height: 28px;/);
-    expect(rule('.weekTile small {')).toMatch(/font-size: 12px;/);
-    expect(rule('.weekTile span {')).toMatch(/white-space: nowrap;/);
-    expect(rule(".site[data-size='phone'] .weekTiles {")).toMatch(/grid-auto-columns: 68px;/);
+    expect(rule(".site[data-size='phone'] .weekTiles {")).toMatch(/grid-auto-columns: 80px; overflow-x: auto;/); // 9 Dec 2026: no overlapping state words on phone
+    expect(rule(".site[data-size='phone'] .weekTile span {")).toMatch(/white-space: nowrap;/);
+    expect(rule('.site .weekTile {')).toMatch(/border: 0;[^}]*background: none;/);
+    expect(rule('.weekTile b {')).toMatch(/font-size: 18px; line-height: 24px;/); // type one step down (9 Dec 2026)
+    expect(rule('.weekTile small {')).toMatch(/font-size: 13px; line-height: 20px;/);
+    for (const gone of ['.pillars', '.homeCard', '.homeSecIcon', '.homeSecTitle', '.homeGrid', '.planBar', '.dcReq']) { expect([gone, site.indexOf(gone + ' ') >= 0 || site.indexOf(gone + '{') >= 0]).toEqual([gone, false]); }
     expect(rule('.site .pillarLink {')).toMatch(/margin-top: 0;/);
     expect(rule('.site .attn4 > div {')).toMatch(/min-height: 52px; padding: 4px 4px 4px 12px;/);
     expect(sheets[2].css).toContain('.sidebar .brand-home .facility-logo { width: 192px; max-width: none; }');
@@ -233,9 +283,9 @@ describe('stylesheet rules', () => {
     expect(ui).toMatch(/export function BrandLogo\(props: \{ tone\?: 'color' \| 'white'; variant\?: 'wordmark' \| 'mark'/);
     expect(ui).not.toMatch(/filter:/);
     expect(tsx).toMatch(/\{rail\s*\? <FacilityLogo place="rail" variant="mark"/);
-    // White appears only in the top bar twin (shown over the phone Home photo); every other FacilityLogo or BrandLogo is colour.
+    // 7 Dec 2026: no white twin any more; every FacilityLogo or BrandLogo here is colour.
     const whites: string[] = (tsx + read('CalendarView.tsx') + read('BookFlow.tsx') + read('NoticesView.tsx') + ui).match(/tone="white"/g) || [];
-    expect(whites.length).toBe(1); // the footer's white wordmark is in SiteFooter.tsx (its own test)
+    expect(whites.length).toBe(0); // the footer's white wordmark is in SiteFooter.tsx (its own test)
     const ref: string = sheets[2].css;
     expect(ref).toMatch(/\.facility-logo\[data-place='rail'\] \{ width: 40px;/);
     expect(ref).toMatch(/\[data-size='phone'\] \.facility-logo\[data-place='bar'\] \{ width: (1[5-9]\d|[2-9]\d\d)px; \}/);
@@ -265,16 +315,20 @@ describe('stylesheet rules', () => {
     expect(site.split('\n').filter(l => /^\.(site )?\.?oc/.test(l)).join('\n')).not.toMatch(/position: absolute/);
     expect(rule('.ocList > li {')).toMatch(/grid-template-columns: 12px minmax\(0, 1fr\) auto;/);
   });
-  it('1.17.27 Home filled out: resource tiles in style A (radius 16, 200 / 180 px, three equal columns, a sideways strip on phone), hairline rows, no boxes', () => {
+  it('1.17.27 Home filled out: resource tiles in style A (Option A rail, 9 Dec 2026; on phone a 280 x 200 swipe row), hairline rows, no boxes', () => {
     const site = sheets[0].css;
     const rule = (sel: string): string => (site.split('\n').filter(l => l.indexOf(sel) === 0).pop() || '');
-    expect(rule('.spaceTiles {')).toMatch(/grid-template-columns: repeat\(3, minmax\(0, 1fr\)\);/);
-    expect(rule('.site .spaceTile {')).toMatch(/height: 200px;.*border-radius: 16px; overflow: hidden;/);
-    expect(rule(".site[data-size='phone'] .spaceTile {")).toMatch(/height: 180px;/);
-    expect(rule(".site[data-size='phone'] .spaceTiles {")).toMatch(/grid-auto-flow: column;.*overflow-x: auto;/);
+    // Option A (developer, 9 Dec 2026): a snapping photo rail, tiles 360px wide (320 tablet), 240px high (200 tablet and phone), radius 12
+    expect(rule('.spaceTiles {')).toMatch(/display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory;.*scrollbar-width: none;/);
+    expect(rule('.spaceTiles > li {')).toMatch(/flex: 0 0 360px;.*scroll-snap-align: start;/);
+    expect(rule('.site .spaceTile {')).toMatch(/height: 240px;.*border-radius: 12px; overflow: hidden;/);
+    expect(rule(".site[data-size='mid'] .spaceTile {")).toMatch(/height: 200px;/);
+    expect(rule(".site[data-size='phone'] .spaceTile {")).toMatch(/height: 200px;/);
+    expect(rule(".site[data-size='phone'] .spaceTiles {")).toMatch(/grid-auto-flow: column; grid-auto-columns: 280px; overflow-x: auto; scroll-snap-type: x mandatory;.*scrollbar-width: none;/);
     expect(rule('.spaceTag {')).toMatch(/align-self: end; justify-self: end;/);
     expect(rule('.spaceFade {')).toMatch(/linear-gradient\(0deg/);
-    expect(rule('.homeRows > li {')).toMatch(/grid-template-columns: minmax\(0, 1fr\) auto;.*border-bottom: 1px solid #e6ebee;/);
+    expect(rule('.homeRows > li {')).toMatch(/grid-template-columns: minmax\(0, 1fr\) auto;/);
+    expect(rule('.homeRows > li + li {')).toMatch(/border-top: 1px solid #e6ebee;/);
     expect(rule('.homeRowText {')).toMatch(/min-width: 0;/);
     const homeRules: string = site.split('\n').filter(l => /^\.(site )?\.?(space|homeRow|planB|planF|upList|nextResRow)/.test(l)).join('\n');
     expect(homeRules).not.toMatch(/position: absolute|box-shadow/);
@@ -295,12 +349,17 @@ describe('stylesheet rules', () => {
     expect(site).toMatch(/\n\.linkMore \{ display: none; \}/);
     expect(site).toMatch(/\n {2}\.linkMore \{ display: block; flex: none;[^}]*white-space: nowrap;/);
   });
-  it('1.17.29 one date picker at every size: Book uses the straight DateStrip on phone too, never the curved wheel', () => {
+  it('8 Dec 2026 (locked): Make a Reservation uses DateArc on a phone (the locked wheel) and the straight DateStrip on tablet and desktop', () => {
     const book: string = fs.readFileSync(dir + 'BookFlow.tsx', 'utf8');
-    expect(book).not.toMatch(/<DateArc\b/);
-    // Part 2 (5 Dec 2026): the form's own month row (month arrows, calendar) is the strip's head at every size.
+    expect(book).toMatch(/size === 'phone'\s*\? <div className=\{s\.bkDateCard\}><DateArc /);
+    // Part 2 (5 Dec 2026): the form's own month row (month arrows, calendar) is the strip's head.
     expect(book).toMatch(/<DateStrip [^\n]*hideHead \/>/);   // [^\n]: the props hold arrow functions, so [^>] would stop early
     expect(sheets[0].css).toMatch(/\[data-size='phone'\] \.bkSide \.bkDateHead \.bkLabel \{ margin: 0; \}/);
+  });
+  it('8 Dec 2026 (developer): the Make a Reservation headings (Date, Requested Time) draw no dashed rule after them', () => {
+    const site: string = fs.readFileSync(dir + 'Site.module.scss', 'utf8');
+    const label: string = (site.match(/\n\.bkLabel \{[^}]*\}/) || [''])[0];
+    expect(label).not.toMatch(/dashed|::after/);
   });
   it('1.17.34 footer: one Avenue logo in the brand column, no Flavors logo, nothing Avenue in the bottom row, no More links pill, every link a known tab, no "booking"', () => {
     const foot: string = fs.readFileSync(dir + 'SiteFooter.tsx', 'utf8');
@@ -329,5 +388,174 @@ describe('stylesheet rules', () => {
     expect(rule(".site .avFoot .avFootLink {")).toMatch(/font-size: 15px; line-height: 24px;/);
     expect(rule(".site .siteFooter.avFoot {")).toMatch(/margin: auto 0 0;/); // sits at the bottom of short pages
     expect(rule(".site[data-size='phone'] .siteFooter.avFoot {")).toMatch(/var\(--tab-h\) \+ 16px \+ env\(safe-area-inset-bottom/);
+  });
+});
+
+describe('7 Dec 2026 shell (developer): glass on the control layer only, five phone tabs, visible titles, segmented reservation type', () => {
+  const read = (f: string): string => fs.readFileSync(dir + f, 'utf8');
+  const scss: { f: string; css: string }[] = fs.readdirSync(dir).filter((f: string) => /\.scss$/.test(f)).map((f: string) => ({ f, css: unlocked(read(f)) }));
+  it('blurs only through the liquid-glass mixin', () => {
+    for (const { f, css } of scss) {
+      if (f !== '_glass.scss') { expect([f, /backdrop-filter:\s*blur/.test(css)]).toEqual([f, false]); }
+    }
+  });
+  it('puts liquid-glass only on the named control-layer surfaces', () => {
+    const allowed = [/\.app-shell \.sidebar\b/, /\.app-shell \.topbar \.icon-button/, /\.topbar \.brand \{/, /\.topbar \.bell, /, /\.tabCap \{/, /\.bfBar\.bk7Bar/, /\.rsThumb \{/,
+      /^\.sheet \{/, /^\.toast \{/, /^\.bellMenu \{/, /^\.moreSheet \{/, /\.heroBtn2 \{/, /^\.spaceTag \{/, /^\.site\[data-size='phone'\] \.heroActs \.btn\.heroBtn2 \{/,
+    ]; // Option A (developer, 9 Dec 2026): no glass on the Upcoming surface any more
+    const uses: string[] = [];
+    for (const { f, css } of scss) {
+      if (f === '_glass.scss') { continue; }
+      css.split('\n').filter(l => /@include liquid-glass/.test(l)).forEach(l => uses.push(l));
+    }
+    expect(uses.length).toBe(allowed.length);
+    for (const l of uses) { expect([l.slice(0, 90), allowed.some(a => a.test(l))]).toEqual([l.slice(0, 90), true]); }
+  });
+  it('keeps the blur behind both gates, with literal values (no var() in backdrop-filter)', () => {
+    const g: string = read('_glass.scss');
+    const body: string = g.slice(g.indexOf('@mixin liquid-glass'), g.indexOf('@mixin glass-surface'));
+    const sup: number = body.indexOf('@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))');
+    const pref: number = body.indexOf('@media (prefers-reduced-transparency: no-preference)');
+    const blur: number = body.indexOf('backdrop-filter: blur($blur)');
+    expect(sup).toBeGreaterThan(0);
+    expect(pref).toBeGreaterThan(sup);
+    expect(blur).toBeGreaterThan(pref);
+    expect(body.slice(0, sup)).toMatch(/backdrop-filter: none/); // solid first
+    for (const l of g.split('\n').filter(x => /backdrop-filter:/.test(x))) { expect(l).not.toMatch(/var\(/); }
+  });
+  it('phone tab bar: five tabs in order (Home, Reservations, My Reservations, Calendar, More); Notices is not one', () => {
+    const tsx: string = read('AvenuePortal.tsx');
+    expect(tsx).toContain("const PHONE: TabKey[] = ['home', 'book', 'bookings', 'calendar'];");
+    const cap: string = tsx.slice(tsx.indexOf('<nav className={s.tabCap}'), tsx.indexOf('</nav>', tsx.indexOf('<nav className={s.tabCap}')));
+    expect((cap.match(/className=\{`\$\{s\.capTab\}/g) || []).length).toBe(2); // the four mapped tabs + More
+    expect(cap).toMatch(/<span>More<\/span>/);
+  });
+  it('inner pages show a visible h1 title', () => {
+    const ui: string = read('RefUi.tsx');
+    const head: string = ui.slice(ui.indexOf('export function PageHead'), ui.indexOf('\n}\n', ui.indexOf('export function PageHead')));
+    expect(head).toContain('<h1><Words text={props.title} /></h1>'); // 9 Dec 2026: the words rise out of a mask (plain text without motion)
+    expect(read('MyBookings.tsx')).toContain('<h1 className={s.pageTitle}>My Reservations</h1>');
+    expect(read('Ref.module.scss')).toMatch(/^\.greeting-row h1, \[data-size='phone'\] \.greeting-row h1 \{ font-family: var\(--av-heading-font\); font-size: 32px !important; line-height: 40px;/m); // type one step down (9 Dec 2026)
+  });
+  it('Reservations: one segmented control (radiogroup with a travelling thumb) replaces the type tiles', () => {
+    const tsx: string = read('BookFlow.tsx');
+    const ui: string = read('RefUi.tsx');
+    expect(tsx).toMatch(/<Segmented<ReservationKind> radio label="Reservation type"/); // 7 Dec 2026 (all pages): the shared control
+    expect(ui).toMatch(/role=\{props\.radio \? 'radiogroup' : 'group'\}/);
+    expect(ui).toMatch(/role=\{props\.radio \? 'radio' : undefined\}/);
+    expect(ui).toMatch(/r\.segThumb/);
+    expect(/modeCard|bkModes|modeRow|KIND_ICON/.test(tsx + read('Site.module.scss'))).toBe(false);
+    expect(read('Ref.module.scss')).toMatch(/\.segThumb \{[^}]*transition: transform 240ms/);
+  });
+
+  it('7 Dec 2026 (phone screenshot): the shared pill never breaks a label mid-word, and My Reservations controls stack below 600px', () => {
+    const site = read('Site.module.scss');
+    expect(site).toMatch(/\n\.btn \{ min-height: 44px; border-radius: 999px;[^}]*white-space: nowrap; \}/);
+    expect(site).toContain('@media (max-width: 599px) { .mb .headRow .row > * { flex: 1 1 100%; min-width: 0; } .mb .headRow .row > .btn { justify-content: center; } }');
+  });
+});
+
+describe('Phone Home (developer, 8 Dec 2026, option B)', () => {
+  const read = (f: string): string => fs.readFileSync(dir + f, 'utf8');
+  const site: string = read('Site.module.scss');
+  const rule = (sel: string): string => (site.split('\n').filter(l => l.indexOf(sel) === 0).pop() || '');
+  it('type one step down on phone Home: title 24/32, section 18/24, body 15/22, key figure 22/28 (the gaps are the bento\'s 24px since 8 Dec 2026)', () => {
+    expect(read('Ref.module.scss')).toContain("[data-size='phone'] .hero .hero-copy h1 { font-size: 24px; line-height: 32px;");
+    expect(rule(".site[data-size='phone'] .h4 .homeSecHead {")).toMatch(/font-size: 18px !important; line-height: 24px !important;/);
+    expect(rule(".site[data-size='phone'] .h4 .nextResText p,")).toMatch(/\.homeRowText b,.*\.homeEmpty \{ font-size: 15px; line-height: 22px; \}/);
+    expect(rule(".site[data-size='phone'] .h4 .planName,")).toMatch(/\.planFigs dd,.*\{ font-size: 20px; line-height: 28px; \}/); // type one step down (9 Dec 2026)
+    // tablet and desktop keep 20/28
+    expect(rule('.homeSecHead {')).toMatch(/font-size: 18px; line-height: 24px;/); // type one step down (9 Dec 2026)
+  });
+  it('the next reservation: the time is the 22/28 key figure, Starts in a 13/20 status word, Entry opens behind a 44px (i) in the Sheet', () => {
+    expect(rule(".site[data-size='phone'] .h4 .nextResText .nextResTime {")).toMatch(/font-family: var\(--av-heading-font\); font-size: 20px; line-height: 28px;/); // type one step down (9 Dec 2026)
+    expect(rule(".site[data-size='phone'] .h4 .nextResText .nextResSoon {")).toMatch(/font-size: 13px; line-height: 20px;/);
+    expect(rule('.site .nextResInfo {')).toMatch(/width: 44px; height: 44px;.*border-radius: 50%; background: none;/);
+    const tsx: string = read('HomeView.tsx');
+    expect(tsx).toMatch(/aria-label="Entry details"/);
+    expect(tsx).toMatch(/<Sheet title=\{label\} peek onClose=\{\(\) => setEntryOpen\(false\)\}><p className=\{s\.nextResEntry\}[^>]*>\{l\.entry\}<\/p><\/Sheet>/);
+  });
+  it('the next reservation (Option A, 9 Dec 2026: the one surface on Home); the time is the 28/36 key figure, the countdown a 13/20 status word', () => {
+    expect(site).not.toMatch(/^\.upCard \{/m); // This Week and the three columns sit on the page
+    expect(rule('.nextResRow.nextResTop {')).toMatch(/grid-template-columns: minmax\(0, 1fr\) auto; grid-template-areas: 'label info' 'text side';/);
+    expect(rule(".site[data-size='phone'] .nextResRow.nextResTop {")).toMatch(/grid-template-areas: 'label info' 'text text' 'side side';/);
+    expect(rule('.nextResText .nextResTime {')).toMatch(/font-family: var\(--av-heading-font\); font-size: 24px; line-height: 32px; font-weight: 600; color: #14262e;/); // type one step down (9 Dec 2026)
+    expect(rule('.nextResText .nextResSoon {')).toMatch(/font-size: 13px; line-height: 20px; font-weight: 600; color: #0f4c5c;/);
+    expect(rule('.nextResText .upRowTime {')).toMatch(/font-size: 16px; line-height: 24px; font-weight: 600;/);
+    expect(rule('.nextResText .upRowMeta {')).toMatch(/font-size: 13px; line-height: 20px; color: #5b6370;/);
+    const tsx: string = read('HomeView.tsx');
+    expect(tsx).toMatch(/\{entryOpen && <Sheet/); // Entry opens behind (i) on every width
+    expect(tsx).not.toMatch(/props\.phone/);
+  });
+  it('Facility Resources on phone: a 280 x 200 swipe row, faded trailing edge by an overlay (no mask over the glass tags), no scrollbar', () => {
+    expect(rule(".site[data-size='phone'] .spaceTiles {")).toMatch(/grid-auto-columns: 280px;.*scroll-snap-type: x mandatory;.*scrollbar-width: none;/);
+    expect(rule(".site[data-size='phone'] .spaceTiles::-webkit-scrollbar {")).toMatch(/display: none;/);
+    expect(rule(".site[data-size='phone'] .spaceTile {")).toMatch(/height: 200px;/);
+    expect(rule(".site[data-size='phone'] .h4 .homeSpaces::after {")).toMatch(/linear-gradient\(90deg, rgba\(244, 245, 247, 0\), #f4f5f7\)/);
+    expect(site.split('\n').filter(l => /spaceTiles/.test(l) && /mask/.test(l))).toEqual([]);
+  });
+  it('the phone glass is the deeper variant, still through the mixin (solid first, blur behind both gates)', () => {
+    for (const sel of [".site.site[data-size='phone'] .topbar .brand {", ".site.site[data-size='phone'] .topbar .bell,", ".site[data-size='phone'] .tabCap {"]) {
+      expect([sel, /@include liquid-glass\(rgba\(250, 250, 247, \.78\), #fafaf7, rgba\(255, 255, 255, \.55\), true, null, 28px, true\)/.test(rule(sel))]).toEqual([sel, true]); // the 6 Dec phone bar tint
+    }
+    expect(rule(".site[data-size='phone'] .heroActs .btn.heroBtn2 {")).toMatch(/@include liquid-glass\(.*, 14px, true\);/);
+    expect(rule('.capOn {')).toMatch(/background: #0f4c5c; color: #fff;/); // the 6 Dec open tab: ink with white (developer, 9 Dec 2026)
+    const g: string = read('_glass.scss');
+    expect(g).toMatch(/\$deep: false\)/);
+    expect(g).toMatch(/@if \$deep \{ \$sat: 200%; \}/);
+  });
+});
+
+describe('Home bento and Documents status first (developer, 8 Dec 2026): three levels, Option A surfaces', () => {
+  const site: string = unlocked(fs.readFileSync(dir + 'Site.module.scss', 'utf8'));
+  const rule = (sel: string): string => (site.split('\n').filter(l => l.indexOf(sel) === 0).pop() || '');
+  it('Home Option A (developer, 9 Dec 2026): flat sections split by 32px and one hairline; Upcoming 7 + 5 on desktop; three flat columns split by vertical hairlines', () => {
+    expect(rule('.homeA {')).toMatch(/display: grid; grid-template-columns: minmax\(0, 1fr\); gap: 32px;/);
+    expect(rule('.homeA > * + * {')).toMatch(/border-top: 1px solid #e6ebee; padding-top: 32px;/);
+    expect(rule(".site[data-size='wide'] .rowA {")).toMatch(/grid-template-columns: minmax\(0, 7fr\) minmax\(0, 5fr\);/);
+    expect(rule('.rowA {')).toMatch(/align-items: start;/); // each its own height, nothing stretched
+    expect(rule(".site[data-size='wide'] .threeA[data-n='3'] {")).toMatch(/repeat\(3, minmax\(0, 1fr\)\)/);
+    expect(rule(".site[data-size='wide'] .threeA > .homeSec + .homeSec {")).toMatch(/border-left: 1px solid #e6ebee;/);
+    expect(rule('.laterA > .nextResRow {')).toMatch(/border-top: 1px solid #e6ebee;/);
+    expect(rule('.wkInd {')).toMatch(/transition: transform 240ms/);
+    expect(rule('.wkOut p[data-swap] {')).toMatch(/opacity: 0;/);
+    expect(site).not.toMatch(/^\.(bento|bentoRow|span4|span8|homePanel|upCard) \{/m);
+  });
+  it('the three levels in the 6 Dec colours (developer, 9 Dec 2026): L1 and L3 white with dark text, the View Reservation white with the ink edge; L2 white; no border', () => {
+    expect(rule('.upInk {')).toMatch(/padding: 24px; @include kf\.l1;/);
+    expect(rule('.site .upInk .btn.btnCitrus {')).toMatch(/background: #fff !important; border-color: #0f4c5c !important; color: #0f4c5c !important;/);
+    expect(rule('.dcBand {')).toMatch(/padding: 24px 32px; @include kf\.l1; \}/);
+    expect(rule('.dcFig {')).toMatch(/font-size: 36px; line-height: 44px;/); // type one step down (9 Dec 2026)
+    expect(rule(".site[data-size='phone'] .dcFig {")).toMatch(/font-size: 28px; line-height: 36px;/);
+    expect(rule('.site .dcBand .btn.btnCitrus {')).toMatch(/background: #0f4c5c !important; border-color: #0f4c5c !important; color: #fff !important;/);
+    expect(site).not.toMatch(/#d6e4e7|#9fe0bf|#f2c66d|#eaeef0/); // no text colours for an ink surface, no L3 tint
+    expect(rule('.dcSec {')).toMatch(/padding: 24px; @include kf\.l2; \}/);
+    expect(rule('.dcName b {')).toMatch(/font-size: 15px; line-height: 22px; font-weight: 600;/);
+    expect(rule('.dcName small {')).toMatch(/font-size: 13px; line-height: 20px; color: #5b6370;/);
+  });
+});
+
+describe('Upcoming Reservations glass and later-row divider (developer, 8 Dec 2026)', () => {
+  const site: string = sheets[0].css;
+  const line = (start: string): string => site.split('\n').filter(l => l.indexOf(start) === 0)[0] || '';
+  it('Option A (developer, 9 Dec 2026): the next reservation is a plain white surface, no glass', () => {
+    expect(site).not.toMatch(/\.upInk[^{\n]*\{[^}\n]*liquid-glass/);
+  });
+  it('no colour field behind the pair (developer, 9 Dec 2026: colours as on 6 Dec)', () => {
+    expect(site).not.toMatch(/\.bentoRow::before/);
+  });
+  it('later rows are plain rows split by the hairline, none above the first (Option A, 9 Dec 2026)', () => {
+    expect(line('.laterA > .nextResRow {')).toMatch(/padding: 12px 0; border-top: 1px solid #e6ebee;/);
+    expect(line('.laterA > .nextResRow:first-child {')).toMatch(/padding-top: 0; border-top: 0;/);
+  });
+  it('phone Home photo starts at the very top: its pull-up matches the 24px page padding plus the 53px bar (9 Dec 2026, white line fix)', () => {
+    const ref: string = fs.readFileSync(dir + 'Ref.module.scss', 'utf8');
+    expect(ref).toMatch(/\[data-size='phone'\] \.hero \{[^}]*margin: calc\(-24px - 53px\)/);
+  });
+  it('9 Dec 2026: Storage and Events form fields are compact (720px form, 44px fields, 15/24 text)', () => {
+    const site: string = fs.readFileSync(dir + 'Site.module.scss', 'utf8');
+    expect(site).toMatch(/\.site \.nmForm \{ max-width: 720px; \}/);
+    expect(site).toMatch(/\.site \.nmForm select \{ min-height: 44px; padding: 8px 48px 8px 12px; font-size: 15px; line-height: 24px; \}/);
+    expect(site).toMatch(/\.site \.nmForm textarea \{ min-height: 72px;/);
   });
 });

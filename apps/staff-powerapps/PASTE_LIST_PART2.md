@@ -8,10 +8,10 @@ Source: `python3 gen.py` then `python3 check.py` (OK: 4687 controls in 30 files)
 |---|---|---|---|---|---|
 | 1 | more.pa.yaml | Screen12 | sc_zmor | Title Case headings, tabs and buttons | 581a33149e88 |
 | 2 | requests.pa.yaml | Screen1 | sc_rq | Type line on each row (row height 80 to 96) and a Type fact in the detail; Approve Additional Hours row stacks below 360 px (rowcol) | 5c0e3740956c |
-| 3 | approved.pa.yaml | Screen2 | sc_ap | Type line on each row (80 to 96), Type fact in the detail | adf2fe6e52a9 |
+| 3 | approved.pa.yaml | Screen2 | sc_ap | Type line on each row (80 to 96), Type fact in the detail ; conflict note now says \"Additional Hours\" (P2-006, 7 Dec) | ec502a3b60c0 |
 | 4 | dashboard.pa.yaml | Screen3 | sc_d | Tile and Needs Attention captions in Title Case | 7d5b67ce24d8 |
 | 5 | compliance.pa.yaml | Screen4 | sc_zc | Title Case headings, tabs and buttons | 03d3d70ab217 |
-| 6 | checkins.pa.yaml | Screen5 | sc_zk | "Photos N" on each check-in row (reads AvenueCheckIns.PhotoCount) | 8b9d1f9f5191 |
+| 6 | checkins.pa.yaml | Screen5 | sc_zk | "Photos N" on each check-in row (reads AvenueCheckIns.PhotoCount); Overnight Storage Declaration answer on each Check-Out row and a "Declared Overnight Storage" toggle (check-outs of the last 24 h that declared storage) (P2-175, 7 Dec) | 277d0b75567c |
 | 7 | notices.pa.yaml | Screen6 | sc_zn | Title Case headings, tabs and buttons | 82232fe76743 |
 | 8 | checklist.pa.yaml | Screen7 | sc_zq | Title Case (was KEEP in the checkpoint) | 1fc0ffd3350b |
 | 9 | members.pa.yaml | Screen8 | sc_zm | Title Case headings, tabs and buttons | bd6a5cbd9a3d |
@@ -39,8 +39,8 @@ Source: `python3 gen.py` then `python3 check.py` (OK: 4687 controls in 30 files)
 
 ## Risks
 - New columns are referenced directly (Power Fx has no tolerant read of a missing column: an unknown column is a compile error in the formula, not a runtime blank). They are: `AvenueBookings.ReservationType` (requests, approved, schedule), `AvenueStorageCases.RentalPeriod/Portion/ReservationRequestId` (storage), `AvenueCheckIns.PhotoCount` (checkins). Apply the schema, then in Studio refresh each data source (Data > the source > Refresh, or remove and re-add) before pasting. Values are blank-safe (`IsBlank`/`Coalesce`) once the column exists.
-- `PhotoCount` is only defined on `AvenueCheckInSubmissions` (intake, own items) in `schema/lists.v2.json`; the staff app reads `AvenueCheckIns`, which has no `PhotoCount`. Either add it to `AvenueCheckIns` and have the check-in flow copy it, or the Check-Ins screen cannot show Photos (pasting without it breaks the screen).
+- `PhotoCount` exists on both `AvenueCheckInSubmissions` (intake) and `AvenueCheckIns` (authoritative; REST check 7 Dec 2026 returned a value), so the Check-Ins screen compiles. `AvenueCheckIns.OvernightStorage` and `.StorageDeclared` do NOT exist: `checkins.pa.yaml` reads the overnight-storage declaration from the `Answers` JSON instead. Pasted 7 Dec 2026 into Avenue Staff Console (Staging): `checkins` (277d0b75567c, Screen5) and `approved` (ec502a3b60c0, Screen2); saved, then PUBLISHED 7 Dec 2026 at 22:51 (device time) as Avenue Automations, staging copy only (client app 05e28a9d untouched); App checker showed no formula errors (488 delegation warnings); Studio Play showed Approved and Check-ins with data and no error banner. The other files in this list are not yet pasted.
 - The storage screen still shows the old sheet prices note ("half-door fridge ... $250 per door ..."); the new rates (Part 2 section 2.6) are not applied because the amount is typed by staff.
-- Two stored/visible conflict messages still say "extra time" (approved, extension conflict note); left unchanged because they are written into data.
+- The two stored conflict messages (approved, extension conflict note) now say "Additional Hours" (5 Dec Part 2, P2-006).
 - Row heights grew on Requests (80 to 96), Approved (80 to 96) and Schedule day rows (104 to 120); check at 1366, 1024, 768, 390.
 - Title Case is applied by the generator to literal headings, tab labels and button text. Status chips, hints, field captions without bold, sentences and formula strings are unchanged.

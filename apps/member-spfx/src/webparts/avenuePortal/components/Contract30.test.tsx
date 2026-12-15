@@ -51,7 +51,7 @@ describe('join with PaymentsRequired OFF', () => {
     await act(async () => { root.render(<JoinView source={src} today="2026-11-21" paymentsRequired={false} navigate={u => went.push(u)} pollMs={5} onJoined={() => { joined += 1; }} />); });
     await wait();
     expect(host.textContent).toContain('Step 1 of 3');
-    expect(host.querySelector('details summary')?.textContent).toBe('How joining works, fees and storage rates');   // 3 Dec onboarding document
+    expect(host.querySelector('details summary')?.textContent).toBe('How Joining Works, Fees and Storage Rates');   // 3 Dec onboarding document
     expect(host.querySelector('details')?.textContent).toContain('Annual Membership Admin & Technology Fee');
     await click(/^Emerging-10/); await click(/^Next$/);
     const inputs = host.querySelectorAll('input');
@@ -61,7 +61,7 @@ describe('join with PaymentsRequired OFF', () => {
     expect(host.textContent).toContain('No payment is needed right now.');
     expect(host.textContent).toContain('Annual Admin & Technology Fee $500, by a separate link from Flavors (not in this payment)');
     expect(host.textContent).not.toMatch(/Stripe|payment day|Card, Apple/i);
-    await click(/^Send my request$/); await wait(60);
+    await click(/^Send My Request$/); await wait(60);
     expect(sent).toHaveLength(1);
     expect(sent[0][0]).toBe('Join');
     expect(sent[0][1]).toMatchObject({ planId: 'emerging-10', businessName: 'Sweet Maple', paymentsRequired: false });
@@ -69,7 +69,7 @@ describe('join with PaymentsRequired OFF', () => {
     expect(sent[0][1]).not.toHaveProperty('collectionDay');
     expect(host.textContent).not.toContain('Refresh this page');
     expect(went).toEqual([]);
-    await click(/^Continue to onboarding$/);
+    await click(/^Continue to Onboarding$/);
     expect(joined).toBe(1);
   });
   it('shows a refusal and does not continue', async () => {
@@ -79,9 +79,9 @@ describe('join with PaymentsRequired OFF', () => {
     await click(/^Emerging-10/); await click(/^Next$/);
     const inputs = host.querySelectorAll('input');
     await type(inputs[0] as HTMLInputElement, 'Sweet Maple'); await type(inputs[1] as HTMLInputElement, 'Ana Ruiz'); await type(inputs[2] as HTMLInputElement, '301 555 0100');
-    await click(/^Next$/); await click(/^Send my request$/); await wait(60);
+    await click(/^Next$/); await click(/^Send My Request$/); await wait(60);
     expect(host.textContent).toContain('Refused: an application is already open.');
-    expect(btn(/Continue to onboarding/)).toBeUndefined();
+    expect(btn(/Continue to Onboarding/)).toBeUndefined();
   });
   const fill = async (): Promise<void> => {
     await wait();
@@ -90,32 +90,39 @@ describe('join with PaymentsRequired OFF', () => {
     await type(inputs[0] as HTMLInputElement, 'Sweet Maple'); await type(inputs[1] as HTMLInputElement, 'Ana Ruiz'); await type(inputs[2] as HTMLInputElement, '301 555 0100');
     await click(/^Next$/);
   };
+  it('audit 8 Dec 2026: when every status read fails, the wait ends with a line instead of staying busy', async () => {
+    const { src } = source('');
+    (src as unknown as { listMyHostRequests: () => Promise<never> }).listMyHostRequests = async () => { throw new Error('HTTP 500'); };
+    await act(async () => { root.render(<JoinView source={src} today="2026-11-21" paymentsRequired={false} pollMs={1} />); });
+    await fill(); await click(/^Send My Request$/); await wait(1500);
+    expect(host.textContent).toContain('Your request is still being processed.');
+  });
   it('"Try again" is retryable, never success, and Retry sends a NEW request id', async () => {
     const { src, sent, ids } = source(n => (n < 2 ? 'Try again in a minute: the payment settings could not be read, so nothing was created and nothing was charged.' : 'Payment not required: nothing was charged.'));
     await act(async () => { root.render(<JoinView source={src} today="2026-11-21" paymentsRequired={false} pollMs={5} />); });
-    await fill(); await click(/^Send my request$/); await wait(60);
+    await fill(); await click(/^Send My Request$/); await wait(60);
     expect(host.textContent).toContain('Please try again in a minute.');
-    expect(btn(/Continue to onboarding/)).toBeUndefined();
+    expect(btn(/Continue to Onboarding/)).toBeUndefined();
     await click(/^Retry$/); await wait(60);
     expect(sent).toHaveLength(2);
     expect(ids[0]).not.toBe(ids[1]);
-    expect(btn(/Continue to onboarding/)).toBeTruthy();
+    expect(btn(/Continue to Onboarding/)).toBeTruthy();
   });
   it('billing off while payment required: calm "paused" message and no retry', async () => {
     const { src } = source('Refused: payment is required but Stripe billing is switched off by Flavors staff. Nothing was created.');
     await act(async () => { root.render(<JoinView source={src} today="2026-11-21" paymentsRequired={false} pollMs={5} />); });
-    await fill(); await click(/^Send my request$/); await wait(60);
+    await fill(); await click(/^Send My Request$/); await wait(60);
     expect(host.textContent).toContain('Joining is paused. Please contact Flavors.');
-    expect(btn(/^Send my request$/).disabled).toBe(true);
+    expect(btn(/^Send My Request$/).disabled).toBe(true);
   });
   it('stale switch: host says payment day is needed -> payment steps appear and settings are re-read', async () => {
     const { src } = source('Refused: Payment day must be the 1st to the 15th. Choose bank account or card.');
     let reread = 0;
     await act(async () => { root.render(<JoinView source={src} today="2026-11-21" paymentsRequired={false} pollMs={5} onStaleSwitch={() => { reread += 1; }} />); });
-    await fill(); await click(/^Send my request$/); await wait(60);
+    await fill(); await click(/^Send My Request$/); await wait(60);
     expect(reread).toBe(1);
     expect(host.textContent).toContain('Step 3 of 4');
-    expect(host.textContent).toContain('Which day of the month should we collect?');
+    expect(host.textContent).toContain('Which Day of the Month Should We Collect?');
   });
   it('payload keeps the payment fields when payment is required', () => {
     const p = toJoinPayload({ planId: 'x', businessName: 'B', contactName: 'C', phone: '1', teamSize: 1, collectionDay: 5, payMethod: 'Bank' });
@@ -142,8 +149,8 @@ describe('join waits and opens the account by itself (1.17.1)', () => {
     const inputs = host.querySelectorAll('input');
     await type(inputs[0] as HTMLInputElement, 'Sweet Maple'); await type(inputs[1] as HTMLInputElement, 'Ana Ruiz'); await type(inputs[2] as HTMLInputElement, '301 555 0100');
     await click(/^Next$/); await click(/^Next$/);
-    await click(/^Bank account/);
-    await click(/^Continue to secure payment$/); await wait(60);
+    await click(/^Bank Account/);
+    await click(/^Continue to Secure Payment$/); await wait(60);
     expect(host.textContent).toContain('Opening your account');
     expect(host.textContent).not.toContain('Refresh this page');
     expect(went).toEqual([]);
@@ -165,7 +172,7 @@ describe('billing with StripeBillingOn OFF', () => {
     await wait();
     expect(host.textContent).toContain('Online payments are switched off. Flavors will bill you directly.');
     expect(host.textContent).toContain('Charges This Month');
-    expect(host.textContent).not.toMatch(/Manage payment method|Pay invoice|Payment overdue|Test mode/);
+    expect(host.textContent).not.toMatch(/Manage payment method|Pay Invoice|Payment overdue|Test mode/);
     expect(btn(/^Pay$/)).toBeUndefined();
     expect(calls).toEqual([]);
   });

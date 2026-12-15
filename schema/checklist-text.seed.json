@@ -1,0 +1,321 @@
+{
+  "list": "AvenueChecklistQuestions",
+  "note": "Document text rows (Kind Entry, type ack), exact current texts from checklistDoc.ts. Same encoding as checklist-checkin.seed.json; sections and keys: docs/DATA_AND_ACCESS.md section 5. Not loaded on the site.",
+  "rows": [
+    {
+      "QuestionKey": "tx-wt",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-wt",
+      "Question": "PART 1|Welcome Title|ack|-|Welcome to Your Compliance Checklist",
+      "SortOrder": 9410,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-wx",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-wx",
+      "Question": "PART 1|Welcome Text|ack|-|Before you unpack your food, please perform the Kitchen Safety Checklist before you start.",
+      "SortOrder": 9420,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-wn1",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-wn1",
+      "Question": "PART 1|Wellness Names|ack|-|Mental Wellness",
+      "SortOrder": 9510,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-wn2",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-wn2",
+      "Question": "PART 1|Wellness Names|ack|-|Emotional Wellness",
+      "SortOrder": 9520,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-wn3",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-wn3",
+      "Question": "PART 1|Wellness Names|ack|-|Physical Wellness",
+      "SortOrder": 9530,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-wf1",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-wf1",
+      "Question": "PART 1|Wellness Faces|ack|-|Good|😊",
+      "SortOrder": 9540,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-wf2",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-wf2",
+      "Question": "PART 1|Wellness Faces|ack|-|Okay|😐",
+      "SortOrder": 9550,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-wf3",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-wf3",
+      "Question": "PART 1|Wellness Faces|ack|-|Not good|☹️",
+      "SortOrder": 9560,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-pt1",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-pt1",
+      "Question": "PART 1|Part Title|ack|-|PART 1 — FACILITY ENTRY & CONDITION CHECK",
+      "SortOrder": 9610,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-pt2",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-pt2",
+      "Question": "PART 2|Part Title|ack|-|PART 2 — FOOD SAFETY COMPLIANCE (BEFORE FOOD PREP BEGINS)",
+      "SortOrder": 9620,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-pt3",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-pt3",
+      "Question": "PART 3|Part Title|ack|-|PART 3 — EXIT, CLEANING & FACILITY SHUTDOWN",
+      "SortOrder": 9630,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-pn1",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-pn1",
+      "Question": "PART 1|Part Note|ack|-|Complete all items in Part 1 before unpacking food or beginning any food prep. These checks confirm the facility was left in proper condition and is ready for your session.",
+      "SortOrder": 9640,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-pn2",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-pn2",
+      "Question": "PART 2|Part Note|ack|-|Part 2 must be completed before any food touches any surface. These items verify your food safety systems are active and correct for today's operation.",
+      "SortOrder": 9650,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-pn3",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-pn3",
+      "Question": "PART 3|Part Note|ack|-|Complete all items in Part 3 before checking out in the Avenue app. Your deposit (if applicable) and facility access record are tied to the condition of the space at exit and the accuracy of your departure time.",
+      "SortOrder": 9660,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-pw2",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-pw2",
+      "Question": "PART 2|Part Warning|ack|-|Critical items must be corrected before proceeding. If a critical item cannot be resolved, stop and notify Flavors staff immediately.",
+      "SortOrder": 9670,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-pw3",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-pw3",
+      "Question": "PART 3|Part Warning|ack|-|Do not check out in Avenue until all items below are complete. Checking out before finishing leaves the facility in a non-compliant state and will be flagged.",
+      "SortOrder": 9680,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-sn1c",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-sn1c",
+      "Question": "1C|Section Note|ack|-|Conduct a full walk-through of your assigned kitchen area before unpacking food. Note any cleaning or equipment issues. These items verify the facility was left correctly by the prior operator.",
+      "SortOrder": 9710,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-sn1d",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-sn1d",
+      "Question": "1D|Section Note|ack|-|Log the refrigerator temperature now — before you store or retrieve any food. This is your pre-session reading. A second reading is required at exit.",
+      "SortOrder": 9720,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-sn3c",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-sn3c",
+      "Question": "3C|Section Note|ack|-|Use the Flavors 3-Step Cleaning Protocol (Wash → Rinse → Sanitize) for all surfaces and equipment. Reference the protocol box in Part 2 if needed.",
+      "SortOrder": 9730,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-sn3g",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-sn3g",
+      "Question": "3G|Section Note|ack|-|If you are the last member in the facility after the Kitchen Operations Specialist has departed, the following items are YOUR responsibility before you exit.",
+      "SortOrder": 9740,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-sw3g",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-sw3g",
+      "Question": "3G|Section Warning|ack|-|Flavors is a 24/7 facility. If you are the last person on-site, you are responsible for facility security until the next person arrives.",
+      "SortOrder": 9750,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-prt",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-prt",
+      "Question": "PART 1|Protocol Title|ack|-|Flavors 3-Step Cleaning Protocol — Reference Before Cleaning Any Surface or Equipment:",
+      "SortOrder": 9810,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-prl1",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-prl1",
+      "Question": "PART 1|Protocol Lines|ack|-|STEP 1 (Wash): Use the GREEN bucket filled with hot soapy water. Scrub with a green scouring pad.",
+      "SortOrder": 9820,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-prl2",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-prl2",
+      "Question": "PART 1|Protocol Lines|ack|-|STEP 2 (Rinse): Use the RED bucket with clean water. Wipe with paper towels.",
+      "SortOrder": 9830,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-prl3",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-prl3",
+      "Question": "PART 1|Protocol Lines|ack|-|STEP 3 (Sanitize): Spray with disinfectant sanitizer solution.",
+      "SortOrder": 9840,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-prl4",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-prl4",
+      "Question": "PART 1|Protocol Lines|ack|-|Soap and sanitizer: above the 3-compartment sink. If spray bottles in mop closet are empty, replacements are above the sink.",
+      "SortOrder": 9850,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-prl5",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-prl5",
+      "Question": "PART 1|Protocol Lines|ack|-|Floor Cleaning Solution, Degreaser, and Disinfectant: in the Mop Sink Closet.",
+      "SortOrder": 9860,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-at",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-at",
+      "Question": "PART 1|Attestation Title|ack|-|MEMBER ATTESTATION & SESSION SIGN-OFF",
+      "SortOrder": 9910,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-al",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-al",
+      "Question": "PART 1|Attestation Lead|ack|-|By signing below, I attest that:",
+      "SortOrder": 9920,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-as1",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-as1",
+      "Question": "PART 1|Attestation|ack|-|I have completed every item on this checklist truthfully and to the best of my ability.",
+      "SortOrder": 9930,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-as2",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-as2",
+      "Question": "PART 1|Attestation|ack|-|I have left the kitchen in a clean and sanitary condition, following Flavors adopted Standard Operating Procedures.",
+      "SortOrder": 9940,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-as3",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-as3",
+      "Question": "PART 1|Attestation|ack|-|I have reported accurate check-in and check-out times in the Avenue platform.",
+      "SortOrder": 9950,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-as4",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-as4",
+      "Question": "PART 1|Attestation|ack|-|All food safety protocols were followed during my session — no critical violations were left unresolved.",
+      "SortOrder": 9960,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-as5",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-as5",
+      "Question": "PART 1|Attestation|ack|-|I understand that inaccurate reporting, skipped items, or failure to maintain the facility may affect my membership standing and compliance record in Avenue.",
+      "SortOrder": 9970,
+      "Active": true
+    },
+    {
+      "QuestionKey": "tx-rn",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "tx-rn",
+      "Question": "PART 1|Record Note|ack|-|This record is submitted automatically to Avenue upon check-out. It is tied to your session, your compliance record, and your membership standing.",
+      "SortOrder": 9980,
+      "Active": true
+    }
+  ]
+}

@@ -242,3 +242,12 @@ test('hardening M3: a reading is never "normal" or "out-of-range" if its age exc
     assert.equal(outcome, 'stale');
   }
 });
+
+test('audit 8 Dec 2026: the same instant written two ways is one reading, and sorting follows the instant', () => {
+  const out = newReadings(['s1|2026-11-13T10:00:00Z'], [
+    { sensorId: 's1', timestamp: '2026-11-13T10:00:00.000Z' },
+    { sensorId: 's1', timestamp: '2026-11-13T06:00:00-05:00' },
+    { sensorId: 's1', timestamp: '2026-11-13T10:30:00Z' }
+  ]);
+  assert.deepEqual(out.map(r => r.timestamp), ['2026-11-13T10:30:00Z', '2026-11-13T06:00:00-05:00']);
+});

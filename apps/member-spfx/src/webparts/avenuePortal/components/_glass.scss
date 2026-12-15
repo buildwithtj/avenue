@@ -1,40 +1,44 @@
-// Liquid Glass: the one shared material (staging 1.11). Used only on small floating surfaces over content:
-// phone nav buttons, the Book cart capsule, the hero pill and shortcut circles, sheet headers, the scrolled top bar,
-// the segmented thumb and the date panel. Never on large scrolling areas (blur cost scales with area).
-// Fallback: no backdrop-filter support, or prefers-reduced-transparency -> the solid $solid colour, no blur.
-// The press sheen (opt-in, elements only, not <svg>) animates opacity only; nothing animates backdrop-filter.
+// Liquid Glass: the one shared material, on the control layer only (developer, 7 Dec 2026): the floating sidebar, the notices and
+// account circles, the phone top capsule and tab bar, the phone Reservation Summary bar, controls on photos (clear glass), the time
+// handle while held, and sheets, menus and toasts. Never on content (cards, lists, tables, checklists, forms, footer), never glass on glass.
+// Solid first; blur and translucency are added only where backdrop-filter is supported AND the user has not asked for reduced
+// transparency. The portal's own reduced setting ([data-motion='reduce']) keeps the solid fill. Blur values are literal (no var()),
+// because -webkit-backdrop-filter ignores custom properties. Nothing animates backdrop-filter. An ancestor with opacity < 1, filter,
+// mask or will-change on those makes a backdrop root and kills the blur: keep these surfaces out from under such ancestors.
+// $fill = the glass tint, $solid = the fallback (keeps text >= 4.5:1 on its own), $edge = the light rim, $blur = the frost.
+// $deep (phone Home option B, developer, 8 Dec 2026): the lighter, deeper glass: more saturation, a brighter top rim, a soft lower rim, a wider shadow.
 
-@mixin liquid-glass($fill: rgba(255, 255, 255, .26), $solid: #fff, $edge: rgba(255, 255, 255, .38), $shadow: true, $sheen: false, $imp: null) {
-  background-color: $fill $imp;
-  background-image: linear-gradient(160deg, rgba(255, 255, 255, .30) 0%, rgba(255, 255, 255, .06) 42%, rgba(255, 255, 255, 0) 60%) $imp;
-  -webkit-backdrop-filter: blur(12px) $imp;
-  backdrop-filter: blur(12px) $imp;
+@mixin liquid-glass($fill: rgba(255, 255, 255, .7), $solid: rgba(255, 255, 255, .95), $edge: rgba(255, 255, 255, .62), $shadow: true, $imp: null, $blur: 22px, $deep: false) {
+  $sat: 180%;
+  @if $deep { $sat: 200%; }
+  background-color: $solid $imp;
+  background-image: none $imp;
+  -webkit-backdrop-filter: none $imp;
+  backdrop-filter: none $imp;
   @if $shadow {
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 0 0 1px $edge, 0 10px 28px rgba(8, 24, 30, .16), 0 2px 6px rgba(8, 24, 30, .10) $imp;
+    box-shadow: inset 0 0 0 1px rgba(8, 24, 30, .12), 0 1px 2px rgba(8, 24, 30, .08), 0 10px 28px -8px rgba(8, 24, 30, .22) $imp;
   } @else {
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 0 0 1px $edge $imp;
+    box-shadow: inset 0 0 0 1px rgba(8, 24, 30, .12) $imp;
   }
-  @if $sheen {
-    position: relative;
-    &::after {
-      content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-      background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .45) 48%, rgba(255, 255, 255, 0) 66%);
-      opacity: 0; transition: opacity .25s ease-out;
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    @media (prefers-reduced-transparency: no-preference) {
+      background-color: $fill $imp;
+      -webkit-backdrop-filter: blur($blur) saturate($sat) $imp;
+      backdrop-filter: blur($blur) saturate($sat) $imp;
+      @if $deep and $shadow {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 0 rgba(8, 24, 30, .06), inset 0 0 0 1px $edge, 0 18px 40px -14px rgba(8, 24, 30, .34) $imp;
+      } @else if $deep {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 0 rgba(8, 24, 30, .06), inset 0 0 0 1px $edge $imp;
+      } @else if $shadow {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 0 0 1px $edge, 0 1px 2px rgba(8, 24, 30, .08), 0 14px 34px -10px rgba(8, 24, 30, .28) $imp;
+      } @else {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 0 0 1px $edge $imp;
+      }
     }
-    &:active::after { opacity: 1; transition-duration: .08s; }
   }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    background-color: $solid $imp; background-image: none $imp;
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    background-color: $solid $imp; background-image: none $imp; -webkit-backdrop-filter: none $imp; backdrop-filter: none $imp;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    &::after { transition: none; }
-  }
-  // Portal motion setting (data-motion='reduce' on an ancestor): same solid fallback as reduced transparency.
+  @media (prefers-contrast: more) { box-shadow: inset 0 0 0 2px currentColor $imp; }
   [data-motion='reduce'] & {
-    background-color: $solid $imp; background-image: none $imp; -webkit-backdrop-filter: none $imp; backdrop-filter: none $imp;
+    background-color: $solid $imp; -webkit-backdrop-filter: none $imp; backdrop-filter: none $imp;
   }
 }
 
@@ -43,33 +47,11 @@
 // a 1px top highlight, a hairline edge and one soft shadow. $fill null keeps the element's own fill (tinted pills, selected states).
 // Never blurs. Solid $solid under prefers-reduced-transparency and [data-motion='reduce']. $sheen (buttons only): opacity-only press sheen.
 @mixin glass-surface($fill: rgba(255, 255, 255, .8), $solid: #fff, $shadow: true, $sheen: false, $imp: null) {
-  @if $fill { background-color: $fill $imp; }
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 70%) $imp;
+  // 7 Dec 2026 (developer, all pages): content is solid. This is now a plain surface: the solid fill and the one hairline,
+  // no gloss gradient, no sheen, no resting shadow. $fill, $shadow and $sheen are kept so callers need no change.
+  @if $fill { background-color: $solid $imp; }
+  background-image: none $imp;
   -webkit-backdrop-filter: none $imp;
   backdrop-filter: none $imp;
-  @if $shadow {
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 0 1px rgba(255, 255, 255, .55), 0 0 0 1px rgba(15, 76, 92, .08), 0 6px 18px rgba(8, 24, 30, .08) $imp;
-  } @else {
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 0 1px rgba(255, 255, 255, .55), 0 0 0 1px rgba(15, 76, 92, .08) $imp;
-  }
-  @if $sheen {
-    position: relative; overflow: hidden;
-    &::after {
-      content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-      background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .45) 48%, rgba(255, 255, 255, 0) 66%);
-      opacity: 0; transition: opacity .25s ease-out;
-    }
-    &:active::after { opacity: 1; transition-duration: .08s; }
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    @if $fill { background-color: $solid $imp; }
-    background-image: none $imp;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    &::after { transition: none; }
-  }
-  [data-motion='reduce'] & {
-    @if $fill { background-color: $solid $imp; }
-    background-image: none $imp;
-  }
+  box-shadow: 0 0 0 1px rgba(15, 76, 92, .08) $imp;
 }

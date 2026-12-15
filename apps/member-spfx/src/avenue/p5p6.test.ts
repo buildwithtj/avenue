@@ -1,12 +1,13 @@
 jest.mock('./support', () => ({ ...jest.requireActual('./support'), SUPPORT_ATTACHMENTS_ENABLED: true }));
 
+import { parseAnswers } from './readSource';
 import { AvenueReadSource, LISTS, mergeDocuments, mergeMirrorBookings, memberIdFilter, toHoursByPeriod, toMirrorDocument } from './readSource';
 import { requiredDocs, requiredTypesFor, ONB_DOCS } from './onboardingDocs';
 import { hoursUsed, monthPhrase } from './booking';
 import { requiredRows, requiredSummary } from './compliance';
 import { sentChecklistLabel } from './checklist';
 import { MAX_ATTACHMENT_BYTES, threadStatus, groupThreads, validateAttachments, validateSupport } from './support';
-import { SUPPORT_CATEGORIES, type IIntakeWriter, type IMyDocumentSubmission, type IMySupportMessage, type IMyRequest } from './contracts';
+import { SUPPORT_CATEGORIES, type IIntakeWriter, type IMyDocumentSubmission, type IMySupportMessage, type IMyRequest, type IResource } from './contracts';
 
 type Rows = Record<string, unknown[] | Error>;
 /** A fake SharePoint: rows per list; an Error value makes that list's read fail (e.g. the list does not exist yet). */
@@ -56,6 +57,32 @@ describe('required documents', () => {
     expect(requiredTypesFor([], member)).toEqual([]);
     expect(requiredDocs(undefined)).toBe(ONB_DOCS);
   });
+  it('reads Label, HelpText, AppliesTo and SortOrder from AvenueRequiredDocTypes; empty columns take the bundled wording', async () => {
+    const urls: string[] = [];
+    const listed = await src({ [LISTS.requiredDocTypes]: [
+      { DocType: 'Menu', Label: 'Menu (PDF)', HelpText: 'Your menu.', SortOrder: 2 },
+      { DocType: 'Floor plan', AppliesTo: 'Mobile kitchen only', SortOrder: 1 },
+      { DocType: 'Liability insurance' },
+      { DocType: 'Menu', Label: 'Duplicate' },
+      { DocType: 'Not a type' }
+    ] }, urls).listRequiredDocTypes();
+    expect(urls[0]).toContain('Label,HelpText');
+    expect(listed).toEqual([{ type: 'Floor plan', section: 'B' }, { type: 'Menu', label: 'Menu (PDF)', help: 'Your menu.' }, { type: 'Liability insurance' }]);
+    const defs = requiredDocs(listed);
+    expect(defs.map(d => [d.type, d.section, d.label])).toEqual([
+      ['Floor plan', 'B', 'Labeled Floor Plan of Food Truck / Trailer'],
+      ['Menu', 'A', 'Menu (PDF)'],
+      ['Liability insurance', 'A', 'Business Insurance — Certificate of Insurance (COI) with Flavors, LLC as Additional Insured']]);
+    expect(defs[1]).toMatchObject({ help: 'Your menu.', noExpiry: true });       // behaviour stays keyed to the type
+    expect(requiredTypesFor(listed, { planName: 'Emerging-10' })).toEqual(['Menu', 'Liability insurance']);
+    expect(requiredDocs([{ type: 'Liability insurance', section: 'B' }])[0].section).toBe('B');
+  });
+  it('falls back to the old select when the new columns are missing, and throws when the list cannot be read', async () => {
+    let n = 0;
+    const s = new AvenueReadSource('https://x', 'f1', () => (++n === 1 ? Promise.reject(new Error('400')) : Promise.resolve({ value: [{ DocType: 'Menu' }] })));
+    expect(await s.listRequiredDocTypes()).toEqual([{ type: 'Menu' }]);
+    await expect(src({ [LISTS.requiredDocTypes]: new Error('404') }).listRequiredDocTypes()).rejects.toThrow();
+  });
   it('an in-date document with no verified mirror record is waiting, never current/verified', () => {
     const rows = requiredRows(['Permit' as never], [doc({ docType: 'Permit', expiryDate: '2027-06-01' })], '2026-11-23');
     expect(rows[0].state).toBe('waiting');
@@ -84,14 +111,15 @@ describe('required documents', () => {
 describe('check-in labels (A1)', () => {
   const b: IMyRequest = { requestId: 'staff-8154b356', space: 'Kitchen', equipmentIds: ['oven-1', 'stove-2'], startUtc: '2026-11-24T14:00:00Z', endUtc: '2026-11-24T18:00:00Z', cancelSent: false, cancelRequested: false };
   const h = { submissionId: 'chk-1', bookingId: 'staff-8154b356', kind: 'Entry' as const, createdUtc: '2026-11-20T15:00:00Z' };
-  it('shows date, time and equipment, never the id', () => {
-    const label = sentChecklistLabel(h, b, 'America/New_York');
-    expect(label).toBe('Tue Nov 24, 9:00 AM - 1:00 PM · oven-1, stove-2');
-    expect(sentChecklistLabel(h, { ...b, equipmentIds: [] }, 'America/New_York')).toMatch(/· Kitchen$/);
+  const res: IResource[] = [{ resourceId: 'oven-1', title: 'Convection Oven', kind: 'Equipment' }, { resourceId: 'stove-2', title: 'Range Stove #2', kind: 'Equipment' }, { resourceId: 'fryer-1', title: 'Fryer', kind: 'Equipment' }];
+  it('shows date, time and equipment names (as My Reservations does), never the id', () => {
+    const label = sentChecklistLabel(h, b, 'America/New_York', res);
+    expect(label).toBe('Tue, Nov 24, 9:00 AM – 1:00 PM, Convection Oven, Range Stove #2');
+    expect(sentChecklistLabel(h, { ...b, equipmentIds: [] }, 'America/New_York', res)).toMatch(/, Kitchen$/);
   });
   it('falls back to "Booking" and the day it was sent', () => {
-    expect(sentChecklistLabel(h, undefined, 'America/New_York')).toBe('Reservation · sent Fri, Nov 20');
-    expect(sentChecklistLabel({ ...h, createdUtc: undefined }, undefined, 'America/New_York')).toBe('Reservation');
+    expect(sentChecklistLabel(h, undefined, 'America/New_York', res)).toBe('Reservation, sent Fri, Nov 20');
+    expect(sentChecklistLabel({ ...h, createdUtc: undefined }, undefined, 'America/New_York', res)).toBe('Reservation');
   });
 });
 
@@ -178,6 +206,10 @@ describe('bookings mirror (A2)', () => {
     expect(out[0].status).toBe('Approved');
     expect(urls.filter(u => u.indexOf(LISTS.myBookings) >= 0)[0]).toContain("(MemberId eq 'tddadmin@x.co' or MemberId eq 'TDDAdmin@x.co')");
   });
+  it('audit 8 Dec 2026: a mirror row "Cancelled (hours kept)" is Cancelled with the hours kept, not waiting', async () => {
+    const out = await src({ [LISTS.requests]: [], [LISTS.myBookings]: [{ ...staff, Status: 'Cancelled (hours kept)' }] }).listMyRequests();
+    expect(out[0]).toMatchObject({ status: 'Cancelled', hoursKept: true });
+  });
   it('merge helper de-duplicates mirror rows', () => {
     const r = (id: string): IMyRequest => ({ requestId: id, space: 'Kitchen', startUtc: 'a', endUtc: 'b', cancelSent: false, cancelRequested: false });
     expect(mergeMirrorBookings([r('a')], [r('a'), r('b'), r('b')]).map(x => x.requestId)).toEqual(['a', 'b']);
@@ -225,5 +257,35 @@ describe('member e-mail case and hours ledger (bug 1, 30 Nov)', () => {
     expect(monthPhrase('2026-12-01T02:00:00Z', now, tz)).toBe('this month');      // 30 Nov 21:00 local
     expect(monthPhrase('2026-12-03T15:00:00Z', now, tz)).toBe('in December');
     expect(monthPhrase('2027-01-05T15:00:00Z', now, tz)).toBe('in January 2027');
+  });
+});
+
+describe('parseAnswers (View Response)', () => {
+  it('reads the Answers text of a check-in item, and nothing else', async () => {
+    expect(parseAnswers('[{"q":"Fever?","a":"No"},{"q":"Signed","a":"Info","v":"Ana"}]')).toEqual([{ q: 'Fever?', a: 'No' }, { q: 'Signed', a: 'Info', v: 'Ana' }]);
+    expect(parseAnswers('not json')).toBeUndefined();
+    expect(parseAnswers(undefined)).toBeUndefined();
+  });
+});
+
+describe('plans from AvenuePlans (sheet prices only as the marked fallback)', () => {
+  it('offers the list\'s open priced plans with the list\'s own values; an unpriced row is not offered', async () => {
+    const out = await src({ [LISTS.plans]: [
+      { PlanId: 'emerging-10', Title: 'Emerging 10', MonthlyHours: 12, ExtraHourRate: 70, PriceCents: 99900, PlanGroup: 'Emerging', OpenToNew: true },
+      { PlanId: 'emerging-20', Title: 'Emerging 20', MonthlyHours: 20, PlanGroup: 'Emerging', OpenToNew: true }
+    ] }).listPlans();
+    expect(out).toEqual([{ planId: 'emerging-10', name: 'Emerging 10', group: 'Emerging', monthlyHours: 12, extraHourRate: 70, priceCents: 99900, cardPriceCents: 99900, openToNew: true }]);
+  });
+  it('uses the client sheet plans only when the read fails or no open priced plan is listed', async () => {
+    const failed = await src({ [LISTS.plans]: new Error('500') }).listPlans();
+    const empty = await src({ [LISTS.plans]: [{ PlanId: 'emerging-20', Title: 'Emerging 20', OpenToNew: true }] }).listPlans();
+    expect(failed.length).toBeGreaterThan(0);
+    expect(empty.map(p => p.planId)).toEqual(failed.map(p => p.planId));
+    expect(failed.filter(p => p.planId === 'emerging-10')[0].priceCents).toBe(80000);
+  });
+  it('reads the member\'s plan prices from its AvenuePlans row', async () => {
+    const m = await src({ [LISTS.myMembership]: [{ MemberId: 'a@b.co', PlanId: 'legacy-launch', Status: 'Active' }],
+      [LISTS.plans]: [{ PlanId: 'legacy-launch', Title: 'Legacy-Launch', MonthlyHours: 5, PriceCents: 45000 }] }).getMyMembership('a@b.co');
+    expect([m?.planPriceCents, m?.planCardPriceCents]).toEqual([45000, 45000]);
   });
 });

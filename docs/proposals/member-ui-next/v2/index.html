@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avenue Portal Design, Second Pass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Manrope:wght@400..700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a plain report column. The design itself is shown as working copies of the real screens, at real size, inside scrolling frames. */
+:root {
+  color-scheme: light;
+  --ink: #0f4c5c;        /* Flavors teal: text on light, fills */
+  --ink-2: #0b3a47;      /* footer band, pressed fills */
+  --gold: #c9a24d;       /* the one filled primary action */
+  --page: #f1f4f4;       /* page surface, neutral leaning to the teal */
+  --surface: #ffffff;    /* cards that hold an object */
+  --line: #dde4e6;       /* the only hairline */
+  --text: #16282d;
+  --muted: #566770;
+  --ok: #1b6b45; --wait: #7a5a0c; --wait-bg: #f6efdc;
+  --display: Fraunces, Georgia, 'Times New Roman', serif;
+  --body: Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --out: cubic-bezier(.2, 0, 0, 1);
+  --settle: linear(0, .22 5%, .62 12%, .94 20%, 1.05 28%, 1.05 34%, 1.02 44%, 1 60%, 1);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #f7f8f8; color: var(--text); font: 400 16px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--ink); text-underline-offset: 3px; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.wrap { max-width: 1300px; margin: 0 auto; padding: 0 24px; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+
+/* report */
+.r-top { padding: 48px 0 24px; max-width: 860px; }
+.r-top h1 { font: 500 34px/1.15 var(--display); margin: 0 0 12px; text-wrap: balance; }
+.r-top p { margin: 0 0 10px; }
+.r-nav { display: flex; flex-wrap: wrap; gap: 6px 20px; font: 600 14px/22px var(--body); padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.r-nav a { text-decoration: none; } .r-nav a:hover { text-decoration: underline; }
+section { padding: 40px 0 8px; }
+h2 { font: 500 26px/1.2 var(--display); margin: 0 0 10px; }
+h3 { font: 700 16px/24px var(--body); margin: 28px 0 6px; }
+p { margin: 0 0 12px; max-width: 76ch; }
+.r-note { font-size: 14px; line-height: 21px; color: var(--muted); max-width: 84ch; }
+.tw { overflow-x: auto; margin: 12px 0; }
+table.r { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 14.5px; line-height: 21px; }
+table.r th { text-align: left; font: 600 13px/20px var(--body); color: var(--muted); padding: 8px 16px 8px 0; border-bottom: 1px solid var(--text); }
+table.r td { padding: 9px 16px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.r td:first-child { font-weight: 600; }
+ol.r-check { margin: 12px 0; padding-left: 22px; columns: 2 340px; column-gap: 48px; font-size: 14.5px; line-height: 22px; }
+ol.r-check li { break-inside: avoid; padding: 3px 0; }
+.board { margin: 16px 0 6px; border: 1px solid var(--line); border-radius: 12px; background: #dfe5e6; }
+.board-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 9px 14px; font: 600 13px/20px var(--body); color: var(--muted); background: #fff; border-bottom: 1px solid var(--line); border-radius: 12px 12px 0 0; }
+.board-in { overflow-x: auto; padding: 20px; display: flex; gap: 28px; align-items: flex-start; }
+
+/* ---------- portal: shared ---------- */
+.p { font: 400 15px/22px var(--body); color: var(--text); }
+.p-frame { position: relative; flex: none; display: flex; flex-direction: column; background: var(--page); border-radius: 10px; overflow-x: hidden; overflow-y: auto; box-shadow: 0 1px 2px rgb(11 58 71 / .1), 0 16px 40px -12px rgb(11 58 71 / .3); scrollbar-width: thin; }
+.p-frame > * { flex: none; }
+.p-desk { width: 1240px; height: 740px; }
+.p-phone { width: 390px; height: 780px; border-radius: 34px; }
+
+/* glass: the control layer only. Solid first, glass added where the browser and the user allow it. */
+.g { background: rgb(255 255 255 / .95); border: 1px solid rgb(11 58 71 / .12); box-shadow: 0 1px 2px rgb(11 58 71 / .08), 0 10px 28px -8px rgb(11 58 71 / .22); }
+.g-clear { background: rgb(16 38 44 / .82); border: 1px solid rgb(255 255 255 / .28); color: #fff; }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (prefers-reduced-transparency: no-preference) {
+    .g { background: rgb(255 255 255 / .7); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); border-color: rgb(255 255 255 / .62);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), inset 0 -1px 0 rgb(11 58 71 / .06), 0 1px 2px rgb(11 58 71 / .08), 0 14px 34px -10px rgb(11 58 71 / .28); }
+    .g-clear { background: rgb(255 255 255 / .16); -webkit-backdrop-filter: blur(10px) saturate(160%); backdrop-filter: blur(10px) saturate(160%); border-color: rgb(255 255 255 / .42);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), 0 6px 18px -6px rgb(0 0 0 / .35); }
+  }
+}
+@media (prefers-contrast: more) { .g, .g-clear { border: 2px solid currentColor; } }
+
+.p-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 22px; border: 0; border-radius: 999px; font: 600 15px/1 var(--body); cursor: pointer; white-space: nowrap; transition: transform 140ms var(--out); text-decoration: none; }
+.p-btn:active { transform: scale(.96); }
+.p-gold { background: var(--gold); color: #1c2a2e; }
+.p-ink { background: var(--ink); color: #fff; }
+.p-out { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.p-btn[disabled] { background: #d3dadc; color: #5d6b71; box-shadow: none; cursor: not-allowed; transform: none; }
+.p-ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; padding: 0; transition: transform 140ms var(--out); }
+.p-ic:active { transform: scale(.94); }
+.p-link { font: 700 14.5px/22px var(--body); color: var(--ink); text-decoration: none; }
+@media (hover: hover) { .p-link:hover { text-decoration: underline; } }
+.p-lab { font: 600 13px/20px var(--body); color: var(--muted); }
+.p-h1 { font: 500 36px/44px var(--display); margin: 0; }
+.p-h2 { font: 500 22px/28px var(--display); margin: 0; }
+.p-fig { font: 500 28px/36px var(--display); margin: 0; color: var(--text); text-wrap: balance; }
+.p-rule { border: 0; border-top: 1px solid var(--line); margin: 0; }
+
+/* sidebar: one floating glass panel; the page and the hero photo run underneath it */
+.p-side { position: sticky; top: 12px; z-index: 5; align-self: flex-start; width: 232px; height: 716px; margin: 12px 0 -728px 12px; border-radius: 20px; padding: 18px 10px 12px; display: flex; flex-direction: column; }
+.p-logo { display: block; width: 172px; margin: 0 8px 18px; }
+.p-grp { font: 600 12px/18px var(--body); color: var(--muted); padding: 12px 12px 4px; }
+.p-navs { position: relative; display: flex; flex-direction: column; }
+.p-navs .pill { position: absolute; left: 0; right: 0; top: 0; height: 40px; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgb(11 58 71 / .12); transition: transform 280ms var(--settle); }
+.p-nav { position: relative; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border: 0; background: none; border-radius: 12px; font: 500 14px/20px var(--body); color: #33474e; cursor: pointer; text-align: left; white-space: nowrap; }
+.p-nav.on { color: var(--ink); font-weight: 700; }
+.p-nav svg { flex: none; }
+.p-me { margin-top: auto; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 10px; align-items: center; padding: 10px 10px 4px; border-top: 1px solid rgb(11 58 71 / .1); font-size: 13px; line-height: 18px; }
+.p-av { width: 36px; height: 36px; border-radius: 50%; background: #dbe6e8; color: var(--ink); display: grid; place-items: center; font: 700 12px/1 var(--body); }
+.p-me b { display: block; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .p-me span { color: var(--muted); }
+.p-ctl { position: sticky; top: 16px; z-index: 5; align-self: flex-end; display: flex; gap: 8px; height: 44px; margin: 16px 24px -60px 0; }
+.p-ctl .p-ic { border-radius: 50%; }
+
+/* Home */
+.p-hero { position: relative; height: 430px; color: #fff; }
+.p-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 40%; }
+.p-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(8 24 30 / .74) 20%, rgb(8 24 30 / .38) 62%, rgb(8 24 30 / .12)); }
+.p-hero-t { position: absolute; z-index: 1; left: 300px; bottom: 44px; right: 32px; }
+.p-hero-t p { margin: 0 0 10px; font: 500 17px/24px var(--body); }
+.p-hero-t h1 { font: 500 54px/58px var(--display); margin: 0 0 24px; letter-spacing: -.01em; }
+.p-hero-t div { display: flex; flex-wrap: wrap; gap: 12px; }
+.p-body { margin-left: 268px; padding: 24px 32px 48px 0; display: flex; flex-direction: column; gap: 40px; }
+.p-notice { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 16px; background: var(--wait-bg); color: #3d2f08; border-radius: 12px; padding: 12px 16px; font-weight: 600; }
+.p-notice .p-link { color: #3d2f08; text-decoration: underline; }
+.p-pillars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.p-pillars > div { padding: 20px 20px 20px 0; display: flex; flex-direction: column; gap: 4px; }
+.p-pillars > div + div { border-left: 1px solid var(--line); padding-left: 20px; }
+.p-pillars h3 { font: 500 20px/26px var(--display); margin: 0; text-wrap: balance; }
+.p-pillars p { margin: 0; color: var(--muted); font-size: 14.5px; }
+.p-pillars .p-link { margin-top: auto; padding-top: 8px; }
+.p-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: start; }
+.p-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 12px; }
+.p-card { background: var(--surface); border-radius: 16px; padding: 24px; box-shadow: 0 0 0 1px rgb(11 58 71 / .07), 0 1px 2px rgb(11 58 71 / .05); }
+.p-next { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; justify-items: start; }
+.p-next dl { margin: 14px 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; font-size: 14.5px; }
+.p-next dt { color: var(--muted); } .p-next dd { margin: 0; }
+.p-state { font: 600 14px/20px var(--body); color: var(--wait); }
+.p-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.p-day { border: 0; border-radius: 12px; padding: 10px 2px; background: var(--surface); text-align: center; box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; transition: transform 140ms var(--out), background-color 140ms var(--out); }
+.p-day:active { transform: scale(.96); }
+.p-day span { display: block; font: 600 12px/16px var(--body); color: var(--muted); }
+.p-day b { display: block; font: 500 20px/26px var(--display); }
+.p-day i { display: block; font: 600 12px/16px var(--body); font-style: normal; color: var(--ok); }
+.p-day.sel { background: var(--ink); color: #fff; box-shadow: none; } .p-day.sel span, .p-day.sel i { color: #d3e3e6; }
+.p-day.past { opacity: .45; cursor: default; }
+.p-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.p-tile { position: relative; height: 240px; border-radius: 16px; overflow: hidden; color: #fff; display: block; }
+.p-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.p-tile::after { content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgb(8 24 30 / .78)); }
+.p-tile div { position: absolute; z-index: 1; left: 16px; right: 16px; bottom: 14px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.p-tile b { display: block; font: 500 22px/28px var(--display); } .p-tile small { display: block; font-size: 13.5px; line-height: 20px; opacity: .92; }
+.p-tag { flex: none; font: 600 12.5px/18px var(--body); border-radius: 999px; padding: 4px 12px; }
+.p-chead { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.p-chead svg { color: var(--ink); flex: none; } .p-chead .p-link { margin-left: auto; }
+.p-rows > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.p-rows small { display: block; font: 600 13px/18px var(--body); color: var(--wait); }
+.p-bar { height: 6px; border-radius: 6px; background: #e2e9ea; overflow: hidden; margin: 10px 0; }
+.p-bar i { display: block; height: 100%; width: 60%; background: var(--ink); border-radius: 6px; }
+.p-foot { background: #14262e; color: #fff; padding: 48px 32px 0 300px; }
+.p-foot-top { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 32px 48px; align-items: start; }
+.p-foot-brand, .p-foot nav { display: grid; gap: 4px; justify-items: start; align-content: start; min-width: 0; }
+.p-foot b { font: 500 28px/36px var(--display); }
+.p-foot p, .p-foot h3 { margin: 0 0 8px; font: 600 13px/20px var(--body); color: #b9c7cc; }
+.p-foot a { color: #fff; font: 500 15px/24px var(--body); text-decoration: none; min-height: 32px; display: flex; align-items: center; }
+.p-foot-brand a { text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .p-foot a:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.p-foot-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-top: 32px; padding: 16px 0; border-top: 1px solid rgb(255 255 255 / .16); font: 500 13px/20px var(--body); color: #b9c7cc; }
+.p-phone .p-foot { padding: 32px 16px 88px; } .p-phone .p-foot-top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; } .p-phone .p-foot-brand { grid-column: 1 / -1; } .p-phone .p-foot a { min-height: 44px; }
+/* scroll edge: page fades out under the floating controls once it has scrolled past the photo */
+.p-edge { position: sticky; top: 0; z-index: 4; height: 88px; margin-bottom: -88px; pointer-events: none; background: linear-gradient(var(--page) 18%, rgb(241 244 244 / 0)); opacity: 0; transition: opacity 180ms var(--out); }
+.p-frame.sc .p-edge { opacity: 1; }
+
+/* Reservations */
+.p-res { margin-left: 268px; padding: 26px 32px 56px 0; }
+.p-steps { display: flex; gap: 28px; margin: 14px 0 26px; border-bottom: 1px solid var(--line); font: 600 14px/20px var(--body); color: var(--muted); }
+.p-steps span { padding: 0 0 12px; } .p-steps .on { color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
+.p-seg { position: relative; display: inline-flex; padding: 4px; border-radius: 999px; background: #e3e9ea; max-width: 100%; }
+.p-seg button { position: relative; z-index: 1; height: 40px; padding: 0 18px; border: 0; background: none; border-radius: 999px; font: 600 14.5px/1 var(--body); color: #3f5259; cursor: pointer; white-space: nowrap; transition: color 200ms var(--out); }
+.p-seg button.on { color: var(--ink); }
+.p-seg .thumb { position: absolute; top: 4px; left: 0; height: 40px; border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgb(11 58 71 / .18), 0 4px 10px -4px rgb(11 58 71 / .2); transition: transform 320ms var(--settle), width 320ms var(--settle); }
+.p-cols { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: 40px; align-items: start; margin-top: 30px; }
+.p-block + .p-block { margin-top: 34px; }
+.p-daterow { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.p-daterow .mo { margin-left: auto; display: flex; align-items: center; gap: 6px; font: 600 15px/22px var(--body); }
+.p-ic.flat { background: none; border: 0; box-shadow: inset 0 0 0 1px #c3d0d3; color: var(--ink); }
+.p-strip { display: grid; grid-auto-flow: column; grid-auto-columns: 72px; gap: 8px; overflow-x: auto; padding: 2px; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 93%, transparent); }
+.p-time { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 6px 0 4px; }
+.p-time b { display: block; font: 500 40px/48px var(--display); white-space: nowrap; letter-spacing: -.01em; }
+.p-sl { position: relative; height: 48px; margin: 6px 18px 0; touch-action: none; }
+.p-sl .track { position: absolute; left: -18px; right: -18px; top: 21px; height: 6px; border-radius: 6px; background: #d3dcde; }
+.p-sl .fill { position: absolute; top: 21px; height: 6px; background: var(--ink); border-radius: 6px; }
+.p-sl .th { position: absolute; top: 6px; width: 36px; height: 36px; margin-left: -18px; border-radius: 50%; border: 0; padding: 0; background: #fff; box-shadow: 0 0 0 1.5px var(--ink), 0 4px 10px -3px rgb(11 58 71 / .4); cursor: grab; touch-action: none; transition: transform 200ms var(--settle), background-color 160ms var(--out), box-shadow 160ms var(--out); }
+.p-sl .th.down { cursor: grabbing; transform: scale(1.32); background: rgb(255 255 255 / .35); -webkit-backdrop-filter: blur(1.5px) saturate(190%) brightness(1.12); backdrop-filter: blur(1.5px) saturate(190%) brightness(1.12); box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), inset 0 0 0 1px rgb(255 255 255 / .7), 0 0 0 1px rgb(11 58 71 / .25), 0 10px 22px -6px rgb(11 58 71 / .45); }
+.p-ticks { display: flex; justify-content: space-between; font: 600 12px/16px var(--body); color: var(--muted); margin: 0 0 4px; }
+.p-legend { display: flex; gap: 20px; font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+.p-legend i { display: inline-block; width: 18px; height: 4px; border-radius: 4px; background: #9aa9ae; vertical-align: middle; margin-right: 6px; } .p-legend i.y { background: var(--gold); }
+.p-ghead { display: flex; justify-content: space-between; align-items: baseline; font: 700 14px/20px var(--body); padding: 22px 0 8px; border-bottom: 1px solid var(--line); }
+.p-ghead span { font-weight: 500; color: var(--muted); font-size: 13px; }
+.p-eq { display: grid; grid-template-columns: 96px minmax(0, 1fr) 44px; gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.p-eq img { width: 96px; height: 72px; object-fit: cover; border-radius: 12px; display: block; background: #e2e9ea; }
+.p-eq b { display: block; font: 600 16px/22px var(--body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-eq .st { font: 700 12px/18px var(--body); letter-spacing: .02em; color: var(--ok); } .p-eq.req .st { color: var(--ink); }
+.p-tl { position: relative; height: 4px; border-radius: 4px; background: #e2e9ea; margin-top: 8px; }
+.p-tl i { position: absolute; top: 0; height: 4px; border-radius: 4px; background: #9aa9ae; } .p-tl i.y { background: var(--gold); transition: left 120ms linear, width 120ms linear; }
+.p-add { background: none; border: 0; box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); transition: transform 140ms var(--out), background-color 180ms var(--out), color 180ms var(--out); }
+.p-add svg { transition: transform 260ms var(--settle); }
+.p-add path.v { transition: opacity 120ms linear; } .p-add path.c { opacity: 0; transition: opacity 120ms linear; }
+.p-eq.req .p-add { background: var(--ink); color: #fff; } .p-eq.req .p-add path.v, .p-eq.req .p-add path.h { opacity: 0; } .p-eq.req .p-add path.c { opacity: 1; }
+.p-sum { position: sticky; top: 76px; }
+.p-sum h2 { margin-bottom: 10px; }
+.p-sum ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.p-sum li { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 240ms var(--out), opacity 200ms linear; }
+.p-sum li.in { grid-template-rows: 0fr; opacity: 0; }
+.p-sum li > div { overflow: hidden; }
+.p-sum li p { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14.5px; max-width: none; }
+.p-sum li small { font: 600 12.5px/18px var(--body); color: var(--muted); white-space: nowrap; }
+.p-hours { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14.5px; }
+.p-hours b { display: block; } .p-hours .extra { color: var(--wait); margin-top: 6px; }
+.p-sum .p-btn { width: 100%; margin-top: 16px; } .p-why { font-size: 13.5px; line-height: 20px; color: var(--muted); margin: 8px 0 0; }
+
+/* phone */
+.p-ptop { position: sticky; top: 10px; z-index: 5; display: flex; justify-content: space-between; align-items: center; height: 48px; margin: 10px 12px -58px; }
+.p-ptop .lg { height: 48px; border-radius: 999px; padding: 0 16px; display: flex; align-items: center; } .p-ptop img { width: 132px; display: block; }
+.p-phone .p-hero { height: 400px; } .p-phone .p-hero::after { background: linear-gradient(180deg, rgb(8 24 30 / .3), rgb(8 24 30 / .2) 35%, rgb(8 24 30 / .8)); }
+.p-phone .p-hero-t { left: 20px; right: 20px; bottom: 24px; } .p-phone .p-hero-t h1 { font-size: 34px; line-height: 38px; margin-bottom: 18px; }
+.p-phone .p-hero-t div { flex-wrap: nowrap; gap: 8px; } .p-phone .p-hero-t .p-btn { padding: 0 16px; font-size: 14px; flex: 1; }
+.p-phone .p-body { margin: 0; padding: 16px 16px 28px; gap: 28px; }
+.p-phone .p-pillars { grid-template-columns: 1fr; border-bottom: 0; } .p-phone .p-pillars > div { padding: 14px 0; border-left: 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; }
+.p-phone .p-pillars h3 { font-size: 18px; line-height: 24px; } .p-phone .p-pillars p { grid-column: 1; } .p-phone .p-pillars .p-link { grid-column: 2; grid-row: 1 / 3; padding: 0; margin: 0; }
+.p-phone .p-card { padding: 16px; } .p-phone .p-next { grid-template-columns: 1fr; } .p-phone .p-next .p-btn { width: 100%; margin-top: 8px; }
+.p-phone .p-week { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 56px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.p-phone .p-tiles { grid-template-columns: 1fr 1fr; } .p-phone .p-tile { height: 180px; } .p-phone .p-tile:first-child { grid-column: 1 / -1; height: 200px; }
+.p-phone .p-tile small { display: none; } .p-phone .p-tile:first-child small { display: block; }
+.p-tb { position: sticky; bottom: 12px; z-index: 6; align-self: center; display: flex; gap: 2px; padding: 5px; border-radius: 999px; margin: 0 12px 12px; }
+.p-tb button { display: flex; align-items: center; justify-content: center; height: 46px; min-width: 46px; padding: 0 12px; border: 0; background: transparent; border-radius: 999px; color: #33474e; cursor: pointer; font: 700 13px/1 var(--body); transition: background-color 220ms var(--out), color 220ms var(--out), transform 140ms var(--out); }
+.p-tb button:active { transform: scale(.94); }
+.p-tb button span { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width 320ms var(--settle), opacity 180ms linear, margin 320ms var(--settle); }
+.p-tb button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgb(11 58 71 / .16); }
+.p-tb button.on span { max-width: 130px; opacity: 1; margin-left: 8px; }
+.p-acc { position: sticky; bottom: 80px; z-index: 6; margin: 0 12px 8px; border-radius: 22px; padding: 10px 10px 10px 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.p-acc b { display: block; font: 700 14.5px/20px var(--body); } .p-acc span { font-size: 13px; line-height: 18px; color: #33474e; }
+.p-phone .p-res { margin: 0; padding: 74px 16px 24px; } .p-phone .p-h1 { font-size: 28px; line-height: 36px; }
+.p-phone .p-steps { gap: 18px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; font-size: 13.5px; }
+.p-phone .p-segwrap { overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+.p-phone .p-cols { display: block; margin-top: 24px; } .p-phone .p-time { gap: 12px; } .p-phone .p-time b { font-size: 26px; line-height: 34px; }
+.p-phone .p-eq { grid-template-columns: 64px minmax(0, 1fr) 44px; gap: 12px; } .p-phone .p-eq img { width: 64px; height: 48px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; } }
+@media (max-width: 640px) { .wrap { padding: 0 14px; } .board-in { padding: 12px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="r-top">
+  <h1>Member portal design, second pass</h1>
+  <p>The first proposal used stock moves and invented wording. This pass starts from the screens that are on staging today and the client's own words. It changes layout, type, material and motion, and leaves the content alone.</p>
+  <p>The frames below are working copies at real size. Scroll inside them, drag the time handles, add equipment, switch tabs. Photos and the logo are the portal's own files. Names, dates and amounts are sample data. Nothing is built into the portal.</p>
+</header>
+<nav class="r-nav" aria-label="Contents"><a href="#corrections">Corrections</a><a href="#checklist">Checklist</a><a href="#glass">Glass</a><a href="#home">Home</a><a href="#reservations">Reservations</a><a href="#motion">Motion</a><a href="#kept">Kept</a><a href="#decisions">Decisions</a><a href="#unchecked">Not Checked</a></nav>
+
+<section id="corrections">
+  <h2>Corrections from your review</h2>
+  <div class="tw"><table class="r">
+    <thead><tr><th>You said</th><th>What changed</th></tr></thead>
+    <tbody>
+      <tr><td>No complete-kitchen reservation</td><td>Nothing here offers or implies it. The four types are Cook Station, Private Event, Client Tasting and Annual Food Safety Inspection, and a Cook Station is built from equipment. The Home line that read "Your Next Reservation · Kitchen" now names the type and the equipment.</td></tr>
+      <tr><td>No heading with a word in another colour or font</td><td>Every heading is one face, one weight, one colour. Emphasis comes from size only.</td></tr>
+      <tr><td>The proposal was AI slop</td><td>Dropped: the invented greeting line, the dark card with a ring, the dotted attention list, icon circles, the equal three-card row, the demo grid of small animations, slogan-style section titles. The checklist below is what each screen is now held against.</td></tr>
+      <tr><td>Liquid Glass wherever possible</td><td>Used on every floating control and navigation surface, following Apple's own placement rule. It is not used on content, where it hurts reading.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="checklist">
+  <h2>Checklist each screen is held against</h2>
+  <p class="r-note">Collected from 19 pages on how AI-built interfaces give themselves away, including Anthropic's frontend-design skill, the Impeccable detector rules, Vercel's interface guidelines, and writing by Emil Kowalski, Rauno Freiberg and Linear. Some of the sources are tool-vendor blogs, so this is a consensus list, not a standard.</p>
+  <ol class="r-check">
+    <li>No headline word differs in colour, weight or style.</li>
+    <li>Every sentence is backed by data the system holds. Filler is deleted.</li>
+    <li>No icon sits in a tinted circle or tile.</li>
+    <li>No row of equal cards. Blocks are sized by importance, or become a list.</li>
+    <li>No box inside a box. Groups are made with space and one hairline.</li>
+    <li>No decorative gradient, glow or blob. A scrim is allowed only to make text on a photo readable.</li>
+    <li>Every colour and badge maps to one stated state, and always has a word.</li>
+    <li>One filled primary action per screen.</li>
+    <li>Numbers are exact and use tabular figures.</li>
+    <li>Motion marks a state change, runs under 300ms, and has a reduced-motion version.</li>
+    <li>Empty, loading, error and long-content states exist.</li>
+    <li>Glass is on the control layer only, never on glass, and has a solid fallback.</li>
+  </ol>
+</section>
+
+<section id="glass">
+  <h2>Where Liquid Glass is used</h2>
+  <p>Apple's guidance is specific: glass is the layer for controls and navigation that floats above content. It is not for content. Clear glass is only for controls over photos, with dimming behind. Glass is never stacked on glass. Nielsen Norman Group's review found text over translucent controls on busy backgrounds hard to read, which is the reason for the limits.</p>
+  <div class="tw"><table class="r">
+    <thead><tr><th>Surface</th><th>Material</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>Sidebar (desktop)</td><td>Regular glass, floating panel</td><td>Navigation. The page and the Home photo run beneath it.</td></tr>
+      <tr><td>Notices and account buttons</td><td>Regular glass circles</td><td>They replace the empty white top bar. Content scrolls under them.</td></tr>
+      <tr><td>Tab bar (phone)</td><td>Regular glass capsule</td><td>Navigation over scrolling content.</td></tr>
+      <tr><td>Reservation Summary bar (phone)</td><td>Regular glass, more opaque</td><td>Floats over the equipment list. It carries money, so it stays the most readable.</td></tr>
+      <tr><td>Controls on photos</td><td>Clear glass over a dimmed photo</td><td>The second hero button and the tile tags.</td></tr>
+      <tr><td>Time handle</td><td>Turns to glass while held</td><td>Apple's one exception inside content: a control in use.</td></tr>
+      <tr><td>Sheets, menus, toasts</td><td>Regular glass</td><td>Transient layers above the page. Not drawn below.</td></tr>
+      <tr><td>Cards, lists, tables, checklists, forms, footer</td><td>Solid</td><td>Content. Reading comes first.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="r-note">Build: solid first. Blur and translucency are added only where the browser supports <code>backdrop-filter</code> and the user has not asked for reduced transparency. Each glass tint has a floor so text passes contrast against the worst background, not the prettiest. Edge refraction with an SVG filter works in Chrome and Edge only, so it would be an extra on small fixed shapes and is not in these frames.</p>
+</section>
+
+<section id="home">
+  <h2>Home</h2>
+  <p>Same content and order as the approved Home. The white top bar is gone, so the photo runs to the top edge and under the sidebar. The four statements lose their icon circles and become one ruled row. Facility Resources leads with Cook Station at double width. Compliance, Plan and Community stay as cards with an icon, as asked on 4 Dec; the icon sits beside the heading instead of in a coloured circle.</p>
+  <div class="board">
+    <div class="board-bar"><span>Home, desktop 1240. Scroll inside the frame.</span><span>Proposed</span></div>
+    <div class="board-in">
+      <div class="p p-frame p-desk" id="homeD">
+        <div class="p-edge"></div>
+        <aside class="p-side g" data-side="home"></aside>
+        <div class="p-ctl"><button class="p-ic g" type="button" aria-label="Notices"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20h4"/></svg></button><button class="p-ic g" type="button" aria-label="Account" style="font:700 13px/1 var(--body)">DR</button></div>
+        <div class="p-hero">
+          <img src="img/home.jpg" alt="The Flavors dining room">
+          <div class="p-hero-t"><p>Good afternoon, Dana.</p><h1>Your Business.<br>Your Workspace.</h1><div><button class="p-btn p-gold" type="button">Make a Reservation</button><button class="p-btn g-clear" type="button">View My Reservations</button></div></div>
+        </div>
+        <div class="p-body">
+          <div class="p-notice"><span>Finish setting up: 3 required documents to send</span><a class="p-link" href="#home">Upload Documents</a></div>
+          <div class="p-pillars">
+            <div><h3>Manage Your Reservations</h3><p class="num">Next: Thu, Dec 10, 9:00 AM – 1:00 PM</p><a class="p-link" href="#home">My Reservations</a></div>
+            <div><h3>Access Facility Resources</h3><p>Storage, events, policies</p><a class="p-link" href="#home">Storage</a></div>
+            <div><h3>Maintain Your Compliance</h3><p class="num">9 of 12 documents current</p><a class="p-link" href="#home">Documents</a></div>
+            <div><h3>Stay Connected to Your Culinary Community</h3><p>Welcome to Avenue</p><a class="p-link" href="#home">Notices</a></div>
+          </div>
+          <div class="p-two">
+            <div>
+              <div class="p-head"><h2 class="p-h2">Upcoming Reservations</h2></div>
+              <div class="p-card p-next">
+                <div>
+                  <span class="p-lab">Your Next Reservation</span>
+                  <p class="p-fig num">Thu, Dec 10, 9:00 AM – 1:00 PM</p>
+                  <dl><dt>Type</dt><dd>Cook Station</dd><dt>Equipment</dt><dd>Gas Stove w/Under Oven #1, 2 Prep Tables</dd><dt>Starts In</dt><dd class="num">2 d 21 h</dd><dt>Entry Opens</dt><dd class="num">8:30 AM</dd><dt>Status</dt><dd class="p-state">Waiting for Flavors to confirm</dd></dl>
+                </div>
+                <button class="p-btn p-out" type="button">View Reservation</button>
+              </div>
+            </div>
+            <div>
+              <div class="p-head"><h2 class="p-h2">This Week</h2><a class="p-link" href="#home">Calendar</a></div>
+              <div class="p-week" data-week></div>
+            </div>
+          </div>
+          <div>
+            <div class="p-head"><h2 class="p-h2">Facility Resources</h2></div>
+            <div class="p-tiles">
+              <a class="p-tile" href="#home"><img src="img/stove.jpg" alt=""><div><span><b>Cook Station</b><small>Stoves, ovens, fryers and prep tables</small></span><span class="p-tag g-clear">Kitchen</span></div></a>
+              <a class="p-tile" href="#home"><img src="img/dining-room.jpg" alt=""><div><span><b>Dining Room</b><small>Private events and client tastings</small></span><span class="p-tag g-clear">Events</span></div></a>
+              <a class="p-tile" href="#home"><img src="img/fridge.jpg" alt=""><div><span><b>Storage</b><small>Dry shelves, fridges and freezers</small></span><span class="p-tag g-clear">Dry and cold</span></div></a>
+            </div>
+          </div>
+          <div class="p-two">
+            <div class="p-card">
+              <div class="p-chead"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9.5 12l2 2 3.5-4"/></svg><h2 class="p-h2">Your Compliance</h2><a class="p-link" href="#home">All Documents</a></div>
+              <div class="p-rows">
+                <div><span>County food permit<small>Not uploaded</small></span><a class="p-link" href="#home">Upload</a></div>
+                <div><span>MD good standing<small>Not uploaded</small></span><a class="p-link" href="#home">Upload</a></div>
+                <div><span>Liability insurance<small>Not uploaded</small></span><a class="p-link" href="#home">Upload</a></div>
+              </div>
+            </div>
+            <div class="p-card">
+              <div class="p-chead"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 7h16v10H4zM4 11h16M8 15h3"/></svg><h2 class="p-h2">Your Plan This Month</h2><a class="p-link" href="#home">Membership</a></div>
+              <p class="p-fig">Emerging-10</p>
+              <p class="num" style="margin:4px 0 0">6 of 10 hours used</p>
+              <div class="p-bar"><i></i></div>
+              <p class="p-lab num" style="margin:0">Renews Jan 2, 2027</p>
+            </div>
+          </div>
+          <div class="p-card">
+            <div class="p-chead"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M15 15c3 0 6 1 6 4"/></svg><h2 class="p-h2">Community</h2><a class="p-link" href="#home">Notices</a></div>
+            <div class="p-rows">
+              <div><span>Welcome to Avenue<small style="color:var(--muted)">Notice, Nov 21, 2026</small></span></div>
+              <div><span>No upcoming events<small style="color:var(--muted)">Private events and tastings you plan show here</small></span></div>
+            </div>
+          </div>
+        </div>
+        <footer class="p-foot"><div class="p-foot-top"><div class="p-foot-brand"><b>Avenue</b><p>Hyattsville, kitchen time EST</p><a href="#home">Message Flavors</a></div><nav aria-label="Help and Policies"><h3>Help and Policies</h3><a href="#home">Policies and Help</a><a href="#home">Reservation Rules</a><a href="#home">Terms and Privacy</a></nav><nav aria-label="Your Account"><h3>Your Account</h3><a href="#home">Membership</a><a href="#home">Billing</a><a href="#home">Documents</a></nav><nav aria-label="At Flavors"><h3>At Flavors</h3><a href="#home">Events</a><a href="#home">Storage</a><a href="#home">Notices</a></nav></div><div class="p-foot-base"><span>© 2026 B Street HQ</span></div></footer>
+      </div>
+    </div>
+  </div>
+  <p class="r-note">The footer keeps its approved groups and wording. The Avenue wordmark is typed here as a stand-in for the logo file. The secondary hero button and the photo tags are clear glass because they sit on photographs.</p>
+
+  <div class="board">
+    <div class="board-bar"><span>Home, phone 390. Scroll inside the frame and tap the tabs.</span><span>Proposed</span></div>
+    <div class="board-in">
+      <div class="p p-frame p-phone" id="homeP">
+        <div class="p-edge"></div>
+        <div class="p-ptop"><span class="lg g"><img src="img/flavors.svg" alt="Flavors Culinary Hub Hyattsville"></span><button class="p-ic g" type="button" aria-label="Notices"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20h4"/></svg></button></div>
+        <div class="p-hero">
+          <img src="img/home.jpg" alt="The Flavors dining room">
+          <div class="p-hero-t"><p>Good afternoon, Dana.</p><h1>Your Business.<br>Your Workspace.</h1><div><button class="p-btn p-gold" type="button">Make a Reservation</button><button class="p-btn g-clear" type="button">View My Reservations</button></div></div>
+        </div>
+        <div class="p-body">
+          <div class="p-notice"><span>Finish setting up: 3 required documents to send</span><a class="p-link" href="#home">Upload Documents</a></div>
+          <div class="p-pillars">
+            <div><h3>Manage Your Reservations</h3><p class="num">Next: Thu, Dec 10, 9:00 AM – 1:00 PM</p><a class="p-link" href="#home">My Reservations</a></div>
+            <div><h3>Access Facility Resources</h3><p>Storage, events, policies</p><a class="p-link" href="#home">Storage</a></div>
+            <div><h3>Maintain Your Compliance</h3><p class="num">9 of 12 documents current</p><a class="p-link" href="#home">Documents</a></div>
+            <div><h3>Stay Connected to Your Culinary Community</h3><p>Welcome to Avenue</p><a class="p-link" href="#home">Notices</a></div>
+          </div>
+          <div>
+            <div class="p-head"><h2 class="p-h2">Upcoming Reservations</h2></div>
+            <div class="p-card p-next">
+              <div><span class="p-lab">Your Next Reservation</span><p class="p-fig num" style="font-size:24px;line-height:32px">Thu, Dec 10<br>9:00 AM – 1:00 PM</p>
+              <dl><dt>Type</dt><dd>Cook Station</dd><dt>Starts In</dt><dd class="num">2 d 21 h</dd><dt>Status</dt><dd class="p-state">Waiting for Flavors to confirm</dd></dl></div>
+              <button class="p-btn p-out" type="button">View Reservation</button>
+            </div>
+          </div>
+          <div><div class="p-head"><h2 class="p-h2">This Week</h2><a class="p-link" href="#home">Calendar</a></div><div class="p-week" data-week></div></div>
+          <div>
+            <div class="p-head"><h2 class="p-h2">Facility Resources</h2></div>
+            <div class="p-tiles">
+              <a class="p-tile" href="#home"><img src="img/stove.jpg" alt=""><div><span><b>Cook Station</b><small>Stoves, ovens, fryers and prep tables</small></span><span class="p-tag g-clear">Kitchen</span></div></a>
+              <a class="p-tile" href="#home"><img src="img/dining-room.jpg" alt=""><div><span><b>Dining Room</b></span></div></a>
+              <a class="p-tile" href="#home"><img src="img/fridge.jpg" alt=""><div><span><b>Storage</b></span></div></a>
+            </div>
+          </div>
+        </div>
+        <footer class="p-foot"><div class="p-foot-top"><div class="p-foot-brand"><b>Avenue</b><p>Hyattsville, kitchen time EST</p><a href="#home">Message Flavors</a></div><nav aria-label="Help and Policies"><h3>Help and Policies</h3><a href="#home">Policies and Help</a><a href="#home">Reservation Rules</a><a href="#home">Terms and Privacy</a></nav><nav aria-label="Your Account"><h3>Your Account</h3><a href="#home">Membership</a><a href="#home">Billing</a><a href="#home">Documents</a></nav><nav aria-label="At Flavors"><h3>At Flavors</h3><a href="#home">Events</a><a href="#home">Storage</a><a href="#home">Notices</a></nav></div><div class="p-foot-base"><span>© 2026 B Street HQ</span></div></footer>
+        <nav class="p-tb g" data-tabs="home" aria-label="Sections"></nav>
+      </div>
+    </div>
+  </div>
+  <p class="r-note">The tab names do not fit side by side at 390px, so the open tab shows its name and the others show their icon. Notices leaves the tab bar because the bell above already opens it.</p>
+</section>
+
+<section id="reservations">
+  <h2>Reservations</h2>
+  <p>Same steps, wording and controls as today. The page title is visible. The four types become one segmented control in place of the tiles with glossy icons. Date and Requested Time get the full width, which ends the truncated figures ("1:00 …") and the calendar button that wrapped under the month. Equipment keeps its photos, AVAILABLE and REQUESTED wording and the day line. Reservation Summary stays in view and lists what is included and what is requested.</p>
+  <div class="board">
+    <div class="board-bar"><span>Reservations, desktop 1240. Switch type, pick a day, drag the handles, add equipment.</span><span>Proposed</span></div>
+    <div class="board-in">
+      <div class="p p-frame p-desk" id="resD">
+        <div class="p-edge"></div>
+        <aside class="p-side g" data-side="book"></aside>
+        <div class="p-ctl"><button class="p-ic g" type="button" aria-label="Notices"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20h4"/></svg></button><button class="p-ic g" type="button" aria-label="Account" style="font:700 13px/1 var(--body)">DR</button></div>
+        <div class="p-res">
+          <div class="p-head" style="margin:0;padding-right:120px"><h1 class="p-h1">Reservations</h1><a class="p-link" href="#reservations">How Reservations Work</a></div>
+          <div class="p-steps"><span class="on">Resource</span><span>Date &amp; Time</span><span>Add-Ons</span><span>Reservation Summary</span></div>
+          <div class="p-seg" id="seg" role="radiogroup" aria-label="Reservation type"><span class="thumb" aria-hidden="true"></span><button class="on" type="button" role="radio" aria-checked="true">Cook Station</button><button type="button" role="radio" aria-checked="false">Private Event</button><button type="button" role="radio" aria-checked="false">Client Tasting</button><button type="button" role="radio" aria-checked="false">Annual Food Safety Inspection</button></div>
+          <div class="p-cols">
+            <div>
+              <div class="p-block">
+                <div class="p-daterow"><h2 class="p-h2">Date</h2><div class="mo"><button class="p-ic flat" type="button" aria-label="Previous month" disabled style="opacity:.4"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg></button><span class="num">December 2026</span><button class="p-ic flat" type="button" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg></button><button class="p-ic flat" type="button" aria-label="Open calendar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5"/></svg></button></div></div>
+                <div class="p-strip" id="strip"></div>
+              </div>
+              <div class="p-block">
+                <h2 class="p-h2">Requested Time</h2>
+                <p class="p-lab" style="margin:2px 0 10px">Times are in your time zone (EST)</p>
+                <div class="p-time"><div><span class="p-lab">Start</span><b class="num" id="tS"></b></div><div><span class="p-lab">End</span><b class="num" id="tE"></b></div><div><span class="p-lab">Total Hours</span><b class="num" id="tH"></b></div></div>
+                <div class="p-sl" id="sl"><span class="track"></span><span class="fill"></span><button class="th" type="button" role="slider" aria-label="Start" data-k="s"></button><button class="th" type="button" role="slider" aria-label="End" data-k="e"></button></div>
+                <div class="p-ticks num"><span>12 AM</span><span>3</span><span>6</span><span>9</span><span>12 PM</span><span>3</span><span>6</span><span>9</span><span>12 AM</span></div>
+              </div>
+              <div class="p-block">
+                <h2 class="p-h2">Equipment &amp; Amenities</h2>
+                <p style="margin:2px 0 0;color:var(--muted)" class="num" id="avail"></p>
+                <div class="p-ghead" style="padding-top:16px;border:0"><b>Complimentary Equipment</b></div>
+                <div class="p-legend"><span><i></i>Reserved by others</span><span><i class="y"></i>Your time</span></div>
+                <div id="eq"></div>
+              </div>
+            </div>
+            <aside class="p-card p-sum">
+              <h2 class="p-h2">Reservation Summary</h2>
+              <b class="num" id="sWhen"></b><br><span class="p-lab num" id="sLen"></span>
+              <p class="p-lab" style="margin:16px 0 0">Requested Equipment</p>
+              <ul id="sList"><li><div><p><span>2 Prep Tables</span><small>Included</small></p></div></li><li><div><p><span>Reach-In Double Door Refrigerator #1</span><small>Included</small></p></div></li></ul>
+              <div class="p-hours num"><b id="sHours"></b><div class="extra" id="sExtra"></div></div>
+              <button class="p-btn" type="button" disabled>Continue to Summary</button>
+              <p class="p-why">Answer "Will you require additional storage?"</p>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="r-note">The additional-storage question, Included Amenities and the Storage Requirements text follow the equipment list as they do today and are not drawn. The rate in the Additional Hours line is a sample figure.</p>
+
+  <div class="board">
+    <div class="board-bar"><span>Reservations, phone 390. The summary floats above the tab bar while the list scrolls.</span><span>Proposed</span></div>
+    <div class="board-in">
+      <div class="p p-frame p-phone" id="resP">
+        <div class="p-edge"></div>
+        <div class="p-ptop"><span class="lg g"><img src="img/flavors.svg" alt="Flavors Culinary Hub Hyattsville"></span><button class="p-ic g" type="button" aria-label="Notices"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20h4"/></svg></button></div>
+        <div class="p-res">
+          <h1 class="p-h1">Reservations</h1>
+          <div class="p-steps"><span class="on">Resource</span><span>Date &amp; Time</span><span>Add-Ons</span><span>Reservation Summary</span></div>
+          <div class="p-segwrap"><div class="p-seg" id="segP" role="radiogroup" aria-label="Reservation type"><span class="thumb" aria-hidden="true"></span><button class="on" type="button" role="radio" aria-checked="true">Cook Station</button><button type="button" role="radio" aria-checked="false">Private Event</button><button type="button" role="radio" aria-checked="false">Client Tasting</button><button type="button" role="radio" aria-checked="false">Annual Food Safety Inspection</button></div></div>
+          <div class="p-cols">
+            <div class="p-block"><div class="p-daterow"><h2 class="p-h2">Date</h2><div class="mo"><span class="num">December 2026</span><button class="p-ic flat" type="button" aria-label="Open calendar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5"/></svg></button></div></div><div class="p-strip" data-strip-static></div></div>
+            <div class="p-block"><h2 class="p-h2">Requested Time</h2><div class="p-time"><div><span class="p-lab">Start</span><b class="num">1:00 PM</b></div><div><span class="p-lab">End</span><b class="num">3:00 PM</b></div><div><span class="p-lab">Total Hours</span><b class="num">2 hours</b></div></div>
+              <div class="p-sl"><span class="track"></span><span class="fill" style="left:54.17%;width:8.33%"></span><span class="th" style="left:54.17%"></span><span class="th" style="left:62.5%"></span></div></div>
+            <div class="p-block"><h2 class="p-h2">Equipment &amp; Amenities</h2><div class="p-ghead" style="padding-top:12px;border:0"><b>Complimentary Equipment</b></div><div data-eq-static></div></div>
+          </div>
+        </div>
+        <div class="p-acc g"><div><b class="num">Mon, Dec 7</b><span class="num">1:00 – 3:00 PM, 3 items</span></div><button class="p-btn p-ink" type="button" style="padding:0 16px;font-size:14px">Reservation Summary</button></div>
+        <nav class="p-tb g" data-tabs="book" aria-label="Sections"></nav>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="motion">
+  <h2>Motion in these frames</h2>
+  <p>Each one marks a change the member caused. Nothing plays on load, nothing loops, and typing, scrolling and checklist answers do not animate.</p>
+  <div class="tw"><table class="r">
+    <thead><tr><th>Where</th><th>What moves</th><th>Timing</th></tr></thead>
+    <tbody>
+      <tr><td>Any button</td><td>Presses in to 96%</td><td class="num">140ms</td></tr>
+      <tr><td>Reservation type</td><td>One white thumb travels to the chosen type and resizes to its label, with a small settle</td><td class="num">320ms</td></tr>
+      <tr><td>Sidebar</td><td>The white marker slides to the chosen page</td><td class="num">280ms</td></tr>
+      <tr><td>Phone tab bar</td><td>The open tab widens to show its name; the capsule reshapes</td><td class="num">320ms</td></tr>
+      <tr><td>Time handle</td><td>Follows the finger exactly. While held it grows and turns to glass; on release it settles</td><td class="num">0ms tracking, 200ms settle</td></tr>
+      <tr><td>Start, End, Total Hours</td><td>Figures update with the handle. Tabular digits, so nothing shifts</td><td>Immediate</td></tr>
+      <tr><td>Add equipment</td><td>The plus turns to a tick, AVAILABLE becomes REQUESTED, a line opens in the summary</td><td class="num">180 to 260ms</td></tr>
+      <tr><td>Reservation sent</td><td>One confirmation tick on the final step (not drawn here)</td><td class="num">320ms</td></tr>
+    </tbody>
+  </table></div>
+  <p class="r-note">Removed from the current portal: the bouncing springs, the ripple on every button, the hover lift, the hero zoom and pulse, and looping dot pulses. The page change moves from animating <code>left</code> to <code>transform</code>. With reduced motion on, movement stops and state still changes.</p>
+</section>
+
+<section id="kept">
+  <h2>Kept exactly</h2>
+  <div class="tw"><table class="r">
+    <thead><tr><th>Item</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Home headline, the four statements, section names and order</td><td>Client, Portal Feedback #1; approved Home</td></tr>
+      <tr><td>Four reservation types, no whole kitchen</td><td>Client, Portal Feedback #1 and Part 2</td></tr>
+      <tr><td>Requested Time with circles, large numbers and live total hours</td><td>Client, Part 2</td></tr>
+      <tr><td>Equipment &amp; Amenities, Complimentary Equipment, AVAILABLE and REQUESTED, Requested Equipment, Included</td><td>Client, Part 2</td></tr>
+      <tr><td>Reservation Summary wording, Membership Hours and Additional Hours lines</td><td>Client, Part 2</td></tr>
+      <tr><td>Paid Add-Ons and Reservation Summary step layouts</td><td>Client mock-ups. Not redrawn; they take the new type, spacing and buttons only.</td></tr>
+      <tr><td>Title Case, "reservation", Flavors logo at the top only, Avenue in the footer only</td><td>Client and developer rules</td></tr>
+      <tr><td>Checklists as the paper form; emoji-only Wellness answers</td><td>Developer, 3 Dec; meeting, 4 Dec</td></tr>
+      <tr><td>Fraunces and Manrope, 44px pill buttons, card radius 16, photo tiles with the title on the photo</td><td>Approved design gallery, 1 Dec</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="decisions">
+  <h2>Decisions for you</h2>
+  <div class="tw"><table class="r">
+    <thead><tr><th>Item</th><th>Choice</th></tr></thead>
+    <tbody>
+      <tr><td>Top bar</td><td>Removed on desktop in favour of two floating buttons, so the Home photo reaches the top. The current bar is mostly empty.</td></tr>
+      <tr><td>Icons on the Home cards</td><td>Beside the heading here. The current rule puts them in a 40px coloured circle, which is one of the listed tells.</td></tr>
+      <tr><td>The four statements</td><td>Type only here. Today each has an icon in a circle.</td></tr>
+      <tr><td>Reservation types</td><td>A segmented control here. Today they are four tiles with glossy icons.</td></tr>
+      <tr><td>Phone tab names</td><td>Only the open tab shows its name.</td></tr>
+      <tr><td>Notices on the phone</td><td>Opened from the bell, not from a tab. Five tabs with 44px targets fit the longest name; six do not.</td></tr>
+      <tr><td>"Kitchen" label on a Cook Station reservation</td><td>Replaced by the type and equipment, so it cannot read as the whole kitchen.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="unchecked">
+  <h2>Not checked</h2>
+  <p class="r-note">These frames run in a desktop browser. They have not been tried on a real phone, in Safari, or inside the SharePoint page, where the host can change how blur behaves. Contrast on the glass has not been measured. My Reservations, Calendar, Check-In/Check-Out, Membership, Billing, Documents, Notices and Messages are not redrawn yet; they would follow the same rules. The second research pass fetched its sources; Apple's pages were read in their text form.</p>
+</section>
+<p class="r-note" style="padding:24px 0 56px">Sources: <a href="https://developer.apple.com/design/human-interface-guidelines/materials">Apple HIG, Materials</a>, <a href="https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass">Apple, Adopting Liquid Glass</a>, <a href="https://www.nngroup.com/articles/liquid-glass/">NN/g on Liquid Glass</a>, <a href="https://kube.io/blog/liquid-glass-css-svg/">Kube, refraction with CSS and SVG</a>, <a href="https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md">Anthropic frontend-design skill</a>, <a href="https://github.com/pbakaus/impeccable">Impeccable</a>, <a href="https://github.com/vercel-labs/web-interface-guidelines">Vercel interface guidelines</a>, <a href="https://emilkowal.ski/ui/you-dont-need-animations">Emil Kowalski</a>, <a href="https://rauno.me/craft/interaction-design">Rauno Freiberg</a>, <a href="https://linear.app/now/how-we-redesigned-the-linear-ui">Linear</a>, <a href="https://world.hey.com/kostac/spot-the-slop-a-ui-designer-s-guide-to-fixing-ai-defaults-4c448c9c">Spot the Slop</a>.</p>
+</div>
+
+<script>
+(function () {
+  var P = {
+    home: 'M7 14.5a4 4 0 1 1 1.6-7.7 4 4 0 0 1 6.8 0A4 4 0 1 1 17 14.5V18H7zM7 21h10M10 18v-3M14 18v-3',
+    book: 'M3 10h18M5 10v7a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-7M2 12h3M19 12h3M9 7V5M12 7V3.5M15 7V5',
+    bookings: 'M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4zM9 8h6M9 12h6M9 16h3',
+    calendar: 'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5M9 15h2M13 15h2',
+    notices: 'M5 17a7 7 0 0 1 14 0zM12 10V8M10.5 7h3M3 20h18',
+    checkin: 'M5 12l4 4 10-10M4 20h16', membership: 'M4 7h16v10H4zM4 11h16M8 15h3',
+    billing: 'M12 3v18M16 7.5c0-1.7-1.8-3-4-3s-4 1.3-4 3 1.8 3 4 3 4 1.3 4 3-1.8 3-4 3-4-1.3-4-3',
+    documents: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5', support: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',
+    events: 'M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6', storage: 'M4 4h16v6H4zM4 14h16v6H4zM8 7h2M8 17h2',
+    policies: 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9.5 12l2 2 3.5-4', more: 'M5 12h.01M12 12h.01M19 12h.01'
+  };
+  function ic(k, s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + P[k] + '"/></svg>'; }
+  var SIDE = [['Member', [['home', 'Home'], ['book', 'Reservations'], ['bookings', 'My Reservations'], ['calendar', 'Calendar'], ['checkin', 'Check-In/Check-Out']]],
+    ['Account', [['membership', 'Membership'], ['billing', 'Billing'], ['documents', 'Documents'], ['notices', 'Notices'], ['support', 'Messages'], ['events', 'Events'], ['storage', 'Storage'], ['policies', 'Policies and Help']]]];
+
+  // sidebar: one marker per panel that slides to the chosen page
+  document.querySelectorAll('[data-side]').forEach(function (el) {
+    var h = '<img class="p-logo" src="img/flavors.svg" alt="Flavors Culinary Hub Hyattsville"><div class="p-navs"><span class="pill" aria-hidden="true"></span>';
+    SIDE.forEach(function (g) { h += '<div class="p-grp">' + g[0] + '</div>'; g[1].forEach(function (n) { h += '<button type="button" class="p-nav' + (n[0] === el.dataset.side ? ' on' : '') + '">' + ic(n[0], 18) + n[1] + '</button>'; }); });
+    el.innerHTML = h + '</div><div class="p-me"><span class="p-av">DR</span><span><b>Dana Reyes Catering</b><span>Member</span></span></div>';
+    var pill = el.querySelector('.pill'), navs = el.querySelectorAll('.p-nav');
+    function place(b) { pill.style.transform = 'translateY(' + b.offsetTop + 'px)'; }
+    navs.forEach(function (b) { b.addEventListener('click', function () { navs.forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); place(b); }); });
+    place(el.querySelector('.p-nav.on'));
+  });
+
+  // phone tab bar: the open tab shows its name
+  document.querySelectorAll('[data-tabs]').forEach(function (el) {
+    [['home', 'Home'], ['book', 'Reservations'], ['bookings', 'My Reservations'], ['calendar', 'Calendar'], ['more', 'More']].forEach(function (t) {
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', t[1]); if (t[0] === el.dataset.tabs) b.className = 'on';
+      b.innerHTML = ic(t[0], 22) + '<span>' + t[1] + '</span>';
+      b.addEventListener('click', function () { el.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); });
+      el.appendChild(b);
+    });
+  });
+
+  // week and date strips
+  var DAYS = [['Sat', 5, 1], ['Sun', 6, 1], ['Mon', 7], ['Tue', 8], ['Wed', 9], ['Thu', 10], ['Fri', 11], ['Sat', 12], ['Sun', 13], ['Mon', 14], ['Tue', 15]];
+  function dayBtn(d, sel, word) { return '<button type="button" class="p-day' + (sel ? ' sel' : '') + (d[2] ? ' past' : '') + '"' + (d[2] ? ' disabled' : '') + ' data-d="' + d[0] + ', Dec ' + d[1] + '"><span>' + d[0] + '</span><b class="num">' + d[1] + '</b>' + (word ? '<i>' + word + '</i>' : '') + '</button>'; }
+  document.querySelectorAll('[data-week]').forEach(function (el) { el.innerHTML = DAYS.slice(2, 9).map(function (d) { return dayBtn(d, d[1] === 7, d[1] === 10 ? '9 AM' : 'Free'); }).join(''); });
+  document.querySelectorAll('[data-strip-static]').forEach(function (el) { el.innerHTML = DAYS.map(function (d) { return dayBtn(d, d[1] === 7); }).join(''); });
+
+  // segmented control: one thumb that travels and resizes
+  function seg(root) {
+    var th = root.querySelector('.thumb'), bs = root.querySelectorAll('button');
+    function place(b) { th.style.width = b.offsetWidth + 'px'; th.style.transform = 'translateX(' + b.offsetLeft + 'px)'; }
+    bs.forEach(function (b) { b.addEventListener('click', function () { bs.forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-checked', 'false'); }); b.classList.add('on'); b.setAttribute('aria-checked', 'true'); place(b); }); });
+    var on = root.querySelector('.on'); th.style.transition = 'none'; place(on); requestAnimationFrame(function () { th.style.transition = ''; });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(root.querySelector('.on')); });
+  }
+  seg(document.getElementById('seg')); seg(document.getElementById('segP'));
+
+  // reservation state (sample data: 10 Membership Hours, 6 used before this reservation)
+  var st = { s: 26, e: 30, day: 'Mon, Dec 7', req: {} };
+  var EQ = [['Stoves', '2 of 2 available', [['Gas Stove w/Under Oven #1', 'stove'], ['Gas Stove w/Under Oven #2', 'stove', [12, 18]]]],
+    ['Grills', '2 of 2 available', [['Flat Top Gas Grill #1', 'flattop'], ['Flat Top Gas Grill #2', 'flattop', [36, 42]]]],
+    ['Ovens', '2 of 2 available', [['Convection Oven (Upper)', 'oven'], ['Convection Oven (Lower)', 'oven']]],
+    ['Warmers', '2 of 2 available', [['Electric Warming Holding Cabinet #1', 'warmer'], ['Electric Warming Holding Cabinet #2', 'warmer']]],
+    ['Other Equipment', '3 of 3 available', [["Baker's Rack #1", 'rack']]]];
+  function row(it) {
+    return '<div class="p-eq" data-n="' + it[0].replace(/"/g, '&quot;') + '"><img src="img/' + it[1] + '.jpg" alt="" width="96" height="72"><div><b>' + it[0] + '</b><span class="st">AVAILABLE</span><div class="p-tl">' +
+      (it[2] ? '<i style="left:' + it[2][0] / .48 + '%;width:' + (it[2][1] - it[2][0]) / .48 + '%"></i>' : '') + '<i class="y"></i></div></div>' +
+      '<button type="button" class="p-ic p-add" aria-label="Request ' + it[0].replace(/"/g, '&quot;') + '" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="v" d="M12 6v12"/><path class="h" d="M6 12h12"/><path class="c" d="M6 12.5l4 4 8-9"/></svg></button></div>';
+  }
+  function list(el, groups) { el.innerHTML = groups.map(function (g) { return '<div class="p-ghead"><b>' + g[0] + '</b><span class="num">' + g[1] + '</span></div>' + g[2].map(row).join(''); }).join(''); }
+  var eq = document.getElementById('eq'); list(eq, EQ);
+  document.querySelectorAll('[data-eq-static]').forEach(function (el) { list(el, EQ.slice(0, 4)); el.querySelectorAll('.p-tl i.y').forEach(function (y) { y.style.left = '54.17%'; y.style.width = '8.33%'; }); var f = el.querySelector('.p-eq'); f.classList.add('req'); f.querySelector('.st').textContent = 'REQUESTED'; });
+
+  function tm(v) { var h = Math.floor(v / 2) % 24, m = v % 2 ? '30' : '00'; return ((h + 11) % 12 + 1) + ':' + m + ' ' + (h < 12 ? 'AM' : 'PM'); }
+  function hrs(n) { return n + (n === 1 ? ' hour' : ' hours'); }
+  var sl = document.getElementById('sl'), fill = sl.querySelector('.fill'), ths = sl.querySelectorAll('.th'), sList = document.getElementById('sList');
+  function paint() {
+    var a = st.s / .48, b = st.e / .48, len = (st.e - st.s) / 2, used = 6 + len, left = Math.max(0, 10 - used), extra = Math.max(0, used - 10);
+    ths[0].style.left = a + '%'; ths[1].style.left = b + '%'; fill.style.left = a + '%'; fill.style.width = (b - a) + '%';
+    ths[0].setAttribute('aria-valuetext', tm(st.s)); ths[1].setAttribute('aria-valuetext', tm(st.e));
+    document.getElementById('tS').textContent = tm(st.s); document.getElementById('tE').textContent = tm(st.e); document.getElementById('tH').textContent = hrs(len);
+    var when = st.day + ', ' + tm(st.s) + ' – ' + tm(st.e);
+    document.getElementById('avail').textContent = 'Availability for ' + when;
+    document.getElementById('sWhen').textContent = when; document.getElementById('sLen').textContent = len + ' h';
+    document.getElementById('sHours').textContent = 'Membership Hours this month: ' + Math.min(used, 10) + ' of 10 hours allocated, ' + left + ' ' + (left === 1 ? 'hour' : 'hours') + ' remaining';
+    document.getElementById('sExtra').textContent = extra ? 'Additional Hours: ' + hrs(extra) + ' × $75.00 = $' + (extra * 75).toFixed(2) + ' (estimate, appears on your monthly invoice)' : '';
+    eq.querySelectorAll('.p-tl i.y').forEach(function (y) { y.style.left = a + '%'; y.style.width = (b - a) + '%'; });
+  }
+  function drag(th) {
+    var k = th.dataset.k;
+    function set(v) { v = Math.round(v); if (k === 's') st.s = Math.max(0, Math.min(v, st.e - 1)); else st.e = Math.min(48, Math.max(v, st.s + 1)); paint(); }
+    th.addEventListener('pointerdown', function (ev) { th.setPointerCapture(ev.pointerId); th.classList.add('down'); ev.preventDefault(); });
+    th.addEventListener('pointermove', function (ev) { if (!th.classList.contains('down')) return; var r = sl.getBoundingClientRect(); set((ev.clientX - r.left) / r.width * 48); });
+    ['pointerup', 'pointercancel'].forEach(function (n) { th.addEventListener(n, function () { th.classList.remove('down'); }); });
+    th.addEventListener('keydown', function (ev) { var d = ev.key === 'ArrowRight' || ev.key === 'ArrowUp' ? 1 : ev.key === 'ArrowLeft' || ev.key === 'ArrowDown' ? -1 : 0; if (d) { ev.preventDefault(); set(st[k] + d); } });
+  }
+  ths.forEach(drag);
+
+  // date strip (interactive)
+  var strip = document.getElementById('strip');
+  strip.innerHTML = DAYS.map(function (d) { return dayBtn(d, d[1] === 7); }).join('');
+  strip.addEventListener('click', function (ev) { var b = ev.target.closest('.p-day'); if (!b || b.disabled) return; strip.querySelectorAll('.p-day').forEach(function (x) { x.classList.remove('sel'); }); b.classList.add('sel'); st.day = b.dataset.d; strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); paint(); });
+
+  // request and remove equipment; the summary line opens and closes
+  eq.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('.p-add'); if (!btn) return;
+    var r = btn.closest('.p-eq'), n = r.dataset.n, on = !r.classList.contains('req');
+    r.classList.toggle('req', on); btn.setAttribute('aria-pressed', on); btn.setAttribute('aria-label', (on ? 'Remove ' : 'Request ') + n); r.querySelector('.st').textContent = on ? 'REQUESTED' : 'AVAILABLE';
+    if (on) {
+      var li = document.createElement('li'); li.className = 'in'; li.dataset.n = n; li.innerHTML = '<div><p><span></span><small>Requested</small></p></div>'; li.querySelector('span').textContent = n;
+      sList.appendChild(li); st.req[n] = li; requestAnimationFrame(function () { requestAnimationFrame(function () { li.classList.remove('in'); }); });
+    } else if (st.req[n]) { var old = st.req[n]; delete st.req[n]; old.classList.add('in'); setTimeout(function () { old.remove(); }, 260); }
+  });
+  document.querySelectorAll('.p-frame').forEach(function (f) {
+    var hero = f.querySelector('.p-hero');
+    f.addEventListener('scroll', function () { f.classList.toggle('sc', f.scrollTop > (hero ? hero.offsetHeight - 72 : 8)); }, { passive: true });
+  });
+  paint();
+})();
+</script>
+</body>
+</html>

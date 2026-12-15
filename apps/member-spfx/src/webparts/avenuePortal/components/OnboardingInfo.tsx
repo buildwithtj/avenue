@@ -26,7 +26,7 @@ export default function OnboardingInfo(props: IOnboardingInfoProps): React.React
         </>
       )}
       <table className={o.table} aria-label="Fees to get started">
-        <thead><tr><th scope="col">Fee</th><th scope="col">Amount</th><th scope="col">Paid to</th><th scope="col">When</th></tr></thead>
+        <thead><tr><th scope="col">Fee</th><th scope="col">Amount</th><th scope="col">Paid To</th><th scope="col">When</th></tr></thead>
         <tbody>
           {fees.map(f => (
             <tr key={f.label}><td data-h="Fee">{f.label}</td><td data-h="Amount" className={o.amt}>{formatPrice(f.cents)}</td><td data-h="Paid to">{f.payee}</td><td data-h="When">{f.when}</td></tr>

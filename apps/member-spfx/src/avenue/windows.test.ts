@@ -1,7 +1,7 @@
 import type { ICalendarEntry, IFacility, IMyRequest } from './contracts';
 import { buildBusyMap, hoursPreview, unitStatus } from './availability';
 import { checklistAllowed, eligibleBookings } from './checklist';
-import { bookingPhase, bookingWindows, durationText, endReminderDue, endsInText, leaveByText, startsInText } from './windows';
+import { bookingPhase, bookingWindows, durationText, reservationLength, endReminderDue, endsInText, leaveByText, startsInText } from './windows';
 
 const TZ = 'America/New_York';
 const F: IFacility = { facilityId: 'f', title: 'F', timeZone: TZ, earlyEntryMinutes: 30, cleanupMinutes: 30, checkoutAlertMinutes: 30 };
@@ -79,6 +79,16 @@ describe('countdown text', () => {
     expect(durationText(28 * 3600000)).toBe('1 d 4 h');
     expect(durationText(1000)).toBe('1 min');
     expect(durationText(0)).toBe('under a minute');
+  });
+  it('a reservation length in words (Home, 8 Dec 2026)', () => {
+    expect(reservationLength(120 * 60000)).toBe('2 hours');
+    expect(reservationLength(30 * 60000)).toBe('30 minutes');
+    expect(reservationLength(90 * 60000)).toBe('1 hour 30 minutes');
+    expect(reservationLength(60 * 60000)).toBe('1 hour');
+    expect(reservationLength(61 * 60000)).toBe('1 hour 1 minute');
+    expect(reservationLength(150 * 60000)).toBe('2 hours 30 minutes');
+    expect(reservationLength(26 * 3600000)).toBe('26 hours');
+    expect(reservationLength(0)).toBe('0 minutes');
   });
   it('starts in / ends in / leave by', () => {
     expect(startsInText(B, min(B.startUtc, -130))).toBe('starts in 2 h 10 min');

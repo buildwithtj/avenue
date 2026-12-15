@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Avenue Phase 1: open items and remaining work, 10 Dec 2026</title>
+<style>
+@page{size:Letter;margin:0.38in 0.45in}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",-apple-system,Helvetica,Arial,sans-serif;color:#1F2937;font-size:8.7pt;line-height:1.28}
+h1{font-size:15pt;margin:0;color:#0F4C5C}
+.sub{color:#5B6370;margin:2px 0 8px;font-size:9pt}
+h2{font-size:9.6pt;margin:7px 0 2px;color:#0F4C5C;border-bottom:1px solid #E6EBEE;padding-bottom:2px}
+table{width:100%;border-collapse:collapse}
+td{padding:2px 6px 2px 0;vertical-align:top;border-bottom:1px solid #F0F2F4}
+td.id{width:58px;color:#5B6370;font-size:8.3pt;white-space:nowrap}
+td.who{width:92px;color:#5B6370;font-size:8.5pt;text-align:right;padding-right:0}
+b{font-weight:600;color:#111827}
+.done{color:#1F6B2A}
+.foot{margin-top:8px;color:#5B6370;font-size:8.3pt}
+</style></head><body>
+<h1>Avenue Phase 1: open items and remaining work</h1>
+<div class="sub">Status 10 Dec 2026. Member portal live 2.37.0.0 (same as staging 1.17.75.0). Everything below is built as far as possible without these answers; each item needs a decision, not more development.</div>
+
+<h2>Payments and billing</h2>
+<table>
+<tr><td class="id">STR-06</td><td><b>Approve live Stripe.</b> Payments run in test mode only. Approve the demonstrated test flow before any real charge, payout or refund.</td><td class="who">Client</td></tr>
+<tr><td class="id">Q-02</td><td><b>Stripe account set-up.</b> Members pay Stripe fees (11 Nov). Confirm who handles refunds, disputes and negative balances, and who may issue a refund.</td><td class="who">Client, Owner</td></tr>
+<tr><td class="id">Q-M1</td><td><b>3% card fee.</b> “3% added to electronic payments.” US rules allow a surcharge on credit cards only. Credit card only, or also debit and ACH?</td><td class="who">Client (legal)</td></tr>
+<tr><td class="id">Q-06</td><td><b>Extra hours.</b> Billed on the next monthly invoice (11 Nov). Confirm the usage cut-off date, proration on plan changes, credits and tax.</td><td class="who">Client, Owner</td></tr>
+<tr><td class="id">Q-08</td><td><b>Event cancellations.</b> Refund amounts for cancelling 8–14 days and under 7 days before; deposit amounts.</td><td class="who">Client</td></tr>
+<tr><td class="id">Q-D1</td><td><b>2027 prices.</b> “Rates will be increasing on 1/1/2027”: what are the new prices, and do current members keep today’s price?</td><td class="who">Client</td></tr>
+<tr><td class="id">Q-D4, D5</td><td><b>$500 admin fee and $500 HACCP fee.</b> Charge them in Avenue’s join checkout, or keep Flavors’ own payment links? Renewal date of the annual fee?</td><td class="who">Client</td></tr>
+</table>
+
+<h2>Reservations and calendar</h2>
+<table>
+<tr><td class="id">Q-P8</td><td><b>Recurring reservations.</b> Which repeat patterns, up to which date, and does each repeat need its own approval?</td><td class="who">Client</td></tr>
+<tr><td class="id">Q-P9, AU1</td><td><b>Pending requests.</b> Show other members’ pending requests on the Calendar, and warn a later request that it is first come, first served?</td><td class="who">Client</td></tr>
+<tr><td class="id">Q-P10</td><td><b>Company names.</b> May members see other companies’ names on the Calendar? Today they see “Reserved”.</td><td class="who">Client (privacy)</td></tr>
+</table>
+
+<h2>Storage</h2>
+<table>
+<tr><td class="id">Q-P11</td><td><b>Storage billing.</b> Charge storage add-ons at once, or on the monthly invoice? For monthly storage: start date, removal, proration.</td><td class="who">Client, Owner</td></tr>
+<tr><td class="id">Q-P12, P13</td><td><b>Storage units.</b> Can storage be reserved on its own, and does it need approval? Which choice does a member make (full unit, 1 door, 1 shelf × month, week, day)?</td><td class="who">Client</td></tr>
+</table>
+
+<h2>Members, documents and messages</h2>
+<table>
+<tr><td class="id">Q-D7</td><td><b>EIN letter.</b> Add “Copy of EIN Letter” to the required documents?</td><td class="who">Client</td></tr>
+<tr><td class="id">Q-R4</td><td><b>Returning members.</b> How does a former member start again: reapply, staff re-activation, or the Join page?</td><td class="who">Owner</td></tr>
+<tr><td class="id">Q-P14</td><td><b>Reservation alerts.</b> 24 h, 30 min, end and Check-In reminders: by e-mail, portal notice or both? <span class="done">Trash-room code in the Check-In e-mail: decided 8 Dec.</span></td><td class="who">Client</td></tr>
+<tr><td class="id">Q-EM1</td><td><b>Staff free-text e-mail.</b> E-mails stay generic (“log in to view”). May staff send their own text to members by e-mail? Built, switched off.</td><td class="who">Client (privacy)</td></tr>
+<tr><td class="id">Q-13</td><td><b>Support route.</b> Is the portal’s Messages the support channel, or is a help-desk product wanted? Notices or SharePoint News for announcements?</td><td class="who">Client</td></tr>
+</table>
+
+<h2>Remaining work (developer, no decision needed)</h2>
+<table>
+<tr><td class="id">Flows</td><td><b>Live flow edits:</b> stop a member making two overlapping reservations, six audit fixes, and the new e-mail template pasted into the flows.</td><td class="who">Developer</td></tr>
+<tr><td class="id">Staff app</td><td><b>Staff console redesign</b> (approved 10 Dec) being pasted into the staging app; then checked and published.</td><td class="who">Developer</td></tr>
+<tr><td class="id">Testing</td><td><b>Real phone and Safari check</b> of the member portal; privacy tests with two unrelated guest members.</td><td class="who">Developer</td></tr>
+</table>
+
+<h2>Already decided (for reference)</h2>
+<table><tr><td class="done">First payment at sign-up is required (Q-M5, 2 Dec). Members pay Stripe fees (11 Nov). Extra hours go on the next monthly invoice, no charge at reservation (11 Nov). Trash-room code goes in the Check-In e-mail (8 Dec). Server: the integration host runs on the client’s AWS instance (Q-01).</td></tr></table>
+
+<div class="foot">Ids refer to docs/DECISIONS_AND_OPEN_QUESTIONS.md, where each item has its source and full detail. Prepared by the developer; not client approval of anything above.</div>
+</body></html>

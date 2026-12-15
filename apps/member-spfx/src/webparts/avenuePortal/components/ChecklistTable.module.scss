@@ -1,95 +1,76 @@
 @use 'tokens' as *;
-// Checklists laid out like the client's paper document (developer, 3 Dec 2026): compact tables, small square answer boxes,
-// tight spacing, no cards, no big buttons. This is the recorded exception to the 44px pill rule (member portal UI rules, developer 3 Dec 2026).
+// Checklists keep the client's document headings and wording (developer, 3 Dec 2026). Since 8 Dec 2026 the answers are YES / NO tick boxes
+// (TickAnswer, below); since 7 Dec the buttons are 44px pills and the flow is one section at a time; this supersedes the 3 Dec small-box exception.
 // Colours have fallbacks because a Sheet renders in document.body, outside the portal's variable scope.
 $line: #d5dbdf;
 $head: #eef2f3;
 $band: #0f4c5c;
 $rust: #9a3412;
 
-.wrap { display: flex; flex-direction: column; gap: 16px; font-size: 14px; line-height: 20px; color: $text; }
+.wrap { scroll-margin-top: calc(var(--bar-h, 0px) + 72px); display: flex; flex-direction: column; gap: 16px; font-size: 15px; line-height: 20px; color: $text; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-// Sticky progress and section jump.
-.bar { position: sticky; top: var(--bar-h, 0px); z-index: 3; display: grid; grid-template-columns: auto minmax(60px, 1fr) minmax(0, 260px); align-items: center; gap: 12px;
-  padding: 8px 0; background: var(--av-canvas, #fff); border-bottom: 1px solid $line; }
-.count { font-size: 13px; font-weight: 600; color: $muted; white-space: nowrap; font-variant-numeric: tabular-nums; }
+// Progress header (developer, 7 Dec 2026): section N of M, X of Y answered, a bar that scales (transform only, 240ms).
+.flowHead { display: flex; flex-direction: column; gap: 8px; padding: 4px 0 0; }
+.flowTop { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.count { font-size: 13px; line-height: 20px; font-weight: 600; color: $muted; font-variant-numeric: tabular-nums; }
 .meter { display: block; height: 4px; border-radius: 4px; background: #e3e8ea; overflow: hidden;
-  i { display: block; height: 100%; background: $band; transform-origin: left; transition: transform 200ms $ease; @include still; } }
-.jump { min-width: 0; width: 100%; height: 32px; border: 1px solid $line; border-radius: 6px; background: #fff; font: inherit; font-size: 13px; color: $text; padding: 0 8px; }
+  i { display: block; height: 100%; background: $band; transform-origin: left; transition: transform 240ms $ease; @include still; } }
 
 .block { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: calc(var(--bar-h, 0px) + 56px); }
 .partBlock { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-.part { margin: 0; padding: 6px 10px; background: $band; color: #fff; font-size: 13px; line-height: 20px; font-weight: 700; letter-spacing: .04em; border-radius: 4px; }
-.secHead { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 0 2px; border-bottom: 2px solid $band;
+.part { margin: 0; padding: 8px 12px; background: $band; color: #fff; font-size: 13px; line-height: 20px; font-weight: 700; letter-spacing: .04em; border-radius: 4px; }
+.secHead { margin: 0; display: flex; align-items: center; gap: 0; padding: 8px 0 4px; border-bottom: 2px solid $band;
   font-size: 13px; line-height: 20px; font-weight: 700; letter-spacing: .03em; color: $text; }
-.code { display: inline-block; min-width: 28px; padding: 0 6px; background: $band; color: #fff; border-radius: 3px; text-align: center; }
+.code { display: inline-block; min-width: 28px; margin-right: 8px; padding: 0 8px; background: $band; color: #fff; border-radius: 4px; text-align: center; font-size: 13px; line-height: 20px; font-weight: 700; }
 .secName { min-width: 0; }
-.secCount { font-size: 12px; font-weight: 600; color: $muted; font-variant-numeric: tabular-nums; }
+.secCount { font-size: 13px; font-weight: 600; color: $muted; font-variant-numeric: tabular-nums; }
 .note { margin: 0; font-size: 13px; line-height: 20px; color: $muted; }
+// Check-In welcome (developer, 9 Dec 2026): a normal section heading (one face, one colour), the intro under it, the button left-aligned below.
+.welcomeHead { margin: 0; font-family: var(--av-heading-font, Fraunces, serif); font-size: 18px; line-height: 24px; font-weight: 600; color: $text; }
+.welcomeTop { display: flex; flex-direction: column; gap: 8px; }
+.welcomeIntro { margin: 0; font-size: 15px; line-height: 22px; color: $muted; }
+.welcomeGo { align-self: flex-start; }
 .warn { margin: 0; font-size: 13px; line-height: 20px; color: $rust; font-weight: 600; }
 .skip { margin: 0; font-size: 13px; color: $muted; font-style: italic; }
 
 // Session information and sign-off: bordered cells like the document's form table.
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid $line; border-left: 1px solid $line; }
-.cell { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border-right: 1px solid $line; border-bottom: 1px solid $line; min-width: 0;
-  input, select, textarea { width: 100%; box-sizing: border-box; height: 32px; border: 1px solid $line; border-radius: 4px; padding: 4px 8px; font: inherit; font-size: 14px; color: $text; background: #fff; }
+.cell { display: flex; flex-direction: column; gap: 4px; padding: 8px 8px; border-right: 1px solid $line; border-bottom: 1px solid $line; min-width: 0;
+  input, select, textarea { width: 100%; box-sizing: border-box; height: 32px; border: 1px solid $line; border-radius: 4px; padding: 4px 8px; font: inherit; font-size: 15px; color: $text; background: #fff; }
   textarea { height: auto; min-height: 32px; resize: vertical; }
   [aria-invalid='true'] { border-color: $rust; } }
-.cellLabel { font-size: 12px; line-height: 16px; font-weight: 600; color: $muted; }
+.cellLabel { font-size: 13px; line-height: 20px; font-weight: 600; color: $muted; }
 .fact { font-weight: 600; min-height: 20px; overflow-wrap: anywhere; }
 
 // The item table.
 .table { width: 100%; table-layout: fixed; border-collapse: collapse; }
 .cTick { width: 28px; } .cNum { width: 36px; } .cAns { width: 232px; } .cNotes { width: 168px; }
-.table th { text-align: left; padding: 4px 6px; background: $head; border: 1px solid $line; font-size: 12px; line-height: 16px; font-weight: 700; color: $muted; }
-.table td { padding: 4px 6px; border: 1px solid $line; vertical-align: top; }
-.row { background: #fff; transition: background-color 160ms $ease; @include still; }
-.row.isFail { background: #fff4ee; }
-.row.isMissing .q { box-shadow: inset 3px 0 0 $rust; }
-.tick { text-align: center; padding-top: 6px !important; }
-.tickBox { display: inline-block; width: 12px; height: 12px; border: 1.5px solid #aab4b9; border-radius: 2px; margin-top: 3px; }
-.tickOn { color: $ok; font-size: 14px; }
-.tickWarn { color: $rust; font-size: 14px; }
-.num { text-align: right; font-variant-numeric: tabular-nums; color: $muted; font-weight: 600; padding-top: 6px !important; }
-.q { padding-top: 6px !important; padding-bottom: 6px !important; overflow-wrap: anywhere; }
-.crit { display: inline-block; margin-right: 6px; color: $rust; font-weight: 800; font-size: 12px; letter-spacing: .02em; white-space: nowrap; }
-.ans { white-space: normal; }
-.opts { display: flex; flex-wrap: wrap; gap: 2px 4px; }
-// Small square answer boxes; the whole label is the target (32px tall, 36px on touch screens).
-.opt { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 6px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; user-select: none;
-  input { appearance: none; -webkit-appearance: none; margin: 0; flex: none; width: 16px; height: 16px; border: 1.5px solid #8b979d; border-radius: 3px; background: #fff center / 12px 12px no-repeat;
-    transition: background-color 120ms $ease, border-color 120ms $ease; @include still; cursor: pointer; }
-  input:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
-  input:focus-visible { outline: 2px solid $band; outline-offset: 2px; } }
-.optYes input:checked { background-color: $band; border-color: $band; }
-.optNo input:checked { background-color: $rust; border-color: $rust; }
-.optNa input:checked { background-color: #4b5563; border-color: #4b5563; }
-.reading { display: flex; align-items: center; gap: 4px; margin-bottom: 2px; font-size: 13px; font-weight: 600;
-  input { width: 64px; height: 28px; box-sizing: border-box; border: 1px solid $line; border-radius: 4px; padding: 2px 6px; font: inherit; font-size: 14px; text-align: right; }
-  input:disabled { background: #f3f4f6; } }
-.notes input { width: 100%; box-sizing: border-box; height: 32px; border: 1px solid $line; border-radius: 4px; padding: 4px 8px; font: inherit; font-size: 13px; color: $text; background: #fff; }
-.notes input[aria-invalid='true'] { border-color: $rust; background: #fff; }
-.notes input[aria-invalid='true']::placeholder { color: $rust; }
+.table th { text-align: left; padding: 4px 8px; background: $head; border: 1px solid $line; font-size: 13px; line-height: 20px; font-weight: 700; color: $muted; }
+.table td { padding: 4px 8px; border: 1px solid $line; vertical-align: top; }
 
-.toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; font-weight: 600; cursor: pointer;
-  input { width: 16px; height: 16px; margin: 0; accent-color: $band; } }
-.protocol { padding: 8px 10px; border: 1px solid $line; border-left: 4px solid $band; background: $head; font-size: 13px; line-height: 20px;
-  ul { margin: 4px 0 0; padding-left: 18px; } }
-.attest { margin: 0; padding-left: 18px; font-size: 13px; line-height: 20px; }
+.reading { display: flex; align-items: center; gap: 4px; margin-bottom: 0px; font-size: 13px; font-weight: 600;
+  input { width: 64px; height: 28px; box-sizing: border-box; border: 1px solid $line; border-radius: 4px; padding: 4px 8px; font: inherit; font-size: 15px; text-align: right; }
+  input:disabled { background: #f3f4f6; } }
+.toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; cursor: pointer;
+  input { width: 20px; height: 20px; margin: 0; accent-color: $band; } }
+.protocol { padding: 8px 12px; border: 1px solid $line; border-left: 4px solid $band; background: $head; font-size: 13px; line-height: 20px;
+  ul { margin: 4px 0 0; padding-left: 16px; } }
+.attest { margin: 0; padding-left: 16px; font-size: 13px; line-height: 20px; }
 
 .end { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid $line; padding-top: 12px; }
-.alert { padding: 8px 10px; border: 1px solid $rust; border-radius: 4px; background: #fde8e0; color: #5c1d08; font-size: 13px; line-height: 20px; }
+.alert { padding: 8px 12px; border: 1px solid $rust; border-radius: 4px; background: #fde8e0; color: #5c1d08; font-size: 13px; line-height: 20px; }
 .err { margin: 0; font-size: 13px; color: $rust; }
 .actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
-.send { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 18px; border: 0; border-radius: 999px; background: $band; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
-  transition: transform 140ms $ease; @include still;
-  &:active { transform: scale(.96); }
-  &:disabled { background: #c3c9cc; color: #4b5563; cursor: not-allowed; transform: none; }
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.send, .back { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 112px; height: 44px; padding: 0 24px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; touch-action: manipulation;
   &:focus-visible { outline: 2px solid $band; outline-offset: 2px; } }
+.send { border: 0; background: $band; color: #fff; &:disabled { background: #c3c9cc; color: #4b5563; cursor: not-allowed; } }
+.back { border: 1.5px solid $band; background: #fff; color: $band; &:disabled { border-color: #c3c9cc; color: #4b5563; cursor: not-allowed; } }
 @media (hover: hover) {
-  .opt:hover input:not(:checked) { border-color: $band; }
   .send:not(:disabled):hover { background: #0c3e4b; }
+  .back:not(:disabled):hover { background: #f4f7f8; }
+  .doneRow:hover { background: #f4f7f8; }
 }
 
 // Tablet: notes column narrower.
@@ -97,31 +78,10 @@ $rust: #9a3412;
 
 // Phone: each row stacks (# and text, then answers, then notes). No horizontal page scroll.
 @media (max-width: 600px) {
-  .bar { grid-template-columns: auto minmax(40px, 1fr); }
-  .jump { grid-column: 1 / -1; }
   .grid { grid-template-columns: minmax(0, 1fr); }
   .table, .table tbody { display: block; }
   .table colgroup, .table thead { display: none; }
-  .row { display: grid; grid-template-columns: 22px 30px minmax(0, 1fr); border: 1px solid $line; border-top: 0; }
-  tbody .row:first-child { border-top: 1px solid $line; }
-  .table td { border: 0; padding: 4px; }
-  .tick { grid-row: 1; grid-column: 1; }
-  .num { grid-row: 1; grid-column: 2; }
-  .q { grid-row: 1; grid-column: 3; }
-  .ans { grid-row: 2; grid-column: 2 / -1; }
-  .notes { grid-row: 3; grid-column: 2 / -1; padding-bottom: 8px !important; }
-  .opt { min-height: 36px; padding: 0 8px; }
-  .opts { gap: 4px 8px; }
 }
-
-// Wellness answers are emoji only (4 Dec meeting): a 44px circle per face, no box; the chosen one is ringed.
-.optFace { padding: 0; min-height: 44px; border-radius: 50%;
-  input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
-  .emoji { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; font-size: 26px; line-height: 1; filter: grayscale(.6); opacity: .7;
-    transition: transform 140ms $ease, opacity 140ms $ease, filter 140ms $ease; @include still; }
-  input:checked + .emoji { filter: none; opacity: 1; background: #e8f1f3; box-shadow: 0 0 0 2px $band; transform: scale(1.06); }
-  input:focus-visible + .emoji { outline: 2px solid $band; outline-offset: 2px; }
-  &:active .emoji { transform: scale(.96); } }
 
 // Wellness: one row per question, one YES / NO column per person; on a phone each person becomes a labelled line.
 .wellTable { table-layout: auto; th { overflow-wrap: anywhere; } }
@@ -139,23 +99,132 @@ $rust: #9a3412;
 
 // Check-In / Check-Out photos and the overnight storage declaration (client 5 Dec 2026, Part 2 §6.3 and §2.5). Same compact table look.
 .uploadRows { list-style: none; margin: 0; padding: 0; border-top: 1px solid $line; }
-.uploadRow { display: grid; grid-template-columns: 36px minmax(0, 1fr) minmax(0, 260px); gap: 8px; align-items: start; padding: 6px; border: 1px solid $line; border-top: 0; background: #fff; }
+.uploadRow { display: grid; grid-template-columns: 36px minmax(0, 1fr) minmax(0, 260px); gap: 8px; align-items: start; padding: 8px; border: 1px solid $line; border-top: 0; background: #fff; }
 .uploadRow.isMissing { box-shadow: inset 3px 0 0 $rust; }
-.uploadText { min-width: 0; overflow-wrap: anywhere; padding-top: 6px; }
+.uploadText { min-width: 0; overflow-wrap: anywhere; padding-top: 8px; }
 .uploadSlot { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .uploadList { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; min-width: 0; }
-.uploadChip { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; height: 32px; padding: 0 4px 0 6px; border: 1px solid $line; border-radius: 6px; background: $head; font-size: 12px; }
-.uploadName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.uploadRemove { flex: none; width: 24px; height: 24px; border: 0; border-radius: 50%; background: transparent; color: $muted; font: inherit; font-size: 16px; line-height: 1; cursor: pointer;
+.uploadChip { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; height: 32px; padding: 0 4px 0 8px; border: 1px solid $line; border-radius: 6px; background: $head; font-size: 13px; }
+.uploadName { min-width: 0; overflow-wrap: anywhere; }
+.uploadRemove { flex: none; width: 24px; height: 24px; border: 0; border-radius: 50%; background: transparent; color: $muted; font: inherit; font-size: 16px; line-height: 24px; cursor: pointer;
   &:focus-visible { outline: 2px solid $band; outline-offset: 1px; } }
-.uploadAdd { position: relative; display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border: 1.5px solid $band; border-radius: 999px; color: $band; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+.uploadAdd { position: relative; display: inline-flex; align-items: center; height: 32px; padding: 0 16px; border: 1.5px solid $band; border-radius: 999px; color: $band; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
   &:focus-within { outline: 2px solid $band; outline-offset: 2px; }
   &:has(input:disabled) { border-color: #c3c9cc; color: #4b5563; cursor: not-allowed; } }
 .uploadMissing { border-color: $rust; color: $rust; }
 .declareFields { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; border: 0; min-width: 0;
-  legend { padding: 0; margin-bottom: 2px; width: 100%; } }
+  legend { padding: 0; margin-bottom: 0px; width: 100%; } }
 @media (max-width: 600px) {
   .uploadRow { grid-template-columns: 30px minmax(0, 1fr); }
   .uploadRow .uploadSlot { grid-column: 2; }
   .uploadAdd { height: 36px; }
 }
+
+// ---- One section at a time (developer, 7 Dec 2026) ----------------------------------------------------------------------------
+// Section change slides by transform: enter 320ms (.05, .7, .1, 1), exit 180ms (.3, 0, .8, .15). Off under reduced motion.
+.stage { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.enterFwd { animation: stageInFwd 320ms cubic-bezier(.05, .7, .1, 1) both; }
+.enterBack { animation: stageInBack 320ms cubic-bezier(.05, .7, .1, 1) both; }
+.leaveFwd { animation: stageOutFwd 180ms cubic-bezier(.3, 0, .8, .15) both; }
+.leaveBack { animation: stageOutBack 180ms cubic-bezier(.3, 0, .8, .15) both; }
+@keyframes stageInFwd { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
+@keyframes stageInBack { from { opacity: 0; transform: translateX(-32px); } to { opacity: 1; transform: none; } }
+@keyframes stageOutFwd { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(-32px); } }
+@keyframes stageOutBack { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(32px); } }
+@media (prefers-reduced-motion: reduce) { .enterFwd, .enterBack, .leaveFwd, .leaveBack { animation: none; } }
+[data-motion='reduce'] .enterFwd, [data-motion='reduce'] .enterBack, [data-motion='reduce'] .leaveFwd, [data-motion='reduce'] .leaveBack { animation: none; }
+
+// Completed sections: one line each with a check; the row reopens the section.
+.doneList { list-style: none; margin: 0; padding: 0; border-top: 1px solid $line; }
+.doneRow { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0; border: 0; border-bottom: 1px solid $line; background: none; font: inherit; font-size: 15px; color: $text; text-align: left; cursor: pointer; }
+.doneTick { color: $ok; display: inline-flex; }
+.doneName { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.doneSum { font-size: 13px; color: $muted; font-variant-numeric: tabular-nums; }
+
+// An item: number and text on the left, its tick boxes on the right (phones too); reading, consequence and note below. Items split by the hairline.
+.items { list-style: none; margin: 0; padding: 0; }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 8px; align-items: start; padding: 16px 0; border-top: 1px solid $line; }
+.item > .ticks { margin-top: -16px; }   // the box centre sits on the first text line
+.item > .reading, .consequence, .noteIn { grid-column: 1 / -1; }
+.item > .reading { padding-left: 48px; }   // under the text, past the number column
+.items > .item:first-child { border-top: 0; }
+.itemText { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 8px; align-items: start; min-width: 0; }
+.itemNo { font-variant-numeric: tabular-nums; color: $muted; font-weight: 600; }
+.itemQ { min-width: 0; overflow-wrap: anywhere; font-size: 15px; line-height: 24px; }
+.crit { display: inline-flex; vertical-align: -3px; margin-right: 4px; color: $rust; }
+// 9 Dec 2026 (developer: "notes field must be smaller"): a compact line under the item text, past the number column, not the full row. Scoped under .items so the global .module-view input max-width: 100% cannot widen it.
+.items .noteIn { justify-self: start; width: calc(100% - 40px); max-width: 480px; margin-left: calc(32px + 8px); box-sizing: border-box; height: 36px; border: 1px solid $line; border-radius: 12px; padding: 0 12px; font: inherit; font-size: 13px; line-height: 20px; color: $text; background: #fff; }
+.noteIn[aria-invalid='true'] { border-color: $rust; }
+.noteIn[aria-invalid='true']::placeholder { color: $rust; }
+.isMissing .itemQ { color: $rust; }
+.consequence { margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; color: $rust; animation: noteIn 160ms cubic-bezier(.05, .7, .1, 1) both; @include still; }
+@keyframes noteIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.rIn { color: $ok; font-weight: 600; }
+.rOut { color: $rust; font-weight: 600; }
+.reading { flex-wrap: wrap; }
+
+// Review: flagged answers, critical first.
+.flagList { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; }
+.flagList li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; min-height: 44px; border-top: 1px solid $line; }
+.flagText { min-width: 0; overflow-wrap: anywhere; display: inline-flex; gap: 4px; align-items: flex-start; color: $rust; }
+.flagWhy { font-weight: 600; color: $rust; }
+.link { min-height: 44px; padding: 0 8px; border: 0; background: none; color: $band; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+
+// Wellness faces: 44px targets; the chosen face is full size and opacity, the others settle to .9 and .45 (160ms); the ring travels by transform.
+.faces { position: relative; display: inline-flex; gap: 8px; --i: 0; }
+.faceRing { position: absolute; top: 0; left: 0; width: 44px; height: 44px; border-radius: 50%; background: #eaf0f1; box-shadow: 0 0 0 2px $band; pointer-events: none; opacity: 0;
+  transform: translateX(calc(var(--i) * 52px)); transition: transform 240ms $ease, opacity 160ms $ease; @include still; }
+.faces[data-chosen='1'] .faceRing { opacity: 1; }
+.face { position: relative; z-index: 1; display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; font-size: 28px; line-height: 28px; cursor: pointer;
+  transform: scale(.9); opacity: 1; transition: transform 160ms $ease, opacity 160ms $ease, scale 140ms $ease; @include still;
+  &:focus-visible { outline: 2px solid $band; outline-offset: 2px; }
+  &:disabled { cursor: not-allowed; } }
+.faces[data-chosen='1'] .face { opacity: .45; }
+.faces[data-chosen='1'] .face[aria-pressed='true'] { transform: scale(1); opacity: 1; }
+.ack { display: inline-flex; align-items: center; gap: 8px; }
+.reminder { display: flex; flex-direction: column; gap: 16px; padding: 8px 0; }
+.reminderText { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; overflow-wrap: anywhere; }
+
+// Checked-In Team: flat rows split by the hairline, name left, status or View Response right. No borders, no boxes, no heavy rule.
+.team { display: flex; flex-direction: column; gap: 4px; }
+.teamHead { margin: 0; font-size: 15px; line-height: 24px; font-weight: 700; color: $text; }
+.teamList { list-style: none; margin: 0; padding: 0; }
+.teamList li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; border-top: 1px solid $line; }
+.teamList li:first-child { border-top: 0; }
+.teamName { min-width: 0; overflow-wrap: anywhere; font-size: 15px; }
+.teamStatus { flex: none; font-size: 15px; color: $muted; }
+@media (max-width: 600px) { .wellRow .ans > :last-child:not(.ticks) { flex: 0 0 min(200px, 62%); } }
+
+// Plain choices (the overnight storage declaration): the whole label is a 44px target; native control tinted with the brand colour.
+.opts { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.opt { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; font-weight: 600; cursor: pointer; user-select: none;
+  input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: $band; }
+  input:focus-visible { outline: 2px solid $band; outline-offset: 2px; } }
+.optYes { color: $text; }
+.tickOn { color: $ok; }
+.isFail .itemQ { color: $rust; }
+
+// Answer tick boxes (developer, 8 Dec 2026, option B, "YES and NO boxes"): one 56px column per choice (48px on a phone), a 44px+ target
+// holding a 28px box, radius 8, 2px #aab4b9 border. Chosen: Yes / Pass fills $ok with a drawn tick, No / Fail $bad with a drawn cross,
+// N/A $muted with a dash. The box enters scale .6 to 1 (280ms enter curve); the mark draws by stroke-dashoffset (240ms, 40ms delay; the
+// one non-transform property, as in the approved mock). Press is the global $tappable. Column heads once per section, 13/20 muted.
+.ticks { display: flex; flex: none; }
+.tickCell { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0px; width: 56px; min-height: 56px; padding: 0;
+  border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; cursor: pointer; @include ring(2px, $band); }
+.tickBox { position: relative; flex: none; width: 28px; height: 28px; box-sizing: border-box; border-radius: 8px; border: 2px solid #aab4b9; background: #fff; }
+.tickBox svg { position: absolute; inset: 3px; width: 18px; height: 18px; }
+.tickBox path { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; stroke-dashoffset: 30;
+  transition: stroke-dashoffset 240ms cubic-bezier(.05, .7, .1, 1) 40ms; @include still; }
+.tickCell[aria-checked='true'] path { stroke-dashoffset: 0; }
+.tickCell[aria-checked='true'][data-v='Yes'] .tickBox { background: $ok; border-color: $ok; }
+.tickCell[aria-checked='true'][data-v='No'] .tickBox { background: $bad; border-color: $bad; }
+.tickCell[aria-checked='true'][data-v='N/A'] .tickBox { background: $muted; border-color: $muted; }
+.ticks[data-pop='1'] .tickCell[aria-checked='true'] .tickBox { animation: tickPop 280ms cubic-bezier(.05, .7, .1, 1); @include still; }
+@keyframes tickPop { from { transform: scale(.6); } to { transform: scale(1); } }
+.tickLabel { font-size: 13px; line-height: 20px; font-weight: 600; color: $muted; }
+.tickHeadRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; padding-bottom: 4px; font-size: 13px; line-height: 20px; color: $muted; }
+.tickHeads { display: flex; }
+.tickHeads > span { width: 56px; text-align: center; }
+.tickHeadRow + .item { border-top: 0; }
+.tickHeadRow:not(:first-child) { padding-top: 16px; border-top: 1px solid $line; }
+@media (max-width: 600px) { .tickCell, .tickHeads > span { width: 48px; } }

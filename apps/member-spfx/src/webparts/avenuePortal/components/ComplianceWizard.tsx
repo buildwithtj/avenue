@@ -7,6 +7,7 @@ import { newestPerType } from '../../../avenue/home';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
 import { formatDate } from './ui';
 import { WaveLoader } from './Loaders';
+import { PhotoPick } from './RefUi';
 import { useReducedMotion } from './motion';
 
 export interface IComplianceWizardProps {
@@ -109,7 +110,7 @@ export default function ComplianceWizard(props: IComplianceWizardProps): React.R
         <div key={i} className={`${s.cwCard} ${animCls}`} aria-live="polite">
           {step && (
             <>
-              <span className={s.cwEyebrow}>{step.cat.title}{required.indexOf(step.item.type) >= 0 ? ' · Required' : ''}</span>
+              <span className={s.cwEyebrow}>{step.cat.title}{required.indexOf(step.item.type) >= 0 ? ', Required' : ''}</span>
               <h3>{step.item.question}</h3>
               <p className={s.cwHelp}>{step.item.help}</p>
 
@@ -155,9 +156,9 @@ export default function ComplianceWizard(props: IComplianceWizardProps): React.R
                 <div className={s.cwForm}>
                   <label>Issued on<input type="date" value={issue} max={today} onChange={e => setIssue(e.target.value)} /></label>
                   <label>Expires on<input type="date" value={expiry} onChange={e => setExpiry(e.target.value)} /></label>
-                  <label className={s.cwWide}>File (PDF, JPEG or PNG, up to 10 MB)
-                    <input type="file" accept={ALLOWED_EXTENSIONS.map(x => `.${x}`).join(',')} onChange={e => setFile(e.target.files && e.target.files[0] ? e.target.files[0] : undefined)} />
-                  </label>
+                  <div className={s.cwWide} role="group" aria-label="File (PDF, JPEG or PNG, up to 10 MB)">File (PDF, JPEG or PNG, up to 10 MB)
+                    <PhotoPick accept={ALLOWED_EXTENSIONS.map(x => `.${x}`).join(',')} fileName={file && file.name} onPick={list => setFile(list && list[0] ? list[0] : undefined)} />
+                  </div>
                   {err && <p className={s.cwErr} role="alert">{err}</p>}
                   <div className={s.cwActions}>
                     <button type="button" className={s.cwYes} disabled={busy} onClick={send}>{busy ? <><WaveLoader />Sending…</> : 'Send'}</button>
@@ -170,7 +171,7 @@ export default function ComplianceWizard(props: IComplianceWizardProps): React.R
           {done && (
             <>
               <span className={s.cwEyebrow}>Summary</span>
-              <h3>{prog.every(p => p.needs === 0) ? 'You are fully compliant.' : 'A few documents still need attention.'}</h3>
+              <h3>{prog.every(p => p.needs === 0) ? 'You Are Fully Compliant' : 'A Few Documents Still Need Attention'}</h3>
               <ul className={s.cwSum}>
                 {CATEGORIES.map(c => (
                   <li key={c.key}>
@@ -182,7 +183,7 @@ export default function ComplianceWizard(props: IComplianceWizardProps): React.R
                   </li>
                 ))}
               </ul>
-              <div className={s.cwActions}><button type="button" className={s.cwSkip} onClick={() => go(0)}>Start again</button></div>
+              <div className={s.cwActions}><button type="button" className={s.cwSkip} onClick={() => go(0)}>Start Again</button></div>
             </>
           )}
         </div>

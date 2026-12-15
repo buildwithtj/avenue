@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avenue desktop Home, two options with three levels (8 Dec 2026 review)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Manrope:wght@400..700&display=swap" rel="stylesheet">
+<style>
+/* Proposal only [PROPOSED]. Wording and data from the staging Home (HomeView.tsx); layout, surfaces and hierarchy change. */
+:root {
+  --ink: #0f4c5c; --ink-2: #0b3a47; --gold: #c9a24d; --text: #14262e; --muted: #5b6370;
+  --hair: #e6ebee; --page: #f4f5f7; --l3: #eaeef0; --ok: #1b6b45; --warn: #8a5a00; --bad: #b3261e; --onink-warn: #f2c66d;
+  --display: Fraunces, Georgia, serif; --body: Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --ease: cubic-bezier(.2,0,0,1);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #dfe4e6; color: var(--text); font: 400 16px/24px var(--body); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+h2, h3, p, ul, dl, dd { margin: 0; } ul { list-style: none; padding: 0; }
+
+/* ---------- report ---------- */
+.report { max-width: 1440px; margin: 0 auto; padding: 40px 32px 8px; }
+.report h1 { font: 500 32px/40px var(--display); margin: 0 0 12px; }
+.report p, .report li { font-size: 15px; line-height: 23px; max-width: 110ch; }
+.report ul { list-style: disc; padding-left: 20px; margin: 8px 0 16px; }
+.opt { max-width: 1440px; margin: 48px auto 0; padding: 0 32px; }
+.opt > h2 { font: 500 28px/36px var(--display); margin-bottom: 8px; }
+.opt > p { font-size: 15px; line-height: 23px; max-width: 110ch; }
+.opt > ul { list-style: disc; padding-left: 20px; margin: 8px 0 16px; font-size: 15px; line-height: 23px; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 12px 0 20px; font-size: 13px; line-height: 20px; }
+.legend span { display: flex; align-items: center; gap: 8px; }
+.legend i { width: 28px; height: 20px; border-radius: 4px; display: inline-block; }
+.legend .s1 { background: var(--ink); } .legend .s2 { background: #fff; box-shadow: inset 0 0 0 1px #c9d2d6; } .legend .s3 { background: var(--l3); }
+.stage { display: flex; gap: 40px; align-items: flex-start; overflow-x: auto; padding: 8px 4px 24px; }
+.cap { font-size: 13px; line-height: 20px; color: var(--muted); margin: 0 0 8px; }
+
+/* ---------- glass: control layer only (sidebar, circles, hero secondary button, photo tags, phone capsule and tab bar) ---------- */
+.clear { background: rgba(11,58,71,.55); color: #fff; }
+.glass { background: rgba(255,255,255,.95); box-shadow: inset 0 0 0 1px rgba(11,58,71,.12), 0 10px 28px -8px rgba(11,58,71,.22); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (prefers-reduced-transparency: no-preference) {
+    .glass { background: rgba(255,255,255,.9); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 0 0 1px rgba(255,255,255,.62), 0 14px 34px -10px rgba(11,58,71,.28); }
+    .clear { background: rgba(255,255,255,.16); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 1px rgba(255,255,255,.35); }
+  }
+}
+
+/* ---------- buttons ---------- */
+.btn { height: 44px; padding: 0 22px; border-radius: 999px; border: 0; font: 600 15px/1 var(--body); white-space: nowrap; background: var(--ink); color: #fff; transition: scale 140ms var(--ease); }
+.btn:active, .tile:active, .wk button:active, .link:active { scale: .96; }
+.btn.gold { background: var(--gold); color: #14262e; }
+.btn.ghost { color: #fff; }
+.btn.line { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); padding: 0 18px; }
+.link { border: 0; background: none; color: var(--ink); font-weight: 600; font-size: 15px; min-height: 44px; padding: 0; transition: scale 140ms var(--ease); }
+@media (prefers-reduced-motion: reduce) { .btn, .link, .tile, .wk button { transition: none; } }
+
+/* ---------- desktop frame (1440 viewport) ---------- */
+.dk { position: relative; flex: none; width: 1440px; background: var(--page); border-radius: 12px; overflow: hidden; isolation: isolate; box-shadow: 0 24px 60px -24px rgba(0,0,0,.35); --sw: 246px; --lx: calc(var(--sw) + 48px); }
+.side { position: absolute; z-index: 5; top: 12px; left: 12px; width: var(--sw); height: 876px; border-radius: 20px; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; }
+.side .brand { font: 600 22px/28px var(--display); color: var(--ink); padding: 4px 12px 16px; }
+.side .grp { font-size: 13px; line-height: 20px; color: var(--muted); padding: 12px 12px 4px; }
+.side button { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border: 0; background: none; border-radius: 12px; font-size: 15px; font-weight: 600; color: #3b4a52; text-align: left; }
+.side button[aria-current] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(11,58,71,.1), 0 6px 16px -8px rgba(11,58,71,.25); }
+.dk .circles { position: absolute; z-index: 5; top: 24px; right: 32px; display: flex; gap: 8px; }
+.circ { width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; color: var(--ink); }
+.dk .hero { position: relative; height: 420px; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 48px 104px var(--lx); }
+.hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(8,32,40,.1) 0%, rgba(8,32,40,.18) 40%, rgba(8,32,40,.82) 100%); }
+.hero .greet { margin: 0 0 4px; font-size: 16px; line-height: 24px; opacity: .92; }
+.dk .hero h1 { margin: 0 0 24px; font: 500 44px/52px var(--display); }
+.acts { display: flex; gap: 12px; }
+.dk .body { padding: 0 48px 48px var(--lx); }
+.foot { background: var(--ink-2); color: #fff; display: flex; justify-content: space-between; padding: 24px 48px 24px var(--lx); font-size: 13px; line-height: 20px; }
+
+/* ---------- facts strip (level 2 card, lifted over the photo) ---------- */
+.facts { position: relative; z-index: 1; margin-top: -72px; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); background: #fff; border: 1px solid var(--hair); border-radius: 16px; padding: 24px 0; box-shadow: 0 16px 40px -20px rgba(11,58,71,.35); }
+.facts > div { min-width: 0; padding: 0 24px; display: flex; flex-direction: column; }
+.facts > div + div { border-left: 1px solid var(--hair); }
+.facts span { font-size: 13px; line-height: 20px; color: var(--muted); }
+.facts b { font: 500 20px/28px var(--display); overflow-wrap: anywhere; }
+
+/* ---------- the three levels ---------- */
+.blk { display: flex; flex-direction: column; min-width: 0; }
+.blk > .card { flex: 1; }
+.card { min-width: 0; border-radius: 16px; padding: 24px; }
+/* Level 2: white card, Fraunces 20/28 title above, figures Fraunces 28/36 */
+.l2 > h2 { font: 500 20px/28px var(--display); margin: 0 0 12px; color: var(--text); }
+.l2 > .card { background: #fff; border: 1px solid var(--hair); }
+/* Level 3: tinted flat panel, no border, Manrope 15/24 title above, 15/24 text, 13/20 meta */
+.l3 > h2 { font: 600 15px/24px var(--body); margin: 0 0 12px; color: #3b4a52; }
+.l3 > .card { background: var(--l3); font-size: 15px; line-height: 24px; }
+/* Level 1: deep ink card, white text, time Fraunces 36/44 (28/36 phone), gold action */
+.l1 > h2 { font: 500 20px/28px var(--display); margin: 0 0 12px; }
+/* the card may sit directly in the block (A) or in its 12-column row (B) */
+.l1 > .card, .l1 > .sub > .card { background: var(--ink); color: #fff; box-shadow: 0 18px 40px -22px rgba(11,58,71,.7); }
+
+/* level 1: next reservation */
+.nx { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 0 24px; height: 100%; align-content: space-between; }
+.nx .lab { font-size: 15px; line-height: 24px; font-weight: 600; opacity: .85; }
+.nx .tm { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+.nx .time { font: 500 36px/44px var(--display); }
+.nx .info { width: 44px; height: 44px; border: 0; background: none; color: #fff; display: grid; place-items: center; border-radius: 50%; flex: none; }
+.nx .day { font-weight: 650; margin-top: 4px; }
+.nx .cnt { font-size: 15px; line-height: 24px; opacity: .85; }
+.nx .end { display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: 12px; text-align: right; }
+.nx .st { color: var(--onink-warn); font-weight: 650; }
+
+/* level 3 rows (later reservations, community) */
+.rws li { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid #d9e0e3; }
+.rws li:first-child { border-top: 0; padding-top: 0; }
+.rws b { display: block; font-weight: 650; overflow-wrap: anywhere; }
+.rws small { display: block; font-size: 13px; line-height: 20px; color: var(--muted); }
+.rws small.warn { color: var(--warn); font-weight: 600; }
+.l3 .card { display: flex; flex-direction: column; }
+.l3 .more { margin-top: auto; padding-top: 4px; border-top: 1px solid #d9e0e3; }
+.comm li { grid-template-columns: 44px minmax(0,1fr); }
+.leaf { display: flex; flex-direction: column; align-items: center; color: var(--ink); }
+.leaf span:first-child { font: 500 20px/24px var(--display); } .leaf span:last-child { font-size: 13px; line-height: 20px; color: var(--muted); }
+.comm li.empty { margin-top: auto; }
+
+/* level 2: this week, list form (A side) */
+.wl li { border-top: 1px solid var(--hair); } .wl li:first-child { border-top: 0; }
+.wl button { width: 100%; display: grid; grid-template-columns: 44px 36px minmax(0,1fr); align-items: center; min-height: 44px; border: 0; background: none; padding: 0; text-align: left; }
+.wl .d { font-weight: 650; } .wl .n { font: 500 20px/28px var(--display); } .wl .s { text-align: right; font-weight: 650; }
+/* level 2: this week, strip form (B) */
+.ws { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); }
+.ws li + li { border-left: 1px solid var(--hair); }
+.ws button { width: 100%; border: 0; background: none; display: flex; flex-direction: column; align-items: center; padding: 0 4px; min-height: 44px; text-align: center; }
+.ws .d { font-size: 13px; line-height: 20px; color: var(--muted); } .ws .n { font: 500 28px/36px var(--display); } .ws .s { font-size: 15px; line-height: 24px; font-weight: 650; }
+.ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); } .muted { color: var(--muted); }
+
+/* level 2: plan */
+.pn { font-weight: 650; margin-bottom: 12px; }
+.figs { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); grid-template-rows: auto auto; gap: 0 16px; }
+.figs > div { display: grid; grid-row: span 2; grid-template-rows: subgrid; min-width: 0; }
+.figs dt { font-size: 13px; line-height: 20px; color: var(--muted); align-self: end; }
+.figs dd { font: 500 28px/36px var(--display); }
+.renew { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 15px; }
+.renew dt { color: var(--muted); } .renew dd { font-weight: 650; }
+
+/* level 2: compliance */
+.cp li { display: grid; grid-template-columns: 20px minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--hair); }
+.cp li:first-child { border-top: 0; padding-top: 0; } .cp li:last-child { padding-bottom: 0; }
+.cp b { display: block; font-weight: 650; overflow-wrap: anywhere; } .cp small { display: block; font-size: 15px; line-height: 24px; font-weight: 600; }
+.cp .ic { color: var(--warn); display: grid; }
+
+/* facility resources: photo card A */
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 24px; }
+.tile { position: relative; display: block; width: 100%; height: 240px; border: 0; padding: 0; border-radius: 16px; overflow: hidden; color: #fff; text-align: left; transition: scale 140ms var(--ease); }
+.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(8,32,40,.85)); }
+.tile .tt { position: absolute; z-index: 1; left: 20px; right: 120px; bottom: 16px; }
+.tile .tt b { display: block; font: 500 20px/28px var(--display); } .tile .tt small { display: block; font-size: 13px; line-height: 20px; opacity: .92; }
+.tile .tag { position: absolute; z-index: 1; right: 16px; bottom: 16px; height: 28px; padding: 0 12px; border-radius: 999px; display: grid; place-items: center; font-size: 13px; font-weight: 600; }
+.res > h2 { font: 500 20px/28px var(--display); margin: 0 0 12px; }
+
+/* ---------- Option A: 2/3 + 1/3 ---------- */
+.gA { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 24px; margin-top: 24px; }
+.gA .col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.gA .col > .grow { flex: 1; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px; margin-top: 24px; }
+.res { margin-top: 24px; }
+
+/* ---------- Option B: 12-column bento ---------- */
+.gB { display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap: 24px; margin-top: 24px; }
+.s12 { grid-column: span 12; } .s8 { grid-column: span 8; } .s4 { grid-column: span 4; }
+.sub { display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap: 24px; flex: 1; }
+.sub > .card { grid-column: span 8; } .sub > .l3 { grid-column: span 4; }
+
+/* ---------- phone frame (390) ---------- */
+.ph { position: relative; flex: none; width: 390px; height: 844px; border-radius: 48px; overflow: hidden; background: var(--page); box-shadow: 0 0 0 10px #15191b, 0 24px 60px -20px rgba(0,0,0,.45); isolation: isolate; margin: 10px; }
+.ph .scr { height: 100%; overflow-y: auto; scrollbar-width: none; } .ph .scr::-webkit-scrollbar { display: none; }
+.ph .topc { position: absolute; z-index: 5; top: 54px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; }
+.ph .brand { height: 44px; padding: 0 18px; border-radius: 999px; display: flex; align-items: center; font: 600 18px/1 var(--display); color: var(--ink); }
+.ph .circles { display: flex; gap: 8px; }
+.ph .hero { position: relative; height: 440px; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 16px 80px; }
+.ph .hero h1 { margin: 0 0 20px; font: 500 28px/36px var(--display); }
+.ph .acts { flex-direction: column; }
+.ph .body { padding: 0 16px 120px; }
+.ph .facts { grid-template-columns: repeat(2, minmax(0,1fr)); padding: 16px 0; margin-top: -56px; row-gap: 16px; }
+.ph .facts > div { padding: 0 16px; } .ph .facts > div:nth-child(3) { border-left: 0; }
+.ph .facts b { font-size: 16px; line-height: 24px; }
+.ph .card { padding: 16px; }
+.ph .gA, .ph .pair, .ph .gB, .ph .sub { display: flex; flex-direction: column; gap: 24px; }
+.ph .nx { grid-template-columns: minmax(0,1fr); gap: 16px; }
+.ph .nx .time { font-size: 28px; line-height: 36px; }
+.ph .nx .end { align-items: flex-start; text-align: left; }
+.ph .figs dd { font-size: 28px; }
+.ph .tiles { grid-template-columns: minmax(0,1fr); gap: 16px; }
+.ph .tile { height: 180px; }
+.ph .tiles.swipe { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 280px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; scroll-padding: 0 16px;
+  -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+.ph .tiles.swipe::-webkit-scrollbar { display: none; }
+.ph .tiles.swipe li { scroll-snap-align: start; } .ph .tiles.swipe .tile { height: 200px; }
+.ph .ws button { padding: 0 2px; } .ph .ws .n { font-size: 20px; line-height: 28px; } .ph .ws .s { font-size: 13px; line-height: 20px; }
+.tabs { position: absolute; z-index: 6; left: 16px; right: 16px; bottom: 26px; height: 56px; border-radius: 999px; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; }
+.tabs button { height: 44px; min-width: 44px; border: 0; background: none; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); padding: 0 10px; }
+.tabs button[aria-current] { color: var(--ink); background: #fff; font-size: 13px; font-weight: 650; padding: 0 14px; box-shadow: 0 1px 2px rgba(11,58,71,.12), 0 4px 12px -4px rgba(11,58,71,.2); }
+</style>
+</head>
+<body>
+<div class="report">
+  <h1>Desktop Home: two options with three levels</h1>
+  <p>Developer feedback, 8 Dec 2026, staging desktop Home: too many gaps, nothing stands out, the cards above and the flat sections below do not match, and the components show no hierarchy. Both options keep today's sections, data and wording from <code>HomeView.tsx</code>. They change the layout, the surfaces and the hierarchy. [PROPOSED]</p>
+  <ul>
+    <li><b>Three levels, used the same way in both options.</b> Level 1 is what needs action now: the next reservation on a deep ink card with white text, its time in Fraunces 36/44 (28/36 on a phone) and a gold View Reservation button. Level 2 is what the member plans and tracks (facts strip, This Week, Your Plan This Month, Your Compliance): white cards with a 1px <code>#e6ebee</code> border, a Fraunces 20/28 title and Fraunces 28/36 figures. Level 3 is supporting information (the later reservations and Community): tinted panels with no border, a Manrope 15/24 title and 15/24 text with 13/20 meta lines.</li>
+    <li><b>Titles sit directly above their card</b> (12px gap), because the photo tiles cannot sit inside a card. The facts strip is the one card without a title. Every gap between blocks is 24px. Every card has radius 16 and padding 24 (16 on a phone). Statuses are coloured words and figures are Fraunces. No text is smaller than 13px.</li>
+    <li>Glass stays on the control layer: the sidebar, the two circles, the hero's secondary button and the photo tags. The (i) beside the time opens the entry time, as in the phone proposal; it is static here.</li>
+  </ul>
+</div>
+<div id="opts"></div>
+<script>
+(function () {
+  const I = {
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/>',
+    alert: '<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/>',
+    home: 'M7 14.5a4 4 0 1 1 1.6-7.7 4 4 0 0 1 6.8 0A4 4 0 1 1 17 14.5V18H7zM7 21h10M10 18v-3M14 18v-3',
+    book: 'M3 10h18M5 10v7a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-7M2 12h3M19 12h3M9 7V5M12 7V3.5M15 7V5',
+    bookings: 'M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4zM9 8h6M9 12h6M9 16h3',
+    calendar: 'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5M9 15h2M13 15h2',
+    notices: 'M5 17a7 7 0 0 1 14 0zM12 10V8M10.5 7h3M3 20h18',
+    checkin: 'M5 12l4 4 10-10M4 20h16', membership: 'M4 7h16v10H4zM4 11h16M8 15h3',
+    billing: 'M12 3v18M16 7.5c0-1.7-1.8-3-4-3s-4 1.3-4 3 1.8 3 4 3 4 1.3 4 3-1.8 3-4 3-4-1.3-4-3',
+    documents: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5', support: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',
+    events: 'M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6', storage: 'M4 4h16v6H4zM4 14h16v6H4zM8 7h2M8 17h2',
+    policies: 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9.5 12l2 2 3.5-4',
+    dots: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'
+  };
+  const ic = (n, s = 20) => { const g = I[n].charAt(0) === '<' ? I[n] : `<path d="${I[n]}"/>`;
+    return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${g}</svg>`; };
+  const IMG = '../v2/img/';
+
+  const navGroups = [['Member', [['home', 'Home'], ['book', 'Reservations'], ['bookings', 'My Reservations'], ['calendar', 'Calendar'], ['checkin', 'Check-In/Check-Out']]],
+    ['Account', [['membership', 'Membership'], ['billing', 'Billing'], ['documents', 'Documents'], ['notices', 'Notices'], ['support', 'Messages'], ['events', 'Events'], ['storage', 'Storage'], ['policies', 'Policies and Help']]]];
+  const sidebar = `<nav class="side glass" aria-label="Main"><span class="brand">Flavors</span>${navGroups.map(([g, items]) => `<span class="grp">${g}</span>${items.map(([k, l]) =>
+    `<button type="button"${k === 'home' ? ' aria-current="page"' : ''}>${ic(k)}${l}</button>`).join('')}`).join('')}</nav>`;
+  const circles = `<div class="circles"><button class="circ glass" type="button" aria-label="Notices">${ic('bell')}</button><button class="circ glass" type="button" aria-label="Your account">${ic('user')}</button></div>`;
+  const hero = `<div class="hero"><img src="${IMG}home.jpg" alt="The dining room at Flavors Culinary Hub Hyattsville"><p class="greet">Good evening, Tech.</p><h1>Your Business. Your Workspace.</h1>
+    <div class="acts"><button class="btn gold" type="button">Make a Reservation</button><button class="btn ghost clear" type="button">View My Reservations</button></div></div>`;
+
+  const facts = `<div class="facts" role="list" aria-label="At a glance">
+    <div role="listitem"><span>Next Reservation</span><b class="num">Tomorrow, 12:00 AM</b></div>
+    <div role="listitem"><span>Documents</span><b class="num warn">0 of 12 current</b></div>
+    <div role="listitem"><span>Membership Hours</span><b class="num bad">15.5 of 10 used</b></div>
+    <div role="listitem"><span>Latest Notice</span><b>Welcome to Avenue</b></div></div>`;
+
+  // Level 1
+  const nextCard = `<div class="card"><div class="nx">
+    <div><p class="lab">Your Next Reservation, Kitchen</p>
+      <div class="tm"><p class="time num">12:00 AM – 12:30 PM</p><button class="info" type="button" aria-label="Entry time">${ic('info', 22)}</button></div>
+      <p class="day">Tomorrow, 12 hours 30 minutes</p><p class="cnt num">Starts in 4 h 55 min</p></div>
+    <div class="end"><p class="st">Waiting for Flavors to confirm</p><button class="btn gold" type="button">View Reservation</button></div></div></div>`;
+  // Level 3
+  const laterRow = `<li><span><b class="num">12:00 AM – 2:00 AM</b><small>Kitchen, Tomorrow</small><small class="warn">Waiting for Flavors to confirm</small></span><button class="link" type="button" aria-label="View reservation, 12:00 AM to 2:00 AM tomorrow">View</button></li>`;
+  const later = () => `<div class="blk l3"><div class="card"><ul class="rws">${laterRow}${laterRow}</ul><div class="more"><button class="link" type="button">+2 More in My Reservations</button></div></div></div>`;
+  const community = `<section class="blk l3"><h2>Community</h2><div class="card"><ul class="rws comm">
+    <li><span class="leaf"><span>21</span><span>Nov</span></span><span><b>Welcome to Avenue</b><small>Notice, Nov 21, 2026</small></span></li>
+    <li class="empty"><span></span><span><b>No upcoming events</b><small>Private events and tastings you plan show here</small></span></li></ul></div></section>`;
+  // Level 2
+  const days = [['Tue', 8], ['Wed', 9], ['Thu', 10], ['Fri', 11], ['Sat', 12], ['Sun', 13], ['Mon', 14]];
+  const weekList = `<section class="blk l2"><h2>This Week</h2><div class="card"><ul class="wl">${days.map(([d, n]) =>
+    `<li><button type="button" aria-label="${d} ${n}: Free"><span class="d">${d}</span><span class="n num">${n}</span><span class="s ok">Free</span></button></li>`).join('')}</ul></div></section>`;
+  const weekStrip = `<section class="blk l2"><h2>This Week</h2><div class="card"><ul class="ws">${days.map(([d, n]) =>
+    `<li><button type="button" aria-label="${d} ${n}: Free"><span class="d">${d}</span><span class="n num">${n}</span><span class="s ok">Free</span></button></li>`).join('')}</ul></div></section>`;
+  const plan = `<section class="blk l2"><h2>Your Plan This Month</h2><div class="card"><p class="pn">Emerging-10</p>
+    <dl class="figs num"><div><dt>Used this month</dt><dd>15.5 h</dd></div><div><dt>Hours each month</dt><dd>10 h</dd></div><div><dt>Over your plan</dt><dd class="bad">5.5 h</dd></div></dl>
+    <dl class="renew"><dt>Renews</dt><dd class="num">Jan 2, 2027</dd></dl></div></section>`;
+  const docs = ['County food permit', 'MD good standing', 'Liability insurance'];
+  const compliance = `<section class="blk l2"><h2>Your Compliance</h2><div class="card"><ul class="cp">${docs.map(d =>
+    `<li><span class="ic">${ic('alert')}</span><span><b>${d}</b><small class="warn">Not uploaded</small></span><button class="btn line" type="button" aria-label="Upload ${d}">Upload</button></li>`).join('')}</ul></div></section>`;
+  const spaces = [['Cook Station', 'Stoves, ovens, fryers and prep tables', 'Kitchen', 'stove.jpg'], ['Dining Room', 'Private events and client tastings', 'Events', 'dining-room.jpg'], ['Storage', 'Dry shelves, fridges and freezers', 'Dry and cold', 'fridge.jpg']];
+  const resources = (swipe) => `<section class="res"><h2>Facility Resources</h2><ul class="tiles${swipe ? ' swipe' : ''}">${spaces.map(([t, x, g, p]) =>
+    `<li><button class="tile" type="button" aria-label="${t}: ${x}"><img src="${IMG + p}" alt="" loading="lazy"><span class="tt"><b>${t}</b><small>${x}</small></span><span class="tag clear">${g}</span></button></li>`).join('')}</ul></section>`;
+
+  // Option A: Level 1 leads the 2/3 column, Level 3 under it; Level 2 stacks in the 1/3 column; then photos; then Compliance (L2) | Community (L3)
+  const bodyA = () => `${facts}<div class="gA">
+      <div class="col"><section class="blk l1"><h2>Upcoming Reservations</h2>${nextCard}</section>${later()}${compliance}</div>
+      <div class="col">${weekList}${plan}${community}</div></div>
+    ${resources(false)}`;
+  // Option B: 12 columns. L1 (8) + L3 (4); L2 week strip (12); Plan L2 | Compliance L2 | Community L3 (4 each); photos (12)
+  const bodyB = (phone) => `${facts}<div class="gB">
+      <section class="blk l1 s12"><h2>Upcoming Reservations</h2><div class="sub">${nextCard}${later()}</div></section>
+      <div class="s12">${weekStrip}</div>
+      <div class="s4 blk">${plan}</div><div class="s4 blk">${compliance}</div><div class="s4 blk">${community}</div>
+      <div class="s12">${resources(phone)}</div></div>`;
+
+  const desk = body => `<div><p class="cap">Desktop, 1440 viewport</p><div class="dk">${sidebar}${circles}${hero}<div class="body">${body}</div>
+    <footer class="foot"><span>© B Street HQ</span><span>Powered by Avenue</span></footer></div></div>`;
+  const tabs = `<nav class="tabs glass" aria-label="Main"><button type="button" aria-current="page">${ic('home', 22)}Home</button><button type="button" aria-label="Reservations">${ic('book', 22)}</button><button type="button" aria-label="My Reservations">${ic('bookings', 22)}</button><button type="button" aria-label="Calendar">${ic('calendar', 22)}</button><button type="button" aria-label="More">${ic('dots', 22)}</button></nav>`;
+  const phone = body => `<div><p class="cap">Phone, 390 (scrolls)</p><div class="ph"><div class="scr">${hero}<div class="body">${body}</div></div>
+    <div class="topc"><span class="brand glass">Flavors</span>${circles}</div>${tabs}</div></div>`;
+  const legend = `<div class="legend" aria-label="Levels"><span><i class="s1"></i>Level 1: act now (next reservation, deep ink card, time 36/44)</span>
+    <span><i class="s2"></i>Level 2: plan and track (white card, Fraunces 20 title, 28 figures)</span><span><i class="s3"></i>Level 3: supporting (tinted panel, Manrope 15 title, 13 to 15 text)</span></div>`;
+
+  const options = [
+    { t: 'Option A: Two-column dashboard',
+      why: 'The deep ink reservation card leads the wide column; the wide column carries Upcoming and Compliance, the side column This Week, Your Plan and Community, so both columns end together with no empty area and the eye lands on the time first. Compared with today: one 2/3 + 1/3 grid replaces the equal pairs, This Week becomes a vertical day list beside Your Plan, and Compliance and Community sit under the photos as one card and one panel.',
+      rules: ['Home "no cards" (8 Dec, option B) becomes three surfaces: an ink Level 1 card, white Level 2 cards and tinted Level 3 panels.', 'Equal-width columns become 2/3 + 1/3 for the top band on desktop (pairs below stay equal).', 'Section split (32px space and a hairline) becomes a 24px gap between blocks, with titles directly above cards.', 'This Week becomes a vertical list on desktop; the facts strip becomes a card lifted 72px over the photo.', 'The later reservations move out of the next-reservation block into their own Level 3 panel.'],
+      body: bodyA },
+    { t: 'Option B: Bento grid',
+      why: 'One 12-column grid with fixed spans (8 + 4, 12, 4 + 4 + 4, 12) and equal heights per row, so every row ends on the same line and nothing hangs. Compared with today: the next reservation is a wide ink card with the time as its key figure, This Week runs full width as a 7-day strip, and Plan, Compliance and Community are three equal blocks.',
+      rules: ['Home "no cards" (8 Dec, option B) becomes three surfaces, as in A.', 'The 12-column grid replaces the equal pairs; Plan, Compliance and Community become one row of three.', 'Section split (32px space and a hairline) becomes a 24px gap, with titles directly above cards.', 'Facility Resources moves to the end of the page (a swipe row on the phone).', 'This Week day numbers become Fraunces 28/36 key figures.'],
+      body: bodyB }
+  ];
+  document.getElementById('opts').innerHTML = options.map(o => `<section class="opt"><h2>${o.t}</h2><p>${o.why}</p>${legend}
+    <p><b>Rules this changes:</b></p><ul>${o.rules.map(r => `<li>${r}</li>`).join('')}</ul>
+    <div class="stage">${desk(o.body(false))}${phone(o.body(true))}</div></section>`).join('');
+})();
+</script>
+</body>
+</html>

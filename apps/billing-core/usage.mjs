@@ -51,7 +51,8 @@ export function summariseUsage(entries, plansByMember = {}) {
       throw new Error(`Invalid hours (must be finite number): ${hours}`);
     }
 
-    const groupKey = `${memberId}\0${period}`;
+    // Same member whatever the case of the address (the flows lower-case MemberId; SharePoint eq ignores case). Audit 8 Dec 2026.
+    const groupKey = `${memberId.trim().toLowerCase()}\0${period}`;
     let group = groups.get(groupKey);
     if (!group) {
       group = {
@@ -66,11 +67,12 @@ export function summariseUsage(entries, plansByMember = {}) {
     group.netUsed += hours;
   }
 
+  const planByLower = new Map(Object.keys(plansByMember || {}).map(k => [k.trim().toLowerCase(), plansByMember[k]]));
   const results = [];
 
   for (const group of groups.values()) {
     const { memberId, period, netUsed } = group;
-    const plan = plansByMember ? plansByMember[memberId] : undefined;
+    const plan = plansByMember ? (plansByMember[memberId] ?? planByLower.get(memberId.trim().toLowerCase())) : undefined;
     const monthlyHours = plan ? plan.monthlyHours : undefined;
 
     // Output object containing both netUsed and netUsedHours for clarity
@@ -83,7 +85,10 @@ export function summariseUsage(entries, plansByMember = {}) {
 
     if (typeof monthlyHours === "number" && Number.isFinite(monthlyHours)) {
       // Every period stands alone (no rollover)
-      item.overageHours = Math.max(0, netUsed - monthlyHours);
+      // Float residue from summing fractional hours (0.1 + 0.1 + 0.1 - 0.3) is not an overage: snap below 1e-9 h (about 4 µs). Not a
+      // business rounding rule; amounts stay unrounded (Q-04/Q-06).
+      const over = netUsed - monthlyHours;
+      item.overageHours = over > 1e-9 ? over : 0;
     } else {
       item.status = "plan-unknown";
     }

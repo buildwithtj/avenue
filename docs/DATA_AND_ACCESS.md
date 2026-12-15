@@ -11,6 +11,8 @@ SharePoint has no column-level security and no multi-item transactions, so each 
 | catalog | Facilities, Equipment, DiningTables, Plans, ChecklistQuestions, Notices, RequiredDocTypes | Read | Contribute | Contribute |
 | calendar | Calendar (only the PLT-08 fields) | Read | Read | Read |
 | private | Members, Bookings, HoursLedger, MemberDocuments, CheckIns, DocumentFiles (library), MyMembership, NoticeDrafts | none | Contribute | Contribute |
+| private ([PROPOSED] 8 Dec, not on the live site) | StaffMessages (staff-written e-mails; State Send starts the staff message flow, which writes the result back) | none | Contribute | Contribute |
+| private ([PROPOSED] 8 Dec, not on the live site) | FacilityPrivate (staff-only facility settings: TrashRoomCode, filled in by Flavors staff, value never written in source, docs, chat or flows; read by the Check-in submission flow as automations@ for the Trash Room Access e-mail, Q-P14) | none | Contribute | Contribute |
 | ownerWrite | ComplianceOverrides | none | Read | Contribute |
 | private (cases and holds) | ComplianceCases | none | Contribute | Contribute |
 | intake (own items only: read and edit your own) | BookingRequests, DocumentSubmissions, CheckInSubmissions, ComplianceFlags, HostRequests | Contribute | Contribute | Contribute |
@@ -85,3 +87,47 @@ Dates: UTC instants for bookings and events; explicit facility timezone for disp
 SharePoint Lists do not provide arbitrary relational transactions or simple field-level authorization. Do not let an editable booking item also allow a member to change its protected confirmed/paid/override fields. Prove the chosen mutation design and guest access in the actual tenant. Plan unique-permission growth, large-list thresholds, indexed queries, delegation, sensor retention and report aggregation before volume increases.
 
 Service-owned flows must validate the caller and requested entity; do not trust a supplied MemberId or expose an anonymous secret-bearing flow URL. Minimum grants, clear connection ownership, secret rotation and separate test/production configuration are required design work. Required retention and recovery targets remain decisions; do not invent regulatory or availability guarantees.
+
+## 5. AvenueChecklistQuestions: the question encoding and the Check-In rows (staff editor)
+
+One row per question. Columns used by the portal: `FacilityId`, `Kind`, `Question`, `SortOrder`, `Active` (the reader asks for Active = Yes; an inactive row is simply not read). `Title` and `QuestionKey` are house-keeping (`QuestionKey` is unique; the seed uses `ci-q1`... `ci-sign`). The other columns (Part, Section, AnswerType ...) are not read by the portal.
+
+**`Question` text = `PART|Section|type|c|text`**, five fields split on the first four `|` (the text may contain `|`):
+
+| Field | Values |
+|---|---|
+| PART | `PART 1`, `PART 2`, `PART 3` (<= 40 chars) |
+| Section | the heading the member sees (<= 80 chars). Rows with the same Part and Section that are next to each other in SortOrder form one section |
+| type | `yn` Yes/No, `pf` Pass/Fail/N/A, `tf` Pass/Fail, add `+unit` for a reading (`tf+°F`), or **`ack`** (acknowledge; `ack@32,36` also answers items 32 and 36 Yes) |
+| c | `c` critical (a No needs a note), `-` not critical |
+| text | the member-facing wording |
+
+`ack@...` lists document **item numbers** = SortOrder / 10 (`32` is the row at 320; an item at x10 + 5 is written `101A`). Not a new column: it sits in the type field. `ack` outside Check-In answers Yes/No like `yn`.
+
+**Check-Out** shows every active `Exit` row, in SortOrder. (Section 3G "last person on-site" rows still appear only when the member ticks that they are the last person.)
+
+**Check-In** is built from the active `Entry` rows (code: `checkInSet`, `checklistFlow.ts`):
+
+1. Section **`Check-In Questions`** (name is case-insensitive): asked per person as the Check-In Questions step, Yes/No, and stored as that person's Wellness submission.
+2. Section **`Reminders`**: one step per row in SortOrder, each with Acknowledge. A row with `ack@32` hides critical item 32 and records it Yes when acknowledged.
+3. Section **`Sign Here`**: the statement over the signature line (rows joined in SortOrder).
+4. Every other `Entry` row is sent with the Entry checklist and **shown in Check-In, under its own section**, when it is **critical** or **not on a document slot**. A document slot is SortOrder 10, 20 ... 700 (items 1-70). So a row staff add shows whether critical or not, in any section, as long as its SortOrder is not one of those 70 slots. Only a non-critical row on a slot (the client's own non-critical items) is left out, as before. Plain rows without the five fields are ignored.
+5. If a special section has no active row, the bundled client wording is used for it, so deleting or deactivating **all** rows of a section brings the bundled text back (deactivate all but one to shorten it).
+
+**Document text (developer, 8 Dec 2026: nothing member-facing stays hard-coded).** More special sections in the same list, every row Kind `Entry`, type `ack`, `-`, whichever screen shows it (all Exit rows are asked as items and all Wellness rows as questions, so text rows cannot live there; they are never Check-In items). Code: `checklistText.ts`; `listChecklistQuestions()` publishes the rows to every screen. Seed with the exact current texts: `schema/checklist-text.seed.json` (35 rows). Keyed sections put their key in the **first field** instead of PART:
+
+| Section | First field | Rows |
+|---|---|---|
+| `Welcome Title`, `Welcome Text` | PART 1 | one row each (Check-In welcome sheet) |
+| `Wellness Names` | PART 1 | one row per name (stored as the answer label; today Mental, Emotional, Physical Wellness) |
+| `Wellness Faces` | PART 1 | one row per choice, text `value|face`, e.g. `Good|😊`; the value is what is stored |
+| `Part Title`, `Part Note`, `Part Warning` | the part, e.g. `PART 2` | one row per part and field |
+| `Section Note`, `Section Warning` | the section code, e.g. `1C` | one row per section and field |
+| `Protocol Title`, `Protocol Lines` | PART 1 | the 3-step box: one title row, one row per line in SortOrder |
+| `Attestation Title`, `Attestation Lead`, `Attestation`, `Record Note` | PART 1 | Check-Out sign-off: one row each, `Attestation` one row per statement |
+
+The bundled text (`checklistDoc.ts`) is used only for a field with **no active row**; a row whose text is a single space blanks that field on purpose. Which section is the last-person section (3G) stays in code. SortOrder blocks: Welcome 9400, Wellness 9500, Part 9600, Section 9700, Protocol 9800, Attestation 9900. No other list was needed (Check-In text is read with the same query, so no new list is proposed). `Welcome`, faces and names are read when the list is read, so a change shows after the member reloads Check-In.
+
+**SortOrder ranges:** document items 10-1999 (item n at n x 10, additions at n x 10 + 5, LIGHTS 1015); Check-In Questions 9100-9199; Reminders 9200-9299; Sign Here 9300-9399; **new rows staff add: 10000 and up** (never a multiple of 10 up to 700). Seed: `schema/checklist-checkin.seed.json`.
+
+**Answers keying.** Answers are keyed by list row Id only inside the page; the stored `Answers` JSON of `AvenueCheckInSubmissions` and `AvenueCheckIns` holds `{q: text, a, c?, s: section}` (no id), so the five questions (Kind Wellness submission) and every Entry item read the same whether they come from the list or the bundled copy.

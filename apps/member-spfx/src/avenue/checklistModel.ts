@@ -7,13 +7,15 @@
 //   e.g. `Part 1|1A Sign-in and Avenue check-in|yn|c|Avenue compliance status confirmed: Good Standing.`
 //   type: yn = Yes/No, pf = Pass/Fail/N/A, tf = Pass/Fail (no N/A); add "+unit" for a reading, e.g. tf+°F, pf+ppm.
 //   c = critical, - = not critical. Text may itself contain "|" (only the first four separators count).
+//   ack = acknowledge (Check-In Reminders, Sign Here): `ack` or `ack@32,36`, the document item numbers (SortOrder / 10, "101A" for x10+5)
+//   the acknowledgement also answers Yes. Check-In reads the sections "Check-In Questions", "Reminders" and "Sign Here" (checklistFlow.ts).
 // A question without this form is a plain Yes/No question with no section (the old behaviour).
 
 import type { Answer } from './checkin';
 import type { IChecklistQuestion } from './contracts';
 import { ATTEST, sectionDoc } from './checklistDoc';
 
-export type ItemType = 'yn' | 'pf' | 'tf';
+export type ItemType = 'yn' | 'pf' | 'tf' | 'ack';
 
 export interface IParsedQuestion {
   id: number;
@@ -25,18 +27,20 @@ export interface IParsedQuestion {
   /** Reading unit (°F, ppm); empty when the item takes no reading. */
   unit: string;
   critical: boolean;
+  /** `ack@32,36`: item numbers this acknowledgement answers Yes (upper case); empty otherwise. */
+  covers: string[];
   allowNA: boolean;
   /** True when the question carried metadata (it belongs to a section). */
   structured: boolean;
 }
 
-const META: RegExp = /^([^|]{1,40})\|([^|]{1,80})\|(yn|pf|tf)(?:\+([^|]{1,6}))?\|(c|-)\|([\s\S]+)$/;
+const META: RegExp = /^([^|]{1,40})\|([^|]{1,80})\|(yn|pf|tf|ack)(?:\+([^|@]{1,6})|@([0-9A-Za-z,]{1,40}))?\|(c|-)\|([\s\S]+)$/;
 
 export function parseQuestion(q: { id: number; text: string }): IParsedQuestion {
   const m: RegExpExecArray | null = META.exec(q.text);
-  if (!m) { return { id: q.id, text: q.text, part: '', section: '', type: 'yn', unit: '', critical: false, allowNA: false, structured: false }; }
+  if (!m) { return { id: q.id, text: q.text, part: '', section: '', type: 'yn', unit: '', critical: false, covers: [], allowNA: false, structured: false }; }
   const type: ItemType = m[3] as ItemType;
-  return { id: q.id, text: m[6].trim(), part: m[1].trim(), section: m[2].trim(), type, unit: m[4] || '', critical: m[5] === 'c', allowNA: type === 'pf', structured: true };
+  return { id: q.id, text: m[7].trim(), part: m[1].trim(), section: m[2].trim(), type, unit: m[4] || '', critical: m[6] === 'c', covers: m[5] ? m[5].toUpperCase().split(',').filter(Boolean) : [], allowNA: type === 'pf', structured: true };
 }
 
 /** Question text for storing in the record: the readable text only. */
@@ -46,7 +50,7 @@ export const isStructured = (questions: IChecklistQuestion[]): boolean => questi
 
 /** Button label and stored value for each answer of an item type. */
 export function choices(type: ItemType): { label: string; value: Answer }[] {
-  return type === 'yn' ? [{ label: 'Yes', value: 'Yes' }, { label: 'No', value: 'No' }]
+  return type === 'yn' || type === 'ack' ? [{ label: 'Yes', value: 'Yes' }, { label: 'No', value: 'No' }]
     : type === 'pf' ? [{ label: 'Pass', value: 'Yes' }, { label: 'Fail', value: 'No' }, { label: 'N/A', value: 'N/A' }]
     : [{ label: 'Pass', value: 'Yes' }, { label: 'Fail', value: 'No' }];
 }

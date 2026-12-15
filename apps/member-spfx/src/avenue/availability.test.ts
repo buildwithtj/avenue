@@ -106,7 +106,7 @@ describe('validateSelection', () => {
   });
   it('too few free prep tables', () => {
     const r = validateSelection({ ...base, mode: 'equipment', unitIds: [], prepTableCount: 3, busy: buildBusyMap([E('b', ['p1'], A, B)]) });
-    expect(r.problems[0]).toMatch(/Only 2 prep tables are free/);
+    expect(r.problems[0]).toMatch(/Only 2 prep tables are available/);
   });
   it('unknown or non-bookable equipment is refused', () => {
     expect(validateSelection({ ...base, mode: 'equipment', unitIds: ['hidden', 'zzz'], prepTableCount: 2, busy: free }).ok).toBe(false);

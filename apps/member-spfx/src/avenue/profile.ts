@@ -5,7 +5,7 @@ import type { DocType, IMyDocumentSubmission, IMyFlag, IMyMembership, IMyRequest
 import { actionItems, hoursSummary } from './home';
 import { hoursUsed } from './booking';
 import { onboarding, requiredRows, requiredSummary, type IOnboarding } from './compliance';
-import { requiredTypesFor } from './onboardingDocs';
+import { requiredTypesFor, type RequiredEntry } from './onboardingDocs';
 import { dueInfo, paymentEstimate } from './payments';
 import { memberPlan } from './plans';
 import { formatCents, isOverdue } from './billing';
@@ -25,7 +25,7 @@ export interface IProfileInput {
   documents: IMyDocumentSubmission[];
   flags: IMyFlag[];
   /** Active AvenueRequiredDocTypes rows; undefined when the read failed. */
-  required?: DocType[];
+  required?: RequiredEntry[];
   timeZone: string;
   /** Facility-local YYYY-MM-DD. */
   todayYmd: string;
@@ -94,7 +94,7 @@ export function profileModel(i: IProfileInput): IProfileModel {
   const next: string | undefined = nextBookingText(i.requests, i.now);
   const account: IProfileRow[] = [];
   const add = (tab: TabKey, row: Omit<IProfileRow, 'target'>): void => { if (i.on(tab)) { account.push({ ...row, target: tab }); } };
-  add('membership', { key: 'membership', label: 'Membership', detail: m && m.planName ? `${m.planName}${m.collectionDay !== undefined ? ` · payment day: the ${ord(m.collectionDay)}` : ''}` : undefined });
+  add('membership', { key: 'membership', label: 'Membership', detail: m && m.planName ? `${m.planName}${m.collectionDay !== undefined ? `, payment day: the ${ord(m.collectionDay)}` : ''}` : undefined });
   add('documents', { key: 'documents', label: 'Documents', detail: `${reqN.current} of ${reqRows.length} current`, tone: docsNeed ? 'warn' : undefined });
   add('billing', { key: 'billing', label: 'Billing', detail: m && m.collectionDay !== undefined ? `Payment day: the ${ord(m.collectionDay)}` : 'Payment day not set yet' });
   add('bookings', { key: 'bookings', label: 'My Reservations', detail: next ? `Next: ${next}` : undefined });

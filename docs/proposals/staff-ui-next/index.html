@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[PROPOSED] Staff console: admin panel layout, two options</title>
+<style>
+  :root{
+    --teal:#0F4C5C; --teal-2:#E3EEF1; --teal-3:#EEF5F7; --gold:#C9A24D;
+    --ink:#111827; --text:#1F2937; --sub:#5B6370; --muted:#8A93A0;
+    --line:#E6EBEE; --page:#F6F7F9; --card:#FFFFFF;
+    --ok:#1F6B2A; --ok-bg:#E1F1E3; --wait:#6B4F10; --wait-bg:#FBF1D9; --bad:#9B2C2C; --bad-bg:#F8E3E3;
+    --font:"Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--text);background:#DDE2E6;font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+  .doc{max-width:1500px;margin:0 auto;padding:40px 32px 80px}
+  .doc>h1{font-size:28px;line-height:36px;margin:0 0 8px;color:var(--ink);font-weight:600}
+  .doc>p{margin:0 0 8px;color:var(--sub);max-width:900px}
+  .opt{margin:48px 0 16px;display:flex;align-items:baseline;gap:12px}
+  .opt h2{margin:0;font-size:22px;line-height:28px;color:var(--ink);font-weight:600}
+  .opt .rec{font-size:13px;font-weight:600;color:var(--ok);background:var(--ok-bg);padding:2px 10px;border-radius:999px}
+  .why{color:var(--sub);max-width:980px;margin:0 0 16px}
+  .cap{font-size:13px;color:var(--sub);margin:24px 0 8px;font-weight:600}
+
+  /* app frame (1366 wide like the console canvas) */
+  .app{width:1366px;background:var(--page);border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.08);margin-bottom:24px}
+  .nav{height:64px;background:var(--teal);display:flex;align-items:center;padding:0 28px;color:#fff}
+  .nav .brand{font-weight:600;font-size:17px;display:flex;align-items:center;gap:10px;width:260px}
+  .nav .brand i{width:7px;height:7px;background:var(--gold);transform:rotate(45deg);display:inline-block}
+  .nav a{color:#fff;opacity:.92;text-decoration:none;font-size:15px;padding:10px 26px;border-radius:999px}
+  .nav a.on{background:rgba(255,255,255,.16);font-weight:600;opacity:1}
+  .nav .av{margin-left:auto;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:13px;font-weight:600}
+
+  .main{padding:28px 32px 32px}
+  .crumb{font-size:13px;color:var(--sub);margin-bottom:6px}
+  .crumb b{color:var(--text);font-weight:600}
+  .head{display:flex;align-items:flex-start;gap:16px;margin-bottom:20px}
+  .head h1{margin:0;font-size:24px;line-height:32px;color:var(--ink);font-weight:600}
+  .head p{margin:4px 0 0;color:var(--sub);font-size:14px;line-height:20px;max-width:720px}
+  .head .act{margin-left:auto;display:flex;gap:8px;align-items:center}
+
+  .btn{height:36px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--text);font:600 14px/34px var(--font);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+  .btn.gold{background:var(--gold);border-color:var(--gold);color:#1F1F1F}
+  .btn.danger{color:var(--bad);border-color:#EBC9C9}
+  .btn.ghost{border-color:transparent;background:transparent;color:var(--sub)}
+  .field-in{height:36px;border:1px solid #D5DCE1;border-radius:8px;background:#fff;padding:0 12px;display:flex;align-items:center;color:var(--text);font-size:14px}
+  .field-in.ph{color:var(--muted)}
+  .field-in.sel::after{content:"";margin-left:auto;width:8px;height:8px;border-right:1.5px solid var(--sub);border-bottom:1.5px solid var(--sub);transform:rotate(45deg) translateY(-3px)}
+  .toolbar{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+  .lbl{font-size:13px;line-height:20px;color:var(--sub);font-weight:600;margin-bottom:4px}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:2px 10px;border-radius:999px;line-height:20px;white-space:nowrap}
+  .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .b-wait{color:var(--wait);background:var(--wait-bg)} .b-ok{color:var(--ok);background:var(--ok-bg)} .b-bad{color:var(--bad);background:var(--bad-bg)} .b-teal{color:var(--teal);background:var(--teal-2)}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--muted)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px}
+  .sec{padding:20px 24px;border-top:1px solid var(--line)}
+  .sec:first-child{border-top:0}
+  .sec h3{margin:0 0 2px;font-size:16px;line-height:24px;color:var(--ink);font-weight:600}
+  .sec .hint{margin:0 0 16px;color:var(--sub);font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 20px}
+  .grid.two{grid-template-columns:repeat(2,1fr)}
+  .help{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:18px}
+  .req{color:var(--bad)}
+  .tg{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .tg:first-of-type{border-top:0}
+  .sw{width:40px;height:22px;border-radius:999px;background:#C8D0D6;position:relative;flex:none;margin-top:1px}
+  .sw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+  .sw.on{background:var(--teal)} .sw.on::after{left:21px}
+  .tg b{display:block;font-size:14px;font-weight:600;color:var(--ink)}
+  .tg span{font-size:13px;color:var(--sub)}
+
+  /* option A: list + record page */
+  .A-wrap{display:grid;grid-template-columns:400px 1fr;gap:24px;align-items:start}
+  .list .lh{display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .list .lh b{font-size:15px;color:var(--ink)} .list .lh span{margin-left:8px;color:var(--muted);font-size:13px}
+  .row{padding:14px 16px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+  .row:last-child{border-bottom:0}
+  .row .t{font-weight:600;color:var(--ink);font-size:14.5px}
+  .row .s{color:var(--sub);font-size:13px;grid-column:1/2}
+  .row .badge{grid-row:1/3;grid-column:2;align-self:center}
+  .row.on{background:var(--teal-3);box-shadow:inset 3px 0 0 var(--teal)}
+  .rec-h{display:flex;align-items:center;gap:12px;padding:20px 24px;border-bottom:1px solid var(--line)}
+  .rec-h h2{margin:0;font-size:20px;line-height:28px;color:var(--ink);font-weight:600}
+  .rec-h .act{margin-left:auto;display:flex;gap:8px}
+  .foot{display:flex;gap:8px;justify-content:flex-end;padding:16px 24px;border-top:1px solid var(--line);background:#FBFCFD;border-radius:0 0 12px 12px}
+  .foot .note{margin-right:auto;font-size:13px;color:var(--sub);align-self:center}
+
+  /* option B: table + side panel */
+  .B-wrap{position:relative}
+  table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th{text-align:left;font-size:12.5px;font-weight:600;color:var(--sub);padding:10px 16px;background:#FAFBFC;border-bottom:1px solid var(--line)}
+  td{padding:14px 16px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  tr.on td{background:var(--teal-3)}
+  td .t{font-weight:600;color:var(--ink)}
+  .pager{display:flex;justify-content:space-between;color:var(--sub);font-size:13px;padding:12px 4px}
+  .scrim{position:absolute;inset:0;background:rgba(17,24,39,.18);border-radius:12px}
+  .sheet{position:absolute;top:0;right:0;bottom:0;width:560px;background:#fff;box-shadow:-8px 0 32px rgba(0,0,0,.14);display:flex;flex-direction:column}
+  .sheet .sh{padding:20px 24px;border-bottom:1px solid var(--line)}
+  .sheet .sh h2{margin:4px 0 0;font-size:20px;line-height:28px;color:var(--ink);font-weight:600}
+  .sheet .sb{flex:1;overflow:hidden}
+  .sheet .grid{grid-template-columns:1fr 1fr}
+  .kv{display:grid;grid-template-columns:180px 1fr;gap:10px 16px;font-size:14px}
+  .kv dt{color:var(--sub)} .kv dd{margin:0;color:var(--ink)}
+  .warnbox{display:flex;gap:10px;padding:12px 14px;border-radius:8px;background:var(--bad-bg);color:var(--bad);font-size:13.5px;line-height:20px}
+  .okbox{display:flex;gap:10px;padding:12px 14px;border-radius:8px;background:var(--ok-bg);color:var(--ok);font-size:13.5px;line-height:20px}
+  .notes{border-left:3px solid var(--gold);padding:4px 0 4px 16px;color:var(--sub);margin:12px 0 0;max-width:1000px}
+  .notes li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>[PROPOSED] Staff console as a clear admin panel</h1>
+  <p>Two layouts for every staff screen, shown on Data Admin (Applicants) and Requests. The navbar stays exactly as it is. Both use the console's own colours and Segoe UI (the fonts Power Apps can render), drawn at the real 1366 px canvas width.</p>
+  <ul class="notes">
+    <li><b>Same in both:</b> page title with one sentence saying what the screen is for; plain-English field names ("Business Name", not "BusinessName"); fields grouped into titled sections with a hint line; ids shown small and grey; status as a coloured badge; toggles with a sentence that says what they do; Save and Cancel always in one place; nothing truncated with "…".</li>
+    <li><b>Type scale:</b> page title 24/32 semibold, record title 20/28, section 16/24, body 14/20, labels 13/20, help 12.5/18. Spacing on 4, 8, 12, 16, 20, 24, 32.</li>
+  </ul>
+
+  <!-- ============ OPTION A ============ -->
+  <div class="opt"><h2>Option A: List and Record Page</h2></div>
+  <p class="why">The list stays on the left; the chosen record opens as a full page on the right with sections. Closest to today's console, so staff learn nothing new; everything is visible at once.</p>
+
+  <div class="cap">A1. Data Admin, Applicants</div>
+  <div class="app">
+    <div class="nav"><div class="brand"><i></i>Avenue · Flavors</div><a>Dashboard</a><a>Bookings</a><a>Members</a><a>Notices</a><a>Setup</a><a class="on">More</a><div class="av">A</div></div>
+    <div class="main">
+      <div class="crumb">More / <b>Data Admin</b></div>
+      <div class="head">
+        <div><h1>Data Admin</h1><p>Look up and correct any record directly. Pick a list, choose a record, change its fields and save. Use the regular screens for day-to-day work.</p></div>
+        <div class="act"><button class="btn">Back to More</button></div>
+      </div>
+      <div class="toolbar">
+        <div style="width:300px"><div class="lbl">List</div><div class="field-in sel">Applicants</div></div>
+        <div style="flex:1"><div class="lbl">Search</div><div class="field-in ph">Business name, e-mail or id</div></div>
+        <div style="align-self:flex-end"><button class="btn gold">+ New Applicant</button></div>
+      </div>
+      <div class="A-wrap">
+        <div class="card list">
+          <div class="lh"><b>Applicants</b><span>2 records</span></div>
+          <div class="row on"><div class="t">Flavors</div><span class="badge b-teal">Onboarding</span><div class="s">Aman · tddadmin@poweredbyavenue.com</div></div>
+          <div class="row"><div class="t">Gaptest Kitchen</div><span class="badge b-teal">Onboarding</span><div class="s">automations@poweredbyavenue.com</div></div>
+        </div>
+        <div class="card">
+          <div class="rec-h">
+            <div><h2>Flavors</h2><div class="mono">app-169c7f72-fd5e-4069-a497-df3d9e13c055</div></div>
+            <span class="badge b-teal">Onboarding</span>
+          </div>
+          <div class="sec">
+            <h3>Business and Contact</h3><p class="hint">Who applied and how to reach them.</p>
+            <div class="grid">
+              <div><div class="lbl">Business Name <span class="req">*</span></div><div class="field-in">Flavors</div></div>
+              <div><div class="lbl">Contact Name</div><div class="field-in">Aman</div></div>
+              <div><div class="lbl">Phone</div><div class="field-in">1234567890</div></div>
+              <div style="grid-column:span 2"><div class="lbl">Sign-in E-mail <span class="req">*</span></div><div class="field-in">tddadmin@poweredbyavenue.com</div><div class="help">The Microsoft account the member signs in with.</div></div>
+              <div><div class="lbl">Team Size</div><div class="field-in">4</div></div>
+            </div>
+          </div>
+          <div class="sec">
+            <h3>Plan and Billing</h3><p class="hint">What the member will pay and when.</p>
+            <div class="grid">
+              <div><div class="lbl">Plan</div><div class="field-in sel">Emerging-10</div></div>
+              <div><div class="lbl">Payment Method</div><div class="field-in sel">Bank</div></div>
+              <div><div class="lbl">Collection Day</div><div class="field-in">2</div><div class="help">Day of the month, 1 to 15.</div></div>
+            </div>
+          </div>
+          <div class="sec">
+            <h3>Onboarding</h3><p class="hint">Where the application stands.</p>
+            <div class="grid two" style="margin-bottom:8px">
+              <div><div class="lbl">Stage</div><div class="field-in sel">Onboarding</div></div>
+              <div><div class="lbl">Source</div><div class="field-in sel">Portal</div></div>
+            </div>
+            <div class="tg"><div class="sw"></div><div><b>Invite Sent</b><span>The site invitation e-mail has been sent.</span></div></div>
+            <div class="tg"><div class="sw"></div><div><b>Invite Accepted</b><span>The member accepted the invitation.</span></div></div>
+            <div class="tg"><div class="sw"></div><div><b>Added to Members Group</b><span>The member can open the portal.</span></div></div>
+            <div style="margin-top:12px"><div class="lbl">Note</div><div class="field-in ph" style="height:64px;align-items:flex-start;padding-top:8px">Staff only</div></div>
+          </div>
+          <div class="foot"><span class="note">Facility: flavors-hyattsville</span><button class="btn danger">Delete Test Record</button><button class="btn">Cancel</button><button class="btn pri">Save Changes</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cap">A2. Requests</div>
+  <div class="app">
+    <div class="nav"><div class="brand"><i></i>Avenue · Flavors</div><a>Dashboard</a><a class="on">Bookings</a><a>Members</a><a>Notices</a><a>Setup</a><a>More</a><div class="av">A</div></div>
+    <div class="main">
+      <div class="crumb">Reservations / <b>Requests</b></div>
+      <div class="head">
+        <div><h1>Requests</h1><p>Reservations members have asked for. Oldest first: check each one, then approve or decline it.</p></div>
+        <div class="act"><span class="badge b-wait">2 waiting</span></div>
+      </div>
+      <div class="A-wrap">
+        <div class="card list">
+          <div class="lh"><b>Waiting for Approval</b><span>2</span></div>
+          <div class="row on"><div class="t">Gaptest Kitchen</div><span class="badge b-wait">Waiting</span><div class="s">Wed, Dec 9 · 5:30 PM – 7:30 PM · Requested first</div></div>
+          <div class="row"><div class="t">Flavors</div><span class="badge b-wait">Waiting</span><div class="s">Thu, Dec 10 · 9:00 AM – 1:00 PM</div></div>
+        </div>
+        <div class="card">
+          <div class="rec-h"><div><h2>Gaptest Kitchen</h2><div style="color:var(--sub)">Wed, Dec 9 · 5:30 PM – 7:30 PM · 2 hours</div></div><span class="badge b-wait">Waiting for Approval</span></div>
+          <div class="sec">
+            <h3>Reservation</h3><p class="hint">What the member asked for.</p>
+            <dl class="kv"><dt>Type</dt><dd>Cook Station</dd><dt>Equipment</dt><dd>Flat Top Gas Grill #2, Convection Oven (Upper)</dd><dt>Entry and Clean-up</dt><dd>In from 5:00 PM · Clean-up until 8:00 PM</dd></dl>
+          </div>
+          <div class="sec">
+            <h3>Checks</h3><p class="hint">Approve stays off until every check passes.</p>
+            <div class="okbox">All equipment is available at this time.</div>
+          </div>
+          <div class="sec">
+            <h3>Note to the Member</h3><p class="hint">Optional. Shown with the outcome.</p>
+            <div class="field-in ph" style="height:64px;align-items:flex-start;padding-top:8px">Write a note</div>
+          </div>
+          <div class="foot"><button class="btn danger">Decline</button><button class="btn pri">Approve</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ OPTION B ============ -->
+  <div class="opt"><h2>Option B: Table and Side Panel</h2><span class="rec">Recommended</span></div>
+  <p class="why">A full-width table with column headings (like Stripe, Vercel or Linear); clicking a row slides a panel in from the right with the form, and Save / Cancel stay pinned at its bottom. More records fit, columns can be scanned, and the edit form is one clear task at a time.</p>
+
+  <div class="cap">B1. Data Admin, Applicants (row selected, panel open)</div>
+  <div class="app">
+    <div class="nav"><div class="brand"><i></i>Avenue · Flavors</div><a>Dashboard</a><a>Bookings</a><a>Members</a><a>Notices</a><a>Setup</a><a class="on">More</a><div class="av">A</div></div>
+    <div class="main B-wrap" style="min-height:860px">
+      <div class="crumb">More / <b>Data Admin</b></div>
+      <div class="head">
+        <div><h1>Data Admin</h1><p>Look up and correct any record directly. Pick a list, click a row to edit it. Use the regular screens for day-to-day work.</p></div>
+        <div class="act"><button class="btn">Back to More</button><button class="btn gold">+ New Applicant</button></div>
+      </div>
+      <div class="toolbar">
+        <div style="width:260px"><div class="field-in sel">List: Applicants</div></div>
+        <div style="width:420px"><div class="field-in ph">Search business name, e-mail or id</div></div>
+        <div style="width:200px"><div class="field-in sel">Stage: All</div></div>
+      </div>
+      <table>
+        <tr><th>Business</th><th>Contact</th><th>Sign-in E-mail</th><th>Plan</th><th>Stage</th><th>Source</th></tr>
+        <tr class="on"><td><div class="t">Flavors</div><div class="mono">app-169c7f72…</div></td><td>Aman</td><td>tddadmin@poweredbyavenue.com</td><td>Emerging-10</td><td><span class="badge b-teal">Onboarding</span></td><td>Portal</td></tr>
+        <tr><td><div class="t">Gaptest Kitchen</div><div class="mono">app-f225b6cd…</div></td><td>–</td><td>automations@poweredbyavenue.com</td><td>–</td><td><span class="badge b-teal">Onboarding</span></td><td>–</td></tr>
+      </table>
+      <div class="pager"><span>2 records</span><span>Page 1 of 1</span></div>
+      <div class="scrim"></div>
+      <div class="sheet">
+        <div class="sh"><div style="display:flex;align-items:center;gap:10px"><span class="badge b-teal">Onboarding</span><span class="mono">app-169c7f72-fd5e-4069-a497-df3d9e13c055</span><button class="btn ghost" style="margin-left:auto">Close</button></div><h2>Flavors</h2></div>
+        <div class="sb">
+          <div class="sec"><h3>Business and Contact</h3><p class="hint">Who applied and how to reach them.</p>
+            <div class="grid">
+              <div><div class="lbl">Business Name <span class="req">*</span></div><div class="field-in">Flavors</div></div>
+              <div><div class="lbl">Contact Name</div><div class="field-in">Aman</div></div>
+              <div style="grid-column:span 2"><div class="lbl">Sign-in E-mail <span class="req">*</span></div><div class="field-in">tddadmin@poweredbyavenue.com</div><div class="help">The Microsoft account the member signs in with.</div></div>
+              <div><div class="lbl">Phone</div><div class="field-in">1234567890</div></div>
+              <div><div class="lbl">Team Size</div><div class="field-in">4</div></div>
+            </div></div>
+          <div class="sec"><h3>Plan and Billing</h3><p class="hint">What the member will pay and when.</p>
+            <div class="grid">
+              <div><div class="lbl">Plan</div><div class="field-in sel">Emerging-10</div></div>
+              <div><div class="lbl">Payment Method</div><div class="field-in sel">Bank</div></div>
+              <div><div class="lbl">Collection Day</div><div class="field-in">2</div><div class="help">Day of the month, 1 to 15.</div></div>
+            </div></div>
+          <div class="sec"><h3>Onboarding</h3>
+            <div class="tg"><div class="sw"></div><div><b>Invite Sent</b><span>The site invitation e-mail has been sent.</span></div></div>
+            <div class="tg"><div class="sw"></div><div><b>Invite Accepted</b><span>The member accepted the invitation.</span></div></div>
+          </div>
+        </div>
+        <div class="foot" style="border-radius:0"><button class="btn danger">Delete Test Record</button><span style="flex:1"></span><button class="btn">Cancel</button><button class="btn pri">Save Changes</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cap">B2. Requests (row selected, panel open)</div>
+  <div class="app">
+    <div class="nav"><div class="brand"><i></i>Avenue · Flavors</div><a>Dashboard</a><a class="on">Bookings</a><a>Members</a><a>Notices</a><a>Setup</a><a>More</a><div class="av">A</div></div>
+    <div class="main B-wrap" style="min-height:700px">
+      <div class="crumb">Reservations / <b>Requests</b></div>
+      <div class="head">
+        <div><h1>Requests</h1><p>Reservations members have asked for. Oldest first: click one to check it, then approve or decline.</p></div>
+        <div class="act"><span class="badge b-wait">2 waiting</span></div>
+      </div>
+      <table>
+        <tr><th>Member</th><th>When</th><th>Type</th><th>Equipment</th><th>Checks</th><th>Status</th></tr>
+        <tr class="on"><td><div class="t">Gaptest Kitchen</div><div style="font-size:12.5px;color:var(--sub)">Requested first</div></td><td>Wed, Dec 9<br><span style="color:var(--sub)">5:30 PM – 7:30 PM</span></td><td>Cook Station</td><td>Flat Top Gas Grill #2 +1 more</td><td><span class="badge b-ok">Clear</span></td><td><span class="badge b-wait">Waiting</span></td></tr>
+        <tr><td><div class="t">Flavors</div></td><td>Thu, Dec 10<br><span style="color:var(--sub)">9:00 AM – 1:00 PM</span></td><td>Cook Station</td><td>Convection Oven (Upper)</td><td><span class="badge b-bad">1 conflict</span></td><td><span class="badge b-wait">Waiting</span></td></tr>
+      </table>
+      <div class="scrim"></div>
+      <div class="sheet">
+        <div class="sh"><div style="display:flex;align-items:center;gap:10px"><span class="badge b-wait">Waiting for Approval</span><button class="btn ghost" style="margin-left:auto">Close</button></div><h2>Gaptest Kitchen</h2><div style="color:var(--sub)">Wed, Dec 9 · 5:30 PM – 7:30 PM · 2 hours</div></div>
+        <div class="sb">
+          <div class="sec"><h3>Reservation</h3><dl class="kv"><dt>Type</dt><dd>Cook Station</dd><dt>Equipment</dt><dd>Flat Top Gas Grill #2, Convection Oven (Upper)</dd><dt>Entry and Clean-up</dt><dd>In from 5:00 PM · Clean-up until 8:00 PM</dd></dl></div>
+          <div class="sec"><h3>Checks</h3><div class="okbox">All equipment is available at this time.</div></div>
+          <div class="sec"><h3>Note to the Member</h3><p class="hint">Optional. Shown with the outcome.</p><div class="field-in ph" style="height:64px;align-items:flex-start;padding-top:8px">Write a note</div></div>
+        </div>
+        <div class="foot" style="border-radius:0"><span style="flex:1"></span><button class="btn danger">Decline</button><button class="btn pri">Approve</button></div>
+      </div>
+    </div>
+  </div>
+
+  <ul class="notes">
+    <li><b>Not changed:</b> the navbar, the screens' functions, buttons and rules, list names and data. Only layout, wording of field labels (plain English of the same field) and type.</li>
+    <li><b>Scope once approved:</b> the same pattern on every staff screen, built in the generator, then pasted into the staging app and checked at 1366, 1024 and 768 before the video is recorded.</li>
+    <li><b>Power Apps limits:</b> Segoe UI only (no Manrope/Fraunces); the side panel is a container shown over the table, not an animated sheet.</li>
+  </ul>
+</div>
+</body>
+</html>

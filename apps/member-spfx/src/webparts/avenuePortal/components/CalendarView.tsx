@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { PageHead } from './RefUi';
+import { PageHead, Segmented } from './RefUi';
 import s from './Site.module.scss';
 import type { IFacility, IResource } from '../../../avenue/contracts';
 import type { AvenueReadSource } from '../../../avenue/readSource';
@@ -26,10 +26,7 @@ export default function CalendarView(props: ICalendarViewProps): React.ReactElem
       <PageHead eyebrow={props.facility.title} title="Calendar" />
       <div className={s.container}>
         <div className={`${s.row} ${s.ocToggle}`}>
-          <div className={s.segmented} role="group" aria-label="Calendar view">
-            <button type="button" aria-pressed={calView === 'month'} onClick={() => setCalView('month')}>Month</button>
-            <button type="button" aria-pressed={calView === 'week'} onClick={() => setCalView('week')}>Week</button>
-          </div>
+          <Segmented<'month' | 'week'> label="Calendar view" value={calView} onChange={setCalView} items={[{ key: 'month', label: 'Month' }, { key: 'week', label: 'Week' }]} />
         </div>
         <ScheduleCalendar view={calView} source={props.source} facility={props.facility} resources={props.resources} initialDay={props.initialDay} onBook={props.onBook} />
       </div>

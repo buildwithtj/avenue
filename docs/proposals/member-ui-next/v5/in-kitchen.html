@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>In the Kitchen and Reservation Sent: Motion Options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Manrope:wght@400..700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/CustomEase.min.js"></script>
+<style>
+/* Proposal only [PROPOSED]. Nothing in the app changes. Tokens from v4/cards.html (option A, approved 8 Dec 2026). Light only. */
+:root {
+  --ink: #0f4c5c; --ink-2: #0b3a47; --ink-light: #186a7e; --gold: #c9a24d; --on-gold: #14262e;
+  --text: #14262e; --muted: #5b6370; --hair: #e6ebee; --page: #f4f5f7; --card: #ffffff; --tint: #eaeef0;
+  --ok: #1b6b45; --warn: #8a5a00; --bad: #b3261e;
+  --onink-ok: #9fe0bd; --onink-mut: rgba(255,255,255,.92);
+  --board: #dfe4e6; --shc: 15 40 48;
+  --display: Fraunces, Georgia, serif; --body: Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --press: cubic-bezier(.2,0,0,1); --enter: cubic-bezier(.05,.7,.1,1); --exit: cubic-bezier(.3,0,.8,.15);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--board); color: var(--text); font: 400 16px/24px var(--body); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+code { font-size: 13px; background: var(--tint); padding: 1px 6px; border-radius: 4px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------------- report chrome (as v4) ---------------- */
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--board) 92%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--muted) 18%, transparent); }
+@supports (backdrop-filter: blur(1px)) { @media (prefers-reduced-transparency: no-preference) { .top { background: color-mix(in srgb, var(--board) 72%, transparent); backdrop-filter: blur(16px) saturate(1.4); } } }
+@media (max-width: 700px) { .top { position: static; } }
+.top-in { max-width: 1520px; margin: 0 auto; padding: 8px 24px; display: flex; gap: 8px 20px; align-items: center; flex-wrap: wrap; }
+.top-in b { font: 500 17px/24px var(--display); margin-right: auto; }
+.top-in nav { display: flex; gap: 4px 16px; flex-wrap: wrap; font: 600 14px/24px var(--body); }
+.top-in nav a { text-decoration: none; color: var(--muted); }
+.wrap { max-width: 1520px; margin: 0 auto; padding: 40px 24px 64px; }
+.intro h1 { font: 500 40px/48px var(--display); letter-spacing: -.01em; margin-bottom: 12px; }
+.intro p { font-size: 15px; line-height: 23px; max-width: 108ch; }
+.intro p + p { margin-top: 8px; }
+.note { margin-top: 24px; padding: 20px 24px; border-radius: 20px; background: var(--card); box-shadow: 0 0 0 1px rgb(var(--shc) / .06), 0 12px 32px -16px rgb(var(--shc) / .2); max-width: 1080px; }
+.note h2 { font: 600 15px/22px var(--body); margin-bottom: 6px; }
+.note p, .note li { font-size: 14px; line-height: 21px; color: var(--muted); }
+.note ul { list-style: disc; padding-left: 18px; margin-top: 8px; }
+.note b { color: var(--text); font-weight: 600; }
+.note + .note { margin-top: 16px; }
+.part { margin-top: 96px; }
+.part > h2 { font: 500 40px/48px var(--display); letter-spacing: -.01em; margin-bottom: 12px; }
+.part > p { font-size: 15px; line-height: 23px; max-width: 108ch; }
+
+.opt { margin-top: 64px; scroll-margin-top: 72px; }
+.opt-head { display: grid; gap: 8px; margin-bottom: 16px; }
+.kicker { font: 600 13px/20px var(--body); color: var(--muted); }
+.opt-head h2, .opt-head h3 { font: 500 34px/42px var(--display); letter-spacing: -.01em; }
+.opt-head p { font-size: 15px; line-height: 23px; max-width: 108ch; }
+.ctl { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin: 8px 0 20px; }
+.ctl .lbl { font: 600 13px/20px var(--body); color: var(--muted); }
+.ctl .grp { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.stage { display: grid; gap: 24px; align-items: start; }
+@media (min-width: 1180px) { .stage { grid-template-columns: minmax(0, 720px) 406px; } .stage.wide { grid-template-columns: minmax(0, 880px) 406px; } }
+.cap { font: 600 13px/20px var(--body); color: var(--muted); margin: 0 0 8px 4px; }
+.frame { border-radius: 24px; overflow: hidden; box-shadow: 0 1px 2px rgb(var(--shc) / .08), 0 12px 40px -12px rgb(var(--shc) / .25); }
+.phone-wrap { width: min(406px, 100%); justify-self: center; }
+.phone { border-radius: 44px; height: 780px; overflow: hidden; box-shadow: 0 0 0 8px #0b1114, 0 24px 60px -20px rgb(0 0 0 / .45); margin: 8px; position: relative; }
+.phone .scr { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.phone .scr::-webkit-scrollbar { display: none; }
+.rules { margin-top: 20px; }
+.rules h4 { font: 600 15px/22px var(--body); margin: 0 0 4px; }
+.rules ul { list-style: disc; padding-left: 18px; }
+.rules li { color: var(--muted); font-size: 14px; line-height: 21px; max-width: 108ch; }
+.rules li b { color: var(--text); font-weight: 600; }
+.aside { margin-top: 24px; font: 500 14px/21px var(--body); color: var(--muted); }
+
+/* buttons: full pills, 44px, Manrope 600 15, no gloss; press .96 / 140ms */
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 22px; border-radius: 999px; font: 600 15px/1 var(--body); white-space: nowrap; background: var(--ink); color: #fff; }
+.btn.line { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); padding: 0 18px; }
+.btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.btn:disabled { background: var(--tint); color: var(--muted); box-shadow: none; cursor: not-allowed; }
+.btn, .seg button { transition: scale 140ms var(--press); }
+.btn:active:not(:disabled), .seg button:active { scale: .96; }
+
+/* Segmented: white thumb travels (transform; width is the allowed exception) */
+.seg { position: relative; display: inline-flex; padding: 4px; border-radius: 999px; background: var(--tint); isolation: isolate; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.seg::-webkit-scrollbar { display: none; }
+.seg button { position: relative; z-index: 1; height: 36px; padding: 0 16px; border-radius: 999px; font: 600 15px/1 var(--body); color: var(--muted); white-space: nowrap; }
+.seg button[aria-checked="true"] { color: var(--text); }
+.seg .thumb { position: absolute; z-index: 0; top: 4px; left: 0; height: 36px; border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgb(var(--shc) / .12), 0 4px 10px -4px rgb(var(--shc) / .2); transition: transform 240ms var(--press), width 240ms var(--press); }
+
+/* =====================================================================
+   PART 1, C: LIQUID LEVEL
+   ===================================================================== */
+.scr { container-type: inline-size; background: var(--page); color: var(--text); }
+.pg { padding: 32px; display: grid; gap: 24px; }
+.h1 { font: 500 36px/44px var(--display); letter-spacing: -.01em; }
+@container (max-width: 600px) { .pg { padding: 24px 16px 32px; } .h1 { font-size: 28px; line-height: 36px; } }
+
+.kc { --r-card: 24px; position: relative; isolation: isolate; overflow: hidden; border-radius: var(--r-card); min-width: 0; min-height: 400px; display: grid;
+  background: var(--ink-2); color: #fff;
+  box-shadow: 0 2px 4px rgb(11 58 71 / .18), 0 12px 24px -6px rgb(11 58 71 / .28), 0 32px 56px -20px rgb(11 58 71 / .42); }
+@container (max-width: 600px) { .kc { --r-card: 20px; min-height: 420px; } }
+@supports (corner-shape: squircle) { .kc { --r-card: 38px; corner-shape: squircle; } @container (max-width: 600px) { .kc { --r-card: 32px; } } }
+/* glassy vessel edge: inner light on the top and left rim, kept outside the 16/24px text inset */
+.kc::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), inset 1px 0 0 rgb(255 255 255 / .12), inset 0 -1px 0 rgb(0 0 0 / .18);
+  background: linear-gradient(90deg, rgb(255 255 255 / .09), rgb(255 255 255 / 0) 14px), linear-gradient(180deg, rgb(255 255 255 / .07), rgb(255 255 255 / 0) 14px); }
+.kin { position: relative; z-index: 2; padding: 24px; display: grid; grid-template-rows: auto 1fr auto; gap: 24px; }
+@container (max-width: 600px) { .kin { padding: 16px; gap: 16px; } }
+
+/* top row: time strong, equipment one muted line; the Check-In fact a small status line */
+.ktop { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 24px; flex-wrap: wrap; }
+.when { font: 600 16px/24px var(--body); }
+.eq { font: 500 13px/20px var(--body); color: var(--onink-mut); overflow-wrap: anywhere; margin-top: 4px; }
+.sent { display: flex; align-items: center; gap: 8px; font: 500 13px/20px var(--body); color: var(--onink-mut); }
+.sent svg { width: 20px; height: 20px; flex: none; color: var(--onink-ok); }
+.sent svg * { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.sent b { font-weight: 700; color: #fff; }
+
+.stack { display: grid; align-items: center; }
+.ly { grid-area: 1 / 1; min-width: 0; }
+.lb, .ls { opacity: 0; pointer-events: none; display: grid; justify-items: start; gap: 12px; }
+.ls p { font: 600 16px/24px var(--body); }
+.ls b { color: #fff; }
+.tick { width: 44px; height: 44px; color: var(--onink-ok); }
+.tick path { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.dark-btn { background: #fff; color: var(--ink); }
+
+/* the hero: label, figure, state word once */
+.hero { display: grid; justify-items: start; gap: 4px; }
+.hero .lab { font: 600 13px/20px var(--body); color: var(--onink-mut); }
+.big { --lh: 60px; --ub: 9px; font: 500 52px/60px var(--display); letter-spacing: -.015em; display: inline-flex; align-items: flex-end; white-space: pre; }
+@container (max-width: 600px) { .big { --lh: 52px; --ub: 8px; font-size: 44px; line-height: 52px; } }
+.big .u { font: 600 20px/28px var(--body); letter-spacing: 0; color: var(--onink-mut); padding-bottom: var(--ub); }
+.big .p { padding-bottom: var(--ub); font: 600 20px/28px var(--body); }
+.big .dg { display: inline-block; height: var(--lh); overflow: hidden; }
+.big .strip { display: block; transition: transform 280ms var(--enter); }
+.big .strip span { display: block; height: var(--lh); }
+.stw { font: 600 15px/22px var(--body); color: #fff; min-height: 22px; margin-top: 4px; }
+
+/* footer: Extend offer (clean-up only) and Check-Out */
+.kfoot { display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; }
+.more { display: flex; align-items: center; gap: 12px 16px; opacity: 0; translate: 0 8px; visibility: hidden; transition: opacity 180ms var(--exit), translate 180ms var(--exit), visibility 0s 180ms; }
+.more .mq { font: 500 15px/22px var(--body); color: var(--onink-mut); }
+.more .btn { color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .7); }
+.ph-clean .more, .ph-last .more, .ph-end .more { opacity: 1; translate: none; visibility: visible; transition: opacity 280ms var(--enter), translate 280ms var(--enter), visibility 0s; }
+.co { position: relative; display: inline-grid; height: 44px; border-radius: 999px; min-width: 160px; margin-left: auto; }
+.co span { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; padding: 0 22px; border-radius: 999px; font: 600 15px/1 var(--body); transition: opacity 280ms var(--enter); }
+.co .co-a { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .7); color: #fff; }
+.co .co-b { background: var(--gold); color: var(--on-gold); opacity: 0; }
+.ph-end .co .co-a { opacity: 0; } .ph-end .co .co-b { opacity: 1; }
+@container (max-width: 600px) {
+  .kfoot { display: grid; grid-template-columns: 1fr; }
+  .more { justify-content: space-between; }
+  .co { width: 100%; margin-left: 0; }
+}
+
+/* the liquid */
+.liq { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.lvl { position: absolute; top: 0; left: -15%; width: 130%; height: calc(100% + 96px); transform-origin: 50% 0; will-change: transform; transform: translate3d(0, 120%, 0); }
+.w { position: absolute; left: 0; width: 200%; height: 40px; overflow: visible; transform-origin: 50% 50%; will-change: transform; }
+.w1 { top: -20px; } .w2 { top: -25px; opacity: .6; } .w3 { top: -29px; opacity: .38; }
+.w g, .body i { transition: opacity 280ms var(--enter); }
+.w .c2, .w .c3, .body .b2, .body .b3 { opacity: 0; }
+.w .men { fill: none; stroke: rgb(255 255 255 / .42); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.body { position: absolute; left: 0; right: 0; top: 12px; bottom: 0; }
+.body i { position: absolute; inset: 0; }
+.body .b1 { background: linear-gradient(180deg, #186a7e 0, #0f5466 140px, #093744 360px); }
+.body .b2 { background: linear-gradient(180deg, #8a5a00 0, #704900 140px, #4f3400 360px); }
+.body .b3 { background: linear-gradient(180deg, #b3261e 0, #921e18 140px, #651410 360px); }
+.ph-clean .c1, .ph-last .c1, .ph-end .c1, .ph-clean .b1, .ph-last .b1, .ph-end .b1 { opacity: 0; }
+.ph-clean .c2, .ph-clean .b2 { opacity: 1; }
+.ph-last .c3, .ph-end .c3, .ph-last .b3, .ph-end .b3 { opacity: 1; }
+.caus { position: absolute; left: 0; right: 0; top: 16px; bottom: 0; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 72px); mask-image: linear-gradient(180deg, transparent 0, #000 72px); }
+.caus i { position: absolute; left: 0; top: 0; width: calc(100% + 240px); height: calc(100% + 180px); will-change: transform;
+  background: radial-gradient(ellipse 46px 18px at 30% 40%, rgb(255 255 255 / .9), rgb(255 255 255 / 0) 70%), radial-gradient(ellipse 30px 14px at 78% 72%, rgb(255 255 255 / .8), rgb(255 255 255 / 0) 70%), radial-gradient(ellipse 58px 12px at 62% 18%, rgb(255 255 255 / .7), rgb(255 255 255 / 0) 70%);
+  background-size: 240px 180px; opacity: .06; }
+.caus i + i { background-size: 180px 140px; opacity: .045; }
+.bub { position: absolute; inset: 0; }
+.bub i { position: absolute; left: 0; top: 0; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; opacity: 0; will-change: transform, opacity;
+  background: radial-gradient(circle at 35% 32%, rgb(255 255 255 / .7), rgb(255 255 255 / .14) 55%, rgb(255 255 255 / .05)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .28); }
+
+/* =====================================================================
+   PART 2: RESERVATION SENT
+   ===================================================================== */
+.sf { position: relative; overflow: hidden; background: var(--page); height: 620px; container-type: inline-size; }
+.phone .sf { height: 100%; }
+.mpg { padding: 32px; display: grid; gap: 24px; align-content: start; }
+@container (max-width: 600px) { .mpg { padding: 24px 16px; } }
+.sumc { background: var(--card); border-radius: 24px; padding: 24px; display: grid; gap: 16px; max-width: 560px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .9), 0 0 0 1px rgb(var(--shc) / .04), 0 1px 2px rgb(var(--shc) / .05), 0 4px 10px -2px rgb(var(--shc) / .06), 0 18px 36px -14px rgb(var(--shc) / .14); }
+@container (max-width: 600px) { .sumc { border-radius: 20px; padding: 16px; } }
+.sh { font: 500 20px/28px var(--display); }
+.rows { display: grid; gap: 12px; }
+.rows dt { font: 600 13px/20px var(--body); color: var(--muted); }
+.rows dd { font: 600 16px/24px var(--body); margin-top: 4px; overflow-wrap: anywhere; }
+.sact { display: flex; gap: 12px; justify-content: flex-end; padding-top: 16px; border-top: 1px solid var(--hair); }
+@container (max-width: 600px) { .sact .confirm { flex: 1; } }
+
+.sf:not(.open) .scrim, .sf:not(.open) .dlg, .sf:not(.open) .fly { visibility: hidden; }
+.scrim { position: absolute; inset: 0; z-index: 3; background: rgb(15 38 46 / .42); }
+@supports (backdrop-filter: blur(1px)) { .scrim { background: rgb(15 38 46 / .34); backdrop-filter: blur(6px); } }
+.dlg { position: absolute; z-index: 4; left: 50%; top: 50%; width: min(440px, calc(100% - 32px)); translate: -50% -50%; }
+.nw { white-space: nowrap; }
+.dbg { position: absolute; inset: 0; border-radius: 28px; background: var(--card); box-shadow: 0 2px 6px rgb(var(--shc) / .1), 0 24px 64px -16px rgb(var(--shc) / .4); }
+.din { position: relative; padding: 32px; display: grid; gap: 16px; justify-items: center; text-align: center; }
+.slot { width: 100%; }
+.hd { display: grid; font: 500 28px/36px var(--display); letter-spacing: -.01em; }
+.hd span { grid-area: 1 / 1; }
+.hd span + span { opacity: 0; }
+.drows { display: flex; gap: 8px 24px; justify-content: center; flex-wrap: wrap; text-align: left; }
+.drows dd { font-size: 15px; line-height: 22px; }
+.chk { display: inline-flex; align-items: center; overflow: hidden; height: 20px; gap: 8px; font: 600 13px/20px var(--body); color: var(--muted); min-height: 20px; }
+.w5 { display: inline-flex; gap: 2px; align-items: center; height: 16px; }
+.w5 i { width: 3px; height: 16px; border-radius: 2px; background: var(--ink); transform: scaleY(.35); animation: w5 1s var(--press) infinite; }
+.w5 i:nth-child(2) { animation-delay: .1s; } .w5 i:nth-child(3) { animation-delay: .2s; } .w5 i:nth-child(4) { animation-delay: .3s; } .w5 i:nth-child(5) { animation-delay: .4s; }
+@keyframes w5 { 0%, 60%, 100% { transform: scaleY(.35); } 30% { transform: scaleY(1); } }
+.off .w5 i { animation-play-state: paused; }
+.dft { display: flex; gap: 12px; justify-content: center; padding-top: 8px; width: 100%; }
+/* phone: bottom sheet */
+
+.fly { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.fpos { position: absolute; left: 0; top: 0; }
+
+/* ---- 1, Folded ticket ---- */
+.o1 .slot { height: 172px; }
+.o1 .fpos { width: 312px; height: 156px; }
+.tmove { position: absolute; inset: 0; perspective: 900px; will-change: transform; }
+.tsh { position: absolute; left: 8%; right: 8%; top: 18%; bottom: -4%; border-radius: 24px; background: rgb(11 40 50 / .5); filter: blur(16px); opacity: .35; will-change: transform, opacity; }
+.tk { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateY(180deg); will-change: transform; }
+.face { position: absolute; inset: 0; border-radius: 16px; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.front { background: var(--card); box-shadow: inset 0 0 0 1px rgb(var(--shc) / .06); }
+.front i { position: absolute; left: 8%; height: 8%; border-radius: 4px; background: var(--tint); }
+.back { transform: rotateY(180deg); display: grid; grid-template-columns: 1fr 96px; text-align: left;
+  background: linear-gradient(160deg, #ffffff 0%, #f7f4ee 100%);
+  -webkit-mask: radial-gradient(circle 10px at calc(100% - 96px) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 10px at calc(100% - 96px) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle 10px at calc(100% - 96px) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 10px at calc(100% - 96px) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
+.tmain { position: relative; padding: 20px 16px 16px 20px; display: grid; gap: 8px; align-content: center; min-width: 0; }
+.tmain dt { font: 600 13px/20px var(--body); color: var(--muted); }
+.tmain dd { font: 600 15px/22px var(--body); color: var(--text); }
+.tmain .rs { font: 500 20px/28px var(--display); }
+.tstub { position: relative; display: grid; place-items: center; border-left: 2px dashed rgb(var(--shc) / .22); }
+.stamp { position: relative; width: 64px; height: 64px; rotate: -12deg; }
+.stamp span { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; font: 600 16px/1 var(--display); box-shadow: inset 0 0 0 2px currentColor, inset 0 0 0 5px transparent, inset 0 0 0 6px currentColor; }
+.stamp .sa { color: rgb(15 76 92 / .88); } .stamp .sb { color: rgb(179 38 30 / .9); opacity: 0; }
+.tgold { position: absolute; inset: 0; border-radius: 16px; box-shadow: inset 0 0 0 2px #c9a24d, inset 0 0 0 4px rgb(201 162 77 / .25); background: linear-gradient(160deg, rgb(255 244 214 / .6), rgb(201 162 77 / .16)); opacity: 0; }
+.tshine { position: absolute; top: -20%; bottom: -20%; left: 0; width: 60%; background: linear-gradient(100deg, rgb(255 236 180 / 0) 0%, rgb(255 236 180 / .75) 45%, rgb(255 255 255 / .9) 50%, rgb(255 236 180 / .75) 55%, rgb(255 236 180 / 0) 100%); transform: translateX(-120%) skewX(-12deg); mix-blend-mode: soft-light; will-change: transform; }
+.twash { position: absolute; inset: 0; background: rgb(234 238 240 / .62); opacity: 0; }
+
+/* ---- 2, Glass orb ---- */
+.o2 .slot { height: 156px; }
+.o2 .fpos { width: 120px; height: 140px; }
+.osh { position: absolute; left: 14%; right: 14%; bottom: 0; height: 14px; border-radius: 50%; background: rgb(11 40 50 / .45); filter: blur(6px); opacity: 0; will-change: transform, opacity; }
+.omove { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1; will-change: transform; }
+.orb { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; isolation: isolate; }
+.ol { position: absolute; inset: 0; border-radius: 50%; }
+.ol.teal { background: radial-gradient(circle at 36% 30%, #6cc0d1 0%, #2a8aa1 20%, #0f4c5c 58%, #06252e 100%); }
+.ol.gold { background: radial-gradient(circle at 36% 30%, #fff3cf 0%, #e8c46c 22%, #b98a2c 58%, #5f400b 100%); opacity: 0; }
+.ol.red { background: radial-gradient(circle at 36% 30%, #f0dcda 0%, #c69a97 22%, #94534f 58%, #4a2422 100%); opacity: 0; }
+.ospin { position: absolute; inset: 0; will-change: transform; }
+.ospec { position: absolute; left: 14%; top: 9%; width: 44%; height: 26%; border-radius: 50%; rotate: -32deg; background: radial-gradient(ellipse at 50% 50%, rgb(255 255 255 / .92), rgb(255 255 255 / .35) 45%, rgb(255 255 255 / 0) 72%); }
+.ospec2 { position: absolute; right: 16%; bottom: 12%; width: 22%; height: 10%; border-radius: 50%; rotate: -32deg; background: radial-gradient(ellipse, rgb(255 255 255 / .35), rgb(255 255 255 / 0) 70%); }
+.orim { position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 -12px 22px rgb(0 0 0 / .28), inset 0 6px 14px rgb(255 255 255 / .2), inset 0 0 0 1px rgb(255 255 255 / .14); }
+.oflash { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 45%, rgb(255 255 255 / .8), rgb(255 255 255 / 0) 65%); opacity: 0; }
+.carve { position: absolute; inset: 0; width: 100%; height: 100%; }
+.carve path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.carve .lo { stroke-width: 11; } .carve .hi { stroke-width: 11; } .carve .mid { stroke-width: 8; }
+.carve .g .lo { stroke: rgb(70 45 0 / .6); } .carve .g .hi { stroke: rgb(255 246 214 / .75); } .carve .g .mid { stroke: #a8792a; }
+.carve .r .lo { stroke: rgb(50 12 12 / .55); } .carve .r .hi { stroke: rgb(255 232 230 / .55); } .carve .r .mid { stroke: #84423e; }
+
+/* ---- 3, Exploded card ---- */
+.o3 .slot { height: 196px; }
+.o3 .fpos { width: 312px; height: 172px; }
+.xsh { position: absolute; left: 10%; right: 10%; top: 30%; bottom: 2%; border-radius: 24px; background: rgb(11 40 50 / .42); filter: blur(18px); will-change: transform, opacity; }
+.xtilt { position: absolute; inset: 0; perspective: 1000px; transform-style: preserve-3d; will-change: transform; }
+.xc { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.xl { position: absolute; inset: 0; border-radius: 16px; will-change: transform; }
+.xl .ol3 { position: absolute; inset: 0; border-radius: 16px; box-shadow: inset 0 0 0 1px rgb(15 76 92 / .22), 0 12px 24px -12px rgb(11 40 50 / .25); background: rgb(255 255 255 / .38); }
+.xl0 { background: var(--card); overflow: hidden; box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(var(--shc) / .06); }
+.xbody { position: absolute; inset: 0; padding: 18px 20px; display: grid; align-content: space-between; text-align: left; }
+.xl dt { font: 600 13px/20px var(--body); color: var(--muted); }
+.xl dd { font: 600 15px/22px var(--body); }
+.xl .rs { font: 500 20px/28px var(--display); }
+.xl1 .xbody { align-content: end; }
+.xl2 .xbody { align-content: start; }
+.xmark { position: absolute; right: 16px; top: 16px; width: 40px; height: 40px; }
+.xmark path { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.xmark .t { stroke: var(--ok); } .xmark .x { stroke: var(--bad); }
+.xgold { position: absolute; inset: 0; border-radius: 16px; box-shadow: inset 0 0 0 2px #c9a24d; background: linear-gradient(150deg, rgb(255 244 214 / .55), rgb(255 255 255 / 0) 60%); opacity: 0; }
+.xwash { position: absolute; inset: 0; background: rgb(234 238 240 / .7); opacity: 0; }
+/* ---- 3 + liquid (approved, 9 Dec 2026): the base card is a vessel ---- */
+.o4 .slot { height: 196px; }
+.o4 .fpos { width: 312px; height: 172px; }
+.xb { position: absolute; inset: 0; border-radius: 16px; transform-style: preserve-3d; will-change: transform; }
+.o4 .xl .ol3 { background: rgb(255 255 255 / .72); }
+.o4 .xl dt { color: var(--text); }
+.o4 .xl0 .liq { border-radius: 16px; }
+.o4 .xl0 .xgold, .o4 .xl0 .xwash, .o4 .xl0 .xshine { z-index: 1; }
+.w .c4, .body .b4 { opacity: 0; }
+.body .b4 { background: linear-gradient(180deg, #d8b867 0, #c9a24d 80px, #b38a35 200px); }
+.liq.t-gold .c1, .liq.t-gold .b1 { opacity: 0; }
+.liq.t-gold .c4, .liq.t-gold .b4 { opacity: 1; }
+.xshine { position: absolute; top: -20%; bottom: -20%; left: 0; width: 60%; background: linear-gradient(100deg, rgb(255 236 180 / 0), rgb(255 236 180 / .8) 48%, rgb(255 255 255 / .95) 50%, rgb(255 236 180 / .8) 52%, rgb(255 236 180 / 0)); transform: translateX(-120%) skewX(-12deg); mix-blend-mode: soft-light; }
+
+/* phone (or any frame under 600px): bottom sheet */
+@container (max-width: 600px) {
+  .dlg { left: 0; right: 0; top: auto; bottom: 0; width: auto; translate: none; }
+  .dbg { border-radius: 28px 28px 0 0; }
+  .din { padding: 12px 16px 32px; gap: 12px; }
+  .din::before { content: ''; width: 36px; height: 4px; border-radius: 4px; background: #c9d1d5; margin-bottom: 4px; }
+  .dft { flex-direction: column; }
+  .dft .btn { width: 100%; }
+  .hd { font-size: 28px; line-height: 36px; }
+  .o1 .slot { height: 160px; }
+  .o1 .fpos { width: 300px; height: 148px; }
+  .o2 .slot { height: 140px; }
+  .o2 .fpos { width: 108px; height: 128px; }
+  .o3 .slot { height: 184px; }
+  .o3 .fpos { width: 296px; height: 164px; }
+  .o4 .slot { height: 184px; }
+  .o4 .fpos { width: 296px; height: 164px; }
+}
+
+/* reduced motion (real setting or the page toggle) */
+[data-motion="reduce"] *, [data-motion="reduce"] *::before, [data-motion="reduce"] *::after { transition: none !important; animation: none !important; }
+[data-motion="reduce"] .w, [data-motion="reduce"] .caus, [data-motion="reduce"] .bub { display: none; }
+[data-motion="reduce"] .body { top: 0; box-shadow: inset 0 1px 0 rgb(255 255 255 / .42); }
+[data-motion="reduce"] .w5 i { transform: scaleY(.6); }
+[data-motion="reduce"] .btn:active, [data-motion="reduce"] .seg button:active { scale: 1; }
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in"><b>In the kitchen and Reservation Sent</b>
+  <nav aria-label="Sections"><a href="#C">C, Liquid level</a><a href="#S1">1, Folded ticket</a><a href="#S2">2, Glass orb</a><a href="#S3">3, Exploded card</a><a href="#S4">3 + liquid</a></nav>
+  <div class="seg" id="motionSeg" role="radiogroup" aria-label="Motion"></div>
+</div></div>
+<main class="wrap">
+  <header class="intro">
+    <h1>In the kitchen: the liquid level countdown</h1>
+    <p>Developer, 8 Dec 2026: "c is perfect but make it more realistic, and super smooth." C is the chosen countdown. A (Kitchen dial) and B (Rising steam) were set aside on 8 Dec 2026. Developer, same day, on the phone frame: the card read like a document; it now has a compact top row, the countdown as the one hero figure, the state word once, and the Extend offer as one short row. [PROPOSED] Nothing in the app changes.</p>
+    <p>Words used are the portal's own: "Check-In sent at …", "Recorded", "Ends in …" (rounded up to the minute, as <code>durationText</code>), "In the kitchen", "Time to clean up", "Need more time?", Extend (its accessible name carries "Ask Flavors to extend instead of leaving."), Check-Out. The clean-up window is the facility's <code>checkoutAlertMinutes</code>, 30 in this demo.</p>
+    <div class="note">
+      <h2>Libraries [PROPOSED]</h2>
+      <p>GSAP 3.15.1 and <code>@gsap/react</code> are already dependencies of the portal, so using GSAP adds nothing new to the bundle; this page loads the same version from jsDelivr (with its CustomEase plugin, which ships in the same package) for the Reservation Sent options. The liquid in C needs no library: one <code>requestAnimationFrame</code> loop and plain transforms. three.js would add about 600 KB and is not needed for any of these looks: the depth is CSS 3D transforms, layered gradients and SVG.</p>
+    </div>
+    <div class="note">
+      <h2>Engineering for C, proved here so it carries into the SPFx app</h2>
+      <ul>
+        <li><b>One loop:</b> one <code>requestAnimationFrame</code> loop writes only <code>transform</code> and <code>opacity</code>, with sub-pixel values. <code>will-change: transform</code> sits only on the moving layers (the level, three waves, two caustic sheets, five bubbles). Card size is read by a <code>ResizeObserver</code>, never inside the loop. The loop stops when C is off screen or the tab is hidden; time left is computed from the end timestamp, so it is right as soon as it resumes.</li>
+        <li><b>Liquid:</b> three wave layers (back, middle, front) are long SVG paths with a whole number of crests, moved sideways by <code>translate3d</code> in percent and wrapped every half width, so the loop is seamless. Different speeds, directions and heights give parallax depth. A 1.5px meniscus highlight rides the front wave. The body is a vertical gradient (lighter at the surface, deep at the bottom). Caustics are two faint radial-gradient sheets drifting in different directions, masked away from the surface. Up to five small bubbles rise slowly and fade before the surface.</li>
+        <li><b>Physics:</b> the level follows the clock through a critically damped spring (no overshoot). When the level jumps (the entrance fill, a jump) or the state changes, the surface sloshes once: a damped tilt of the liquid about its surface centre (at most about 2°), a small bob and taller waves, settling in about 1.5 s. The card itself never moves.</li>
+        <li><b>Contrast:</b> every line of text is white or 92% white. The lightest colour that can sit behind text is the top of the liquid (#186a7e teal, #8a5a00, #b3261e); caustics are masked out of the top 72px. Measured: 92% white over the lightest teal is 5.5:1 (5.3:1 over #8a5a00, 5.8:1 over #b3261e), the white figure 5.9 to 6.5:1; where the back and middle waves overlap above the surface, 4.9:1 or more; a caustic at its brightest (it is masked out of the top 72px) still leaves 4.7:1 or more. "Recorded" is white bold beside a green line icon (the green word would fall to 4.1:1 over a full teal level).</li>
+        <li><b>Reduced motion</b> (the system setting or the switch at the top): static level, no waves, bubbles or caustics, a flat surface line; the figure and level update once a minute. Seconds are not shown.</li>
+      </ul>
+    </div>
+  </header>
+  <div id="options"></div>
+
+  <section class="part" id="sent" aria-labelledby="sent-h">
+    <h2 id="sent-h">Reservation Sent: three options, and the approved 3 + liquid</h2>
+    <p>Make a Reservation ends with Confirm Reservation in the Reservation Summary. Each option plays the press, the dialog (a bottom sheet on the phone), the mark, "Reservation Request Sent" and the label-over-value summary, then "Checking with Flavors" with the five-bar wave. In the app the flow's answer takes about 2 minutes; here it arrives after 2.4 s. Play each outcome with its button. Waiting keeps a gentle loop and the wave, so it never looks stuck. [PROPOSED] Nothing in the app changes.</p>
+    <div class="note">
+      <h2>Motion for the hero moment</h2>
+      <ul>
+        <li><b>Press</b> stays scale .96 over 140ms <code>cubic-bezier(.2,0,0,1)</code>. The dialog content enters on the enter curve <code>cubic-bezier(.05,.7,.1,1)</code>; the heading change is exit 180ms then enter 280ms.</li>
+        <li><b>Stretched on purpose:</b> the hero flight runs 750 to 900ms (the rule's 280ms enter, stretched for this one moment), and the whole arrival finishes in about 1.4 s. Outcome changes run 600 to 900ms. No overshoot or bounce anywhere.</li>
+        <li><b>Only transform and opacity</b>, plus <code>stroke-dashoffset</code> for marks that draw (the same exception the checklist tick has) and one small layout tween: when the answer is Approved or Declined, the 20px "Checking with Flavors" row fades and then closes (280ms) so the buttons do not sit under a gap. Shadows are pre-blurred layers that scale and fade; nothing animates a blur or box-shadow.</li>
+        <li><b>Reduced motion:</b> the dialog appears with a 180ms fade, the mark is shown still in its state, the wave bars stand still, outcomes swap in place.</li>
+        <li><b>Off screen or hidden tab:</b> the loops pause (IntersectionObserver; GSAP's ticker already sleeps in a hidden tab).</li>
+      </ul>
+    </div>
+    <div id="sentOptions"></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var MIN = 60000;
+  var START = 9 * 60 * MIN, END = 13 * 60 * MIN, CHECKIN = END - 130 * MIN; // 9:00 AM – 1:00 PM, Check-In at 10:50 AM
+  var TOTAL = END - START, CLEAN = 30 * MIN, LAST = 5 * MIN;
+  var INTRO = 2800, SWEEP_AT = 1900;
+  var E = 'cubic-bezier(.05,.7,.1,1)', X = 'cubic-bezier(.3,0,.8,.15)', P = 'cubic-bezier(.2,0,0,1)';
+
+  var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var RM = mq.matches;
+  var ctls = [], sents = [];
+  function setRM(on) {
+    RM = on; document.documentElement.setAttribute('data-motion', on ? 'reduce' : 'full');
+    ctls.forEach(function (c) { c.motionChanged(); });
+    sents.forEach(function (s) { s.motionChanged(); });
+  }
+
+  function dur(ms) {
+    var t = Math.max(0, Math.ceil(ms / MIN)), h = Math.floor(t / 60), m = t % 60;
+    return h > 0 ? (m > 0 ? h + ' h ' + m + ' min' : h + ' h') : m + ' min';
+  }
+  function clock(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return h > 0 ? h + ':' + p(m) + ':' + p(x) : m + ':' + p(x);
+  }
+
+  // ---------- odometer: one vertical strip per digit, moved by transform ----------
+  function odo(el, str, now) {
+    var toks = str.match(/\d|[^\d]+/g) || [];
+    var pat = toks.map(function (t) { return /\d/.test(t) ? 'd' : t; }).join('|');
+    if (el._pat !== pat) {
+      el._pat = pat; el.innerHTML = ''; el._dg = [];
+      toks.forEach(function (t) {
+        var sp = document.createElement('span');
+        if (/\d/.test(t)) {
+          sp.className = 'dg';
+          var st = document.createElement('span'); st.className = 'strip';
+          for (var i = 0; i < 10; i++) { var d = document.createElement('span'); d.textContent = i; st.appendChild(d); }
+          st.style.transition = 'none';
+          sp.appendChild(st); el._dg.push({ st: st, v: -1, at: 0 });
+        } else { sp.className = /[a-z]/i.test(t) ? 'u' : 'p'; sp.textContent = t; }
+        el.appendChild(sp);
+      });
+    }
+    var k = 0;
+    toks.forEach(function (t) {
+      if (!/\d/.test(t)) return;
+      var g = el._dg[k++], v = +t;
+      if (g.v === v) return;
+      g.st.style.transition = (g.v < 0 || now - g.at < 400) ? 'none' : '';
+      g.st.style.transform = 'translateY(' + (-v * 10) + '%)';
+      g.v = v; g.at = now;
+    });
+  }
+
+  // ---------- liquid markup ----------
+  // periodic wave: 2 periods across the 800-unit tile, so translating by -50% wraps seamlessly
+  function wavePath(amp, crests, harm, ph, closed) {
+    var d = '', n = 96;
+    for (var j = 0; j <= n; j++) {
+      var x = j / n * 800, a = x / 400 * Math.PI * 2;
+      var y = 20 + amp * Math.sin(a * crests + ph) + harm * Math.sin(a * crests * 3 + ph * 2);
+      d += (j ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(2);
+    }
+    return closed ? d + 'L800 40L0 40Z' : d;
+  }
+  var COL = { w1: ['#186a7e', '#8a5a00', '#b3261e'], w2: ['#237b90', '#a36f12', '#c8423a'], w3: ['#2f8aa0', '#b78322', '#d45a52'] };
+  var WV = { w1: [4, 1, 1.2, 0], w2: [5, 2, .8, 1.7], w3: [5.5, 1, 1.6, 3.1] };
+  function waveSvg(k) {
+    var p = WV[k], fill = wavePath(p[0], p[1], p[2], p[3], true), line = wavePath(p[0], p[1], p[2], p[3], false);
+    return '<svg class="w ' + k + '" viewBox="0 0 800 40" preserveAspectRatio="none" aria-hidden="true">' +
+      COL[k].map(function (c, n) { return '<g class="c' + (n + 1) + '"><path fill="' + c + '" d="' + fill + '"/>' + (k === 'w1' ? '<path class="men" d="' + line + '"/>' : '') + '</g>'; }).join('') + '</svg>';
+  }
+  var LIQ = '<div class="liq" aria-hidden="true"><div class="lvl">' + waveSvg('w3') + waveSvg('w2') +
+    '<div class="body"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>' + waveSvg('w1') +
+    '<div class="caus"><i></i><i></i></div><div class="bub"><i></i><i></i><i></i><i></i><i></i></div></div></div>';
+  var ICON_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg>';
+
+  function cardHtml(live) {
+    return '<div class="scr"><div class="pg"><h1 class="h1">Check-In/Check-Out</h1>' +
+      '<section class="kc ph-run" aria-label="Today\'s Reservation">' + LIQ +
+      '<div class="kin">' +
+        '<div class="ktop"><div><p class="when num">Today, 9:00 AM – 1:00 PM</p><p class="eq">Cook Station 2, Prep Table 1</p></div>' +
+          '<p class="sent">' + ICON_OK + '<span>Check-In sent at <span class="num">10:50 AM</span></span><b>Recorded</b></p></div>' +
+        '<div class="stack">' +
+          '<div class="ly lb" aria-hidden="true"><button class="btn dark-btn" type="button" tabindex="-1">Complete Check-In</button></div>' +
+          '<div class="ly ls" aria-hidden="true"><svg class="tick" viewBox="0 0 24 24"><path pathLength="1" d="M5 12.5l4.5 4.5L19 7.5"/></svg><p>Check-In sent at <span class="num">10:50 AM</span> <b>Recorded</b></p></div>' +
+          '<div class="ly lt hero"><p class="lab">Ends in</p><p class="big num" aria-hidden="true"></p><p class="stw"></p></div>' +
+        '</div>' +
+        '<div class="kfoot"><div class="more"><span class="mq">Need more time?</span><button class="btn line" type="button" tabindex="-1" aria-label="Extend. Ask Flavors to extend instead of leaving." title="Ask Flavors to extend instead of leaving.">Extend</button></div>' +
+          '<button class="co" type="button" aria-label="Check-Out"><span class="co-a" aria-hidden="true">Check-Out</span><span class="co-b" aria-hidden="true">Check-Out</span></button></div>' +
+      '</div></section>' + (live ? '<p class="sr" aria-live="polite" aria-atomic="true"></p>' : '') + '</div></div>';
+  }
+
+  // ---------- Segmented control ----------
+  function segmented(el, items, value, onChange) {
+    el.innerHTML = '<span class="thumb" aria-hidden="true"></span>' + items.map(function (it) {
+      return '<button type="button" role="radio" data-v="' + it[0] + '">' + it[1] + '</button>';
+    }).join('');
+    var thumb = el.querySelector('.thumb'), btns = [].slice.call(el.querySelectorAll('button'));
+    function set(v, fire) {
+      btns.forEach(function (b) { var on = b.getAttribute('data-v') === v; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1;
+        if (on) { thumb.style.width = b.offsetWidth + 'px'; thumb.style.transform = 'translateX(' + b.offsetLeft + 'px)'; } });
+      if (fire) onChange(v);
+    }
+    btns.forEach(function (b, i) {
+      b.addEventListener('click', function () { set(b.getAttribute('data-v'), true); });
+      b.addEventListener('keydown', function (e) {
+        var d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (!d) return; e.preventDefault();
+        var n = btns[(i + d + btns.length) % btns.length]; n.focus(); set(n.getAttribute('data-v'), true);
+      });
+    });
+    set(value, false);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { set(el.querySelector('[aria-checked="true"]').getAttribute('data-v'), false); });
+    return set;
+  }
+
+  // ---------- C controller (desktop + phone share one clock) ----------
+  function Ctl(sec) {
+    var c = this; c.sec = sec;
+    c.speed = 60; c.seconds = false; c.visible = false; c.started = false;
+    c.simAt = CHECKIN; c.realAt = 0; c.held = true; c.introAt = -1e9; c.introEnd = 0;
+    c.lastMsg = ''; c.lastAnn = -1e9; c.lastPh = '';
+    c.inst = [].slice.call(sec.querySelectorAll('.scr')).map(function (scr) {
+      var k = scr.querySelector('.kc');
+      var i = { k: k, big: k.querySelector('.big'), stw: k.querySelector('.stw'),
+        lb: k.querySelector('.lb'), btn: k.querySelector('.lb .btn'), ls: k.querySelector('.ls'), tick: k.querySelector('.tick path'),
+        lt: k.querySelector('.lt'), sent: k.querySelector('.sent'), foot: k.querySelector('.kfoot'), more: k.querySelector('.more'),
+        lvl: k.querySelector('.lvl'), w: [k.querySelector('.w1'), k.querySelector('.w2'), k.querySelector('.w3')],
+        caus: [].slice.call(k.querySelectorAll('.caus i')),
+        bub: [].slice.call(k.querySelectorAll('.bub i')).map(function (el) { return { el: el, on: false, x: 0, y: 0, y0: 0, vy: 0, r: 1, ph: 0 }; }),
+        live: scr.querySelector('[aria-live]'), ph: 'run', txt: '', W: 1, H: 1,
+        lf: 0, lv: 0, slAt: -1e9, slA: 0, nextBub: 0 };
+      var r = k.getBoundingClientRect(); i.W = r.width || 1; i.H = r.height || 1;
+      new ResizeObserver(function (es) { var cr = es[0].contentRect; i.W = cr.width || 1; i.H = cr.height || 1; }).observe(k);
+      return i;
+    });
+  }
+  Ctl.prototype.sim = function (now) {
+    if (this.held) return this.simAt;
+    return Math.min(END, this.simAt + Math.max(0, now - this.realAt) * this.speed);
+  };
+  Ctl.prototype.rebase = function (now, sim) { this.simAt = sim; this.realAt = now; };
+  Ctl.prototype.slosh = function (now, a) { this.inst.forEach(function (i) { i.slAt = now; i.slA = Math.min(1, a); }); };
+  Ctl.prototype.cancelIntro = function () {
+    this.inst.forEach(function (i) {
+      [i.lb, i.btn, i.ls, i.tick, i.lt, i.sent, i.foot].forEach(function (el) { el.getAnimations().forEach(function (a) { a.cancel(); }); });
+    });
+    this.introAt = -1e9;
+  };
+  Ctl.prototype.replay = function () {
+    var now = performance.now(), c = this;
+    c.cancelIntro(); c.started = true; c.lastMsg = ''; c.lastPh = '';
+    c.simAt = CHECKIN;
+    c.inst.forEach(function (i) { i.lf = 0; i.lv = 0; i.slA = 0; });
+    if (RM) { c.held = false; c.realAt = now; kick(); return; }
+    c.held = true; c.introAt = now; c.introEnd = now + INTRO;
+    var T = INTRO, o = function (ms) { return ms / T; };
+    var run = function (el, kf) { el.animate(kf, { duration: T }); };
+    c.inst.forEach(function (i) {
+      run(i.lb, [{ opacity: 1, transform: 'none', offset: 0 }, { opacity: 1, transform: 'none', offset: o(600), easing: X }, { opacity: 0, transform: 'translateY(-8px)', offset: o(780) }, { opacity: 0, transform: 'translateY(-8px)', offset: 1 }]);
+      run(i.btn, [{ transform: 'none', offset: 0 }, { transform: 'none', offset: o(300), easing: P }, { transform: 'scale(.96)', offset: o(440), easing: P }, { transform: 'none', offset: o(580) }, { transform: 'none', offset: 1 }]);
+      run(i.ls, [{ opacity: 0, transform: 'translateY(8px)', offset: 0 }, { opacity: 0, transform: 'translateY(8px)', offset: o(600), easing: E }, { opacity: 1, transform: 'none', offset: o(880) },
+        { opacity: 1, transform: 'none', offset: o(SWEEP_AT), easing: X }, { opacity: 0, transform: 'translateY(-16px)', offset: o(SWEEP_AT + 180) }, { opacity: 0, transform: 'translateY(-16px)', offset: 1 }]);
+      run(i.tick, [{ strokeDashoffset: 1, offset: 0 }, { strokeDashoffset: 1, offset: o(640), easing: P }, { strokeDashoffset: 0, offset: o(880) }, { strokeDashoffset: 0, offset: 1 }]);
+      [i.lt, i.foot].forEach(function (el) {
+        run(el, [{ opacity: 0, transform: 'translateY(12px)', offset: 0 }, { opacity: 0, transform: 'translateY(12px)', offset: o(SWEEP_AT), easing: E }, { opacity: 1, transform: 'none', offset: o(SWEEP_AT + 280) }, { opacity: 1, transform: 'none', offset: 1 }]);
+      });
+      run(i.sent, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: o(SWEEP_AT + 50), easing: E }, { opacity: 1, offset: o(SWEEP_AT + 330) }, { opacity: 1, offset: 1 }]);
+    });
+    c.fillSlosh = now + SWEEP_AT + 520; // the surface sloshes once as the fill lands
+    kick();
+  };
+  Ctl.prototype.jump = function (left) {
+    var now = performance.now();
+    this.cancelIntro(); this.started = true; this.held = false; this.rebase(now, END - left); kick();
+  };
+  Ctl.prototype.setSpeed = function (s) { var now = performance.now(); if (!this.held) this.rebase(now, this.sim(now)); this.speed = s; };
+  Ctl.prototype.motionChanged = function () {
+    var now = performance.now();
+    if (RM && this.held && this.started) { this.cancelIntro(); this.held = false; this.rebase(now, this.simAt); }
+    this.inst.forEach(function (i) { i.txt = ''; i.bub.forEach(function (b) { b.on = false; b.el.style.opacity = 0; }); });
+    this.secBtn.disabled = RM;
+    this.secBtn.title = RM ? 'Reduced motion updates the timer once a minute, so seconds are off' : '';
+  };
+  Ctl.prototype.tick = function (now, dt, rdt) {
+    var c = this;
+    if (c.held && now >= c.introEnd) { c.held = false; c.rebase(c.introEnd, CHECKIN); }
+    if (c.fillSlosh && now >= c.fillSlosh) { c.fillSlosh = 0; if (!RM) c.slosh(now, .9); }
+    var rem = END - c.sim(now);
+    var ph = rem <= 0 ? 'end' : rem <= LAST ? 'last' : rem <= CLEAN ? 'clean' : 'run';
+    var mins = Math.max(0, Math.ceil(rem / MIN));
+    var target = RM ? mins * MIN / TOTAL : Math.max(0, rem) / TOTAL;
+    if (!RM && c.held && now - c.introAt < SWEEP_AT) target = 0; // the level rises only once the timer appears
+    target = Math.max(target, .035); // a thin film stays at 0 so the end state still reads as a vessel
+    var d = dur(rem), txt = c.seconds && !RM ? clock(rem) : d;
+    var word = ph === 'run' ? 'In the kitchen' : 'Time to clean up';
+    var t = now / 1000;
+    c.inst.forEach(function (i) {
+      if (i.ph !== ph) {
+        i.k.classList.remove('ph-' + i.ph); i.k.classList.add('ph-' + ph);
+        if (!RM && !c.held) { i.slAt = now; i.slA = Math.max(i.slA * Math.exp(-(now - i.slAt) / 750), .55); }
+        i.ph = ph;
+      }
+      if (i.txt !== txt) { odo(i.big, txt, RM ? -1e9 : now); i.txt = txt; if (RM) i.big.querySelectorAll('.strip').forEach(function (s) { s.style.transition = 'none'; }); }
+      if (i.stw.textContent !== word) i.stw.textContent = word;
+
+      // level: critically damped spring toward the clock (no overshoot); reduced motion jumps
+      if (RM) { i.lf = target; i.lv = 0; }
+      else {
+        var w = 6, gap = target - i.lf;
+        if (Math.abs(gap) > .06 && Math.abs(i.lv) < .02 && now - i.slAt > 900) { i.slAt = now; i.slA = Math.min(1, Math.abs(gap) * 3); } // a jump sloshes
+        // exact critically damped step, stable for any frame gap (a throttled frame cannot make it lag or overshoot)
+        var x0 = -gap, v0 = i.lv, h = Math.min(2, rdt), ex = Math.exp(-w * h), q = v0 + w * x0;
+        i.lf = target + (x0 + q * h) * ex; i.lv = (v0 - w * q * h) * ex;
+      }
+      var off = (1 - i.lf) * i.H;
+      if (RM) { i.lvl.style.transform = 'translate3d(0,' + off.toFixed(2) + 'px,0)'; return; }
+
+      // slosh: one damped oscillation of the surface (tilt, bob, taller waves)
+      var s = (now - i.slAt) / 1000, env = s >= 0 ? i.slA * Math.exp(-s / .75) : 0;
+      if (env < .002) env = 0;
+      var osc = Math.sin(s * 6.0), tilt = 1.9 * env * osc, bob = 3 * env * Math.sin(s * 6.0 + 1.2);
+      i.lvl.style.transform = 'translate3d(0,' + (off + bob).toFixed(2) + 'px,0) rotate(' + tilt.toFixed(3) + 'deg)';
+      // waves: % of the 200%-wide tile, wrapped at 50% (one period) for a seamless loop
+      var sp = [2.1, 1.35, .8], dir = [1, -1, 1], gain = [1, 1.25, 1.5];
+      for (var k = 0; k < 3; k++) {
+        var p = (t * sp[k] + k * 17) % 50, x = dir[k] > 0 ? -p : p - 50;
+        var sy = 1 + env * 1.3 * gain[k] + .08 * Math.sin(t * (.7 + k * .23) + k);
+        i.w[k].style.transform = 'translate3d(' + x.toFixed(3) + '%,0,0) scaleY(' + sy.toFixed(3) + ')';
+      }
+      i.caus[0].style.transform = 'translate3d(' + (-(t * 9 % 240)).toFixed(2) + 'px,' + (-(t * 4 % 180)).toFixed(2) + 'px,0)';
+      i.caus[1].style.transform = 'translate3d(' + (-(180 - t * 6 % 180)).toFixed(2) + 'px,' + (-(t * 7 % 140)).toFixed(2) + 'px,0)';
+
+      // bubbles: sparse, slow, fade before the surface; coordinates are inside the level layer
+      var bottom = i.lf * i.H;
+      if (now > i.nextBub && bottom > 72) {
+        var b = i.bub.filter(function (x) { return !x.on; })[0];
+        if (b) {
+          b.on = true; b.y0 = b.y = bottom - 8; b.vy = 16 + Math.random() * 18; b.r = .5 + Math.random() * .7;
+          b.x = i.W * (.15 + .1 + Math.random() * .8); b.ph = Math.random() * 6.28;
+        }
+        i.nextBub = now + 1400 + Math.random() * 2600;
+      }
+      i.bub.forEach(function (b) {
+        if (!b.on) return;
+        b.y -= b.vy * dt;
+        if (b.y < 22) { b.on = false; b.el.style.opacity = 0; return; }
+        var a = Math.min(1, (b.y0 - b.y) / 24) * Math.min(1, (b.y - 22) / 36) * .9;
+        b.el.style.opacity = a.toFixed(3);
+        b.el.style.transform = 'translate3d(' + (b.x + Math.sin(t * 2.2 + b.ph) * 3).toFixed(2) + 'px,' + b.y.toFixed(2) + 'px,0) scale(' + b.r.toFixed(2) + ')';
+      });
+    });
+    if (!c.held) {
+      var msg = ph === 'run' ? 'Ends in ' + d + '.' : 'Time to clean up. Ends in ' + d + '.';
+      if (msg !== c.lastMsg && (ph !== c.lastPh || now - c.lastAnn >= MIN)) {
+        c.inst.forEach(function (i) { if (i.live) i.live.textContent = msg; });
+        c.lastMsg = msg; c.lastAnn = now; c.lastPh = ph;
+      }
+    }
+  };
+
+  // ---------- page: C ----------
+  var host = document.getElementById('options');
+  (function () {
+    var sec = document.createElement('section');
+    sec.className = 'opt'; sec.id = 'C'; sec.setAttribute('aria-labelledby', 'h-C');
+    sec.innerHTML = '<div class="opt-head"><p class="kicker">Chosen, 8 Dec 2026</p><h2 id="h-C">C, Liquid level</h2><p>After the check-in, the level rises in the card to the share of the reservation still left, sloshes once and settles, then drains with the clock. Three waves at different speeds, a meniscus line, a deeper colour at the bottom, faint caustic light and a few slow bubbles make it read as liquid in a vessel. The level turns brown-gold in the clean-up window and red in the last 5 minutes, sloshing once at each change. At 0 a thin film stays, the figure reads 0 min and Check-Out becomes the gold primary.</p></div>' +
+      '<div class="ctl"><button class="btn" type="button" data-a="replay">Replay</button>' +
+        '<div class="seg" role="radiogroup" aria-label="Speed"></div>' +
+        '<button class="btn line" type="button" data-a="sec" aria-pressed="false">Seconds in the Timer (Option Feature)</button>' +
+        '<div class="grp"><span class="lbl">Jump to</span><button class="btn line" type="button" data-j="31">31 min left</button><button class="btn line" type="button" data-j="6">6 min left</button><button class="btn line" type="button" data-j="1">1 min left</button><button class="btn line" type="button" data-j="0">End</button></div></div>' +
+      '<div class="stage"><div><p class="cap">Desktop, 720</p><div class="frame">' + cardHtml(true) + '</div></div>' +
+        '<div class="phone-wrap"><p class="cap">Phone, 390</p><div class="phone">' + cardHtml(false) + '</div></div></div>' +
+      '<div class="rules"><h4>Portal rules this option needs an exception for</h4><ul>' +
+        '<li><b>No loops except loaders:</b> needs an exception; the waves, caustics and bubbles move for the whole reservation (paused off screen).</li>' +
+        '<li><b>Three levels, L1 ink surface:</b> the ink card holds liquid that changes colour with the state, which bends the flat L1 surface.</li>' +
+        '<li><b>Motion transform/opacity only:</b> no exception; the level, tilt, waves and bubbles are transforms and colours cross-fade by opacity.</li>' +
+      '</ul></div>' +
+      '<p class="aside">A (Kitchen dial) and B (Rising steam) were set aside, 8 Dec 2026.</p>';
+    host.appendChild(sec);
+    var c = new Ctl(sec);
+    c.secBtn = sec.querySelector('[data-a="sec"]');
+    sec.querySelector('[data-a="replay"]').addEventListener('click', function () { c.replay(); });
+    c.secBtn.addEventListener('click', function () { c.seconds = !c.seconds; c.secBtn.setAttribute('aria-pressed', c.seconds); });
+    [].forEach.call(sec.querySelectorAll('[data-j]'), function (b) { b.addEventListener('click', function () { c.jump(+b.getAttribute('data-j') * MIN); }); });
+    segmented(sec.querySelector('.seg'), [['1', 'Real time'], ['60', 'Fast: 1 min = 1 s']], '60', function (v) { c.setSpeed(+v); });
+    ctls.push(c);
+  })();
+
+  var raf = 0, last = 0;
+  function kick() { if (!raf && !document.hidden) raf = requestAnimationFrame(frame); }
+  function frame(now) {
+    raf = 0;
+    var rdt = last ? (now - last) / 1000 : 0, dt = Math.min(.05, rdt); last = now;
+    var any = false;
+    ctls.forEach(function (c) { if (c.visible) { any = true; c.tick(now, dt, rdt); } });
+    liqs.forEach(function (d) { if (d.vis && !RM) { any = true; d.paint(now, dt, rdt); } });
+    if (any) kick(); else last = 0;
+  }
+  document.addEventListener('visibilitychange', function () { last = 0; kick(); });
+
+  // =====================================================================
+  // PART 2: Reservation Sent (GSAP, already a portal dependency)
+  // =====================================================================
+  var G = window.gsap;
+  if (G && window.CustomEase) {
+    G.registerPlugin(CustomEase);
+    CustomEase.create('enter', '.05,.7,.1,1'); CustomEase.create('exit', '.3,0,.8,.15'); CustomEase.create('press', '.2,0,0,1');
+  }
+  var CHECK = 2.4;
+  var HEADS = ['Reservation Request Sent', 'Reservation Approved', 'Waiting for Flavors', 'Reservation Declined'];
+  var OUT = { approved: 1, waiting: 2, declined: 3 };
+  var ROWS = '<div><dt>Resource</dt><dd>Cook Station</dd></div><div><dt>Date &amp; Time</dt><dd class="num">Tue, Dec 8, <span class="nw">9:00 AM – 1:00 PM</span></dd></div>';
+  var TICK = 'M38 61L52 75L83 44', CROSS = 'M45 45L75 75M75 45L45 75';
+
+  // 3 + liquid: the C wave system with a fourth (gold) tone for Approved
+  var COL4 = { w1: COL.w1.concat('#d8b867'), w2: COL.w2.concat('#e0c27a'), w3: COL.w3.concat('#e8cd8e') };
+  function waveSvg4(k) {
+    var p = WV[k], fill = wavePath(p[0], p[1], p[2], p[3], true), line = wavePath(p[0], p[1], p[2], p[3], false);
+    return '<svg class="w ' + k + '" viewBox="0 0 800 40" preserveAspectRatio="none" aria-hidden="true">' +
+      COL4[k].map(function (c, n) { return '<g class="c' + (n + 1) + '"><path fill="' + c + '" d="' + fill + '"/>' + (k === 'w1' ? '<path class="men" d="' + line + '"/>' : '') + '</g>'; }).join('') + '</svg>';
+  }
+  var LIQ4 = '<div class="liq" aria-hidden="true"><div class="lvl">' + waveSvg4('w3') + waveSvg4('w2') +
+    '<div class="body"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i></div>' + waveSvg4('w1') +
+    '<div class="caus"><i></i><i></i></div><div class="bub"><i></i><i></i><i></i><i></i><i></i></div></div></div>';
+
+  function objHtml(id) {
+    if (id === 4) return '<div class="fpos"><div class="xsh an"></div><div class="xtilt an"><div class="xc an">' +
+      '<div class="xl xl0 an"><div class="xb">' + LIQ4 + '<div class="xgold an"></div><div class="xwash an"></div><div class="xshine an"></div></div></div>' +
+      '<div class="xl xl1 an"><div class="xb"><div class="ol3 an"></div><dl class="xbody"><div><dt>Date &amp; Time</dt><dd class="num">Tue, Dec 8, <span class="nw">9:00 AM – 1:00 PM</span></dd></div></dl></div></div>' +
+      '<div class="xl xl2 an"><div class="xb"><div class="ol3 an"></div><dl class="xbody"><div><dt>Resource</dt><dd class="rs">Cook Station</dd></div></dl></div></div>' +
+      '<div class="xl xl3 an"><div class="xb"><div class="ol3 an"></div><svg class="xmark" viewBox="0 0 40 40"><path class="t an" pathLength="1" d="M11 20.5l6 6L29.5 14"/><path class="x an" pathLength="1" d="M13 13l14 14M27 13L13 27"/></svg></div></div>' +
+    '</div></div></div>';
+    if (id === 1) return '<div class="fpos"><div class="tmove an"><div class="tsh an"></div><div class="tk an">' +
+      '<div class="face front"><i style="top:16%;width:42%"></i><i style="top:40%;width:60%"></i><i style="top:62%;width:70%"></i></div>' +
+      '<div class="face back"><div class="tgold an"></div><div class="twash an"></div><dl class="tmain"><div><dt>Resource</dt><dd class="rs">Cook Station</dd></div><div><dt>Date &amp; Time</dt><dd class="num">Tue, Dec 8, <span class="nw">9:00 AM – 1:00 PM</span></dd></div></dl>' +
+        '<div class="tstub"><div class="stamp an"><span class="sa">Sent</span><span class="sb an">Sent</span></div></div>' +
+        '<div class="tshine an"></div></div>' +
+      '</div></div></div>';
+    if (id === 2) {
+      var carve = function (cls, d) { return '<g class="' + cls + '"><path class="lo an" pathLength="1" d="' + d + '" transform="translate(-1 -1.2)"/><path class="hi an" pathLength="1" d="' + d + '" transform="translate(1 1.4)"/><path class="mid an" pathLength="1" d="' + d + '"/></g>'; };
+      return '<div class="fpos"><div class="osh an"></div><div class="omove an"><div class="orb">' +
+        '<div class="ol teal"></div><div class="ol gold an"></div><div class="ol red an"></div>' +
+        '<div class="ospin an"><div class="ospec"></div><div class="ospec2"></div></div><div class="orim"></div><div class="oflash an"></div>' +
+        '<svg class="carve" viewBox="0 0 120 120">' + carve('g', TICK) + carve('r', CROSS) + '</svg>' +
+      '</div></div></div>';
+    }
+    return '<div class="fpos"><div class="xsh an"></div><div class="xtilt an"><div class="xc an">' +
+      '<div class="xl xl0 an"><div class="xgold an"></div><div class="xwash an"></div><div class="xshine an"></div></div>' +
+      '<div class="xl xl1 an"><div class="ol3 an"></div><dl class="xbody"><div><dt>Date &amp; Time</dt><dd class="num">Tue, Dec 8, <span class="nw">9:00 AM – 1:00 PM</span></dd></div></dl></div>' +
+      '<div class="xl xl2 an"><div class="ol3 an"></div><dl class="xbody"><div><dt>Resource</dt><dd class="rs">Cook Station</dd></div></dl></div>' +
+      '<div class="xl xl3 an"><div class="ol3 an"></div><svg class="xmark" viewBox="0 0 40 40"><path class="t an" pathLength="1" d="M11 20.5l6 6L29.5 14"/><path class="x an" pathLength="1" d="M13 13l14 14M27 13L13 27"/></svg></div>' +
+    '</div></div></div>';
+  }
+  function sentHtml(id, live) {
+    var rows = id === 2 ? '<dl class="rows drows an">' + ROWS + '</dl>' : ''; // 1 and 3 carry the summary on the ticket / card
+    return '<div class="sf o' + id + '">' +
+      '<div class="mpg"><h1 class="h1">Make a Reservation</h1>' +
+        '<section class="sumc an"><h2 class="sh">Reservation Summary</h2><dl class="rows">' + ROWS + '</dl>' +
+        '<div class="sact"><button class="btn line" type="button" tabindex="-1">Back</button><button class="btn confirm an" type="button" tabindex="-1">Confirm Reservation</button></div></section></div>' +
+      '<div class="scrim an"></div>' +
+      '<div class="dlg an" role="dialog" aria-modal="false" aria-label="Reservation Sent"><div class="dbg an"></div><div class="din">' +
+        '<div class="slot"></div>' +
+        '<h2 class="hd an">' + HEADS.map(function (h, n) { return '<span class="an"' + (n ? ' aria-hidden="true"' : '') + '>' + h + '</span>'; }).join('') + '</h2>' +
+        rows +
+        '<p class="chk an"><span class="w5" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Checking with Flavors</p>' +
+        '<div class="dft an"><button class="btn" type="button" tabindex="-1">View My Reservations</button><button class="btn line" type="button" tabindex="-1">New Reservation</button></div>' +
+      '</div></div>' +
+      '<div class="fly">' + objHtml(id) + '</div>' +
+      (live ? '<p class="sr" aria-live="polite" aria-atomic="true"></p>' : '') + '</div>';
+  }
+
+  function Inst(root, id) {
+    var q = function (s) { return root.querySelector(s); }, qa = function (s) { return [].slice.call(root.querySelectorAll(s)); };
+    var i = { root: root, id: id, phone: false, an: qa('.an'), card: q('.sumc'), confirm: q('.confirm'), scrim: q('.scrim'),
+      dlg: q('.dlg'), dbg: q('.dbg'), slot: q('.slot'), heads: qa('.hd span'), chk: q('.chk'), items: qa('.hd, .drows, .chk, .dft'),
+      fpos: q('.fpos'), live: q('[aria-live]'), loops: [], cur: 0 };
+    if (id === 1) { i.mv = q('.tmove'); i.sh = q('.tsh'); i.tk = q('.tk'); i.stamp = q('.stamp'); i.sb = q('.sb'); i.gold = q('.tgold'); i.wash = q('.twash'); i.shine = q('.tshine'); }
+    if (id === 2) { i.mv = q('.omove'); i.sh = q('.osh'); i.gold = q('.ol.gold'); i.red = q('.ol.red'); i.spin = q('.ospin'); i.flash = q('.oflash'); i.cg = qa('.carve .g path'); i.cr = qa('.carve .r path'); }
+    if (id === 4) i.drv = new LiqDrv(q('.liq'), qa('.xb'));
+    if (id === 3 || id === 4) { i.sh = q('.xsh'); i.tilt = q('.xtilt'); i.xc = q('.xc'); i.layers = qa('.xl'); i.outl = qa('.ol3'); i.gold = q('.xgold'); i.wash = q('.xwash'); i.shine = q('.xshine'); i.mt = q('.xmark .t'); i.mx = q('.xmark .x'); }
+    return i;
+  }
+  // place the flying object over the dialog's slot (measured at rest, once per play; never in a loop)
+  function measure(i) {
+    var F = i.root.getBoundingClientRect(), S = i.slot.getBoundingClientRect();
+    var ow = i.fpos.offsetWidth, oh = i.fpos.offsetHeight;
+    var L = S.left - F.left + (S.width - ow) / 2, T = S.top - F.top + (S.height - oh) / 2;
+    i.fpos.style.left = L.toFixed(1) + 'px'; i.fpos.style.top = T.toFixed(1) + 'px';
+    var C = i.card.getBoundingClientRect(), B = i.confirm.getBoundingClientRect();
+    return { ow: ow, oh: oh,
+      cx: C.left - F.left + C.width / 2 - (L + ow / 2), cy: C.top - F.top + C.height / 2 - (T + oh / 2), sx: C.width / ow, sy: C.height / oh,
+      bx: B.left - F.left + B.width / 2 - (L + ow / 2), by: B.top - F.top + B.height / 2 - (T + ow / 2) };
+  }
+  function stopLoops(i) { i.loops.forEach(function (l) { l.kill(); }); i.loops = []; }
+  function reset(i) {
+    stopLoops(i); if (i.tl) i.tl.kill(); if (i.rtl) i.rtl.kill();
+    G.killTweensOf(i.an); G.set(i.an, { clearProps: 'all' });
+    i.cur = 0;
+  }
+  function setHead(i, n, instant) {
+    if (i.cur === n) return;
+    var a = i.heads[i.cur], b = i.heads[n];
+    i.heads.forEach(function (h, k) { h.setAttribute('aria-hidden', k === n ? 'false' : 'true'); });
+    if (instant || RM) { G.set(i.heads, { opacity: 0, y: 0 }); G.set(b, { opacity: 1 }); }
+    else {
+      G.to(a, { opacity: 0, y: -6, duration: .18, ease: 'exit' });
+      G.fromTo(b, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: .28, ease: 'enter', delay: .14 });
+    }
+    i.cur = n;
+    if (i.live) i.live.textContent = HEADS[n] + '.';
+  }
+  // the status line fades, then its row closes so the buttons do not hang under a gap (one small layout tween, 280ms)
+  function showChk(i, on) {
+    var gap = parseFloat(getComputedStyle(i.chk.parentNode).rowGap) || 16;
+    G.killTweensOf(i.chk);
+    if (RM) { G.set(i.chk, on ? { opacity: 1, height: 20, marginTop: 0 } : { opacity: 0, height: 0, marginTop: -gap }); return; }
+    if (on) G.timeline().to(i.chk, { height: 20, marginTop: 0, duration: .28, ease: 'enter' }).to(i.chk, { opacity: 1, duration: .28, ease: 'enter' }, .1);
+    else G.timeline().to(i.chk, { opacity: 0, duration: .18, ease: 'exit' }).to(i.chk, { height: 0, marginTop: -gap, duration: .28, ease: 'enter' });
+  }
+
+  // ---- per-option motion: intro (from the press), idle (Checking / Waiting loop), resolve, unresolve, still (reduced motion) ----
+  var OPT = {
+    1: {
+      still: function (i) { G.set(i.tk, { rotationY: 180 }); G.set(i.stamp, { opacity: .9 }); },
+      intro: function (i, tl, m) {
+        G.set(i.mv, { x: m.cx, y: m.cy, scaleX: m.sx, scaleY: m.sy, opacity: 0 });
+        G.set(i.tk, { rotationY: 0, rotationX: 0, z: 0 }); G.set(i.sh, { opacity: 0, y: 0, scale: .98 }); G.set(i.stamp, { opacity: 0 });
+        tl.set(i.mv, { opacity: 1 }, .16).set(i.card, { opacity: 0 }, .16)
+          .to(i.sh, { opacity: .55, y: 22, scale: 1.1, duration: .36, ease: 'power2.out' }, .16)           // shadow grows as it rises
+          .to(i.tk, { z: 70, rotationX: 12, duration: .36, ease: 'power2.out' }, .16)                       // lifts off the page
+          .to(i.mv, { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: .78, ease: 'power3.inOut' }, .38)        // flies to the dialog
+          .to(i.tk, { rotationY: 180, rotationX: 0, z: 0, duration: .78, ease: 'power3.inOut' }, .38)       // and flips to the ticket
+          .to(i.sh, { opacity: .35, y: 6, scale: 1, duration: .78, ease: 'power3.inOut' }, .38)
+          .fromTo(i.stamp, { opacity: 0, scale: 1.7 }, { opacity: .9, scale: 1, duration: .2, ease: 'power2.in' }, 1.18) // soft stamp
+          .to(i.tk, { z: -8, duration: .07, ease: 'power2.out' }, 1.38).to(i.tk, { z: 0, duration: .32, ease: 'enter' }, 1.45);
+      },
+      idle: function (i) {
+        return [G.timeline({ repeat: -1, yoyo: true }).to(i.tk, { y: -5, rotationX: 4, duration: 1.6, ease: 'sine.inOut' }, 0).to(i.sh, { scale: .93, opacity: .26, duration: 1.6, ease: 'sine.inOut' }, 0)];
+      },
+      resolve: function (i, k, tl) {
+        tl.to(i.tk, { y: 0, rotationX: 0, duration: .4, ease: 'enter' }, 0).to(i.sh, { scale: 1, opacity: .35, duration: .4 }, 0);
+        if (k === 'approved') tl.to(i.gold, { opacity: 1, duration: .5, ease: 'enter' }, .1).fromTo(i.shine, { xPercent: -120 }, { xPercent: 260, duration: .9, ease: 'power2.inOut' }, .15);
+        if (k === 'declined') tl.to(i.wash, { opacity: 1, duration: .5, ease: 'enter' }, .1).to(i.sb, { opacity: 1, duration: .4 }, .1).to(i.tk, { y: 4, duration: .6, ease: 'enter' }, .1);
+      },
+      unresolve: function (i, tl) { tl.to([i.gold, i.wash, i.sb], { opacity: 0, duration: .18, ease: 'exit' }, 0).to(i.tk, { y: 0, duration: .18 }, 0); },
+      final: function (i, k) { if (k === 'approved') G.set(i.gold, { opacity: 1 }); if (k === 'declined') G.set([i.wash, i.sb], { opacity: 1 }); }
+    },
+    2: {
+      still: function (i) { G.set(i.sh, { opacity: .5 }); },
+      intro: function (i, tl, m) {
+        G.set(i.mv, { x: m.bx, y: m.by, scale: .1, opacity: 0 }); G.set(i.sh, { opacity: 0, scale: .6 });
+        tl.to(i.mv, { opacity: 1, scale: .28, duration: .16, ease: 'enter' }, .12)                       // a drop forms on the button
+          .to(i.mv, { x: 0, duration: .82, ease: 'power2.inOut' }, .26)                                   // x and y on different curves: an arc
+          .to(i.mv, { y: 0, duration: .82, ease: 'power3.out' }, .26)
+          .to(i.mv, { scale: 1, duration: .82, ease: 'power3.inOut' }, .26)
+          .to(i.sh, { opacity: .5, scale: 1, duration: .4, ease: 'enter' }, .78);
+        i.loops.push(G.to(i.spin, { rotation: 360, duration: 3.2, ease: 'none', repeat: -1 }));          // the highlight turns from the start
+      },
+      idle: function (i) {
+        var l = [G.timeline({ repeat: -1, yoyo: true }).to(i.mv, { y: -6, duration: 1.8, ease: 'sine.inOut' }, 0).to(i.sh, { scale: .86, opacity: .32, duration: 1.8, ease: 'sine.inOut' }, 0)];
+        if (!i.loops.some(function (x) { return x.targets && x.targets()[0] === i.spin; })) l.push(G.to(i.spin, { rotation: '+=360', duration: 3.2, ease: 'none', repeat: -1 }));
+        return l;
+      },
+      resolve: function (i, k, tl) {
+        var spin = i.loops.filter(function (x) { return x.targets && x.targets()[0] === i.spin; })[0];
+        if (k === 'waiting') return;
+        tl.to(i.mv, { y: k === 'declined' ? 6 : 0, scale: k === 'declined' ? .96 : 1, duration: .6, ease: 'enter' }, 0)
+          .to(i.sh, { scale: k === 'declined' ? 1.06 : 1, opacity: .5, duration: .6, ease: 'enter' }, 0)
+          .to(k === 'approved' ? i.gold : i.red, { opacity: 1, duration: .6, ease: 'power2.inOut' }, 0)
+          .to(k === 'approved' ? i.cg : i.cr, { strokeDashoffset: 0, duration: .45, ease: 'press' }, .38);
+        if (k === 'approved') tl.fromTo(i.flash, { opacity: 0 }, { opacity: .45, duration: .2, ease: 'enter' }, .3).to(i.flash, { opacity: 0, duration: .5, ease: 'exit' }, .5);
+        // the highlight decelerates and comes to rest where it started (top left), not wherever the turn stopped
+        var r = G.getProperty(i.spin, 'rotation'); if (spin) spin.kill();
+        tl.to(i.spin, { rotation: Math.ceil((r + 140) / 360) * 360, duration: 1.3, ease: 'power3.out' }, 0);
+      },
+      unresolve: function (i, tl) {
+        tl.to([i.gold, i.red], { opacity: 0, duration: .18, ease: 'exit' }, 0).to(i.cg.concat(i.cr), { strokeDashoffset: 1, duration: .18 }, 0).to(i.mv, { scale: 1, y: 0, duration: .18 }, 0);
+        i.loops.forEach(function (x) { x.timeScale(1); });
+      },
+      final: function (i, k) {
+        if (k === 'approved') { G.set(i.gold, { opacity: 1 }); G.set(i.cg, { strokeDashoffset: 0 }); }
+        if (k === 'declined') { G.set(i.red, { opacity: 1 }); G.set(i.cr, { strokeDashoffset: 0 }); }
+      }
+    },
+    3: {
+      pose: function (i) { return { rotationX: 38, rotationZ: -16, scale: .82, y: 34 }; },
+      zs: [0, 40, 80, 120],
+      still: function (i) { this.explode(i); },
+      explode: function (i) { G.set(i.xc, this.pose(i)); var zs = this.zs; i.layers.forEach(function (l, n) { G.set(l, { z: zs[n] }); }); G.set(i.sh, { opacity: .5, scale: .82, y: 10 }); },
+      intro: function (i, tl) {
+        var zs = this.zs;
+        G.set(i.xc, this.pose(i)); G.set(i.sh, { opacity: 0, scale: .6, y: 10 });
+        i.layers.forEach(function (l, n) {
+          G.set(l, { z: 520 + n * 60, opacity: 0 });
+          tl.to(l, { z: zs[n], duration: .72, ease: 'power3.out' }, .26 + n * .09).to(l, { opacity: 1, duration: .3, ease: 'enter' }, .26 + n * .09);
+        });
+        tl.fromTo(i.xc, { rotationZ: -48 }, { rotationZ: -16, duration: 1.05, ease: 'power3.out' }, .26)
+          .to(i.sh, { opacity: .5, scale: .82, duration: .7, ease: 'enter' }, .5);
+      },
+      idle: function (i) {
+        var zs = this.zs;
+        return [G.timeline({ repeat: -1, yoyo: true }).to(i.xc, { rotationZ: -8, duration: 2.6, ease: 'sine.inOut' }),
+          G.timeline({ repeat: -1, yoyo: true }).to(i.layers, { z: function (n) { return zs[n] * 1.22; }, duration: 1.7, ease: 'sine.inOut', stagger: .14 })];
+      },
+      resolve: function (i, k, tl) {
+        if (k === 'waiting') return;
+        tl.to(i.xc, { rotationX: 0, rotationZ: 0, scale: 1, y: 0, duration: .85, ease: 'power3.inOut' }, 0)
+          .to(i.layers, { z: 0, duration: .85, ease: 'power3.inOut' }, 0)
+          .to(i.outl, { opacity: 0, duration: .5, ease: 'exit' }, .35)
+          .to(i.sh, { opacity: .4, scale: 1, y: 0, duration: .85, ease: 'power3.inOut' }, 0);
+        if (k === 'approved') tl.to(i.gold, { opacity: 1, duration: .5, ease: 'enter' }, .75).fromTo(i.shine, { xPercent: -120 }, { xPercent: 260, duration: .9, ease: 'power2.inOut' }, .8).to(i.mt, { strokeDashoffset: 0, duration: .3, ease: 'press' }, .85);
+        else tl.to(i.wash, { opacity: 1, duration: .5, ease: 'enter' }, .75).to(i.mx, { strokeDashoffset: 0, duration: .3, ease: 'press' }, .85);
+      },
+      unresolve: function (i, tl) {
+        var zs = this.zs;
+        tl.to([i.gold, i.wash], { opacity: 0, duration: .18, ease: 'exit' }, 0).to([i.mt, i.mx], { strokeDashoffset: 1, duration: .18 }, 0)
+          .to(i.xc, Object.assign({ duration: .6, ease: 'enter' }, this.pose(i)), 0).to(i.outl, { opacity: 1, duration: .3 }, 0)
+          .to(i.layers, { z: function (n) { return zs[n]; }, duration: .6, ease: 'enter' }, 0).to(i.sh, { opacity: .5, scale: .82, y: 10, duration: .6 }, 0);
+      },
+      final: function (i, k) {
+        if (k === 'waiting') return;
+        G.set(i.xc, { rotationX: 0, rotationZ: 0, scale: 1, y: 0 }); G.set(i.layers, { z: 0 }); G.set(i.outl, { opacity: 0 }); G.set(i.sh, { opacity: .4, scale: 1, y: 0 });
+        if (k === 'approved') { G.set(i.gold, { opacity: 1 }); G.set(i.mt, { strokeDashoffset: 0 }); } else { G.set(i.wash, { opacity: 1 }); G.set(i.mx, { strokeDashoffset: 0 }); }
+      }
+    }
+  };
+
+  // 3 + liquid: option 3's arrival and press, with the liquid in the base card and the layers riding its surface (the bob is
+  // written by the liquid's own loop, so there is one loop per surface and no separate sway).
+  OPT[4] = {
+    still: function (i) { OPT[3].explode(i); i.drv.set(.55, 'run', 1, true); },
+    intro: function (i, tl) { OPT[3].intro(i, tl); i.drv.reset(); i.drv.set(.55, 'run', 1); },
+    idle: function () { return []; },
+    resolve: function (i, k, tl) {
+      if (k === 'waiting') return;
+      OPT[3].resolve(i, k, tl);
+      i.drv.set(k === 'approved' ? .42 : 0, k === 'approved' ? 'gold' : 'run', 0);
+    },
+    unresolve: function (i, tl) { OPT[3].unresolve(i, tl); i.drv.set(.55, 'run', 1); },
+    final: function (i, k) { OPT[3].final(i, k); if (k === 'waiting') i.drv.set(.55, 'run', 1, true); else i.drv.set(k === 'approved' ? .42 : 0, k === 'approved' ? 'gold' : 'run', 0, true); }
+  };
+
+  // The liquid for one vessel: the C physics (spring level, slosh, parallax waves, caustics, bubbles) plus the floating layers.
+  var liqs = [];
+  function LiqDrv(el, bobs) {
+    var d = this; d.el = el; d.lvl = el.querySelector('.lvl'); d.w = [el.querySelector('.w1'), el.querySelector('.w2'), el.querySelector('.w3')];
+    d.caus = [].slice.call(el.querySelectorAll('.caus i'));
+    d.bub = [].slice.call(el.querySelectorAll('.bub i')).map(function (b) { return { el: b, on: false, x: 0, y: 0, y0: 0, vy: 0, r: 1 }; });
+    d.bobs = bobs; d.lf = 0; d.lv = 0; d.target = 0; d.tone = 'run'; d.slAt = -1e9; d.slA = 0; d.fl = 0; d.want = 0; d.nextBub = 0; d.vis = false;
+    d.W = 312; d.H = 172;
+    new ResizeObserver(function (es) { d.W = es[0].contentRect.width || 1; d.H = es[0].contentRect.height || 1; }).observe(el);
+    liqs.push(d);
+  }
+  LiqDrv.prototype.reset = function () { this.lf = 0; this.lv = 0; this.fl = 0; this.slA = 0; };
+  LiqDrv.prototype.set = function (level, tone, want, instant) {
+    var d = this, now = performance.now();
+    if (tone !== d.tone) { d.el.classList.toggle('t-gold', tone === 'gold'); d.tone = tone; if (!RM && !instant) { d.slAt = now; d.slA = .55; } }
+    d.target = level; d.want = want;
+    if (instant || RM) { d.lf = level; d.lv = 0; d.fl = want; d.paint(now, 0, 0); }
+    kick();
+  };
+  LiqDrv.prototype.paint = function (now, dt, rdt) {
+    var d = this, t = now / 1000, target = Math.max(.035, d.target);
+    if (RM) {
+      d.lf = target; d.lvl.style.transform = 'translate3d(0,' + ((1 - d.lf) * d.H).toFixed(2) + 'px,0)';
+      d.bobs.forEach(function (b) { b.style.transform = ''; });
+      return;
+    }
+    var w = 6, gap = target - d.lf;
+    if (Math.abs(gap) > .06 && Math.abs(d.lv) < .02 && now - d.slAt > 900) { d.slAt = now; d.slA = Math.min(1, Math.abs(gap) * 3); }
+    var x0 = -gap, h = Math.min(2, rdt), ex = Math.exp(-w * h), q = d.lv + w * x0;
+    d.lf = target + (x0 + q * h) * ex; d.lv = (d.lv - w * q * h) * ex;
+    var s = (now - d.slAt) / 1000, env = s >= 0 ? d.slA * Math.exp(-s / .75) : 0; if (env < .002) env = 0;
+    var tilt = 1.9 * env * Math.sin(s * 6), bob = 3 * env * Math.sin(s * 6 + 1.2);
+    d.lvl.style.transform = 'translate3d(0,' + ((1 - d.lf) * d.H + bob).toFixed(2) + 'px,0) rotate(' + tilt.toFixed(3) + 'deg)';
+    var sp = [2.1, 1.35, .8], dir = [1, -1, 1], gain = [1, 1.25, 1.5];
+    for (var k = 0; k < 3; k++) {
+      var p = (t * sp[k] + k * 17) % 50, x = dir[k] > 0 ? -p : p - 50;
+      d.w[k].style.transform = 'translate3d(' + x.toFixed(3) + '%,0,0) scaleY(' + (1 + env * 1.3 * gain[k] + .08 * Math.sin(t * (.7 + k * .23) + k)).toFixed(3) + ')';
+    }
+    d.caus[0].style.transform = 'translate3d(' + (-(t * 9 % 240)).toFixed(2) + 'px,' + (-(t * 4 % 180)).toFixed(2) + 'px,0)';
+    d.caus[1].style.transform = 'translate3d(' + (-(180 - t * 6 % 180)).toFixed(2) + 'px,' + (-(t * 7 % 140)).toFixed(2) + 'px,0)';
+    var bottom = d.lf * d.H;
+    if (now > d.nextBub && bottom > 56) {
+      var nb = d.bub.filter(function (x) { return !x.on; })[0];
+      if (nb) { nb.on = true; nb.y0 = nb.y = bottom - 8; nb.vy = 12 + Math.random() * 12; nb.r = .5 + Math.random() * .5; nb.x = d.W * (.25 + Math.random() * .6); nb.ph = Math.random() * 6.28; }
+      d.nextBub = now + 1800 + Math.random() * 2600;
+    }
+    d.bub.forEach(function (b) {
+      if (!b.on) return;
+      b.y -= b.vy * dt;
+      if (b.y < 16) { b.on = false; b.el.style.opacity = 0; return; }
+      b.el.style.opacity = (Math.min(1, (b.y0 - b.y) / 16) * Math.min(1, (b.y - 16) / 24) * .9).toFixed(3);
+      b.el.style.transform = 'translate3d(' + (b.x + Math.sin(t * 2.2 + b.ph) * 3).toFixed(2) + 'px,' + b.y.toFixed(2) + 'px,0) scale(' + b.r.toFixed(2) + ')';
+    });
+    // the layers ride the surface while Checking and Waiting, and come to rest as they press down
+    d.fl += (d.want - d.fl) * Math.min(1, dt * 5);
+    d.bobs.forEach(function (el, n) {
+      var y = d.fl * (n ? (2.5 + n) * Math.sin(t * 1.4 + n * .7) : 0) + (n ? 3 * env * Math.sin(t * 6) : 0), z = d.fl * (n ? n * 6 * Math.sin(t * 1.1 + n * .5) : 0);
+      el.style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,' + z.toFixed(2) + 'px)';
+    });
+  };
+
+  function SentCtl(o, sec) {
+    var s = this; s.o = o; s.sec = sec; s.sel = 'approved'; s.phase = 'idle'; s.visible = false; s.started = false;
+    s.M = OPT[o.n];
+    s.inst = [].slice.call(sec.querySelectorAll('.sf')).map(function (r) { return Inst(r, o.n); });
+    if (o.n === 3) s.inst.forEach(function (i) {
+      // pointer tilt (pointer devices only, not device sensors)
+      if (!window.matchMedia('(hover: hover)').matches) return;
+      var rx = G.quickTo(i.tilt, 'rotationX', { duration: .5, ease: 'power3' }), ry = G.quickTo(i.tilt, 'rotationY', { duration: .5, ease: 'power3' });
+      i.root.addEventListener('pointermove', function (e) { if (RM) return; var r = i.root.getBoundingClientRect(); ry(((e.clientX - r.left) / r.width - .5) * 14); rx(-((e.clientY - r.top) / r.height - .5) * 10); });
+      i.root.addEventListener('pointerleave', function () { rx(0); ry(0); });
+    });
+  }
+  SentCtl.prototype.each = function (f) { this.inst.forEach(f); };
+  SentCtl.prototype.replay = function () {
+    var s = this; if (!G) return;
+    s.started = true; if (s.dc) s.dc.kill();
+    s.phase = 'intro';
+    s.each(function (i) {
+      reset(i); i.root.classList.add('open'); i.phone = i.root.clientWidth <= 600;
+      setHead(i, 0, true);
+      var m = measure(i);
+      var tl = i.tl = G.timeline();
+      tl.to(i.confirm, { scale: .96, duration: .14, ease: 'press' }, 0).to(i.confirm, { scale: 1, duration: .14, ease: 'press' }, .14);
+      if (RM) {
+        s.M.still(i);
+        tl.fromTo([i.scrim, i.dlg, i.fpos.firstChild, i.fpos.lastChild], { opacity: 0 }, { opacity: 1, duration: .18, ease: 'none' }, .14);
+        return;
+      }
+      tl.fromTo(i.scrim, { opacity: 0 }, { opacity: 1, duration: .45, ease: 'enter' }, .14);
+      if (i.phone) tl.fromTo(i.dlg, { yPercent: 100 }, { yPercent: 0, duration: .7, ease: 'enter' }, .28);
+      else tl.fromTo(i.dbg, { opacity: 0, scale: .94, y: 12 }, { opacity: 1, scale: 1, y: 0, duration: .6, ease: 'enter' }, .36);
+      tl.fromTo(i.items, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .5, ease: 'enter', stagger: .06 }, .62);
+      s.M.intro(i, tl, m);
+    });
+    var at = RM ? .4 : 1.6;
+    s.dc = G.delayedCall(at, function () {
+      s.phase = 'checking';
+      s.each(function (i) { if (!RM) i.loops = i.loops.concat(s.M.idle(i)); });
+      s.applyVis();
+      s.dc = G.delayedCall(CHECK, function () { s.resolve(s.sel); });
+    });
+  };
+  SentCtl.prototype.resolve = function (k) {
+    var s = this; s.phase = 'resolved'; s.cur = k;
+    s.each(function (i) {
+      setHead(i, OUT[k]);
+      showChk(i, k === 'waiting');
+      if (RM) { s.M.final(i, k); return; }
+      if (k !== 'waiting') { stopLoops(i); }
+      i.rtl = G.timeline(); s.M.resolve(i, k, i.rtl);
+    });
+  };
+  SentCtl.prototype.play = function (k) {
+    var s = this; s.sel = k;
+    if (s.phase === 'idle') { s.replay(); return; }
+    if (s.phase === 'intro') return; // resolves to the chosen outcome when Checking ends
+    if (s.dc) s.dc.kill();
+    if (s.phase === 'checking') { s.resolve(k); return; }
+    // resolved: back to Checking for a moment, then the new outcome
+    s.phase = 'checking';
+    s.each(function (i) {
+      if (i.rtl) i.rtl.kill();
+      if (RM) { reset(i); i.root.classList.add('open'); s.M.still(i); }
+      else { var tl = G.timeline(); s.M.unresolve(i, tl); stopLoops(i); }
+      setHead(i, 0, RM); showChk(i, true);
+    });
+    s.dc = G.delayedCall(RM ? 0 : .35, function () {
+      s.each(function (i) { if (!RM) i.loops = s.M.idle(i); });
+      s.applyVis();
+      s.dc = G.delayedCall(RM ? 0 : 1.1, function () { s.resolve(k); });
+    });
+  };
+  SentCtl.prototype.applyVis = function () {
+    var on = this.visible && !document.hidden;
+    this.each(function (i) { i.loops.forEach(function (l) { l.paused(!on); }); i.root.classList.toggle('off', !on); });
+  };
+  SentCtl.prototype.motionChanged = function () { if (this.started) this.replay(); };
+
+  var SENT = [
+    { n: 1, name: 'Folded ticket', kicker: 'Option 1, CSS 3D card flip',
+      lead: 'Confirm Reservation presses, the Reservation Summary card lifts off the page towards you (its shadow grows and softens as it rises), flies into the dialog and flips over to a reservation ticket with a perforated stub, where a "Sent" stamp lands softly. Approved: a gold edge and a foil shine sweep across the ticket. Declined: the ticket settles a little and greys, the stamp turns red. Waiting: the ticket keeps floating gently.',
+      rules: ['<b>Motion tokens:</b> the flight is 780ms on an in-out curve, stretched from the 280ms enter for this one moment.',
+              '<b>No decorative bursts:</b> no exception; the stamp and foil shine are one short pass each, tied to a state.',
+              '<b>No loops except loaders:</b> needs an exception for the float while Checking and Waiting (beside the loader).'] },
+    { n: 2, name: 'Glass orb', kicker: 'Option 2, layered gradients, no WebGL',
+      lead: 'A teal drop forms on the Confirm Reservation button and rises on an arc into the dialog, growing into a glossy sphere with a specular highlight, a rim light and a soft contact shadow. While Checking the highlight turns and the orb floats. Approved: the orb warms to gold and a tick is carved into it with depth (dark and light edges of the groove). Declined: it softens to grey-red, sinks slightly and a cross is carved. Waiting: it keeps turning and floating.',
+      rules: ['<b>Motion tokens:</b> the flight is 820ms (an arc from two curves), stretched from the 280ms enter.',
+              '<b>No loops except loaders:</b> needs an exception for the turning highlight and float while Checking and Waiting.',
+              '<b>Icons plain line icons, no filled circle:</b> needs an exception; the orb is a filled sphere carrying a carved mark.'] },
+    { n: 3, name: 'Exploded card', kicker: 'Option 3, layered parallax 3D card',
+      lead: 'The reservation arrives as an exploded card: the base card and three layers (Resource, Date & Time, the mark) drop in from depth one after another, held apart in 3D. While Checking the stack sways and the layers breathe apart and together (parallax depth); on a desktop it also tilts towards the pointer. Approved: the layers press together into one flat card, a gold edge and foil shine pass, and a tick draws. Declined: the layers press together, the card greys and a cross draws. Waiting: the stack keeps swaying.',
+      rules: ['<b>Motion tokens:</b> the arrival is about 1 s (staggered 720ms drops), stretched from the 280ms enter.',
+              '<b>Cards one level:</b> needs an exception while exploded (layers over a card); it ends as one flat card.',
+              '<b>No loops except loaders:</b> needs an exception for the sway while Checking and Waiting.'] },
+    { n: 4, name: '3 + liquid (approved, 9 Dec)', kicker: 'Approved, 9 Dec 2026 (developer: "3rd one but with liquid effect")',
+      lead: 'Option 3 with the liquid from C. The base card of the exploded stack is a vessel: as Resource, Date &amp; Time and the mark arrive from depth, teal liquid rises inside it with the same three waves, meniscus, caustics and bubbles, and the floating layers bob gently with its surface while Checking with Flavors (Waiting keeps this alive). Approved: the layers press down into one flat card, the liquid settles lower and warms to gold, the gold edge and shine pass and a tick draws. Declined: the liquid drains to a thin film, the card greys and a cross draws. On a desktop the stack tilts towards the pointer. Reduced motion: the dialog fades in, the stack and level stand still, the mark is static.',
+      rules: ['<b>No loops except loaders:</b> needs an exception for the liquid and the riding layers while Checking and Waiting; one loop per vessel, paused off screen and in a hidden tab.',
+              '<b>Motion tokens:</b> the arrival is about 1 s and the press 850ms, stretched from the 280ms enter for this one moment.',
+              '<b>Cards one level:</b> needs an exception while exploded; it ends as one flat card.'] }
+  ];
+  var shost = document.getElementById('sentOptions');
+  SENT.forEach(function (o) {
+    var sec = document.createElement('section');
+    sec.className = 'opt'; sec.id = 'S' + o.n; sec.setAttribute('aria-labelledby', 'h-S' + o.n);
+    sec.innerHTML = '<div class="opt-head"><p class="kicker">' + o.kicker + '</p><h3 id="h-S' + o.n + '">' + (o.n === 4 ? '' : o.n + ', ') + o.name + '</h3><p>' + o.lead + '</p></div>' +
+      '<div class="ctl"><button class="btn" type="button" data-a="replay">Replay</button>' +
+        '<div class="grp"><span class="lbl">Outcome</span><button class="btn line" type="button" data-k="approved">Approved</button><button class="btn line" type="button" data-k="waiting">Waiting</button><button class="btn line" type="button" data-k="declined">Declined</button></div></div>' +
+      '<div class="stage wide"><div><p class="cap">Desktop, dialog</p><div class="frame">' + sentHtml(o.n, true) + '</div></div>' +
+        '<div class="phone-wrap"><p class="cap">Phone, 390, bottom sheet</p><div class="phone">' + sentHtml(o.n, false) + '</div></div></div>' +
+      '<div class="rules"><h4>Portal rules this option needs an exception for</h4><ul>' + o.rules.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul></div>';
+    shost.appendChild(sec);
+    var s = new SentCtl(o, sec);
+    sec.querySelector('[data-a="replay"]').addEventListener('click', function () { s.replay(); });
+    [].forEach.call(sec.querySelectorAll('[data-k]'), function (b) { b.addEventListener('click', function () { s.play(b.getAttribute('data-k')); }); });
+    sents.push(s);
+  });
+
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      var c = ctls.filter(function (x) { return x.sec === e.target; })[0];
+      if (c) { c.visible = e.isIntersecting; if (c.visible && !c.started) c.replay(); return; }
+      var s = sents.filter(function (x) { return x.sec === e.target; })[0];
+      if (s) { s.visible = e.isIntersecting; s.each(function (i) { if (i.drv) i.drv.vis = s.visible; }); if (s.visible && !s.started) s.replay(); s.applyVis(); }
+    });
+    kick();
+  }, { threshold: .15 });
+  ctls.forEach(function (c) { io.observe(c.sec); });
+  sents.forEach(function (s) { io.observe(s.sec); });
+  document.addEventListener('visibilitychange', function () { sents.forEach(function (s) { s.applyVis(); }); });
+
+  var motionSeg = segmented(document.getElementById('motionSeg'), [['full', 'Full Motion'], ['reduce', 'Reduced Motion']], RM ? 'reduce' : 'full', function (v) { setRM(v === 'reduce'); });
+  setRM(RM);
+  mq.addEventListener('change', function (e) { motionSeg(e.matches ? 'reduce' : 'full', false); setRM(e.matches); });
+})();
+</script>
+</body>
+</html>

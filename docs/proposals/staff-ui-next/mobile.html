@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>[PROPOSED] Staff console on a phone, options A and B</title>
+<style>
+  :root{--teal:#0F4C5C;--teal-2:#E3EEF1;--teal-3:#EEF5F7;--gold:#C9A24D;--ink:#111827;--text:#1F2937;--sub:#5B6370;--muted:#8A93A0;--line:#E6EBEE;--page:#F6F7F9;--ok:#1F6B2A;--ok-bg:#E1F1E3;--wait:#6B4F10;--wait-bg:#FBF1D9;--bad:#9B2C2C;--bad-bg:#F8E3E3;--font:"Segoe UI",-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--text);background:#DDE2E6;font-size:15px;line-height:22px;-webkit-font-smoothing:antialiased}
+  .doc{padding:32px}
+  .doc>h1{margin:0 0 6px;font-size:26px;line-height:34px;color:var(--ink);font-weight:600}
+  .doc>p{margin:0 0 8px;color:var(--sub);max-width:1100px;font-size:14px;line-height:20px}
+  .opt{display:flex;align-items:baseline;gap:12px;margin:32px 0 6px}
+  .opt h2{margin:0;font-size:21px;color:var(--ink);font-weight:600}
+  .rec{font-size:13px;font-weight:600;color:var(--ok);background:var(--ok-bg);padding:2px 10px;border-radius:999px}
+  .phones{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+  .ph{width:390px}
+  .ph .cap{font-size:13px;font-weight:600;color:var(--sub);margin:0 0 8px}
+  .scr{width:390px;height:844px;background:var(--page);border-radius:28px;overflow:hidden;position:relative;box-shadow:0 2px 4px rgba(0,0,0,.06),0 12px 32px rgba(0,0,0,.12);display:flex;flex-direction:column}
+  .top{height:56px;background:var(--teal);color:#fff;display:flex;align-items:center;padding:0 16px;gap:10px;flex:none}
+  .top b{font-weight:600;font-size:16px}.top i{width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}
+  .top span{margin-left:auto;font-size:14px;opacity:.9}
+  .bot{height:56px;background:var(--teal);display:flex;flex:none}
+  .bot a{flex:1;color:#fff;opacity:.85;font-size:12.5px;display:grid;place-items:center;text-decoration:none}
+  .bot a.on{opacity:1;font-weight:600;box-shadow:inset 0 3px 0 var(--gold)}
+  .body{flex:1;overflow:hidden;padding:16px}
+  .crumb{font-size:13px;color:var(--sub)}
+  h1.t{margin:2px 0 4px;font-size:22px;line-height:28px;color:var(--ink);font-weight:600}
+  .lead{margin:0 0 14px;color:var(--sub);font-size:14px;line-height:20px}
+  .in{height:44px;border:1px solid #D5DCE1;border-radius:8px;background:#fff;padding:0 12px;display:flex;align-items:center;font-size:15px}
+  .in.ph2{color:var(--muted)}
+  .in.sel::after{content:"";margin-left:auto;width:8px;height:8px;border-right:1.5px solid var(--sub);border-bottom:1.5px solid var(--sub);transform:rotate(45deg) translateY(-3px)}
+  .lbl{font-size:13px;line-height:20px;color:var(--sub);font-weight:600;margin:0 0 4px}
+  .help{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .btn{height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:#fff;font:600 15px/42px var(--font);color:var(--text);display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+  .btn.pri{background:var(--teal);color:#fff;border-color:var(--teal)}.btn.gold{background:var(--gold);border-color:var(--gold);color:#1F1F1F}.btn.danger{color:var(--bad);border-color:#EBC9C9}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap}
+  .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .b-teal{color:var(--teal);background:var(--teal-2)}.b-wait{color:var(--wait);background:var(--wait-bg)}.b-ok{color:var(--ok);background:var(--ok-bg)}.b-bad{color:var(--bad);background:var(--bad-bg)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px}
+  .row{padding:14px 16px;border-top:1px solid var(--line)}
+  .row:first-child{border-top:0}
+  .row .h{display:flex;align-items:center;gap:8px}.row .h b{font-size:15px;color:var(--ink);font-weight:600}.row .h .badge{margin-left:auto}
+  .row .s{font-size:13.5px;color:var(--sub);margin-top:2px}
+  .row .m{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13.5px;margin-top:8px}
+  .row .m dt{color:var(--muted)}.row .m dd{margin:0;color:var(--text)}
+  .bar{display:flex;gap:8px;margin-bottom:12px}
+  .back{display:flex;align-items:center;gap:6px;color:var(--teal);font-weight:600;font-size:15px;margin-bottom:8px}
+  .mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+  .sec{padding:16px;border-top:1px solid var(--line)}.sec:first-child{border-top:0}
+  .sec h3{margin:0;font-size:16px;line-height:24px;color:var(--ink);font-weight:600}
+  .sec .hint{margin:0 0 12px;font-size:13px;color:var(--sub)}
+  .f{margin-bottom:12px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .sticky{flex:none;display:flex;gap:8px;padding:12px 16px;background:#fff;border-top:1px solid var(--line)}
+  .sticky .btn{flex:1}
+  .tg{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+  .sw{width:40px;height:22px;border-radius:999px;background:#C8D0D6;position:relative;flex:none}.sw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+  .tg b{display:block;font-size:14.5px;font-weight:600;color:var(--ink)}.tg span{font-size:13px;color:var(--sub)}
+  .sheet-h{flex:none;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line)}
+  .sheet-h .grab{width:40px;height:4px;border-radius:2px;background:#C8D0D6;margin:0 auto 10px}
+  .sheet-h h2{margin:4px 0 0;font-size:20px;line-height:28px;color:var(--ink);font-weight:600}
+  .notes{border-left:3px solid var(--gold);padding:4px 0 4px 16px;color:var(--sub);margin:24px 0 0;max-width:1100px;font-size:14px}
+  .notes li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>[PROPOSED] Staff console on a phone (390 px)</h1>
+  <p>Same screens as the desktop proposal. The phone keeps today's navigation: the teal top bar and the six-item bottom bar (Home, Reserve, Members, Notices, Setup, More). Below 600 px both options become a list first, then one record per screen; touch targets are 44 px; Save / Approve sit in a bar pinned above the navigation.</p>
+
+  <div class="opt"><h2>Option A on a phone: List, then Record Page</h2></div>
+  <div class="phones">
+    <div class="ph"><div class="cap">A. Data Admin: the list</div>
+      <div class="scr">
+        <div class="top"><i></i><b>Avenue · Flavors</b><span>Data Admin</span></div>
+        <div class="body">
+          <div class="crumb">More / Data Admin</div>
+          <h1 class="t">Data Admin</h1>
+          <p class="lead">Look up and correct any record. Pick a list, tap a record, change it and save.</p>
+          <div class="f"><div class="lbl">List</div><div class="in sel">Applicants</div></div>
+          <div class="bar"><div class="in ph2" style="flex:1">Search name, e-mail or id</div><span class="btn gold" style="width:52px;padding:0">+</span></div>
+          <div class="card">
+            <div class="row"><div class="h"><b>Flavors</b><span class="badge b-teal">Onboarding</span></div><div class="s">Aman, tddadmin@poweredbyavenue.com</div></div>
+            <div class="row"><div class="h"><b>Gaptest Kitchen</b><span class="badge b-teal">Onboarding</span></div><div class="s">automations@poweredbyavenue.com</div></div>
+          </div>
+        </div>
+        <div class="bot"><a>Home</a><a>Reserve</a><a>Members</a><a>Notices</a><a>Setup</a><a class="on">More</a></div>
+      </div></div>
+    <div class="ph"><div class="cap">A. Data Admin: the record (after a tap)</div>
+      <div class="scr">
+        <div class="top"><i></i><b>Avenue · Flavors</b><span>Data Admin</span></div>
+        <div class="body" style="padding-bottom:0">
+          <div class="back">‹ Applicants</div>
+          <div style="display:flex;align-items:center;gap:8px"><h1 class="t" style="margin:0">Flavors</h1><span class="badge b-teal">Onboarding</span></div>
+          <div class="mono" style="margin-bottom:12px">app-169c7f72-fd5e-4069-a497-df3d9e13c055</div>
+          <div class="card">
+            <div class="sec"><h3>Business and Contact</h3><p class="hint">Who applied and how to reach them.</p>
+              <div class="f"><div class="lbl">Business Name *</div><div class="in">Flavors</div></div>
+              <div class="f"><div class="lbl">Contact Name</div><div class="in">Aman</div></div>
+              <div class="f"><div class="lbl">Sign-in E-mail *</div><div class="in">tddadmin@poweredbyavenue.com</div><div class="help">The Microsoft account the member signs in with.</div></div>
+              <div class="two"><div><div class="lbl">Phone</div><div class="in">1234567890</div></div><div><div class="lbl">Team Size</div><div class="in">4</div></div></div>
+            </div>
+            <div class="sec"><h3>Plan and Billing</h3><p class="hint">What the member will pay and when.</p>
+              <div class="two"><div><div class="lbl">Plan</div><div class="in sel">Emerging-10</div></div><div><div class="lbl">Payment</div><div class="in sel">Bank</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="sticky"><span class="btn">Cancel</span><span class="btn pri">Save Changes</span></div>
+        <div class="bot"><a>Home</a><a>Reserve</a><a>Members</a><a>Notices</a><a>Setup</a><a class="on">More</a></div>
+      </div></div>
+    <div class="ph"><div class="cap">A. Requests: one request (after a tap)</div>
+      <div class="scr">
+        <div class="top"><i></i><b>Avenue · Flavors</b><span>Requests</span></div>
+        <div class="body" style="padding-bottom:0">
+          <div class="back">‹ Waiting for Approval (2)</div>
+          <div style="display:flex;align-items:center;gap:8px"><h1 class="t" style="margin:0">Gaptest Kitchen</h1><span class="badge b-wait">Waiting</span></div>
+          <p class="lead" style="margin:4px 0 12px">Wed, Dec 9, 5:30 PM – 7:30 PM, 2 hours</p>
+          <div class="card">
+            <div class="sec"><h3>Reservation</h3>
+              <div class="row" style="padding:8px 0 0;border:0"><dl class="m" style="margin:0"><dt>Type</dt><dd>Cook Station</dd><dt>Equipment</dt><dd>Flat Top Gas Grill #2, Convection Oven (Upper)</dd><dt>Entry</dt><dd>In from 5:00 PM</dd><dt>Clean-up</dt><dd>Until 8:00 PM</dd></dl></div></div>
+            <div class="sec"><h3>Checks</h3><div style="margin-top:8px;padding:12px;border-radius:8px;background:var(--ok-bg);color:var(--ok);font-size:14px">All equipment is available at this time.</div></div>
+            <div class="sec"><h3>Note to the Member</h3><p class="hint">Optional. Shown with the outcome.</p><div class="in ph2" style="height:72px;align-items:flex-start;padding-top:10px">Write a note</div></div>
+          </div>
+        </div>
+        <div class="sticky"><span class="btn danger">Decline</span><span class="btn pri">Approve</span></div>
+        <div class="bot"><a>Home</a><a class="on">Reserve</a><a>Members</a><a>Notices</a><a>Setup</a><a>More</a></div>
+      </div></div>
+  </div>
+
+  <div class="opt"><h2>Option B on a phone: Cards, then a Full-Height Panel</h2><span class="rec">Recommended</span></div>
+  <div class="phones">
+    <div class="ph"><div class="cap">B. Data Admin: table rows become cards</div>
+      <div class="scr">
+        <div class="top"><i></i><b>Avenue · Flavors</b><span>Data Admin</span></div>
+        <div class="body">
+          <div class="crumb">More / Data Admin</div>
+          <h1 class="t">Data Admin</h1>
+          <p class="lead">Look up and correct any record. Tap a row to edit it.</p>
+          <div class="bar"><div class="in sel" style="flex:1">List: Applicants</div><span class="btn gold" style="width:52px;padding:0">+</span></div>
+          <div class="bar"><div class="in ph2" style="flex:1">Search</div><div class="in sel" style="width:130px">Stage: All</div></div>
+          <div class="card">
+            <div class="row"><div class="h"><b>Flavors</b><span class="badge b-teal">Onboarding</span></div>
+              <dl class="m"><dt>Contact</dt><dd>Aman</dd><dt>E-mail</dt><dd>tddadmin@poweredbyavenue.com</dd><dt>Plan</dt><dd>Emerging-10</dd></dl></div>
+            <div class="row"><div class="h"><b>Gaptest Kitchen</b><span class="badge b-teal">Onboarding</span></div>
+              <dl class="m"><dt>E-mail</dt><dd>automations@poweredbyavenue.com</dd><dt>Plan</dt><dd>–</dd></dl></div>
+          </div>
+          <div style="font-size:13px;color:var(--sub);margin-top:10px">2 records</div>
+        </div>
+        <div class="bot"><a>Home</a><a>Reserve</a><a>Members</a><a>Notices</a><a>Setup</a><a class="on">More</a></div>
+      </div></div>
+    <div class="ph"><div class="cap">B. Data Admin: panel opens full height</div>
+      <div class="scr">
+        <div class="top"><i></i><b>Avenue · Flavors</b><span>Data Admin</span></div>
+        <div class="sheet-h"><div style="display:flex;align-items:center;gap:8px"><span class="badge b-teal">Onboarding</span><span style="margin-left:auto;color:var(--sub);font-weight:600">Close</span></div><h2>Flavors</h2><div class="mono">app-169c7f72-fd5e-4069-a497-df3d9e13c055</div></div>
+        <div class="body" style="padding:0;background:#fff">
+          <div class="sec"><h3>Business and Contact</h3><p class="hint">Who applied and how to reach them.</p>
+            <div class="f"><div class="lbl">Business Name *</div><div class="in">Flavors</div></div>
+            <div class="f"><div class="lbl">Contact Name</div><div class="in">Aman</div></div>
+            <div class="f"><div class="lbl">Sign-in E-mail *</div><div class="in">tddadmin@poweredbyavenue.com</div></div>
+            <div class="two"><div><div class="lbl">Phone</div><div class="in">1234567890</div></div><div><div class="lbl">Team Size</div><div class="in">4</div></div></div>
+          </div>
+          <div class="sec"><h3>Onboarding</h3>
+            <div class="tg" style="border:0"><div class="sw"></div><div><b>Invite Sent</b><span>The site invitation e-mail has been sent.</span></div></div>
+          </div>
+        </div>
+        <div class="sticky"><span class="btn">Cancel</span><span class="btn pri">Save Changes</span></div>
+        <div class="bot"><a>Home</a><a>Reserve</a><a>Members</a><a>Notices</a><a>Setup</a><a class="on">More</a></div>
+      </div></div>
+    <div class="ph"><div class="cap">B. Requests: rows as cards</div>
+      <div class="scr">
+        <div class="top"><i></i><b>Avenue · Flavors</b><span>Requests</span></div>
+        <div class="body">
+          <div class="crumb">Reservations / Requests</div>
+          <div style="display:flex;align-items:center;gap:8px"><h1 class="t">Requests</h1><span class="badge b-wait" style="margin-left:auto">2 waiting</span></div>
+          <p class="lead">Oldest first. Tap one to check it, then approve or decline.</p>
+          <div class="card">
+            <div class="row"><div class="h"><b>Gaptest Kitchen</b><span class="badge b-ok">Clear</span></div><div class="s">Requested first</div>
+              <dl class="m"><dt>When</dt><dd>Wed, Dec 9, 5:30 PM – 7:30 PM</dd><dt>Type</dt><dd>Cook Station</dd><dt>Equipment</dt><dd>Flat Top Gas Grill #2 +1 more</dd></dl></div>
+            <div class="row"><div class="h"><b>Flavors</b><span class="badge b-bad">1 conflict</span></div>
+              <dl class="m"><dt>When</dt><dd>Thu, Dec 10, 9:00 AM – 1:00 PM</dd><dt>Type</dt><dd>Cook Station</dd><dt>Equipment</dt><dd>Convection Oven (Upper)</dd></dl></div>
+          </div>
+        </div>
+        <div class="bot"><a>Home</a><a class="on">Reserve</a><a>Members</a><a>Notices</a><a>Setup</a><a>More</a></div>
+      </div></div>
+  </div>
+
+  <ul class="notes">
+    <li><b>On a phone the two options end up close:</b> both show a list first and one record at a time with Save pinned above the navigation. The difference is the desktop and tablet view (side-by-side page in A, table plus panel in B).</li>
+    <li><b>Tablet (600 to 1023 px):</b> A shows list and record side by side when the record fits, otherwise like the phone; B shows the table with fewer columns and the panel at 480 px wide.</li>
+    <li>Navigation on the phone is unchanged (top bar and six-item bottom bar).</li>
+  </ul>
+</div>
+</body>
+</html>

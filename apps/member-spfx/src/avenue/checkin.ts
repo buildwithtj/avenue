@@ -4,7 +4,8 @@
 
 import type { AnyCheckInKind, IChecklistQuestion } from './contracts';
 import { isStructured, parseQuestion, structuredKind, toAnswerEntries, validateStructured } from './checklistModel';
-import { FACE_CHOICES, REMINDERS_KEY, SIGN_KEY, WELLNESS_FACES, itemNumber } from './checklistDoc';
+import { REMINDERS_KEY, SIGN_KEY, itemNumber } from './checklistDoc';
+import { checklistText } from './checklistText';
 import { ATTACH_EXTENSIONS, MAX_ATTACHMENTS, MAX_ATTACHMENT_BYTES } from './support';
 
 // ---- Check-In / Check-Out photos (client 5 Dec 2026, Part 2 §6.3) ------------------------------------------------------------
@@ -43,7 +44,7 @@ export const photoSummary = (counts: Record<string, number>): string => REQUIRED
 export const PHOTOS_LABEL: string = 'Photos';
 
 /** Wellness Check-In values that travel as Info entries (client 5 Dec, Part 2 §6.1), in this order. */
-const WELLNESS_INFO: string[] = WELLNESS_FACES.concat(REMINDERS_KEY, SIGN_KEY);
+const wellnessInfo = (): string[] => checklistText().faceNames.concat(REMINDERS_KEY, SIGN_KEY);
 
 /** N/A only exists on Pass/Fail/N/A items of the structured checklists (checklistModel). */
 export type Answer = 'Yes' | 'No' | 'N/A';
@@ -82,8 +83,9 @@ export function validateCheckIn(input: ICheckInInput, questions: IChecklistQuest
     errors.push('Enter the team member\'s name (2 to 80 characters).');
   }
   const session: Record<string, string> = input.session || {};
-  const faces: boolean = input.kind === 'Wellness' && WELLNESS_FACES.some(k => session[k] !== undefined);
-  if (faces && WELLNESS_FACES.some(k => !FACE_CHOICES.some(c => c.value === session[k]))) {
+  const tx = checklistText();
+  const faces: boolean = input.kind === 'Wellness' && tx.faceNames.some(k => session[k] !== undefined);
+  if (faces && tx.faceNames.some(k => !tx.faces.some(c => c.value === session[k]))) {
     errors.push('Choose a face for Mental, Emotional and Physical Wellness.');
   }
   if (relevant.length === 0 && !faces) {
@@ -112,7 +114,7 @@ export function toCheckInItem(input: ICheckInInput, questions: IChecklistQuestio
   });
   const person: string | undefined = input.kind === 'Wellness' ? (input.personName || '').trim() : undefined;
   const info: Record<string, unknown>[] = input.kind === 'Wellness'
-    ? WELLNESS_INFO.filter(k => ((input.session || {})[k] || '').trim()).map(k => ({ q: k, a: 'Info', v: ((input.session || {})[k] || '').trim() }))
+    ? wellnessInfo().filter(k => ((input.session || {})[k] || '').trim()).map(k => ({ q: k, a: 'Info', v: ((input.session || {})[k] || '').trim() }))
     : [];
   return {
     Title: person ? `Wellness check: ${person}` : `${input.kind} checklist`,

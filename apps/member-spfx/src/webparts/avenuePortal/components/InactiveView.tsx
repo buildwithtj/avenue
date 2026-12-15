@@ -20,7 +20,7 @@ export default function InactiveView(props: { facilityTitle: string; on: (t: Tab
       <p>To start again, or if this looks wrong, message the Flavors team.</p>
       <div className={s.row}>
         {btn('support', 'Message the Flavors Team', true)}
-        {btn('bookings', 'View My Past Reservations', false)}
+        {btn('bookings', 'View My Reservation History', false)}
         {btn('billing', 'Billing', false)}
         {btn('notices', 'Notices', false)}
       </div>

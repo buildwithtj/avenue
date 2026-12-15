@@ -20,7 +20,7 @@ export interface ICategory {
 
 export const CATEGORIES: ICategory[] = [
   {
-    key: 'permits', title: 'Permits and licences', blurb: 'Permits and licences you need to trade',
+    key: 'permits', title: 'Permits and Licences', blurb: 'Permits and licences you need to trade',
     items: [
       { type: 'County food permit', question: 'Do you have a Prince George\'s County Food Service Facility Permit?', help: 'The current permit. Enter its expiry date.' },
       { type: 'MD good standing', question: 'Is your business in good standing with the State of Maryland?', help: 'Your SDAT good-standing certificate. The annual report is due every April 15.' }
@@ -34,7 +34,7 @@ export const CATEGORIES: ICategory[] = [
     ]
   },
   {
-    key: 'food-safety', title: 'Food safety', blurb: 'Certified people on site',
+    key: 'food-safety', title: 'Food Safety', blurb: 'Certified people on site',
     items: [
       { type: 'Food safety manager', question: 'Does your food safety manager hold a certification (e.g. ServSafe)?', help: 'The certificate. One certified manager must be on site at all times.' },
       { type: 'Food manager card', question: 'Do you have a Food Manager\'s Card?', help: 'The card, with its expiry date.' },
@@ -91,7 +91,7 @@ export type FlagState = 'open' | 'cleared' | 'info' | 'hold' | 'released';
 
 /** Staff echo the decision into Outcome with these prefixes (see the staff Compliance screen). Empty = still waiting. */
 export function flagState(outcome: string | undefined): { state: FlagState; text: string } {
-  const o: string = (outcome || '').trim();
+  const o: string = (outcome || '').trim().replace(/[:\s]+$/, ''); // "Cleared:" with no note reads "Cleared"
   if (!o) { return { state: 'open', text: 'Waiting for Flavors to review.' }; }
   if (o.indexOf('Cleared') === 0) { return { state: 'cleared', text: o }; }
   if (o.indexOf('More information') === 0) { return { state: 'info', text: o }; }
@@ -126,9 +126,9 @@ export function onboarding(membership: { status?: string; planName?: string; col
   const active: boolean = !!membership && membership.status === 'Active';
   const planned: boolean = !!membership && !!membership.planName && membership.collectionDay !== undefined;
   const steps: IOnboardingStep[] = [
-    { key: 'membership', label: 'Membership active', done: active, detail: active ? 'Your membership is active.' : 'Flavors activates your membership once you are set up.' },
-    { key: 'plan', label: 'Plan and payment day', done: planned, detail: planned ? `${membership && membership.planName}, payment day: the ${ordinalDay(membership && membership.collectionDay)} of each month.` : 'Flavors sets your plan and payment day (1st to 15th).' },
-    { key: 'documents', label: 'Compliance documents', done: required.length > 0 && missing.length === 0, detail: required.length === 0 ? 'Flavors has not set the required documents yet.' : missing.length === 0 ? 'Everything required is on file.' : `${sent} of ${required.length} sent. Each one is listed below with its status.` }
+    { key: 'membership', label: 'Membership Active', done: active, detail: active ? 'Your membership is active.' : 'Flavors activates your membership once you are set up.' },
+    { key: 'plan', label: 'Plan and Payment Day', done: planned, detail: planned ? `${membership && membership.planName}, payment day: the ${ordinalDay(membership && membership.collectionDay)} of each month.` : 'Flavors sets your plan and payment day (1st to 15th).' },
+    { key: 'documents', label: 'Compliance Documents', done: required.length > 0 && missing.length === 0, detail: required.length === 0 ? 'Flavors has not set the required documents yet.' : missing.length === 0 ? 'Everything required is on file.' : `${sent} of ${required.length} sent. Each one is listed below with its status.` }
   ];
   return { steps, complete: steps.every(x => x.done), missing, sent, required: required.length };
 }

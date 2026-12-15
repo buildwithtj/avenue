@@ -1,6 +1,7 @@
 import * as React from 'react';
 import s from './Site.module.scss';
-import type { IMyDocumentSubmission, IMyFlag, IMyMembership, IMyRequest, IPlan, DocType } from '../../../avenue/contracts';
+import type { IMyDocumentSubmission, IMyFlag, IMyMembership, IMyRequest, IPlan } from '../../../avenue/contracts';
+import type { RequiredEntry } from '../../../avenue/onboardingDocs';
 import { balanceDueCents } from '../../../avenue/billing';
 import { profileModel, type IProfileModel, type IProfileRow } from '../../../avenue/profile';
 import { anyReplyWaiting } from '../../../avenue/support';
@@ -119,7 +120,7 @@ function Switch(props: { label: string; on: boolean; onChange: () => void }): Re
 
 function DrawerBody(props: IProfileDrawerProps): React.ReactElement {
   const { source, isDemo, userEmail, onNavigate, onClose } = props;
-  const data = useLoad<{ membership?: IMyMembership; requests: IMyRequest[]; documents: IMyDocumentSubmission[]; flags: IMyFlag[]; required?: DocType[]; balance: number | 'not-connected'; replyWaiting: boolean; plans: IPlan[] } | undefined>(async () => {
+  const data = useLoad<{ membership?: IMyMembership; requests: IMyRequest[]; documents: IMyDocumentSubmission[]; flags: IMyFlag[]; required?: RequiredEntry[]; balance: number | 'not-connected'; replyWaiting: boolean; plans: IPlan[] } | undefined>(async () => {
     if (!source || !props.timeZone) { return undefined; }
     const [membership, requests, documents, flags, required, balance, replyWaiting, plans] = await Promise.all([
       source.getMyMembership(userEmail).catch(() => undefined),
@@ -152,7 +153,7 @@ function DrawerBody(props: IProfileDrawerProps): React.ReactElement {
         <div>
           <h2 id="pd-title">{props.userName}</h2>
           <p>{isDemo ? 'Demo account' : userEmail}</p>
-          {m && <p className={s.pdPlan}>{m.businessName ? `${m.businessName} · ` : ''}{m.status || 'Member'}{m.planName ? ` · ${m.planName}` : ''}</p>}
+          {m && <p className={s.pdPlan}>{m.businessName ? `${m.businessName}, ` : ''}{m.status || 'Member'}{m.planName ? `, ${m.planName}` : ''}</p>}
         </div>
       </header>
 
@@ -189,9 +190,9 @@ function DrawerBody(props: IProfileDrawerProps): React.ReactElement {
             <h3>Your Details</h3>
             <dl className={s.pdDetails}>
               <div><dt>Name</dt><dd>{props.userName}</dd></div>
-              <div><dt>Sign-in e-mail</dt><dd>{isDemo ? 'Demo account' : userEmail}</dd></div>
+              <div><dt>Sign-In E-mail</dt><dd>{isDemo ? 'Demo account' : userEmail}</dd></div>
               {m && m.businessName && <div><dt>Business</dt><dd>{m.businessName}</dd></div>}
-              {m && m.planName && <div><dt>Plan</dt><dd>{m.planName}{m.monthlyHours !== undefined ? ` · ${m.monthlyHours} h a month` : ''}</dd></div>}
+              {m && m.planName && <div><dt>Plan</dt><dd>{m.planName}{m.monthlyHours !== undefined ? `, ${m.monthlyHours} h a month` : ''}</dd></div>}
               {m && m.status && <div><dt>Status</dt><dd>{m.status}</dd></div>}
             </dl>
           </section>

@@ -25,7 +25,7 @@ function titleCaseProblems(text: string): string[] {
 }
 
 /** Pages whose files are changed in the same release by other work (the reservation form, Check-In/Check-Out, Storage): remove from this list once those land. Every page stays in the DOM (hidden), so they are filtered by section. */
-const LATER: string[] = ['book', 'checkin', 'storage']; // data-section keys
+const LATER: string[] = []; // data-section keys (8 Dec 2026 formatting pass: every page is checked)
 const OLD_TERMS = /plan hours|extra time|extra hours|booked equipment|review request|booking history|cancel booking|your booking/i;
 
 const TZ = 'America/New_York';
@@ -50,13 +50,13 @@ const text = (e: Element): string => (e.textContent || '').trim();
 /** The label of a heading or button: its own text. A button that holds other elements (a tile with a title and a caption, a row with times) is not a label. */
 const labelOf = (e: Element): string => {
   const kids: Element[] = Array.from(e.children).filter(c => c.tagName.toLowerCase() !== 'svg');
-  if (/^h[1-4]$/i.test(e.tagName) || e.getAttribute('role') === 'heading') { return text(e); }
+  if (/^(h[1-4]|dt)$/i.test(e.tagName) || e.getAttribute('role') === 'heading') { return text(e); }
   return kids.length === 0 || kids.every(k => k.getAttribute('aria-hidden') === 'true') ? Array.from(e.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent || '').join('').trim() : '';
 };
 /** Headings and buttons on screen now (short ones only: long text is a member's own words or a paragraph). Counts and times ("0 current") start with a digit and are skipped. */
 const labelled = (): string[] => {
   const out: string[] = [];
-  document.querySelectorAll('h1, h2, h3, h4, button, [role="heading"]').forEach(e => {
+  document.querySelectorAll('h1, h2, h3, h4, button, dt, [role="heading"]').forEach(e => {
     const sec: Element | null = e.closest('[data-section]');
     if (sec && LATER.indexOf(sec.getAttribute('data-section') || '') >= 0) { return; }
     const t: string = labelOf(e).replace(/[›‹✕·]+\s*$/, '').trim();
@@ -77,7 +77,7 @@ const fs: { readFileSync(p: string, enc: string): string; readdirSync(p: string)
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const cwd: () => string = require('process').cwd;
 /** Files changed in this release by other work; their headings are checked when they land. */
-const OTHER_FILES: RegExp = /^(BookFlow|DateStrip|DateArc|StorageView|JoinView|CheckInView|SectionChecklist|WellnessCheck|ChecklistStepper|AddOns|ReservationSummary|OnboardingInfo)/;
+const OTHER_FILES: RegExp = /^(BookFlow|DateStrip|DateArc|StorageView|CheckInView|SectionChecklist|WellnessCheck|ChecklistStepper|OnboardingInfo)/;
 
 describe('Title Case and platform terminology', () => {
   it('the checker itself', () => {

@@ -1,5 +1,5 @@
 /** @jest-environment jsdom */
-// Part 2 B2 / Q-P10 and B4 (My Team FSM). The Calendar shows company, time and reservation type; other members' companies stay hidden while SHOW_OTHER_COMPANIES is off.
+// Part 2 B2 / Q-P10 and B4 (My Team FSM). The Calendar shows company, time and reservation type; other members' entries show their company name (client, 14 Dec 2026).
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { act } from 'react-dom/test-utils';
@@ -12,7 +12,7 @@ import { SizeContext } from './motion';
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const facility: IFacility = { facilityId: 'f', title: 'Flavors Hub', timeZone: 'America/New_York' };
-const resources: IResource[] = [{ resourceId: 'stove-1', title: 'Stove #1', kind: 'Equipment', category: 'Stove', sortOrder: 1, bookable: true }];
+const resources: IResource[] = [{ resourceId: 'stove-1', title: 'Stove #1', kind: 'Equipment', category: 'Stove', sortOrder: 1, bookable: true }, { resourceId: 'stove-2', title: 'Stove #2', kind: 'Equipment', category: 'Stove', sortOrder: 2, bookable: true }];
 const flush = async (): Promise<void> => { await act(async () => { await new Promise(resolve => setTimeout(resolve, 25)); }); };
 
 let host: HTMLDivElement;
@@ -20,7 +20,7 @@ let root: Root;
 beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(() => { act(() => root.unmount()); host.remove(); });
 
-describe('Calendar privacy (SHOW_OTHER_COMPANIES off)', () => {
+describe('Calendar names (company shown, own "Your reservation")', () => {
   const dtz: string = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const d2: string = addDays(localDay(new Date(), dtz), 2);
   const entries: ICalendarEntry[] = [
@@ -32,22 +32,34 @@ describe('Calendar privacy (SHOW_OTHER_COMPANIES off)', () => {
     await act(async () => { root.render(<SizeContext.Provider value="wide"><CalendarView source={source} facility={facility} resources={resources} initialDay={d2} /></SizeContext.Provider>); });
     await flush();
   };
-  it('Month: own entry shows the company and type; another member\'s shows Reserved and its type, never the company', async () => {
+  it('Month: own entry reads "Your reservation" and its type; another member\'s shows the company name and its type (14 Dec 2026)', async () => {
     await mount();
     const items = Array.from(document.querySelectorAll('aside[aria-label="Selected day"] li')).map(li => li.textContent || '');
-    expect(items[0]).toContain('Sample Bakery'); expect(items[0]).toContain('Cook Station');
-    expect(items[1]).toContain('Reserved'); expect(items[1]).toContain('Private Event');
-    expect(document.body.textContent).not.toContain('Other Company');
+    expect(items[0]).toContain('Your reservation'); expect(items[0]).toContain('Cook Station'); expect(items[0]).not.toContain('Sample Bakery');
+    expect(items[1]).toContain('Other Company'); expect(items[1]).toContain('Private Event'); expect(items[1]).not.toContain('Reserved');
   });
-  it('Week: the boxes and the chosen day show company (own only), time and type', async () => {
+  it('Week: the boxes and the chosen day show company, time and type', async () => {
     await mount();
     await act(async () => { (Array.from(document.querySelectorAll('button')).find(b => b.textContent === 'Week') as HTMLElement).click(); });
     await flush();
     const panel = document.querySelector('[aria-label="Selected day"]') as HTMLElement;
     const items = Array.from(panel.querySelectorAll('li')).map(li => li.textContent || '');
-    expect(items[0]).toMatch(/10:00 AM - 12:00 PM.*Sample Bakery.*Cook Station/);
-    expect(items[1]).toMatch(/2:00 PM - 4:00 PM.*Reserved.*Private Event/);
-    expect(document.body.textContent).not.toContain('Other Company');
+    expect(items[0]).toMatch(/10:00 AM – 12:00 PM.*Your reservation.*Cook Station/);
+    expect(items[0]).toContain('Stove #1'); // 5 Dec 2026 (P2-113): the reserved equipment is listed for typed entries too
+    expect(items[1]).toMatch(/2:00 PM – 4:00 PM.*Other Company.*Private Event/);
+    expect(document.body.textContent).not.toContain('Reserved');
+    expect(document.querySelector('[class*="wkEntry"]')!.textContent).toMatch(/10:00 AM – 12:00 PM.*Your reservation/);
+    // client, 5 Dec 2026: no Free / Busy wording on the Calendar
+    expect(panel.querySelector('[data-testid="day-state"]')).toBeNull();
+    const box = document.querySelector(`[role="gridcell"][aria-selected="true"]`) as HTMLElement;
+    expect(box.getAttribute('aria-label')).toMatch(/, 2 reservations$/);
+  });
+  it('Month (client, 5 Dec 2026): one line per reservation in each day; no Available / Busy words', async () => {
+    await mount();
+    const sel = document.querySelector('[role="gridcell"][aria-selected="true"]') as HTMLElement; // the day it opened on (d2)
+    expect(sel.querySelectorAll('[class*="mcBars"] i').length).toBe(2);
+    expect(sel.getAttribute('aria-label')).toMatch(/, 2 reservations$/);
+    expect(document.querySelector('[class*="mcState"], [class*="mcDot"], [data-testid="day-state"]')).toBeNull();
   });
 });
 
@@ -63,7 +75,7 @@ describe('My Team FSM (Part 2 B4)', () => {
     const src = { listMyTeam: async () => team, addTeamMember: async (...a: unknown[]) => { calls.push(['add', ...a]); }, setTeamMemberFsm: async (...a: unknown[]) => { calls.push(['fsm', ...a]); }, setTeamMemberActive: async () => undefined } as never;
     await act(async () => { root.render(<TeamView source={src} />); });
     await flush();
-    expect(document.body.textContent).toContain('FSM · FSM Certificate Number C-1');
+    expect(document.body.textContent).toContain('FSM, FSM Certificate Number C-1');
     await setValue(document.querySelector('#team-name'), 'Cy');
     await click(document.querySelector('#team-fsm'));
     await click(btn('Add'));

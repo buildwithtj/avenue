@@ -2,6 +2,7 @@ import * as React from 'react';
 import { ISSUE_SLOT, MAX_PHOTOS_PER_SLOT, PHOTO_ACCEPT, validatePhotos } from '../../../avenue/checkin';
 import { FRIDGES, NO_STORAGE, STORAGE_LABEL, storageFridges, storageValue } from '../../../avenue/checklistModel';
 import { Media } from './Media';
+import { PhotoPick } from './RefUi';
 import m from './ChecklistTable.module.scss';
 
 /** A photo the member picked (a File in the browser). */
@@ -34,11 +35,8 @@ function Slot(props: { id: string; label: string; files: Photo[]; missing: boole
             <button type="button" className={m.uploadRemove} aria-label={`Remove ${f.name}`} onClick={() => props.onChange(files.filter((_, i) => i !== n))}>×</button>
           </span>
         ))}
-        <label className={`${m.uploadAdd} ${props.missing ? m.uploadMissing : ''}`} title={full ? `Up to ${MAX_PHOTOS_PER_SLOT} photos here` : undefined}>
-          <input id={props.id} className={m.sr} type="file" multiple accept={PHOTO_ACCEPT} disabled={full} aria-label={props.label} aria-invalid={props.missing}
-            onChange={e => pick(e.target.files, e.target)} />
-          {full ? `${MAX_PHOTOS_PER_SLOT} Photos Added` : files.length ? 'Add Another Photo' : 'Add Photo'}
-        </label>
+        <PhotoPick id={props.id} label={props.label} accept={PHOTO_ACCEPT} multiple photoFirst disabled={full} invalid={props.missing}
+          title={full ? `Up to ${MAX_PHOTOS_PER_SLOT} photos here` : undefined} onPick={pick} />
       </span>
       {local && <span className={m.err} role="alert">{local}</span>}
     </div>

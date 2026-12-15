@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>[PROPOSED] Staff console, Option A refined</title>
+<style>
+  :root{--teal:#0F4C5C;--teal-2:#E3EEF1;--teal-3:#F0F6F8;--gold:#C9A24D;--ink:#111827;--text:#1F2937;--sub:#5B6370;--muted:#8A93A0;--line:#E6EBEE;--line-2:#EEF1F3;--page:#F5F6F8;--ok:#1F6B2A;--ok-bg:#E1F1E3;--wait:#6B4F10;--wait-bg:#FBF1D9;--bad:#9B2C2C;--bad-bg:#F8E3E3;--font:"Segoe UI",-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--text);background:#DDE2E6;font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+  .doc{padding:36px 32px 64px;max-width:1460px;margin:0 auto}
+  .doc>h1{margin:0 0 6px;font-size:26px;line-height:34px;color:var(--ink);font-weight:600}
+  .doc>p{margin:0 0 6px;color:var(--sub);max-width:1100px}
+  .cap{font-size:13px;color:var(--sub);margin:28px 0 8px;font-weight:600}
+  .app{width:1366px;background:var(--page);border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.08)}
+  .nav{height:64px;background:var(--teal);display:flex;align-items:center;padding:0 28px;color:#fff}
+  .nav .brand{font-weight:600;font-size:17px;display:flex;align-items:center;gap:10px;width:260px}
+  .nav .brand i{width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}
+  .nav a{color:#fff;opacity:.92;font-size:15px;padding:10px 26px;border-radius:999px}
+  .nav a.on{background:rgba(255,255,255,.16);font-weight:600;opacity:1}
+  .nav .av{margin-left:auto;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:13px;font-weight:600}
+  .main{padding:24px 32px 32px}
+  .crumb{font-size:13px;color:var(--sub);margin-bottom:4px}.crumb b{color:var(--text);font-weight:600}
+  .head{display:flex;align-items:flex-end;gap:16px;padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid var(--line)}
+  .head h1{margin:0;font-size:24px;line-height:32px;color:var(--ink);font-weight:600}
+  .head p{margin:4px 0 0;color:var(--sub);max-width:720px}
+  .head .act{margin-left:auto;display:flex;gap:8px}
+  .btn{height:36px;padding:0 16px;border-radius:8px;border:1px solid #D5DCE1;background:#fff;color:var(--text);font:600 14px/34px var(--font);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}.btn.gold{background:var(--gold);border-color:var(--gold);color:#1F1F1F}.btn.danger{color:var(--bad);border-color:#EBC9C9;background:#fff}.btn.sm{height:32px;line-height:30px;padding:0 12px;font-size:13px}
+  .in{height:36px;border:1px solid #D5DCE1;border-radius:8px;background:#fff;padding:0 12px;display:flex;align-items:center;font-size:14px;color:var(--text)}
+  .in.ph{color:var(--muted)}
+  .in.sel::after{content:"";margin-left:auto;width:7px;height:7px;border-right:1.5px solid var(--sub);border-bottom:1.5px solid var(--sub);transform:rotate(45deg) translateY(-3px)}
+  .in.ta{height:72px;align-items:flex-start;padding-top:8px}
+  .lbl{font-size:13px;line-height:20px;color:var(--sub);font-weight:600;margin-bottom:4px}
+  .help{font-size:12.5px;line-height:18px;color:var(--muted);margin-top:4px}
+  .req{color:var(--bad)}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:2px 10px;border-radius:999px;line-height:20px;white-space:nowrap}
+  .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .b-teal{color:var(--teal);background:var(--teal-2)}.b-wait{color:var(--wait);background:var(--wait-bg)}.b-ok{color:var(--ok);background:var(--ok-bg)}.b-bad{color:var(--bad);background:var(--bad-bg)}.b-grey{color:var(--sub);background:#ECEFF2}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--muted)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px}
+
+  .wrap{display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start}
+  /* list column */
+  .lc .tools{padding:16px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--sub);background:#fff}
+  .chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+  .chip b{font-weight:600;opacity:.75;margin-left:4px}
+  .lhead{display:flex;justify-content:space-between;padding:10px 16px;font-size:12.5px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);background:#FAFBFC}
+  .it{padding:14px 16px;border-bottom:1px solid var(--line-2);display:grid;grid-template-columns:1fr auto;column-gap:12px;row-gap:2px}
+  .it:last-child{border-bottom:0}
+  .it .n{font-size:14.5px;font-weight:600;color:var(--ink)}
+  .it .badge{justify-self:end}
+  .it .l2{color:var(--sub);font-size:13px;grid-column:1/3}
+  .it .l3{color:var(--muted);font-size:12.5px;grid-column:1/3}
+  .it.on{background:var(--teal-3);box-shadow:inset 3px 0 0 var(--teal)}
+
+  /* record column */
+  .rh{padding:20px 24px;display:flex;align-items:flex-start;gap:16px;border-bottom:1px solid var(--line)}
+  .rh h2{margin:0;font-size:20px;line-height:28px;color:var(--ink);font-weight:600;display:flex;align-items:center;gap:10px}
+  .rh .act{margin-left:auto;display:flex;gap:8px}
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+  .facts div{padding:14px 24px;border-left:1px solid var(--line-2)}
+  .facts div:first-child{border-left:0}
+  .facts dt{font-size:12.5px;color:var(--muted);font-weight:600}
+  .facts dd{margin:2px 0 0;font-size:15px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+  .sec{display:grid;grid-template-columns:240px 1fr;gap:24px;padding:24px;border-bottom:1px solid var(--line)}
+  .sec:last-of-type{border-bottom:0}
+  .sec h3{margin:0;font-size:15px;line-height:22px;color:var(--ink);font-weight:600}
+  .sec .hint{margin:4px 0 0;font-size:13px;color:var(--sub)}
+  .g{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+  .c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.c6{grid-column:span 6}
+  .steps{border:1px solid var(--line);border-radius:10px}
+  .step{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line-2)}
+  .step:first-child{border-top:0}
+  .sw{width:40px;height:22px;border-radius:999px;background:#C8D0D6;position:relative;flex:none}.sw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+  .sw.on{background:var(--teal)}.sw.on::after{left:21px}
+  .step b{display:block;font-size:14px;font-weight:600;color:var(--ink)}.step span{font-size:13px;color:var(--sub)}
+  .step .badge{margin-left:auto}
+  .prog{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px;color:var(--sub)}
+  .prog .bar{flex:1;height:6px;border-radius:3px;background:#E8ECEF;overflow:hidden}.prog .bar i{display:block;height:100%;width:0;background:var(--teal)}
+  .foot{display:flex;gap:8px;align-items:center;padding:14px 24px;border-top:1px solid var(--line);background:#FAFBFC;border-radius:0 0 12px 12px}
+  .foot .note{margin-right:auto;font-size:13px;color:var(--sub)}
+  .kv{display:grid;grid-template-columns:140px 1fr;gap:10px 16px;font-size:14px;margin:0}
+  .kv dt{color:var(--sub)}.kv dd{margin:0;color:var(--ink)}
+  .eq{display:grid;gap:8px}
+  .eqi{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+  .eqi .th{width:48px;height:36px;border-radius:8px;background:linear-gradient(135deg,#9AA7AF,#5E6B73);flex:none}
+  .eqi b{font-weight:600;color:var(--ink);font-size:14px}.eqi span{font-size:12.5px;color:var(--sub);display:block}
+  .eqi .badge{margin-left:auto}
+  .okbox,.badbox{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:10px;font-size:13.5px;line-height:20px}
+  .okbox{background:var(--ok-bg);color:var(--ok)}.badbox{background:var(--bad-bg);color:var(--bad)}
+  .okbox i,.badbox i{font-style:normal;font-weight:700}
+  .notes{border-left:3px solid var(--gold);padding:4px 0 4px 16px;color:var(--sub);margin:16px 0 0;max-width:1100px}
+  .notes li{margin:4px 0}
+  /* phone */
+  .phones{display:flex;gap:28px;flex-wrap:wrap}
+  .scr{width:390px;height:844px;background:var(--page);border-radius:28px;overflow:hidden;box-shadow:0 2px 4px rgba(0,0,0,.06),0 12px 32px rgba(0,0,0,.12);display:flex;flex-direction:column;font-size:15px;line-height:22px}
+  .top{height:56px;background:var(--teal);color:#fff;display:flex;align-items:center;padding:0 16px;gap:10px;flex:none}
+  .top b{font-weight:600;font-size:16px}.top i{width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}.top span{margin-left:auto;font-size:14px;opacity:.9}
+  .bot{height:56px;background:var(--teal);display:flex;flex:none}.bot a{flex:1;color:#fff;opacity:.85;font-size:12.5px;display:grid;place-items:center}.bot a.on{opacity:1;font-weight:600;box-shadow:inset 0 3px 0 var(--gold)}
+  .pb{flex:1;overflow:hidden;padding:16px}
+  .pb .in{height:44px;font-size:15px}
+  .sticky{flex:none;display:flex;gap:8px;padding:12px 16px;background:#fff;border-top:1px solid var(--line)}.sticky .btn{flex:1;height:44px;font-size:15px}
+  .pfacts{display:grid;grid-template-columns:1fr 1fr;background:#fff;border:1px solid var(--line);border-radius:12px;margin:12px 0}
+  .pfacts div{padding:10px 14px;border-top:1px solid var(--line-2)}.pfacts div:nth-child(-n+2){border-top:0}.pfacts div:nth-child(even){border-left:1px solid var(--line-2)}
+  .pfacts dt{font-size:12.5px;color:var(--muted);font-weight:600}.pfacts dd{margin:0;font-weight:600;color:var(--ink)}
+  .psec{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+  .psec h3{margin:0;font-size:16px;color:var(--ink);font-weight:600}.psec .hint{margin:2px 0 12px;font-size:13px;color:var(--sub)}
+  .f{margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>[PROPOSED] Option A, refined: list and record page</h1>
+  <p>What changed from the first Option A: a filter row of status chips with counts; list rows on three aligned lines (name and status, contact, meta); a facts strip under the record title with the four things staff check first; each section laid out as a settings page (title and hint on the left, fields on a 6-column grid on the right, short fields narrow, long fields wide); Onboarding shown as steps with progress; the record's actions in its header and again at the bottom; equipment shown as rows with its status.</p>
+
+  <div class="cap">Desktop 1366: Data Admin, Applicants</div>
+  <div class="app">
+    <div class="nav"><div class="brand"><i></i>Avenue · Flavors</div><a>Dashboard</a><a>Bookings</a><a>Members</a><a>Notices</a><a>Setup</a><a class="on">More</a><div class="av">A</div></div>
+    <div class="main">
+      <div class="crumb">More / <b>Data Admin</b></div>
+      <div class="head">
+        <div><h1>Data Admin</h1><p>Look up and correct any record directly. Pick a list, choose a record, change its fields and save. Use the regular screens for day-to-day work.</p></div>
+        <div class="act"><span class="btn">Back to More</span><span class="btn gold">+ New Applicant</span></div>
+      </div>
+      <div class="wrap">
+        <div class="card lc">
+          <div class="tools">
+            <div><div class="lbl">List</div><div class="in sel">Applicants</div></div>
+            <div class="in ph">Search business, e-mail or id</div>
+            <div class="chips"><span class="chip on">All<b>2</b></span><span class="chip">Onboarding<b>2</b></span><span class="chip">Active<b>0</b></span><span class="chip">Rejected<b>0</b></span></div>
+          </div>
+          <div class="lhead"><span>Business</span><span>Stage</span></div>
+          <div class="it on"><span class="n">Flavors</span><span class="badge b-teal">Onboarding</span><span class="l2">Aman, tddadmin@poweredbyavenue.com</span><span class="l3">Emerging-10, applied through the portal</span></div>
+          <div class="it"><span class="n">Gaptest Kitchen</span><span class="badge b-teal">Onboarding</span><span class="l2">automations@poweredbyavenue.com</span><span class="l3">No plan yet</span></div>
+        </div>
+        <div class="card">
+          <div class="rh">
+            <div><h2>Flavors <span class="badge b-teal">Onboarding</span></h2><div class="mono">app-169c7f72-fd5e-4069-a497-df3d9e13c055</div></div>
+            <div class="act"><span class="btn">Cancel</span><span class="btn pri">Save Changes</span></div>
+          </div>
+          <dl class="facts" style="margin:0"><div><dt>Plan</dt><dd>Emerging-10</dd></div><div><dt>Payment</dt><dd>Bank</dd></div><div><dt>Collection Day</dt><dd>2nd of the month</dd></div><div><dt>Team Size</dt><dd>4 people</dd></div></dl>
+          <div class="sec"><div><h3>Business and Contact</h3><p class="hint">Who applied and how to reach them.</p></div>
+            <div class="g">
+              <div class="c3"><div class="lbl">Business Name <span class="req">*</span></div><div class="in">Flavors</div></div>
+              <div class="c3"><div class="lbl">Contact Name</div><div class="in">Aman</div></div>
+              <div class="c4"><div class="lbl">Sign-in E-mail <span class="req">*</span></div><div class="in">tddadmin@poweredbyavenue.com</div><div class="help">The Microsoft account the member signs in with.</div></div>
+              <div class="c2"><div class="lbl">Phone</div><div class="in">1234567890</div></div>
+              <div class="c2"><div class="lbl">Team Size</div><div class="in">4</div></div>
+            </div></div>
+          <div class="sec"><div><h3>Plan and Billing</h3><p class="hint">What the member will pay and when.</p></div>
+            <div class="g">
+              <div class="c2"><div class="lbl">Plan</div><div class="in sel">Emerging-10</div></div>
+              <div class="c2"><div class="lbl">Payment Method</div><div class="in sel">Bank</div></div>
+              <div class="c2"><div class="lbl">Collection Day</div><div class="in">2</div><div class="help">1 to 15.</div></div>
+            </div></div>
+          <div class="sec"><div><h3>Onboarding</h3><p class="hint">Where the application stands. Turn each step on when it is done.</p></div>
+            <div>
+              <div class="g" style="margin-bottom:16px"><div class="c3"><div class="lbl">Stage</div><div class="in sel">Onboarding</div></div><div class="c3"><div class="lbl">Source</div><div class="in sel">Portal</div></div></div>
+              <div class="prog"><span>0 of 3 steps done</span><span class="bar"><i></i></span></div>
+              <div class="steps">
+                <div class="step"><div class="sw"></div><div><b>Invite Sent</b><span>The site invitation e-mail has been sent.</span></div><span class="badge b-grey">To do</span></div>
+                <div class="step"><div class="sw"></div><div><b>Invite Accepted</b><span>The member accepted the invitation.</span></div><span class="badge b-grey">To do</span></div>
+                <div class="step"><div class="sw"></div><div><b>Added to Members Group</b><span>The member can open the portal.</span></div><span class="badge b-grey">To do</span></div>
+              </div>
+            </div></div>
+          <div class="sec"><div><h3>Note</h3><p class="hint">Staff only. Members never see it.</p></div><div><div class="in ta ph">Add a note</div></div></div>
+          <div class="foot"><span class="note">Facility: flavors-hyattsville</span><span class="btn danger">Delete Test Record</span><span class="btn">Cancel</span><span class="btn pri">Save Changes</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cap">Desktop 1366: Requests</div>
+  <div class="app">
+    <div class="nav"><div class="brand"><i></i>Avenue · Flavors</div><a>Dashboard</a><a class="on">Bookings</a><a>Members</a><a>Notices</a><a>Setup</a><a>More</a><div class="av">A</div></div>
+    <div class="main">
+      <div class="crumb">Reservations / <b>Requests</b></div>
+      <div class="head">
+        <div><h1>Requests</h1><p>Reservations members have asked for, oldest first. Check each one, then approve or decline it.</p></div>
+        <div class="act"><span class="btn">Approved</span><span class="btn">Schedule</span><span class="btn gold">+ Reserve for a Member</span></div>
+      </div>
+      <div class="wrap">
+        <div class="card lc">
+          <div class="tools"><div class="in ph">Search member</div><div class="chips"><span class="chip on">Waiting<b>2</b></span><span class="chip">With a conflict<b>1</b></span><span class="chip">All Requests</span></div></div>
+          <div class="lhead"><span>Member and time</span><span>Checks</span></div>
+          <div class="it on"><span class="n">Gaptest Kitchen</span><span class="badge b-ok">Clear</span><span class="l2">Wed, Dec 9, 5:30 PM – 7:30 PM</span><span class="l3">Cook Station, 2 items. Requested first</span></div>
+          <div class="it"><span class="n">Flavors</span><span class="badge b-bad">1 conflict</span><span class="l2">Thu, Dec 10, 9:00 AM – 1:00 PM</span><span class="l3">Cook Station, 1 item</span></div>
+        </div>
+        <div class="card">
+          <div class="rh">
+            <div><h2>Gaptest Kitchen <span class="badge b-wait">Waiting for Approval</span></h2><div style="color:var(--sub)">Requested first</div></div>
+            <div class="act"><span class="btn danger">Decline</span><span class="btn pri">Approve</span></div>
+          </div>
+          <dl class="facts" style="margin:0"><div><dt>Date</dt><dd>Wed, Dec 9</dd></div><div><dt>Time</dt><dd>5:30 PM – 7:30 PM</dd></div><div><dt>Length</dt><dd>2 hours</dd></div><div><dt>Type</dt><dd>Cook Station</dd></div></dl>
+          <div class="sec"><div><h3>Equipment</h3><p class="hint">What the member reserved, and whether it is free.</p></div>
+            <div class="eq"><div class="eqi"><span class="th"></span><div><b>Flat Top Gas Grill #2</b><span>Grill</span></div><span class="badge b-ok">Available</span></div><div class="eqi"><span class="th"></span><div><b>Convection Oven (Upper)</b><span>Oven</span></div><span class="badge b-ok">Available</span></div></div></div>
+          <div class="sec"><div><h3>Entry and Clean-up</h3><p class="hint">Time around the reservation, from the facility rules.</p></div>
+            <dl class="kv"><dt>Entry opens</dt><dd>5:00 PM</dd><dt>Clean-up until</dt><dd>8:00 PM</dd></dl></div>
+          <div class="sec"><div><h3>Checks</h3><p class="hint">Approve stays off until every check passes.</p></div><div class="okbox"><i>✓</i>All equipment is available at this time. No other approved reservation overlaps.</div></div>
+          <div class="sec"><div><h3>Note to the Member</h3><p class="hint">Optional. Shown with the outcome.</p></div><div class="in ta ph">Write a note</div></div>
+          <div class="foot"><span class="note">Times in your time zone</span><span class="btn danger">Decline</span><span class="btn pri">Approve</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cap">Phone 390: Data Admin record and a Request</div>
+  <div class="phones">
+    <div class="scr">
+      <div class="top"><i></i><b>Avenue · Flavors</b><span>Data Admin</span></div>
+      <div class="pb">
+        <div style="color:var(--teal);font-weight:600">‹ Applicants</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><b style="font-size:22px;line-height:28px;color:var(--ink)">Flavors</b><span class="badge b-teal" style="margin-left:auto">Onboarding</span></div>
+        <div class="mono" style="overflow-wrap:anywhere">app-169c7f72-fd5e-4069-a497-df3d9e13c055</div>
+        <dl class="pfacts"><div><dt>Plan</dt><dd>Emerging-10</dd></div><div><dt>Payment</dt><dd>Bank</dd></div><div><dt>Collection Day</dt><dd>2nd</dd></div><div><dt>Team Size</dt><dd>4 people</dd></div></dl>
+        <div class="psec"><h3>Business and Contact</h3><p class="hint">Who applied and how to reach them.</p>
+          <div class="f"><div class="lbl">Business Name *</div><div class="in">Flavors</div></div>
+          <div class="f"><div class="lbl">Sign-in E-mail *</div><div class="in">tddadmin@poweredbyavenue.com</div></div>
+          <div class="g" style="grid-template-columns:1fr 1fr;gap:12px"><div><div class="lbl">Phone</div><div class="in">1234567890</div></div><div><div class="lbl">Team Size</div><div class="in">4</div></div></div>
+        </div>
+      </div>
+      <div class="sticky"><span class="btn">Cancel</span><span class="btn pri">Save Changes</span></div>
+      <div class="bot"><a>Home</a><a>Reserve</a><a>Members</a><a>Notices</a><a>Setup</a><a class="on">More</a></div>
+    </div>
+    <div class="scr">
+      <div class="top"><i></i><b>Avenue · Flavors</b><span>Requests</span></div>
+      <div class="pb">
+        <div style="color:var(--teal);font-weight:600">‹ Waiting (2)</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><b style="font-size:22px;line-height:28px;color:var(--ink)">Gaptest Kitchen</b><span class="badge b-wait" style="margin-left:auto">Waiting</span></div>
+        <dl class="pfacts"><div><dt>Date</dt><dd>Wed, Dec 9</dd></div><div><dt>Time</dt><dd>5:30 – 7:30 PM</dd></div><div><dt>Length</dt><dd>2 hours</dd></div><div><dt>Type</dt><dd>Cook Station</dd></div></dl>
+        <div class="psec"><h3>Equipment</h3><p class="hint">What the member reserved.</p>
+          <div class="eq"><div class="eqi"><span class="th"></span><div><b>Flat Top Gas Grill #2</b><span>Grill</span></div><span class="badge b-ok">Available</span></div><div class="eqi"><span class="th"></span><div><b>Convection Oven (Upper)</b><span>Oven</span></div><span class="badge b-ok">Available</span></div></div></div>
+        <div class="okbox"><i>✓</i>All checks pass.</div>
+      </div>
+      <div class="sticky"><span class="btn danger">Decline</span><span class="btn pri">Approve</span></div>
+      <div class="bot"><a>Home</a><a class="on">Reserve</a><a>Members</a><a>Notices</a><a>Setup</a><a>More</a></div>
+    </div>
+  </div>
+
+  <ul class="notes">
+    <li>Navbar unchanged on every width. Functions, rules and data unchanged; only layout, labels (plain English of the same field), grouping and type.</li>
+    <li>Applied to every staff screen with the same parts: page head, list card with chips, record header with actions, facts strip, settings-style sections, footer actions.</li>
+  </ul>
+</div>
+</body>
+</html>

@@ -1,10 +1,12 @@
 @use 'tokens' as *;
 // Storage rates table: unit rows, portion groups, Monthly / Weekly / Daily. Hairlines, no cards; scrolls inside its own box on a phone.
 $line: #d5dbdf;
-.scroll { overflow-x: auto; max-width: 100%; }
-.table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13px; line-height: 18px; color: $text; }
-.table th { padding: 4px 8px; background: #eef2f3; border: 1px solid $line; font-size: 12px; font-weight: 700; color: $muted; text-align: center; }
+.scroll { overflow-x: auto; max-width: 100%; min-width: 0; contain: inline-size; scrollbar-width: thin; } // never wider than its card (phone, 9 Dec 2026)
+.table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13px; line-height: 20px; color: $text; }
+.table th { padding: 4px 8px; background: #eef2f3; border: 1px solid $line; font-size: 13px; font-weight: 700; color: $muted; text-align: center; }
 .table th:first-child { text-align: left; }
+// Phone (developer, 9 Dec 2026): the table scrolls sideways inside its box with the Unit column fixed on the left.
+.table thead tr:first-child th:first-child, .table tbody th { position: sticky; left: 0; z-index: 1; box-shadow: inset -1px 0 0 $line; }
 .table td { padding: 4px 8px; border: 1px solid $line; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .table tbody th { background: #fff; color: $text; font-size: 13px; font-weight: 600; white-space: normal; }
 .none { color: $muted; }

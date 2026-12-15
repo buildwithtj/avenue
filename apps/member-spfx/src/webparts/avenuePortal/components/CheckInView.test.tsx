@@ -9,7 +9,7 @@ import type { Answer } from '../../../avenue/checkin';
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const hour = 3600 * 1000;
-// Starts in 10 minutes: inside the 30-minute early window, so Check-In is open today (client 5 Dec: only a reservation that day).
+// Starts in 10 minutes: today, so Check-In is open (client 5 Dec: only a reservation that day; developer 9 Dec: any time that day).
 const booking = { requestId: 'r1', space: 'Kitchen', startUtc: new Date(Date.now() + 10 * 60000).toISOString(), endUtc: new Date(Date.now() + 3 * hour).toISOString(), status: 'Approved', cancelSent: false, cancelRequested: false, equipmentIds: [] };
 const questions = [{ id: 9, kind: 'Wellness', text: 'Well?', order: 1 }, { id: 3, kind: 'Exit', text: 'Locked?', order: 1 }, { id: 1, kind: 'Entry', text: 'Clean?', order: 1 }, { id: 2, kind: 'Entry', text: 'Healthy?', order: 2 }];
 const flush = async (): Promise<void> => { await act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); }); };
@@ -96,62 +96,102 @@ describe('CheckInView journey', () => {
     stop();
   });
 
-  it('shows only a reservation that day: a later one is never offered', async () => {
+  it('shows only a reservation that day: tomorrow\'s is never offered (later today: checklist.test.ts, todaysReservations)', async () => {
     const tomorrow = { ...booking, requestId: 't1', startUtc: new Date(Date.now() + 25 * hour).toISOString(), endUtc: new Date(Date.now() + 27 * hour).toISOString() };
     const { host, stop } = await mount([], [], tomorrow);
     expect(host.querySelectorAll('input[name="booking"]').length).toBe(0);
     expect(host.textContent).toContain('no reservation to check in to right now');
     stop();
-    const later = await mount([], [], { ...booking, requestId: 't2', startUtc: new Date(Date.now() + 2 * hour).toISOString() });
-    expect(later.host.querySelectorAll('input[name="booking"]').length).toBe(0);
-    later.stop();
   });
 
-  it('Check-In starts with the Wellness Check-In in the old order, then the Entry checklist without the 1B questions', async () => {
+  it('an ended reservation with no Check-In is not offered; with Check-In sent and no Check-Out it opens on Check-Out (developer, 9 Dec 2026)', async () => {
+    const ended = { ...booking, requestId: 'r1', startUtc: new Date(Date.now() - 3 * 60000 - 2 * hour).toISOString(), endUtc: new Date(Date.now() - 3 * 60000).toISOString() };
+    const none = await mount([], [], ended);
+    expect(none.host.querySelectorAll('input[name="booking"]').length).toBe(0);
+    none.stop();
+    const pending = await mount([wellSent, { submissionId: 's1', bookingId: 'r1', kind: 'Entry', outcome: 'Recorded.', createdUtc: new Date(Date.now() - 2 * hour).toISOString() }], [], ended);
+    expect(pending.host.querySelectorAll('input[name="booking"]').length).toBe(1);
+    expect(pending.host.querySelector('[aria-label="Check-In or Check-Out"] [aria-pressed="true"]')!.textContent).toBe('Check-Out');
+    expect(pending.host.querySelector('[data-testid="kitchen-countdown"]')).toBeNull();
+    pending.stop();
+  });
+
+  it('Show All loads every sent checklist, not the first 20 (developer, 9 Dec 2026)', async () => {
+    const many = Array.from({ length: 25 }, (_x, i) => ({ submissionId: `h${i}`, bookingId: 'old', kind: 'Entry', outcome: 'Recorded.', createdUtc: new Date(Date.now() - (i + 2) * 24 * hour).toISOString() }));
+    const { host, stop } = await mount(many);
+    const rows = (): number => host.querySelectorAll('[class*="ciSentRow"]').length;
+    expect(rows()).toBe(3);
+    const all = Array.from(host.querySelectorAll('button')).find(b => /^Show All/.test(b.textContent || '')) as HTMLButtonElement;
+    expect(all.textContent).toBe('Show All (25)');
+    await act(async () => { all.click(); });
+    expect(rows()).toBe(25);
+    stop();
+  });
+
+  const clickEl = async (el: Element | null | undefined): Promise<void> => { expect(el).toBeTruthy(); await act(async () => { (el as HTMLElement).click(); }); };
+  const answerSection = async (host: ParentNode): Promise<void> => {
+    for (const it of Array.from(host.querySelectorAll('[data-item]'))) {
+      await clickEl(it.querySelectorAll('[role="radio"]')[0]);
+      const v = it.querySelector('input[aria-label^="Reading"]') as HTMLInputElement | null;
+      if (v) { await act(async () => { (Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value') as PropertyDescriptor).set!.call(v, '-5'); v.dispatchEvent(new Event('input', { bubbles: true })); }); }
+    }
+  };
+
+  it('Check-In runs the client\'s order in one flow: team, Check-In Questions, Wellness faces, critical items, one reminder per step, sign; then it sends the Wellness and the Entry', async () => {
     const sent: Record<string, unknown>[] = [];
     const { host, stop } = await mount([], sent);
     expect(host.textContent).toContain('Welcome to Your Compliance Checklist');
-    expect(host.querySelectorAll('tr[data-item]').length).toBe(0);                    // the Entry table waits for the Wellness Check-In
+    expect(host.querySelectorAll('[data-item]').length).toBe(0);                      // the critical items wait for the earlier steps
     const titles: string[] = [];
     const title = (): void => { titles.push((host.querySelector('h4') as HTMLElement).textContent || ''); };
     await press(host, /^Check-In$/); title();
     expect(host.textContent).toContain('Select Team Members');
     expect(host.textContent).toContain('Checked-In Team');
-    expect(Array.from(host.querySelectorAll('li span')).map(x => x.textContent)).toEqual(['Ana Cook']);
+    expect(Array.from(host.querySelectorAll('[data-team-pick] input:checked')).map(x => x.parentElement!.textContent)).toEqual(['Ana Cook']);
+    expect(host.querySelector('#wl-name')).toBeNull();                                // nothing typed: the name field opens only from Add New Employee
     await press(host, /^Start Check-In Process$/); title();
-    // Check-In Questions: section 1B (items 4-10), one YES / NO column per person. The list's wellness question moves to the Wellness Check.
-    expect(host.textContent).toContain('You and all team members are wearing clean clothes and non-slip, closed-toe shoes (no open-toed shoes or Crocs).');
-    const rows = Array.from(host.querySelectorAll('tbody tr'));
-    expect(rows.map(r => r.querySelector('td')!.textContent)).toEqual(['4', '5', '6', '7', '8', '9', '10']);
-    for (const r of rows) { await act(async () => { (r.querySelector('input[type="radio"]') as HTMLInputElement).click(); }); }
+    // Check-In Questions: the client's five, in her order and words, YES / NO per person.
+    const qs = Array.from(host.querySelectorAll('tbody tr td:nth-child(2)')).map(x => x.textContent);
+    expect(qs).toEqual(['Are you wearing clean clothes?', 'Are you wearing slip-free shoes?', 'Are you wearing closed-toe shoes?', 'Please confirm that you have access to a hair net and/or beard net.', 'Please confirm that you are not wearing jewelry (a plain band ring is allowed).']);
+    for (const r of Array.from(host.querySelectorAll('tbody tr'))) { await clickEl(r.querySelectorAll('[role="radio"]')[0]); }
     await press(host, /^Next$/); title();
-    for (const r of Array.from(host.querySelectorAll('tbody tr'))) { await act(async () => { (r.querySelector('input[type="radio"]') as HTMLInputElement).click(); }); }
-    // Wellness Check: the three faces, then the list's wellness question, all answered with emoji only (4 Dec meeting).
+    // Wellness Check: the three faces, then the list's wellness question; a face is chosen with aria-pressed.
     expect(Array.from(host.querySelectorAll('tbody tr td:nth-child(2)')).map(x => x.textContent).slice(0, 3)).toEqual(['Mental Wellness', 'Emotional Wellness', 'Physical Wellness']);
-    expect(host.querySelectorAll('tbody tr').length).toBe(4);
+    for (const r of Array.from(host.querySelectorAll('tbody tr'))) { await clickEl(r.querySelector('button[aria-pressed]')); expect(r.querySelector('button[aria-pressed="true"]')).not.toBeNull(); }
     await press(host, /^Next$/); title();
-    expect(host.textContent).toContain('Rinse food and dishes only in the rinse sink, not in the 3-compartment sink.');
-    for (const c of Array.from(host.querySelectorAll('input[type="checkbox"]'))) { await act(async () => { (c as HTMLInputElement).click(); }); }
-    await press(host, /^Next$/); title();
+    // Critical items: only the document's critical Part 1 and 2 items, minus the two the Reminders cover.
+    expect(host.textContent).toContain('Section 1 of 11');
+    expect(host.textContent).toContain('0 of 30 answered');
+    for (let i = 0; i < 40 && !host.querySelector('[aria-label="Review"]'); i++) { await answerSection(host); await press(host, /^(Next|Review)$/); }
+    expect(host.textContent).toContain('30 of 30 answered');
+    await press(host, /^Continue$/); title();
+    // Reminders: one per step, each with Acknowledge; reminders 1 and 2 stand in for critical items 32 and 36.
+    const reminders = ['Wash your hands before starting your shift.', 'Change gloves frequently in accordance with food safety protocols.', 'Rinse food and dishes only in the rinse sink, not in the 3-compartment sink.', 'Soap and sanitizer are located above the 3-compartment sink.'];
+    for (const r of reminders) { expect(host.textContent).toContain(r); expect(host.textContent).not.toContain(reminders.filter(x => x !== r).join('')); await press(host, /^Acknowledge$/); }
+    title();
     expect(host.textContent).toContain('By completing this Kitchen Check-In, I acknowledge');
     await press(host, /^Complete Check-In$/);
-    expect(titles).toEqual(['Shift Check-In', 'Check-In Questions', 'Wellness Check', 'Reminders', 'Sign Here']);
-    expect(sent).toHaveLength(1);
+    expect(titles).toEqual(['Shift Check-In', 'Check-In Questions', 'Wellness Check', 'Critical Items', 'Reminders', 'Sign Here']);
+    expect(sent).toHaveLength(2);
     expect(sent[0]).toMatchObject({ kind: 'Wellness', personName: 'Ana Cook', bookingId: 'r1', session: { 'Mental Wellness': 'Good', 'Kitchen Check-In signed by': 'Ana Cook' } });
-    await press(host, /^Continue to Entry Checklist$/);
-    // The 1B questions are asked once, in the Wellness Check-In: the Entry table no longer repeats them before Send.
-    expect(host.querySelectorAll('tr[data-item]').length).toBe(60);
-    expect(host.textContent).not.toContain('DRESS CODE & PERSONAL READINESS');
-    expect(host.textContent).toContain('0 of 60 items answered');
+    expect(Object.keys(sent[0].answers as object).filter(k => Number(k) <= -9001 && Number(k) >= -9005)).toHaveLength(5);   // stable new ids
+    const entry = sent[1] as { kind: string; answers: Record<string, string> };
+    expect(entry.kind).toBe('Entry');
+    const ids = Object.keys(entry.answers).map(Number);
+    expect(ids).toHaveLength(32);                                                         // every critical item; no non-critical Part 1/2 item
+    expect(entry.answers['-32']).toBe('Yes'); expect(entry.answers['-36']).toBe('Yes');   // the acknowledged reminders answer items 32 and 36
+    expect(ids).not.toContain(-4);                                                        // a non-critical item is never sent
+    expect(host.textContent).toContain('Check-In sent');                                  // the flow ends on the sent line at once (the Entry is on the list)
+    expect(host.querySelector('[data-team-pick]')).toBeNull();
     stop();
   });
 
   it('entry already sent: Check-In Already Sent with the team, no questions', async () => {
     const { host, stop } = await mount([wellSent, { submissionId: 's1', bookingId: 'r1', kind: 'Entry', createdUtc: new Date().toISOString() }]);
     await tab(host, 'Check-In');
-    expect(host.textContent).toContain('Check-In Already Sent');
+    expect(host.textContent).toContain('Check-In sent');
     expect(host.textContent).toContain('Checked-In Team');
-    expect(host.querySelector('tr[data-item]')).toBeNull();
+    expect(host.querySelector('[data-item]')).toBeNull();
     stop();
   });
 
@@ -160,25 +200,107 @@ describe('CheckInView journey', () => {
     await tab(host, 'Check-In');
     expect(host.textContent).not.toContain('Already Sent');
     expect(host.textContent).toContain('Not recorded: booking not approved.');
-    expect(host.textContent).toContain('0 of 60 items answered');   // plain list rows are legacy: the client checklist (67 items, 1B asked in the wellness step) is shown
+    expect(host.textContent).toContain('0 of 32 answered');   // plain list rows are legacy: the client's critical Part 1 and 2 items are shown
     stop();
   });
 
-  it('Member Session Information: business name, date and check-in time pre-filled; no products; FSM and permit hidden without data', async () => {
+  it('Member Session Information: business name, date and check-in time pre-filled; no products; no FSM on file says so, permit hidden without data', async () => {
     const { host, stop } = await mount([wellSent]);
     const text = host.textContent || '';
-    ['MEMBER SESSION INFORMATION', 'Member Business Name:', 'Ana Cook', 'Date:', 'Check-In Time:'].forEach(t => expect(text).toContain(t));
-    expect(text).not.toMatch(/Products Being Prepared|FSM On Duty|FSM Cert #|Permit #/);
-    expect(host.querySelector('#sc-fsmName')).toBeNull();
+    ['Member Session Information', 'Member Business Name:', 'Ana Cook', 'Date:', 'Check-In Time:', 'FSM On Duty:', 'No FSM on file.'].forEach(t => expect(text).toContain(t));
+    expect(text).not.toMatch(/Products Being Prepared|FSM Cert #|Permit #/);
+    expect(host.querySelector('#sc-fsmName')).toBeNull();                              // nothing to choose and nothing typed
+    expect(host.querySelectorAll('[aria-label="Session information"] input, [aria-label="Session information"] textarea').length).toBe(0);
     stop();
   });
 
-  it('Check-Out is not offered before the reservation starts (here it starts in 10 minutes)', async () => {
+  // Developer, 8 Dec 2026: Check-In fields come from onboarding data (My Team, documents); typing is only for readings, notes and signatures.
+  const mountWith = async (extra: Record<string, unknown>, history: unknown[] = [wellSent], sent: unknown[] = [], b: unknown = booking): Promise<{ host: HTMLElement; stop: () => void }> => {
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    const src = { listMyRequests: async () => [b], listChecklistQuestions: async () => questions, listMyCheckIns: async () => history, submitCheckIn: async (input: unknown) => { sent.push(input); }, ...((extra.src as object) || {}) } as never;
+    await act(async () => { root.render(<CheckInView source={src} facility={{ facilityId: 'f', title: 'F', timeZone: 'America/New_York' }} userName="Ana Cook" {...(extra.props as object)} />); });
+    await flush();
+    return { host, stop: () => act(() => root.unmount()) };
+  };
+  const sessionText = (host: HTMLElement): string => (host.querySelector('[aria-label="Session information"]') as HTMLElement).textContent || '';
+
+  it('FSM On Duty: one FSM on file is filled in read-only with the Cert #; several are a drop-down that fills the Cert #; the permit is pre-filled', async () => {
+    const one = await mountWith({ props: { fsms: [{ name: 'Rita Lee', certNo: 'FSM-77' }], permitNo: 'PG-123', rosterOn: true } });
+    expect(sessionText(one.host)).toContain('FSM On Duty:Rita Lee');
+    expect(sessionText(one.host)).toContain('FSM Cert #:FSM-77');
+    expect(sessionText(one.host)).toContain('Permit #:PG-123');
+    expect(one.host.querySelector('#sc-fsmName')).toBeNull();
+    one.stop();
+    const two = await mountWith({ props: { fsms: [{ name: 'Rita Lee', certNo: 'FSM-77' }, { name: 'Bo Kim', certNo: 'FSM-88' }] } });
+    const sel = two.host.querySelector('#sc-fsmName') as HTMLSelectElement;
+    expect(Array.from(sel.options).map(o => o.textContent)).toEqual(['Choose', 'Rita Lee', 'Bo Kim']);   // only the company's FSMs, nothing invented
+    await act(async () => { sel.value = 'Bo Kim'; sel.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect(sessionText(two.host)).toContain('FSM Cert #:FSM-88');
+    two.stop();
+  });
+
+  it('FSM On Duty: empty says where to add one; a failed team read says so', async () => {
+    const none = await mountWith({ props: { fsms: [], rosterOn: true } });
+    expect(sessionText(none.host)).toContain('No FSM on file. Add one in My Team.');
+    none.stop();
+    const err = await mountWith({ props: { fsms: [], fsmError: true } });
+    expect((err.host.querySelector('[aria-label="Session information"] [role="alert"]') as HTMLElement).textContent).toBe('We could not load your team.');
+    err.stop();
+  });
+
+  it('Shift Check-In: team members are ticked from My Team plus the member; untick removes; empty and error states', async () => {
+    const team = [{ id: 1, teamMemberId: 't1', personName: 'Bo Kim', role: 'Member', active: true }, { id: 2, teamMemberId: 't2', personName: 'Old Hand', role: 'Member', active: false }];
+    const picks = (host: HTMLElement): { name: string; on: boolean }[] => Array.from(host.querySelectorAll('[data-team-pick] input')).map(x => ({ name: x.parentElement!.textContent || '', on: (x as HTMLInputElement).checked }));
+    const a = await mountWith({ props: { rosterOn: true }, src: { listMyTeam: async () => team } }, []);
+    await press(a.host, /^Check-In$/);
+    expect(picks(a.host)).toEqual([{ name: 'Ana Cook', on: false }, { name: 'Bo Kim', on: true }]);   // inactive people are not offered
+    await clickEl(Array.from(a.host.querySelectorAll('[data-team-pick] input'))[0]);
+    expect(picks(a.host).filter(p => p.on).map(p => p.name)).toEqual(['Ana Cook', 'Bo Kim']);
+    expect(Array.from(a.host.querySelectorAll('[aria-label="Checked-In Team"] li')).map(l => l.textContent)).toEqual(['Ana CookPending', 'Bo KimPending']);
+    a.stop();
+    const empty = await mountWith({ props: { rosterOn: true }, src: { listMyTeam: async () => [] } }, []);
+    await press(empty.host, /^Check-In$/);
+    expect(empty.host.textContent).toContain('No team members on file. Add them in My Team.');
+    expect(picks(empty.host)).toEqual([{ name: 'Ana Cook', on: true }]);
+    empty.stop();
+    const bad = await mountWith({ props: { rosterOn: true }, src: { listMyTeam: async () => { throw new Error('x'); } } }, []);
+    await press(bad.host, /^Check-In$/);
+    expect(bad.host.querySelector('[role="alert"]')!.textContent).toBe('We could not load your team.');
+    expect(picks(bad.host)).toEqual([{ name: 'Ana Cook', on: true }]);
+    bad.stop();
+  });
+
+  it('Check-Out is not offered before this reservation\'s Check-In is sent (developer, 9 Dec 2026)', async () => {
     const { host, stop } = await mount([]);
     await tab(host, 'Check-Out');
-    expect(host.textContent).toContain('Check-Out opens when this reservation starts');
-    expect(host.textContent).not.toContain('SECURE & LABEL ALL FOOD ITEMS');
+    expect(host.textContent).toContain('Check-Out opens once this reservation\'s Check-In is sent.');
+    expect(host.textContent).not.toContain('Secure & Label All Food Items');
     stop();
+  });
+
+  it('two reservations today: only the earliest takes Check-In; the next one opens once the first is checked out (developer, 9 Dec 2026)', async () => {
+    const second = { ...booking, requestId: 'r9', startUtc: new Date(Date.now() + 15 * 60000).toISOString(), endUtc: new Date(Date.now() + 4 * hour).toISOString() };
+    const render = async (history: unknown[]): Promise<{ host: HTMLElement; stop: () => void }> => {
+      const src = { listMyRequests: async () => [second, booking], listChecklistQuestions: async () => questions, listMyCheckIns: async () => history, submitCheckIn: async () => undefined } as never;
+      const host = document.createElement('div'); document.body.appendChild(host);
+      const root = createRoot(host);
+      await act(async () => { root.render(<CheckInView source={src} facility={{ facilityId: 'f', title: 'F', timeZone: 'America/New_York' }} userName="Ana Cook" />); });
+      await flush();
+      return { host, stop: () => act(() => root.unmount()) };
+    };
+    const radios = (host: HTMLElement): HTMLInputElement[] => Array.from(host.querySelectorAll('input[name="booking"]'));
+    const first = await render([]);
+    expect(radios(first.host).map(r => r.checked)).toEqual([true, false]);   // the earliest is pre-picked
+    expect(first.host.textContent).toContain('Open until completed');
+    await act(async () => { radios(first.host)[1].click(); });
+    expect(first.host.textContent).toContain('first: Check-In opens here once its Check-Out is sent.');
+    expect(first.host.textContent).not.toContain('Open until completed');
+    first.stop();
+    const next = await render([{ submissionId: 'a', bookingId: 'r1', kind: 'Entry', outcome: 'Recorded.' }, { submissionId: 'b', bookingId: 'r1', kind: 'Exit', outcome: 'Recorded.' }]);
+    expect(radios(next.host).map(r => r.checked)).toEqual([false, true]);
+    expect(next.host.textContent).toContain('Open until completed');
+    next.stop();
   });
 
   it('Exit uses the client checklist when the list has only a legacy row plus Sample rows (30 Nov live case)', async () => {
@@ -191,7 +313,7 @@ describe('CheckInView journey', () => {
     await act(async () => { root.render(<CheckInView source={src} facility={{ facilityId: 'f', title: 'F', timeZone: 'America/New_York' }} />); });
     await flush();
     await tab(host, 'Check-Out');
-    expect(host.textContent).toContain('SECURE & LABEL ALL FOOD ITEMS');
+    expect(host.textContent).toContain('Secure & Label All Food Items');
     expect(host.textContent).not.toContain('Kitchen Clean?');
     act(() => root.unmount());
   });
@@ -211,7 +333,7 @@ describe('CheckInView journey', () => {
   it('Check-Out already sent shows its card', async () => {
     const { host, stop } = await mount([{ submissionId: 's1', bookingId: 'r1', kind: 'Entry', outcome: 'Recorded.' }, { submissionId: 's2', bookingId: 'r1', kind: 'Exit', outcome: 'Recorded.' }]);
     await tab(host, 'Check-Out');
-    expect(host.textContent).toContain('Check-Out Already Sent');
+    expect(host.textContent).toContain('Check-Out sent');
     stop();
   });
 
@@ -232,7 +354,7 @@ describe('CheckInView journey', () => {
       const asked: string[] = [];
       const { host, stop } = await render(started, id => asked.push(id));
       expect(host.textContent).toContain('Need more time?');
-      expect(host.textContent).toContain('SECURE & LABEL ALL FOOD ITEMS');   // the checklist stays: Extend is an alternative, not a skip
+      expect(host.textContent).toContain('Secure & Label All Food Items');   // the checklist stays: Extend is an alternative, not a skip
       await act(async () => { extendBtn(host)!.click(); });
       expect(asked).toEqual(['r3']);
       stop();
@@ -257,5 +379,73 @@ describe('CheckInView journey', () => {
       expect(extendBtn(arriving.host)).toBeUndefined();
       arriving.stop();
     });
+  });
+});
+
+// Developer, 8-9 Dec 2026 (option C, Liquid level): the Check-In sent state while the reservation runs is the liquid countdown.
+describe('In the kitchen: the liquid countdown on the Check-In sent state', () => {
+  const run = async (endsInMs: number, alert: number | undefined, extra: unknown[] = []): Promise<{ host: HTMLElement; stop: () => void }> => {
+    const b = { ...booking, requestId: 'k1', startUtc: new Date(Date.now() - hour).toISOString(), endUtc: new Date(Date.now() + endsInMs).toISOString() };
+    const src = { listMyRequests: async () => [b], listChecklistQuestions: async () => [], listMyCheckIns: async () => [{ submissionId: 'w', bookingId: 'k1', kind: 'Wellness', personName: 'Ana', outcome: 'Recorded' }, { submissionId: 's', bookingId: 'k1', kind: 'Entry', outcome: 'Recorded.', createdUtc: new Date().toISOString() }, ...extra], submitCheckIn: async () => undefined } as never;
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    await act(async () => { root.render(<CheckInView source={src} facility={{ facilityId: 'f', title: 'F', timeZone: 'America/New_York', checkoutAlertMinutes: alert }} onExtend={() => undefined} />); });
+    await flush();
+    // Developer, 9 Dec 2026: while the reservation runs with the Entry sent, the screen opens on the Check-In tab's countdown (openingKind).
+    return { host, stop: () => { act(() => root.unmount()); host.remove(); } };
+  };
+  const card = (host: HTMLElement): HTMLElement => host.querySelector('[data-testid="kitchen-countdown"]') as HTMLElement;
+  const count = (text: string, word: string): number => text.split(word).length - 1;
+
+  it('renders the liquid card with the figure and the state word once, keeps the team and switches to Check-Out', async () => {
+    const { host, stop } = await run(2 * hour + 10 * 60000 - 30000, 30);
+    const c = card(host);
+    expect(c).not.toBeNull();                                               // opened on the countdown, no tab click (developer, 9 Dec 2026)
+    expect(host.querySelector('[aria-label="Check-In or Check-Out"] [aria-pressed="true"]')!.textContent).toBe('Check-In');
+    expect(c.textContent).toMatch(/(Today|Yesterday), \d/);                // the real day label, not a hard-coded "Today," (overnight: Yesterday)
+    expect(c.querySelector('[class*="srOnly"]')!.textContent).toBe('2 h 10 min');
+    expect(count(c.textContent || '', 'In the kitchen')).toBe(1);
+    expect(c.textContent).toContain('Ends in');
+    expect(c.textContent).toMatch(/Check-In sent at \d+:\d\d [AP]M/);
+    expect(c.textContent).toContain('Recorded');
+    expect(c.textContent).not.toContain('Need more time?');               // Extend only in the clean-up window
+    expect(host.textContent).toContain('Checked-In Team');
+    const co = Array.from(c.querySelectorAll('button')).find(x => x.textContent === 'Check-Out') as HTMLButtonElement;
+    await act(async () => { co.click(); }); await flush();
+    expect(card(host)).toBeNull();
+    expect(host.querySelector('[aria-label="Check-In or Check-Out"] [aria-pressed="true"]')!.textContent).toBe('Check-Out');
+    stop();
+  });
+
+  it('the clean-up window is the facility setting (checkoutAlertMinutes), not a fixed 30', async () => {
+    const a = await run(20 * 60000, 30);
+    expect(card(a.host).getAttribute('data-phase')).toBe('clean');
+    expect(count(card(a.host).textContent || '', 'Time to clean up')).toBe(1);
+    expect(card(a.host).textContent).toContain('Need more time?');
+    a.stop();
+    const b = await run(20 * 60000, 15);
+    expect(card(b.host).getAttribute('data-phase')).toBe('run');
+    expect(card(b.host).textContent).toContain('In the kitchen');
+    b.stop();
+    const c = await run(20 * 60000, undefined);                            // no setting, no clean-up window
+    expect(card(c.host).getAttribute('data-phase')).toBe('run');
+    c.stop();
+    const d = await run(4 * 60000, 30);
+    expect(card(d.host).getAttribute('data-phase')).toBe('last');
+    d.stop();
+  });
+
+  it('reduced motion renders a static level (no waves, no loop) and no card once Check-Out is sent', async () => {
+    const raf: jest.SpyInstance = jest.spyOn(window, 'requestAnimationFrame');
+    const { host, stop } = await run(hour, 30);
+    const lq = card(host).querySelector('[data-tone]') as HTMLElement;
+    expect(lq.hasAttribute('data-still')).toBe(true);
+    expect((lq.firstElementChild as HTMLElement).style.transform).toMatch(/^translate3d\(0,\s?[\d.]+%,\s?0(px)?\)$/);
+    expect(raf).not.toHaveBeenCalled();
+    raf.mockRestore();
+    stop();
+    const done = await run(hour, 30, [{ submissionId: 'x', bookingId: 'k1', kind: 'Exit', outcome: 'Recorded.' }]);
+    expect(card(done.host)).toBeNull();
+    done.stop();
   });
 });

@@ -26,43 +26,54 @@ const mount = async (el: React.ReactElement): Promise<{ host: HTMLElement; unmou
   return { host, unmount: () => { act(() => root.unmount()); host.remove(); } };
 };
 
+// One section at a time (7 Dec 2026): answer every item of the section on screen, then press Next / Review, until the Review step.
+const answerSection = async (host: ParentNode, pick: number = 0): Promise<void> => {
+  for (const it of Array.from(host.querySelectorAll('[data-item]'))) {
+    await click(it.querySelectorAll('[role="radio"]')[pick]);
+    const v = it.querySelector('input[aria-label^="Reading"]'); if (v) { await typeInto(v, '-5'); }
+  }
+};
+const walk = async (host: ParentNode): Promise<void> => {
+  for (let i = 0; i < 40 && !host.querySelector('[aria-label="Review"]'); i++) { await answerSection(host); await click(btn(host, /^(Next|Review)$/)); }
+};
+
+const toCheckOut = async (host: ParentNode): Promise<void> => { const co = Array.from(host.querySelectorAll('button, [role="radio"], [role="tab"]')).filter(e => (e.textContent || '').trim() === 'Check-Out')[0]; if (co) { await click(co); } };   // 9 Dec 2026: a running reservation with Check-In sent opens on the countdown
 const hour = 3600 * 1000;
 const booking = { requestId: 'r1', space: 'Kitchen', startUtc: new Date(Date.now() + 10 * 60000).toISOString(), endUtc: new Date(Date.now() + 3 * hour).toISOString(), status: 'Approved', cancelSent: false, cancelRequested: false, equipmentIds: [] };
 const facility = { facilityId: 'f', title: 'F', timeZone: 'America/New_York' };
 
 describe('check-in from the client document (bundled fallback)', () => {
-  it('shows the document as tables: session information, parts, sections with ✓ # Item Response Notes; a critical NO needs a note before sending', async () => {
+  it('shows Check-In one section at a time from the critical Part 1 and 2 items; a critical NO says what to do and needs a note before sending', async () => {
     const sent: { input: Record<string, unknown>; qs: unknown[] }[] = [];
-    // The Wellness Check-In (which asks 1B) is already sent for this reservation, so the Entry table shows.
+    // The Wellness Check-In is already sent for this reservation, so the Entry sections show on their own (the retry path).
     const source = { listMyRequests: async () => [booking], listChecklistQuestions: async () => [], listMyCheckIns: async () => [{ submissionId: 'w', bookingId: 'r1', kind: 'Wellness', personName: 'Ana', outcome: 'Recorded' }], submitCheckIn: async (input: Record<string, unknown>, qs: unknown[]) => { sent.push({ input, qs }); } } as never;
     const { host, unmount } = await mount(<CheckInView source={source} facility={facility} />);
-    const text = host.textContent || '';
-    ['MEMBER SESSION INFORMATION', 'Date:', 'Check-In Time:',
-      'PART 1 — FACILITY ENTRY & CONDITION CHECK', 'PART 2 — FOOD SAFETY COMPLIANCE (BEFORE FOOD PREP BEGINS)', 'PRE-SESSION WALK-THROUGH', 'Flavors 3-Step Cleaning Protocol'].forEach(t => expect(text).toContain(t));
-    expect(text).not.toMatch(/Products Being Prepared|DRESS CODE & PERSONAL READINESS/);   // 5 Dec: products removed; 1B asked in the Wellness Check-In
+    const text = (): string => host.textContent || '';
+    ['Member Session Information', 'Date:', 'Check-In Time:', 'Part 1 — Facility Entry & Condition Check', 'Dress Code & Personal Readiness'].forEach(t => expect(text()).toContain(t));
+    expect(text()).toContain('Section 1 of 11');
+    expect(text()).toContain('0 of 32 answered');
+    expect(text()).not.toMatch(/Products Being Prepared/);
     expect(host.querySelector('#sc-haccp')).toBeNull();                          // client 2 Dec: a HACCP plan is always required, not asked
-    expect(text).not.toContain('Arrived at Flavors and checked in via the Avenue app');   // item 1: left out (Avenue records it)
-    expect(Array.from(host.querySelector('table thead')!.querySelectorAll('th')).map(t => t.textContent)).toEqual(['✓Done', '#', 'Item / Question', 'Result', 'Notes']);   // 5 Dec: 1B is asked in the Wellness Check-In, so the first table is 1C (Pass/Fail/N/A)
-    expect(Array.from(host.querySelectorAll('thead th:nth-child(4)')).map(t => t.textContent)).toContain('Response');   // the yes/no sections keep Response
-    expect(Array.from(host.querySelectorAll('thead th:nth-child(4)')).map(t => t.textContent)).toContain('Temperature');   // 1D
-    expect(Array.from(host.querySelectorAll('thead th:nth-child(4)')).map(t => t.textContent)).toContain('Result');        // 1C
-    const rows = Array.from(host.querySelectorAll('tr[data-item]'));
-    expect(rows.length).toBe(60);
-    expect(rows[0].querySelector('td:nth-child(2)')!.textContent).toBe('11');     // the document's own item numbers
-    const crit = rows.find(r => (r.textContent || '').indexOf('● CRITICAL') >= 0)!;
-    await click(crit.querySelectorAll('input[type="radio"]')[1]);                // critical item: NO
-    expect(crit.querySelector('td:last-child input')!.getAttribute('aria-invalid')).toBe('true');
-    expect(host.textContent).toContain('tell Flavors staff now');
-    await click(btn(host, /^Send Check-In$/));
-    expect(sent.length).toBe(0);
-    expect(Array.from(host.querySelectorAll('[role="alert"]')).map(a => a.textContent).join(' ')).toMatch(/Answer every item/);
-    // Everything answered, header filled and a note on the critical NO: it sends, with the note and the header values.
-    for (const r of rows) { if (r !== crit) { await click(r.querySelectorAll('input[type="radio"]')[0]); } }
-    for (const r of rows) { const v = r.querySelector('td:nth-child(4) input[type="text"]'); if (v) { await typeInto(v, '38'); } }
-    expect(host.textContent).toContain('60 of 60 items answered');
-    await click(btn(host, /^Send Check-In$/));
-    expect(sent.length).toBe(0);                                                   // the critical NO still has no note
-    await typeInto(crit.querySelector('td:last-child input'), 'Found a problem');
+    const items = (): Element[] => Array.from(host.querySelectorAll('[data-item]'));
+    expect(items().map(r => r.querySelector('[class*="itemNo"]')!.textContent)).toEqual(['7', '8', '9']);    // only the critical items, the document's own numbers
+    expect(btn(host, /^Next$/)!.disabled).toBe(true);
+    expect(text()).toContain('Answer 3 more items to continue.');                // a disabled Next says why
+    const crit = items()[0];
+    await click(crit.querySelectorAll('[role="radio"]')[1]);                      // critical item: NO
+    expect(text()).toContain('Tell Flavors staff now. If a critical item cannot be corrected, do not proceed.');   // shown at once, inline
+    expect(crit.querySelector('input')!.getAttribute('aria-invalid')).toBe('true');
+    await click(items()[1].querySelectorAll('[role="radio"]')[0]); await click(items()[2].querySelectorAll('[role="radio"]')[0]);
+    expect(btn(host, /^Next$/)!.disabled).toBe(true);                             // the critical NO still has no note
+    expect(text()).toContain('Add a note to each critical item answered No.');
+    await typeInto(crit.querySelector('input'), 'Found a problem');
+    expect(btn(host, /^Next$/)!.disabled).toBe(false);
+    await click(btn(host, /^Next$/));
+    expect(text()).toContain('Section 2 of 11');
+    expect(text()).toContain('1B');                                               // the finished section is one line with a check, and reopens
+    expect(host.querySelector('[aria-label="Completed sections"]')!.textContent).toContain('3 answered, 1 No');
+    await walk(host);
+    expect(text()).toContain('32 of 32 answered');
+    expect(text()).toContain('1 item flagged, 1 critical');                       // Review lists the failure
     await click(btn(host, /^Send Check-In$/));
     await flush();
     expect(sent.length).toBe(1);
@@ -75,14 +86,19 @@ describe('check-in from the client document (bundled fallback)', () => {
     const started = { ...booking, startUtc: new Date(Date.now() - 3600000).toISOString() };   // Exit opens once the booking has started
     const source = { listMyRequests: async () => [started], listChecklistQuestions: async () => [], listMyCheckIns: async () => [{ submissionId: 's', bookingId: 'r1', kind: 'Entry', outcome: 'Recorded' }], submitCheckIn: async () => undefined } as never;
     const { host, unmount } = await mount(<CheckInView source={source} facility={facility} />);
-    expect(host.textContent).toContain('SECURE & LABEL ALL FOOD ITEMS');
-    expect(host.textContent).toContain('PART 3 — EXIT, CLEANING & FACILITY SHUTDOWN');
-    expect(host.textContent).toContain('MEMBER ATTESTATION & SESSION SIGN-OFF');
-    expect(host.querySelectorAll('tr[data-item]').length).toBe(29);             // 3G (100, 101, 101A LIGHTS) waits for "I am the last person on-site"
+    await toCheckOut(host);
+    expect(host.textContent).toContain('Secure & Label All Food Items');
+    expect(host.textContent).toContain('Part 3 — Exit, Cleaning & Facility Shutdown');
+    expect(host.textContent).toContain('0 of 29 answered');                       // 3G (100, 101, 101A LIGHTS) waits for "I am the last person on-site"
+    for (let i = 0; i < 40 && !/I am the last person on-site/.test(host.textContent || ''); i++) { await answerSection(host); await click(btn(host, /^(Next|Review)$/)); }
+    expect(host.querySelectorAll('[data-item]').length).toBe(0);
     const last = Array.from(host.querySelectorAll('label')).find(l => /I am the last person on-site/.test(l.textContent || ''))!;
     await click(last.querySelector('input'));
-    expect(host.querySelectorAll('tr[data-item]').length).toBe(32);
+    expect(host.querySelectorAll('[data-item]').length).toBe(3);
+    expect(host.textContent).toContain('of 32 answered');
     expect(host.textContent).toContain('LIGHTS- if you are the last person on-site');
+    await walk(host);
+    expect(host.textContent).toContain('Member Attestation & Session Sign-Off');   // the sign-off is on the Review step
     unmount();
   });
   it('exit (Part 2 §6.3, §2.5): Send waits for a photo on items 74 to 79 and the Overnight Storage Declaration; the photos go to the source', async () => {
@@ -90,7 +106,8 @@ describe('check-in from the client document (bundled fallback)', () => {
     const sent: unknown[][] = [];
     const source = { listMyRequests: async () => [started], listChecklistQuestions: async () => [], listMyCheckIns: async () => [{ submissionId: 's', bookingId: 'r1', kind: 'Entry', outcome: 'Recorded' }], submitCheckIn: async (...a: unknown[]) => { sent.push(a); } } as never;
     const { host, unmount } = await mount(<CheckInView source={source} facility={facility} />);
-    for (const r of Array.from(host.querySelectorAll('tr[data-item]'))) { await click(r.querySelectorAll('input[type="radio"]')[0]); const v = r.querySelector('td:nth-child(4) input[type="text"]'); if (v) { await typeInto(v, '38'); } }
+    await toCheckOut(host);
+    await walk(host);
     await typeInto(host.querySelector('#sc-signedName'), 'Ana Diaz');
     await click(Array.from(host.querySelectorAll('label')).find(l => /I attest/.test(l.textContent || ''))!.querySelector('input'));
     expect(host.textContent).toContain('Photos are required for items 74, 75, 76, 77, 78 and 79.');
@@ -126,9 +143,22 @@ describe('check-in from the client document (bundled fallback)', () => {
     expect(photos['79'][0].name).toBe('p79.png');
     unmount();
   });
+  it('exit (developer, 8 Dec 2026): the Member Signature starts as the member\'s own name and stays editable; it is sent as signedName', async () => {
+    const started = { ...booking, startUtc: new Date(Date.now() - 3600000).toISOString() };
+    const source = { listMyRequests: async () => [started], listChecklistQuestions: async () => [], listMyCheckIns: async () => [{ submissionId: 's', bookingId: 'r1', kind: 'Entry', outcome: 'Recorded' }], submitCheckIn: async () => undefined } as never;
+    const { host, unmount } = await mount(<CheckInView source={source} facility={facility} userName="Ana Cook" />);
+    await toCheckOut(host);
+    await walk(host);
+    expect((host.querySelector('#sc-signedName') as HTMLInputElement).value).toBe('Ana Cook');
+    expect((host.querySelector('#sc-fsmSignedName') as HTMLInputElement).value).toBe('');   // a second person's signature is never filled in
+    await typeInto(host.querySelector('#sc-signedName'), 'Ana M. Cook');
+    expect((host.querySelector('#sc-signedName') as HTMLInputElement).value).toBe('Ana M. Cook');
+    unmount();
+  });
   it('entry (Part 2 §6.3): an optional place to upload a picture of any issue or concern', async () => {
     const source = { listMyRequests: async () => [booking], listChecklistQuestions: async () => [], listMyCheckIns: async () => [{ submissionId: 'w', bookingId: 'r1', kind: 'Wellness', personName: 'Ana', outcome: 'Recorded' }], submitCheckIn: async () => undefined } as never;
     const { host, unmount } = await mount(<CheckInView source={source} facility={facility} />);
+    await walk(host);                                                                 // the photos sit on the Review step
     expect(host.textContent).toContain('Upload a picture of any issue or concern for Flavors management.');
     expect(host.querySelector('#ph-issue')!.getAttribute('accept')).not.toContain('pdf');
     expect(host.querySelector('[data-storage]')).toBeNull();                          // the declaration is at Check-Out only
@@ -140,20 +170,22 @@ describe('check-in from the client document (bundled fallback)', () => {
 describe('Documents page', () => {
   const day = (n: number): string => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
   const mk = (membership: unknown, submitted: unknown[] = []): never => ({ facilityId: 'f', listMyFlags: async () => [], getMyMembership: async () => membership, listRequiredDocTypes: async () => ONB_DOCS.map(d => d.type), listMyDocuments: async () => submitted, submitDocument: async (i: unknown) => { submitted.push(i); } }) as never;
-  it('lists the client documents; Section B is closed for an unknown plan and has no CIVICS item', async () => {
+  it('lists the client documents; Section B is its own card, not counted for an unknown plan, and has no CIVICS item', async () => {
     const { host, unmount } = await mount(<DocumentsView source={mk({ status: 'Active' })} timeZone="America/New_York" userEmail="m@x" />);
     const text = host.textContent || '';
-    ['Driver\'s License (Front)', 'Driver\'s License (Back)', 'Worker\'s Compensation — Exclusion Certificate OR Certificate of Compliance', 'Food Service Manager (FSM) Certificate', 'Food Service Manager (FSM) Card', 'Business Logo', 'Copy of Menu', 'Completed HACCP Intake Questionnaire', 'Section B: mobile kitchen members only (only for food trucks and trailers)'].forEach(l => expect(text).toContain(l));
+    ['Driver\'s License (Front)', 'Driver\'s License (Back)', 'Worker\'s Compensation — Exclusion Certificate OR Certificate of Compliance', 'Food Service Manager (FSM) Certificate', 'Food Service Manager (FSM) Card', 'Business Logo', 'Copy of Menu', 'Completed HACCP Intake Questionnaire', 'Section B: Mobile Kitchen Members Only (only for food trucks and trailers)'].forEach(l => expect(text).toContain(l));
     expect(text).not.toMatch(/civics/i);
-    expect((host.querySelector('details[class*="sectionB"]') as HTMLDetailsElement).open).toBe(false);
+    expect(host.querySelector('[data-testid="doc-section-B"] h2')!.textContent).toBe('Section B: Mobile Kitchen Members Only (only for food trucks and trailers)');
     expect(host.querySelectorAll('button[aria-expanded][id^="dc-"]').length).toBe(12);
-    expect(text).toContain('0 of 10 required documents current');
+    expect(text).toContain('10 to send');                                             // Section B is not counted for an unknown plan
+    expect(host.querySelector('[data-testid="doc-section-A"]')!.textContent).toContain('0 of 10 sent');
     unmount();
   });
   it('a mobile plan opens Section B and counts it; the COI row shows the minimum coverage', async () => {
     const { host, unmount } = await mount(<DocumentsView source={mk({ status: 'Active', planId: 'mk', planName: 'Mobile Kitchen 20' }, [{ submissionId: 'x', docType: 'Menu', issueDate: day(-5), expiryDate: '2099-12-31' }])} timeZone="America/New_York" userEmail="m@x" />);
-    expect((host.querySelector('details[class*="sectionB"]') as HTMLDetailsElement).open).toBe(true);
-    expect(host.textContent).toContain('0 of 12 required documents current');   // the sent menu is not verified yet: waiting, not current
+    expect(host.querySelector('[data-testid="doc-section-B"]')!.textContent).toContain('0 of 2 sent');
+    expect(host.textContent).toContain('11 to send');                            // the sent menu is not verified yet: waiting, not current
+    expect(host.textContent).toContain('0 current');
     expect(host.textContent).toContain('1 waiting');
     expect(host.textContent).toContain('$2,000,000');
     expect(host.textContent).toContain('Fire Damage Legal Liability');
@@ -201,7 +233,7 @@ describe('Events: arrival and departure checklists', () => {
     expect(Array.from(host.querySelectorAll('button')).filter(b => /Arrival checklist|Departure checklist/.test(b.textContent || '')).length).toBe(2);
     await click(btn(host, /^Departure checklist$/));
     const sheet = document.body.textContent || '';
-    expect(sheet).toContain('E Member pre-departure tasks');
+    expect(sheet).toContain('E Member Pre-Departure Tasks');
     expect(sent.length).toBe(0);
     unmount();
   });

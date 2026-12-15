@@ -74,6 +74,9 @@ export interface ISentOutcome {
  * What to tell the member about the request they just sent, from the flow's own echoed status and note.
  * `Pending` is how an overlap is referred to Flavors; the note carries the reason.
  */
+/** [PROPOSED] wording (9 Dec 2026): shown once polling stops without the flow's answer, in place of the endless loader. */
+export const NO_ANSWER_YET: string = 'Flavors has not answered yet. The result will appear in My Reservations.';
+
 export function sentOutcome(request: IMyRequest | undefined): ISentOutcome {
   if (!request || !request.status) {
     return { state: 'checking', title: 'Request sent. Avenue is checking it.', detail: 'The status updates here.', final: false };
@@ -82,7 +85,7 @@ export function sentOutcome(request: IMyRequest | undefined): ISentOutcome {
     case 'Approved':
       return { state: 'approved', title: 'Approved. Your reservation is confirmed.', detail: request.note || 'It is on the facility calendar.', final: true };
     case 'Pending':
-      return { state: 'waiting', title: 'Sent to Flavors for a decision.', detail: request.note || 'Flavors reviews every request that needs a decision. The result appears in My reservations.', final: true };
+      return { state: 'waiting', title: 'Sent to Flavors for a decision.', detail: request.note || 'Flavors reviews every request that needs a decision. The result appears in My Reservations.', final: true };
     case 'Declined':
       return { state: 'declined', title: 'This request was not accepted.', detail: request.note || 'No reason was given.', final: true };
     case 'Cancelled':
@@ -130,6 +133,23 @@ export function selectionToRequest(
   return { ...base, space: 'Kitchen', equipmentIds: sel.resolvedUnitIds };
 }
 
+/**
+ * [PROPOSED] One member, one reservation at a time (developer, 8 Dec 2026): the member's own reservation that overlaps
+ * [startUtc, endUtc) in any space and is still Pending, Approved, or not yet answered by the flow. Touching times do not overlap.
+ * Extension and cancel items are not in `requests` (listMyRequests leaves them out). The request flow refuses the same case.
+ */
+export function ownOverlap(requests: IMyRequest[], startUtc: string, endUtc: string): IMyRequest | undefined {
+  const start: number = Date.parse(startUtc);
+  const end: number = Date.parse(endUtc);
+  if (isNaN(start) || isNaN(end) || end <= start) { return undefined; }
+  return requests.filter(r => (!r.status || r.status === 'Pending' || r.status === 'Approved') &&
+    Date.parse(r.startUtc) < end && start < Date.parse(r.endUtc))[0];
+}
+/** The line shown in place of Continue / Confirm: names the reservation, its time and its status. */
+export function ownOverlapText(r: IMyRequest, when: string): string {
+  return `You already have a reservation at this time: ${r.reservationType || r.space}, ${when}, ${r.status === 'Approved' ? 'Approved' : 'Waiting'}. Pick another time.`;
+}
+
 /** Picked equipment that an approved reservation already holds at the chosen time (from validateSelection's `unavailable`). */
 export function equipmentClash(unavailable: { unitId: string; title: string }[], pickedIds: string[]): { unitId: string; title: string }[] {
   return unavailable.filter(u => pickedIds.indexOf(u.unitId) >= 0);
@@ -161,10 +181,6 @@ export function monthStart(day: string, k: number, today: string): string {
 /** Types whose form has the Add-Ons step (sec. 2.6). The Annual Food Safety Inspection skips it. */
 export const ADD_ON_KINDS: ReservationKind[] = ['cook-station', 'private-event', 'client-tasting'];
 export const hasAddOns = (kind: ReservationKind): boolean => ADD_ON_KINDS.indexOf(kind) >= 0;
-/** The step indicator (Paid Add-On mock-up): Resource, Date & Time, Add-Ons, Reservation Summary. */
-export function reservationSteps(kind: ReservationKind): string[] {
-  return hasAddOns(kind) ? ['Resource', 'Date & Time', 'Add-Ons', 'Reservation Summary'] : ['Resource', 'Date & Time', 'Reservation Summary'];
-}
 
 /** "Will you require additional storage?" (sec. 2.5), the client's options verbatim. Any Yes opens Paid Add-Ons. */
 export type StorageAnswer = 'none' | 'before' | 'after' | 'both';
@@ -215,8 +231,13 @@ export function memberAllowance(planHours: number, usedHours: number, thisHours:
     remaining: r(Math.max(0, planHours - allocated)), additional: r(Math.max(0, allocated - planHours) - Math.max(0, usedHours - planHours))
   };
 }
-/** The bar's line: "15 of 20 hours allocated · 5 hours remaining". */
-export function allowanceBarText(a: IAllowance): string { return `${a.allocated} of ${hoursText(a.allowance)} allocated · ${hoursText(a.remaining)} remaining`; }
+/**
+ * The bar's line, the same used figure as Home's Membership Hours (rounded to one decimal): "12 of 20 h used".
+ * This reservation is stated separately (`reservationAddsText`), so the two screens never disagree (9 Dec 2026).
+ */
+export function allowanceBarText(a: IAllowance): string { return `${Math.round(a.used * 10) / 10} of ${a.allowance} h used`; }
+/** "This reservation adds 2 h". */
+export function reservationAddsText(a: IAllowance): string { return `This reservation adds ${a.thisReservation} h`; }
 /** Share of the bar filled, 0..1. */
 export const allowanceFill = (a: IAllowance): number => (a.allowance > 0 ? Math.min(1, a.allocated / a.allowance) : 1);
 /** Kitchen Charge: $0 within the allowance; Additional Hours x the plan rate otherwise; undefined when the rate is unknown. */
@@ -224,10 +245,10 @@ export function kitchenChargeUsd(a: IAllowance, extraHourRate: number | undefine
   if (a.additional <= 0) { return 0; }
   return extraHourRate === undefined ? undefined : Math.round(a.additional * extraHourRate * 100) / 100;
 }
-/** "1 hour × $25.00 = $25.00 (estimate, appears on your monthly invoice)" */
+/** "1 hour × $25.00 = $25.00 (estimate)" */
 export function additionalHoursText(a: IAllowance, extraHourRate: number | undefined): string {
   const usd: number | undefined = kitchenChargeUsd(a, extraHourRate);
-  return `${hoursText(a.additional)}${usd !== undefined && extraHourRate !== undefined ? ` × ${money(extraHourRate)} = ${money(usd)}` : ''} (estimate, appears on your monthly invoice)`;
+  return `${hoursText(a.additional)}${usd !== undefined && extraHourRate !== undefined ? ` × ${money(extraHourRate)} = ${money(usd)}` : ''} (estimate)`;
 }
 /** Order Summary total: the kitchen charge (when known) plus the paid storage add-ons. */
 export const orderTotalUsd = (kitchenUsd: number | undefined, lines: IAddOnLine[]): number => (kitchenUsd || 0) + addOnsTotalUsd(lines);

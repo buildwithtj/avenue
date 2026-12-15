@@ -8,7 +8,7 @@
       PaddingRight: =0
       PaddingBottom: =0
       PaddingLeft: =0
-      Fill: =RGBA(244,245,247,1)
+      Fill: =RGBA(245,246,248,1)
       LayoutAlignItems: =LayoutAlignItems.Stretch
       LayoutJustifyContent: =LayoutJustifyContent.Start
       DropShadow: =DropShadow.None
@@ -303,7 +303,7 @@
                 Control: Label
                 Properties:
                   Text: =""
-                  Size: =11
+                  Size: =10.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(31,31,31,1)
                   FontWeight: =FontWeight.Normal
@@ -313,7 +313,7 @@
                   PaddingRight: =0
                   VerticalAlign: =VerticalAlign.Middle
                   Wrap: =false
-                  Height: =21
+                  Height: =20
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -446,7 +446,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =RGBA(15,76,92,1)
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -469,7 +469,7 @@
                 Control: Label
                 Properties:
                   Text: =""
-                  Size: =11
+                  Size: =10.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(31,31,31,1)
                   FontWeight: =FontWeight.Normal
@@ -479,7 +479,7 @@
                   PaddingRight: =0
                   VerticalAlign: =VerticalAlign.Middle
                   Wrap: =false
-                  Height: =21
+                  Height: =20
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -530,7 +530,7 @@
             PaddingRight: =If(App.Width < 600, 16, 24)
             PaddingBottom: =If(App.Width < 600, 16, 24)
             PaddingLeft: =If(App.Width < 600, 16, 24)
-            Fill: =RGBA(244,245,247,1)
+            Fill: =RGBA(245,246,248,1)
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutJustifyContent: =LayoutJustifyContent.Start
             DropShadow: =DropShadow.None
@@ -541,6 +541,208 @@
             LayoutMinHeight: =0
             AlignInContainer: =AlignInContainer.SetByContainer
           Children:
+            - zsenPh:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =If(!(App.Width < 600), LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutGap: =16
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =If(!(App.Width < 600), LayoutAlignItems.End, LayoutAlignItems.Stretch)
+                  LayoutJustifyContent: =LayoutJustifyContent.Start
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =If(!(App.Width < 600), 0 + 0 + Max(If(zsenPhT.Visible, zsenPhT.Height, 0), If(zsenPhA.Visible, zsenPhA.Height, 0)), 0 + 0 + Max(0, If(zsenPhT.Visible, zsenPhT.Height + 16, 0) + If(zsenPhA.Visible, zsenPhA.Height + 16, 0) - 16))
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - zsenPhT:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4
+                        PaddingTop: =0
+                        PaddingRight: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutJustifyContent: =LayoutJustifyContent.Start
+                        DropShadow: =DropShadow.None
+                        FillPortions: =If(!(App.Width < 600), 1, 0)
+                        Height: =0 + 0 + Max(0, If(zsenPhC.Visible, zsenPhC.Height + 4, 0) + If(zsenPhH.Visible, zsenPhH.Height + 4, 0) + If(zsenPhS.Visible, zsenPhS.Height + 4, 0) - 4)
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                      Children:
+                        - zsenPhC:
+                            Control: GroupContainer@1.3.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =4
+                              PaddingTop: =0
+                              PaddingRight: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              Fill: =RGBA(0,0,0,0)
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutJustifyContent: =LayoutJustifyContent.Start
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =0 + 0 + Max(If(zsenPhG.Visible, zsenPhG.Height, 0), If(zsenPhN.Visible, zsenPhN.Height, 0))
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                            Children:
+                              - zsenPhG:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="More /"
+                                    Size: =9.75
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(91,99,112,1)
+                                    FontWeight: =FontWeight.Normal
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    Height: =19
+                                    FillPortions: =0
+                                    Width: =49
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                                    Visible: ="More" <> "Sensors"
+                              - zsenPhN:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="Sensors"
+                                    Size: =9.75
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(31,31,31,1)
+                                    FontWeight: =FontWeight.Semibold
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    Height: =19
+                                    FillPortions: =0
+                                    Width: =63
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                        - zsenPhH:
+                            Control: Label
+                            Properties:
+                              Text: ="Sensors"
+                              Size: =18
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(15,76,92,1)
+                              FontWeight: =FontWeight.Semibold
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                        - zsenPhS:
+                            Control: Label
+                            Properties:
+                              Text: ="Temperature units by room, excursions to acknowledge, the daily log and unit settings."
+                              Size: =10.5
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(91,99,112,1)
+                              FontWeight: =FontWeight.Normal
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                  - zsenPhA:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        PaddingTop: =0
+                        PaddingRight: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutJustifyContent: =LayoutJustifyContent.End
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Width: =141
+                        Height: =0 + 0 + Max(If(senBack.Visible, senBack.Height, 0))
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                      Children:
+                        - senBack:
+                            Control: Classic/Button
+                            Properties:
+                              Text: ="Back to More"
+                              OnSelect: =Navigate(Screen12)
+                              Size: =10.5
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              DisabledFill: =RGBA(229,231,235,1)
+                              DisabledColor: =RGBA(91,99,112,1)
+                              DisabledBorderColor: =RGBA(229,231,235,1)
+                              HoverColor: =RGBA(15,76,92,1)
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Fill: =RGBA(255,255,255,1)
+                              Color: =RGBA(15,76,92,1)
+                              HoverFill: =RGBA(245,246,248,1)
+                              PressedFill: =RGBA(229,231,235,1)
+                              BorderColor: =RGBA(213,220,224,1)
+                              BorderThickness: =1
+                              FillPortions: =0
+                              Width: =141
+                              Height: =If(App.Width < 600, 44, 36)
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+            - zsenPhL:
+                Control: Label
+                Properties:
+                  Text: =""
+                  Fill: =RGBA(230,235,238,1)
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  FillPortions: =0
+                  Height: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
             - zsenInTabs:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
@@ -604,7 +806,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =If(Coalesce(varSenTab, "units") = "units", RGBA(15,76,92,1), RGBA(91,99,112,1))
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -664,7 +866,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =If(Coalesce(varSenTab, "units") = "exc", RGBA(15,76,92,1), RGBA(91,99,112,1))
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -724,7 +926,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =If(Coalesce(varSenTab, "units") = "log", RGBA(15,76,92,1), RGBA(91,99,112,1))
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -785,7 +987,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =If(Coalesce(varSenTab, "units") = "set", RGBA(15,76,92,1), RGBA(91,99,112,1))
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -805,35 +1007,6 @@
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
                               AlignInContainer: =AlignInContainer.SetByContainer
-            - senBack:
-                Control: Classic/Button
-                Properties:
-                  Text: ="Back to More"
-                  OnSelect: =Navigate(Screen12)
-                  Size: =10.5
-                  Font: =Font.'Segoe UI'
-                  FontWeight: =FontWeight.Semibold
-                  DisabledFill: =RGBA(229,231,235,1)
-                  DisabledColor: =RGBA(91,99,112,1)
-                  DisabledBorderColor: =RGBA(229,231,235,1)
-                  HoverColor: =RGBA(31,31,31,1)
-                  RadiusTopLeft: =22
-                  RadiusTopRight: =22
-                  RadiusBottomLeft: =22
-                  RadiusBottomRight: =22
-                  PaddingLeft: =0
-                  PaddingRight: =0
-                  Fill: =RGBA(201,162,77,1)
-                  Color: =RGBA(31,31,31,1)
-                  HoverFill: =RGBA(179,141,60,1)
-                  PressedFill: =RGBA(179,141,60,1)
-                  BorderThickness: =0
-                  FillPortions: =0
-                  Width: =Min(141, Parent.Width)
-                  Height: =If(App.Width < 600, 44, 40)
-                  LayoutMinWidth: =0
-                  LayoutMinHeight: =0
-                  AlignInContainer: =AlignInContainer.SetByContainer
             - senNote:
                 Control: Label
                 Properties:
@@ -847,14 +1020,14 @@
                   PaddingBottom: =0
                   PaddingLeft: =0
                   PaddingRight: =0
-                  VerticalAlign: =VerticalAlign.Middle
+                  VerticalAlign: =VerticalAlign.Top
                   Wrap: =true
-                  AutoHeight: =true
                   FillPortions: =0
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
-            - zsenR109:
+                  Height: =18 * Max(1, RoundUp(2011 / Max(1, Self.Width), 0))
+            - zsenR108:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
@@ -1207,28 +1380,34 @@
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
                               AlignInContainer: =AlignInContainer.SetByContainer
-            - zsenS117:
+            - zsenS116:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
                   LayoutDirection: =LayoutDirection.Vertical
                   LayoutGap: =12
-                  PaddingTop: =0
-                  PaddingRight: =0
-                  PaddingBottom: =0
-                  PaddingLeft: =0
-                  Fill: =RGBA(0,0,0,0)
+                  PaddingTop: =If(App.Width < 600, 16, 20)
+                  PaddingRight: =If(App.Width < 600, 16, 24)
+                  PaddingBottom: =If(App.Width < 600, 16, 20)
+                  PaddingLeft: =If(App.Width < 600, 16, 24)
+                  Fill: =RGBA(255,255,255,1)
                   LayoutAlignItems: =LayoutAlignItems.Stretch
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =0 + 0 + Max(0, If(zsenCR116.Visible, zsenCR116.Height + 12, 0) - 12)
+                  Height: =0 + 0 + Max(0, If(zsenCR115.Visible, zsenCR115.Height + 12, 0) - 12)
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
                   Visible: =Coalesce(varSenTab, "units") = "units"
+                  BorderColor: =RGBA(230,235,238,1)
+                  BorderThickness: =1
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
                 Children:
-                  - zsenCR116:
+                  - zsenCR115:
                       Control: GroupContainer@1.3.0
                       Variant: AutoLayout
                       Properties:
@@ -1243,12 +1422,12 @@
                         LayoutJustifyContent: =LayoutJustifyContent.Start
                         DropShadow: =DropShadow.None
                         FillPortions: =0
-                        Height: =If(App.Width >= 900, 0 + 0 + Max(If(zsenC114.Visible, zsenC114.Height, 0), If(zsenC115.Visible, zsenC115.Height, 0)), 0 + 0 + Max(0, If(zsenC114.Visible, zsenC114.Height + 24, 0) + If(zsenC115.Visible, zsenC115.Height + 24, 0) - 24))
+                        Height: =If(App.Width >= 900, 0 + 0 + Max(If(zsenC113.Visible, zsenC113.Height, 0), If(zsenC114.Visible, zsenC114.Height, 0)), 0 + 0 + Max(0, If(zsenC113.Visible, zsenC113.Height + 24, 0) + If(zsenC114.Visible, zsenC114.Height + 24, 0) - 24))
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
                       Children:
-                        - zsenC114:
+                        - zsenC113:
                             Control: GroupContainer@1.3.0
                             Variant: AutoLayout
                             Properties:
@@ -1263,7 +1442,7 @@
                               LayoutJustifyContent: =LayoutJustifyContent.Start
                               DropShadow: =DropShadow.None
                               FillPortions: =If(App.Width >= 900, 1, 0)
-                              Height: =0 + 0 + Max(0, If(senEmpty.Visible, senEmpty.Height + 12, 0) + If(zsenR110.Visible, zsenR110.Height + 12, 0) + If(senGalA.Visible, senGalA.Height + 12, 0) + If(senGalB.Visible, senGalB.Height + 12, 0) + If(zsenR111.Visible, zsenR111.Height + 12, 0) - 12)
+                              Height: =0 + 0 + Max(0, If(senEmpty.Visible, senEmpty.Height + 12, 0) + If(zsenR109.Visible, zsenR109.Height + 12, 0) + If(senGalA.Visible, senGalA.Height + 12, 0) + If(senGalB.Visible, senGalB.Height + 12, 0) + If(zsenR110.Visible, zsenR110.Height + 12, 0) - 12)
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
                               AlignInContainer: =If(App.Width >= 900, AlignInContainer.Start, AlignInContainer.Stretch)
@@ -1281,15 +1460,15 @@
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
-                                    VerticalAlign: =VerticalAlign.Middle
+                                    VerticalAlign: =VerticalAlign.Top
                                     Wrap: =true
-                                    AutoHeight: =true
                                     FillPortions: =0
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
                                     Visible: =(Coalesce(varSenTab, "units") = "units") && CountRows(AvenueSensors) = 0
-                              - zsenR110:
+                                    Height: =18 * Max(1, RoundUp(1090 / Max(1, Self.Width), 0))
+                              - zsenR109:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -1313,7 +1492,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="Sink Room"
-                                          Size: =12
+                                          Size: =11.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -1333,7 +1512,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="Storage Room"
-                                          Size: =12
+                                          Size: =11.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -1359,7 +1538,7 @@
                                     BorderThickness: =0
                                     TemplatePadding: =0
                                     ShowScrollbar: =false
-                                    TemplateFill: =If(ThisItem.IsSelected, RGBA(238,245,247,1), RGBA(0,0,0,0))
+                                    TemplateFill: =If(ThisItem.IsSelected, RGBA(240,246,248,1), RGBA(0,0,0,0))
                                     Height: =CountRows(Self.AllItems) * (112)
                                     OnSelect: =Set(varSenUnit, ThisItem.SensorId)
                                     FillPortions: =0
@@ -1374,8 +1553,8 @@
                                           X: =12
                                           Y: =8
                                           Width: =Parent.TemplateWidth - 24 - 110
-                                          Height: =21
-                                          Size: =11
+                                          Height: =20
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,Min(1, Max(0, (tm_sensors.Value - ThisItem.Idx * 50) / 200)))
                                           Wrap: =true
@@ -1438,7 +1617,7 @@
                                           DisabledColor: =Switch(Switch(ThisItem.St, "Normal", "ok", "Out of range", "bad", "mute"), "ok", RGBA(31,107,42,1), "bad", RGBA(155,44,44,1), "wait", RGBA(107,79,16,1), "mute", RGBA(91,99,112,1), "gold", RGBA(31,31,31,1))
                                           Color: =Switch(Switch(ThisItem.St, "Normal", "ok", "Out of range", "bad", "mute"), "ok", RGBA(31,107,42,1), "bad", RGBA(155,44,44,1), "wait", RGBA(107,79,16,1), "mute", RGBA(91,99,112,1), "gold", RGBA(31,31,31,1))
                                           BorderThickness: =0
-                                          Size: =9
+                                          Size: =9.5
                                           FontWeight: =FontWeight.Semibold
                                           RadiusTopLeft: =12
                                           RadiusTopRight: =12
@@ -1447,7 +1626,7 @@
                                           Font: =Font.'Segoe UI'
                                           PaddingLeft: =0
                                           PaddingRight: =0
-                                          Width: =111
+                                          Width: =116
                                           Height: =24
                                           X: =Parent.TemplateWidth - 12 - Self.Width
                                           Y: =48
@@ -1529,7 +1708,7 @@
                                     BorderThickness: =0
                                     TemplatePadding: =0
                                     ShowScrollbar: =false
-                                    TemplateFill: =If(ThisItem.IsSelected, RGBA(238,245,247,1), RGBA(0,0,0,0))
+                                    TemplateFill: =If(ThisItem.IsSelected, RGBA(240,246,248,1), RGBA(0,0,0,0))
                                     Height: =CountRows(Self.AllItems) * (112)
                                     OnSelect: =Set(varSenUnit, ThisItem.SensorId)
                                     FillPortions: =0
@@ -1544,8 +1723,8 @@
                                           X: =12
                                           Y: =8
                                           Width: =Parent.TemplateWidth - 24 - 110
-                                          Height: =21
-                                          Size: =11
+                                          Height: =20
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,Min(1, Max(0, (tm_sensors.Value - ThisItem.Idx * 50) / 200)))
                                           Wrap: =true
@@ -1608,7 +1787,7 @@
                                           DisabledColor: =Switch(Switch(ThisItem.St, "Normal", "ok", "Out of range", "bad", "mute"), "ok", RGBA(31,107,42,1), "bad", RGBA(155,44,44,1), "wait", RGBA(107,79,16,1), "mute", RGBA(91,99,112,1), "gold", RGBA(31,31,31,1))
                                           Color: =Switch(Switch(ThisItem.St, "Normal", "ok", "Out of range", "bad", "mute"), "ok", RGBA(31,107,42,1), "bad", RGBA(155,44,44,1), "wait", RGBA(107,79,16,1), "mute", RGBA(91,99,112,1), "gold", RGBA(31,31,31,1))
                                           BorderThickness: =0
-                                          Size: =9
+                                          Size: =9.5
                                           FontWeight: =FontWeight.Semibold
                                           RadiusTopLeft: =12
                                           RadiusTopRight: =12
@@ -1617,7 +1796,7 @@
                                           Font: =Font.'Segoe UI'
                                           PaddingLeft: =0
                                           PaddingRight: =0
-                                          Width: =111
+                                          Width: =116
                                           Height: =24
                                           X: =Parent.TemplateWidth - 12 - Self.Width
                                           Y: =48
@@ -1689,7 +1868,7 @@
                                           Width: =Parent.TemplateWidth
                                           Height: =1
                                           Fill: =RGBA(230,235,238,1)
-                              - zsenR111:
+                              - zsenR110:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -1749,7 +1928,7 @@
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
                                           Visible: =CountRows(senGalB.AllItems) = 0 && (Coalesce(varSenTab, "units") = "units")
-                        - zsenC115:
+                        - zsenC114:
                             Control: GroupContainer@1.3.0
                             Variant: AutoLayout
                             Properties:
@@ -1764,7 +1943,7 @@
                               LayoutJustifyContent: =LayoutJustifyContent.Start
                               DropShadow: =DropShadow.None
                               FillPortions: =If(App.Width >= 900, 1, 0)
-                              Height: =0 + 0 + Max(0, If(senSel.Visible, senSel.Height + 12, 0) + If(senDetail.Visible, senDetail.Height + 12, 0) + If(zsenR112.Visible, zsenR112.Height + 12, 0) + If(senHrGal.Visible, senHrGal.Height + 12, 0) + If(senHrGalEmpty.Visible, senHrGalEmpty.Height + 12, 0) + If(zsenH113.Visible, zsenH113.Height + 12, 0) + If(senUxGal.Visible, senUxGal.Height + 12, 0) + If(senUxGalEmpty.Visible, senUxGalEmpty.Height + 12, 0) - 12)
+                              Height: =0 + 0 + Max(0, If(senSel.Visible, senSel.Height + 12, 0) + If(senDetail.Visible, senDetail.Height + 12, 0) + If(zsenR111.Visible, zsenR111.Height + 12, 0) + If(senHrGal.Visible, senHrGal.Height + 12, 0) + If(senHrGalEmpty.Visible, senHrGalEmpty.Height + 12, 0) + If(zsenH112.Visible, zsenH112.Height + 12, 0) + If(senUxGal.Visible, senUxGal.Height + 12, 0) + If(senUxGalEmpty.Visible, senUxGalEmpty.Height + 12, 0) - 12)
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
                               AlignInContainer: =If(App.Width >= 900, AlignInContainer.Start, AlignInContainer.Stretch)
@@ -1773,7 +1952,7 @@
                                   Control: Label
                                   Properties:
                                     Text: =If(IsBlank(varSenUnit), "Select a unit", Coalesce(LookUp(AvenueSensors, SensorId = varSenUnit).UnitName, varSenUnit))
-                                    Size: =12
+                                    Size: =11.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     FontWeight: =FontWeight.Semibold
@@ -1810,7 +1989,7 @@
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
                                     Visible: =Coalesce(varSenTab, "units") = "units"
-                              - zsenR112:
+                              - zsenR111:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -1940,7 +2119,7 @@
                                     BorderThickness: =0
                                     TemplatePadding: =0
                                     ShowScrollbar: =false
-                                    TemplateFill: =If(ThisItem.IsSelected, RGBA(238,245,247,1), RGBA(0,0,0,0))
+                                    TemplateFill: =If(ThisItem.IsSelected, RGBA(240,246,248,1), RGBA(0,0,0,0))
                                     Height: =CountRows(Self.AllItems) * (32)
                                     FillPortions: =0
                                     LayoutMinWidth: =0
@@ -2073,7 +2252,7 @@
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
                                     Visible: =CountRows(senHrGal.AllItems) = 0 && (Coalesce(varSenTab, "units") = "units")
-                              - zsenH113:
+                              - zsenH112:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -2097,7 +2276,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="Open Excursions for This Unit"
-                                          Size: =12
+                                          Size: =11.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -2118,13 +2297,13 @@
                                   Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
                                   Properties:
                                     Items: =Filter(AvenueTempExcursions, SensorId = varSenUnit, State.Value = "Open")
-                                    TemplateSize: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 100, 66)
+                                    TemplateSize: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 98, 66)
                                     Fill: =RGBA(0,0,0,0)
                                     BorderThickness: =0
                                     TemplatePadding: =0
                                     ShowScrollbar: =false
-                                    TemplateFill: =If(ThisItem.IsSelected, RGBA(238,245,247,1), RGBA(0,0,0,0))
-                                    Height: =CountRows(Self.AllItems) * (If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 100, 66))
+                                    TemplateFill: =If(ThisItem.IsSelected, RGBA(240,246,248,1), RGBA(0,0,0,0))
+                                    Height: =CountRows(Self.AllItems) * (If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 98, 66))
                                     FillPortions: =0
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
@@ -2139,8 +2318,8 @@
                                           X: =8
                                           Y: =4
                                           Width: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), Parent.TemplateWidth - 20, Parent.TemplateWidth - 20)
-                                          Height: =21
-                                          Size: =11
+                                          Height: =20
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           Wrap: =true
@@ -2201,28 +2380,34 @@
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
                                     Visible: =CountRows(senUxGal.AllItems) = 0 && (Coalesce(varSenTab, "units") = "units")
-            - zsenS121:
+            - zsenS120:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
                   LayoutDirection: =LayoutDirection.Vertical
                   LayoutGap: =12
-                  PaddingTop: =0
-                  PaddingRight: =0
-                  PaddingBottom: =0
-                  PaddingLeft: =0
-                  Fill: =RGBA(0,0,0,0)
+                  PaddingTop: =If(App.Width < 600, 16, 20)
+                  PaddingRight: =If(App.Width < 600, 16, 24)
+                  PaddingBottom: =If(App.Width < 600, 16, 20)
+                  PaddingLeft: =If(App.Width < 600, 16, 24)
+                  Fill: =RGBA(255,255,255,1)
                   LayoutAlignItems: =LayoutAlignItems.Stretch
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =0 + 0 + Max(0, If(zsenCR120.Visible, zsenCR120.Height + 12, 0) - 12)
+                  Height: =0 + 0 + Max(0, If(zsenCR119.Visible, zsenCR119.Height + 12, 0) - 12)
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
                   Visible: =Coalesce(varSenTab, "units") = "exc"
+                  BorderColor: =RGBA(230,235,238,1)
+                  BorderThickness: =1
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
                 Children:
-                  - zsenCR120:
+                  - zsenCR119:
                       Control: GroupContainer@1.3.0
                       Variant: AutoLayout
                       Properties:
@@ -2237,12 +2422,12 @@
                         LayoutJustifyContent: =LayoutJustifyContent.Start
                         DropShadow: =DropShadow.None
                         FillPortions: =0
-                        Height: =If(App.Width >= 900, 0 + 0 + Max(If(zsenC118.Visible, zsenC118.Height, 0), If(zsenC119.Visible, zsenC119.Height, 0)), 0 + 0 + Max(0, If(zsenC118.Visible, zsenC118.Height + 24, 0) + If(zsenC119.Visible, zsenC119.Height + 24, 0) - 24))
+                        Height: =If(App.Width >= 900, 0 + 0 + Max(If(zsenC117.Visible, zsenC117.Height, 0), If(zsenC118.Visible, zsenC118.Height, 0)), 0 + 0 + Max(0, If(zsenC117.Visible, zsenC117.Height + 24, 0) + If(zsenC118.Visible, zsenC118.Height + 24, 0) - 24))
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
                       Children:
-                        - zsenC118:
+                        - zsenC117:
                             Control: GroupContainer@1.3.0
                             Variant: AutoLayout
                             Properties:
@@ -2266,7 +2451,7 @@
                                   Control: Label
                                   Properties:
                                     Text: ="Temperature Excursions (Open First, Then Newest)"
-                                    Size: =12
+                                    Size: =11.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     FontWeight: =FontWeight.Semibold
@@ -2287,13 +2472,13 @@
                                   Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
                                   Properties:
                                     Items: =SortByColumns(AddColumns(AvenueTempExcursions, Rank, If(State.Value = "Open", 0, 1)), "Rank", SortOrder.Ascending, "StartedAt", SortOrder.Descending)
-                                    TemplateSize: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 132, 82)
+                                    TemplateSize: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 130, 82)
                                     Fill: =RGBA(0,0,0,0)
                                     BorderThickness: =0
                                     TemplatePadding: =0
                                     ShowScrollbar: =false
-                                    TemplateFill: =If(ThisItem.IsSelected, RGBA(238,245,247,1), RGBA(0,0,0,0))
-                                    Height: =CountRows(Self.AllItems) * (If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 132, 82))
+                                    TemplateFill: =If(ThisItem.IsSelected, RGBA(240,246,248,1), RGBA(0,0,0,0))
+                                    Height: =CountRows(Self.AllItems) * (If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 130, 82))
                                     FillPortions: =0
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
@@ -2307,8 +2492,8 @@
                                           X: =8
                                           Y: =4
                                           Width: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), Parent.TemplateWidth - 20, Parent.TemplateWidth - 156)
-                                          Height: =21
-                                          Size: =11
+                                          Height: =20
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           Wrap: =true
@@ -2351,7 +2536,7 @@
                                           DisabledColor: =Switch(ThisItem.State.Value, "Open", RGBA(155,44,44,1), "Acknowledged", RGBA(23,114,58,1), RGBA(91,99,112,1))
                                           Color: =Switch(ThisItem.State.Value, "Open", RGBA(155,44,44,1), "Acknowledged", RGBA(23,114,58,1), RGBA(91,99,112,1))
                                           BorderThickness: =0
-                                          Size: =9
+                                          Size: =9.5
                                           FontWeight: =FontWeight.Semibold
                                           RadiusTopLeft: =12
                                           RadiusTopRight: =12
@@ -2360,7 +2545,7 @@
                                           Font: =Font.'Segoe UI'
                                           PaddingLeft: =0
                                           PaddingRight: =0
-                                          Width: =68
+                                          Width: =70
                                           Height: =24
                                           X: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 12, Parent.TemplateWidth - 140)
                                           Y: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), Max(senExTitle.Y + senExTitle.Height, senExMeta.Y + senExMeta.Height) + 8, 18)
@@ -2393,7 +2578,7 @@
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
                                     Visible: =CountRows(senExGal.AllItems) = 0 && (Coalesce(varSenTab, "units") = "exc")
-                        - zsenC119:
+                        - zsenC118:
                             Control: GroupContainer@1.3.0
                             Variant: AutoLayout
                             Properties:
@@ -2417,7 +2602,7 @@
                                   Control: Label
                                   Properties:
                                     Text: =If(IsBlank(senExGal.Selected), "Select an excursion", Coalesce(LookUp(AvenueSensors, SensorId = senExGal.Selected.SensorId).UnitName, senExGal.Selected.SensorId))
-                                    Size: =12
+                                    Size: =11.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     FontWeight: =FontWeight.Semibold
@@ -2438,7 +2623,7 @@
                                   Properties:
                                     Text: |-
                                       =Substitute(Substitute(If(IsBlank(senExGal.Selected), "Choose one from the list to record what was done.", "Started " & With({tLocal: senExGal.Selected.StartedAt}, If(IsBlank(tLocal), "", Text(tLocal, "ddd d mmm, h:mm AM/PM"))) & " · peak " & Text(senExGal.Selected.PeakF, "0.0") & "°F" & Char(10) & If(senExGal.Selected.State.Value = "Acknowledged", "Acknowledged by " & senExGal.Selected.AcknowledgedBy & Char(10) & "Action: " & senExGal.Selected.CorrectiveAction, "Not acknowledged yet")), " AM", Char(160) & "AM"), " PM", Char(160) & "PM")
-                                    Size: =11
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     FontWeight: =FontWeight.Normal
@@ -2462,9 +2647,9 @@
                                     PressedFill: =RGBA(255,255,255,1)
                                     Default: =""
                                     Mode: =TextMode.MultiLine
-                                    Size: =11
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
-                                    BorderColor: =RGBA(213,220,224,1)
+                                    BorderColor: =RGBA(213,220,225,1)
                                     BorderThickness: =1
                                     Color: =RGBA(31,31,31,1)
                                     Fill: =RGBA(255,255,255,1)
@@ -2495,10 +2680,10 @@
                                     DisabledColor: =RGBA(91,99,112,1)
                                     DisabledBorderColor: =RGBA(229,231,235,1)
                                     HoverColor: =RGBA(31,31,31,1)
-                                    RadiusTopLeft: =22
-                                    RadiusTopRight: =22
-                                    RadiusBottomLeft: =22
-                                    RadiusBottomRight: =22
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
                                     PaddingLeft: =0
                                     PaddingRight: =0
                                     Fill: =RGBA(201,162,77,1)
@@ -2508,10 +2693,10 @@
                                     BorderThickness: =0
                                     FillPortions: =0
                                     Width: =Min(133, Parent.Width)
-                                    Height: =If(App.Width < 600, 44, 40)
+                                    Height: =If(App.Width < 600, 44, 36)
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
-                                    AlignInContainer: =AlignInContainer.SetByContainer
+                                    AlignInContainer: =AlignInContainer.Start
                                     Visible: =Coalesce(varSenTab, "units") = "exc"
                                     DisplayMode: =If(!IsBlank(senExGal.Selected) && senExGal.Selected.State.Value <> "Acknowledged" && !IsBlank(Trim(senAckNote.Text)), DisplayMode.Edit, DisplayMode.Disabled)
                               - senAckHelp:
@@ -2534,32 +2719,38 @@
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
                                     Visible: =Coalesce(varSenTab, "units") = "exc"
-            - zsenS123:
+            - zsenS122:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
                   LayoutDirection: =LayoutDirection.Vertical
                   LayoutGap: =12
-                  PaddingTop: =0
-                  PaddingRight: =0
-                  PaddingBottom: =0
-                  PaddingLeft: =0
-                  Fill: =RGBA(0,0,0,0)
+                  PaddingTop: =If(App.Width < 600, 16, 20)
+                  PaddingRight: =If(App.Width < 600, 16, 24)
+                  PaddingBottom: =If(App.Width < 600, 16, 20)
+                  PaddingLeft: =If(App.Width < 600, 16, 24)
+                  Fill: =RGBA(255,255,255,1)
                   LayoutAlignItems: =LayoutAlignItems.Stretch
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =0 + 0 + Max(0, If(senLogHead.Visible, senLogHead.Height + 12, 0) + If(senLogDate.Visible, senLogDate.Height + 12, 0) + If(zsenR122.Visible, zsenR122.Height + 12, 0) + If(senLogGal.Visible, senLogGal.Height + 12, 0) + If(senLogGalEmpty.Visible, senLogGalEmpty.Height + 12, 0) + If(senLogHelp.Visible, senLogHelp.Height + 12, 0) - 12)
+                  Height: =0 + 0 + Max(0, If(senLogHead.Visible, senLogHead.Height + 12, 0) + If(senLogDate.Visible, senLogDate.Height + 12, 0) + If(zsenR121.Visible, zsenR121.Height + 12, 0) + If(senLogGal.Visible, senLogGal.Height + 12, 0) + If(senLogGalEmpty.Visible, senLogGalEmpty.Height + 12, 0) + If(senLogHelp.Visible, senLogHelp.Height + 12, 0) - 12)
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
                   Visible: =Coalesce(varSenTab, "units") = "log"
+                  BorderColor: =RGBA(230,235,238,1)
+                  BorderThickness: =1
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
                 Children:
                   - senLogHead:
                       Control: Label
                       Properties:
                         Text: ="Daily Log (This Device's Time Zone)"
-                        Size: =12
+                        Size: =11.5
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(31,31,31,1)
                         FontWeight: =FontWeight.Semibold
@@ -2579,25 +2770,25 @@
                       Control: Classic/DatePicker
                       Properties:
                         Font: =Font.'Segoe UI'
-                        Size: =11
+                        Size: =10.5
                         BorderColor: =RGBA(213,220,224,1)
                         BorderThickness: =1
                         FocusedBorderColor: =RGBA(15,76,92,1)
                         FocusedBorderThickness: =2
                         Color: =RGBA(31,31,31,1)
                         Fill: =RGBA(255,255,255,1)
-                        IconBackground: =RGBA(244,245,247,1)
+                        IconBackground: =RGBA(245,246,248,1)
                         IconFill: =RGBA(15,76,92,1)
                         PaddingLeft: =12
                         DefaultDate: |-
                           =With({tLocal: Today()}, tLocal)
                         FillPortions: =0
-                        Height: =If(App.Width < 600, 44, 40)
+                        Height: =If(App.Width < 600, 44, 36)
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
                         Visible: =Coalesce(varSenTab, "units") = "log"
-                  - zsenR122:
+                  - zsenR121:
                       Control: GroupContainer@1.3.0
                       Variant: AutoLayout
                       Properties:
@@ -2748,7 +2939,7 @@
                         BorderThickness: =0
                         TemplatePadding: =0
                         ShowScrollbar: =false
-                        TemplateFill: =If(ThisItem.IsSelected, RGBA(238,245,247,1), RGBA(0,0,0,0))
+                        TemplateFill: =If(ThisItem.IsSelected, RGBA(240,246,248,1), RGBA(0,0,0,0))
                         Height: =CountRows(Self.AllItems) * (32)
                         FillPortions: =0
                         LayoutMinWidth: =0
@@ -2763,8 +2954,8 @@
                               X: =Round(Parent.TemplateWidth * 0.0091, 0)
                               Y: =4
                               Width: =Round(Parent.TemplateWidth * 0.3409, 0) - 4
-                              Height: =21
-                              Size: =11
+                              Height: =20
+                              Size: =10.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(31,31,31,1)
                               Wrap: =false
@@ -2912,36 +3103,42 @@
                         PaddingBottom: =0
                         PaddingLeft: =0
                         PaddingRight: =0
-                        VerticalAlign: =VerticalAlign.Middle
+                        VerticalAlign: =VerticalAlign.Top
                         Wrap: =true
-                        AutoHeight: =true
                         FillPortions: =0
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
                         Visible: =Coalesce(varSenTab, "units") = "log"
-            - zsenS128:
+                        Height: =18 * Max(1, RoundUp(1715 / Max(1, Self.Width), 0))
+            - zsenS127:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
                   LayoutDirection: =LayoutDirection.Vertical
                   LayoutGap: =12
-                  PaddingTop: =0
-                  PaddingRight: =0
-                  PaddingBottom: =0
-                  PaddingLeft: =0
-                  Fill: =RGBA(0,0,0,0)
+                  PaddingTop: =If(App.Width < 600, 16, 20)
+                  PaddingRight: =If(App.Width < 600, 16, 24)
+                  PaddingBottom: =If(App.Width < 600, 16, 20)
+                  PaddingLeft: =If(App.Width < 600, 16, 24)
+                  Fill: =RGBA(255,255,255,1)
                   LayoutAlignItems: =LayoutAlignItems.Stretch
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =0 + 0 + Max(0, If(zsenCR127.Visible, zsenCR127.Height + 12, 0) - 12)
+                  Height: =0 + 0 + Max(0, If(zsenCR126.Visible, zsenCR126.Height + 12, 0) - 12)
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
                   Visible: =(Coalesce(varSenTab, "units") = "set") && Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"]
+                  BorderColor: =RGBA(230,235,238,1)
+                  BorderThickness: =1
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
                 Children:
-                  - zsenCR127:
+                  - zsenCR126:
                       Control: GroupContainer@1.3.0
                       Variant: AutoLayout
                       Properties:
@@ -2956,12 +3153,12 @@
                         LayoutJustifyContent: =LayoutJustifyContent.Start
                         DropShadow: =DropShadow.None
                         FillPortions: =0
-                        Height: =If(App.Width >= 900, 0 + 0 + Max(If(zsenC125.Visible, zsenC125.Height, 0), If(zsenC126.Visible, zsenC126.Height, 0)), 0 + 0 + Max(0, If(zsenC125.Visible, zsenC125.Height + 24, 0) + If(zsenC126.Visible, zsenC126.Height + 24, 0) - 24))
+                        Height: =If(App.Width >= 900, 0 + 0 + Max(If(zsenC124.Visible, zsenC124.Height, 0), If(zsenC125.Visible, zsenC125.Height, 0)), 0 + 0 + Max(0, If(zsenC124.Visible, zsenC124.Height + 24, 0) + If(zsenC125.Visible, zsenC125.Height + 24, 0) - 24))
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
                       Children:
-                        - zsenC125:
+                        - zsenC124:
                             Control: GroupContainer@1.3.0
                             Variant: AutoLayout
                             Properties:
@@ -2985,7 +3182,7 @@
                                   Control: Label
                                   Properties:
                                     Text: ="Units (Owner)"
-                                    Size: =12
+                                    Size: =11.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     FontWeight: =FontWeight.Semibold
@@ -3006,13 +3203,13 @@
                                   Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
                                   Properties:
                                     Items: =SortByColumns(Filter(AvenueSensors, FacilityId = "flavors-hyattsville"), "UnitName", SortOrder.Ascending)
-                                    TemplateSize: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 100, 74)
+                                    TemplateSize: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 98, 74)
                                     Fill: =RGBA(0,0,0,0)
                                     BorderThickness: =0
                                     TemplatePadding: =0
                                     ShowScrollbar: =false
-                                    TemplateFill: =If(ThisItem.IsSelected, RGBA(238,245,247,1), RGBA(0,0,0,0))
-                                    Height: =CountRows(Self.AllItems) * (If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 100, 74))
+                                    TemplateFill: =If(ThisItem.IsSelected, RGBA(240,246,248,1), RGBA(0,0,0,0))
+                                    Height: =CountRows(Self.AllItems) * (If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 98, 74))
                                     FillPortions: =0
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
@@ -3026,8 +3223,8 @@
                                           X: =8
                                           Y: =4
                                           Width: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), Parent.TemplateWidth - 20, Parent.TemplateWidth - 20)
-                                          Height: =21
-                                          Size: =11
+                                          Height: =20
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           Wrap: =true
@@ -3088,7 +3285,7 @@
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
                                     Visible: =CountRows(senSetGal.AllItems) = 0 && ((Coalesce(varSenTab, "units") = "set") && Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"])
-                        - zsenC126:
+                        - zsenC125:
                             Control: GroupContainer@1.3.0
                             Variant: AutoLayout
                             Properties:
@@ -3103,7 +3300,7 @@
                               LayoutJustifyContent: =LayoutJustifyContent.Start
                               DropShadow: =DropShadow.None
                               FillPortions: =If(App.Width >= 900, 1, 0)
-                              Height: =0 + 0 + Max(0, If(senSetSel.Visible, senSetSel.Height + 12, 0) + If(senSetNameW.Visible, senSetNameW.Height + 12, 0) + If(zsenR124.Visible, zsenR124.Height + 12, 0) + If(senSetActive.Visible, senSetActive.Height + 12, 0) + If(senSetSave.Visible, senSetSave.Height + 12, 0) + If(senSetHelp.Visible, senSetHelp.Height + 12, 0) + If(senSetNote.Visible, senSetNote.Height + 12, 0) - 12)
+                              Height: =0 + 0 + Max(0, If(senSetSel.Visible, senSetSel.Height + 12, 0) + If(senSetNameW.Visible, senSetNameW.Height + 12, 0) + If(zsenR123.Visible, zsenR123.Height + 12, 0) + If(senSetActive.Visible, senSetActive.Height + 12, 0) + If(senSetSave.Visible, senSetSave.Height + 12, 0) + If(senSetHelp.Visible, senSetHelp.Height + 12, 0) + If(senSetNote.Visible, senSetNote.Height + 12, 0) - 12)
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
                               AlignInContainer: =If(App.Width >= 900, AlignInContainer.Start, AlignInContainer.Stretch)
@@ -3112,7 +3309,7 @@
                                   Control: Label
                                   Properties:
                                     Text: =If(IsBlank(senSetGal.Selected), "Select a unit to edit", "Edit " & senSetGal.Selected.UnitName)
-                                    Size: =12
+                                    Size: =11.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     FontWeight: =FontWeight.Semibold
@@ -3177,9 +3374,9 @@
                                           PressedFill: =RGBA(255,255,255,1)
                                           Default: =senSetGal.Selected.UnitName
                                           Mode: =TextMode.SingleLine
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
-                                          BorderColor: =RGBA(213,220,224,1)
+                                          BorderColor: =RGBA(213,220,225,1)
                                           BorderThickness: =1
                                           Color: =RGBA(31,31,31,1)
                                           Fill: =RGBA(255,255,255,1)
@@ -3192,12 +3389,12 @@
                                           RadiusBottomRight: =8
                                           PaddingLeft: =12
                                           FillPortions: =0
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
                                           Visible: =(Coalesce(varSenTab, "units") = "set") && Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"]
-                              - zsenR124:
+                              - zsenR123:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -3267,9 +3464,9 @@
                                                 PressedFill: =RGBA(255,255,255,1)
                                                 Default: =Text(senSetGal.Selected.MinF)
                                                 Mode: =TextMode.SingleLine
-                                                Size: =11
+                                                Size: =10.5
                                                 Font: =Font.'Segoe UI'
-                                                BorderColor: =RGBA(213,220,224,1)
+                                                BorderColor: =RGBA(213,220,225,1)
                                                 BorderThickness: =1
                                                 Color: =RGBA(31,31,31,1)
                                                 Fill: =RGBA(255,255,255,1)
@@ -3282,7 +3479,7 @@
                                                 RadiusBottomRight: =8
                                                 PaddingLeft: =12
                                                 FillPortions: =0
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -3337,9 +3534,9 @@
                                                 PressedFill: =RGBA(255,255,255,1)
                                                 Default: =Text(senSetGal.Selected.MaxF)
                                                 Mode: =TextMode.SingleLine
-                                                Size: =11
+                                                Size: =10.5
                                                 Font: =Font.'Segoe UI'
-                                                BorderColor: =RGBA(213,220,224,1)
+                                                BorderColor: =RGBA(213,220,225,1)
                                                 BorderThickness: =1
                                                 Color: =RGBA(31,31,31,1)
                                                 Fill: =RGBA(255,255,255,1)
@@ -3352,7 +3549,7 @@
                                                 RadiusBottomRight: =8
                                                 PaddingLeft: =12
                                                 FillPortions: =0
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -3374,7 +3571,7 @@
                                     Default: =senSetGal.Selected.Active
                                     TrueText: ="Active"
                                     FalseText: ="Inactive"
-                                    Size: =11
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     DisplayMode: =DisplayMode.Edit
                                     FillPortions: =0
@@ -3397,10 +3594,10 @@
                                     DisabledColor: =RGBA(91,99,112,1)
                                     DisabledBorderColor: =RGBA(229,231,235,1)
                                     HoverColor: =RGBA(31,31,31,1)
-                                    RadiusTopLeft: =22
-                                    RadiusTopRight: =22
-                                    RadiusBottomLeft: =22
-                                    RadiusBottomRight: =22
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
                                     PaddingLeft: =0
                                     PaddingRight: =0
                                     Fill: =RGBA(201,162,77,1)
@@ -3410,10 +3607,10 @@
                                     BorderThickness: =0
                                     FillPortions: =0
                                     Width: =Min(116, Parent.Width)
-                                    Height: =If(App.Width < 600, 44, 40)
+                                    Height: =If(App.Width < 600, 44, 36)
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
-                                    AlignInContainer: =AlignInContainer.SetByContainer
+                                    AlignInContainer: =AlignInContainer.Start
                                     Visible: =(Coalesce(varSenTab, "units") = "set") && Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"]
                                     DisplayMode: =If(!IsBlank(senSetGal.Selected) && !IsBlank(Trim(senSetName.Text)) && IsNumeric(senSetMin.Text) && IsNumeric(senSetMax.Text) && Value(senSetMin.Text) < Value(senSetMax.Text), DisplayMode.Edit, DisplayMode.Disabled)
                               - senSetHelp:
@@ -3449,14 +3646,14 @@
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
-                                    VerticalAlign: =VerticalAlign.Middle
+                                    VerticalAlign: =VerticalAlign.Top
                                     Wrap: =true
-                                    AutoHeight: =true
                                     FillPortions: =0
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
                                     Visible: =(Coalesce(varSenTab, "units") = "set") && Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"]
+                                    Height: =18 * Max(1, RoundUp(1138 / Max(1, Self.Width), 0))
       - zsenBotLine:
           Control: Label
           Properties:

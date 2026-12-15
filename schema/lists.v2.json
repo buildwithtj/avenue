@@ -1026,6 +1026,10 @@
           "type": "Boolean"
         },
         {
+          "name": "CriticalFail",
+          "type": "Boolean"
+        },
+        {
           "name": "SubmittedAt",
           "type": "DateTime"
         },
@@ -1377,6 +1381,84 @@
         {
           "name": "PublishAt",
           "type": "DateTime"
+        }
+      ]
+    },
+    {
+      "title": "AvenueFacilityPrivate",
+      "access": "private",
+      "description": "[PROPOSED 8 Dec 2026, not on the live site] Staff-only facility settings that members must not read (AvenueFacilities is catalog: members Read, and SharePoint has no column-level security). One row per facility. TrashRoomCode: single line, staff-only, filled in by Flavors staff; the value is never written in source, docs, chat or flows. Read by the Check-in submission flow as automations@ (Get_facility_private) for the Trash Room Access e-mail (8 Dec 2026 meeting, Q-P14).",
+      "fields": [
+        {
+          "name": "FacilityId",
+          "type": "Text",
+          "indexed": true,
+          "unique": true,
+          "required": true
+        },
+        {
+          "name": "TrashRoomCode",
+          "type": "Text"
+        }
+      ]
+    },
+    {
+      "title": "AvenueStaffMessages",
+      "access": "private",
+      "description": "[PROPOSED 8 Dec 2026, not on the live site] Staff-written e-mails to members (staff console Notices > Send E-mail). Staff only, like AvenueNoticeDrafts. Title = the heading (built-in Title column). Saving State = Send starts the flow 'Avenue - Staff message e-mail' (flows/expressions.md), which sets Sent first, then writes RecipientCount, SentAt and Outcome, or Failed. Message is plain text of at most 4000 characters (the staff app and the flow enforce it; a Note column has no length limit). Needs the client's OK against COM-02 before the flow is switched on.",
+      "fields": [
+        {
+          "name": "FacilityId",
+          "type": "Text",
+          "indexed": true
+        },
+        {
+          "name": "Heading",
+          "type": "Text",
+          "maxLength": 120
+        },
+        {
+          "name": "Message",
+          "type": "Note"
+        },
+        {
+          "name": "Audience",
+          "type": "Choice",
+          "choices": [
+            "All active members",
+            "One member business",
+            "One member"
+          ]
+        },
+        {
+          "name": "TargetBusiness",
+          "type": "Text"
+        },
+        {
+          "name": "TargetMemberId",
+          "type": "Text"
+        },
+        {
+          "name": "State",
+          "type": "Choice",
+          "choices": [
+            "Draft",
+            "Send",
+            "Sent",
+            "Failed"
+          ]
+        },
+        {
+          "name": "RecipientCount",
+          "type": "Number"
+        },
+        {
+          "name": "SentAt",
+          "type": "DateTime"
+        },
+        {
+          "name": "Outcome",
+          "type": "Text"
         }
       ]
     },
@@ -1733,7 +1815,9 @@
             "PaymentPortal",
             "AccountLink",
             "EventInvoice",
-            "CancelSubscription"
+            "CancelSubscription",
+            "ConnectStatus",
+            "ResetMemberStripe"
           ]
         },
         {
@@ -2993,6 +3077,10 @@
         },
         {
           "name": "AllPassed",
+          "type": "Boolean"
+        },
+        {
+          "name": "CriticalFail",
           "type": "Boolean"
         },
         {

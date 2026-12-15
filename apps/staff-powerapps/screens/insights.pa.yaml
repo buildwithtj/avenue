@@ -8,7 +8,7 @@
       PaddingRight: =0
       PaddingBottom: =0
       PaddingLeft: =0
-      Fill: =RGBA(244,245,247,1)
+      Fill: =RGBA(245,246,248,1)
       LayoutAlignItems: =LayoutAlignItems.Stretch
       LayoutJustifyContent: =LayoutJustifyContent.Start
       DropShadow: =DropShadow.None
@@ -303,7 +303,7 @@
                 Control: Label
                 Properties:
                   Text: =""
-                  Size: =11
+                  Size: =10.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(31,31,31,1)
                   FontWeight: =FontWeight.Normal
@@ -313,7 +313,7 @@
                   PaddingRight: =0
                   VerticalAlign: =VerticalAlign.Middle
                   Wrap: =false
-                  Height: =21
+                  Height: =20
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -446,7 +446,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =RGBA(91,99,112,1)
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -526,7 +526,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =RGBA(15,76,92,1)
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -549,7 +549,7 @@
                 Control: Label
                 Properties:
                   Text: =""
-                  Size: =11
+                  Size: =10.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(31,31,31,1)
                   FontWeight: =FontWeight.Normal
@@ -559,7 +559,7 @@
                   PaddingRight: =0
                   VerticalAlign: =VerticalAlign.Middle
                   Wrap: =false
-                  Height: =21
+                  Height: =20
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -610,7 +610,7 @@
             PaddingRight: =If(App.Width < 600, 16, 24)
             PaddingBottom: =If(App.Width < 600, 16, 24)
             PaddingLeft: =If(App.Width < 600, 16, 24)
-            Fill: =RGBA(244,245,247,1)
+            Fill: =RGBA(245,246,248,1)
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutJustifyContent: =LayoutJustifyContent.Start
             DropShadow: =DropShadow.None
@@ -621,6 +621,158 @@
             LayoutMinHeight: =0
             AlignInContainer: =AlignInContainer.SetByContainer
           Children:
+            - zixPh:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =If(!(App.Width < 600), LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutGap: =16
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =If(!(App.Width < 600), LayoutAlignItems.End, LayoutAlignItems.Stretch)
+                  LayoutJustifyContent: =LayoutJustifyContent.Start
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =If(!(App.Width < 600), 0 + 0 + Max(If(zixPhT.Visible, zixPhT.Height, 0)), 0 + 0 + Max(0, If(zixPhT.Visible, zixPhT.Height + 16, 0) - 16))
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - zixPhT:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4
+                        PaddingTop: =0
+                        PaddingRight: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutJustifyContent: =LayoutJustifyContent.Start
+                        DropShadow: =DropShadow.None
+                        FillPortions: =If(!(App.Width < 600), 1, 0)
+                        Height: =0 + 0 + Max(0, If(zixPhC.Visible, zixPhC.Height + 4, 0) + If(zixPhH.Visible, zixPhH.Height + 4, 0) + If(zixPhS.Visible, zixPhS.Height + 4, 0) - 4)
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                      Children:
+                        - zixPhC:
+                            Control: GroupContainer@1.3.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =4
+                              PaddingTop: =0
+                              PaddingRight: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              Fill: =RGBA(0,0,0,0)
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutJustifyContent: =LayoutJustifyContent.Start
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =0 + 0 + Max(If(zixPhG.Visible, zixPhG.Height, 0), If(zixPhN.Visible, zixPhN.Height, 0))
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                            Children:
+                              - zixPhG:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="Dashboard /"
+                                    Size: =9.75
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(91,99,112,1)
+                                    FontWeight: =FontWeight.Normal
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    Height: =19
+                                    FillPortions: =0
+                                    Width: =85
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                                    Visible: ="Dashboard" <> "Insights"
+                              - zixPhN:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="Insights"
+                                    Size: =9.75
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(31,31,31,1)
+                                    FontWeight: =FontWeight.Semibold
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    Height: =19
+                                    FillPortions: =0
+                                    Width: =71
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                        - zixPhH:
+                            Control: Label
+                            Properties:
+                              Text: ="Insights"
+                              Size: =18
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(15,76,92,1)
+                              FontWeight: =FontWeight.Semibold
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                        - zixPhS:
+                            Control: Label
+                            Properties:
+                              Text: |-
+                                ="Figures for the facility month: reservations, hours, members and equipment use."
+                              Size: =10.5
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(91,99,112,1)
+                              FontWeight: =FontWeight.Normal
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+            - zixPhL:
+                Control: Label
+                Properties:
+                  Text: =""
+                  Fill: =RGBA(230,235,238,1)
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  FillPortions: =0
+                  Height: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
             - ixKp:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
@@ -1690,7 +1842,7 @@
                             Control: Label
                             Properties:
                               Text: ="Approved Reservations, Next 7 Days"
-                              Size: =12
+                              Size: =11.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(31,31,31,1)
                               FontWeight: =FontWeight.Semibold
@@ -1742,8 +1894,8 @@
                                     X: =12
                                     Y: =12
                                     Width: =Round((Parent.TemplateWidth - 24) * If(App.Width < 600, 0.42, 0.38), 0)
-                                    Height: =21
-                                    Size: =11
+                                    Height: =20
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     Wrap: =true
@@ -1778,8 +1930,8 @@
                                     X: =Parent.TemplateWidth - 12 - 72
                                     Y: =12
                                     Width: =72
-                                    Height: =21
-                                    Size: =11
+                                    Height: =20
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     Wrap: =false
@@ -1864,7 +2016,7 @@
                             Control: Label
                             Properties:
                               Text: ="Requests by Status"
-                              Size: =12
+                              Size: =11.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(31,31,31,1)
                               FontWeight: =FontWeight.Semibold
@@ -1916,8 +2068,8 @@
                                     X: =12
                                     Y: =12
                                     Width: =Round((Parent.TemplateWidth - 24) * If(App.Width < 600, 0.42, 0.38), 0)
-                                    Height: =21
-                                    Size: =11
+                                    Height: =20
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     Wrap: =true
@@ -1952,8 +2104,8 @@
                                     X: =Parent.TemplateWidth - 12 - 72
                                     Y: =12
                                     Width: =72
-                                    Height: =21
-                                    Size: =11
+                                    Height: =20
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     Wrap: =false
@@ -2058,7 +2210,7 @@
                             Control: Label
                             Properties:
                               Text: ="Active Members by Plan"
-                              Size: =12
+                              Size: =11.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(31,31,31,1)
                               FontWeight: =FontWeight.Semibold
@@ -2110,8 +2262,8 @@
                                     X: =12
                                     Y: =12
                                     Width: =Round((Parent.TemplateWidth - 24) * If(App.Width < 600, 0.42, 0.38), 0)
-                                    Height: =21
-                                    Size: =11
+                                    Height: =20
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     Wrap: =true
@@ -2146,8 +2298,8 @@
                                     X: =Parent.TemplateWidth - 12 - 72
                                     Y: =12
                                     Width: =72
-                                    Height: =21
-                                    Size: =11
+                                    Height: =20
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     Wrap: =false
@@ -2232,7 +2384,7 @@
                             Control: Label
                             Properties:
                               Text: ="Reserved Hours by Equipment, Last 30 Days"
-                              Size: =12
+                              Size: =11.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(31,31,31,1)
                               FontWeight: =FontWeight.Semibold
@@ -2284,8 +2436,8 @@
                                     X: =12
                                     Y: =12
                                     Width: =Round((Parent.TemplateWidth - 24) * If(App.Width < 600, 0.42, 0.38), 0)
-                                    Height: =21
-                                    Size: =11
+                                    Height: =20
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     Wrap: =true
@@ -2320,8 +2472,8 @@
                                     X: =Parent.TemplateWidth - 12 - 72
                                     Y: =12
                                     Width: =72
-                                    Height: =21
-                                    Size: =11
+                                    Height: =20
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     Wrap: =false

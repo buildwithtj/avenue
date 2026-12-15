@@ -1,3 +1,4 @@
+import { formatCents } from './billing';
 // Paid storage rates: the client's sheet "Avenue Phase 1 - Information Needed from B Street & Flavors", tab "Spaces", rows 40-51
 // (yellow = latest figures, e-mail of 5 Dec 2026, Part 2 sec. 2.6). They replace the 3 Dec onboarding rates in storage.ts.
 // All rows are add-ons per reservation, not booked with membership hours. Prices are whole dollars here (the sheet has no cents).
@@ -45,4 +46,4 @@ export const usdFor = (x: IStorageRate, p: RentalPeriod): number => x.usd[p];
 /** Subtotal in dollars for a quantity of one rate over one rental period. */
 export const subtotalUsd = (x: IStorageRate, p: RentalPeriod, quantity: number): number => x.usd[p] * Math.max(0, Math.floor(quantity));
 /** "$1,085.00" */
-export const money = (usd: number): string => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(usd);
+export const money = (usd: number): string => formatCents(Math.round(usd * 100)); // the one money format (8 Dec 2026)

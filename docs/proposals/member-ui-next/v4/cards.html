@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Card Design Options</title>
+<meta name="claude:search" content="A design proposal comparing four card styles for a member portal home dashboard and documents page. Each option shows a desktop bento grid and a phone column with the same cards, a spec table of corner radii, shadows and surfaces, and how section headers stand out. Light theme, Fraunces and Manrope type, kitchen photos.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Manrope:wght@400..700&display=swap" rel="stylesheet">
+<style>
+/* Proposal only [PROPOSED]. Wording and data from the approved v3 mocks (home-desktop.html, documents.html). Nothing in the app changes. */
+:root {
+  --ink: #0f4c5c; --ink-2: #0b3a47; --gold: #c9a24d; --on-gold: #14262e;
+  --text: #14262e; --muted: #5b6370; --hair: #e6ebee; --page: #f4f5f7; --card: #ffffff; --tint: #eaeef0;
+  --ok: #1b6b45; --warn: #8a5a00; --bad: #b3261e; --onink-warn: #f2c66d; --onink-mut: rgba(255,255,255,.74);
+  --board: #dfe4e6; --shc: 15 40 48;
+  --display: Fraunces, Georgia, serif; --body: Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --ease: cubic-bezier(.2,0,0,1); --enter: cubic-bezier(.05,.7,.1,1);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--board); color: var(--text); font: 400 16px/24px var(--body); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; } ul { list-style: none; padding: 0; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+code { font-size: 13px; background: var(--tint); padding: 1px 6px; border-radius: 4px; }
+a { color: inherit; }
+
+/* ---------------- report chrome ---------------- */
+@media (max-width: 700px) { .top { position: static !important; } }
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--board) 92%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--muted) 18%, transparent); }
+@supports (backdrop-filter: blur(1px)) { @media (prefers-reduced-transparency: no-preference) { .top { background: color-mix(in srgb, var(--board) 72%, transparent); backdrop-filter: blur(16px) saturate(1.4); } } }
+.top-in { max-width: 1520px; margin: 0 auto; padding: 8px 24px; display: flex; gap: 8px 20px; align-items: center; flex-wrap: wrap; }
+.top-in b { font: 500 17px/24px var(--display); margin-right: auto; }
+.top-in nav { display: flex; gap: 4px 16px; flex-wrap: wrap; font: 600 14px/24px var(--body); }
+.top-in nav a { text-decoration: none; color: var(--muted); }
+.top-in nav a:hover { color: var(--text); }
+.wrap { max-width: 1520px; margin: 0 auto; padding: 40px 24px 64px; }
+.brief { margin: 0 0 32px; padding: 24px 28px; border-radius: 20px; background: var(--card); box-shadow: 0 0 0 1px rgb(var(--shc) / .06), 0 12px 32px -16px rgb(var(--shc) / .2); max-width: 1080px; }
+.brief figcaption { font: 600 13px/20px var(--body); color: var(--muted); }
+.brief blockquote { margin: 8px 0 12px; font: 400 22px/32px var(--display); color: var(--text); }
+.brief p { font-size: 15px; line-height: 23px; color: var(--muted); }
+.intro h1 { font: 500 40px/48px var(--display); letter-spacing: -.01em; margin-bottom: 12px; }
+.intro p, .opt-head p, .notes li, .research li { font-size: 15px; line-height: 23px; max-width: 108ch; }
+.intro p + p { margin-top: 8px; }
+.research { margin-top: 32px; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.research div { background: color-mix(in srgb, var(--page) 70%, transparent); border-radius: 16px; padding: 20px; }
+.research h2 { font: 600 15px/22px var(--body); margin-bottom: 6px; }
+.research ul { list-style: disc; padding-left: 18px; } .research li { font-size: 14px; line-height: 21px; color: var(--muted); }
+.research li b { color: var(--text); font-weight: 600; }
+
+.opt { margin-top: 80px; scroll-margin-top: 72px; }
+.opt-head { display: grid; gap: 8px; margin-bottom: 20px; }
+.opt-head .kicker { font: 600 13px/20px var(--body); color: var(--muted); }
+.opt-head h2 { font: 500 34px/42px var(--display); letter-spacing: -.01em; }
+.levels { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); margin: 8px 0 24px; }
+.levels div { font-size: 14px; line-height: 21px; color: var(--muted); border-left: 2px solid var(--lvc, var(--hair)); padding-left: 12px; }
+.levels b { display: block; color: var(--text); font-weight: 600; }
+.levels div:nth-child(1) { --lvc: var(--ink); } .levels div:nth-child(2) { --lvc: #9fb3b9; } .levels div:nth-child(3) { --lvc: color-mix(in srgb, var(--muted) 30%, transparent); }
+
+.stage { display: grid; gap: 24px; align-items: start; }
+@media (min-width: 1380px) { .stage { grid-template-columns: minmax(0, 1fr) 390px; } }
+.cap { font: 600 13px/20px var(--body); color: var(--muted); margin: 0 0 8px 4px; }
+.frame { border-radius: 24px; overflow: hidden; box-shadow: 0 1px 2px rgb(var(--shc) / .08), 0 12px 40px -12px rgb(var(--shc) / .25); }
+.phone-wrap { width: min(390px, 100%); justify-self: center; }
+.phone { border-radius: 44px; height: 844px; overflow: hidden; box-shadow: 0 0 0 8px #0b1114, 0 24px 60px -20px rgb(0 0 0 / .45); margin: 8px; }
+.phone .scr { height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.phone .scr::-webkit-scrollbar { display: none; }
+
+.spec { width: 100%; border-collapse: collapse; margin-top: 28px; font-size: 14px; line-height: 21px; }
+.spec caption { text-align: left; font: 600 15px/22px var(--body); margin-bottom: 8px; }
+.spec th, .spec td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-top: 1px solid color-mix(in srgb, var(--muted) 22%, transparent); }
+.spec th { width: 150px; font-weight: 600; }
+.spec td { color: var(--muted); }
+.spec code { color: var(--text); }
+.tbl { overflow-x: auto; }
+.notes { margin-top: 16px; } .notes h3 { font: 600 15px/22px var(--body); margin-bottom: 4px; }
+.notes ul { list-style: disc; padding-left: 18px; } .notes li { color: var(--muted); font-size: 14px; line-height: 21px; }
+
+.cmp { margin-top: 96px; scroll-margin-top: 72px; }
+.cmp h2, .src h2 { font: 500 34px/42px var(--display); margin-bottom: 16px; }
+.cmp table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14px; line-height: 21px; }
+.cmp th, .cmp td { text-align: left; vertical-align: top; padding: 12px 14px 12px 0; border-top: 1px solid color-mix(in srgb, var(--muted) 22%, transparent); }
+.cmp thead th { font: 500 18px/26px var(--display); border-top: 0; }
+.cmp tbody th { font-weight: 600; width: 140px; }
+.cmp td { color: var(--muted); }
+.src { margin-top: 72px; scroll-margin-top: 72px; }
+.src ol { padding-left: 20px; font-size: 14px; line-height: 22px; color: var(--muted); }
+.src li { margin-bottom: 4px; overflow-wrap: anywhere; }
+.src li b { color: var(--text); font-weight: 600; }
+
+/* =====================================================================
+   PORTAL PREVIEW: shared markup, styled per system through variables
+   ===================================================================== */
+.scr { container-type: inline-size; background: var(--page); color: var(--text); }
+.pg { padding: 24px; display: grid; gap: 24px; }
+@container (max-width: 600px) { .pg { padding: 16px 16px 32px; gap: 20px; } }
+.grid { display: grid; gap: var(--gap, 24px); grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 860px) {
+  .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .s12 { grid-column: span 12; } .s8 { grid-column: span 8; } .s4 { grid-column: span 4; }
+  .blk { grid-row: span 2; grid-template-rows: subgrid; } /* headers in one row share a baseline, cards start level */
+  .pair { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) !important; }
+  .facts { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+}
+.blk { display: grid; gap: 14px; grid-template-rows: auto 1fr; min-width: 0; }
+
+.hd { align-self: end; display: flex; align-items: baseline; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap; min-width: 0; }
+.bt { font: 500 24px/32px var(--display); letter-spacing: -.005em; overflow-wrap: anywhere; }
+.att { font: 600 13px/20px var(--body); white-space: nowrap; }
+.grid { --gap: 40px 24px; }
+@container (max-width: 600px) { .bt { font-size: 20px; line-height: 28px; } .grid { --gap: 32px; } }
+.sec-label { font: 600 13px/20px var(--body); color: var(--muted); margin-top: 16px; }
+
+/* surfaces (variables are set per system) */
+.card { position: relative; isolation: isolate; min-width: 0; padding: var(--pad, 24px); border-radius: var(--r2); background: var(--l2-bg); box-shadow: var(--l2-sh); color: var(--text); }
+@container (max-width: 600px) { .card { padding: var(--pad-ph, 16px); } }
+.card.ink { border-radius: var(--r1); background: var(--l1-bg); box-shadow: var(--l1-sh); color: #fff; }
+.card.tint { border-radius: var(--r3); background: var(--l3-bg); box-shadow: var(--l3-sh); }
+.card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--hover-sh, none); opacity: 0; z-index: -1; pointer-events: none; transition: opacity 240ms var(--ease); }
+
+/* buttons: full pills, 44px, Manrope 600 15, no gloss */
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 22px; border-radius: 999px; font: 600 15px/1 var(--body); white-space: nowrap; background: var(--ink); color: #fff; }
+.btn.gold { background: var(--gold); color: var(--on-gold); }
+.btn.line { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); padding: 0 18px; }
+.btn.clear { color: #fff; background: rgba(20, 38, 46, .55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+@supports (backdrop-filter: blur(1px)) { @media (prefers-reduced-transparency: no-preference) { .btn.clear, .tag { background: rgba(255,255,255,.16); backdrop-filter: blur(14px) saturate(1.5); } } }
+.link { font: 600 15px/24px var(--body); color: var(--ink); min-height: 44px; display: inline-flex; align-items: center; }
+.ink .link { color: #fff; }
+.btn, .link, .tile, .wk button { transition: scale 140ms var(--ease); }
+.btn:active, .link:active, .tile:active, .wk button:active { scale: .96; }
+
+/* hero */
+.hero { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--rh); min-height: 300px; display: grid; align-content: end; padding: 32px; color: #fff; box-shadow: var(--hero-sh, none); }
+.hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(8,24,30,0) 30%, rgba(8,24,30,.72) 100%); }
+.greet { font: 600 15px/24px var(--body); opacity: .9; }
+.hh { font: 500 44px/52px var(--display); letter-spacing: -.01em; margin: 4px 0 20px; max-width: 18ch; }
+.acts { display: flex; gap: 12px; flex-wrap: wrap; }
+@container (max-width: 600px) { .hero { min-height: 340px; padding: 20px; } .hh { font-size: 32px; line-height: 38px; } .acts .btn { flex: 1 1 100%; } }
+
+/* facts strip */
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; padding: 0 !important; overflow: hidden; }
+.facts > div { padding: 18px 24px; display: grid; gap: 2px; min-width: 0; }
+.facts span { font: 500 13px/20px var(--body); color: var(--muted); }
+.facts b { font: 600 16px/24px var(--body); overflow-wrap: anywhere; }
+.facts > div + div { box-shadow: -1px 0 0 var(--hair); }
+@container (max-width: 859px) { .facts > div:nth-child(3) { box-shadow: 0 -1px 0 var(--hair); } .facts > div:nth-child(4) { box-shadow: -1px 0 0 var(--hair), 0 -1px 0 var(--hair); } .facts > div { padding: 14px 16px; } }
+
+/* status words */
+.ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+.ink .warn { color: var(--onink-warn); }
+
+/* L1 next reservation */
+.pair { display: grid; gap: var(--pair-gap, 24px); grid-template-columns: minmax(0, 1fr); }
+.nx { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) auto; align-items: end; height: 100%; }
+.lab { font: 600 13px/20px var(--body); color: var(--onink-mut); }
+.tm { display: flex; align-items: center; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+.time { font: 500 36px/44px var(--display); letter-spacing: -.01em; white-space: nowrap; }
+.info { width: 44px; height: 44px; display: grid; place-items: center; color: var(--onink-mut); border-radius: 999px; }
+.day { font: 500 16px/24px var(--body); margin-top: 4px; }
+.cnt { font: 500 13px/20px var(--body); color: var(--onink-mut); }
+.end { display: grid; gap: 12px; justify-items: end; text-align: right; }
+.st { font: 600 13px/20px var(--body); color: var(--onink-warn); }
+@container (max-width: 859px) { .nx { grid-template-columns: minmax(0, 1fr); } .end { justify-items: start; text-align: left; } }
+@container (max-width: 600px) { .time { font-size: 22px; line-height: 28px; } }
+
+/* rows */
+.rws li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 0; }
+.rws li + li { box-shadow: 0 -1px 0 var(--row-hair, var(--hair)); }
+.rws li:first-child { padding-top: 0; }
+.rws b { display: block; font: 600 15px/22px var(--body); overflow-wrap: anywhere; }
+.rws small { display: block; font: 500 13px/20px var(--body); color: var(--muted); }
+.rws small.warn { color: var(--warn); }
+.more { padding-top: 8px; }
+
+/* week */
+.wk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--wk-gap, 8px); }
+.wk button { width: 100%; display: grid; justify-items: center; gap: 2px; padding: 12px 4px; border-radius: var(--rwk, 12px); background: var(--wk-bg, transparent); box-shadow: var(--wk-sh, none); }
+.wk .d { font: 600 13px/20px var(--body); color: var(--muted); }
+.wk .n { font: 500 28px/36px var(--display); }
+.wk .s { font: 600 13px/20px var(--body); }
+.wk li:first-child button { background: var(--today-bg, var(--wk-bg, transparent)); box-shadow: var(--today-sh, var(--wk-sh, none)); }
+@container (max-width: 600px) { .wk { gap: 4px; } .wk .n { font-size: 20px; line-height: 28px; } .wk button { padding: 8px 0; } .wk .s { font-size: 12px; } }
+
+/* plan (stat card) */
+.pn { font: 600 15px/22px var(--body); color: var(--muted); }
+.big { font: 500 var(--big, 44px)/1.1 var(--display); letter-spacing: -.015em; margin: 8px 0 2px; }
+.big-l { font: 500 13px/20px var(--body); color: var(--muted); }
+.figs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; padding-top: 16px; box-shadow: 0 -1px 0 var(--hair); }
+.figs dt { font: 500 13px/20px var(--body); color: var(--muted); }
+.figs dd { font: 500 22px/28px var(--display); }
+.renew { margin-top: 16px; font: 500 13px/20px var(--body); color: var(--muted); }
+
+/* compliance */
+.cp li { grid-template-columns: 20px minmax(0, 1fr) auto; }
+.cp svg { color: var(--warn); }
+
+/* community */
+.leaf { width: 48px; height: 52px; display: grid; place-content: center; text-align: center; border-radius: var(--r-in, 12px); background: var(--card); }
+.leaf span:first-child { font: 500 20px/22px var(--display); }
+.leaf span:last-child { font: 600 12px/16px var(--body); color: var(--muted); }
+.comm li { grid-template-columns: 48px minmax(0, 1fr); }
+.comm li.empty .leaf { background: transparent; box-shadow: inset 0 0 0 1px var(--hair); }
+
+/* tiles: style A by default */
+.tiles { display: grid; gap: var(--gap, 24px); grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 860px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tile { position: relative; isolation: isolate; overflow: hidden; display: grid; align-content: end; width: 100%; height: 240px; padding: 20px; border-radius: var(--rt); text-align: left; color: #fff; box-shadow: var(--tile-sh, none); transition: scale 140ms var(--ease), translate 240ms var(--ease); }
+.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.tile::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(8,24,30,0) 40%, rgba(8,24,30,.78)); }
+.tt b { display: block; font: 500 22px/28px var(--display); }
+.tt small { display: block; font: 500 13px/20px var(--body); opacity: .88; max-width: 26ch; }
+.tag { position: absolute; right: 16px; bottom: 20px; font: 600 13px/20px var(--body); padding: 4px 12px; border-radius: 999px; background: rgba(20,38,46,.55); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+@container (max-width: 600px) {
+  .tiles { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 280px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; gap: 12px; margin-right: -16px; padding-right: 16px; }
+  .tiles::-webkit-scrollbar { display: none; }
+  .tiles li { scroll-snap-align: start; } .tile { height: 200px; }
+}
+@media (hover: hover) {
+  .tile:hover { translate: 0 var(--lift, -3px); }
+  .wk button:hover { translate: 0 -2px; }
+  .wk button { transition: scale 140ms var(--ease), translate 240ms var(--ease); }
+}
+
+/* documents band (L1) and rows */
+.band { display: grid; gap: 20px 24px; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.fig { font: 500 44px/52px var(--display); letter-spacing: -.015em; }
+.next { font: 500 15px/22px var(--body); color: var(--onink-mut); margin-top: 4px; max-width: 60ch; }
+.next b { color: #fff; font-weight: 600; }
+.bfacts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-top: 16px; box-shadow: 0 -1px 0 rgba(255,255,255,.16); }
+.bfacts b { display: block; font: 600 15px/22px var(--body); }
+.bfacts span { font: 500 13px/20px var(--body); color: var(--onink-mut); }
+@container (max-width: 600px) { .band { grid-template-columns: minmax(0, 1fr); } .fig { font-size: 36px; line-height: 44px; } .band .btn { justify-self: start; } .bfacts { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+.sech { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 600 15px/22px var(--body); color: var(--muted); margin-bottom: 8px; }
+.drow li { grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; }
+.drow .stw { font: 600 13px/20px var(--body); }
+@container (max-width: 600px) { .drow li { grid-template-columns: minmax(0, 1fr) auto; } .drow .stw { grid-column: 1; grid-row: 2; } .drow .btn { grid-column: 2; grid-row: 1 / span 2; } }
+
+/* =====================================================================
+   SYSTEM A: Concentric. Outer minus padding = inner. Squircle where supported. Shadows, no borders.
+   ===================================================================== */
+.sysA {
+  --rh: 36px; --r1: 28px; --r2: 28px; --r3: 28px; --rt: 28px; --r-in: 12px; --rwk: 12px; --pad: 24px;
+  --l2-bg: var(--card);
+  --l2-sh: inset 0 1px 0 rgb(255 255 255 / .9), 0 0 0 1px rgb(var(--shc) / .04), 0 1px 2px rgb(var(--shc) / .05), 0 4px 10px -2px rgb(var(--shc) / .06), 0 18px 36px -14px rgb(var(--shc) / .14);
+  --l1-bg: radial-gradient(120% 140% at 0% 0%, #186a7e 0%, rgba(24,106,126,0) 60%), var(--ink);
+  --l1-sh: inset 0 1px 0 rgb(255 255 255 / .16), 0 2px 4px rgb(11 58 71 / .18), 0 12px 24px -6px rgb(11 58 71 / .28), 0 32px 56px -20px rgb(11 58 71 / .42);
+  --l3-bg: var(--tint); --l3-sh: inset 0 1px 2px rgb(var(--shc) / .06);
+  --tile-sh: 0 2px 4px rgb(var(--shc) / .08), 0 16px 32px -14px rgb(var(--shc) / .3);
+  --hero-sh: 0 24px 48px -24px rgb(var(--shc) / .4);
+  --wk-bg: var(--tint); --today-bg: var(--card); --today-sh: 0 0 0 1px rgb(var(--shc) / .06), 0 6px 14px -6px rgb(var(--shc) / .22);
+}
+.sysA .facts { border-radius: 28px; }
+@supports (corner-shape: squircle) {
+  .sysA { --rh: 56px; --r1: 44px; --r2: 44px; --r3: 44px; --rt: 44px; --r-in: 18px; --rwk: 18px; }
+  .sysA .card, .sysA .hero, .sysA .tile, .sysA .wk button, .sysA .leaf { corner-shape: squircle; }
+}
+
+/* =====================================================================
+   SYSTEM B: Expressive. Each role its own radius; split-pill pair; one bevel cut; tonal depth.
+   ===================================================================== */
+.sysB {
+  --rh: 40px; --r1: 32px 8px 8px 32px; --r2: 20px; --r3: 8px 32px 32px 8px; --rt: 32px; --r-in: 8px; --rwk: 999px; --pad: 24px; --pair-gap: 4px; --wk-gap: 6px;
+  --l2-bg: var(--card); --l2-sh: 0 1px 2px rgb(var(--shc) / .06), 0 1px 1px rgb(var(--shc) / .03);
+  --l1-bg: var(--ink); --l1-sh: none;
+  --l3-bg: #dfe8ea; --l3-sh: none;
+  --today-bg: var(--ink); --wk-bg: var(--tint);
+}
+.sysB .wk li:first-child button, .sysB .wk li:first-child .d { color: #fff; }
+.sysB .wk li:first-child .s { color: #9fe0bd; }
+.sysB .wk button { padding: 14px 4px; }
+.sysB .lv3.comm-blk .card { border-radius: 40px; padding: 28px; }
+.sysB .facts { border-radius: 999px; }
+@container (max-width: 859px) { .sysB .facts { border-radius: 24px; } }
+.sysB .plan-blk .card { border-radius: 20px 20px 48px 20px; }
+.sysB .plan-blk .big { --big: 56px; }
+.sysB .comp-blk .card { border-radius: 20px 40px 20px 20px; }
+@supports (corner-shape: bevel) { .sysB .comp-blk .card { corner-shape: round bevel round round; } }
+.sysB .rws li + li { box-shadow: 0 -1px 0 var(--hair); }
+.sysB .tiles li:nth-child(1) .tile { border-radius: 40px 12px 12px 40px; }
+.sysB .tiles li:nth-child(2) .tile { border-radius: 12px; }
+.sysB .tiles li:nth-child(3) .tile { border-radius: 12px 40px 40px 12px; }
+@container (max-width: 859px) { .sysB .tiles li .tile { border-radius: 28px !important; } }
+.sysB .tiles { --gap: 6px; }
+.sysB .doc-band .card { border-radius: 48px 48px 48px 12px; }
+.sysB .doc-sec .card { border-radius: 20px; }
+@container (max-width: 859px) { .sysB { --r1: 32px 32px 8px 8px; --r3: 8px 8px 32px 32px; } }
+
+/* =====================================================================
+   SYSTEM C: Tabbed editorial. Titles are folder tabs joined by a concave fillet; big type; inset media.
+   ===================================================================== */
+.sysC {
+  --rh: 20px; --r1: 0 20px 20px 20px; --r2: 0 20px 20px 20px; --r3: 20px; --rt: 20px; --r-in: 12px; --rwk: 10px; --pad: 24px; --gap: 20px;
+  --l2-bg: var(--card); --l2-sh: 0 0 0 1px rgb(var(--shc) / .07), 0 2px 0 rgb(var(--shc) / .04);
+  --l1-bg: var(--ink); --l1-sh: 0 2px 0 var(--ink-2);
+  --l3-bg: transparent; --l3-sh: inset 0 0 0 1px rgb(var(--shc) / .12);
+  --tab-bg: var(--card);
+}
+.sysC .blk { gap: 0; }
+.sysC .lv2 > .hd, .sysC .lv1 > .hd { justify-self: start; justify-content: flex-start; position: relative; padding: 10px 20px 4px; border-radius: 14px 14px 0 0; background: var(--tab-bg); box-shadow: 0 0 0 1px rgb(var(--shc) / .07); clip-path: inset(-2px -2px 0 -2px); max-width: calc(100% - 20px); }
+.sysC .lv1 > .hd { --tab-bg: var(--ink); color: #fff; box-shadow: none; }
+.sysC .lv2 > .hd::after, .sysC .lv1 > .hd::after { content: ''; position: absolute; left: 100%; bottom: 0; width: 14px; height: 14px; background: radial-gradient(circle at 100% 0, transparent 13.5px, var(--tab-bg) 14px); }
+.sysC .lv3 > .hd, .sysC .res-blk > .hd { margin-bottom: 14px; }
+.sysC .lv3 .card { background: repeating-linear-gradient(0deg, transparent 0 23px, rgb(var(--shc) / .035) 23px 24px); }
+.sysC .card.ink .card { border-radius: 20px; }
+.sysC .big { --big: 64px; }
+.sysC .time { font-size: 44px; line-height: 52px; font-weight: 400; }
+.sysC .fig { font-size: 72px; line-height: 76px; font-weight: 400; }
+@container (max-width: 600px) { .sysC .big { --big: 48px; } .sysC .time { font-size: 26px; line-height: 32px; } .sysC .fig { font-size: 52px; line-height: 56px; } }
+.sysC .facts { border-radius: 20px; }
+.sysC .facts b { font: 500 20px/28px var(--display); }
+.sysC .wk button { box-shadow: inset 0 0 0 1px var(--hair); }
+.sysC .wk li:first-child button { box-shadow: inset 0 0 0 2px var(--ink); }
+.sysC .later .card { border-radius: 20px; }
+/* inset media: the photo sits inside a white frame card, concentric 20 to 12 */
+.sysC .tile { height: auto; padding: 8px 8px 16px; background: var(--card); color: var(--text); box-shadow: var(--l2-sh); display: grid; gap: 12px; }
+.sysC .tile::before { display: none; }
+.sysC .tile img { position: relative; inset: auto; z-index: 0; height: 200px; border-radius: 12px; }
+.sysC .tt { padding: 0 12px; } .sysC .tt small { opacity: 1; color: var(--muted); }
+.sysC .tag { bottom: auto; top: 20px; right: 20px; }
+@container (max-width: 600px) { .sysC .tile { height: auto; } .sysC .tile img { height: 160px; } }
+.sysC .pair { gap: 20px; }
+.sysC .nx { grid-template-columns: minmax(0, 1fr); }
+.sysC .end { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between; text-align: left; }
+
+/* =====================================================================
+   SYSTEM D: Liquid Glass over a soft colour field. Continuous 24 corners, gradient hairline, blur.
+   ===================================================================== */
+.sysD {
+  --rh: 32px; --r1: 28px; --r2: 24px; --r3: 24px; --rt: 28px; --r-in: 12px; --rwk: 14px; --pad: 24px;
+  --l2-bg: rgb(255 255 255 / .9); --l2-sh: 0 1px 2px rgb(11 58 71 / .06), 0 12px 32px -12px rgb(11 58 71 / .22);
+  --l1-bg: rgb(15 76 92 / .96); --l1-sh: inset 0 1px 0 rgb(255 255 255 / .22), 0 20px 44px -18px rgb(11 58 71 / .6);
+  --l3-bg: rgb(255 255 255 / .55); --l3-sh: none;
+  --ring: linear-gradient(150deg, rgb(255 255 255 / .95), rgb(255 255 255 / .25) 35%, rgb(255 255 255 / .05) 65%, rgb(255 255 255 / .6));
+  --wk-bg: rgb(255 255 255 / .45); --today-bg: rgb(255 255 255 / .95);
+  --tile-sh: 0 16px 36px -16px rgb(11 58 71 / .45);
+  --row-hair: rgb(15 76 92 / .1);
+}
+.sysD.scr, .sysD .scr { background:
+  radial-gradient(55% 45% at 12% 8%, rgb(15 76 92 / .38), transparent 70%),
+  radial-gradient(45% 38% at 88% 26%, rgb(201 162 77 / .34), transparent 70%),
+  radial-gradient(60% 50% at 30% 72%, rgb(96 160 170 / .30), transparent 70%),
+  radial-gradient(50% 40% at 90% 92%, rgb(15 76 92 / .26), transparent 70%),
+  var(--page); }
+.sysD .card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: var(--ring); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+.sysD .card.tint::before { opacity: .6; }
+.sysD .card.ink::before { opacity: .45; }
+@supports (backdrop-filter: blur(1px)) {
+  @media (prefers-reduced-transparency: no-preference) {
+    .sysD { --l2-bg: rgb(255 255 255 / .62); --l3-bg: rgb(255 255 255 / .36); --l1-bg: rgb(15 76 92 / .86); }
+    .sysD .card { backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6); }
+    .sysD .card .card { backdrop-filter: none; -webkit-backdrop-filter: none; } /* never glass on glass */
+  }
+}
+@supports (corner-shape: squircle) {
+  .sysD { --rh: 48px; --r1: 42px; --r2: 36px; --r3: 36px; --rt: 42px; --rwk: 20px; }
+  .sysD .card, .sysD .hero, .sysD .tile, .sysD .wk button { corner-shape: squircle; }
+}
+.sysD .facts { border-radius: 24px; }
+.sysD .wk button { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .5); }
+.sysD .leaf { background: rgb(255 255 255 / .7); }
+
+/* ===== Headers stand out, attention (client item 1) ===== */
+/* A: header rail. The header is followed by a hairline that runs to the card edge; an attention section's card rises higher and gets a 3px warm top edge. */
+.sysA .hd { flex-wrap: nowrap; align-items: center; }
+.sysA .hd::after { content: ''; order: 1; flex: 1 1 24px; height: 1px; background: rgb(var(--shc) / .14); }
+.sysA .att { order: 2; }
+.sysA .attn > .card:not(.ink), .sysA .attn .card.ink { box-shadow: inset 0 3px 0 var(--edge, var(--warn)), var(--l2-sh), 0 28px 48px -24px rgb(138 90 0 / .28); }
+.sysA .attn .card.ink { box-shadow: inset 0 3px 0 var(--gold), var(--l1-sh); }
+.sysA .attn .card.tint { box-shadow: var(--l3-sh); }
+.sysA .plan-blk { --edge: var(--bad); }
+@container (max-width: 600px) { .sysA .hd { flex-wrap: wrap; } .sysA .hd::after { display: none; } }
+.sysA .s4 > .hd { flex-wrap: wrap; align-items: baseline; } .sysA .s4 > .hd::after { display: none; }
+
+/* B: header capsule. Every header is a tinted capsule; an attention header turns warm and its card gets a 2px warm ring. */
+.sysB .hd { justify-self: start; padding: 6px 8px 6px 18px; border-radius: 999px; background: var(--tint); align-items: center; gap: 12px; max-width: 100%; }
+.sysB .hd .bt { font-size: 20px; line-height: 28px; }
+.sysB .hd:not(:has(.att)) { padding-right: 18px; }
+.sysB .s4 > .hd { border-radius: 20px; padding: 8px 12px 10px 16px; gap: 4px 12px; }
+.sysB .att { padding: 2px 12px; border-radius: 999px; background: var(--card); }
+.sysB .attn > .hd { background: #f6ead0; }
+.sysB .plan-blk > .hd { background: #f7dcd8; }
+.sysB .attn > .card:not(.ink), .sysB .attn > .pair > .card.ink { box-shadow: 0 0 0 2px rgb(138 90 0 / .35), var(--l2-sh); }
+.sysB .plan-blk > .card { box-shadow: 0 0 0 2px rgb(179 38 30 / .3), var(--l2-sh); }
+.sysB .attn > .pair > .card.tint { box-shadow: none; }
+
+/* C: the header is the tab on the card edge. In an attention section the count sits inside the tab and the tab and card carry a 3px gold top edge. */
+.sysC .hd .att { margin-left: 4px; }
+.sysC .lv1 > .hd .att.warn { color: var(--onink-warn); }
+.sysC .attn > .hd { box-shadow: inset 0 3px 0 var(--gold), 0 0 0 1px rgb(var(--shc) / .07); }
+.sysC .lv1.attn > .hd { box-shadow: inset 0 3px 0 var(--gold); }
+.sysC .attn > .card:not(.ink) { box-shadow: 0 0 0 1px rgb(138 90 0 / .35), 0 3px 0 rgb(138 90 0 / .18); }
+
+/* D: header on the field, larger, with a hairline of light under it. An attention section's glass warms (gold wash) and its ring turns amber. */
+.sysD .hd { padding-bottom: 10px; box-shadow: 0 1px 0 rgb(255 255 255 / .7), 0 2px 0 rgb(15 76 92 / .08); }
+.sysD .bt { font-size: 26px; line-height: 34px; }
+.sysD .att { padding: 2px 12px; border-radius: 999px; background: rgb(255 255 255 / .7); }
+.sysD .attn > .card:not(.ink) { background: linear-gradient(160deg, rgb(201 162 77 / .16), transparent 55%), var(--l2-bg); --ring: linear-gradient(150deg, rgb(201 162 77 / .95), rgb(201 162 77 / .25) 40%, rgb(255 255 255 / .1) 65%, rgb(201 162 77 / .6)); }
+.sysD .attn .card.ink::before { --ring: linear-gradient(150deg, rgb(242 198 109 / .9), transparent 50%); opacity: 1; }
+@container (max-width: 600px) { .sysD .bt { font-size: 22px; line-height: 30px; } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } .btn:active, .link:active, .tile:active, .wk button:active { scale: 1; } .tile:hover, .wk button:hover { translate: none !important; } }
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in"><b>Card design options</b>
+  <nav aria-label="Sections"><a href="#research">Research</a><a href="#A">A, Concentric</a><a href="#B">B, Expressive</a><a href="#C">C, Tabbed</a><a href="#D">D, Glass field</a><a href="#compare">Compare</a><a href="#sources">Sources</a></nav></div></div>
+<main class="wrap">
+  <header class="intro">
+    <figure class="brief"><figcaption>The brief, client feedback on the Home dashboard, item 1</figcaption>
+      <blockquote>"The headers on the home dashboard should stand out more for each section on the dashboard so me as the User can focus in on what's important to and if something needs my attention- the current look doesn't make each section stand out"</blockquote>
+      <p>Every option answers it the same way in substance: each of the six sections (Upcoming Reservations, This Week, Your Plan This Month, Your Compliance, Community, Facility Resources) is its own unit with a 24/32 Fraunces header, sections sit 40px apart, and a section that needs the member's attention carries a coloured status word beside its header, built only from the real data: "3 waiting" (Waiting for Flavors to confirm), "5.5 h over" (Over your plan) and "3 not uploaded" (Not uploaded). Sections with nothing to act on carry no word. How the header and the attention state look differs per option.</p></figure>
+    <h1>Card design options for the member portal</h1>
+    <p>Developer, 8 Dec 2026: every component has the same rounded corners, make them attractive. Today every card is radius 16 with a 1px <code>#e6ebee</code> border or a <code>#eaeef0</code> tint, so the three levels differ only by colour. Below are four card systems. Each one applies a single shape, depth and surface language to the same Home bento and Documents blocks, using the wording and data of the approved v3 mocks. [PROPOSED] Nothing in the app changes.</p>
+    <p>Kept in every option: Fraunces and Manrope at the approved sizes, 44px pill buttons with no gloss, statuses as coloured words, plain line icons with no circles, the three levels (act now, plan and track, supporting), the 12-column bento spans, and no option to reserve the whole kitchen. Open in every option: corner radius, corner shape, borders, shadows and surface treatment.</p>
+  </header>
+
+  <section class="research" id="research" aria-label="Research">
+    <div><h2>Shape variety</h2><ul>
+      <li><b>Concentric radii</b> (Apple, WWDC25): inner radius = outer radius − padding, so nested shapes share one centre. Capsules for controls.</li>
+      <li><b>Shape scale with tension</b> (Material 3 Expressive): 4 / 8 / 12 / 16 / 20 / 28 / 32 / 48 / full; mix round and square for contrast; avoid large radii on dense content.</li>
+      <li><b><code>corner-shape</code></b>: <code>squircle</code>, <code>bevel</code>, <code>scoop</code>, <code>notch</code>, <code>superellipse(n)</code>. Chrome and Edge 139+; not Safari or Firefox, so the plain <code>border-radius</code> must stand alone. A squircle needs about 1.5× the radius to read the same size.</li></ul></div>
+    <div><h2>Depth</h2><ul>
+      <li><b>Layered shadows</b> (Ahlin, Comeau): 3 to 5 shadows with rising offset and blur and falling alpha, all from one light direction, tinted with the surface hue instead of grey.</li>
+      <li><b>Shadow as border</b> (Vercel Geist): <code>0 0 0 1px rgb(0 0 0 / .08)</code> plus soft drops, instead of a CSS border.</li>
+      <li><b>Inner highlight</b>: <code>inset 0 1px 0 rgb(255 255 255 / .1–.9)</code> on the top edge; a 1px gradient ring that catches light top-left (Liquid Glass, Linear).</li></ul></div>
+    <div><h2>Surfaces and media</h2><ul>
+      <li><b>Hierarchy by surface</b>: ink, white, tint and glass, with each surface stepping depth by one stage, not by adding boxes.</li>
+      <li><b>Photo-led, typographic and inset media</b>: full-bleed photos with a dark fade; big Fraunces figures as the card's content; photos framed inside a card at a concentric inner radius.</li>
+      <li><b>Notched and tabbed cards</b>: a folder tab joined by a concave fillet; one cut corner to flag a card that needs action.</li>
+      <li><b>Motion</b>: lift 2 to 3px on hover only where the card is a control, press .96 over 140ms, transform and opacity only.</li></ul></div>
+  </section>
+
+  <div id="options"></div>
+
+  <section class="cmp" id="compare">
+    <h2>Comparison</h2>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>A, Concentric</th><th>B, Expressive</th><th>C, Tabbed</th><th>D, Glass field</th></tr></thead>
+      <tbody>
+        <tr><th>Character</th><td>Calm and premium, closest to iOS 26 widgets.</td><td>Most varied; shapes carry meaning (pair, cut corner, today).</td><td>Editorial and crafted; type does the work.</td><td>Most dramatic; light and colour behind everything.</td></tr>
+        <tr><th>Level 1 stands out by</th><td>Deepest ink-tinted shadow and a lit corner.</td><td>Biggest shape and the split pill.</td><td>Ink tab and card, 44 to 72px type.</td><td>Dense ink glass against clear glass.</td></tr>
+        <tr><th>Corner logic</th><td>28 outer, 12 inner, squircle 44 where supported.</td><td>Per role: 40, 32/8, 20, 48 on one corner, bevel.</td><td>Tabbed 0/20 with a 14 fillet; inset 20 to 12.</td><td>24 to 28 continuous, squircle where supported.</td></tr>
+        <tr><th>Depth</th><td>3-layer shadows, no borders.</td><td>Tonal steps, one hairline shadow.</td><td>1px ring and a 2px contact line.</td><td>Blur, gradient ring, soft tinted shadow.</td></tr>
+        <tr><th>Browser fallback</th><td>Round corners; looks complete.</td><td>Bevel falls back to a 40 round corner.</td><td>None needed (plain CSS).</td><td>Solid .9 white when blur or transparency is off.</td></tr>
+        <tr><th>Rules it changes</th><td>Radius 16 rule; 1px border on L2; gradient on the L1 card surface.</td><td>Radius 16 rule; mixed tile radii; facts strip as a pill.</td><td>Radius 16 rule; tiles become inset media (style A changes); titles inside tabs.</td><td>Radius 16 rule; glass on content (rules allow glass on controls only).</td></tr>
+        <tr><th>Risk [PROPOSED]</th><td>Low.</td><td>Medium: needs discipline so it does not look random.</td><td>Medium: long titles make long tabs.</td><td>High: contrast over the field, blur cost on phones, SharePoint page layers.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="src" id="sources">
+    <h2>Sources</h2>
+    <ol>
+      <li><b>Apple Newsroom</b>, Apple introduces a delightful and elegant new software design (June 2025): https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/</li>
+      <li><b>Apple WWDC25</b>, Get to know the new design system (session 356; concentric, capsule and fixed shapes): https://developer.apple.com/videos/play/wwdc2025/356/</li>
+      <li><b>Material Design 3</b>, Shape, corner radius scale: https://m3.material.io/styles/shape/corner-radius-scale</li>
+      <li><b>Material Design 3</b>, Cards specs: https://m3.material.io/components/cards/specs</li>
+      <li><b>Material Design 3</b>, Start building with Material 3 Expressive: https://m3.material.io/blog/building-with-m3-expressive</li>
+      <li><b>Smashing Magazine</b>, Beyond border-radius: what the CSS corner-shape property unlocks for everyday UI (March 2026): https://www.smashingmagazine.com/2026/03/beyond-border-radius-css-corner-shape-property-ui/</li>
+      <li><b>Can I use</b>, corner-shape: squircle: https://caniuse.com/mdn-css_types_corner-shape-value_squircle</li>
+      <li><b>Chrome for Developers</b>, Implementing CSS corner-shape in Blink: https://developer.chrome.com/blog/implementing-corner-shape</li>
+      <li><b>Josh W. Comeau</b>, Designing beautiful shadows in CSS: https://www.joshwcomeau.com/css/designing-shadows/</li>
+      <li><b>Tobias Ahlin</b>, Smoother and sharper shadows with layered box-shadows: https://tobiasahlin.com/blog/layered-smooth-box-shadows/</li>
+      <li><b>Linear</b>, How we redesigned the Linear UI: https://linear.app/blog/how-we-redesigned-the-linear-ui</li>
+      <li><b>Linear</b>, Linear Liquid Glass: https://linear.app/blog/linear-liquid-glass</li>
+      <li><b>Vercel</b>, Geist design system (materials: radii, strokes, shadows): https://vercel.com/geist</li>
+      <li><b>Bloomberg</b>, Big tech is dealing flat design a death blow (Apple and Airbnb return to depth, June 2025): https://www.bloomberg.com/news/articles/2025-06-13/apple-airbnb-ditch-flat-app-icons-for-new-3d-ui-design</li>
+    </ol>
+    <p style="font-size:14px;color:var(--muted);margin-top:12px">No external assets are used. The photos are the portal's own (copied to <code>v4/img/</code>). Stripe, Notion, Arc, Dribbble and Awwwards were not opened for this page; their influence is general, not specific values.</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var IMG = 'img/';
+  var ic = function (d, s) { return '<svg width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+  var I_INFO = '<circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/>';
+  var I_ALERT = '<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/>';
+
+  // ---- content: only wording from the v3 mocks ----
+  var hero = '<div class="hero"><img src="' + IMG + 'home.jpg" alt="The dining room at Flavors Culinary Hub Hyattsville"><p class="greet">Good evening, Tech.</p><p class="hh">Your Business. Your Workspace.</p>' +
+    '<div class="acts"><button class="btn gold" type="button">Make a Reservation</button><button class="btn clear" type="button">View My Reservations</button></div></div>';
+  var facts = '<div class="card facts s12" role="list" aria-label="At a glance">' +
+    '<div role="listitem"><span>Next Reservation</span><b class="num">Tomorrow, 12:00 AM</b></div>' +
+    '<div role="listitem"><span>Documents</span><b class="num warn">0 of 12 current</b></div>' +
+    '<div role="listitem"><span>Membership Hours</span><b class="num bad">15.5 of 10 used</b></div>' +
+    '<div role="listitem"><span>Latest Notice</span><b>Welcome to Avenue</b></div></div>';
+  var later = '<li><span><b class="num">12:00 AM – 2:00 AM</b><small>Kitchen, Tomorrow</small><small class="warn">Waiting for Flavors to confirm</small></span><button class="link" type="button" aria-label="View reservation, 12:00 AM to 2:00 AM tomorrow">View</button></li>';
+  var upcoming = '<section class="blk lv1 s12 attn"><div class="hd"><h3 class="bt">Upcoming Reservations</h3><span class="att warn">3 waiting</span></div><div class="pair">' +
+    '<div class="card ink"><div class="nx"><div><p class="lab">Your Next Reservation, Kitchen</p>' +
+    '<div class="tm"><p class="time num">12:00 AM – 12:30 PM</p><button class="info" type="button" aria-label="Entry details">' + ic(I_INFO, 22) + '</button></div>' +
+    '<p class="day">Tomorrow, 12 hours 30 minutes</p><p class="cnt num">Starts in 4 h 55 min</p></div>' +
+    '<div class="end"><p class="st">Waiting for Flavors to confirm</p><button class="btn gold" type="button">View Reservation</button></div></div></div>' +
+    '<div class="card tint later"><ul class="rws">' + later + later + '</ul><div class="more"><button class="link" type="button">+2 More in My Reservations</button></div></div></div></section>';
+  var days = [['Tue', 8], ['Wed', 9], ['Thu', 10], ['Fri', 11], ['Sat', 12], ['Sun', 13], ['Mon', 14]];
+  var week = '<section class="blk lv2 s12"><div class="hd"><h3 class="bt">This Week</h3></div><div class="card"><ul class="wk">' + days.map(function (d) {
+    return '<li><button type="button" aria-label="' + d[0] + ' ' + d[1] + ': Free"><span class="d">' + d[0] + '</span><span class="n num">' + d[1] + '</span><span class="s ok">Free</span></button></li>'; }).join('') + '</ul></div></section>';
+  var plan = '<section class="blk lv2 s4 plan-blk attn"><div class="hd"><h3 class="bt">Your Plan This Month</h3><span class="att bad">5.5 h over</span></div><div class="card"><p class="pn">Emerging-10</p>' +
+    '<p class="big num">15.5 h</p><p class="big-l">Used this month</p>' +
+    '<dl class="figs num"><div><dt>Hours each month</dt><dd>10 h</dd></div><div><dt>Over your plan</dt><dd class="bad">5.5 h</dd></div></dl>' +
+    '<p class="renew">Renews <span class="num">Jan 2, 2027</span></p></div></section>';
+  var comp = '<section class="blk lv2 s4 comp-blk attn"><div class="hd"><h3 class="bt">Your Compliance</h3><span class="att warn">3 not uploaded</span></div><div class="card"><ul class="rws cp">' + ['County food permit', 'MD good standing', 'Liability insurance'].map(function (d) {
+    return '<li>' + ic(I_ALERT) + '<span><b>' + d + '</b><small class="warn">Not uploaded</small></span><button class="btn line" type="button" aria-label="Upload ' + d + '">Upload</button></li>'; }).join('') + '</ul></div></section>';
+  var comm = '<section class="blk lv3 s4 comm-blk"><div class="hd"><h3 class="bt">Community</h3></div><div class="card tint"><ul class="rws comm">' +
+    '<li><span class="leaf"><span>21</span><span>Nov</span></span><span><b>Welcome to Avenue</b><small>Notice, Nov 21, 2026</small></span></li>' +
+    '<li class="empty"><span class="leaf" aria-hidden="true"></span><span><b>No upcoming events</b><small>Private events and tastings you plan show here</small></span></li></ul></div></section>';
+  var spaces = [['Cook Station', 'Stoves, ovens, fryers and prep tables', 'Kitchen', 'stove.jpg'], ['Dining Room', 'Private events and client tastings', 'Events', 'dining-room.jpg'], ['Storage', 'Dry shelves, fridges and freezers', 'Dry and cold', 'fridge.jpg']];
+  var res = '<section class="blk s12 res-blk"><div class="hd"><h3 class="bt">Facility Resources</h3></div><ul class="tiles">' + spaces.map(function (s) {
+    return '<li><button class="tile" type="button" aria-label="' + s[0] + ': ' + s[1] + '"><img src="' + IMG + s[3] + '" alt=""><span class="tt"><b>' + s[0] + '</b><small>' + s[1] + '</small></span><span class="tag">' + s[2] + '</span></button></li>'; }).join('') + '</ul></section>';
+
+  var band = '<section class="blk lv1 s12 doc-band attn"><div class="hd"><h3 class="bt">Documents</h3></div><div class="card ink"><div class="band"><div><p class="fig num">12 to send</p>' +
+    '<p class="next"><b>Government-Issued Photo ID — Driver\'s License (Front)</b>, missing</p></div><button class="btn gold" type="button">Upload</button>' +
+    '<div class="bfacts num"><div><b>0 current</b><span>Verified and in date</span></div><div><b>0 waiting</b><span>Waiting for verification</span></div><div><b>0 expiring</b><span>Send the renewal soon</span></div></div></div></div></section>';
+  var drow = function (n) { return '<li><span><b>' + n + '</b><small>Not sent yet</small></span><span class="stw bad">Missing</span><button class="btn" type="button" aria-label="Upload ' + n.replace(/"/g, '&quot;') + '">Upload</button></li>'; };
+  var docsec = '<section class="blk lv2 s12 doc-sec attn"><div class="hd"><h3 class="bt">Section A: Required for All Members</h3><span class="att bad">10 to send</span></div><div class="card"><div class="sech"><span></span><span class="num">0 of 10 sent</span></div><ul class="rws drow">' +
+    drow('Government-Issued Photo ID — Driver\'s License (Front)') + drow('Government-Issued Photo ID — Driver\'s License (Back)') + drow('Food Service Manager (FSM) Certificate') + '</ul></div></section>';
+
+  var page = '<div class="pg">' + hero + '<div class="grid">' + facts + upcoming + week + plan + comp + comm + res + '</div>' +
+    '<p class="sec-label">Documents, same system</p><div class="grid">' + band + docsec + '</div></div>';
+
+  var OPTS = [
+    { id: 'A', name: 'Concentric', tag: 'Apple Liquid Glass geometry, iOS 26 widgets',
+      lead: 'One radius family that nests: hero 36, every card 28, everything inside 12 (28 minus the padding is the inner shape), pills full. Where the browser supports it the corners are continuous squircles (drawn at 44 so they read the same size). No borders anywhere: white cards rise on three soft shadows with a 1px light on the top edge, the ink card sits highest with an ink-tinted shadow and a lit top-left corner, and tinted panels sit recessed.',
+      lv: [['Act now', 'Ink card, lit top-left (a radial light on the surface, not the button), deepest 3-layer ink shadow.'], ['Plan and track', 'White, raised on 3 soft shadows plus a 4% ring and a 1px top highlight. No border.'], ['Supporting', 'Tint #eaeef0, recessed by a 1px inner shadow; never lifts.']],
+      spec: [['How headers stand out / attention', 'Header rail: Fraunces 24/32 followed by a hairline to the card edge; sections 40px apart. Attention: the status word sits at the end of the rail (\'3 waiting\', \'5.5 h over\', \'3 not uploaded\') and the card rises higher with a 3px warm top edge (red on Plan, gold on the ink card).'], ['Radii', '<code>36</code> hero, <code>28</code> cards and tiles, <code>12</code> inner (rows, days, date leaf), pills full. Squircle: <code>56 / 44 / 18</code>.'],
+        ['Corner shape', '<code>@supports (corner-shape: squircle)</code> on cards, hero, tiles and days; round otherwise.'],
+        ['Shadows', 'L2: <code>0 0 0 1px /.04, 0 1px 2px /.05, 0 4px 10px -2px /.06, 0 18px 36px -14px /.14</code>. L1: ink-tinted <code>0 2px 4px /.18, 0 12px 24px -6px /.28, 0 32px 56px -20px /.42</code>.'],
+        ['Borders', 'None. Top highlight <code>inset 0 1px 0 rgb(255 255 255 / .9)</code> (L1 .16).'],
+        ['Tints', 'L1 ink <code>#0f4c5c</code> with <code>#186a7e</code> light top-left; L2 white; L3 <code>#eaeef0</code>; today in This Week is a raised white day on tinted days.'],
+        ['Motion', 'Tiles and days lift 3px / 2px on hover (240ms), press .96 (140ms). Cards that are not controls never move.']],
+      rules: ['Radius 16 everywhere becomes 28 / 12 / 36.', 'The 1px #e6ebee border on L2 cards becomes shadows.', 'The ink card surface gets a soft light in one corner (buttons stay flat).'] },
+    { id: 'B', name: 'Expressive', tag: 'Material 3 Expressive shape scale',
+      lead: 'Shape carries meaning. The next reservation and its later rows form one split pill (32 outside, 8 at the 4px seam), the plan card is a stat card with a 56px figure and one 48 corner, Compliance has a single bevel-cut corner because it asks for action, Community is a soft 40 panel, the facts strip is a capsule, and the three tiles join as one rounded strip. Depth is tonal: surfaces step from white to tint, with one hairline shadow.',
+      lv: [['Act now', 'Ink, the biggest shape on the page: the split pill on Home, a 48 / 48 / 48 / 12 band on Documents.'], ['Plan and track', 'White 20 with one asymmetric accent corner per card (48 on Plan, a bevel on Compliance). Hairline shadow.'], ['Supporting', 'Deeper tint #dfe8ea, 40 radius or the pill seam; no shadow.']],
+      spec: [['How headers stand out / attention', 'Header capsule: every title sits in a tinted pill (Fraunces 20/28), so each section starts with its own shape. Attention: the capsule turns warm (amber, red for Plan) with the count in a white inset pill, and the card gets a 2px warm ring.'], ['Radii', 'Hero <code>40</code>; pair <code>32 8 8 32</code> + <code>8 32 32 8</code>; L2 <code>20</code>; Plan <code>20 20 48 20</code>; Community <code>40</code>; facts strip full; tiles <code>40 12 12 40 / 12 / 12 40 40 12</code>; days full capsules.'],
+        ['Corner shape', 'Compliance: <code>corner-shape: round bevel round round</code> at 40; falls back to a round 40 corner.'],
+        ['Shadows', 'L2 only: <code>0 1px 2px /.06, 0 1px 1px /.03</code>. L1 and L3 none.'],
+        ['Borders', 'None; rows split by the #e6ebee hairline.'],
+        ['Tints', 'L1 ink; L2 white; L3 <code>#dfe8ea</code>; today in This Week an ink capsule.'],
+        ['Motion', 'Same lift and press. On tablet and phone the pair stacks and its seam turns horizontal (32 32 8 8 over 8 8 32 32).']],
+      rules: ['Radius 16 everywhere becomes a per-role scale (8 to 48 and full).', 'Tiles share one strip with mixed radii (style A tiles keep the photo, fade and tag).', 'One cut corner on Compliance; facts strip becomes a capsule.'] },
+    { id: 'C', name: 'Tabbed editorial', tag: 'Folder tabs, print typography, inset media',
+      lead: 'Each Level 1 and Level 2 title is a folder tab growing out of its card, joined by a 14px concave fillet, so the title and its surface read as one object and the top-left corner is square where the tab meets it. Figures are set large in Fraunces (64px plan figure, 72px "12 to send"). Photos sit inset inside a white frame card (20 outside, 12 on the photo). Depth is flat paper: a 1px ring and a 2px contact line.',
+      lv: [['Act now', 'Ink tab and ink card, the largest type on the page, a 2px darker contact edge.'], ['Plan and track', 'White tab and card, 1px ring, 2px contact line.'], ['Supporting', 'No tab: a plain Manrope title over an outlined panel with faint ruled lines.']],
+      spec: [['How headers stand out / attention', 'The header is the tab on the card edge, so title and section are one object. Attention: the count sits inside the tab, the tab carries a 3px gold top edge and the card a warm 1px ring with a 3px contact line.'], ['Radii', 'Tabbed cards <code>0 20 20 20</code>; tab <code>14 14 0 0</code>; fillet <code>14</code>; L3 and tiles <code>20</code>; photo inset <code>12</code>; days <code>10</code>.'],
+        ['Corner shape', 'Plain CSS: the fillet is a radial-gradient pseudo-element, no <code>corner-shape</code> needed.'],
+        ['Shadows', '<code>0 0 0 1px rgb(15 40 48 / .07), 0 2px 0 rgb(15 40 48 / .04)</code>; ink <code>0 2px 0 #0b3a47</code>.'],
+        ['Borders', 'L3 <code>inset 0 0 0 1px /.12</code>, 24px ruled lines at 3.5%.'],
+        ['Tints', 'L1 ink; L2 white; L3 transparent on the page; today is a 2px ink outline.'],
+        ['Motion', 'Lift and press as A; the tab never moves apart from its card.']],
+      rules: ['Radius 16 everywhere becomes tabbed 0 / 20.', 'Facility Resources tiles change from style A (photo fills the card) to inset media with the title under the photo.', 'Titles move inside tabs; the Documents section count stays on the card.'] },
+    { id: 'D', name: 'Glass field', tag: 'Liquid Glass over a soft colour field',
+      lead: 'A soft field of ink, teal and gold light sits behind the page, and the cards are glass over it: 24 to 28 corners (continuous where supported), blur 24 with saturation 1.6, a 1px gradient ring that is brightest top-left, and a soft ink-tinted shadow. When blur is unsupported or the member asks for reduced transparency every card falls back to 90% solid. Nested surfaces never blur twice.',
+      lv: [['Act now', 'Dense ink glass (86%), top highlight, the deepest shadow.'], ['Plan and track', 'Clear glass (62% white), full gradient ring, soft shadow.'], ['Supporting', 'Frosted 36% glass, ring at 60%, no shadow.']],
+      spec: [['How headers stand out / attention', 'Header on the colour field at 26/34 with a light hairline under it. Attention: the count in a frosted pill beside the title; the section\'s glass warms with a gold wash and its edge ring turns amber; the ink card\'s ring turns gold.'], ['Radii', 'Hero <code>32</code>, L1 <code>28</code>, L2/L3 <code>24</code>, tiles <code>28</code>, inner <code>12</code>, days <code>14</code>. Squircle: <code>48 / 42 / 36</code>.'],
+        ['Corner shape', '<code>corner-shape: squircle</code> where supported.'],
+        ['Shadows', 'L2 <code>0 1px 2px /.06, 0 12px 32px -12px rgb(11 58 71 / .22)</code>; L1 <code>0 20px 44px -18px /.6</code>.'],
+        ['Borders', '1px ring: <code>linear-gradient(150deg, white .95, .25 35%, .05 65%, .6)</code> masked to the edge.'],
+        ['Tints', 'Field: four radial lights (ink .38, gold .34, teal .30, ink .26) over <code>#f4f5f7</code>. Solid fallback .9.'],
+        ['Motion', 'Lift and press as A. No moving light (no loops).']],
+      rules: ['Glass on content: the rules allow glass on the control layer only. This is the biggest change.', 'Radius 16 everywhere becomes 24 / 28.', 'A coloured background field behind the page (not on buttons).', 'Contrast and blur cost need checking on phones and inside SharePoint.'] }
+  ];
+
+  document.getElementById('options').innerHTML = OPTS.map(function (o) {
+    return '<section class="opt" id="' + o.id + '"><div class="opt-head"><p class="kicker">Option ' + o.id + ', ' + o.tag + '</p><h2>' + o.id + ', ' + o.name + '</h2><p>' + o.lead + '</p></div>' +
+      '<div class="levels">' + o.lv.map(function (l, i) { return '<div><b>Level ' + (i + 1) + ', ' + l[0] + '</b>' + l[1] + '</div>'; }).join('') + '</div>' +
+      '<div class="stage"><div><p class="cap">Desktop, Home bento and Documents</p><div class="frame"><div class="scr sys' + o.id + '">' + page + '</div></div></div>' +
+      '<div class="phone-wrap"><p class="cap">Phone, 390 (scrolls)</p><div class="phone"><div class="scr sys' + o.id + '">' + page + '</div></div></div></div>' +
+      '<div class="tbl"><table class="spec"><caption>Spec, option ' + o.id + '</caption><tbody>' + o.spec.map(function (r) { return '<tr><th scope="row">' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      '<div class="notes"><h3>Rules this changes (needs the developer\'s word)</h3><ul>' + o.rules.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul></div></section>';
+  }).join('');
+
+  // iOS: make :active fire
+  document.addEventListener('touchstart', function () {}, { passive: true });
+})();
+</script>
+</body>
+</html>

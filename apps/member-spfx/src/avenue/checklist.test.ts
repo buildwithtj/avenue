@@ -1,4 +1,4 @@
-import { defaultBooking, eligibleBookings, progress, recordState, suggestKind, todaysReservations } from './checklist';
+import { defaultBooking, eligibleBookings, openingKind, progress, recordState, reservationDayLabel, suggestKind, todaysReservations } from './checklist';
 import type { IChecklistQuestion, IFacility, IIntakeWriter, IMyCheckIn, IMyRequest } from './contracts';
 import { ISSUE_SLOT, missingPhotos, photoSummary, photoTotal, requiredPhotoSlots, toCheckInItem, validateCheckIn, validatePhotos, type ICheckInInput } from './checkin';
 import { FALLBACK_ENTRY, FALLBACK_EXIT } from './checklistFallback';
@@ -67,20 +67,56 @@ describe('recordState', () => {
 describe('todaysReservations (client 5 Dec, Part 2 §6.1)', () => {
   // NOW = 10:00 in New York (15:00 UTC).
   const F: IFacility = { facilityId: 'f', title: 'F', timeZone: 'America/New_York', cleanupMinutes: 30 };
-  it('only a reservation that day, current or opening within 30 minutes; never a later one', () => {
+  it('running and later today are offered, tomorrow and not-approved never (developer, 9 Dec 2026)', () => {
     const all = [bk('tomorrow', 24, 26), bk('later', 2, 4), bk('soon', 0.4, 2), bk('now', -1, 2), bk('pending', -1, 2, 'Pending')];
-    expect(todaysReservations(all, [], F, NOW).map(b => b.requestId)).toEqual(['now', 'soon']);
+    expect(todaysReservations(all, [], F, NOW).map(b => b.requestId)).toEqual(['now', 'soon', 'later']);
   });
-  it('the early window is 30 minutes when the facility has no setting, else the setting', () => {
-    expect(todaysReservations([bk('a', 0.6, 2)], [], F, NOW)).toEqual([]);
-    expect(todaysReservations([bk('a', 0.5, 2)], [], F, NOW)).toHaveLength(1);
-    expect(todaysReservations([bk('a', 0.9, 2)], [], { ...F, earlyEntryMinutes: 60 }, NOW)).toHaveLength(1);
+  it('never a future day: a reservation starting just after midnight is not offered before it (developer, 9 Dec 2026)', () => {
+    const late: number = Date.parse('2026-11-15T04:40:00Z');                // 11:40 PM in New York; the reservation starts at 12:05 AM
+    const r: IMyRequest = { ...bk('n', 0, 1), startUtc: '2026-11-15T05:05:00Z', endUtc: '2026-11-15T07:00:00Z' };
+    expect(todaysReservations([r], [], F, late)).toEqual([]);
+    expect(todaysReservations([r], [], F, Date.parse('2026-11-15T05:01:00Z'))).toHaveLength(1);   // 12:01 AM: its own day
   });
-  it('no countdown: Check-In stays open after the start and after the reservation ends that day until it is completed', () => {
+  it('the 9 Dec staging case: the 3:00 to 5:00 AM one ended with no Check-In is not offered; the 12:30 PM one is, and is pre-picked', () => {
+    const at: number = Date.parse('2026-12-09T15:00:00Z');                  // 10:00 AM in New York
+    const early: IMyRequest = { ...bk('early', 0, 1), startUtc: '2026-12-09T08:00:00Z', endUtc: '2026-12-09T10:00:00Z' };
+    const noon: IMyRequest = { ...bk('noon', 0, 1), startUtc: '2026-12-09T17:30:00Z', endUtc: '2026-12-09T19:30:00Z' };
+    const offered: IMyRequest[] = todaysReservations([early, noon], [], F, at);
+    expect(offered.map(b => b.requestId)).toEqual(['noon']);
+    expect(defaultBooking(offered, at)!.requestId).toBe('noon');
+  });
+  it('an ended one stays only while its Check-In was sent and its Check-Out was not', () => {
     const ended = bk('ended', -4, -2);
-    expect(todaysReservations([ended], [], F, NOW)).toHaveLength(1);
+    expect(todaysReservations([ended], [], F, NOW)).toEqual([]);
+    expect(todaysReservations([ended], [ci('ended', 'Entry')], F, NOW)).toHaveLength(1);
+    expect(todaysReservations([ended], [ci('ended', 'Entry', 'Not recorded: x')], F, NOW)).toEqual([]);
     expect(todaysReservations([ended], [ci('ended', 'Entry'), ci('ended', 'Exit')], F, NOW)).toEqual([]);
-    expect(todaysReservations([bk('yesterday', -20, -18)], [], F, NOW)).toEqual([]);
+    expect(todaysReservations([bk('yesterday', -20, -18)], [ci('yesterday', 'Entry')], F, NOW)).toEqual([]);
+  });
+  it('pre-picks the running one, else the next one today, else the ended one waiting for Check-Out', () => {
+    const ended = bk('ended', -4, -2);
+    const h = [ci('ended', 'Entry')];
+    expect(defaultBooking(todaysReservations([ended, bk('later', 2, 4), bk('now', -1, 2)], h, F, NOW), NOW)!.requestId).toBe('now');
+    expect(defaultBooking(todaysReservations([ended, bk('later', 2, 4)], h, F, NOW), NOW)!.requestId).toBe('later');
+    expect(defaultBooking(todaysReservations([ended], h, F, NOW), NOW)!.requestId).toBe('ended');
+  });
+});
+
+describe('openingKind and reservationDayLabel (developer, 9 Dec 2026)', () => {
+  it('Check-In sent while running opens on the Check-In tab (the countdown); after the end on Check-Out', () => {
+    expect(openingKind(bk('a', -1, 2), [], NOW)).toBe('Entry');
+    expect(openingKind(bk('a', -1, 2), [ci('a', 'Entry')], NOW)).toBe('Entry');
+    expect(openingKind(bk('a', 2, 4), [ci('a', 'Entry')], NOW)).toBe('Exit');   // Check-In sent before the start: no countdown yet
+    expect(openingKind(bk('a', -3, -1), [ci('a', 'Entry')], NOW)).toBe('Exit');
+    expect(openingKind(bk('a', -3, -1), [ci('a', 'Entry'), ci('a', 'Exit')], NOW)).toBe('Entry');
+  });
+  it('the day is Today, Yesterday (overnight), Tomorrow or "Tue, Dec 8", on the facility calendar', () => {
+    const tz = 'America/New_York';
+    const at: number = Date.parse('2026-12-09T05:30:00Z');                  // 12:30 AM Wed, Dec 9 in New York
+    expect(reservationDayLabel('2026-12-09T06:00:00Z', tz, at)).toBe('Today');
+    expect(reservationDayLabel('2026-12-09T04:00:00Z', tz, at)).toBe('Yesterday');   // 11:00 PM Tue: the overnight reservation
+    expect(reservationDayLabel('2026-12-10T15:00:00Z', tz, at)).toBe('Tomorrow');
+    expect(reservationDayLabel('2026-12-07T15:00:00Z', tz, at)).toBe('Mon, Dec 7');
   });
 });
 

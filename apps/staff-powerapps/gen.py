@@ -441,8 +441,11 @@ TZ_VIS = 'App.Width >= 900'               # time-zone / as-of note in the tab ro
 RQ_ONE = 'App.Width < 900'                # Requests: list and detail as two views (back icon) below this width
 HX = {'teal': '#0F4C5C', 'gold': '#C9A24D', 'white': '#FFFFFF', 'sub': '#5B6370', 'ok': '#1F6B2A', 'bad': '#9B2C2C', 'wait': '#6B4F10', 'text': '#1F1F1F'}
 TINT = {'ok': _c('E1F1E3'), 'bad': BADTINT, 'wait': WAITTINT, 'teal': _c('E3EEF1')}
-LINE, PAGE, TEALSEL, OK2 = _c('E6EBEE'), _c('F4F5F7'), _c('EEF5F7'), _c('1F6B2A')
-PT = dict(title=15, h3=12, body=11, small=9.5, fig=21, tab=8.25, btn=10.5, pill=9)
+LINE, PAGE, TEALSEL, OK2 = _c('E6EBEE'), _c('F5F6F8'), _c('F0F6F8'), _c('1F6B2A')
+LINE2, HEADFILL, INPUTLINE = _c('EEF1F3'), _c('FAFBFC'), _c('D5DCE1')   # Option A refined (10 Dec 2026): row separators, column-head and footer band, input border
+# Option A refined type scale (10 Dec 2026), px -> pt x 0.75: page title 24/32 (18), record title 20/28 (15), section 15-16 (11.5), body 14/20 (10.5),
+# labels 13/20 (9.75, semibold, muted), help 12.5/18 (9.5), buttons 14 semibold (10.5), badges 12.5 (9.5).
+PT = dict(page=18, title=15, h3=11.5, body=10.5, label=9.75, small=9.5, fig=21, tab=8.25, btn=10.5, pill=9.5)
 
 
 def lh(pt):
@@ -504,8 +507,8 @@ def box(name, kids, d='v', gap=0, pad=0, fill=CLEAR, r=0, border=False, shadow=F
 
 
 def card(name, kids, **kw):
-    """White card: radius 16, 1 px line, light shadow; one level only (no cards inside cards)."""
-    return box(name, kids, fill=SURFACE, r=16, border=True, shadow=True, **kw)
+    """White card: radius 12, 1 px hairline, no shadow (Option A refined); one level only (no cards inside cards)."""
+    return box(name, kids, fill=SURFACE, r=12, border=True, **kw)
 
 
 def txt(name, text, pt=PT['body'], bold=False, color=TEXT, one_line=False, align=None, onselect=None, **place):
@@ -525,18 +528,20 @@ def rule(name, **place):
     return El(name, 'Label', _place({'Text': '""', 'Fill': LINE, 'PaddingTop': 0, 'PaddingBottom': 0}, h=1, **place))
 
 
-def btn(name, text, onselect, kind='pri', label=None, h=40, style=None, **place):
+def btn(name, text, onselect, kind='pri', label=None, h=36, style=None, **place):
     """Pill button, width measured from its longest possible label (pass `label` when Text is a formula). kind: pri (gold), out, bad, nav."""
     sty = {'pri': dict(Fill=CITRUS, Color=TEXT, HoverFill=CITRUS_DK, PressedFill=CITRUS_DK, BorderThickness=0),
            'out': dict(Fill=SURFACE, Color=INK, HoverFill=PAGE, PressedFill=MUTEDTINT, BorderColor=_c('D5DCE0'), BorderThickness=1),
            'bad': dict(Fill=SURFACE, Color=BAD, HoverFill=BADTINT, PressedFill=BADTINT, BorderColor=BAD, BorderThickness=1),
+           'teal': dict(Fill=INK, Color=SURFACE, HoverFill=INK2, PressedFill=INK2, BorderThickness=0),
            'nav': dict(Fill=CLEAR, Color='RGBA(255,255,255,0.8)', HoverFill='RGBA(255,255,255,0.12)', PressedFill='RGBA(255,255,255,0.2)', BorderThickness=0)}[kind]
+    rad = h // 2 if kind == 'nav' else 8      # Option A: 8 px buttons; the navbar keeps its pills
     if not text.startswith(('If(', 'Switch(')): text = tc(text)
     label = tc(label) if label else label
     longest = label or text
     p = {'Text': text if text.startswith(('If(', 'Switch(')) else f'"{text}"', 'OnSelect': onselect, 'Size': PT['btn'], 'Font': V2_FONT, 'FontWeight': SEMI,
          'DisabledFill': MUTEDTINT, 'DisabledColor': MUTED, 'DisabledBorderColor': MUTEDTINT, 'HoverColor': sty['Color'],
-         'RadiusTopLeft': h // 2, 'RadiusTopRight': h // 2, 'RadiusBottomLeft': h // 2, 'RadiusBottomRight': h // 2, 'PaddingLeft': 0, 'PaddingRight': 0}
+         'RadiusTopLeft': rad, 'RadiusTopRight': rad, 'RadiusBottomLeft': rad, 'RadiusBottomRight': rad, 'PaddingLeft': 0, 'PaddingRight': 0}
     p.update(sty)
     p.update(style or {})
     place.setdefault('w', tpx(longest, PT['btn'], True) + 40)
@@ -606,19 +611,20 @@ def gcirc(name, uri, fill, x, y):
 # ---------- UI v2 builders added 2 Dec 2026 for Approved (Screen2) and Settings (Screen10) ----------
 # Same primitives as above (box/txt/btn/spill/rule/img/icirc/hug); nothing is placed by coordinates.
 def pbtn(name, text, onselect, kind='pri', label=None, style=None, **place):
-    """Pill button 40 px high, 44 on a phone (formula height); radius 22 keeps it a full pill at both heights."""
-    st = dict(RadiusTopLeft=22, RadiusTopRight=22, RadiusBottomLeft=22, RadiusBottomRight=22)
+    """Button 36 px high, 44 on a phone (formula height), radius 8 (Option A refined, 10 Dec 2026)."""
+    st = dict(RadiusTopLeft=8, RadiusTopRight=8, RadiusBottomLeft=8, RadiusBottomRight=8)
     st.update(style or {})
-    e = btn(name, text, onselect, kind=kind, label=label, h=40, style=st, **place)
-    e.props['Height'] = f'If({PHONE}, 44, 40)'
+    e = btn(name, text, onselect, kind=kind, label=label, h=36, style=st, **place)
+    e.props['Height'] = f'If({PHONE}, 44, 36)'
     return e
 
 
-def field(name, hint, default='""', h=40, **props):
+HH = f'If({PHONE}, 44, 36)'      # every input and button: 36 high, 44 on a phone
+def field(name, hint, default='""', h=HH, **props):
     """Text input styled like the Requests decision note (8 px radius, 1 px line, teal focus ring). Layout keywords go to _place."""
     place = {k: props.pop(k) for k in ('fp', 'w', 'minw', 'ain', 'vis') if k in props}
     p = {'HintText': hint, 'HoverFill': SURFACE, 'PressedFill': SURFACE, 'Default': default, 'Mode': 'TextMode.SingleLine', 'Size': PT['body'], 'Font': V2_FONT,
-         'BorderColor': _c('D5DCE0'), 'BorderThickness': 1, 'Color': TEXT, 'Fill': SURFACE, 'HoverBorderColor': INK, 'FocusedBorderColor': INK, 'FocusedBorderThickness': 2,
+         'BorderColor': INPUTLINE, 'BorderThickness': 1, 'Color': TEXT, 'Fill': SURFACE, 'HoverBorderColor': INK, 'FocusedBorderColor': INK, 'FocusedBorderThickness': 2,
          'RadiusTopLeft': 8, 'RadiusTopRight': 8, 'RadiusBottomLeft': 8, 'RadiusBottomRight': 8, 'PaddingLeft': 12}
     p.update(props)
     return El(name, 'Classic/TextInput', _place(p, h=h, **place))
@@ -721,10 +727,10 @@ DP_STYLE = {'BorderColor': PICK_BORDER['BorderColor'], 'BorderThickness': 1, 'Fo
 LB_STYLE = {**PICK_BORDER, 'Color': TEXT, 'Fill': SURFACE, 'HoverColor': TEXT, 'HoverFill': TEALSEL, 'PressedColor': TEXT, 'PressedFill': TEALSEL, 'SelectionColor': INK, 'SelectionFill': TEALSEL}
 
 
-def pick(name, ctype, props, h=40, **place):
+def pick(name, ctype, props, h=HH, **place):
     """DropDown / DatePicker styled like the other v2 inputs (DD_STYLE / DP_STYLE). The text keeps clear of the chevron: padding-right = the chevron width (the field height) + 8."""
     p = {'Font': V2_FONT, 'Size': PT['body'], **(DD_STYLE if 'DropDown' in ctype else DP_STYLE)}
-    if 'DropDown' in ctype: p['PaddingRight'] = f'If({PHONE}, 44, 40) + 8'
+    if 'DropDown' in ctype: p['PaddingRight'] = f'If({PHONE}, 44, 36) + 8'
     p.update(props)
     return El(name, ctype, _place(p, h=h, **place))
 
@@ -743,9 +749,12 @@ NAV_ICON = {'Dashboard': 'home', 'Reservations': 'calendar_ltr', 'Members': 'peo
 NAV_SHORT = {'Dashboard': 'Home', 'Reservations': 'Reserve'}      # phone bottom bar: six items of 65 px; 'Reservations' (11 px) does not fit one
 
 
-def shell_v2(px, screen, title, body, right=None, tab_count=None):
+def shell_v2(px, screen, title, body, right=None, tab_count=None, key=None, actions=(), head_vis=None, aw=None, pinned=None):
     """Header (brand + primary nav at >= 1024 wide; page title below that), tab row of the group, one scrolling body, bottom tab bar below 1024.
-    Returns the root container: X/Y 0, the size of the app."""
+    Option A refined (10 Dec 2026): the body starts with the page head (page_head(): breadcrumb, title, one sentence, actions, hairline);
+    `pinned` is a phone action bar kept above the bottom navigation, outside the scrolling page. Returns the root container: X/Y 0, the size of the app."""
+    _hide_dups(body)
+    body = page_head(px, key or px, screen, title, actions, head_vis, aw) + list(body)
     g, items = group_of(screen)
     navs = []
     for label, its in primary_nav():
@@ -788,6 +797,7 @@ def shell_v2(px, screen, title, body, right=None, tab_count=None):
                             one_line=True, onselect=go, ain='Stretch')], d='v', gap=2, items='Center', justify='Center', fp=1, h=56))
     root = box(f'sc_{px}', [head, tabrow, rule(f'{px}TabLine', vis='true' if tabrow else 'false'),
                             box(f'{px}Body', body, d='v', gap=f'If({PHONE}, 16, 24)', pad=('If(' + PHONE + ', 16, 24)',) * 4, fill=PAGE, scroll=True, fp=1, h=0),
+                            pinned,
                             rule(f'{px}BotLine', vis=COMPACT),
                             box(f'{px}Bot', bot, d='h', fill=SURFACE, h=56, vis=COMPACT)],
                d='v', fill=PAGE, h='App.Height')
@@ -823,6 +833,7 @@ EPERIOD = ('With({u: DateAdd(Now(), TimeZoneOffset(Now()), TimeUnit.Minutes)}, W
 
 _CONV = json.loads(os.environ.get('CONV_TEST', '{}'))   # per screen file: extra arguments for conv_write (pre/post/skip/subs)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'v2conv.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen_optiona.py'), encoding='utf-8').read())   # Option A refined builders (10 Dec 2026)
 
 # ---------- Dashboard (Screen3) ----------
 # Member asked to cancel (Approved, under 24 h) or to withdraw a request still waiting (Pending): both set CancelRequestedAt.
@@ -963,7 +974,7 @@ cols = box('dCols', [att_card, right_col], d='h', gap=24, wrap=True, items='Star
 as_of = [txt('dAsOf', '"Your time zone · figures as of " & If(IsBlank(varRefreshed), "opening", Text(varRefreshed, "h:mm AM/PM"))', pt=PT['small'], color=SUBTLE, one_line=True,
              w=tpx('Your time zone · figures as of 12:59 PM', PT['small']) + 8, align='Right', vis=TZ_VIS),
          box('dRefB', [img('dRefI', 'arrow_sync', 'teal', 18, onselect=D_REFRESH)], d='h', justify='Center', items='Center', fill=SURFACE, border=True, r=16, w=32, h=32)]
-root = shell_v2('d', 'Screen3', 'Dashboard', [kpis_row, cols], right=as_of)
+root = shell_v2('d', 'Screen3', 'Dashboard', [kpis_row, cols], right=as_of, key='dashboard')
 tmD = ctl('tm_dashboard', 'Timer', {'Duration': 300, 'AutoStart': 'true', 'Repeat': 'false', 'Visible': 'false', 'X': 0, 'Y': 0, 'Width': 10, 'Height': 10,
                                      'OnTimerEnd': ON_SHOW['dashboard'] + '; ' + ATT_COLLECT})
 write_v2('dashboard.pa.yaml', root, [tmD])
@@ -1107,9 +1118,15 @@ _DY = 0
 
 parts = nav('k', 'Screen5', 'Check-ins')
 _DY = cy('Screen5') - 60
-parts.append(label('kRecentHead', '"Recent checklists (failed in red)"', 20, 60, 640, 30, FontWeight='FontWeight.Semibold'))
-parts.append(gallery('kRecent', 'SortByColumns(Filter(AvenueCheckIns, FacilityId = ' + FAC + '), "SubmittedAt", SortOrder.Descending)', 20, 95, 640, 330, 64, [
-    child('kRecTitle', 'ThisItem.Kind.Value & " · " & ThisItem.MemberId', 8, 4, 600, 28, FontWeight='FontWeight.Semibold', Color='If(ThisItem.AllPassed, RGBA(36,36,36,1), RGBA(164,38,44,1))'),
+# Overnight Storage Declaration (client 5 Dec 2026, P2-175): the Check-Out answer shown on each row; the toggle lists only check-outs of the last 24 h that declared overnight storage.
+K_DECL = 'IfError(Text(LookUp(Table(ParseJSON(ThisItem.Answers)), Text(ThisRecord.Value.q) = "Overnight Storage Declaration").Value.v), "")'
+K_BASE = 'SortByColumns(Filter(AvenueCheckIns, FacilityId = ' + FAC + '), "SubmittedAt", SortOrder.Descending)'
+K_DECL_ONLY = 'Filter(' + K_BASE + ', Kind.Value = "Exit", SubmittedAt >= DateAdd(Now(), -24, TimeUnit.Hours), "Yes: Member Refrigerator" in Answers)'
+parts.append(label('kRecentHead', '"Recent checklists (failed in red)"', 20, 60, 380, 30, FontWeight='FontWeight.Semibold'))
+parts.append(ctl('kDeclOnly', 'Classic/Toggle', {'Default': 'false', 'TrueText': '"Declared Overnight Storage: On"', 'FalseText': '"Declared Overnight Storage: Off"', 'X': 410, 'Y': 60, 'Width': 250, 'Height': 30}))
+parts.append(gallery('kRecent', 'If(kDeclOnly.Value, ' + K_DECL_ONLY + ', ' + K_BASE + ')', 20, 95, 640, 330, 64, [
+    child('kRecTitle', 'ThisItem.Kind.Value & " · " & ThisItem.MemberId', 8, 4, 380, 28, FontWeight='FontWeight.Semibold', Color='If(ThisItem.AllPassed, RGBA(36,36,36,1), RGBA(164,38,44,1))'),
+    child('kRecDecl', 'If(ThisItem.Kind.Value = "Exit", ' + K_DECL + ', "")', 396, 4, 230, 28, Size=12, Align='Align.Right', Color='RGBA(96,94,92,1)'),
     child('kRecMeta', 'Text(ThisItem.SubmittedAt, "ddd d mmm, h:mm AM/PM") & " · reservation " & ThisItem.BookingId & If(ThisItem.AllPassed, "", If(IsBlank(ThisItem.ResolvedAt), " · FAILED", " · failed, resolved")) & If(IsBlank(ThisItem.PhotoCount), "", " · Photos " & ThisItem.PhotoCount)', 8, 32, 600, 24, Size=12, Color='RGBA(96,94,92,1)')]))
 parts.append(label('kAnsHead', 'If(IsBlank(kRecent.Selected), "Select a checklist to see the answers", "Answers")', 690, 60, 640, 30, FontWeight='FontWeight.Semibold'))
 parts.append(label('kAnswers', 'If(IsBlank(kRecent.Selected), "", IfError(Concat(Table(ParseJSON(kRecent.Selected.Answers)), Text(ThisRecord.Value.q) & "  →  " & Text(ThisRecord.Value.a), Char(10)), kRecent.Selected.Answers))',
@@ -1210,29 +1227,95 @@ parts.append(gallery('nDrafts', 'SortByColumns(AvenueNoticeDrafts, "Created", So
                     'ExpiresAt: If(IsBlank(ThisItem.ExpiresAt), Blank(), DateAdd(Now(), ' + N_KEEP + ', TimeUnit.Minutes)), PublishedAt: Now(), Active: true}); Remove(AvenueNoticeDrafts, ThisItem); Notify("Notice published.", NotificationType.Success), Notify("Could not publish the notice.", NotificationType.Error)))'}),
     ('nDrDelete', 'Classic/Button', dict({'Text': '"Delete"', 'X': 546, 'Y': 20, 'Width': 80, 'Height': 34, 'Size': 12, 'FontWeight': SEMI, **_RAD, 'Visible': CANPOST,
         'OnSelect': 'If(ThisItem.State.Value = "Draft", IfError(Remove(AvenueNoticeDrafts, ThisItem); Notify("Draft deleted.", NotificationType.Information), Notify("Could not delete the draft.", NotificationType.Error)), Notify("Withdrawn notices are kept as a record.", NotificationType.Warning))'}, **DANGER))]))
+
+# ---------- Send E-mail (Notices, below the notices; developer approved 8 Dec 2026; client OK pending against COM-02) ----------
+# Staff write a heading and plain text; saving State = Send starts "Avenue - Staff message e-mail" (flows/expressions.md), which sends it in the
+# e-mail template and writes State / RecipientCount / SentAt / Outcome back. The app writes only AvenueStaffMessages (staff-only list).
+# Built with the v2 builders and passed as conv_write's `post`, so the generated names of later screens do not move.
+SMV, SMA, SMB = 'varSmEdit', 'varSmAsk', 'varSmBusy'
+SM_AUD = 'smAudience.Selected.Value'
+SM_ACT = f'Filter(AvenueMembers, FacilityId = {FAC}, Status.Value = "Active")'
+SM_N = (f'Switch({SM_AUD}, "One member business", CountRows(Filter({SM_ACT}, BusinessName = smBiz.Selected.Value)), '
+        f'"One member", If(IsBlank(smMember.Selected.MemberId), 0, 1), CountRows({SM_ACT}))')
+SM_WHY = (f'If(IsBlank(Trim(smHead.Text)), "Enter a heading.", Len(smHead.Text) > 120, "The heading is longer than 120 characters.", '
+          f'IsBlank(Trim(smMsg.Text)), "Enter the message.", Len(smMsg.Text) > 4000, "The message is longer than 4000 characters.", '
+          f'{SM_N} = 0, "No active member matches this audience.", "")')
+SM_ROW = f'If(IsBlank({SMV}), Defaults(AvenueStaffMessages), LookUp(AvenueStaffMessages, ID = {SMV}.ID))'
+SM_REC = (f'Title: Left(Trim(smHead.Text), 120), Heading: Left(Trim(smHead.Text), 120), Message: Left(smMsg.Text, 4000), FacilityId: {FAC}, Audience: {{Value: {SM_AUD}}}, '
+          f'TargetBusiness: If({SM_AUD} = "One member business", smBiz.Selected.Value, ""), TargetMemberId: If({SM_AUD} = "One member", smMember.Selected.MemberId, "")')
+SM_RESET = f'Set({SMV}, Blank()); Set({SMA}, false); Reset(smAudience); Reset(smBiz); Reset(smMember); Reset(smHead); Reset(smMsg)'
+SM_SAVE = (f'If(IsBlank(Trim(smHead.Text)) || IsBlank(Trim(smMsg.Text)), Notify("Enter a heading and the message.", NotificationType.Warning), '
+           f'Set({SMB}, true); IfError(Patch(AvenueStaffMessages, {SM_ROW}, {{{SM_REC}, State: {{Value: "Draft"}}}}); {SM_RESET}; '
+           f'Notify("Draft saved. Members cannot see it.", NotificationType.Success), Notify("Could not save the draft.", NotificationType.Error)); Set({SMB}, false))')
+SM_SEND = (f'Set({SMB}, true); IfError(Patch(AvenueStaffMessages, {SM_ROW}, {{{SM_REC}, State: {{Value: "Send"}}}}); {SM_RESET}; '
+           f'Notify("Sending. The result shows under Recent E-mails.", NotificationType.Success), Notify("Could not send the e-mail.", NotificationType.Error)); Set({SMB}, false)')
+SM_EDIT = f'If(IsBlank({SMV}), "{{x}}", {SMV}.{{f}})'
+SM_DM = f'If({SMB}, DisplayMode.Disabled, DisplayMode.Edit)'
+SM_MLBL = 'Coalesce(BusinessName, MemberId) & " (" & MemberId & ")"'
+sm_tw = 'Parent.TemplateWidth'
+SM_STATE_COL = f'Switch(ThisItem.State.Value, "Sent", {OK2}, "Failed", {BAD}, {WAIT})'
+sm_rows = [
+    gtxt('smRowHead', 'ThisItem.Heading', 0, 8, f'{sm_tw} - 112', bold=True),
+    gtxt('smRowState', 'ThisItem.State.Value', f'{sm_tw} - 104', 8, 104, pt=PT['small'], bold=True, color=SM_STATE_COL, align='Right'),
+    gtxt('smRowMeta', 'Coalesce(ThisItem.Audience.Value, "") & If(IsBlank(ThisItem.SentAt), ", saved " & Text(ThisItem.Modified, "d mmm, h:mm AM/PM"), ", sent " & Text(ThisItem.SentAt, "d mmm, h:mm AM/PM"))',
+         0, 32, f'{sm_tw} - 112', pt=PT['small'], color=SUBTLE),
+    gtxt('smRowOut', 'Coalesce(ThisItem.Outcome, If(ThisItem.State.Value = "Draft", "Draft: tap to edit", ""))', 0, 52, f'{sm_tw} - 112', pt=PT['small'], color=SUBTLE),
+    El('smRowDel', 'Classic/Button', {**dict(DANGER), 'Text': '"Delete"', 'X': f'{sm_tw} - 88', 'Y': 36, 'Width': 88, 'Height': 32, 'Size': PT['small'], 'Font': V2_FONT, 'FontWeight': SEMI,
+        'RadiusTopLeft': 16, 'RadiusTopRight': 16, 'RadiusBottomLeft': 16, 'RadiusBottomRight': 16, 'Visible': f'ThisItem.State.Value = "Draft" && {CANPOST}',
+        'OnSelect': f'IfError(Remove(AvenueStaffMessages, ThisItem); If({SMV}.ID = ThisItem.ID, {SM_RESET}); Notify("Draft deleted.", NotificationType.Information), Notify("Could not delete the draft.", NotificationType.Error))'})]
+# Send stays disabled (smWhy says why) until heading, message and audience are complete; every write button is disabled while a write runs.
+SM_SEND_DM = f'If({SMB} || !IsBlank({SM_WHY}), DisplayMode.Disabled, DisplayMode.Edit)'
+sm_draft = pbtn('smDraft', f'If({SMB}, "Saving", "Save Draft")', SM_SAVE, kind='out', label='Save Draft', vis=CANPOST)
+sm_send = pbtn('smSend', 'Send', f'Set({SMA}, true)', vis=CANPOST)
+sm_yes = pbtn('smAskYes', f'If({SMB}, "Sending", "Yes, Send")', SM_SEND, kind='bad', label='Yes, Send')
+sm_draft.props['DisplayMode'] = SM_DM
+sm_send.props['DisplayMode'] = sm_yes.props['DisplayMode'] = SM_SEND_DM
+sm_section = flat('smSec', [
+    rule('smLine'),
+    txt('smTitle', '"Send E-mail"', pt=PT['title'], bold=True),
+    txt('smHelp', '"Members get it in the Avenue e-mail template. Drafts stay private to staff. Sending needs the Member e-mails switch on."', pt=PT['small'], color=SUBTLE),
+    rowcol('smWho', [
+        box('smAudW', [txt('smAudL', '"Send to"', pt=PT['small'], bold=True),
+                       pick('smAudience', 'Classic/DropDown', {'Items': '["All active members", "One member business", "One member"]', 'AccessibleLabel': '"Send to"',
+                            'Default': SM_EDIT.format(x='All active members', f='Audience.Value'), 'OnChange': f'Set({SMA}, false)', 'DisplayMode': SM_DM}, h=HH)], d='v', gap=4, fp=1, minw=200),
+        box('smBizW', [txt('smBizL', '"Business"', pt=PT['small'], bold=True),
+                       pick('smBiz', 'Classic/DropDown', {'Items': f'Sort(Distinct(Filter({SM_ACT}, !IsBlank(BusinessName)), BusinessName), Value)', 'AccessibleLabel': '"Business"',
+                            'Default': SM_EDIT.format(x='', f='TargetBusiness'), 'OnChange': f'Set({SMA}, false)', 'DisplayMode': SM_DM}, h=HH)],
+            d='v', gap=4, fp=1, minw=200, vis=f'{SM_AUD} = "One member business"'),
+        box('smMemW', [txt('smMemL', '"Member"', pt=PT['small'], bold=True),
+                       pick('smMember', 'Classic/DropDown', {'Items': f'ForAll(SortByColumns(AddColumns({SM_ACT}, Lbl, {SM_MLBL}), "Lbl"), {{Value: Lbl, MemberId: MemberId}})', 'AccessibleLabel': '"Member"',
+                            'Default': f'If(IsBlank({SMV}), "", With({{m: LookUp(AvenueMembers, MemberId = {SMV}.TargetMemberId)}}, Coalesce(m.BusinessName, {SMV}.TargetMemberId) & " (" & {SMV}.TargetMemberId & ")"))',
+                            'OnChange': f'Set({SMA}, false)', 'DisplayMode': SM_DM}, h=HH)],
+            d='v', gap=4, fp=1, minw=200, vis=f'{SM_AUD} = "One member"'),
+        txt('smNoMem', '"No active members yet."', pt=PT['small'], color=SUBTLE, fp=1, vis=f'CountRows({SM_ACT}) = 0')], min_w=640, items_row='Start'),
+    box('smHeadW', [txt('smHeadL', '"Heading"', pt=PT['small'], bold=True),
+                    field('smHead', '"Heading (up to 120 characters)"', default=SM_EDIT.format(x='', f='Heading'), h=HH, MaxLength=120, DisplayMode=SM_DM, OnChange=f'Set({SMA}, false)')], d='v', gap=4),
+    box('smMsgW', [txt('smMsgL', '"Message"', pt=PT['small'], bold=True),
+                   field('smMsg', '"Message (plain text)"', default=SM_EDIT.format(x='', f='Message'), h=160, Mode='TextMode.MultiLine', MaxLength=4000, DisplayMode=SM_DM, OnChange=f'Set({SMA}, false)'),
+                   txt('smCount', 'Len(smMsg.Text) & " of 4000 characters"', pt=PT['small'], color=f'If(Len(smMsg.Text) > 4000, {BAD}, {SUBTLE})', align='Right')], d='v', gap=4),
+    txt('smWarn', '"Do not include payment, compliance or health details. Members read the details in Avenue."', pt=PT['small'], bold=True, color=WAIT),
+    box('smPrev', [txt('smPrevL', '"Preview"', pt=PT['small'], bold=True, color=SUBTLE),
+                   txt('smPrevH', 'If(IsBlank(Trim(smHead.Text)), "Heading", smHead.Text)', pt=PT['title'], bold=True, color=f'If(IsBlank(Trim(smHead.Text)), {SUBTLE}, {INK})'),
+                   txt('smPrevM', 'If(IsBlank(Trim(smMsg.Text)), "The message appears here.", smMsg.Text)', color=f'If(IsBlank(Trim(smMsg.Text)), {SUBTLE}, {TEXT})')],
+        d='v', gap=8, pad=16, fill=SURFACE, r=12, border=True),
+    txt('smCountN', f'"Recipients: " & {SM_N}', bold=True),
+    txt('smWhy', SM_WHY, pt=PT['small'], color=WAIT, vis=f'!IsBlank({SM_WHY})'),
+    box('smBtns', [
+        sm_draft, sm_send,
+        pbtn('smStop', 'Stop Editing', SM_RESET, kind='out', vis=f'!IsBlank({SMV})')], d='h', gap=12, h=f'If({PHONE}, 44, 36)'),
+    box('smAskBox', [txt('smAskT', f'"Send to " & {SM_N} & If({SM_N} = 1, " recipient?", " recipients?")', bold=True, color=WAIT),
+                     txt('smAskH', '"It cannot be recalled once sent."', pt=PT['small'], color=WAIT),
+                     box('smAskB', [pbtn('smAskNo', 'Cancel', f'Set({SMA}, false)', kind='out'),
+                                    sm_yes], d='h', gap=8, h=f'If({PHONE}, 44, 36)')],
+        d='v', gap=8, pad=16, fill=WAITTINT, r=12, vis=f'{SMA} && {CANPOST}'),
+    txt('smListT', '"Recent E-mails"', pt=PT['h3'], bold=True),
+    gal('smList', f'FirstN(SortByColumns(Filter(AvenueStaffMessages, FacilityId = {FAC}), "Created", SortOrder.Descending), 10)', 76, sm_rows,
+        onselect=f'If(ThisItem.State.Value = "Draft", Set({SMV}, ThisItem); Set({SMA}, false), Notify("Sent and failed e-mails are kept as a record.", NotificationType.Information))'),
+    txt('smListEmpty', '"No staff e-mails yet."', pt=PT['small'], color=SUBTLE, vis='CountRows(smList.AllItems) = 0')], d='v', gap=16)
+_CONV['notices.pa.yaml'] = {'post': [sm_section]}
 write('notices.pa.yaml', parts)
 
-# ---------- Checklist setup (Screen7) ----------
-
-parts = nav('q', 'Screen7', 'Checklist setup')
-_DY = cy('Screen7') - 60
-parts.append(label('qHelp', '"Flavors\' own entry, exit and team wellness questions (Q-10). Members answer Yes or No to each. Edit a question in place and press Save on its row."', 20, 60, 1300, 30, Size=12, Color='RGBA(96,94,92,1)'))
-parts.append(ctl('qKind', 'Classic/DropDown', {'Items': '["Entry", "Exit", "Wellness"]', 'Default': '"Entry"', 'X': 20, 'Y': 100, 'Width': 160, 'Height': 36}))
-parts.append(ctl('qText', 'Classic/TextInput', {'Default': '""', 'HintText': '"Question"', 'X': 190, 'Y': 100, 'Width': 700, 'Height': 36}))
-parts.append(ctl('qOrder', 'Classic/TextInput', {'Default': '"1"', 'HintText': '"Order"', 'Format': 'TextFormat.Number', 'X': 900, 'Y': 100, 'Width': 90, 'Height': 36}))
-parts.append(button('qAdd', 'Add question', 1000, 100, 180, 36,
-    'If(IsBlank(Trim(qText.Text)), Notify("Enter the question.", NotificationType.Warning), Patch(AvenueChecklistQuestions, Defaults(AvenueChecklistQuestions), {Title: Left(Trim(qText.Text), 255), FacilityId: ' + FAC + ', Kind: {Value: qKind.Selected.Value}, Question: Trim(qText.Text), SortOrder: Value(qOrder.Text), Active: true}); Reset(qText); Notify("Question added.", NotificationType.Success))'))
-for i, kind in enumerate(['Entry', 'Exit', 'Wellness']):
-    x = 20 + i * 445
-    parts.append(label(f'q{kind}Head', f'"{kind} checklist"', x, 150, 430, 30, FontWeight='FontWeight.Semibold'))
-    parts.append(gallery(f'q{kind}List', f'SortByColumns(Filter(AvenueChecklistQuestions, Active = true, Kind.Value = "{kind}"), "SortOrder", SortOrder.Ascending)', x, 185, 430, 560, 92, [
-        (f'q{kind}Ord', 'Classic/TextInput', {'Default': 'Text(ThisItem.SortOrder)', 'Format': 'TextFormat.Number', 'X': 8, 'Y': 6, 'Width': 52, 'Height': 36, 'BorderColor': BORDER, 'BorderThickness': 1, 'Color': TEXT, 'Fill': SURFACE}),
-        (f'q{kind}Q', 'Classic/TextInput', {'Default': 'ThisItem.Question', 'Mode': 'TextMode.MultiLine', 'X': 66, 'Y': 6, 'Width': 340, 'Height': 44, 'Size': 11, 'BorderColor': BORDER, 'BorderThickness': 1, 'Color': TEXT, 'Fill': SURFACE}),
-        (f'q{kind}Save', 'Classic/Button', {'Text': '"Save"', 'X': 66, 'Y': 54, 'Width': 90, 'Height': 30, 'Size': 11,
-            'OnSelect': f'If(IsBlank(Trim(q{kind}Q.Text)) || !IsNumeric(q{kind}Ord.Text), Notify("Enter the question and a number for its order.", NotificationType.Warning), IfError(Patch(AvenueChecklistQuestions, LookUp(AvenueChecklistQuestions, ID = ThisItem.ID), {{Title: Left(Trim(q{kind}Q.Text), 255), Question: Trim(q{kind}Q.Text), SortOrder: Value(q{kind}Ord.Text)}}); Notify("Question saved.", NotificationType.Success), Notify("Could not save the question.", NotificationType.Error)))'}),
-        (f'q{kind}Remove', 'Classic/Button', {'Text': '"Remove"', 'X': 166, 'Y': 54, 'Width': 90, 'Height': 30, 'Size': 11,
-            'OnSelect': 'IfError(Patch(AvenueChecklistQuestions, LookUp(AvenueChecklistQuestions, ID = ThisItem.ID), {Active: false}); Notify("Question removed (kept as inactive).", NotificationType.Information), Notify("Could not remove it.", NotificationType.Error))'})]))
-write('checklist.pa.yaml', parts)
+# ---------- Checklist setup (Screen7): rebuilt as a full editor in gen_crud.py (8 Dec 2026) ----------
 _DY = 0
 
 def RD_N(m): return 'CountRows(Filter(' + req_types(m + '.PlanId') + ' As q, !IsBlank(' + doc_on_file(m + '.MemberId', 'q.DocType.Value') + ')))'   # required types on file
@@ -1298,7 +1381,7 @@ B_CHECK = ('If(IsBlank(bMember.Selected), "Choose a member.", !(' + TIME_OK + ')
            + 'bSpace.Selected.Value = "Dining" && !(Value(bPeople.Text) > 0), "Enter the number of people.", '
            + 'With({n: ' + B_NCONF + '}, If(n > 0, "Not available: " & ' + conflict_msg(B_CONF, B_IDS) + ' & If(n > 1, " (and " & (n - 1) & " more)", "") & ". Choose another time or unit.", '
            + 'If(CountRows(Filter(Filter(AvenueMemberDocuments, MemberId = bMember.Selected.Id) As d, Lower(d.MemberId) = Lower(bMember.Selected.Id) && d.DocStatus.Value = "Expired" && IsBlank(d.SupersededBy))) > 0 && IsBlank(LookUp(AvenueComplianceOverrides, MemberId = bMember.Selected.Id && Active = true)), "This member has an expired document that has not been renewed. Only the Flavors owner can override (the flow checks this too).", ""))))')
-H40 = f'If({PHONE}, 44, 40)'
+H40 = f'If({PHONE}, 44, 36)'
 
 
 def cap(name, text, **kw):
@@ -1332,7 +1415,7 @@ check_card = flat('bCheckCard', [
     rule('bCheckL'),
     box('bCheckB', [
         txt('bHelp', '"Sent to the same checks as a member request (active member, documents, equipment, private events). Approved straight away if they pass. Times are in ' + TZ_WORD + '; a start in the past cannot be sent."', pt=PT['small'], color=SUBTLE),
-        txt('bAvail', 'If(IsBlank(bCheck.Text), If(bSpace.Selected.Value = "Kitchen" && CountRows(bEquip.SelectedItems) > 0 && ' + TIME_OK + ', "Free: all " & CountRows(bEquip.SelectedItems) & " selected unit(s) are free at this time.", "Ready to reserve."), "")', bold=True, color=OKTEXT, vis='!IsBlank(Self.Text)'),
+        txt('bAvail', 'If(IsBlank(bCheck.Text), If(bSpace.Selected.Value = "Kitchen" && CountRows(bEquip.SelectedItems) > 0 && ' + TIME_OK + ', "Available: all " & CountRows(bEquip.SelectedItems) & " selected unit(s) are available at this time.", "Ready to reserve."), "")', bold=True, color=OKTEXT, vis='!IsBlank(Self.Text)'),
         txt('bCheck', B_CHECK, bold=True, color=BAD, vis='!IsBlank(Self.Text)'),
         txt('bOverlap', 'If(' + TIME_OK + ', With({s: ' + B_START + ', e: ' + B_END + '}, With({n: CountRows(Filter(AvenueBookings, Status.Value = "Approved", StartUtc < e, EndUtc > s))}, If(n = 0, "No approved reservations at this time.", n & " approved reservation(s) overlap this time (any equipment). Check Approved or Schedule before reservation."))), "")', pt=PT['small'], color=SUBTLE),
         pbtn('bCreate', 'Reserve', BOOK_GO, kind='pri', style={'DisplayMode': 'If(IsBlank(bCheck.Text), DisplayMode.Edit, DisplayMode.Disabled)'}, ain='Start')],
@@ -1348,7 +1431,7 @@ page.props['LayoutGap'] = 24
 page.props['LayoutAlignItems'] = 'If(App.Width < 900, LayoutAlignItems.Stretch, LayoutAlignItems.Start)'
 page.props['Height'] = 'If(App.Width < 900, bFormCard.Height + 24 + bCheckCard.Height, Max(bFormCard.Height, bCheckCard.Height))'
 b_tz = [txt('bTz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis=TZ_VIS)]
-root = shell_v2('b', 'Screen9', 'Reserve on behalf of a member', [page], right=b_tz)
+root = shell_v2('b', 'Screen9', 'Reserve on behalf of a member', [page], right=b_tz, key='book')
 write_v2('book.pa.yaml', root, [])
 
 # ---------- Settings (Screen10), UI v2 (2 Dec 2026): section list left (tab row on a phone), one card per group, one section shown at a time ----------
@@ -1450,9 +1533,9 @@ timings = card('sCardTim', with_rules('sCardTim', [
     card_head('sFacHead', 'Facility timings'),
     box('sTimB', [t_help,
                   txt('sEntryLbl', '"Minutes after the start before a missing entry checklist is chased"', bold=True),
-                  field('sEntry', '"0 to 240"', default='Text(' + S_FAC + '.EntryGraceMinutes)', Format='TextFormat.Number', w=160, ain='Start', h=f'If({PHONE}, 44, 40)'),
+                  field('sEntry', '"0 to 240"', default='Text(' + S_FAC + '.EntryGraceMinutes)', Format='TextFormat.Number', w=160, ain='Start', h=f'If({PHONE}, 44, 36)'),
                   txt('sExitLbl', '"Minutes after the end before a missing exit checklist is chased"', bold=True),
-                  field('sExit', '"0 to 240"', default='Text(' + S_FAC + '.ExitGraceMinutes)', Format='TextFormat.Number', w=160, ain='Start', h=f'If({PHONE}, 44, 40)'),
+                  field('sExit', '"0 to 240"', default='Text(' + S_FAC + '.ExitGraceMinutes)', Format='TextFormat.Number', w=160, ain='Start', h=f'If({PHONE}, 44, 36)'),
                   pbtn('sSave', 'Save minutes',
                        'If(!(Value(sEntry.Text) >= 0 && Value(sEntry.Text) <= 240 && Value(sExit.Text) >= 0 && Value(sExit.Text) <= 240), Notify("Minutes must be between 0 and 240.", NotificationType.Warning), IfError(Patch(AvenueFacilities, ' + S_FAC + ', {EntryGraceMinutes: Value(sEntry.Text), ExitGraceMinutes: Value(sExit.Text)}); Refresh(AvenueFacilities); Notify("Settings saved.", NotificationType.Success), Notify("Could not save the settings.", NotificationType.Error)))',
                        kind='pri', ain='Start')], d='v', gap=8, pad=PAD_ROW)]), d='v', vis=SEC + ' = "Timings"')
@@ -1486,7 +1569,7 @@ for cn, col, lbl, hnt, is_mail in [('sEmail', 'StaffAlertEmail', 'Staff alerts g
     check_ = ('!IsBlank(' + v + ') && !IsMatch(' + v + ', Match.Email), Notify("Enter a valid e-mail or leave it empty.", NotificationType.Warning), ' if is_mail
               else 'Len(' + v + ') > 80, Notify("Use 80 characters or fewer.", NotificationType.Warning), ')
     mail_fields.append(labelled(cn, lbl,
-        field(cn, '"' + hnt + '"', default=S_FAC + '.' + col, fp=1, h=f'If({PHONE}, 44, 40)', DisplayMode=CAN_MODE),
+        field(cn, '"' + hnt + '"', default=S_FAC + '.' + col, fp=1, h=f'If({PHONE}, 44, 36)', DisplayMode=CAN_MODE),
         pbtn(cn + 'Save', 'Save',
              'If(' + check_ + 'IfError(Patch(AvenueFacilities, ' + S_FAC + ', {' + col + ': ' + ('Lower(' + v + ')' if is_mail else v) + '}); Refresh(AvenueFacilities); Notify("' + lbl + ': saved.", NotificationType.Success), Notify("Could not save.", NotificationType.Error); Reset(' + cn + ')))',
              kind='out', w=88, style={'DisplayMode': CAN_MODE}),
@@ -1523,7 +1606,7 @@ secnav = sec_tabs('sSec', sections, 'varSetSec', SEC, SEC_ONE, RESET_ASK)
 secnav.props['Width'] = f'If({SEC_ONE}, 0, 220)'
 page = rowcol('sPage', [secnav, content], row_if=f'!({SEC_ONE})', gap=24, gapv=16, items_row='Start')
 tz = [txt('sTz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis=TZ_VIS)]
-root = shell_v2('s', 'Screen10', 'Settings', [page], right=tz)
+root = shell_v2('s', 'Screen10', 'Settings', [page], right=tz, key='settings')
 write_v2('settings.pa.yaml', root, [])
 _DY = 0
 
@@ -1709,24 +1792,26 @@ parts.append(gallery('uTpGal', 'SortByColumns(Filter(AvenueSupportCategories, Fa
     child('uTpItem', 'Text(ThisItem.SortOrder) & ". " & ThisItem.Title & If(ThisItem.Active, "", " · hidden")', 8, 8, 460, 30, Color='If(ThisItem.Active, ' + TEXT + ', ' + SUBTLE + ')')]))
 parts.append(panel('uTpPanelEdit', 560, Y1, 782, 340))
 parts.append(head('uTpEditHead', 'If(IsBlank(' + TP_SEL + '), "Add a topic", "Edit: " & ' + TP_SEL + '.Title)', 580, Y1 + 12, 740, 16))
-parts.append(ctl('uTpTitle', 'Classic/TextInput', {'Default': 'Coalesce(' + TP_SEL + '.Title, "")', 'HintText': '"Topic, e.g. Billing"', 'X': 580, 'Y': Y1 + 56, 'Width': 300, 'Height': 36}))
-parts.append(ctl('uTpOrder', 'Classic/TextInput', {'Default': 'If(IsBlank(' + TP_SEL + '), "", Text(' + TP_SEL + '.SortOrder))', 'HintText': '"Order"', 'Format': 'TextFormat.Number', 'X': 890, 'Y': Y1 + 56, 'Width': 100, 'Height': 36}))
-parts.append(label('uTpActLbl', '"Shown to members"', 1000, Y1 + 56, 140, 36, Size=12, VerticalAlign='VerticalAlign.Middle'))
-parts.append(ctl('uTpActive', 'Classic/Toggle', {'Default': 'Coalesce(' + TP_SEL + '.Active, true)', 'X': 1140, 'Y': Y1 + 59, 'Width': 90, 'Height': 30}))
+parts.append(hint('uTpTitleLbl', '"Topic Name"', 580, Y1 + 52, 300))
+parts.append(hint('uTpOrderLbl', '"Order"', 890, Y1 + 52, 100))
+parts.append(ctl('uTpTitle', 'Classic/TextInput', {'Default': 'Coalesce(' + TP_SEL + '.Title, "")', 'HintText': '"Topic, e.g. Billing"', 'X': 580, 'Y': Y1 + 76, 'Width': 300, 'Height': 36}))
+parts.append(ctl('uTpOrder', 'Classic/TextInput', {'Default': 'If(IsBlank(' + TP_SEL + '), "", Text(' + TP_SEL + '.SortOrder))', 'HintText': '"Order"', 'Format': 'TextFormat.Number', 'X': 890, 'Y': Y1 + 76, 'Width': 100, 'Height': 36}))
+parts.append(hint('uTpActLbl', '"Shown to Members"', 1000, Y1 + 52, 140))
+parts.append(ctl('uTpActive', 'Classic/Toggle', {'Default': 'Coalesce(' + TP_SEL + '.Active, true)', 'X': 1000, 'Y': Y1 + 76, 'Width': 90, 'Height': 30}))
 TP_OK = '!IsBlank(Trim(uTpTitle.Text)) && IsNumeric(uTpOrder.Text)'
 # A topic in use keeps its title (cases store the text they were sent with), so Save refuses a rename then.
-parts.append(button('uTpSave', 'Save changes', 580, Y1 + 108, 170, 40,
+parts.append(button('uTpSave', 'Save changes', 580, Y1 + 128, 170, 40,
     'If(' + TP_USED + ' > 0 && Trim(uTpTitle.Text) <> ' + TP_SEL + '.Title, Notify("Cases use this topic, so it cannot be renamed. Hide it and add a new topic instead.", NotificationType.Warning), IfError(Patch(AvenueSupportCategories, LookUp(AvenueSupportCategories, ID = ' + TP_SEL + '.ID), {Title: Left(Trim(uTpTitle.Text), 255), SortOrder: Value(uTpOrder.Text), Active: uTpActive.Value}); Notify("Topic saved.", NotificationType.Success), Notify("Could not save the topic.", NotificationType.Error)))',
     DisplayMode='If(!IsBlank(' + TP_SEL + ') && ' + TP_OK + ', DisplayMode.Edit, DisplayMode.Disabled)'))
-parts.append(button2('uTpAdd', 'Add as new topic', 760, Y1 + 108, 190, 40,
+parts.append(button2('uTpAdd', 'Add as new topic', 760, Y1 + 128, 190, 40,
     'If(!IsBlank(LookUp(AvenueSupportCategories, FacilityId = ' + FAC + ' && Title = Trim(uTpTitle.Text))), Notify("That topic already exists.", NotificationType.Warning), IfError(Patch(AvenueSupportCategories, Defaults(AvenueSupportCategories), {Title: Left(Trim(uTpTitle.Text), 255), FacilityId: ' + FAC + ', SortOrder: Value(uTpOrder.Text), Active: uTpActive.Value}); Notify("Topic added.", NotificationType.Success), Notify("Could not add the topic.", NotificationType.Error)))',
     DisplayMode='If(' + TP_OK + ', DisplayMode.Edit, DisplayMode.Disabled)'))
 # Delete: owner only (UI gate, not security) and only when no support case uses the topic; otherwise hide it (Active off).
-parts.append(button('uTpDelete', 'Delete (owner, unused only)', 960, Y1 + 108, 260, 40,
+parts.append(button('uTpDelete', 'Delete (owner, unused only)', 960, Y1 + 128, 260, 40,
     'If(' + TP_USED + ' > 0, Notify("Cases use this topic: untick Shown to members instead.", NotificationType.Warning), IfError(Remove(AvenueSupportCategories, LookUp(AvenueSupportCategories, ID = ' + TP_SEL + '.ID)); Notify("Topic deleted.", NotificationType.Information), Notify("Could not delete the topic.", NotificationType.Error)))',
     DisplayMode='If(!IsBlank(' + TP_SEL + ') && ' + TP_USED + ' = 0, DisplayMode.Edit, DisplayMode.Disabled)', Visible='(' + TP_VIS + ') && ' + OWNER_SN_EARLY,
     Fill=SURFACE, Color=BAD, BorderColor=BAD, BorderThickness=1, HoverFill=BADTINT, HoverColor=BAD, PressedFill=BADTINT))
-parts.append(hint('uTpHelp', 'If(IsBlank(' + TP_SEL + '), "", Text(' + TP_USED + ') & " support cases use this topic. ") & "A topic in use cannot be renamed or deleted (cases keep the text they were sent with); hide it instead. The support flow accepts only topics shown to members."', 580, Y1 + 160, 740, 56))
+parts.append(hint('uTpHelp', 'If(IsBlank(' + TP_SEL + '), "", Text(' + TP_USED + ') & " support cases use this topic. ") & "A topic in use cannot be renamed or deleted (cases keep the text they were sent with); hide it instead. The support flow accepts only topics shown to members."', 580, Y1 + 180, 740, 56))
 _DY, _VIS = 0, None
 write('setup.pa.yaml', parts)
 
@@ -1764,7 +1849,7 @@ b_today = pbtn('schToday', 'Today', 'Set(varSchedDay, ' + E_TODAY + '); If(' + M
 b_next = pbtn('schNextDay', 'If(' + MONTH + ', "Month →", If(' + WEEK + ', "Week →", "Day →"))', NEXT_GO, kind='out', label='Month →', fp=PH1)
 b_ref = pbtn('schRefresh', 'Refresh', 'Refresh(AvenueBookings); Refresh(AvenueEquipment); Refresh(AvenueMembers); Refresh(AvenueFacilities); If(' + MONTH + ', ' + LOADM + ')', kind='out', fp=PH1)
 navb = box('schNavB', [b_prev, b_today, b_next, b_ref], d='h', gap=8, w=sum(b.props['Width'] for b in (b_prev, b_today, b_next, b_ref)) + 24)
-date = pick('schDate', 'Classic/DatePicker', {'DefaultDate': SCH_DAY, 'OnChange': 'Set(varSchedDay, schDate.SelectedDate); If(' + MONTH + ', ' + LOADM + ')'}, h=f'If({PHONE}, 44, 40)', w=200)
+date = pick('schDate', 'Classic/DatePicker', {'DefaultDate': SCH_DAY, 'OnChange': 'Set(varSchedDay, schDate.SelectedDate); If(' + MONTH + ', ' + LOADM + ')'}, h=f'If({PHONE}, 44, 36)', w=200)
 navt = rowcol('schNavT', [date, navb], row_if=NP, gap=8, w=200 + 8 + navb.props['Width'])
 
 
@@ -1791,7 +1876,7 @@ units_card = flat('schUnitsCard', [
         80, gthumb('schUnit', 'ThisItem.Photo', 'ThisItem.Cat', 12, 12) + [
             gtxt('schUnitName', 'ThisItem.Name', 72, 10, f'{TW} - 72 - 12', bold=True, Wrap='true', AutoHeight='true', Height=lh(PT['body']), OnSelect='Select(Parent)'),
             gtxt('schUnitCat', 'Coalesce(ThisItem.Cat, "Equipment")', 72, 'schUnitName.Y + schUnitName.Height + 2', f'{TW} - 72 - 12 - {PW} - 8', pt=PT['small'], color=SUBTLE),
-            gpill('schUnitN', 'If(ThisItem.N = 0, "Free", ThisItem.N & If(ThisItem.N = 1, " reservation", " reservations"))', 'If(ThisItem.N = 0, "ok", "wait")', ['Free', '99 reservations'], f'{TW} - 12 - {PW}', 'schUnitName.Y + schUnitName.Height - 1')],
+            gpill('schUnitN', 'If(ThisItem.N = 0, "Available", ThisItem.N & If(ThisItem.N = 1, " reservation", " reservations"))', 'If(ThisItem.N = 0, "ok", "wait")', ['Available', '99 reservations'], f'{TW} - 12 - {PW}', 'schUnitName.Y + schUnitName.Height - 1')],
         fill_sel=f'If(ThisItem.IsSelected, {TEALSEL}, {CLEAR})')],
     d='v', w='If(App.Width < 1200, 340, 400)', fp=0)
 book_card = flat('schBookCard', [
@@ -1867,13 +1952,13 @@ day_card = flat('schDayCard', [
         gtxt('schMonthWhen', f_when('ThisItem.StartUtc', END_I), 12, 34, f'{TW} - 12 - 12'),
         gtxt('schMonthWin', 'Substitute(' + f_window('ThisItem.StartUtc', END_I, short=True) + ', " · ", "  ·  ")', 12, 56, f'{TW} - 12 - 12', pt=PT['small'], color=SUBTLE),
         gtxt('schMonthWhat', WHAT, 12, 76, f'{TW} - 12 - 12', pt=PT['small'], color=SUBTLE)]),
-    box('schMonthEmptyB', [txt('schMonthEmpty', 'If(CountRows(schMonthDay.AllItems) = 0, "No approved reservations this day. The kitchen is free.", "")', pt=PT['small'], color=SUBTLE)],
+    box('schMonthEmptyB', [txt('schMonthEmpty', 'If(CountRows(schMonthDay.AllItems) = 0, "No approved reservations this day. The kitchen is available.", "")', pt=PT['small'], color=SUBTLE)],
         d='v', pad=(12, 12, 16, 12), vis='CountRows(schMonthDay.AllItems) = 0')],
     d='v', w='If(App.Width < 1200, 320, 380)')
 month_row = rowcol('schMonthRow', [cal_card, day_card], row_if='!(App.Width < 1000)', gap=24, items_row='Start', vis=MONTH)
 
 sch_tz = [txt('schTz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis=TZ_VIS)]
-root = shell_v2('sch', 'Screen19', 'Schedule', [bar, dayhead, day_row, week_card, month_row], right=sch_tz)
+root = shell_v2('sch', 'Screen19', 'Schedule', [bar, dayhead, day_row, week_card, month_row], right=sch_tz, key='schedule')
 write_v2('schedule.pa.yaml', root, [])
 
 
@@ -1914,11 +1999,11 @@ OVERLAPS = 'Filter(AvenueCalendar, FacilityId = ' + SEL + '.FacilityId, StartUtc
 APPROVE_GO = rq_with('If(' + RQ_N + ' > 0 || past || clash || CountRows(freePrep) < nPrep || (wantFridge && CountRows(freeFridge) = 0), Notify("This request cannot be approved as it stands. Decline it with a reason.", NotificationType.Warning), '
                      'IfError(Patch(AvenueBookings, ' + SEL + ', {Status: {Value: "Approved"}, DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: txtNote.Text, '
                      'EquipmentIds: With({ids: Concat(' + RQ_FIXED + ', Trim(Value) & ";") & Concat(FirstN(freePrep, nPrep), EquipmentId & ";") & If(wantFridge, First(freeFridge).EquipmentId, "")}, If(Right(ids, 1) = ";", Left(ids, Len(ids) - 1), ids))}); '
-                     'Reset(txtNote); ' + REFRESH_BOOKINGS + '; Set(varRqDetail, false); Notify("Approved. It appears on the shared calendar shortly.", NotificationType.Success), Notify("Could not approve the request. Try again.", NotificationType.Error)))')
+                     'Set(varRqNote, ""); Reset(txtNote); ' + REFRESH_BOOKINGS + '; Set(varRqDetail, false); Notify("Approved. It appears on the shared calendar shortly.", NotificationType.Success), Notify("Could not approve the request. Try again.", NotificationType.Error)))')
 APPROVE_MODE = rq_with('If(' + RQ_N + ' > 0 || past || clash || CountRows(freePrep) < nPrep || (wantFridge && CountRows(freeFridge) = 0), DisplayMode.Disabled, DisplayMode.Edit)')
-DECLINE_GO = ('Patch(AvenueBookings, ' + SEL + ', {Status: {Value: "Declined"}, DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: txtNote.Text}); Reset(txtNote); ' + REFRESH_BOOKINGS +
+DECLINE_GO = ('Patch(AvenueBookings, ' + SEL + ', {Status: {Value: "Declined"}, DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: txtNote.Text}); Set(varRqNote, ""); Reset(txtNote); ' + REFRESH_BOOKINGS +
               '; Set(varRqDetail, false); Notify("Declined.", NotificationType.Information)')
-WITHDRAW_GO = ('IfError(Patch(AvenueBookings, ' + SEL + ', {Status: {Value: "Cancelled"}, CancelRequestedAt: Blank(), DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: Coalesce(Trim(txtNote.Text), "Withdrawn at the member\'s request")}); Reset(txtNote); ' + REFRESH_BOOKINGS + '; '
+WITHDRAW_GO = ('IfError(Patch(AvenueBookings, ' + SEL + ', {Status: {Value: "Cancelled"}, CancelRequestedAt: Blank(), DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: Coalesce(Trim(txtNote.Text), "Withdrawn at the member\'s request")}); Set(varRqNote, ""); Reset(txtNote); ' + REFRESH_BOOKINGS + '; '
                'Set(varRqDetail, false); Notify("Request withdrawn. The member sees it as cancelled.", NotificationType.Success), Notify("Could not update the request.", NotificationType.Error))')
 
 
@@ -1931,57 +2016,58 @@ def rq_actions(sfx, vis, h=40, fp=0):
 
 # ---- list ----
 TW = 'Parent.TemplateWidth'
-q_list = card('rqList', [
-    box('rqListH', [txt('lblQueueHead', '"Waiting for approval"', pt=PT['h3'], bold=True, fp=1),
-                    spill('rqListN', N_WAIT, 'gold', ['999']),
-                    box('rqRefB', [img('rqRefI', 'arrow_sync', 'teal', 18, onselect='Refresh(AvenueBookings); Refresh(AvenueCalendar); Refresh(AvenueEquipment); Refresh(AvenueFacilities)')],
-                        d='h', justify='Center', items='Center', fill=SURFACE, border=True, r=20, w=40, h=40)],
-        d='h', gap=12, pad=(12, 16, 12, 24)),
-    rule('rqListL'),
-    gal('galQueue', 'SortByColumns(Filter(AvenueBookings, Status.Value = "Pending"), "StartUtc", SortOrder.Ascending)', 96, [
-        El('rqRowBar', 'Label', {'Text': '""', 'X': 0, 'Y': 0, 'Width': 4, 'Height': 'Parent.TemplateHeight', 'Fill': INK, 'Visible': f'ThisItem.IsSelected && !({RQ_ONE})'}),
-        gtxt('lblRowMember', BIZ.format(m='ThisItem.MemberId'), 24, 12, f'{TW} - 24 - 16 - 124 - 12', bold=True),
-        gpill('rqRowChip', 'If(IsBlank(ThisItem.CancelRequestedAt), "Waiting", "Withdraw asked")', 'If(IsBlank(ThisItem.CancelRequestedAt), "wait", "bad")', ['Waiting', 'Withdraw asked'],
-              f'{TW} - 16 - Self.Width', 12),
-        gtxt('lblRowWhen', nb(f_when('ThisItem.StartUtc', 'ThisItem.EndUtc')), 24, 34, f'{TW} - 24 - 16'),
-        gtxt('lblRowWin', 'If(ThisItem.Space.Value = "Whole facility", "Whole kitchen", ThisItem.Space.Value) & If(ThisItem.Space.Value = "Dining", " · " & ThisItem.PeopleCount & " people", '
-             '" · " & CountRows(Filter(Split(ThisItem.EquipmentIds, ";"), !IsBlank(Trim(Value)))) & " items")', 24, 56, f'{TW} - 24 - 16', pt=PT['small'], color=SUBTLE),
-        gtxt('lblRowType', 'If(IsBlank(ThisItem.ReservationType.Value), "", "Type: " & ThisItem.ReservationType.Value)', 24, 74, f'{TW} - 24 - 16', pt=PT['small'], color=SUBTLE)],
+# [PROPOSED] First come, first served (developer, 8 Dec 2026): the queue is oldest request first, and a request that overlaps another
+# member's waiting request on the same fixed equipment (prep tables and the fridge are interchangeable, as in RQ_FIXED), the dining
+# room or the whole facility says whether it came first. Information only: staff still decide (BKG-04/05).
+FIRST_MINE = ('ForAll(Filter(Split(ThisItem.EquipmentIds, ";"), !IsBlank(Trim(Value)) && !(LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Category.Value in ["Prep table", "Fridge"])), '
+              '{Value: Trim(Value)})')
+FIRST_RIVALS = ('Filter(Filter(AvenueBookings, FacilityId = ThisItem.FacilityId, Status.Value = "Pending", StartUtc < ThisItem.EndUtc, EndUtc > ThisItem.StartUtc) As o, '
+                'Lower(o.MemberId) <> Lower(ThisItem.MemberId) && (o.Space.Value = "Whole facility" || ThisItem.Space.Value = "Whole facility" || '
+                '(o.Space.Value = "Dining" && ThisItem.Space.Value = "Dining") || CountRows(Filter(Split(o.EquipmentIds, ";"), Trim(Value) in mine.Value)) > 0))')
+FIRST_AT = 'Coalesce(ThisItem.RequestedAt, ThisItem.Created)'
+FIRST_TXT = ('With({mine: ' + FIRST_MINE + '}, With({r: ' + FIRST_RIVALS + '}, If(CountRows(r) = 0, "", '
+             'With({f: First(SortByColumns(Filter(r, Coalesce(RequestedAt, Created) < ' + FIRST_AT + ' || (Coalesce(RequestedAt, Created) = ' + FIRST_AT + ' && ID < ThisItem.ID)), "RequestedAt", SortOrder.Ascending))}, '
+             'If(IsBlank(f), "Requested first", "Requested after " & ' + BIZ.format(m='f.MemberId') + ' & ", " & ' + f_local('Coalesce(f.RequestedAt, f.Created)', 'ddd d mmm, h:mm AM/PM') + ')))))')
+OVERLAP_NOTE = 'Another member reserved this equipment first.'   # [PROPOSED] optional decline note (developer, 8 Dec 2026)
+# Option A refined (10 Dec 2026): list card (count and refresh, column head, rows on three lines + the first-come line) and record card (header with
+# Decline / Approve, facts strip, Equipment with pictures and an Available / Reserved word, Entry and Clean-up, Checks, Note to the Member, footer
+# repeating the decision; on a phone the decision sits in a bar pinned above the bottom navigation). Decision formulas unchanged.
+SPACE_OF = lambda r: 'If(' + r + '.Space.Value = "Whole facility", "Whole kitchen", ' + r + '.Space.Value)'
+q_rows = [
+    El('rqRowBar', 'Label', {'Text': '""', 'X': 0, 'Y': 0, 'Width': 3, 'Height': 'Parent.TemplateHeight', 'Fill': INK, 'Visible': f'ThisItem.IsSelected && !({RQ_ONE})'}),
+    gtxt('lblRowMember', BIZ.format(m='ThisItem.MemberId'), 16, 14, f'{TW} - 16 - 16 - 124 - 12', bold=True),
+    gpill('rqRowChip', 'If(IsBlank(ThisItem.CancelRequestedAt), "Waiting", "Withdraw asked")', 'If(IsBlank(ThisItem.CancelRequestedAt), "wait", "bad")', ['Waiting', 'Withdraw asked'],
+          f'{TW} - 16 - Self.Width', 12),
+    gtxt('lblRowWhen', nb(f_when('ThisItem.StartUtc', 'ThisItem.EndUtc')), 16, 38, f'{TW} - 32', pt=PT['label'], color=SUBTLE),
+    gtxt('lblRowWin', SPACE_OF('ThisItem') + ' & If(ThisItem.Space.Value = "Dining", ", " & ThisItem.PeopleCount & " people", '
+         '", " & CountRows(Filter(Split(ThisItem.EquipmentIds, ";"), !IsBlank(Trim(Value)))) & " items") & If(IsBlank(ThisItem.ReservationType.Value), "", ", " & ThisItem.ReservationType.Value)',
+         16, 58, f'{TW} - 32', pt=PT['small'], color=SUBTLE),
+    gtxt('lblRowFirst', FIRST_TXT, 16, 76, f'{TW} - 32', pt=PT['small'], bold=True, color=f'If(StartsWith(Self.Text, "Requested first"), {OKTEXT}, {WAIT})')]
+q_tools = [box('rqListH', [txt('lblQueueHead', '"Waiting for approval"', pt=PT['h3'], bold=True, color=INK, fp=1),
+                           spill('rqListN', N_WAIT, 'gold', ['999']),
+                           box('rqRefB', [img('rqRefI', 'arrow_sync', 'teal', 18, onselect='Refresh(AvenueBookings); Refresh(AvenueCalendar); Refresh(AvenueEquipment); Refresh(AvenueFacilities)')],
+                               d='h', justify='Center', items='Center', fill=SURFACE, border=True, r=8, w=36, h=36)], d='h', gap=12)]
+q_list = list_card('rqList', q_tools, ('Member and Time', 'Status'), [
+    gal('galQueue', 'SortByColumns(Filter(AvenueBookings, Status.Value = "Pending"), "RequestedAt", SortOrder.Ascending)', 100, q_rows,
         fill_sel=f'If(ThisItem.IsSelected && !({RQ_ONE}), {TEALSEL}, {CLEAR})', onselect='Set(varRqDetail, true)'),
     box('rqListF', [txt('rqListFT', f'If({N_WAIT} = 0, "Nothing is waiting for approval.", "That is everything waiting. New requests appear here within a minute.")', pt=PT['small'], color=SUBTLE)],
-        d='v', pad=(12, 24, 16, 24))],
-    d='v', fp=f'If({RQ_ONE}, 1, 0)', w=f'If(App.Width < 1200, 340, 400)', vis=SHOW_LIST)
+        d='v', pad=(12, 16, 14, 16))], vis=SHOW_LIST, one=RQ_ONE)
 
 
-# ---- detail ----
 def fact(name, cap, val):
     return box(name, [txt(name + 'C', f'"{cap}"', pt=PT['small'], bold=True, color=SUBTLE), txt(name + 'V', val, pt=PT['body'])], d='v', gap=2, fp=1)
 
 
-FACTS_ROW = 'rqFacts.Width >= 4 * 150 + 3 * 24'
-facts = box('rqFacts', [
-    box('rqFa', [fact('rqF1', 'When · your time zone', when2(SEL + '.StartUtc', SEL + '.EndUtc')),
-                 fact('rqF2', 'Entry and clean-up', win2(SEL + '.StartUtc', SEL + '.EndUtc'))], d='h', gap=24, items='Start', fp=f'If({FACTS_ROW}, 1, 0)'),
-    box('rqFb', [fact('rqF3', 'Space', 'If(' + SEL + '.Space.Value = "Whole facility", "Whole kitchen", ' + SEL + '.Space.Value) & If(' + SEL + '.Space.Value = "Dining", " · " & ' + SEL + '.PeopleCount & " people", "")'),
-                 fact('rqF4', 'Length', 'Text(Round(DateDiff(' + SEL + '.StartUtc, ' + SEL + '.EndUtc, TimeUnit.Minutes) / 60, 1)) & " h"'),
-                 fact('rqF5', 'Type', 'Coalesce(' + SEL + '.ReservationType.Value, "")')], d='h', gap=24, items='Start', fp=f'If({FACTS_ROW}, 1, 0)')],
-    d='h', gap=24, items='Start', h=f'If({FACTS_ROW}, Max(rqFa.Height, rqFb.Height), rqFa.Height + 16 + rqFb.Height)')
-facts.props['LayoutDirection'] = f'If({FACTS_ROW}, LayoutDirection.Horizontal, LayoutDirection.Vertical)'
-facts.props['LayoutGap'] = f'If({FACTS_ROW}, 24, 16)'
-facts.props['LayoutAlignItems'] = f'If({FACTS_ROW}, LayoutAlignItems.Start, LayoutAlignItems.Stretch)'
-
-
 def check(name, title, sub, tone_formula, ic_ok, ic_bad, vis=None):
-    """One check line: icon circle (tone by formula: ok / bad / wait / teal), title and an explanation that wraps."""
-    uri = f'Switch({tone_formula}, "ok", {icon_uri(ic_ok, "ok")}, "bad", {icon_uri(ic_bad, "bad")}, "wait", {icon_uri(ic_bad, "wait")}, {icon_uri(ic_ok, "teal")})'
+    """One check as a tinted box (green, red, amber or teal by tone): title and an explanation that wraps."""
     fill = f'Switch({tone_formula}, "ok", {TINT["ok"]}, "bad", {BADTINT}, "wait", {WAITTINT}, {TINT["teal"]})'
-    return box(name, [icirc(name + 'Ic', ic_ok, uri=uri, fill=fill),
-                      box(name + 'T', [txt(name + 'Tt', title, bold=True), txt(name + 'Ts', sub, pt=PT['small'], color=SUBTLE)], d='v', gap=2, fp=1)],
-               d='h', gap=12, items='Start', vis=vis)
+    col = f'Switch({tone_formula}, "ok", {OK2}, "bad", {BAD}, "wait", {WAIT}, {INK})'
+    return box(name, [txt(name + 'Ic', f'Switch({tone_formula}, "ok", "✓", "bad", "✕", "wait", "!", "i")', pt=PT['body'], bold=True, color=col, one_line=True, w=16),
+                      box(name + 'T', [txt(name + 'Tt', title, bold=True, color=col), txt(name + 'Ts', sub, pt=PT['label'], color=col)], d='v', gap=2, fp=1)],
+               d='h', gap=10, pad=(12, 14, 12, 14), fill=fill, r=10, items='Start', vis=vis)
 
 
 checks = box('rqChecks', [
-    txt('rqChkCap', '"Checks"', pt=PT['small'], bold=True, color=SUBTLE),
     check('rqChkConf', f'With({{n: {RQ_N}}}, If(n = 0, "No equipment conflict", n & If(n = 1, " equipment conflict", " equipment conflicts")))',
           f'With({{n: {RQ_N}}}, If(n = 0, "No approved reservation uses these units at that time.", "Resolve before approving: " & {conflict_msg(RQ_CONF, RQ_FIXED)} & If(n > 1, " (and " & (n - 1) & " more)", "")))',
           f'If({RQ_N} = 0, "ok", "bad")', 'checkmark_circle', 'dismiss_circle'),
@@ -1992,32 +2078,45 @@ checks = box('rqChecks', [
           + f_local('StartUtc', 'h:mm AM/PM') + ' & "–" & ' + f_local('EndUtc', 'h:mm AM/PM') + ' & " · " & Space.Value & If(Space.Value = "Whole facility" || ' + SEL + '.Space.Value = "Whole facility" || '
           'CountRows(Filter(Split(EquipmentIds, ";"), Trim(Value) in Split(' + SEL + '.EquipmentIds, ";"))) > 0, " · same equipment or whole facility", ""))))',
           f'If(CountRows({OVERLAPS}) = 0, "teal", "wait")', 'clock', 'warning')],
-    d='v', gap=12)
-equip = box('rqEq', [txt('rqEqC', '"Equipment · " & ' + EQ_N, pt=PT['small'], bold=True, color=SUBTLE), txt('rqEqV', EQ_NAMES)], d='v', gap=4, vis=EQ_N + ' > 0')
-txtNote = El('txtNote', 'Classic/TextInput', _place({'HintText': f'If({PHONE}, "Decision note (optional)", "Decision note (optional, saved with the reservation)")', 'HoverFill': SURFACE, 'PressedFill': SURFACE, 'Default': '""', 'Mode': 'TextMode.SingleLine', 'Size': PT['body'], 'Font': V2_FONT,
-                                                     'BorderColor': _c('D5DCE0'), 'BorderThickness': 1, 'Color': TEXT, 'Fill': SURFACE, 'HoverBorderColor': INK, 'FocusedBorderColor': INK, 'FocusedBorderThickness': 2,
-                                                     'RadiusTopLeft': 8, 'RadiusTopRight': 8, 'RadiusBottomLeft': 8, 'RadiusBottomRight': 8, 'PaddingLeft': 12}, h=f'If({PHONE}, 44, 40)'))
+    d='v', gap=8)
+# Equipment rows: picture (PhotoUrl, else a letter tile), name and category, and whether the unit is free then (prep tables and the fridge are assigned on approval).
+EQ_ITEMS = 'Filter(AvenueEquipment, Trim(EquipmentId) in ForAll(Split(' + SEL + '.EquipmentIds, ";"), Trim(Value)))'
+EQ_FREE = 'CountRows(' + conflicts(SEL + '.StartUtc', SEL + '.EndUtc', 'Table({Value: ThisItem.EquipmentId})', fac=SEL + '.FacilityId') + ') = 0'
+EQ_WORD = 'If(' + EQ_FREE + ', "Available", "Reserved")'
+rq_eq = gal('rqEqGal', EQ_ITEMS, 64, [
+    *gthumb('rqEqT', 'ThisItem.PhotoUrl', 'ThisItem.Category.Value', 12, 12, 40),
+    gtxt('rqEqN', 'ThisItem.Title', 64, 12, f'{TW} - 64 - 112', bold=True),
+    gtxt('rqEqC', 'ThisItem.Category.Value', 64, 34, f'{TW} - 64 - 112', pt=PT['small'], color=SUBTLE),
+    gpill('rqEqB', EQ_WORD, 'If(' + EQ_WORD + ' = "Available", "ok", "bad")', ['Available', 'Reserved'], f'{TW} - 12 - {tpx("Reserved", PT["pill"], True) + 24}', 20)])
+rq_eq.props['Visible'] = EQ_N + ' > 0'
+equip = box('rqEq', [rq_eq, txt('rqEqV', '"Not in the equipment list: " & ' + EQ_NAMES, pt=PT['small'], color=SUBTLE, vis=f'CountRows({EQ_ITEMS}) < {EQ_N}')], d='v', gap=8, r=10, border=True)
+txtNote = El('txtNote', 'Classic/TextInput', _place({'HintText': f'If({PHONE}, "Decision note (optional)", "Decision note (optional, saved with the reservation)")', 'HoverFill': SURFACE, 'PressedFill': SURFACE, 'Default': 'Coalesce(varRqNote, "")', 'Mode': 'TextMode.MultiLine', 'Size': PT['body'], 'Font': V2_FONT,
+                                                     'BorderColor': INPUTLINE, 'BorderThickness': 1, 'Color': TEXT, 'Fill': SURFACE, 'HoverBorderColor': INK, 'FocusedBorderColor': INK, 'FocusedBorderThickness': 2,
+                                                     'RadiusTopLeft': 8, 'RadiusTopRight': 8, 'RadiusBottomLeft': 8, 'RadiusBottomRight': 8, 'PaddingLeft': 12}, h=72))
 GAP = f'If({PHONE}, 16, 24)'
-body_kids = [txtNote, facts, equip, checks, box('rqActP', rq_actions('P', PHONE, h=44, fp=1), d='h', gap=12, vis=PHONE, h=44)]
-detail = card('rqDetail', [
-    box('rqBack', [img('rqBackI', 'chevron_left', 'teal', 20, onselect=BACK), txt('rqBackT', '"All requests"', bold=True, color=INK, one_line=True, w=110, onselect=BACK)],
-        d='h', gap=8, pad=(12, 16, 12, 16), vis=RQ_ONE),
-    rule('rqBackL', vis=RQ_ONE),
+rqPreset = txt('rqPreset', '"Use note: ' + OVERLAP_NOTE + '"', pt=PT['small'], color=INK, onselect='Set(varRqNote, "' + OVERLAP_NOTE + '"); Reset(txtNote)')
+RQ_DATE = f_local(SEL + '.StartUtc', 'ddd mmm d')
+RQ_TIME = nb(f_local(SEL + '.StartUtc', 'h:mm AM/PM') + ' & " – " & ' + f_local(SEL + '.EndUtc', 'h:mm AM/PM'))
+RQ_LEN = 'Text(Round(DateDiff(' + SEL + '.StartUtc, ' + SEL + '.EndUtc, TimeUnit.Minutes) / 60, 1)) & " hours"'
+RQ_TYPE = 'If(IsBlank(' + SEL + '.ReservationType.Value), "", ' + SEL + '.ReservationType.Value & ", ") & ' + SPACE_OF(SEL) + ' & If(' + SEL + '.Space.Value = "Dining", ", " & ' + SEL + '.PeopleCount & " people", "")'
+RQ_AW = acts_w(rq_actions('W', 'true')[:2])
+detail = record_card('rqDetail', [
+    back_link('rqBack', '"All requests"', BACK, vis=RQ_ONE),
     box('rqEmpty', [txt('rqEmptyT', f'If({N_WAIT} = 0, "Nothing to decide right now.", "Select a request to see the details and decide.")', color=SUBTLE, align='Center')],
         d='v', pad=(48, 24, 48, 24), vis='!' + V),
-    box('rqDHead', [box('rqHeadT', [txt('lblDetailHead', BIZ.format(m=SEL + '.MemberId'), pt=PT['title'], bold=True),
-                                    txt('rqHeadS', '"Requested " & ' + f_local(SEL + '.RequestedAt', 'ddd d mmm, h:mm AM/PM') + ' & " · " & ' + SEL + '.MemberId', pt=PT['small'], color=SUBTLE)],
-                       d='v', gap=2, fp=1),
-                   spill('rqDetChip', f'If({W}, "Withdraw asked", "Waiting")', f'If({W}, "bad", "wait")', ['Waiting', 'Withdraw asked'], vis=f'!({PHONE})'),   # phone: the title takes the full width
-                   *rq_actions('', '!(' + PHONE + ')')],
-        d='h', gap=12, pad=(16, 24, 16, 24), vis=V),
-    rule('rqHeadL', vis=V),
-    box('rqDBody', body_kids, d='v', gap=GAP, pad=(GAP,) * 4, vis=V,
-        h=f'2 * {GAP} + Max(0, ' + ' + '.join(f'If({k.name}.Visible, {k.name}.Height + {GAP}, 0)' for k in body_kids) + f' - {GAP})')],
-    d='v', fp=1, vis=SHOW_DET)
-page = box('rqPage', [q_list, detail], d='h', gap=24, items='Start', h='Max(If(rqList.Visible, rqList.Height, 0), If(rqDetail.Visible, rqDetail.Height, 0))')
+    rec_head('rqDHead', BIZ.format(m=SEL + '.MemberId'), spill('rqDetChip', f'If({W}, "Withdraw asked", "Waiting")', f'If({W}, "bad", "wait")', ['Waiting', 'Withdraw asked']),
+             nb('"Requested " & ' + f_local(SEL + '.RequestedAt', 'ddd d mmm, h:mm AM/PM') + ' & ", " & ' + SEL + '.MemberId'), rq_actions('', 'true'), aw=RQ_AW, vis=V),
+    facts_strip('rqFacts', [('Date', RQ_DATE), ('Time', RQ_TIME), ('Length', RQ_LEN), ('Type', RQ_TYPE)], vis=V),
+    sec('rqSEq', 'Equipment', 'What the member reserved, and whether it is free then.', [equip], vis=f'{V} && {EQ_N} > 0', first=True),
+    sec('rqSWin', 'Entry and Clean-up', 'Time around the reservation, from the facility rules.', [txt('rqF2V', win2(SEL + '.StartUtc', SEL + '.EndUtc'), pt=PT['body'])], vis=V),
+    sec('rqSChk', 'Checks', 'Approve stays off until every check passes.', [checks], vis=V),
+    sec('rqSNote', 'Note to the Member', 'Optional. Saved with the reservation.', [txtNote, rqPreset], vis=V),
+    rec_foot('rqFoot', '"' + TZ_TITLE.strip(' ·') + '"', right=rq_actions('F', 'true'), rw=RQ_AW, vis=V)], vis=SHOW_DET)
+page = two_col('rqPage', q_list, detail)
+rq_pin = pinned_bar('rqActP', rq_actions('P', 'true', h=44, fp=1), vis=f'{PHONE} && {V} && ({SHOW_DET})')
 tz = [txt('rqTz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis=TZ_VIS)]
-root = shell_v2('rq', 'Screen1', 'Requests', [page], right=tz, tab_count=N_WAIT)
+root = shell_v2('rq', 'Screen1', 'Requests', [page], right=tz, tab_count=N_WAIT, key='requests', head_vis=SHOW_LIST,
+                actions=[pbtn('rqGoBook', 'Reserve for a Member', 'Navigate(Screen9)')], pinned=rq_pin)
 tmR = ctl('tm_requests', 'Timer', {'Duration': 300, 'AutoStart': 'true', 'Repeat': 'false', 'Visible': 'false', 'X': 0, 'Y': 0, 'Width': 10, 'Height': 10, 'OnTimerEnd': ON_SHOW['requests']})
 tmQ = ctl('tmrQueueRefresh', 'Timer', {'AutoStart': 'true', 'AutoPause': 'true', 'Duration': 15000, 'Repeat': 'true', 'Visible': 'false', 'X': 0, 'Y': 0, 'Width': 10, 'Height': 10,
                                         'OnTimerEnd': 'Refresh(AvenueBookings); Refresh(AvenueCalendar)'})
@@ -2033,7 +2132,7 @@ ADJ_AT = 'With({d: DateValue(' + f_local(SA + '.EndUtc', 'yyyy-mm-dd') + ')}, Da
 ADJ_OK = VA + ' && ' + ADJ_OK_TIME + ' && !IsBlank(Trim(apAdjWhy.Text)) && ' + ADJ_AT + ' > ' + SA + '.StartUtc'
 CR = '!IsBlank(' + SA + '.CancelRequestedAt)'
 N_APP = 'CountRows(Filter(AvenueBookings, Status.Value = "Approved"))'
-N_EXT = 'CountRows(Filter(AvenueBookings, ExtensionDecision = "Pending"))'
+N_EXT = 'CountRows(Filter(AvenueBookings, ExtensionDecision = "Pending", Status.Value = "Approved"))'   # audit 8 Dec 2026: never extra time on a cancelled reservation
 AP_LIST = f'!({RQ_ONE}) || !Coalesce(varApDetail, false)'
 AP_DET = f'!({RQ_ONE}) || Coalesce(varApDetail, false)'
 AP_BACK = 'Set(varApDetail, false)'
@@ -2047,7 +2146,7 @@ NOSHOW_GO = ('If(' + CR + ', If(IsBlank(Trim(txtNote2.Text)), Notify("Write the 
              'Patch(AvenueBookings, ' + SA + ', {Status: {Value: "No-show credited"}, DecidedBy: User().Email, DecidedAt: Now(), OverlapNote: txtNote2.Text}); Reset(txtNote2); Set(varApDetail, false); Notify("No-show credited. Hours are returned.", NotificationType.Success))')
 # Refuse an under-24 h cancel request (live control name: Button1): clears CancelRequestedAt; the echo flow then shows the member "Approved · Note: <reason>".
 KEEP_GO = ('If(IsBlank(Trim(txtNote2.Text)), Notify("Write the reason for the member in the note first.", NotificationType.Warning), IfError(Patch(AvenueBookings, ' + SA + ', {CancelRequestedAt: Blank(), OverlapNote: Trim(txtNote2.Text)}); Reset(txtNote2); ' + REFRESH_BOOKINGS + '; Notify("Reservation kept. The member sees your note.", NotificationType.Success), Notify("Could not update the reservation.", NotificationType.Error)))')
-ADJ_GO = ('With({tt: ' + ADJ_AT + ', b: ' + SA + '}, IfError(Patch(AvenueBookings, b, {ActualEndUtc: tt, OverlapNote: Trim(Coalesce(b.OverlapNote, "") & " · Departure corrected to " & ' + f_local('tt', 'h:mm AM/PM') + ' & " by " & User().Email & ": " & Trim(apAdjWhy.Text))}); Reset(apAdjTime); Reset(apAdjWhy); Refresh(AvenueBookings); Notify("Departure recorded. The hours ledger uses it.", NotificationType.Success), Notify("Could not record the departure.", NotificationType.Error)))')
+ADJ_GO = ('With({tt: ' + ADJ_AT + ', b: ' + SA + '}, IfError(Patch(AvenueBookings, b, {ActualEndUtc: tt, OverlapNote: Trim(Coalesce(b.OverlapNote, "") & " · Departure corrected to " & ' + f_local('tt', 'h:mm AM/PM') + ' & " by " & User().Email & ": " & Trim(apAdjWhy.Text))}); Reset(apAdjTime); Reset(apAdjWhy); Refresh(AvenueBookings); Notify("Departure recorded. Hours are not recalculated from it yet.", NotificationType.Success), Notify("Could not record the departure.", NotificationType.Error)))')
 # Why "Adjust departure" is disabled (shown under the row); the "Will be recorded" line is the old text.
 ADJ_MSG = ('If(' + VA + ', If(!' + ADJ_OK_TIME + ', "Enter the new departure as HH:MM.", IsBlank(Trim(apAdjWhy.Text)), "Write the reason for the change.", !(' + ADJ_AT + ' > ' + SA + '.StartUtc), "The departure must be after the reservation starts.", '
            '"Will be recorded as " & ' + f_local(ADJ_AT, 'h:mm AM/PM') + ' & " (reserved end " & ' + f_local(SA + '.EndUtc', 'h:mm AM/PM') + ' & ")"), "") & If(' + VA + ' && !IsBlank(' + SA + '.ActualEndUtc), "  ·  currently corrected to " & ' + f_local(SA + '.ActualEndUtc', 'h:mm AM/PM') + ', "")')
@@ -2055,7 +2154,7 @@ ADJ_MSG = ('If(' + VA + ', If(!' + ADJ_OK_TIME + ', "Enter the new departure as 
 X_END = 'With({d: DateValue(' + f_local('galApproved.Selected.EndUtc', 'yyyy-mm-dd') + ')}, ' + e_at('d', 'xNewEnd.Text') + ')'
 X_TIME = 'IsMatch(xNewEnd.Text, "([01][0-9]|2[0-3]):[0-5][0-9]")'
 X_OK = '!IsBlank(galApproved.Selected) && ' + X_TIME + ' && ' + X_END + ' > galApproved.Selected.EndUtc && galApproved.Selected.ExtensionDecision <> "Pending"'
-X_MSG = ('If(' + X_OK + ', With({e: ' + X_END + ', b: galApproved.Selected}, With({n: CountRows(Filter(AvenueBookings, Status.Value = "Approved", BookingId <> b.BookingId, StartUtc < e, EndUtc > b.EndUtc))}, If(n = 0, "No other approved reservation in the extra time.", n & " approved reservation(s) overlap the extra time."))), '
+X_MSG = ('If(' + X_OK + ', With({e: ' + X_END + ', b: galApproved.Selected}, With({n: CountRows(Filter(AvenueBookings, Status.Value = "Approved", BookingId <> b.BookingId, StartUtc < e, EndUtc > b.EndUtc))}, If(n = 0, "No other approved reservation in the Additional Hours.", n & " approved reservation(s) overlap the Additional Hours."))), '
          'If(IsBlank(galApproved.Selected), "", !' + X_TIME + ', "Enter the new end as HH:MM.", ' + X_END + ' <= galApproved.Selected.EndUtc, "The new end must be after the reserved end.", "A member request for this reservation is waiting: decide it above."))')
 
 TW = 'Parent.TemplateWidth'
@@ -2067,95 +2166,74 @@ HAS_NAME = '!IsBlank(LookUp(AvenueMembers, MemberId = {m}).BusinessName)'
 ROW_TITLE = 'Coalesce(LookUp(AvenueMembers, MemberId = ThisItem.MemberId).BusinessName, If(IsBlank(Find("@", ThisItem.MemberId)), ThisItem.MemberId, Left(ThisItem.MemberId, Find("@", ThisItem.MemberId) - 1)))'
 CW = max(tpx(x, PT['pill'], True) for x in ['Approved', 'Cancel requested']) + 24
 SPACE_TXT = 'If(ThisItem.Space.Value = "Whole facility", "Whole kitchen", ThisItem.Space.Value)'
-# ---- list ----
-ap_list = card('apList', [
-    box('apListH', [txt('lblApprovedHead', '"Approved"', pt=PT['h3'], bold=True, fp=1),
-                    spill('apListN', N_APP, 'gold', ['999']),
-                    box('apRefB', [img('btnRefresh2', 'arrow_sync', 'teal', 18, onselect='Refresh(AvenueBookings); Refresh(AvenueFacilities)')],
-                        d='h', justify='Center', items='Center', fill=SURFACE, border=True, r=20, w=40, h=40)],
-        d='h', gap=12, pad=(12, 16, 12, 24)),
-    rule('apListL'),
+XN_GO = 'With({e: ' + X_END + ', b: galApproved.Selected}, Patch(AvenueBookings, b, {ExtensionTo: e, ExtensionRequestedAt: Now(), ExtensionRequestId: "staff-" & Text(GUID()), ExtensionConflict: If(CountRows(Filter(AvenueBookings, Status.Value = "Approved", BookingId <> b.BookingId, StartUtc < e, EndUtc > b.EndUtc)) > 0, "Extended by staff over an overlapping reservation", "No other approved reservation in the Additional Hours"), ExtensionDecision: "Approved", ExtendedBy: User().Email, ExtendedAt: Now()}); Reset(xNewEnd); Notify("Extended. The calendar and hours update and the member is e-mailed within a minute.", NotificationType.Success))'
+# ---- list (Option A refined, 10 Dec 2026: rows on three lines, list card 380) ----
+ap_list = list_card('apList', [box('apListH', [txt('lblApprovedHead', '"Approved"', pt=PT['h3'], bold=True, fp=1), spill('apListN', N_APP, 'gold', ['999']),
+                                               box('apRefB', [img('btnRefresh2', 'arrow_sync', 'teal', 18, onselect='Refresh(AvenueBookings); Refresh(AvenueFacilities)')],
+                                                   d='h', justify='Center', items='Center', fill=SURFACE, border=True, r=8, w=36, h=36)], d='h', gap=12)],
+    ('Member and Time', 'Status'), [
     gal('galApproved', 'SortByColumns(Filter(AvenueBookings, Status.Value = "Approved"), "StartUtc", SortOrder.Ascending)', 96, [
-        El('apRowBar', 'Label', {'Text': '""', 'X': 0, 'Y': 0, 'Width': 4, 'Height': 'Parent.TemplateHeight', 'Fill': INK, 'Visible': f'ThisItem.IsSelected && !({RQ_ONE})'}),
-        gtxt('lblAppRow1', ROW_TITLE, 24, 12, f'{TW} - 24 - 16 - {CW} - 12', bold=True),
+        El('apRowBar', 'Label', {'Text': '""', 'X': 0, 'Y': 0, 'Width': 3, 'Height': 'Parent.TemplateHeight', 'Fill': INK, 'Visible': f'ThisItem.IsSelected && !({RQ_ONE})'}),
+        gtxt('lblAppRow1', ROW_TITLE, 16, 14, f'{TW} - 16 - 16 - {CW} - 12', bold=True),
         gpill('apRowChip', 'If(!IsBlank(ThisItem.CancelRequestedAt), "Cancel requested", "Approved")', 'If(!IsBlank(ThisItem.CancelRequestedAt), "wait", "ok")', ['Approved', 'Cancel requested'],
               f'{TW} - 16 - {CW}', 12),
-        gtxt('lblAppRow2', f_when('ThisItem.StartUtc', 'Coalesce(ThisItem.ActualEndUtc, ThisItem.EndUtc)'), 24, 34, f'{TW} - 24 - 16'),
-        gtxt('lblAppRow3', SPACE_TXT + ' & If(IsBlank(ThisItem.ActualEndUtc), "", " · departure corrected")', 24, 56, f'{TW} - 24 - 16', pt=PT['small'], color=SUBTLE),
-        gtxt('lblAppRowType', 'If(IsBlank(ThisItem.ReservationType.Value), "", "Type: " & ThisItem.ReservationType.Value)', 24, 74, f'{TW} - 24 - 16', pt=PT['small'], color=SUBTLE)],
+        gtxt('lblAppRow2', nb(f_when('ThisItem.StartUtc', 'Coalesce(ThisItem.ActualEndUtc, ThisItem.EndUtc)')), 16, 38, f'{TW} - 32', pt=PT['label'], color=SUBTLE),
+        gtxt('lblAppRow3', SPACE_TXT + ' & If(IsBlank(ThisItem.ReservationType.Value), "", ", " & ThisItem.ReservationType.Value) & If(IsBlank(ThisItem.ActualEndUtc), "", ", departure corrected")',
+             16, 60, f'{TW} - 32', pt=PT['small'], color=SUBTLE)],
         fill_sel=f'If(ThisItem.IsSelected && !({RQ_ONE}), {TEALSEL}, {CLEAR})', onselect='Set(varApDetail, true)'),
-    box('apListF', [txt('apListFT', f'If({N_APP} = 0, "No approved reservations.", "That is everything approved.")', pt=PT['small'], color=SUBTLE)], d='v', pad=(12, 24, 16, 24))],
-    d='v', fp=f'If({RQ_ONE}, 1, 0)', w='If(App.Width < 1200, 340, 400)', vis=AP_LIST)
+    box('apListF', [txt('apListFT', f'If({N_APP} = 0, "No approved reservations.", "That is everything approved.")', pt=PT['small'], color=SUBTLE)], d='v', pad=(12, 16, 14, 16))],
+    vis=AP_LIST, one=RQ_ONE)
 
-# ---- detail ----
-AP_FACTS_ROW = 'apFacts.Width >= 4 * 150 + 3 * 24'
-apfacts = box('apFacts', [
-    box('apFa', [fact('apF1', 'When · your time zone', f_local(SA + '.StartUtc', 'ddd d mmm') + ' & Char(10) & ' + nb(f_local(SA + '.StartUtc', 'h:mm AM/PM') + ' & "–" & ' + f_local(A_END, 'h:mm AM/PM'))),
-                 fact('apF2', 'Entry and clean-up', nb('Substitute(' + f_window(SA + '.StartUtc', A_END, short=True) + ', " · ", Char(10))'))], d='h', gap=24, items='Start', fp=f'If({AP_FACTS_ROW}, 1, 0)'),
-    box('apFb', [fact('apF3', 'Space', 'If(' + SA + '.Space.Value = "Whole facility", "Whole kitchen", ' + SA + '.Space.Value)'),
-                 fact('apF4', 'Length', 'Text(Round(DateDiff(' + SA + '.StartUtc, ' + A_END + ', TimeUnit.Minutes) / 60, 1)) & " h"'),
-                 fact('apF5', 'Type', 'Coalesce(' + SA + '.ReservationType.Value, "")')], d='h', gap=24, items='Start', fp=f'If({AP_FACTS_ROW}, 1, 0)')],
-    d='h', gap=24, items='Start', h=f'If({AP_FACTS_ROW}, Max(apFa.Height, apFb.Height), apFa.Height + 16 + apFb.Height)')
-apfacts.props['LayoutDirection'] = f'If({AP_FACTS_ROW}, LayoutDirection.Horizontal, LayoutDirection.Vertical)'
-apfacts.props['LayoutGap'] = f'If({AP_FACTS_ROW}, 24, 16)'
-apfacts.props['LayoutAlignItems'] = f'If({AP_FACTS_ROW}, LayoutAlignItems.Start, LayoutAlignItems.Stretch)'
+# ---- record ----
 chk_cr = check('apChkCr', '"Member asked to cancel"', '"Their note: " & ' + CANCEL_MSG(SA), '"wait"', 'checkmark_circle', 'calendar_cancel', vis=CR)
-note2 = field('txtNote2', '"Note (recorded with the reservation)"', h=f'If({PHONE}, 72, 64)', Mode='TextMode.MultiLine')
-acts = rowcol('apAct', [pbtn('btnCancel', 'Cancel reservation (hours return)', CANCEL_GO, kind='bad'),
-                        pbtn('btnNoShow', 'If(' + CR + ', "Cancel, keep hours", "No-show: credit hours back")', NOSHOW_GO, kind='out', label='No-show: credit hours back'),
-                        pbtn('btnKeep', 'Keep reservation', KEEP_GO, kind='pri', vis=CR)], min_w=708, gap=12, items_row='Center')
+note2 = field('txtNote2', '"Note (recorded with the reservation)"', h=72, Mode='TextMode.MultiLine')
+acts = rowcol('apAct', [pbtn('btnCancel', 'Cancel Reservation (Hours Return)', CANCEL_GO, kind='bad'),
+                        pbtn('btnNoShow', 'If(' + CR + ', "Cancel, Keep Hours", "No-Show: Credit Hours Back")', NOSHOW_GO, kind='out', label='No-Show: Credit Hours Back'),
+                        pbtn('btnKeep', 'Keep Reservation', KEEP_GO, kind='teal', vis=CR)], min_w=708, gap=12, items_row='Center')
 adj = box('apAdj', [
-    txt('apAdjHead', '"Adjust departure"', pt=PT['h3'], bold=True),
-    txt('apAdjHelp', '"When a member leaves earlier or later than reserved, record the real departure (same day as the reserved end, HH:MM in ' + TZ_WORD + '). The hours ledger then uses it instead of the reserved end."', pt=PT['small'], color=SUBTLE),
     rowcol('apAdjRow', [field('apAdjTime', '"HH:MM"', w=100), field('apAdjWhy', '"Reason (required), e.g. left 6:40 PM per camera"', fp='If(apAdjRow.Width >= 500, 1, 0)'),
-                        pbtn('apAdjBtn', 'Adjust departure', ADJ_GO, kind='pri', style={'DisplayMode': 'If(' + ADJ_OK + ', DisplayMode.Edit, DisplayMode.Disabled)'})], min_w=500, gap=12),
-    txt('apAdjMsg', ADJ_MSG, pt=PT['small'], color=SUBTLE)], d='v', gap=12)
-EXT_ROW = 'apXRow.Width >= 460'
+                        pbtn('apAdjBtn', 'Adjust Departure', ADJ_GO, kind='out', style={'DisplayMode': 'If(' + ADJ_OK + ', DisplayMode.Edit, DisplayMode.Disabled)'})], min_w=500, gap=12),
+    txt('apAdjMsg', ADJ_MSG, pt=PT['small'], color=SUBTLE)], d='v', gap=8)
 ext1 = box('apXt', [
-    txt('xStaffHead', '"Extend this reservation"', pt=PT['h3'], bold=True),
-    txt('xStaffHelp', '"Staff or owner: the new end as HH:MM, on the same day."', pt=PT['small'], color=SUBTLE),
     rowcol('apXRow', [field('xNewEnd', '"HH:MM"', w=100),
-                      pbtn('xExtendNow', 'Extend now',
-                           'With({e: ' + X_END + ', b: galApproved.Selected}, Patch(AvenueBookings, b, {ExtensionTo: e, ExtensionRequestedAt: Now(), ExtensionRequestId: "staff-" & Text(GUID()), ExtensionConflict: If(CountRows(Filter(AvenueBookings, Status.Value = "Approved", BookingId <> b.BookingId, StartUtc < e, EndUtc > b.EndUtc)) > 0, "Extended by staff over an overlapping reservation", "No other approved reservation in the extra time"), ExtensionDecision: "Approved", ExtendedBy: User().Email, ExtendedAt: Now()}); Reset(xNewEnd); Notify("Extended. The calendar and hours update and the member is e-mailed within a minute.", NotificationType.Success))',
-                           kind='out', style={'DisplayMode': 'If(' + X_OK + ', DisplayMode.Edit, DisplayMode.Disabled)'}),
-                      txt('xExtOverlap', X_MSG, pt=PT['small'], color=SUBTLE, fp=f'If({EXT_ROW}, 1, 0)')], min_w=460, gap=12)], d='v', gap=12)
-GAP = f'If({PHONE}, 16, 24)'
-ap_body = [apfacts, chk_cr, note2, acts, rule('apDiv1'), adj, rule('apDiv2'), ext1]
-ap_detail = card('apDetail', [
-    box('apBack', [img('apBackI', 'chevron_left', 'teal', 20, onselect=AP_BACK), txt('apBackT', '"All approved"', bold=True, color=INK, one_line=True, w=116, onselect=AP_BACK)],
-        d='h', gap=8, pad=(12, 16, 12, 16), vis=RQ_ONE),
-    rule('apBackL', vis=RQ_ONE),
+                      pbtn('xExtendNow', 'Extend Now', XN_GO, kind='out', style={'DisplayMode': 'If(' + X_OK + ', DisplayMode.Edit, DisplayMode.Disabled)'}),
+                      txt('xExtOverlap', X_MSG, pt=PT['small'], color=SUBTLE, fp='If(apXRow.Width >= 460, 1, 0)')], min_w=460, gap=12)], d='v', gap=8)
+AP_LEN = 'Text(Round(DateDiff(' + SA + '.StartUtc, ' + A_END + ', TimeUnit.Minutes) / 60, 1)) & " hours"'
+ap_detail = record_card('apDetail', [
+    back_link('apBack', '"All approved"', AP_BACK, vis=RQ_ONE),
     box('apEmpty', [txt('apEmptyT', f'If({N_APP} = 0, "No approved reservations.", "Select a reservation to see the details.")', color=SUBTLE, align='Center')], d='v', pad=(48, 24, 48, 24), vis='!' + VA),
-    box('apDHead', [box('apHeadT', [txt('apDetHead', BIZ.format(m=SA + '.MemberId'), pt=PT['title'], bold=True),
-                                    txt('apHeadS', SA + '.MemberId', pt=PT['small'], color=SUBTLE, vis=HAS_NAME.format(m=SA + '.MemberId'))], d='v', gap=2, fp=1),
-                    spill('apDetChip', f'If({CR}, "Cancel requested", Switch({SA}.Status.Value, "Pending", "Waiting", {SA}.Status.Value))',
-                          f'If({CR}, "wait", Switch({SA}.Status.Value, "Pending", "wait", "Declined", "bad", "Approved", "ok", "mute"))', ['Approved', 'Cancel requested'], vis=f'!({PHONE})')],
-        d='h', gap=12, pad=(16, 24, 16, 24), vis=VA),
-    rule('apHeadL', vis=VA),
-    box('apDBody', ap_body, d='v', gap=GAP, pad=(GAP,) * 4, vis=VA)],
-    d='v', fp=1, vis=AP_DET)
-ap_page = box('apPage', [ap_list, ap_detail], d='h', gap=24, items='Start', h='Max(If(apList.Visible, apList.Height, 0), If(apDetail.Visible, apDetail.Height, 0))')
+    rec_head('apDHead', BIZ.format(m=SA + '.MemberId'),
+             spill('apDetChip', f'If({CR}, "Cancel requested", Switch({SA}.Status.Value, "Pending", "Waiting", {SA}.Status.Value))',
+                   f'If({CR}, "wait", Switch({SA}.Status.Value, "Pending", "wait", "Declined", "bad", "Approved", "ok", "mute"))', ['Approved', 'Cancel requested']),
+             SA + '.MemberId', vis=VA),
+    facts_strip('apFacts', [('Date', f_local(SA + '.StartUtc', 'ddd mmm d')), ('Time', nb(f_local(SA + '.StartUtc', 'h:mm AM/PM') + ' & " – " & ' + f_local(A_END, 'h:mm AM/PM'))),
+                            ('Length', AP_LEN), ('Type', 'If(IsBlank(' + SA + '.ReservationType.Value), "", ' + SA + '.ReservationType.Value & ", ") & If(' + SA + '.Space.Value = "Whole facility", "Whole kitchen", ' + SA + '.Space.Value)')], vis=VA),
+    sec('apSWin', 'Entry and Clean-up', 'Time around the reservation, from the facility rules.', [txt('apF2V', nb(f_window(SA + '.StartUtc', A_END, short=True)), pt=PT['body'])], vis=VA, first=True),
+    sec('apSDec', 'Cancel or No-Show', 'Hours return on a cancel or a no-show credit. The note is recorded with the reservation.', [chk_cr, note2, acts], vis=VA),
+    sec('apSAdj', 'Adjust Departure', 'When a member leaves earlier or later than reserved, record the real departure (same day as the reserved end, HH:MM in ' + TZ_WORD + '). Hours are not recalculated from it yet.', [adj], vis=VA),
+    sec('apSExt', 'Extend This Reservation', 'Staff or owner: the new end as HH:MM, on the same day.', [ext1], vis=VA)], vis=AP_DET)
+ap_page = two_col('apPage', ap_list, ap_detail)
 
 # ---- extra time requests from members (all reservations) ----
-ext_card = card('apExtCard', [
-    box('xHeadB', [txt('xHead', '"Extra time requests (members)"', pt=PT['h3'], bold=True, fp=1), spill('xN', N_EXT, 'gold', ['999'])], d='h', gap=12, pad=(12, 16, 12, 24)),
+ext_card = box('apExtCard', [
+    box('xHeadB', [txt('xHead', '"Extra Time Requests (Members)"', pt=PT['h3'], bold=True, fp=1), spill('xN', N_EXT, 'gold', ['999'])], d='h', gap=12, pad=(14, 24, 14, 24)),
     rule('xHeadL'),
-    gal('xGal', 'SortByColumns(Filter(AvenueBookings, ExtensionDecision = "Pending"), "ExtensionRequestedAt", SortOrder.Ascending)', 80, [
+    gal('xGal', 'SortByColumns(Filter(AvenueBookings, ExtensionDecision = "Pending", Status.Value = "Approved"), "ExtensionRequestedAt", SortOrder.Ascending)', 80, [
         gtxt('xRow1', 'ThisItem.MemberId', 24, 12, f'{TW} - 24 - 16', bold=True),
-        gtxt('xRow2', 'ThisItem.Space.Value & " · ends " & Text(ThisItem.EndUtc, "ddd d mmm, h:mm AM/PM") & " → " & Text(ThisItem.ExtensionTo, "h:mm AM/PM")', 24, 34, f'{TW} - 24 - 16'),
-        gtxt('xRow3', 'ThisItem.ExtensionConflict', 24, 56, f'{TW} - 24 - 16', pt=PT['small'], color='If(StartsWith(ThisItem.ExtensionConflict, "No other"), ' + SUBTLE + ', ' + BAD + ')')],
+        gtxt('xRow2', nb('ThisItem.Space.Value & ", ends " & Text(ThisItem.EndUtc, "ddd d mmm, h:mm AM/PM") & " → " & Text(ThisItem.ExtensionTo, "h:mm AM/PM")'), 24, 34, f'{TW} - 24 - 16', pt=PT['label'], color=SUBTLE),
+        gtxt('xRow3', 'Substitute(Substitute(ThisItem.ExtensionConflict, "booking", "reservation"), "Booking", "Reservation")', 24, 56, f'{TW} - 24 - 16', pt=PT['small'], color='If(StartsWith(ThisItem.ExtensionConflict, "No other"), ' + SUBTLE + ', ' + BAD + ')')],
         fill_sel=f'If(ThisItem.IsSelected, {TEALSEL}, {CLEAR})'),
     box('xEmptyB', [txt('xEmpty', '"No additional-hours requests are waiting."', pt=PT['small'], color=SUBTLE)], d='v', pad=(12, 24, 16, 24), vis=N_EXT + ' = 0'),
-    rowcol('xActB', [pbtn('xApprove', 'Approve extra time',
-                       'Patch(AvenueBookings, xGal.Selected, {ExtensionDecision: "Approved", ExtendedBy: User().Email, ExtendedAt: Now()}); Notify("Approved. The reservation, calendar and hours update and the member is e-mailed within a minute.", NotificationType.Success)',
-                       kind='pri', style={'DisplayMode': 'If(IsBlank(xGal.Selected), DisplayMode.Disabled, DisplayMode.Edit)'}),
-                  pbtn('xDecline', 'Decline',
+    rowcol('xActB', [pbtn('xDecline', 'Decline',
                        'Patch(AvenueBookings, xGal.Selected, {ExtensionDecision: "Declined", ExtendedBy: User().Email, ExtendedAt: Now()}); Notify("Declined. The member is e-mailed.", NotificationType.Information)',
-                       kind='bad', style={'DisplayMode': 'If(IsBlank(xGal.Selected), DisplayMode.Disabled, DisplayMode.Edit)'})],
-        min_w=360, gap=12, pad=(12, 24, 16, 24), items_row='Center', vis=N_EXT + ' > 0')],
-    d='v', vis=AP_LIST)
+                       kind='bad', style={'DisplayMode': 'If(IsBlank(xGal.Selected), DisplayMode.Disabled, DisplayMode.Edit)'}),
+                  pbtn('xApprove', 'Approve Extra Time',
+                       'Patch(AvenueBookings, xGal.Selected, {ExtensionDecision: "Approved", ExtendedBy: User().Email, ExtendedAt: Now()}); Notify("Approved. The reservation, calendar and hours update and the member is e-mailed within a minute.", NotificationType.Success)',
+                       kind='teal', style={'DisplayMode': 'If(IsBlank(xGal.Selected), DisplayMode.Disabled, DisplayMode.Edit)'})],
+        min_w=360, gap=12, pad=(14, 24, 14, 24), items_row='Center', vis=N_EXT + ' > 0')],
+    d='v', fill=SURFACE, r=12, border=True, vis=AP_LIST)
 ap_tz = [txt('apTz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis=TZ_VIS)]
-root = shell_v2('ap', 'Screen2', 'Approved reservations', [ap_page, ext_card], right=ap_tz)
+root = shell_v2('ap', 'Screen2', 'Approved Reservations', [ap_page, ext_card], right=ap_tz, key='approved', head_vis=AP_LIST)
 tmA = ctl('tm_approved', 'Timer', {'Duration': 300, 'AutoStart': 'true', 'Repeat': 'false', 'Visible': 'false', 'X': 0, 'Y': 0, 'Width': 10, 'Height': 10, 'OnTimerEnd': ON_SHOW['approved']})
 write_v2('approved.pa.yaml', root, [tmA])
 
@@ -2174,7 +2252,10 @@ hub_cards = [
     ('Events (Screen21)', 'Navigate(Screen21)', 'Private-event and dining requests: approve, quote and request the invoices.'),
     ('Storage (Screen22)', 'Navigate(Screen22)', 'Fridge, freezer and dry-storage requests from members.'),
     ('Member admin (Screen23)', 'Navigate(Screen23)', 'Edit members, hours ledger, documents on a member\'s behalf, team list.'),
-    ('Data admin (Screen24)', 'Navigate(Screen24)', 'Read, create, edit and delete rows of every workflow list (plans, equipment, onboarding, payments...).'),
+    ('Data admin (Screen24)', 'Navigate(Screen24)', 'Older generic editor. Use the Data Editor screens below for every field, validation and the double confirm.'),
+    ('Data editor: Configuration (Screen31)', 'Navigate(Screen31)', 'Add, edit, deactivate and remove facility settings, equipment, plans, required documents, topics, sensors, staff access and notices.'),
+    ('Data editor: People and Money (Screen32)', 'Navigate(Screen32)', 'Every field of members, applicants, documents, compliance, hours, invoices, events and storage.'),
+    ('Data editor: Operations and Logs (Screen33)', 'Navigate(Screen33)', 'Every field of reservations, check-ins, checklists, support, sensors and logs.'),
     ('KOS daily operations (Screen25)', 'Navigate(Screen25)', 'Start today\'s KOS run, answer by section, sign off.'),
     ('Food compliance (Screen26)', 'Navigate(Screen26)', 'Pre-operation food compliance run per operator, sign off.'),
     ('Member sessions (Screen27)', 'Navigate(Screen27)', 'Review member check-in and food-safety answers; critical findings first.'),
@@ -2192,8 +2273,7 @@ for i, (title, target, desc) in enumerate(hub_cards):
 half = (len(hub_rows) // 2 + 1) // 2 * 2
 hub_l = box('morColL', hub_rows[:half], d='v', fp=1)
 hub_r = box('morColR', hub_rows[half:], d='v', fp=1)
-finish_v2('more.pa.yaml', 'more', 'zmor', 'Screen12', 'More', [txt('morHead', '"More features and administration"', pt=PT['title'], bold=True, color=INK),
-          rowcol('morCols', [hub_l, hub_r], row_if='App.Width >= 900', gap=32, items_row='Start')])
+finish_v2('more.pa.yaml', 'more', 'zmor', 'Screen12', 'More', [rowcol('morCols', [hub_l, hub_r], row_if='App.Width >= 900', gap=32, items_row='Start')])
 
 
 # ---------- Payments (Screen13): Invoices (Stripe mirror, test mode) | Expected (from plans and hours) ----------
@@ -2236,7 +2316,7 @@ parts.append(gallery('piGal', INV_ROWS, 20, 296, 780, 430, 64, [
     child('piRowMeta', 'ThisItem.Kind.Value & " · due " & If(IsBlank(ThisItem.DueDate), "not set", Text(ThisItem.DueDate, "d mmm yyyy")) & " · " & ' + MONEY('If(ThisItem.Status.Value = "paid", ThisItem.AmountPaidCents, ThisItem.AmountDueCents)'), 8, 34, 560, 24, Size=12, Color=SUBTLE),
     pill('piRowPill', INV_SHOWN, f'Switch({INV_SHOWN}, "Paid", {OKTINT}, "Overdue", {BADTINT}, "Open", {WAITTINT}, {MUTEDTINT})', f'Switch({INV_SHOWN}, "Paid", {OKTEXT}, "Overdue", {BAD}, "Open", {WAIT}, {MUTED})', 640, 18, 120)]))
 parts.append(label('piSel', 'If(IsBlank(piGal.Selected), "Select an invoice", "Invoice " & Coalesce(piGal.Selected.Number, "draft"))', 830, 262, 500, 30, FontWeight='FontWeight.Semibold'))
-parts.append(label('piDetail', 'If(IsBlank(piGal.Selected), "", "Member: " & piGal.Selected.MemberId & Char(10) & "Amount due: " & ' + MONEY('piGal.Selected.AmountDueCents') + ' & " · paid: " & ' + MONEY('Coalesce(piGal.Selected.AmountPaidCents, 0)') + ' & Char(10) & "Lines: " & Coalesce(piGal.Selected.Lines, "-"))', 830, 296, 500, 110, Size=12))
+parts.append(label('piDetail', 'If(IsBlank(piGal.Selected), "", "Member: " & piGal.Selected.MemberId & Char(10) & "Amount due: " & ' + MONEY('piGal.Selected.AmountDueCents') + ' & " · paid: " & ' + MONEY('Coalesce(piGal.Selected.AmountPaidCents, 0)') + ' & IfError(Concat(Table(ParseJSON(piGal.Selected.Lines)), Char(10) & Text(ThisRecord.Value.description) & ": " & ' + MONEY('Value(ThisRecord.Value.amountCents)') + '), ""))', 830, 296, 500, 110, Size=12))
 STRIPE_ON = 'Coalesce(' + S_FAC + '.StripeBillingOn, false)'   # contract switch (Settings); blank = off. Stripe actions are hidden while it is off.
 parts.append(button('piOpen', 'Open in Stripe page', 830, 410, 200, 36, 'Launch(piGal.Selected.HostedUrl)', Visible='(' + PI_VIS + ') && ' + STRIPE_ON + ' && !IsBlank(piGal.Selected) && !IsBlank(piGal.Selected.HostedUrl)'))
 parts.append(label('piStripeOff', '"Online payments are switched off (Settings > Stripe billing). Stripe actions are hidden; invoices already copied here stay readable."', 830, 410, 500, 44, Size=12, FontWeight=SEMI, Color=WAIT,
@@ -2251,7 +2331,7 @@ HR_EVT = 'LookUp(AvenueHostRequests, RequestId = varEvtReq)'
 parts.append(head('piEvtHead', '"Private event invoice"', 830, 580, 500, 14))
 parts.append(ctl('piEvtWho', 'Classic/TextInput', {'Default': '""', 'HintText': '"Member e-mail"', 'X': 830, 'Y': 608, 'Width': 250, 'Height': 34}))
 parts.append(ctl('piEvtPkg', 'Classic/DropDown', {'Items': '["Simplicity", "Opulence", "Elevation", "Platinum"]', 'Default': '"Simplicity"', 'X': 1090, 'Y': 608, 'Width': 140, 'Height': 34}))
-parts.append(ctl('piEvtMem', 'Classic/Toggle', {'Default': 'true', 'TrueText': '"Member"', 'FalseText': '"Non-member"', 'X': 1240, 'Y': 608, 'Width': 90, 'Height': 34}))
+parts.append(ctl('piEvtMem', 'Classic/Toggle', {'Default': 'true', 'TrueText': '"Member"', 'FalseText': '"Non-member"', 'X': 1240, 'Y': 608, 'Width': 150, 'Height': 34}))
 parts.append(ctl('piEvtDate', 'Classic/DatePicker', {'DefaultDate': 'DateAdd(Today(), 45, TimeUnit.Days)', 'X': 830, 'Y': 650, 'Width': 250, 'Height': 34}))
 parts.append(button('piEvtGo', 'Create event invoice', 1090, 650, 240, 34,
     'If(!IsMatch(Trim(piEvtWho.Text), Match.Email) || IsBlank(piEvtDate.SelectedDate) || piEvtDate.SelectedDate <= Today(), Notify("Enter the member e-mail and a future event date.", NotificationType.Warning), '
@@ -3012,7 +3092,7 @@ _DY = 0
 
 # ---------- Data admin (Screen24): read / create / update / delete for every workflow list (one data set at a time) ----------
 # Delete rules: ONE selected record per action, typed "delete" confirm, never a filter delete.
-#   hard = config rows (plans, equipment, doc types, checklist, topics, tables, sensors, staff access): delete or deactivate.
+#   hard = (none since 8 Dec 2026: config rows are critical data, so they are deactivated here and permanently deleted only when gaptest-/demo-; the Data Editor screens 31-33 add the double confirm).
 #   test = money/audit/history rows (reservations, ledger, check-ins, invoices, documents, cases...): delete ONLY gaptest-/demo- rows;
 #          real rows are cancelled/archived/counter-adjusted on their own screens. none = read only here (members: Member admin deactivates).
 # Forms: one EditForm per editable data set; its fields are added in Studio (Edit fields > Add field, select all) after pasting.
@@ -3020,13 +3100,13 @@ _DY = 0
 DA = [  # (label, list, key text field, line-2 formula, delete mode, form?, Active column?, capability)
     ('Applicants', 'AvenueApplicants', 'ApplicantId', 'Coalesce(ThisItem.BusinessName, "-") & " · " & ThisItem.Stage.Value & " · " & Coalesce(ThisItem.Email, "")', 'test', True, False, 'ManageMembers'),
     ('Members', 'AvenueMembers', 'MemberId', 'Coalesce(ThisItem.BusinessName, "-") & " · " & ThisItem.Status.Value & " · plan " & Coalesce(ThisItem.PlanId, "-")', 'none', False, False, 'ManageMembers'),
-    ('Plans', 'AvenuePlans', 'PlanId', 'Text(Coalesce(ThisItem.MonthlyHours, 0)) & " h · $" & Text(Coalesce(ThisItem.PriceCents, 0) / 100, "0.00") & If(ThisItem.Active, "", " · inactive")', 'hard', True, True, 'ManageMembers'),
-    ('Equipment', 'AvenueEquipment', 'EquipmentId', 'Coalesce(ThisItem.Title, "-") & " · " & ThisItem.Category.Value & If(ThisItem.Active, "", " · inactive")', 'hard', True, True, 'ManageEquipment'),
-    ('Dining tables', 'AvenueDiningTables', 'TableId', 'Text(Coalesce(ThisItem.Seats, 0)) & " seats" & If(ThisItem.Active, "", " · inactive")', 'hard', True, True, 'ManageEquipment'),
-    ('Required documents', 'AvenueRequiredDocTypes', 'Title', 'ThisItem.DocType.Value & If(ThisItem.Active, "", " · inactive")', 'hard', True, True, 'ManageDocuments'),
-    ('Checklist questions', 'AvenueChecklistQuestions', 'Title', 'ThisItem.Kind.Value & " · " & Text(Coalesce(ThisItem.SortOrder, 0)) & " · " & Left(Coalesce(ThisItem.Question, ""), 60)', 'hard', True, True, 'ManageDocuments'),
-    ('Support topics', 'AvenueSupportCategories', 'Title', '"Order " & Text(Coalesce(ThisItem.SortOrder, 0)) & If(ThisItem.Active, "", " · inactive")', 'hard', True, True, 'ManageMembers'),
-    ('Sensors', 'AvenueSensors', 'SensorId', 'Coalesce(ThisItem.UnitName, "-") & " · " & ThisItem.UnitType.Value & If(ThisItem.Active, "", " · inactive")', 'hard', True, True, 'ViewEnvironment'),
+    ('Plans', 'AvenuePlans', 'PlanId', 'Text(Coalesce(ThisItem.MonthlyHours, 0)) & " h · $" & Text(Coalesce(ThisItem.PriceCents, 0) / 100, "0.00") & If(ThisItem.Active, "", " · inactive")', 'test', True, True, 'ManageMembers'),
+    ('Equipment', 'AvenueEquipment', 'EquipmentId', 'Coalesce(ThisItem.Title, "-") & " · " & ThisItem.Category.Value & If(ThisItem.Active, "", " · inactive")', 'test', True, True, 'ManageEquipment'),
+    ('Dining tables', 'AvenueDiningTables', 'TableId', 'Text(Coalesce(ThisItem.Seats, 0)) & " seats" & If(ThisItem.Active, "", " · inactive")', 'test', True, True, 'ManageEquipment'),
+    ('Required documents', 'AvenueRequiredDocTypes', 'Title', 'ThisItem.DocType.Value & If(ThisItem.Active, "", " · inactive")', 'test', True, True, 'ManageDocuments'),
+    ('Checklist questions', 'AvenueChecklistQuestions', 'Title', 'ThisItem.Kind.Value & " · " & Text(Coalesce(ThisItem.SortOrder, 0)) & " · " & Left(Coalesce(ThisItem.Question, ""), 60)', 'test', True, True, 'ManageDocuments'),
+    ('Support topics', 'AvenueSupportCategories', 'Title', '"Order " & Text(Coalesce(ThisItem.SortOrder, 0)) & If(ThisItem.Active, "", " · inactive")', 'test', True, True, 'ManageMembers'),
+    ('Sensors', 'AvenueSensors', 'SensorId', 'Coalesce(ThisItem.UnitName, "-") & " · " & ThisItem.UnitType.Value & If(ThisItem.Active, "", " · inactive")', 'test', True, True, 'ViewEnvironment'),
     ('Reservations', 'AvenueBookings', 'BookingId', 'ThisItem.MemberId & " · " & ThisItem.Status.Value & " · " & Text(ThisItem.StartUtc, "d mmm yyyy h:mm AM/PM")', 'test', False, False, 'ApproveBookings'),
     ('Reservation requests', 'AvenueBookingRequests', 'RequestId', 'Coalesce(ThisItem.Outcome, "waiting for the flow") & " · " & Coalesce(ThisItem.OnBehalfOf, "")', 'test', False, False, 'ApproveBookings'),
     ('Hours ledger', 'AvenueHoursLedger', 'EntryId', 'ThisItem.MemberId & " · " & ThisItem.Period & " · " & Text(Coalesce(ThisItem.Hours, 0)) & " h · " & ThisItem.Reason.Value', 'test', False, False, 'ManageMembers'),
@@ -3039,8 +3119,8 @@ DA = [  # (label, list, key text field, line-2 formula, delete mode, form?, Acti
     ('Support cases', 'AvenueSupportCases', 'CaseId', 'ThisItem.MemberId & " · " & ThisItem.Status.Value & " · " & Coalesce(ThisItem.Subject, "")', 'test', False, False, 'ManageMembers'),
     ('Event cases', 'AvenueEventCases', 'CaseId', 'ThisItem.MemberId & " · " & ThisItem.Status.Value & " · " & ThisItem.Package.Value', 'test', True, False, 'ManageMembers'),
     ('Storage cases', 'AvenueStorageCases', 'CaseId', 'ThisItem.MemberId & " · " & ThisItem.Status.Value & " · " & ThisItem.Item.Value', 'test', True, False, 'ManageMembers'),
-    ('Notices', 'AvenueNotices', 'Title', 'Text(ThisItem.Created, "d mmm yyyy")', 'hard', True, False, 'PostNotices'),
-    ('Staff access', 'AvenueStaffCapabilities', 'StaffEmail', 'Coalesce(ThisItem.Note, "")', 'hard', True, False, None),
+    ('Notices', 'AvenueNotices', 'Title', 'Text(ThisItem.Created, "d mmm yyyy")', 'test', True, False, 'PostNotices'),
+    ('Staff access', 'AvenueStaffCapabilities', 'StaffEmail', 'Coalesce(ThisItem.Note, "")', 'test', True, False, None),
     ('Staff checklist runs', 'AvenueStaffChecklistRuns', 'RunId', 'ThisItem.ChecklistKey.Value & " · " & ThisItem.RunDay & " · " & ThisItem.Status.Value', 'test', False, False, 'ManageDocuments'),
     ('Staff checklist answers', 'AvenueStaffChecklistAnswers', 'RunId', 'ThisItem.ItemKey & " · " & Coalesce(ThisItem.Answer, "")', 'test', False, False, 'ManageDocuments'),
     ('Event checklists', 'AvenueEventChecklists', 'CaseId', 'ThisItem.Phase.Value & " · " & ThisItem.MemberId', 'test', False, False, 'ManageDocuments'),
@@ -3059,104 +3139,123 @@ DA_CAN = lambda cap: OWNER_SN_EARLY if cap is None else CAN(cap)
 DA_ONE = 'App.Width < 900'                   # list and details are two views below this width
 DA_LIST_ON = f'!({DA_ONE}) || !varDaDetail'
 DA_DET_ON = f'!({DA_ONE}) || varDaDetail'
-class RawYaml:
-    """Pre-written YAML (a list of controls at column 0) placed as children at the given indent."""
-    def __init__(s, text): s.text = text
-    def yaml(s, ind=0): return '\n'.join((' ' * ind + l) if l.strip() else '' for l in s.text.rstrip('\n').split('\n'))
-
-
-DA_CARDS = {}
+# Option A refined (10 Dec 2026): no hand-made form cards any more. The field set, order and required flags of each edit form are read from
+# dataadmin_cards.yaml (the Studio cards copied 2 Dec 2026), typed from schema/lists.v2.json, labelled and grouped by the OA_* table (gen_optiona.py)
+# and edited in the shared record editor (collection colDaF). Save = one Patch of the edited fields (it replaces SubmitForm): same required check,
+# FacilityId filled in when blank (as the old OnSuccess did), varDaNew cleared, the list refreshed, "Saved." / "Not saved: check the required fields."
+DA_FIELDS = {}
 for _blk in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dataadmin_cards.yaml'), encoding='utf-8').read().split('\n## ')[1:]:
     _nm, _body = _blk.split('\n', 1)
-    DA_CARDS[_nm.strip()] = _body
-
-
-def da_form(f, L, SEL, on_):
-    """Edit form: generated properties (unchanged from the old screen) + the Studio data cards. Height = rows x 72 (card height seen in preview; Columns cannot be set in pasted YAML, PA2108); the form scrolls inside if a card is taller."""
-    body = DA_CARDS[f]
-    n = len(re.findall(r'^      X: =0$', body, re.M))      # rows: cards in the first column (cards without a grid position all sit in column 0)
-    p = {'DataSource': L, 'Item': SEL, 'DefaultMode': 'If(varDaNew, FormMode.New, FormMode.Edit)',
-         'OnSuccess': f'If(IsBlank(Self.LastSubmit.FacilityId), Patch({L}, LookUp({L}, ID = Self.LastSubmit.ID), {{FacilityId: {FAC}}})); Set(varDaNew, false); Refresh({L}); Notify("Saved.", NotificationType.Success)',
-         'OnFailure': 'Notify("Not saved: check the required fields.", NotificationType.Error)'}
-    return El(f, 'Form@2.4.4', _place(p, h=f'{n} * 72 + 16', vis=on_), [RawYaml(body)])
-
-
-TW = 'Parent.TemplateWidth'
-da_gals, da_dets, da_news, da_dels, da_rules = [], [], [], [], []
+    DA_FIELDS[_nm.strip()] = [(m.group(1), m.group(2) == 'true') for m in re.finditer(r'DataField: ="(\w+)"(?:\n(?!- )[^\n]*)*?\n\s+Required: =(\w+)', _body)]
+DA_FORM_LISTS = [d[0] for d in DA if d[5]]
+DA_IS_FORM = DA_SET + ' in [' + ', '.join(f'"{x}"' for x in DA_FORM_LISTS) + ']'
+DA_STAT = {'Applicants': 'ThisItem.Stage.Value', 'Members': 'ThisItem.Status.Value', 'Reservations': 'ThisItem.Status.Value', 'Invoices': 'ThisItem.Status.Value',
+           'Support cases': 'ThisItem.Status.Value', 'Event cases': 'ThisItem.Status.Value', 'Storage cases': 'ThisItem.Status.Value', 'Staff checklist runs': 'ThisItem.Status.Value',
+           'Member documents': 'ThisItem.DocStatus.Value', 'Check-ins': 'If(ThisItem.AllPassed, "Passed", "Failed")'}
+da_gals, da_news, da_saves, da_saves_f, da_saves_p, da_cancels, da_acts, da_dels, da_rules, da_info, da_links, da_heads = [], [], [], [], [], [], [], [], [], [], [], []
+da_lists = []
 for lbl, L, key, line2, mode, form, act, cap in DA:
     n, on_ = _da_n(lbl), f'{DA_SET} = "{lbl}"'
     g = f'daGal{n}'
-    items = (f'With({{s: Trim(daSearch.Text)}}, SortByColumns(If(IsBlank(s), Filter({L}, FacilityId = {FAC}), '
-             f'Filter({L}, FacilityId = {FAC}, StartsWith({key}, s))), "ID", SortOrder.Descending))')
-    k_ = gtxt(f'{g}Key', f'Coalesce(ThisItem.{key}, ThisItem.Title, "(no id)")', 16, 10, f'{TW} - 32', bold=True, Wrap='true', AutoHeight='true')
-    m_ = gtxt(f'{g}Meta', nb(line2) if 'AM/PM' in line2 else line2, 16, f'{g}Key.Y + {g}Key.Height + 2', f'{TW} - 32', pt=PT['small'], color=SUBTLE, Wrap='true', AutoHeight='true')
-    bar = El(f'{g}Bar', 'Label', {'Text': '""', 'X': 0, 'Y': 0, 'Width': 4, 'Height': 'Parent.TemplateHeight', 'Fill': INK, 'Visible': f'ThisItem.IsSelected && !({DA_ONE})'})
-    da_gals.append(gal(g, items, f'If({PHONE}, 80, 62)', [bar, k_, m_], fill_sel=f'If(ThisItem.IsSelected && !({DA_ONE}), {TEALSEL}, {CLEAR})', onselect='Set(varDaDetail, true)', vis=on_))
     SEL = f'{g}.Selected'
     REAL = f'LookUp({L}, ID = {SEL}.ID)'
-    test_row = f'(StartsWith(Lower(Coalesce({SEL}.{key}, "")), "gaptest-") || StartsWith(Lower(Coalesce({SEL}.{key}, "")), "demo-") || StartsWith(Lower(Coalesce({SEL}.Title, "")), "gaptest-") || StartsWith(Lower(Coalesce({SEL}.Title, "")), "demo-"))'
-    head_t = (f'If(varDaNew, "New row", IsBlank({SEL}), "Select a row" & If({DA_CAN(cap)}, ", or New to add one", ""), Coalesce({SEL}.{key}, {SEL}.Title, "(no id)"))' if form
-              else f'If(IsBlank({SEL}), "Select a row", Coalesce({SEL}.{key}, {SEL}.Title, "(no id)"))')
-    kids = [txt(f'daSelT{n}', head_t, pt=PT['title'], bold=True)]
-    acts = []
+    items = (f'With({{s: Trim(daSearch.Text)}}, SortByColumns(If(IsBlank(s), Filter({L}, FacilityId = {FAC}), '
+             f'Filter({L}, FacilityId = {FAC}, StartsWith({key}, s))), "ID", SortOrder.Descending))')
+    keyx = f'Coalesce(ThisItem.{key}, ThisItem.Title, "(no id)")'
+    nm = OA_NAME.get(L)
+    namex = f'Coalesce(ThisItem.{nm}, {keyx})' if nm and nm != key else keyx
+    stat = DA_STAT.get(lbl, 'If(ThisItem.Active, "Active", "Inactive")' if act else None)
+    sch = [oa_field(L, f['name']) for f in OA_SCHEMA.get(L, {}).get('fields', []) if f['name'] != 'FacilityId']
     if form:
         f = f'daForm{n}'
-        kids.append(da_form(f, L, SEL, on_))
-        da_news.append(pbtn(f'daNew{n}', 'New', f'Set(varDaNew, true); NewForm({f}); Set(varDaDetail, true)', vis=f'{on_} && {DA_CAN(cap)}'))
-        acts.append(pbtn(f'daSave{n}', 'Save', f'SubmitForm({f})', vis=f'{on_} && {DA_CAN(cap)}',
-                         style={'DisplayMode': f'If(varDaNew || !IsBlank({SEL}), DisplayMode.Edit, DisplayMode.Disabled)'}))
-        acts.append(pbtn(f'daCancel{n}', 'Cancel', f'Set(varDaNew, false); ResetForm({f})', kind='out', vis=on_))
+        fields = [oa_field(L, fn, rq) for fn, rq in DA_FIELDS[f]]
+        da_lists.append((L, key, fields))
+        load = (f'Set(varDaNew, false); Set(varDaTry, false); Set(varDaOpen, true); Set(varDaName, {namex}); Set(varDaKey, {keyx}); Set(varDaState, {stat or _lit("")}); '
+                + oa_load(L, key, fields, 'ThisItem', 'colDaF', 'colDaS', 'colDaK'))
     else:
-        kids.append(txt(f'daInfo{n}', nb(f'If(IsBlank({SEL}), "Select a row", Coalesce({SEL}.{key}, {SEL}.Title) & Char(10) & With({{r: {SEL}}}, "Created " & Text(r.Created, "d mmm yyyy h:mm AM/PM") & " · modified " & Text(r.Modified, "d mmm yyyy h:mm AM/PM")))'),
-                        pt=PT['small'], color=SUBTLE, vis=on_))
-        kids.append(txt(f'daWhere{n}', '"' + {'Members': 'Edit and deactivate members on Member admin; members are never deleted.',
-            'Reservations': 'Approve, decline, cancel and extend on Requests / Approved (keeps calendar and hours correct).',
-            'Hours ledger': 'Real rows are corrected by a counter-adjustment on Member admin > Hours ledger.',
+        fields = None
+        load = (f'Set(varDaNew, false); Set(varDaOpen, true); Set(varDaName, {namex}); Set(varDaKey, {keyx}); Set(varDaState, {stat or _lit("")}); '
+                + oa_facts_load(L, key, sch, 'ThisItem', 'colDaK'))
+    da_gals.append(oa_rows(g, items, namex, nb(line2) if 'AM/PM' in line2 else line2, f'If({namex} = {keyx}, "", {keyx})', badge=stat, tone=word_tone(stat) if stat else None,
+                           words=STATUS_WORDS, onselect='Set(varDaDetail, true); ' + load, one=DA_ONE, vis=on_))
+    head_t = (f'If(varDaNew, "New Row", IsBlank({SEL}), "Select a row" & If({DA_CAN(cap)}, ", or New to add one", ""), Coalesce(varDaName, {SEL}.{key}, {SEL}.Title, "(no id)"))' if form
+              else f'If(IsBlank({SEL}), "Select a row", Coalesce(varDaName, {SEL}.{key}, {SEL}.Title, "(no id)"))')
+    da_heads.append(txt(f'daSelT{n}', head_t, pt=PT['title'], bold=True, color=INK, vis=on_))
+    if form:
+        fac_in = any(x[0] == 'FacilityId' for x in fields)
+        rec = ', '.join(([] if fac_in else [f'FacilityId: If(varDaNew, {FAC}, Coalesce({SEL}.FacilityId, {FAC}))']) +
+                        [(f'FacilityId: Coalesce({oa_value("colDaF", x)}, {FAC})' if x[0] == 'FacilityId' else f'{x[0]}: {oa_value("colDaF", x)}') for x in fields])
+        savef = (f'If({oa_err_count("colDaF")} > 0, Set(varDaTry, true); Notify("Not saved: check the required fields.", NotificationType.Error), '
+                 f'IfError(Patch({L}, If(varDaNew, Defaults({L}), {REAL}), {{{rec}}}); Set(varDaNew, false); Set(varDaOpen, false); Set(varDaTry, false); Refresh({L}); Notify("Saved.", NotificationType.Success), '
+                 'Notify("Not saved: check the required fields.", NotificationType.Error)))')
+        sdm = {'DisplayMode': f'If(varDaNew || !IsBlank({SEL}), DisplayMode.Edit, DisplayMode.Disabled)'}
+        da_saves.append(pbtn(f'daSave{n}', 'Save Changes', savef, kind='teal', vis=f'{on_} && {DA_CAN(cap)}', style=sdm))
+        da_saves_f.append(pbtn(f'daSave{n}F', 'Save Changes', savef, kind='teal', vis=f'{on_} && {DA_CAN(cap)}', style=sdm))
+        da_saves_p.append(pbtn(f'daSave{n}P', 'Save Changes', savef, kind='teal', vis=f'{on_} && {DA_CAN(cap)}', style=sdm))
+        da_cancels.append(pbtn(f'daCancel{n}', 'Cancel', 'Set(varDaNew, false); Set(varDaOpen, false); Set(varDaTry, false)', kind='out', vis=on_))
+        da_news.append(pbtn(f'daNew{n}', 'New', f'Set(varDaNew, true); Set(varDaTry, false); Set(varDaOpen, true); Set(varDaDetail, true); Set(varDaName, ""); Set(varDaKey, ""); Set(varDaState, "New"); '
+                            + oa_load(L, key, fields, None, 'colDaF', 'colDaS', 'colDaK'), vis=f'{on_} && {DA_CAN(cap)}'))
+    else:
+        da_info.append(txt(f'daInfo{n}', nb(f'If(IsBlank({SEL}), "Select a row", Coalesce({SEL}.{key}, {SEL}.Title) & Char(10) & With({{r: {SEL}}}, "Created " & Text(r.Created, "d mmm yyyy h:mm AM/PM") & ", changed " & Text(r.Modified, "d mmm yyyy h:mm AM/PM")))'),
+                           pt=PT['label'], color=SUBTLE, vis=on_))
+        da_info.append(txt(f'daWhere{n}', '"' + {'Members': 'Edit and deactivate members on Member Admin; members are never deleted.',
+            'Reservations': 'Approve, decline, cancel and extend on Requests and Approved (keeps the calendar and hours correct).',
+            'Hours ledger': 'Real rows are corrected by a counter-adjustment on Member Admin, Hours Ledger.',
             'Invoices': 'Invoices mirror Stripe (test mode); void or refund them in Stripe, never here.',
-            'Support cases': 'Reply, close and archive on Support.'}.get(lbl, 'Edit on its own screen; here: read, and delete test rows.') + '"', vis=on_))
+            'Support cases': 'Reply, close and archive on Support.'}.get(lbl, 'Edit it on its own screen; here you can read it and delete test rows.') + '"', vis=on_))
     if lbl == 'Members':
-        acts.append(pbtn(f'daOpen{n}', 'Open Member admin', 'Navigate(Screen23)', kind='out', vis=on_))
+        da_links.append(pbtn(f'daOpen{n}', 'Open Member Admin', 'Navigate(Screen23)', kind='out', vis=on_))
     if act:
         b = pbtn(f'daAct{n}', 'Reactivate', f'IfError(Patch({L}, {REAL}, {{Active: !{SEL}.Active}}); Notify(If({SEL}.Active, "Deactivated.", "Reactivated."), NotificationType.Success), Notify("Could not change Active.", NotificationType.Error))',
                  kind='out', vis=f'{on_} && {DA_CAN(cap)}', style={'DisplayMode': f'If(IsBlank({SEL}) || varDaNew, DisplayMode.Disabled, DisplayMode.Edit)'})
         b.props['Text'] = f'If({SEL}.Active, "Deactivate", "Reactivate")'
-        acts.append(b)
-    if acts: kids.append(box(f'daActs{n}', acts, d='h', gap=12))   # at most 3 pills: fits 358 px
-    da_dets.append(flat(f'daDet{n}', kids, d='v', gap=16, vis=on_))
+        da_acts.append(b)
     if mode != 'none':
-        ok_row = 'true' if mode == 'hard' else test_row
-        da_dels.append(pbtn(f'daDel{n}', 'Delete selected',
+        test_row = f'(StartsWith(Lower(Coalesce({SEL}.{key}, "")), "gaptest-") || StartsWith(Lower(Coalesce({SEL}.{key}, "")), "demo-") || StartsWith(Lower(Coalesce({SEL}.Title, "")), "gaptest-") || StartsWith(Lower(Coalesce({SEL}.Title, "")), "demo-"))'
+        ok_row = 'true' if mode == 'hard' else (f'({test_row} || {SEL}.Active = false)' if act else test_row)  # inactive real rows too (developer, 11 Dec 2026)
+        da_dels.append(pbtn(f'daDel{n}', 'Delete Selected',
             f'If(Lower(Trim(daConfirm.Text)) <> "delete", Notify("Type delete to confirm.", NotificationType.Warning), '
             f'IfError(Remove({L}, {REAL}); Reset(daConfirm); Notify("Deleted (site recycle bin).", NotificationType.Success), Notify("Could not delete: permission or the row is in use.", NotificationType.Error)))',
             kind='bad', vis=f'{on_} && {DA_CAN(cap)}',
             style={'DisplayMode': f'If(!IsBlank({SEL}) && !varDaNew && {ok_row} && Lower(Trim(daConfirm.Text)) = "delete", DisplayMode.Edit, DisplayMode.Disabled)'}))
         da_rules.append(txt(f'daDelRule{n}', '"' + ('Deletes this one row. Prefer Deactivate if it was ever used.' if mode == 'hard'
-            else 'Only gaptest- / demo- rows can be deleted; real rows are cancelled or archived on their own screen.') + '"', pt=PT['small'], color=SUBTLE, vis=on_))
+            else 'Only gaptest-, demo- and inactive rows can be deleted. Deactivate a real row first.' if act
+            else 'Only gaptest- and demo- rows can be deleted; real rows are cancelled or archived on their own screen.') + '"', pt=PT['label'], color=SUBTLE, vis=on_))
 DA_DEL_ON = DA_SET + ' in [' + ', '.join(f'"{d[0]}"' for d in DA if d[4] != 'none') + ']'
+DA_ACT_ON = DA_SET + ' in [' + ', '.join(f'"{d[0]}"' for d in DA if d[6]) + ']'
 DA_EMPTY = 'Switch(' + DA_SET + ', ' + ', '.join(f'"{d[0]}", CountRows(daGal{_da_n(d[0])}.AllItems)' for d in DA) + ', 0) = 0'
-top = rowcol('daTop', [
-    pbtn('daBack', 'Back to More', 'Navigate(Screen12)', kind='out'),
-    pick('daSet', 'Classic/DropDown', {'Items': '[' + ', '.join(f'"{d[0]}"' for d in DA) + ']', 'Default': '"Applicants"', 'OnChange': 'Set(varDaNew, false); Reset(daConfirm); Reset(daSearch)'},
-         h=HH, fp=1, minw=200),
-    field('daSearch', '"Search: start of the id / title"', h=HH, fp=1, minw=200)], row_if='App.Width >= 700', gap=12)
-lst = box('daList', [
-    box('daListH', [txt('daListT', DA_SET, pt=PT['h3'], bold=True, fp=1), *da_news], d='h', gap=12, pad=(0, 0, 12, 0)),
-    rule('daListL'), *da_gals,
-    txt('daEmpty', '"Nothing to show. Clear the search or pick another list."', pt=PT['small'], color=SUBTLE, vis=DA_EMPTY)], d='v', gap=0, vis=DA_LIST_ON)
-lst.props['FillPortions'] = f'If({DA_ONE}, 0, 2)'
-lst.props['AlignInContainer'] = f'If({DA_ONE}, AlignInContainer.Stretch, AlignInContainer.Start)'
-dbox = box('daDelBox', [rule('daDelL'), txt('daDelT', '"Delete"', pt=PT['h3'], bold=True), *da_rules,
-                        rowcol('daDelR', [field('daConfirm', '"Type delete to confirm a delete"', h=HH, fp=1, minw=200), *da_dels], row_if=f'!({PHONE})', gap=12)],
-           d='v', gap=8, vis=DA_DEL_ON)
-det = box('daDetail', [
-    box('daBackL', [img('daBackI', 'chevron_left', 'teal', 20, onselect='Set(varDaDetail, false)'),
-                    txt('daBackT', '"All rows"', bold=True, color=INK, one_line=True, w=80, onselect='Set(varDaDetail, false)')], d='h', gap=8, vis=DA_ONE),
-    *da_dets, dbox], d='v', gap=24, vis=DA_DET_ON)
-det.props['FillPortions'] = f'If({DA_ONE}, 0, 3)'
-det.props['AlignInContainer'] = f'If({DA_ONE}, AlignInContainer.Stretch, AlignInContainer.Start)'
-main = rowcol('daMain', [lst, det], row_if=f'!({DA_ONE})', gap=24, items_row='Start')
-finish_v2('dataadmin.pa.yaml', 'dataadmin', 'zda', 'Screen24', 'Data admin', [txt('daHead', '"Data admin · every workflow list"', pt=PT['title'], bold=True), top, main])
+DA_CLOSE = 'Set(varDaNew, false); Set(varDaOpen, false); Set(varDaTry, false)'
+# ---- list card: list picker, search, rows ----
+da_tools = [fieldbox('daFSet', 'List', pick('daSet', 'Classic/DropDown', {'Items': '[' + ', '.join(f'"{d[0]}"' for d in DA) + ']', 'Default': '"Applicants"',
+                                                                         'OnChange': 'Set(varDaNew, false); Set(varDaOpen, false); Reset(daConfirm); Reset(daSearch)'})),
+            field('daSearch', '"Search: start of the id or title"')]
+lst = list_card('daList', da_tools, ('Record', 'Status'), [*da_gals, box('daEmptyB', [txt('daEmpty', '"Nothing to show. Clear the search or pick another list."', pt=PT['small'], color=SUBTLE)], d='v', pad=16, vis=DA_EMPTY)],
+                vis=DA_LIST_ON, one=DA_ONE)
+# ---- record card ----
+da_head = rowcol('daRecHead', [
+    box('daRecHeadL', [box('daRecTT', [box('daRecT', da_heads, d='v', fp=1), spill('daRecSt', 'varDaState', word_tone('varDaState'), STATUS_WORDS + ['New'], vis='varDaOpen && varDaState <> ""')], d='h', gap=10, items='Center'),
+                       txt('daRecId', 'If(varDaNew || !varDaOpen, ' + DA_SET + ', ' + DA_SET + ' & ", " & varDaKey)', pt=PT['small'], color=SUBTLE)], d='v', gap=4, fp='If(daRecHead.Width >= 600, 1, 0)'),
+    box('daRecA', [variants('daCancelV', da_cancels), variants('daSaveV', da_saves)], d='h', gap=8, justify='End', items='Center',
+        w=da_cancels[0].props['Width'] + 8 + da_saves[0].props['Width'], vis=f'{NOTPHONE} && {DA_IS_FORM} && varDaOpen')],
+    min_w=600, gap=16, pad=(f'If({PHONE}, 0, 20)', f'If({PHONE}, 0, 24)', f'If({PHONE}, 4, 20)', f'If({PHONE}, 0, 24)'), items_row='Start')
+da_facts = oa_facts_strip('daFx', 'colDaK', vis='varDaOpen && !varDaNew')
+da_nslots = oa_nslots(da_lists)
+da_secs = oa_editor('daE', 'colDaF', 'colDaS', da_nslots, 'varDaTry', vis=f'{DA_IS_FORM} && varDaOpen')
+da_ro = sec('daRo', 'About This Row', 'This list is read only here.', [*da_info, *da_links], vis=f'!({DA_IS_FORM})')
+da_del = sec('daDelS', 'Delete This Row', 'One selected row at a time. Type delete to confirm.',
+             [*da_rules, rowcol('daDelR', [field('daConfirm', '"Type delete to confirm"', fp=1, minw=200), variants('daDelV', da_dels)], row_if=NOTPHONE, gap=12)],
+             vis=f'{DA_DEL_ON} && !varDaNew')
+da_foot = rec_foot('daFoot', '"Facility: " & ' + FAC, left=[variants('daActV', da_acts)],
+                   right=[pbtn('daCancelF', 'Cancel', DA_CLOSE, kind='out', vis=DA_IS_FORM), variants('daSaveFV', da_saves_f)], vis='varDaOpen || !varDaNew')
+da_back = back_link('daBackL', DA_SET, 'Set(varDaDetail, false)', vis=DA_ONE)
+det = record_card('daDetail', [da_back, da_head, da_facts, *da_secs, da_ro, da_del, da_foot], vis=DA_DET_ON)
+main = two_col('daMain', lst, det)
+da_pin = pinned_bar('daPin', [pbtn('daCancelP', 'Cancel', DA_CLOSE, kind='out', fp=1), box('daSavePV', da_saves_p, d='v', fp=1)], vis=f'{PHONE} && varDaOpen && varDaDetail && {DA_IS_FORM}')
+ON_SHOW['dataadmin'] = 'Set(varDaOpen, false); Set(varDaNew, false); Set(varDaDetail, false)'
+finish_v2('dataadmin.pa.yaml', 'dataadmin', 'zda', 'Screen24', 'Data Admin', [main],
+          actions=[pbtn('daBack', 'Back to More', 'Navigate(Screen12)', kind='out'), variants('daNewV', da_news)], head_vis=f'!({DA_ONE}) || !varDaDetail', pinned=da_pin)
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen_modules.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen_crud.py'), encoding='utf-8').read())
 
 for _w in responsive.WARN: print('NOTE', _w)
 print('ok')

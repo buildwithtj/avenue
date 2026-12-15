@@ -63,15 +63,19 @@ describe('B2: reservation type', () => {
 });
 
 describe('B2: calendar privacy (Q-P10)', () => {
-  it('defaults to hiding other members\' company names', () => { expect(SHOW_OTHER_COMPANIES).toBe(false); });
-  it('off: the member\'s own entries show their company, others show "Reserved"', () => {
-    expect(calendarWho(entry({ bookingId: 'mine' }), ['mine'], false)).toBe('Sample Bakery');
-    expect(calendarWho(entry({ bookingId: 'theirs', memberName: 'Other Co' }), ['mine'], false)).toBe('Reserved');
-    expect(calendarWho(entry({ bookingId: 'theirs', memberName: 'Other Co' }), ['mine'])).toBe('Reserved');
+  it('shows other members\' company names (client, 14 Dec 2026, Q-P10 / Q-19)', () => {
+    expect(SHOW_OTHER_COMPANIES).toBe(true);
+    expect(calendarWho(entry({ bookingId: 'theirs', memberName: 'Other Co' }), ['mine'])).toBe('Other Co');
+    expect(calendarWho(entry({ bookingId: 'mine' }), ['mine'])).toBe('Your reservation');
+    expect(calendarWho(entry({ bookingId: 'theirs', memberName: '' }), ['mine'])).toBe('Reserved');
   });
-  it('on: every entry shows its company', () => {
+  it('off: the member\'s own entries read "Your reservation", others show "Reserved"', () => {
+    expect(calendarWho(entry({ bookingId: 'mine' }), ['mine'], false)).toBe('Your reservation');
+    expect(calendarWho(entry({ bookingId: 'theirs', memberName: 'Other Co' }), ['mine'], false)).toBe('Reserved');
+  });
+  it('on: other entries show their company; the member\'s own still read "Your reservation"', () => {
     expect(calendarWho(entry({ bookingId: 'theirs', memberName: 'Other Co' }), [], true)).toBe('Other Co');
-    expect(calendarWho(entry({ bookingId: 'mine' }), ['mine'], true)).toBe('Sample Bakery');
+    expect(calendarWho(entry({ bookingId: 'mine' }), ['mine'], true)).toBe('Your reservation');
   });
 });
 

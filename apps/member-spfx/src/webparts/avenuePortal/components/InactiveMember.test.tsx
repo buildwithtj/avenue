@@ -32,7 +32,7 @@ describe('inactive member', () => {
     const section = document.querySelector('#inactive-title')!.closest('section') as HTMLElement;
     const acts: string[] = Array.from(section.querySelectorAll('button')).map(b => (b.textContent || '').trim());
     expect(acts[0]).toBe('Message the Flavors Team');
-    expect(acts).toEqual(expect.arrayContaining(['View My Past Reservations', 'Billing', 'Notices']));
+    expect(acts).toEqual(expect.arrayContaining(['View My Reservation History', 'Billing', 'Notices']));
     expect(/\bbook(ing|ings|ed|s)?\b/i.test(section.textContent || '')).toBe(false);
     const side: string[] = labels('nav[aria-label="Avenue menu"]');
     for (const refused of ['Reservations', 'Check-In/Check-Out', 'Documents', 'Membership', 'Events', 'Storage']) { expect(side).not.toContain(refused); }

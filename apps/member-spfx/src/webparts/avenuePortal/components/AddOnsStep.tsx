@@ -1,9 +1,10 @@
 import * as React from 'react';
 import s from './Site.module.scss';
 import rv from './Reservation.module.scss';
-import { RefIcon } from './RefUi';
+import { RefIcon, Segmented } from './RefUi';
 import { Sheet } from './Sheet';
-import { type IAddOnPick, addOnLines, addOnsTotalUsd } from '../../../avenue/bookingFlow';
+import { OrderSummary, type IFactsProps } from './ReservationSummary';
+import { type IAddOnPick, addOnLines } from '../../../avenue/bookingFlow';
 import { ADD_ONS_STORAGE_NOTICE } from '../../../avenue/copy';
 import { type IStorageRate, type RentalPeriod, RENTAL_PERIODS, STORAGE_RATES, money, rateLabel } from '../../../avenue/storageRates';
 
@@ -17,6 +18,11 @@ export interface IAddOnsStepProps {
   onChange: (picks: IAddOnPick[]) => void;
   onBack: () => void;
   onContinue: () => void;
+  /** This reservation, shown in the right-hand Reservation Summary card (below on a phone). */
+  facts?: IFactsProps;
+  /** Kitchen charge of this reservation (0 when inside the allowance). */
+  kitchenUsd?: number;
+  over?: boolean;
 }
 
 /** Short ⓘ text for a storage unit: what it is and how many the facility has. */
@@ -33,7 +39,7 @@ export function AddOnsStep(props: IAddOnsStepProps): React.ReactElement {
   const [rates, setRates] = React.useState<boolean>(false);
   const pickOf = (id: string): IAddOnPick | undefined => picks.filter(p => p.rateId === id)[0];
   const put = (id: string, p: IAddOnPick | undefined): void => onChange(picks.filter(x => x.rateId !== id).concat(p ? [p] : []));
-  const total: number = addOnsTotalUsd(addOnLines(picks));
+  const lines = addOnLines(picks);
   const notice = ADD_ONS_STORAGE_NOTICE;
 
   const row = (x: IStorageRate): React.ReactElement => {
@@ -45,7 +51,6 @@ export function AddOnsStep(props: IAddOnsStepProps): React.ReactElement {
         <span className={rv.check}><input id={cid} type="checkbox" checked={!!p} onChange={e => put(x.id, e.target.checked ? { rateId: x.id, period: 'Monthly', quantity: 1 } : undefined)} /></span>
         <span className={rv.itemText}>
           <label htmlFor={cid}>{label}<span className={rv.info} role="img" aria-label={rateTip(x)} title={rateTip(x)}><RefIcon name="info" size={16} /></span></label>
-          <small>Monthly, Weekly or Daily</small>
         </span>
         <b className={rv.price}>{p ? money(x.usd[p.period] * p.quantity) : '–'}</b>
         <span className={rv.itemCtl}>
@@ -69,12 +74,10 @@ export function AddOnsStep(props: IAddOnsStepProps): React.ReactElement {
 
   return (
     <section className={rv.step} aria-label="Add-Ons" data-testid="add-ons">
+      <div className={rv.summary}>
       <div className={rv.card}>
         <div className={rv.cardHead}><h2>Add Paid Add-Ons <em>(Optional)</em></h2></div>
-        <p className={rv.lead}>Select any storage or equipment options for this reservation.</p>
-        <div className={`${s.segmented} ${rv.tabs}`} role="group" aria-label="Add-On type">
-          {TABS.map(t => <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}>{t}</button>)}
-        </div>
+        <Segmented<Tab> className={rv.tabs} label="Add-On type" value={tab} onChange={setTab} items={TABS.map(t => ({ key: t, label: t }))} />
         {tab === 'Storage' ? GROUPS.map(g => (
           <div key={g}>
             <p className={rv.group}>{g}</p>
@@ -87,10 +90,13 @@ export function AddOnsStep(props: IAddOnsStepProps): React.ReactElement {
           {notice.lines.map((l, i) => <p key={i}>{l}</p>)}
         </section>
       </div>
-      <div className={rv.actions}>
-        <button type="button" className={s.btn} onClick={props.onBack}>Back</button>
-        <span className={rv.foot}>{total > 0 ? `Paid Storage Add-Ons: ${money(total)}` : ''}</span>
-        <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={props.onContinue}>Continue to Summary</button>
+      {props.facts && <OrderSummary facts={props.facts} kitchenUsd={props.kitchenUsd || 0} over={!!props.over} addOns={lines} addOnsOffered />}
+      </div>
+      <div className={rv.stickyBar} data-testid="step-bar">
+        <div className={rv.actions}>
+          <button type="button" className={s.btn} onClick={props.onBack}>Back</button>
+          <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={props.onContinue}>Continue to Summary</button>
+        </div>
       </div>
       {rates && (
         <Sheet title="All Add-Ons & Rates" side="center" onClose={() => setRates(false)}>

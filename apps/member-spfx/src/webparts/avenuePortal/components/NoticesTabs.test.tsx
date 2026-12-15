@@ -53,6 +53,21 @@ describe('Notices: Recent and All tabs', () => {
   });
 });
 
+describe('Notices: filter chips only when they show something (9 Dec 2026)', () => {
+  it('one category and every notice unread: no chip row, the list opens on Recent', async () => {
+    await act(async () => { root.render(<NoticesView source={{ listNotices: async () => [list[0]] } as never} facility={facility} />); });
+    await flush();
+    expect(host.querySelector('[aria-label="Filter notices"]')).toBeNull();
+    expect(btn('Recent').getAttribute('aria-pressed')).toBe('true');
+  });
+  it('two categories: a chip for each category with notices, none with a zero count', async () => {
+    await act(async () => { root.render(<NoticesView source={{ listNotices: async () => [list[0], { ...list[1], category: 'Maintenance' }] } as never} facility={facility} />); });
+    await flush();
+    const chips: string[] = Array.from(host.querySelectorAll('[aria-label="Filter notices"] button')).map(b => b.textContent || '');
+    expect(chips).toEqual(['General1', 'Maintenance1']);
+  });
+});
+
 describe('Notices: AvenueNoticeReads read state', () => {
   it('falls back to this browser silently when the list read fails, and does not try to write', async () => {
     const writes: number[][] = [];

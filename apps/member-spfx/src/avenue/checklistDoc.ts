@@ -41,6 +41,9 @@ export function splitSection(section: string): { code: string; name: string } {
   return m ? { code: m[1], name: m[2] } : { code: '', name: section.trim() };
 }
 
+/** Title Case for the document's own headings (client, 7 Dec 2026: Title Case everywhere); the same words, only the capitals change. */
+export const titleCase = (s: string): string => s.toLowerCase().replace(/(^|[^a-z0-9'’])([a-z])/g, (_m: string, a: string, b: string) => a + b.toUpperCase());
+
 export const sectionDoc = (section: string): ISectionDoc => SECTIONS[splitSection(section).code] || {};
 
 /** The answer column heading the document uses: Temperature where a reading with Pass/Fail is taken, Result for Pass/Fail/N/A, else Response. */

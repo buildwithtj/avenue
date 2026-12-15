@@ -2,6 +2,7 @@ import * as React from 'react';
 import s from './Site.module.scss';
 import rv from './Reservation.module.scss';
 import { WaveLoader } from './Loaders';
+import { RefIcon } from './RefUi';
 import {
   type IAddOnLine, type IAllowance, additionalHoursText, addOnsTotalUsd, allowanceBarText, allowanceFill, hoursText, kitchenChargeUsd, orderTotalUsd
 } from '../../../avenue/bookingFlow';
@@ -21,6 +22,8 @@ export interface IReservationSummaryProps {
   allowance?: IAllowance;
   /** "this month", "in January". */
   monthText?: string;
+  /** "December 2026": the month of the allowance, shown in the ⓘ beside it. */
+  monthLabel?: string;
   extraHourRate?: number;
   addOns: IAddOnLine[];
   /** The type has the Add-Ons step (the Annual Food Safety Inspection does not). */
@@ -31,8 +34,63 @@ export interface IReservationSummaryProps {
   onConfirm: () => void;
   sending: boolean;
   canConfirm: boolean;
+  /** Why Confirm is not available yet, in a few words. */
+  why?: string;
+  /** Cancellation terms, shown above Confirm. */
+  foot?: string;
   /** Notes and problems shown under the cards. */
   children?: React.ReactNode;
+}
+
+export interface IFactsProps { kindTitle: string; dayText: string; timeText: string; hours: number }
+/** Resource, Date, Time, Hours of this reservation: used by the Summary step and the Add-Ons card. */
+export function ReservationFacts(props: IFactsProps): React.ReactElement {
+  return (
+    <dl className={rv.facts}>
+      <div><dt>Resource</dt><dd>{props.kindTitle}</dd></div>
+      <div><dt>Date</dt><dd>{props.dayText}</dd></div>
+      <div><dt>Time</dt><dd>{props.timeText}</dd></div>
+      <div><dt>Hours</dt><dd>{hoursText(props.hours)}</dd></div>
+    </dl>
+  );
+}
+
+export interface IOrderSummaryProps {
+  kitchenUsd?: number;
+  over: boolean;
+  addOns: IAddOnLine[];
+  addOnsOffered: boolean;
+  /** Member Hours Summary figures (Summary step). */
+  figures?: [string, number][];
+  /** Add-Ons step: the card is the "Reservation Summary" with the facts above a "Charges" block that lists each add-on. */
+  facts?: IFactsProps;
+}
+/** The right-hand card of the Summary step (Order Summary) and of the Add-Ons step (Reservation Summary with Charges). */
+export function OrderSummary(props: IOrderSummaryProps): React.ReactElement {
+  const addOnsUsd: number = addOnsTotalUsd(props.addOns);
+  const f: IFactsProps | undefined = props.facts;
+  const addOnsCard: boolean = !!f;
+  return (
+    <aside className={rv.card} aria-label={f ? 'Reservation Summary' : 'Order Summary'} data-testid={f ? 'addons-summary' : 'order-summary'}>
+      <div className={rv.cardHead}><h3>{f ? 'Reservation Summary' : 'Order Summary'}</h3></div>
+      {f && <ReservationFacts {...f} />}
+      {f && <h4 className={rv.subHead}>Charges</h4>}
+      <div className={rv.order}>
+        {props.kitchenUsd !== undefined && <p className={rv.rowLine}><span>Kitchen Reservation{props.over ? ' (estimate)' : ''}</span><b>{money(props.kitchenUsd)}</b></p>}
+        {addOnsCard
+          ? props.addOns.map(l => <p key={l.rate.id} className={rv.rowLine}><span>{`${l.label}, ${l.period}${l.quantity > 1 ? ` x ${l.quantity}` : ''}`}</span><b>{money(l.subtotalUsd)}</b></p>)
+          : props.addOnsOffered && <p className={rv.rowLine}><span>Paid Storage Add-Ons</span><b>{money(addOnsUsd)}</b></p>}
+      </div>
+      <p className={rv.total}><span>Total</span><b data-testid="order-total">{money(orderTotalUsd(props.kitchenUsd, props.addOns))}</b></p>
+      {(props.over || addOnsUsd > 0) && <p className={rv.note}>Charges appear on your monthly invoice.</p>}
+      {props.figures && props.figures.length > 0 && (
+        <div className={rv.hoursList}>
+          <h4>Member Hours Summary</h4>
+          <dl>{props.figures.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{hoursText(v)}</dd></div>)}</dl>
+        </div>
+      )}
+    </aside>
+  );
 }
 
 /**
@@ -43,26 +101,20 @@ export interface IReservationSummaryProps {
 export function ReservationSummary(props: IReservationSummaryProps): React.ReactElement {
   const a: IAllowance | undefined = props.allowance;
   const kitchenUsd: number | undefined = a ? kitchenChargeUsd(a, props.extraHourRate) : undefined;
-  const addOnsUsd: number = addOnsTotalUsd(props.addOns);
   const over: boolean = !!a && a.additional > 0;
   const figures: [string, number][] = a ? [['Total Monthly Allowance', a.allowance], ['Hours Used', a.used], ['This Reservation', a.thisReservation], ['Hours Remaining', a.remaining]] : [];
   return (
     <section aria-label="Reservation Summary" data-testid="reservation-summary" className={rv.step}>
       <div>
         <h2 className={rv.title}>Reservation Summary</h2>
-        <p className={rv.lead}>Review your reservation details, selected add-ons and total before confirming.</p>
       </div>
       <div className={rv.summary}>
         <div className={rv.mainCol}>
           <section className={rv.card} aria-label="Kitchen Reservation" data-testid="kitchen-reservation">
             <div className={rv.cardHead}><h3>Kitchen Reservation</h3><button type="button" className={s.linkBtn} onClick={props.onEditReservation}>Edit Reservation</button></div>
-            <dl className={rv.facts}>
-              <div><dt>Resource</dt><dd>{props.kindTitle}</dd></div>
-              <div><dt>Date</dt><dd>{props.dayText}</dd></div>
-              <div><dt>Time</dt><dd>{props.timeText}</dd></div>
-              <div><dt>Hours</dt><dd>{hoursText(props.hours)}</dd></div>
-            </dl>
+            <ReservationFacts kindTitle={props.kindTitle} dayText={props.dayText} timeText={props.timeText} hours={props.hours} />
             {props.zone}
+            {props.resources.length > 0 && <h4 className={rv.subHead}>Reserved Resources</h4>}
             {props.resources.length > 0 && (
               <ul className={rv.resList} aria-label="Reserved Resources">
                 {props.resources.map(x => <li key={x.id}><span>{x.label}</span>{x.included && <em className={rv.tag}>Included</em>}</li>)}
@@ -71,8 +123,8 @@ export function ReservationSummary(props: IReservationSummaryProps): React.React
             {a && (
               <div className={rv.allow} data-testid="allowance">
                 <h4>Member Hours Allowance</h4>
-                <p className={rv.note}>{`Your monthly kitchen use allowance${props.monthText ? ` (${props.monthText})` : ''}.`}</p>
-                <dl className={rv.figs}>{figures.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{hoursText(v)}</dd></div>)}</dl>
+                <p className={rv.note}>Your monthly kitchen use allowance for this membership.{props.monthLabel || props.monthText ? <span className={rv.info} role="img" aria-label={props.monthLabel || props.monthText} title={props.monthLabel || props.monthText}><RefIcon name="info" size={16} /></span> : null}</p>
+                <dl className={rv.figs}>{figures.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{`${Math.round(v * 100) / 100} h`}</dd></div>)}</dl>
                 <p className={rv.barText} data-testid="allowance-bar">{allowanceBarText(a)}</p>
                 <div className={rv.bar} data-over={over ? '1' : undefined} role="img" aria-label={allowanceBarText(a)}><i style={{ transform: `scaleX(${allowanceFill(a)})` }} /></div>
               </div>
@@ -99,25 +151,15 @@ export function ReservationSummary(props: IReservationSummaryProps): React.React
           {props.children}
         </div>
 
-        <aside className={rv.card} aria-label="Order Summary" data-testid="order-summary">
-          <div className={rv.cardHead}><h3>Order Summary</h3></div>
-          <div className={rv.order}>
-            {kitchenUsd !== undefined && <p className={rv.rowLine}><span>Kitchen Reservation{over ? ' (estimate)' : ''}</span><b>{money(kitchenUsd)}</b></p>}
-            {props.addOnsOffered && <p className={rv.rowLine}><span>Paid Storage Add-Ons</span><b>{money(addOnsUsd)}</b></p>}
-          </div>
-          <p className={rv.total}><span>Total</span><b data-testid="order-total">{money(orderTotalUsd(kitchenUsd, props.addOns))}</b></p>
-          {(over || addOnsUsd > 0) && <p className={rv.note}>Charges appear on your monthly invoice.</p>}
-          {a && (
-            <div className={rv.hoursList}>
-              <h4>Member Hours Summary</h4>
-              <dl>{figures.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{hoursText(v)}</dd></div>)}</dl>
-            </div>
-          )}
-        </aside>
+        <OrderSummary kitchenUsd={kitchenUsd} over={over} addOns={props.addOns} addOnsOffered={props.addOnsOffered} />
       </div>
-      <div className={rv.actions}>
-        <button type="button" className={s.btn} onClick={props.onBack} disabled={props.sending}>Back</button>
-        <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={props.onConfirm} disabled={props.sending || !props.canConfirm}>{props.sending ? <><WaveLoader />Sending…</> : 'Confirm Reservation'}</button>
+      <div className={rv.stickyBar} data-testid="step-bar">
+        {props.foot && <p className={rv.foot}>{props.foot}</p>}
+        {props.why && !props.canConfirm && <p className={rv.why} role="status">{props.why}</p>}
+        <div className={rv.actions}>
+          <button type="button" className={s.btn} onClick={props.onBack} disabled={props.sending}>Back</button>
+          <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={props.onConfirm} disabled={props.sending || !props.canConfirm}>{props.sending ? <><WaveLoader />Sending…</> : 'Confirm Reservation'}</button>
+        </div>
       </div>
     </section>
   );

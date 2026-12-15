@@ -8,7 +8,7 @@
       PaddingRight: =0
       PaddingBottom: =0
       PaddingLeft: =0
-      Fill: =RGBA(244,245,247,1)
+      Fill: =RGBA(245,246,248,1)
       LayoutAlignItems: =LayoutAlignItems.Stretch
       LayoutJustifyContent: =LayoutJustifyContent.Start
       DropShadow: =DropShadow.None
@@ -303,7 +303,7 @@
                 Control: Label
                 Properties:
                   Text: =""
-                  Size: =11
+                  Size: =10.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(31,31,31,1)
                   FontWeight: =FontWeight.Normal
@@ -313,7 +313,7 @@
                   PaddingRight: =0
                   VerticalAlign: =VerticalAlign.Middle
                   Wrap: =false
-                  Height: =21
+                  Height: =20
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -388,7 +388,7 @@
             PaddingRight: =If(App.Width < 600, 16, 24)
             PaddingBottom: =If(App.Width < 600, 16, 24)
             PaddingLeft: =If(App.Width < 600, 16, 24)
-            Fill: =RGBA(244,245,247,1)
+            Fill: =RGBA(245,246,248,1)
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutJustifyContent: =LayoutJustifyContent.Start
             DropShadow: =DropShadow.None
@@ -399,22 +399,154 @@
             LayoutMinHeight: =0
             AlignInContainer: =AlignInContainer.SetByContainer
           Children:
-            - morHead:
-                Control: Label
+            - zmorPh:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
                 Properties:
-                  Text: ="More Features and Administration"
-                  Size: =15
-                  Font: =Font.'Segoe UI'
-                  Color: =RGBA(15,76,92,1)
-                  FontWeight: =FontWeight.Semibold
+                  LayoutDirection: =If(!(App.Width < 600), LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutGap: =16
                   PaddingTop: =0
+                  PaddingRight: =0
                   PaddingBottom: =0
                   PaddingLeft: =0
-                  PaddingRight: =0
-                  VerticalAlign: =VerticalAlign.Middle
-                  Wrap: =true
-                  AutoHeight: =true
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =If(!(App.Width < 600), LayoutAlignItems.End, LayoutAlignItems.Stretch)
+                  LayoutJustifyContent: =LayoutJustifyContent.Start
+                  DropShadow: =DropShadow.None
                   FillPortions: =0
+                  Height: =If(!(App.Width < 600), 0 + 0 + Max(If(zmorPhT.Visible, zmorPhT.Height, 0)), 0 + 0 + Max(0, If(zmorPhT.Visible, zmorPhT.Height + 16, 0) - 16))
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - zmorPhT:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4
+                        PaddingTop: =0
+                        PaddingRight: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutJustifyContent: =LayoutJustifyContent.Start
+                        DropShadow: =DropShadow.None
+                        FillPortions: =If(!(App.Width < 600), 1, 0)
+                        Height: =0 + 0 + Max(0, If(zmorPhC.Visible, zmorPhC.Height + 4, 0) + If(zmorPhH.Visible, zmorPhH.Height + 4, 0) + If(zmorPhS.Visible, zmorPhS.Height + 4, 0) - 4)
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                      Children:
+                        - zmorPhC:
+                            Control: GroupContainer@1.3.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =4
+                              PaddingTop: =0
+                              PaddingRight: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              Fill: =RGBA(0,0,0,0)
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutJustifyContent: =LayoutJustifyContent.Start
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =0 + 0 + Max(If(zmorPhG.Visible, zmorPhG.Height, 0), If(zmorPhN.Visible, zmorPhN.Height, 0))
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                            Children:
+                              - zmorPhG:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="More /"
+                                    Size: =9.75
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(91,99,112,1)
+                                    FontWeight: =FontWeight.Normal
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    Height: =19
+                                    FillPortions: =0
+                                    Width: =49
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                                    Visible: ="More" <> "More"
+                              - zmorPhN:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="More"
+                                    Size: =9.75
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(31,31,31,1)
+                                    FontWeight: =FontWeight.Semibold
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    Height: =19
+                                    FillPortions: =0
+                                    Width: =40
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                        - zmorPhH:
+                            Control: Label
+                            Properties:
+                              Text: ="More"
+                              Size: =18
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(15,76,92,1)
+                              FontWeight: =FontWeight.Semibold
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                        - zmorPhS:
+                            Control: Label
+                            Properties:
+                              Text: ="Every other feature and admin screen. Pick one to open it."
+                              Size: =10.5
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(91,99,112,1)
+                              FontWeight: =FontWeight.Normal
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+            - zmorPhL:
+                Control: Label
+                Properties:
+                  Text: =""
+                  Fill: =RGBA(230,235,238,1)
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  FillPortions: =0
+                  Height: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
@@ -453,7 +585,7 @@
                         LayoutJustifyContent: =LayoutJustifyContent.Start
                         DropShadow: =DropShadow.None
                         FillPortions: =1
-                        Height: =0 + 0 + Max(0, If(morRow0.Visible, morRow0.Height + 0, 0) + If(morLn0.Visible, morLn0.Height + 0, 0) + If(morRow1.Visible, morRow1.Height + 0, 0) + If(morLn1.Visible, morLn1.Height + 0, 0) + If(morRow2.Visible, morRow2.Height + 0, 0) + If(morLn2.Visible, morLn2.Height + 0, 0) + If(morRow3.Visible, morRow3.Height + 0, 0) + If(morLn3.Visible, morLn3.Height + 0, 0) + If(morRow4.Visible, morRow4.Height + 0, 0) + If(morLn4.Visible, morLn4.Height + 0, 0) + If(morRow5.Visible, morRow5.Height + 0, 0) + If(morLn5.Visible, morLn5.Height + 0, 0) + If(morRow6.Visible, morRow6.Height + 0, 0) + If(morLn6.Visible, morLn6.Height + 0, 0) + If(morRow7.Visible, morRow7.Height + 0, 0) + If(morLn7.Visible, morLn7.Height + 0, 0) + If(morRow8.Visible, morRow8.Height + 0, 0) + If(morLn8.Visible, morLn8.Height + 0, 0) - 0)
+                        Height: =0 + 0 + Max(0, If(morRow0.Visible, morRow0.Height + 0, 0) + If(morLn0.Visible, morLn0.Height + 0, 0) + If(morRow1.Visible, morRow1.Height + 0, 0) + If(morLn1.Visible, morLn1.Height + 0, 0) + If(morRow2.Visible, morRow2.Height + 0, 0) + If(morLn2.Visible, morLn2.Height + 0, 0) + If(morRow3.Visible, morRow3.Height + 0, 0) + If(morLn3.Visible, morLn3.Height + 0, 0) + If(morRow4.Visible, morRow4.Height + 0, 0) + If(morLn4.Visible, morLn4.Height + 0, 0) + If(morRow5.Visible, morRow5.Height + 0, 0) + If(morLn5.Visible, morLn5.Height + 0, 0) + If(morRow6.Visible, morRow6.Height + 0, 0) + If(morLn6.Visible, morLn6.Height + 0, 0) + If(morRow7.Visible, morRow7.Height + 0, 0) + If(morLn7.Visible, morLn7.Height + 0, 0) + If(morRow8.Visible, morRow8.Height + 0, 0) + If(morLn8.Visible, morLn8.Height + 0, 0) + If(morRow9.Visible, morRow9.Height + 0, 0) + If(morLn9.Visible, morLn9.Height + 0, 0) - 0)
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
@@ -502,7 +634,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="1. Setup"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -610,7 +742,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="2. Payments"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -718,7 +850,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="3. Sensors"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -826,7 +958,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="4. Support"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -935,7 +1067,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="5. Applicants"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -1043,7 +1175,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="6. Permissions"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -1152,7 +1284,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="7. Reports"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -1260,7 +1392,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="8. Events"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -1369,7 +1501,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="9. Storage"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -1433,26 +1565,6 @@
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
                               AlignInContainer: =AlignInContainer.SetByContainer
-                  - morColR:
-                      Control: GroupContainer@1.3.0
-                      Variant: AutoLayout
-                      Properties:
-                        LayoutDirection: =LayoutDirection.Vertical
-                        LayoutGap: =0
-                        PaddingTop: =0
-                        PaddingRight: =0
-                        PaddingBottom: =0
-                        PaddingLeft: =0
-                        Fill: =RGBA(0,0,0,0)
-                        LayoutAlignItems: =LayoutAlignItems.Stretch
-                        LayoutJustifyContent: =LayoutJustifyContent.Start
-                        DropShadow: =DropShadow.None
-                        FillPortions: =1
-                        Height: =0 + 0 + Max(0, If(morRow9.Visible, morRow9.Height + 0, 0) + If(morLn9.Visible, morLn9.Height + 0, 0) + If(morRow10.Visible, morRow10.Height + 0, 0) + If(morLn10.Visible, morLn10.Height + 0, 0) + If(morRow11.Visible, morRow11.Height + 0, 0) + If(morLn11.Visible, morLn11.Height + 0, 0) + If(morRow12.Visible, morRow12.Height + 0, 0) + If(morLn12.Visible, morLn12.Height + 0, 0) + If(morRow13.Visible, morRow13.Height + 0, 0) + If(morLn13.Visible, morLn13.Height + 0, 0) + If(morRow14.Visible, morRow14.Height + 0, 0) + If(morLn14.Visible, morLn14.Height + 0, 0) + If(morRow15.Visible, morRow15.Height + 0, 0) + If(morLn15.Visible, morLn15.Height + 0, 0) + If(morRow16.Visible, morRow16.Height + 0, 0) + If(morLn16.Visible, morLn16.Height + 0, 0) - 0)
-                        LayoutMinWidth: =0
-                        LayoutMinHeight: =0
-                        AlignInContainer: =AlignInContainer.SetByContainer
-                      Children:
                         - morRow9:
                             Control: GroupContainer@1.3.0
                             Variant: AutoLayout
@@ -1497,7 +1609,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="10. Member Admin"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -1561,6 +1673,26 @@
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
                               AlignInContainer: =AlignInContainer.SetByContainer
+                  - morColR:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =0
+                        PaddingTop: =0
+                        PaddingRight: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutJustifyContent: =LayoutJustifyContent.Start
+                        DropShadow: =DropShadow.None
+                        FillPortions: =1
+                        Height: =0 + 0 + Max(0, If(morRow10.Visible, morRow10.Height + 0, 0) + If(morLn10.Visible, morLn10.Height + 0, 0) + If(morRow11.Visible, morRow11.Height + 0, 0) + If(morLn11.Visible, morLn11.Height + 0, 0) + If(morRow12.Visible, morRow12.Height + 0, 0) + If(morLn12.Visible, morLn12.Height + 0, 0) + If(morRow13.Visible, morRow13.Height + 0, 0) + If(morLn13.Visible, morLn13.Height + 0, 0) + If(morRow14.Visible, morRow14.Height + 0, 0) + If(morLn14.Visible, morLn14.Height + 0, 0) + If(morRow15.Visible, morRow15.Height + 0, 0) + If(morLn15.Visible, morLn15.Height + 0, 0) + If(morRow16.Visible, morRow16.Height + 0, 0) + If(morLn16.Visible, morLn16.Height + 0, 0) + If(morRow17.Visible, morRow17.Height + 0, 0) + If(morLn17.Visible, morLn17.Height + 0, 0) + If(morRow18.Visible, morRow18.Height + 0, 0) + If(morLn18.Visible, morLn18.Height + 0, 0) + If(morRow19.Visible, morRow19.Height + 0, 0) + If(morLn19.Visible, morLn19.Height + 0, 0) - 0)
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                      Children:
                         - morRow10:
                             Control: GroupContainer@1.3.0
                             Variant: AutoLayout
@@ -1605,7 +1737,7 @@
                                         Control: Label
                                         Properties:
                                           Text: ="11. Data Admin"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -1624,7 +1756,7 @@
                                     - morDesc10:
                                         Control: Label
                                         Properties:
-                                          Text: ="Read, create, edit and delete rows of every workflow list (plans, equipment, onboarding, payments...)."
+                                          Text: ="Older generic editor. Use the Data Editor screens below for every field, validation and the double confirm."
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -1712,8 +1844,9 @@
                                     - morTitle11:
                                         Control: Label
                                         Properties:
-                                          Text: ="12. KOS Daily Operations"
-                                          Size: =11
+                                          Text: |-
+                                            ="12. Data Editor: Configuration"
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -1724,7 +1857,7 @@
                                           VerticalAlign: =VerticalAlign.Middle
                                           Wrap: =true
                                           AutoHeight: =true
-                                          OnSelect: =Navigate(Screen25)
+                                          OnSelect: =Navigate(Screen31)
                                           FillPortions: =0
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
@@ -1732,7 +1865,7 @@
                                     - morDesc11:
                                         Control: Label
                                         Properties:
-                                          Text: ="Start today's KOS run, answer by section, sign off."
+                                          Text: ="Add, edit, deactivate and remove facility settings, equipment, plans, required documents, topics, sensors, staff access and notices."
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -1744,7 +1877,7 @@
                                           VerticalAlign: =VerticalAlign.Middle
                                           Wrap: =true
                                           AutoHeight: =true
-                                          OnSelect: =Navigate(Screen25)
+                                          OnSelect: =Navigate(Screen31)
                                           FillPortions: =0
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
@@ -1758,7 +1891,7 @@
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
-                                    OnSelect: =Navigate(Screen25)
+                                    OnSelect: =Navigate(Screen31)
                                     FillPortions: =0
                                     Width: =20
                                     Height: =20
@@ -1820,8 +1953,9 @@
                                     - morTitle12:
                                         Control: Label
                                         Properties:
-                                          Text: ="13. Food Compliance"
-                                          Size: =11
+                                          Text: |-
+                                            ="13. Data Editor: People and Money"
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -1832,7 +1966,7 @@
                                           VerticalAlign: =VerticalAlign.Middle
                                           Wrap: =true
                                           AutoHeight: =true
-                                          OnSelect: =Navigate(Screen26)
+                                          OnSelect: =Navigate(Screen32)
                                           FillPortions: =0
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
@@ -1840,7 +1974,7 @@
                                     - morDesc12:
                                         Control: Label
                                         Properties:
-                                          Text: ="Pre-operation food compliance run per operator, sign off."
+                                          Text: ="Every field of members, applicants, documents, compliance, hours, invoices, events and storage."
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -1852,7 +1986,7 @@
                                           VerticalAlign: =VerticalAlign.Middle
                                           Wrap: =true
                                           AutoHeight: =true
-                                          OnSelect: =Navigate(Screen26)
+                                          OnSelect: =Navigate(Screen32)
                                           FillPortions: =0
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
@@ -1866,7 +2000,7 @@
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
-                                    OnSelect: =Navigate(Screen26)
+                                    OnSelect: =Navigate(Screen32)
                                     FillPortions: =0
                                     Width: =20
                                     Height: =20
@@ -1928,8 +2062,9 @@
                                     - morTitle13:
                                         Control: Label
                                         Properties:
-                                          Text: ="14. Member Sessions"
-                                          Size: =11
+                                          Text: |-
+                                            ="14. Data Editor: Operations and Logs"
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -1940,7 +2075,7 @@
                                           VerticalAlign: =VerticalAlign.Middle
                                           Wrap: =true
                                           AutoHeight: =true
-                                          OnSelect: =Navigate(Screen27)
+                                          OnSelect: =Navigate(Screen33)
                                           FillPortions: =0
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
@@ -1948,7 +2083,7 @@
                                     - morDesc13:
                                         Control: Label
                                         Properties:
-                                          Text: ="Review member check-in and food-safety answers; critical findings first."
+                                          Text: ="Every field of reservations, check-ins, checklists, support, sensors and logs."
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -1960,7 +2095,7 @@
                                           VerticalAlign: =VerticalAlign.Middle
                                           Wrap: =true
                                           AutoHeight: =true
-                                          OnSelect: =Navigate(Screen27)
+                                          OnSelect: =Navigate(Screen33)
                                           FillPortions: =0
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
@@ -1974,7 +2109,7 @@
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
-                                    OnSelect: =Navigate(Screen27)
+                                    OnSelect: =Navigate(Screen33)
                                     FillPortions: =0
                                     Width: =20
                                     Height: =20
@@ -2036,8 +2171,8 @@
                                     - morTitle14:
                                         Control: Label
                                         Properties:
-                                          Text: ="15. Event Checklists"
-                                          Size: =11
+                                          Text: ="15. KOS Daily Operations"
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -2048,7 +2183,7 @@
                                           VerticalAlign: =VerticalAlign.Middle
                                           Wrap: =true
                                           AutoHeight: =true
-                                          OnSelect: =Navigate(Screen28)
+                                          OnSelect: =Navigate(Screen25)
                                           FillPortions: =0
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
@@ -2056,7 +2191,7 @@
                                     - morDesc14:
                                         Control: Label
                                         Properties:
-                                          Text: ="Review event arrival and departure checklists."
+                                          Text: ="Start today's KOS run, answer by section, sign off."
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -2068,7 +2203,7 @@
                                           VerticalAlign: =VerticalAlign.Middle
                                           Wrap: =true
                                           AutoHeight: =true
-                                          OnSelect: =Navigate(Screen28)
+                                          OnSelect: =Navigate(Screen25)
                                           FillPortions: =0
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
@@ -2082,7 +2217,7 @@
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
-                                    OnSelect: =Navigate(Screen28)
+                                    OnSelect: =Navigate(Screen25)
                                     FillPortions: =0
                                     Width: =20
                                     Height: =20
@@ -2144,8 +2279,8 @@
                                     - morTitle15:
                                         Control: Label
                                         Properties:
-                                          Text: ="16. Onboarding Documents"
-                                          Size: =11
+                                          Text: ="16. Food Compliance"
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -2156,7 +2291,7 @@
                                           VerticalAlign: =VerticalAlign.Middle
                                           Wrap: =true
                                           AutoHeight: =true
-                                          OnSelect: =Navigate(Screen29)
+                                          OnSelect: =Navigate(Screen26)
                                           FillPortions: =0
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
@@ -2164,8 +2299,7 @@
                                     - morDesc15:
                                         Control: Label
                                         Properties:
-                                          Text: |-
-                                            ="Required documents per member: verify or reject with a reason."
+                                          Text: ="Pre-operation food compliance run per operator, sign off."
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -2177,7 +2311,7 @@
                                           VerticalAlign: =VerticalAlign.Middle
                                           Wrap: =true
                                           AutoHeight: =true
-                                          OnSelect: =Navigate(Screen29)
+                                          OnSelect: =Navigate(Screen26)
                                           FillPortions: =0
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
@@ -2191,7 +2325,7 @@
                                     PaddingBottom: =0
                                     PaddingLeft: =0
                                     PaddingRight: =0
-                                    OnSelect: =Navigate(Screen29)
+                                    OnSelect: =Navigate(Screen26)
                                     FillPortions: =0
                                     Width: =20
                                     Height: =20
@@ -2253,8 +2387,333 @@
                                     - morTitle16:
                                         Control: Label
                                         Properties:
-                                          Text: ="17. HACCP Answers"
-                                          Size: =11
+                                          Text: ="17. Member Sessions"
+                                          Size: =10.5
+                                          Font: =Font.'Segoe UI'
+                                          Color: =RGBA(31,31,31,1)
+                                          FontWeight: =FontWeight.Semibold
+                                          PaddingTop: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          VerticalAlign: =VerticalAlign.Middle
+                                          Wrap: =true
+                                          AutoHeight: =true
+                                          OnSelect: =Navigate(Screen27)
+                                          FillPortions: =0
+                                          LayoutMinWidth: =0
+                                          LayoutMinHeight: =0
+                                          AlignInContainer: =AlignInContainer.SetByContainer
+                                    - morDesc16:
+                                        Control: Label
+                                        Properties:
+                                          Text: ="Review member check-in and food-safety answers; critical findings first."
+                                          Size: =9.5
+                                          Font: =Font.'Segoe UI'
+                                          Color: =RGBA(91,99,112,1)
+                                          FontWeight: =FontWeight.Normal
+                                          PaddingTop: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          VerticalAlign: =VerticalAlign.Middle
+                                          Wrap: =true
+                                          AutoHeight: =true
+                                          OnSelect: =Navigate(Screen27)
+                                          FillPortions: =0
+                                          LayoutMinWidth: =0
+                                          LayoutMinHeight: =0
+                                          AlignInContainer: =AlignInContainer.SetByContainer
+                              - morGo16:
+                                  Control: Image
+                                  Properties:
+                                    Image: ="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2020%2020%27%3E%3Cpath%20d%3D%27M7.64582%204.14708C7.84073%203.95147%208.15731%203.9509%208.35292%204.14582L13.8374%209.6108C14.0531%209.82574%2014.0531%2010.1751%2013.8374%2010.39L8.35292%2015.855C8.15731%2016.0499%207.84073%2016.0493%207.64582%2015.8537C7.4509%2015.6581%207.45147%2015.3415%207.64708%2015.1466L12.8117%2010.0004L7.64708%204.85418C7.45147%204.65927%207.4509%204.34269%207.64582%204.14708Z%27%20fill%3D%27%230F4C5C%27%2F%3E%3C%2Fsvg%3E"
+                                    ImagePosition: =ImagePosition.Fit
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    OnSelect: =Navigate(Screen27)
+                                    FillPortions: =0
+                                    Width: =20
+                                    Height: =20
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                        - morLn16:
+                            Control: Label
+                            Properties:
+                              Text: =""
+                              Fill: =RGBA(230,235,238,1)
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              FillPortions: =0
+                              Height: =1
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                        - morRow17:
+                            Control: GroupContainer@1.3.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =12
+                              PaddingTop: =14
+                              PaddingRight: =0
+                              PaddingBottom: =14
+                              PaddingLeft: =0
+                              Fill: =RGBA(0,0,0,0)
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutJustifyContent: =LayoutJustifyContent.Start
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =14 + 14 + Max(If(morTx17.Visible, morTx17.Height, 0), If(morGo17.Visible, morGo17.Height, 0))
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                            Children:
+                              - morTx17:
+                                  Control: GroupContainer@1.3.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =2
+                                    PaddingTop: =0
+                                    PaddingRight: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    Fill: =RGBA(0,0,0,0)
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutJustifyContent: =LayoutJustifyContent.Start
+                                    DropShadow: =DropShadow.None
+                                    FillPortions: =1
+                                    Height: =0 + 0 + Max(0, If(morTitle17.Visible, morTitle17.Height + 2, 0) + If(morDesc17.Visible, morDesc17.Height + 2, 0) - 2)
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                                  Children:
+                                    - morTitle17:
+                                        Control: Label
+                                        Properties:
+                                          Text: ="18. Event Checklists"
+                                          Size: =10.5
+                                          Font: =Font.'Segoe UI'
+                                          Color: =RGBA(31,31,31,1)
+                                          FontWeight: =FontWeight.Semibold
+                                          PaddingTop: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          VerticalAlign: =VerticalAlign.Middle
+                                          Wrap: =true
+                                          AutoHeight: =true
+                                          OnSelect: =Navigate(Screen28)
+                                          FillPortions: =0
+                                          LayoutMinWidth: =0
+                                          LayoutMinHeight: =0
+                                          AlignInContainer: =AlignInContainer.SetByContainer
+                                    - morDesc17:
+                                        Control: Label
+                                        Properties:
+                                          Text: ="Review event arrival and departure checklists."
+                                          Size: =9.5
+                                          Font: =Font.'Segoe UI'
+                                          Color: =RGBA(91,99,112,1)
+                                          FontWeight: =FontWeight.Normal
+                                          PaddingTop: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          VerticalAlign: =VerticalAlign.Middle
+                                          Wrap: =true
+                                          AutoHeight: =true
+                                          OnSelect: =Navigate(Screen28)
+                                          FillPortions: =0
+                                          LayoutMinWidth: =0
+                                          LayoutMinHeight: =0
+                                          AlignInContainer: =AlignInContainer.SetByContainer
+                              - morGo17:
+                                  Control: Image
+                                  Properties:
+                                    Image: ="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2020%2020%27%3E%3Cpath%20d%3D%27M7.64582%204.14708C7.84073%203.95147%208.15731%203.9509%208.35292%204.14582L13.8374%209.6108C14.0531%209.82574%2014.0531%2010.1751%2013.8374%2010.39L8.35292%2015.855C8.15731%2016.0499%207.84073%2016.0493%207.64582%2015.8537C7.4509%2015.6581%207.45147%2015.3415%207.64708%2015.1466L12.8117%2010.0004L7.64708%204.85418C7.45147%204.65927%207.4509%204.34269%207.64582%204.14708Z%27%20fill%3D%27%230F4C5C%27%2F%3E%3C%2Fsvg%3E"
+                                    ImagePosition: =ImagePosition.Fit
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    OnSelect: =Navigate(Screen28)
+                                    FillPortions: =0
+                                    Width: =20
+                                    Height: =20
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                        - morLn17:
+                            Control: Label
+                            Properties:
+                              Text: =""
+                              Fill: =RGBA(230,235,238,1)
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              FillPortions: =0
+                              Height: =1
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                        - morRow18:
+                            Control: GroupContainer@1.3.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =12
+                              PaddingTop: =14
+                              PaddingRight: =0
+                              PaddingBottom: =14
+                              PaddingLeft: =0
+                              Fill: =RGBA(0,0,0,0)
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutJustifyContent: =LayoutJustifyContent.Start
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =14 + 14 + Max(If(morTx18.Visible, morTx18.Height, 0), If(morGo18.Visible, morGo18.Height, 0))
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                            Children:
+                              - morTx18:
+                                  Control: GroupContainer@1.3.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =2
+                                    PaddingTop: =0
+                                    PaddingRight: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    Fill: =RGBA(0,0,0,0)
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutJustifyContent: =LayoutJustifyContent.Start
+                                    DropShadow: =DropShadow.None
+                                    FillPortions: =1
+                                    Height: =0 + 0 + Max(0, If(morTitle18.Visible, morTitle18.Height + 2, 0) + If(morDesc18.Visible, morDesc18.Height + 2, 0) - 2)
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                                  Children:
+                                    - morTitle18:
+                                        Control: Label
+                                        Properties:
+                                          Text: ="19. Onboarding Documents"
+                                          Size: =10.5
+                                          Font: =Font.'Segoe UI'
+                                          Color: =RGBA(31,31,31,1)
+                                          FontWeight: =FontWeight.Semibold
+                                          PaddingTop: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          VerticalAlign: =VerticalAlign.Middle
+                                          Wrap: =true
+                                          AutoHeight: =true
+                                          OnSelect: =Navigate(Screen29)
+                                          FillPortions: =0
+                                          LayoutMinWidth: =0
+                                          LayoutMinHeight: =0
+                                          AlignInContainer: =AlignInContainer.SetByContainer
+                                    - morDesc18:
+                                        Control: Label
+                                        Properties:
+                                          Text: |-
+                                            ="Required documents per member: verify or reject with a reason."
+                                          Size: =9.5
+                                          Font: =Font.'Segoe UI'
+                                          Color: =RGBA(91,99,112,1)
+                                          FontWeight: =FontWeight.Normal
+                                          PaddingTop: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          VerticalAlign: =VerticalAlign.Middle
+                                          Wrap: =true
+                                          AutoHeight: =true
+                                          OnSelect: =Navigate(Screen29)
+                                          FillPortions: =0
+                                          LayoutMinWidth: =0
+                                          LayoutMinHeight: =0
+                                          AlignInContainer: =AlignInContainer.SetByContainer
+                              - morGo18:
+                                  Control: Image
+                                  Properties:
+                                    Image: ="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2020%2020%27%3E%3Cpath%20d%3D%27M7.64582%204.14708C7.84073%203.95147%208.15731%203.9509%208.35292%204.14582L13.8374%209.6108C14.0531%209.82574%2014.0531%2010.1751%2013.8374%2010.39L8.35292%2015.855C8.15731%2016.0499%207.84073%2016.0493%207.64582%2015.8537C7.4509%2015.6581%207.45147%2015.3415%207.64708%2015.1466L12.8117%2010.0004L7.64708%204.85418C7.45147%204.65927%207.4509%204.34269%207.64582%204.14708Z%27%20fill%3D%27%230F4C5C%27%2F%3E%3C%2Fsvg%3E"
+                                    ImagePosition: =ImagePosition.Fit
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    OnSelect: =Navigate(Screen29)
+                                    FillPortions: =0
+                                    Width: =20
+                                    Height: =20
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                        - morLn18:
+                            Control: Label
+                            Properties:
+                              Text: =""
+                              Fill: =RGBA(230,235,238,1)
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              FillPortions: =0
+                              Height: =1
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                        - morRow19:
+                            Control: GroupContainer@1.3.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =12
+                              PaddingTop: =14
+                              PaddingRight: =0
+                              PaddingBottom: =14
+                              PaddingLeft: =0
+                              Fill: =RGBA(0,0,0,0)
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutJustifyContent: =LayoutJustifyContent.Start
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =14 + 14 + Max(If(morTx19.Visible, morTx19.Height, 0), If(morGo19.Visible, morGo19.Height, 0))
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                            Children:
+                              - morTx19:
+                                  Control: GroupContainer@1.3.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =2
+                                    PaddingTop: =0
+                                    PaddingRight: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    Fill: =RGBA(0,0,0,0)
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutJustifyContent: =LayoutJustifyContent.Start
+                                    DropShadow: =DropShadow.None
+                                    FillPortions: =1
+                                    Height: =0 + 0 + Max(0, If(morTitle19.Visible, morTitle19.Height + 2, 0) + If(morDesc19.Visible, morDesc19.Height + 2, 0) - 2)
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                                  Children:
+                                    - morTitle19:
+                                        Control: Label
+                                        Properties:
+                                          Text: ="20. HACCP Answers"
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -2270,7 +2729,7 @@
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
-                                    - morDesc16:
+                                    - morDesc19:
                                         Control: Label
                                         Properties:
                                           Text: ="Read the HACCP questionnaire answers members submitted."
@@ -2290,7 +2749,7 @@
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
-                              - morGo16:
+                              - morGo19:
                                   Control: Image
                                   Properties:
                                     Image: ="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2020%2020%27%3E%3Cpath%20d%3D%27M7.64582%204.14708C7.84073%203.95147%208.15731%203.9509%208.35292%204.14582L13.8374%209.6108C14.0531%209.82574%2014.0531%2010.1751%2013.8374%2010.39L8.35292%2015.855C8.15731%2016.0499%207.84073%2016.0493%207.64582%2015.8537C7.4509%2015.6581%207.45147%2015.3415%207.64708%2015.1466L12.8117%2010.0004L7.64708%204.85418C7.45147%204.65927%207.4509%204.34269%207.64582%204.14708Z%27%20fill%3D%27%230F4C5C%27%2F%3E%3C%2Fsvg%3E"
@@ -2306,7 +2765,7 @@
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
-                        - morLn16:
+                        - morLn19:
                             Control: Label
                             Properties:
                               Text: =""

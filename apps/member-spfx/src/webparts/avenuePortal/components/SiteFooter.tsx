@@ -39,7 +39,7 @@ export function SiteFooter(props: { title: string; timeZone: string; isDemo: boo
       <div className={`${s.container} ${s.avFootTop}`}>
         <div className={s.avFootBrand}>
           <img className={s.avFootLogo} src={brandLogoOnDark} alt="Avenue" />
-          {(city || zone) && <p>{[city, zone ? `Kitchen time ${zone}` : ''].filter(Boolean).join(' · ')}</p>}
+          {(city || zone) && <p>{[city, zone ? `Kitchen time ${zone}` : ''].filter(Boolean).join(', ')}</p>}
           {contact && <button type="button" className={s.avFootLink} onClick={() => props.onGo('support')}>Message Flavors</button>}
         </div>
         {groups.map(g => (

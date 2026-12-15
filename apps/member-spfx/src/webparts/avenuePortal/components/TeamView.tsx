@@ -6,6 +6,7 @@ import { validateTeamName } from '../../../avenue/team';
 import { toast } from './feedback';
 import { ModuleCard } from './RefUi';
 import { Empty, useLoad, LoadError } from './ui';
+import { Skeleton } from './Loaders';
 
 export interface ITeamViewProps { source: AvenueReadSource }
 
@@ -57,11 +58,12 @@ export default function TeamView(props: ITeamViewProps): React.ReactElement {
       </form>
       {error && <p className={s.cwErr} role="alert">{error}</p>}
       <LoadError error={data.error} what="your team" onRetry={data.reload} />
+      {!data.data && !data.error && <Skeleton label="Loading your team" shape="rows" />}
       {data.data && active.length === 0 && <Empty>No one on your team yet. Add the people you work with.</Empty>}
       <ul className={s.nmList}>
         {active.map(m => (
           <li key={m.id} className={s.nmItem}>
-            <strong>{m.personName}</strong><small>{m.role === 'Lead' ? 'Lead' : 'Team member'}{m.isFSM ? ` · FSM${m.certNumber ? ` · FSM Certificate Number ${m.certNumber}` : ''}` : ''}</small>
+            <strong>{m.personName}</strong><small>{m.role === 'Lead' ? 'Lead' : 'Team member'}{m.isFSM ? `, FSM${m.certNumber ? `, FSM Certificate Number ${m.certNumber}` : ''}` : ''}</small>
             {editing && editing.id === m.id ? (
               <form className={s.wlAdd} onSubmit={saveFsm} aria-label={`FSM details for ${m.personName}`}>
                 <label htmlFor={`fsm-${m.id}`}><input id={`fsm-${m.id}`} type="checkbox" checked={editing.fsm} onChange={e => setEditing({ ...editing, fsm: e.target.checked })} /> FSM</label>
@@ -81,7 +83,7 @@ export default function TeamView(props: ITeamViewProps): React.ReactElement {
           <ul className={s.nmList}>
             {gone.map(m => (
               <li key={m.id} className={s.nmItem}><strong>{m.personName}</strong>
-                <button type="button" className={s.cwSkip} disabled={busy} aria-label={`Bring back ${m.personName}`} onClick={() => run(validateTeamName(m.personName, team).length ? Promise.reject(new Error('That person is already on your team.')) : source.setTeamMemberActive(m.id, true), 'Back on your team.')}>Bring back</button>
+                <button type="button" className={s.cwSkip} disabled={busy} aria-label={`Bring back ${m.personName}`} onClick={() => run(validateTeamName(m.personName, team).length ? Promise.reject(new Error('That person is already on your team.')) : source.setTeamMemberActive(m.id, true), 'Back on your team.')}>Bring Back</button>
               </li>
             ))}
           </ul>

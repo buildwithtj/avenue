@@ -116,7 +116,7 @@ test('AvenueNoticeDrafts exists with access "private"; AvenueRequiredDocTypes ex
   assert(reqDocTypes, 'AvenueRequiredDocTypes must exist');
 });
 
-test('the set of list titles equals the 43 named in DATA_AND_ACCESS.md section 1 plus the 5 staff-checklist lists added 30 Nov 2026', () => {
+test('the set of list titles equals the 43 named in DATA_AND_ACCESS.md section 1, the 5 staff-checklist lists added 30 Nov 2026 and AvenueStaffMessages and AvenueFacilityPrivate (8 Dec 2026)', () => {
   const expectedTitles = [
     // catalog
     'AvenueFacilities',
@@ -158,6 +158,10 @@ test('the set of list titles equals the 43 named in DATA_AND_ACCESS.md section 1
     'AvenueStaffChecklistAnswers',
     'AvenueEventChecklists',
     'AvenueHaccpAnswers',
+    // private, added 8 Dec 2026 (staff-written e-mail, [PROPOSED])
+    'AvenueStaffMessages',
+    // private, added 8 Dec 2026 (staff-only facility settings: trash-room code, [PROPOSED])
+    'AvenueFacilityPrivate',
     // ownerWrite
     'AvenueComplianceOverrides',
     'AvenueStaffCapabilities',
@@ -175,7 +179,7 @@ test('the set of list titles equals the 43 named in DATA_AND_ACCESS.md section 1
   ];
 
   const actualTitles = defs.lists.map((l) => l.title);
-  assert.equal(actualTitles.length, 48);
+  assert.equal(actualTitles.length, 50);
   assert.deepEqual(actualTitles.slice().sort(), expectedTitles.slice().sort());
 });
 

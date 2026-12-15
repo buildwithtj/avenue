@@ -101,8 +101,8 @@ export default function MoreSheet(props: IMoreSheetProps): React.ReactElement | 
             return (
               <li key={d.key} style={{ ['--i' as string]: i } as React.CSSProperties}>
                 <button type="button" className={s.moreTile} data-tone={d.tone} onClick={() => { onClose(); window.setTimeout(() => props.onNavigate(d.key), 0); }}>
-                  <span className={s.moreIcon}><RefIcon name={d.icon} size={22} />{n > 0 && <b aria-label={`${n} new`}>{n > 9 ? '9+' : n}</b>}</span>
-                  <strong>{d.label}</strong><small>{d.hint}</small>
+                  <span className={s.moreIcon} aria-hidden="true"><RefIcon name={d.icon} size={22} /></span>
+                  <strong>{d.label}{n > 0 && <span className={s.moreNew}>{`${n} new`}</span>}</strong><small>{d.hint}</small>
                 </button>
               </li>
             );

@@ -128,6 +128,8 @@ export default function ChecklistStepper(props: IChecklistStepperProps): React.R
             <button type="button" className={rx['secondary-button']} onClick={() => go(total - 1, -1)} disabled={total === 0}>Back</button>
             <button type="button" className={rx['primary-button']} onClick={props.onSend} disabled={props.sending || !props.canSend || answered < total}>{props.sending ? <><WaveLoader />Sending…</> : 'Send Checklist'}</button>
           </div>
+          {/* 10 Dec 2026: a disabled Send says why, in the sectioned checklist's words (checklistFlow.ts gate). */}
+          {answered < total && <p className={rx['cl-hint']} role="status">{`Answer ${total - answered} more ${total - answered === 1 ? 'item' : 'items'} to continue.`}</p>}
         </div>
       )}
     </div>

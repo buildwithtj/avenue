@@ -141,6 +141,9 @@ export interface IMyMembership {
   monthlyHours?: number;
   /** Dollars per hour over the plan (plan row ExtraHourRate). */
   extraHourRate?: number;
+  /** Plan row PriceCents / CardPriceCents (AvenuePlans), when staff have set them. */
+  planPriceCents?: number;
+  planCardPriceCents?: number;
   /** Day of the month (1–15) the subscription is collected (ONB-02). */
   collectionDay?: number;
   /** Set by the Stripe host from subscription events: Current | PastDue | Unpaid | Cancelled | OwnerOverride. */
@@ -210,6 +213,8 @@ export interface IMyCheckIn {
   personName?: string;
   /** When it was sent (item Created), for a label when the booking itself is not readable. */
   createdUtc?: string;
+  /** The sent answers (the item's Answers text, question and answer), for the read-only View Response. */
+  answers?: { q: string; a: string; v?: string }[];
 }
 
 /** Document types named in the scope (permit, licence, insurance, certification). */

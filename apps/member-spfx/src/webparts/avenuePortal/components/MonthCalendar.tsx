@@ -1,10 +1,10 @@
 import * as React from 'react';
 import s from './Site.module.scss';
-import { addDays, displayTimeZone, groupByDay, localDay, localTime } from '../../../avenue/calendar';
+import { addDays, displayTimeZone, groupByDay, localDay, timeRange } from '../../../avenue/calendar';
 import type { IFacility, IResource } from '../../../avenue/contracts';
 import { facilityDayLabel } from '../../../avenue/home';
 import type { AvenueReadSource } from '../../../avenue/readSource';
-import { equipmentChips } from '../../../avenue/ui-helpers';
+import { equipmentChips, equipmentSummary } from '../../../avenue/ui-helpers';
 import { useCalendarDay } from './ui';
 import { calendarWho } from '../../../avenue/calendarPrivacy';
 import { Skeleton } from './Loaders';
@@ -13,14 +13,16 @@ import { Sheet } from './Sheet';
 import { MakeReservation } from './MakeReservation';
 
 export interface IMonthCalendarProps { source: AvenueReadSource; facility: IFacility; resources: IResource[]; initialDay?: string; onBook?: (day: string, startMin?: number) => void;
-  /** The member's own request ids: their entries show the company name (Q-P10, calendarPrivacy.ts). */
+  /** The member's own request ids: their entries read "Your reservation" (calendarPrivacy.ts). Undefined while they load. */
   ownIds?: string[] }
 
 const WEEK: string[] = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const dow = (ymd: string): number => new Date(`${ymd}T12:00:00Z`).getUTCDay();
 const fmt = (ymd: string, o: Intl.DateTimeFormatOptions): string => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...o }).format(new Date(`${ymd}T12:00:00Z`));
 
-/** The shared facility calendar as a month grid: who has what and when (company names per calendarPrivacy.ts, Q-P10). Pick a day to read it in full. */
+/**
+ * The shared facility calendar as a month grid: one line per reservation in each day (client, 5 Dec 2026; no Free / Busy wording). Other members' entries read their company name (client, 14 Dec 2026), the member's own "Your reservation" (calendarPrivacy.ts). Pick a day to read it in full.
+ */
 export default function MonthCalendar(props: IMonthCalendarProps): React.ReactElement {
   const { source, facility, resources } = props;
   const tz: string = displayTimeZone(facility);
@@ -43,15 +45,18 @@ export default function MonthCalendar(props: IMonthCalendarProps): React.ReactEl
   const [sheet, setSheet] = React.useState<boolean>(false);
   const closeSheet = React.useCallback(() => setSheet(false), []);
   const selTitle: string = facilityDayLabel(sel, today) === 'Today' || facilityDayLabel(sel, today) === 'Tomorrow' ? `${facilityDayLabel(sel, today)}, ${fmt(sel, { month: 'long', day: 'numeric' })}` : fmt(sel, { month: 'long', day: 'numeric', year: 'numeric' });
-  const detail: React.ReactElement = !cal.ready ? <Skeleton label="Loading the calendar" height={120} />
+  // 10 Dec 2026: the day's names wait for the member's own ids (undefined while they load); a failed read shows only the error line.
+  const ownIds: string[] | undefined = props.ownIds;
+  const detail: React.ReactElement = !cal.ready || !ownIds ? <Skeleton label="Loading the calendar" height={120} />
+    : cal.failed ? <></>
     : (<>
       {(!picked || picked.entries.length === 0) && <p className={s.muted}>No reservations.</p>}
       {picked && picked.entries.length > 0 && <ul className={s.mcList}>
         {picked.entries.map(e => (
           <li key={e.bookingId}>
-            <b>{localTime(e.startUtc, tz)} - {localTime(e.endUtc, tz)}</b>
-            <strong>{calendarWho(e, props.ownIds || [])}</strong>
-            <span>{[e.reservationType, equipmentChips(e.space || '', e.equipmentIds, resources).join(', ')].filter(Boolean).join(' · ') || 'Reservation'}</span>
+            <b>{timeRange(e.startUtc, e.endUtc, tz)}</b>
+            <strong>{calendarWho(e, ownIds)}</strong>
+            <span>{[e.reservationType, equipmentSummary(equipmentChips(e.space || '', e.equipmentIds, resources))].filter(Boolean).join(', ') || 'Reservation'}</span>
           </li>
         ))}
       </ul>}

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avenue phone Home, three options (8 Dec 2026 review)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=Manrope:wght@400..700&display=swap" rel="stylesheet">
+<style>
+/* Proposal only. Same sections, data and wording as HomeView.tsx; only type, surfaces, the reservation block and the glass change. */
+:root {
+  --ink: #0f4c5c; --ink-2: #0b3a47; --gold: #c9a24d; --text: #14262e; --muted: #5b6370;
+  --hair: #e6ebee; --page: #f4f5f7; --ok: #1b6b45; --warn: #8a5a00; --bad: #b3261e;
+  --display: Fraunces, Georgia, serif; --body: Manrope, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --ease: cubic-bezier(.2,0,0,1); --enter: cubic-bezier(.05,.7,.1,1);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9edee; color: var(--text); font: 400 16px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.report { max-width: 1000px; margin: 0 auto; padding: 40px 24px 8px; }
+.report h1 { font: 500 32px/40px var(--display); margin: 0 0 12px; }
+.report p, .report li { font-size: 15px; line-height: 23px; max-width: 86ch; }
+.report ul { padding-left: 20px; margin: 8px 0 16px; }
+.board { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px 32px; padding: 24px 24px 64px; }
+.col { width: 390px; }
+.col h2 { font: 500 20px/28px var(--display); margin: 0 0 4px; }
+.col > p { font-size: 14px; line-height: 21px; color: var(--muted); margin: 0 0 14px; min-height: 63px; }
+
+/* ---------- phone frame ---------- */
+.ph { --t-title: 28px; --l-title: 36px; --t-sec: 20px; --l-sec: 28px; --t-body: 16px; --l-body: 24px; --t-fig: 28px; --l-fig: 36px;
+  position: relative; width: 390px; height: 844px; border-radius: 48px; overflow: hidden; background: var(--page);
+  box-shadow: 0 0 0 10px #15191b, 0 24px 60px -20px rgba(0,0,0,.45); isolation: isolate; }
+.ph.small { --t-title: 24px; --l-title: 32px; --t-sec: 18px; --l-sec: 24px; --t-body: 15px; --l-body: 22px; --t-fig: 22px; --l-fig: 28px; }
+.scr { height: 100%; overflow-y: auto; scrollbar-width: none; font-size: var(--t-body); line-height: var(--l-body); }
+.scr::-webkit-scrollbar { display: none; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+
+/* glass: control layer only (top capsule, circles, hero secondary button, tab bar, the (i) sheet) */
+.clear { background: rgba(11,58,71,.55); color: #fff; }
+.glass { background: rgba(255,255,255,.95); box-shadow: inset 0 0 0 1px rgba(11,58,71,.12), 0 10px 28px -8px rgba(11,58,71,.22); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (prefers-reduced-transparency: no-preference) {
+    .glass { background: rgba(255,255,255,.7); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.62), 0 14px 34px -10px rgba(11,58,71,.28); }
+    .clear { background: rgba(255,255,255,.16); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 1px rgba(255,255,255,.35); }
+    /* options: a lighter, deeper glass (more see-through, a brighter top rim, a soft lower rim, a wider shadow) */
+    .small .glass, .glass2 { background: rgba(255,255,255,.58); -webkit-backdrop-filter: blur(28px) saturate(200%); backdrop-filter: blur(28px) saturate(200%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(11,58,71,.06), inset 0 0 0 1px rgba(255,255,255,.55), 0 18px 40px -14px rgba(11,58,71,.34); }
+  }
+}
+
+/* top capsule over the photo */
+.top { position: absolute; z-index: 5; top: 54px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+.top > * { pointer-events: auto; }
+.brand { height: 44px; padding: 0 18px; border-radius: 999px; display: flex; align-items: center; font: 600 18px/1 var(--display); color: var(--ink); }
+.circles { display: flex; gap: 8px; }
+.circ { width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; color: var(--ink); }
+.small .top { top: 52px; } .small .brand { font-size: 17px; }
+
+/* hero */
+.hero { position: relative; height: 470px; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 20px 28px; }
+.hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(8,32,40,.1) 0%, rgba(8,32,40,.15) 35%, rgba(8,32,40,.82) 100%); }
+.hero .greet { margin: 0 0 4px; font-size: 15px; line-height: 22px; opacity: .92; }
+.hero h1 { margin: 0 0 20px; font: 500 var(--t-title)/var(--l-title) var(--display); }
+.small .hero { height: 420px; }
+.acts { display: flex; flex-direction: column; gap: 10px; }
+.btn { height: 44px; padding: 0 22px; border-radius: 999px; border: 0; font: 600 15px/1 var(--body); white-space: nowrap; background: var(--ink); color: #fff; transition: scale 140ms var(--ease); }
+.btn:active { scale: .96; }
+.btn.gold { background: var(--gold); color: #14262e; }
+.btn.ghost { color: #fff; }
+.btn.line { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.btn.sm { height: 44px; padding: 0 18px; }
+.link { border: 0; background: none; color: var(--ink); font-weight: 600; min-height: 44px; padding: 0; }
+
+/* sheet below the photo */
+.sheet { padding: 24px 16px 120px; }
+.sec { padding: 32px 0; border-top: 1px solid var(--hair); }
+.sec.first { border-top: 0; padding-top: 8px; }
+.sec h2 { margin: 0 0 16px; font: 500 var(--t-sec)/var(--l-sec) var(--display); color: var(--text); }
+.muted { color: var(--muted); }
+.label { font-size: 13px; line-height: 20px; color: var(--muted); }
+.ok { color: var(--ok); } .warn { color: var(--warn); }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 16px; padding-bottom: 24px; }
+.facts div { min-width: 0; display: flex; flex-direction: column; }
+.facts span { font-size: 13px; line-height: 20px; color: var(--muted); }
+.facts b { font-weight: 650; overflow-wrap: anywhere; }
+
+/* reservation block: current */
+.nr { display: grid; gap: 2px; padding-bottom: 16px; }
+.nr h3 { margin: 0 0 4px; font: 650 var(--t-body)/var(--l-body) var(--body); }
+.nr .count { margin: 0; font: 500 var(--t-fig)/var(--l-fig) var(--display); color: var(--ink); }
+.nr p { margin: 0; }
+.nr .btn { justify-self: start; margin-top: 12px; }
+/* reservation block: options (time is the key figure, countdown a small label, entry behind (i)) */
+.nr2 { display: grid; grid-template-columns: minmax(0,1fr) 44px; column-gap: 8px; align-items: start; padding-bottom: 16px; }
+.nr2 .label { grid-column: 1 / -1; }
+.nr2 .time { margin: 4px 0 0; font: 500 var(--t-fig)/var(--l-fig) var(--display); color: var(--ink); }
+.nr2 .day { margin: 0; font-weight: 650; }
+.nr2 .count { margin: 2px 0 0; font-size: 13px; line-height: 20px; color: var(--muted); }
+.nr2 .info { grid-row: 2 / span 2; grid-column: 2; width: 44px; height: 44px; border: 0; background: none; display: grid; place-items: center; color: var(--ink); border-radius: 50%; }
+.nr2 .btn { grid-column: 1 / -1; justify-self: start; margin-top: 16px; }
+.row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--hair); }
+.row b { display: block; font-weight: 650; } .row small { display: block; font-size: 13px; line-height: 20px; color: var(--muted); }
+.row .t { min-width: 0; }
+.more { padding-top: 4px; }
+
+/* this week */
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; list-style: none; margin: 0; padding: 0; }
+.week button { width: 100%; border: 0; background: #fff; border-radius: 12px; padding: 8px 0; display: flex; flex-direction: column; align-items: center; gap: 0; box-shadow: inset 0 0 0 1px var(--hair); }
+.week small { font-size: 12px; line-height: 16px; color: var(--muted); }
+.week b { font: 500 18px/24px var(--display); }
+.week span { font-size: 12px; line-height: 16px; font-weight: 600; text-align: center; }
+.week [data-s=free] span { color: var(--ok); } .week [data-s=part] span { color: var(--warn); } .week [data-s=busy] span { color: var(--bad); }
+
+/* facility resources: photo card A */
+.tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.tile { position: relative; display: block; width: 100%; height: 180px; border: 0; padding: 0; border-radius: 16px; overflow: hidden; color: #fff; text-align: left; transition: scale 140ms var(--ease); }
+.tile:active { scale: .96; }
+.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(8,32,40,.85)); }
+.tile .tt { position: absolute; z-index: 1; left: 16px; right: 110px; bottom: 14px; }
+.tile .tt b { display: block; font: 500 20px/28px var(--display); } .tile .tt small { display: block; font-size: 13px; line-height: 20px; opacity: .9; }
+.tile .tag { position: absolute; z-index: 1; right: 12px; bottom: 14px; height: 28px; padding: 0 12px; border-radius: 999px; display: grid; place-items: center; font-size: 13px; font-weight: 600; }
+
+/* compliance, plan, community */
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li { display: grid; grid-template-columns: 24px minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--hair); }
+.rows li:first-child { border-top: 0; padding-top: 0; }
+.rows b { display: block; font-weight: 650; overflow-wrap: anywhere; } .rows small { display: block; font-size: 13px; line-height: 20px; }
+.rows .ic { color: var(--warn); display: grid; place-items: center; }
+.plan p { margin: 0 0 12px; font-weight: 650; }
+.figs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 12px; }
+.figs div { min-width: 0; } .figs dt { font-size: 13px; line-height: 20px; color: var(--muted); }
+.figs dd { margin: 0; font: 500 var(--t-fig)/var(--l-fig) var(--display); }
+.renew { display: flex; gap: 8px; margin: 0; font-size: 13px; line-height: 20px; } .renew dt { color: var(--muted); } .renew dd { margin: 0; font-weight: 650; }
+.comm li { grid-template-columns: 44px minmax(0,1fr); }
+.leaf { display: flex; flex-direction: column; align-items: center; line-height: 1; color: var(--ink); }
+.leaf span:first-child { font: 500 22px/26px var(--display); } .leaf span:last-child { font-size: 12px; line-height: 16px; color: var(--muted); }
+
+/* tab bar: five, only the open tab shows its name */
+.tabs { position: absolute; z-index: 6; left: 16px; right: 16px; bottom: 26px; height: 56px; border-radius: 999px; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; }
+.tabs button { height: 44px; min-width: 44px; border: 0; background: none; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); padding: 0 10px; }
+.tabs button[aria-current] { color: var(--ink); background: rgba(15,76,92,.1); font-size: 13px; font-weight: 650; padding: 0 14px; }
+.small .tabs button[aria-current] { background: #fff; box-shadow: 0 1px 2px rgba(11,58,71,.12), 0 4px 12px -4px rgba(11,58,71,.2); }
+
+/* the (i) sheet */
+.isheet { position: absolute; z-index: 7; left: 12px; right: 12px; bottom: 92px; border-radius: 20px; padding: 16px 16px 12px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 12px; align-items: center;
+  transform: translateY(16px); opacity: 0; pointer-events: none; transition: transform 180ms cubic-bezier(.3,0,.8,.15), opacity 180ms cubic-bezier(.3,0,.8,.15); }
+.isheet.open { transform: none; opacity: 1; pointer-events: auto; transition: transform 280ms var(--enter), opacity 280ms var(--enter); }
+.isheet .label { grid-column: 1 / -1; }
+.isheet b { font: 500 22px/28px var(--display); color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .isheet, .isheet.open, .btn, .tile { transition: none; } }
+
+/* ----- Option A: surface bands ----- */
+.oA .sheet { padding: 0 0 120px; }
+.oA .band { padding: 28px 16px; background: #fff; }
+.oA .band:nth-child(even) { background: var(--page); }
+.oA .sec { border-top: 0; padding: 0; }
+.oA .facts { padding: 0; }
+.oA .week button { box-shadow: none; background: var(--page); }
+.oA .band:nth-child(even) .week button { background: #fff; }
+.oA .pair > .sec + .sec { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--hair); }
+
+/* ----- Option B: hairline + more space, resources as a swipe row ----- */
+.oB .sec { padding: 40px 0; }
+.oB .sec h2 { margin-bottom: 12px; }
+.oB .facts { background: none; padding-bottom: 32px; border-bottom: 1px solid var(--hair); margin-bottom: 0; }
+.oB .sec.first { padding-top: 32px; border-top: 0; }
+.oB .tiles { grid-auto-flow: column; grid-auto-columns: 280px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; scroll-padding: 0 16px;
+  -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+.oB .tiles::-webkit-scrollbar { display: none; }
+.oB .tiles li { scroll-snap-align: start; }
+.oB .tile { height: 200px; }
+
+/* ----- Option C: one-level cards for the three groups ----- */
+.oC { background: #edf0f1; }
+.oC .card { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(11,58,71,.06); }
+.oC .card .sec { padding: 0; border-top: 0; }
+.oC .card .sec + .sec { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--hair); }
+.oC .facts { padding: 8px 4px 24px; }
+.oC .plain { padding: 8px 0 24px; }
+.oC .plain h2 { margin: 0 0 12px; font: 500 var(--t-sec)/var(--l-sec) var(--display); }
+.oC .week button { background: var(--page); box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="report">
+  <h1>Phone Home: three options</h1>
+  <p>Client review, 8 Dec 2026, phone Home: flat and text-heavy, needs division between sections and a more visual feel, better Liquid Glass, smaller type, the reservation time emphasised, the countdown smaller, "Entry opens" behind an (i). Each option keeps the current sections, order, data and wording from <code>HomeView.tsx</code>; only type, surfaces, the reservation block and the glass change, so going back to the current UI is a style revert. [PROPOSED]</p>
+  <ul>
+    <li>Options A to C share: phone type one step down (title 24/32, section 18/24, body 15/22, key figure 22/28); the reservation's time is the key figure, the countdown a 13px label, "Entry opens" in a glass sheet behind a 44px (i) button (tap it); a lighter, deeper glass on the top capsule, circles, hero secondary button and tab bar, with a white thumb on the open tab.</li>
+    <li>Glass stays on the control layer only. No icon beside a heading, no icon in a circle, no accent-word heading, no reserve-the-whole-kitchen option. Notice, plan and dates are the demo set's placeholders.</li>
+    <li>Option C uses one-level cards, which the 8 Dec Home rule ("no cards") forbids; it is shown because the client asked for division. Choosing it means changing that rule.</li>
+  </ul>
+</div>
+<div class="board" id="board"></div>
+<script>
+const I = {
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  plus: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M12 13v5M9.5 15.5h5"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  cal: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>',
+  dots: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  alert: '<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/>'
+};
+const ic = (n, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const IMG = '../v2/img/';
+
+const facts = `<div class="facts" role="list" aria-label="At a glance">
+  <div role="listitem"><span>Next Reservation</span><b class="num">Tomorrow, 9:00 AM</b></div>
+  <div role="listitem"><span>Documents</span><b class="warn">3 of 4 current</b></div>
+  <div role="listitem"><span>Membership Hours</span><b class="num">12 of 40 used</b></div>
+  <div role="listitem"><span>Latest Notice</span><b>Sample notice</b></div></div>`;
+
+const nrNow = `<div class="nr"><h3>Your Next Reservation, Kitchen</h3><p class="count num">Starts in 18 h 30 min</p><p>Entry opens 8:30 AM</p><p class="num">Tomorrow, 9:00 AM – 1:00 PM</p>
+  <button class="btn sm" type="button">View Reservation</button></div>`;
+const nrNew = id => `<div class="nr2"><span class="label">Your Next Reservation, Kitchen</span>
+  <p class="time num">9:00 AM – 1:00 PM</p><button class="info" type="button" aria-label="Entry time" aria-expanded="false" data-sheet="${id}">${ic('info')}</button>
+  <p class="day">Tomorrow</p><p class="count num">Starts in 18 h 30 min</p>
+  <button class="btn sm" type="button">View Reservation</button></div>`;
+const later = `<div class="row"><span class="t"><b>Kitchen</b><small class="num">Thu, Dec 10, 2:00 PM – 6:00 PM</small></span><button class="link" type="button">View</button></div>
+  <div class="more"><button class="link" type="button">+2 More in My Reservations</button></div>`;
+const upcoming = nr => `<section class="sec first"><h2>Upcoming Reservations</h2>${nr}${later}</section>`;
+const weekDays = [['Tue', 8, 'free', 'Free'], ['Wed', 9, 'part', 'Some busy'], ['Thu', 10, 'free', 'Free'], ['Fri', 11, 'busy', 'Busy'], ['Sat', 12, 'free', 'Free'], ['Sun', 13, 'free', 'Free'], ['Mon', 14, 'part', 'Some busy']];
+const week = `<section class="sec"><h2>This Week</h2><ul class="week">${weekDays.map(([d, n, s, w]) => `<li><button type="button" data-s="${s}" aria-label="${d} ${n}: ${w}"><small>${d}</small><b class="num">${n}</b><span>${w}</span></button></li>`).join('')}</ul></section>`;
+const spaces = [['Cook Station', 'Stoves, ovens, fryers and prep tables', 'Kitchen', 'stove.jpg'], ['Dining Room', 'Private events and client tastings', 'Events', 'dining-room.jpg'], ['Storage', 'Dry shelves, fridges and freezers', 'Dry and cold', 'fridge.jpg']];
+const resources = (h = 'h2', cls = 'sec') => `<section class="${cls}"><${h}>Facility Resources</${h}><ul class="tiles">${spaces.map(([t, x, g, p]) => `<li><button class="tile" type="button" aria-label="${t}: ${x}"><img src="${IMG + p}" alt="" loading="lazy"><span class="tt"><b>${t}</b><small>${x}</small></span><span class="tag clear">${g}</span></button></li>`).join('')}</ul></section>`;
+const compliance = `<section class="sec"><h2>Your Compliance</h2><ul class="rows">
+  <li><span class="ic">${ic('alert', 20)}</span><span><b>Insurance</b><small class="warn">Expires in 12 days</small></span><button class="btn sm" type="button" aria-label="Upload Insurance">Upload</button></li></ul></section>`;
+const plan = `<section class="sec plan"><h2>Your Plan This Month</h2><p>Sample plan</p>
+  <dl class="figs num"><div><dt>Used this month</dt><dd>12 h</dd></div><div><dt>Hours each month</dt><dd>40 h</dd></div><div><dt>Hours left</dt><dd class="ok">28 h</dd></div></dl>
+  <dl class="renew"><dt>Renews</dt><dd class="num">Dec 15, 2026</dd></dl></section>`;
+const community = (h = 'h2', cls = 'sec') => `<section class="${cls}"><${h}>Community</${h}><ul class="rows comm">
+  <li><span class="leaf"><span>5</span><span>Dec</span></span><span><b>Sample pinned maintenance notice</b><small class="muted">Notice, Dec 5, 2026</small></span></li>
+  <li><span class="leaf"><span>7</span><span>Dec</span></span><span><b>Sample notice</b><small class="muted">Notice, Dec 7, 2026</small></span></li>
+  <li><span></span><span><b>No upcoming events</b><small class="muted">Private events and tastings you plan show here</small></span></li></ul></section>`;
+
+const hero = `<div class="hero"><img src="${IMG}home.jpg" alt="The dining room at Flavors Culinary Hub Hyattsville"><p class="greet">Good morning.</p><h1>Your Business. Your Workspace.</h1>
+  <div class="acts"><button class="btn gold" type="button">Make a Reservation</button><button class="btn ghost clear" type="button">View My Reservations</button></div></div>`;
+const topBar = `<div class="top"><span class="brand glass">Flavors</span><span class="circles"><button class="circ glass" type="button" aria-label="Notices">${ic('bell', 20)}</button><button class="circ glass" type="button" aria-label="Your account">${ic('user', 20)}</button></span></div>`;
+const tabs = `<nav class="tabs glass" aria-label="Main"><button type="button" aria-current="page">${ic('home')}Home</button><button type="button" aria-label="Reservations">${ic('plus')}</button><button type="button" aria-label="My Reservations">${ic('list')}</button><button type="button" aria-label="Calendar">${ic('cal')}</button><button type="button" aria-label="More">${ic('dots')}</button></nav>`;
+const isheet = id => `<div class="isheet glass" id="${id}" role="dialog" aria-label="Entry time"><span class="label">Your Next Reservation, Kitchen</span><b class="num">Entry opens 8:30 AM</b><button class="btn sm line" type="button" data-close="${id}">Close</button></div>`;
+
+const frames = [
+  { k: 'now', t: 'Current (staging)', d: 'As built today: flat sections split by a hairline, title 28/36, section 20/28, body 16/24, the countdown as the reservation\'s key figure.', cls: '',
+    body: () => `<div class="sheet">${facts}${upcoming(nrNow)}${week}${resources()}${compliance}${plan}${community()}</div>` },
+  { k: 'A', t: 'A: Surface bands', d: 'Each group sits on its own full-width band, white then page grey, so sections divide without lines or cards; smaller type; time-first reservation with (i).', cls: 'small oA',
+    body: () => `<div class="sheet"><div class="band">${facts}</div><div class="band">${upcoming(nrNew('sA'))}${week.replace('class="sec"', 'class="sec" style="margin-top:24px;padding-top:24px;border-top:1px solid var(--hair)"')}</div><div class="band">${resources()}</div><div class="band pair">${compliance}${plan}</div><div class="band">${community()}</div></div>` },
+  { k: 'B', t: 'B: Hairline and more space', d: 'Closest to today: same hairlines with 40px between sections, smaller type, time-first reservation with (i), and Facility Resources as a swipe row of larger photos.', cls: 'small oB',
+    body: () => `<div class="sheet">${facts}${upcoming(nrNew('sB'))}${week}${resources()}${compliance}${plan}${community()}</div>` },
+  { k: 'C', t: 'C: One-level cards', d: 'Three white cards (Reservations and This Week, Compliance and Plan, Community) on a grey page, photos stay free; smaller type; time-first reservation with (i). Breaks the 8 Dec "no cards" rule.', cls: 'small oC',
+    body: () => `<div class="sheet">${facts}<div class="card">${upcoming(nrNew('sC'))}${week}</div>${resources('h2', 'plain')}<div class="card">${compliance}${plan}</div><div class="card">${community()}</div></div>` }
+];
+document.getElementById('board').innerHTML = frames.map(f => `<div class="col"><h2>${f.t}</h2><p>${f.d}</p>
+  <div class="ph ${f.cls}"><div class="scr">${hero}${f.body()}</div>${topBar}${tabs}${f.k === 'now' ? '' : isheet('s' + f.k)}</div></div>`).join('');
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-sheet]'), c = e.target.closest('[data-close]');
+  const id = o ? o.dataset.sheet : c ? c.dataset.close : null; if (!id) return;
+  const sh = document.getElementById(id), open = !!o && !sh.classList.contains('open');
+  sh.classList.toggle('open', open);
+  document.querySelectorAll(`[data-sheet="${id}"]`).forEach(b => b.setAttribute('aria-expanded', String(open)));
+});
+</script>
+</body>
+</html>

@@ -18,9 +18,9 @@ export function welcomeSteps(m: IMyMembership | undefined): { label: string; det
   const has: boolean = !!m && m.status !== 'Inactive';
   const active: boolean = !!m && m.status === 'Active';
   return [
-    { label: 'Payment received', detail: has ? 'Stripe confirmed your payment.' : 'Waiting for Stripe to confirm. Bank payments can take a few days.', done: has },
-    { label: 'Portal access', detail: has ? 'You are signed in to Avenue.' : 'Opens once the payment is confirmed.', done: has },
-    { label: 'Compliance documents', detail: active ? 'Done.' : 'Upload your permits and insurance next.', done: active },
+    { label: 'Payment Received', detail: has ? 'Stripe confirmed your payment.' : 'Waiting for Stripe to confirm. Bank payments can take a few days.', done: has },
+    { label: 'Portal Access', detail: has ? 'You are signed in to Avenue.' : 'Opens once the payment is confirmed.', done: has },
+    { label: 'Compliance Documents', detail: active ? 'Done.' : 'Upload your permits and insurance next.', done: active },
     { label: 'Approval by Flavors', detail: active ? 'Approved. You can reserve.' : 'Flavors reviews your account and documents.', done: active }
   ];
 }
@@ -66,7 +66,7 @@ export default function WelcomeView(props: IWelcomeViewProps): React.ReactElemen
           </li>
         ))}
       </ol>
-      {m && <div className={s.cwActions}><button type="button" className={s.cwYes} onClick={onContinue}>{m.status === 'Active' ? 'Go to Avenue' : 'Upload my documents'}</button></div>}
+      {m && <div className={s.cwActions}><button type="button" className={s.cwYes} onClick={onContinue}>{m.status === 'Active' ? 'Go to Avenue' : 'Upload My Documents'}</button></div>}
     </section>
   );
 }

@@ -4,25 +4,24 @@ import { scrollMainTo } from './smoothScroll';
 import s from './Site.module.scss';
 import rf from './Ref.module.scss';
 import { canSelfCancel, extensionWaiting, hoursThisMonth, validateExtension } from '../../../avenue/booking';
-import { addDays, displayTimeZone, localDay, localTime, zonedToUtc } from '../../../avenue/calendar';
-import type { IFacility, IMyRequest, IResource } from '../../../avenue/contracts';
+import { addDays, displayTimeZone, localDay, localTime, timeRange, zonedToUtc } from '../../../avenue/calendar';
+import type { CheckInKind, IFacility, IMyCheckIn, IMyRequest, IResource } from '../../../avenue/contracts';
 import { sentOutcome } from '../../../avenue/bookingFlow';
-import { detailLines, hoursNote, timeLines } from '../../../avenue/copy';
-import { equipmentChips } from '../../../avenue/ui-helpers';
+import { hoursNote, timeLines } from '../../../avenue/copy';
+import { equipmentChips, equipmentSummary, lengthLabel } from '../../../avenue/ui-helpers';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
 import { dateParts, facilityDayLabel } from '../../../avenue/home';
 import { tabOn } from '../../../avenue/release';
 import ds from './DateSelect.module.scss';
-import { DateArc } from './DateArc';
 import { DateStrip } from './DateStrip';
 import { useSize } from './motion';
-import { todaysReservations } from '../../../avenue/checklist';
+import { checkAction, checkedState, type CheckAction } from '../../../avenue/checklist';
 import { agendaDayHeader, agendaGroups, blockTimeHeader, buildIcs, icsFileName, monthStrip, phaseView } from '../../../avenue/ui-view';
 import { EquipmentArt } from './EquipmentArt';
-import { BookingProgress, RefIcon } from './RefUi';
+import { BookingProgress, RefIcon, Segmented } from './RefUi';
 import { Sheet } from './Sheet';
 import { RESERVATION_GUIDELINES } from '../../../avenue/guidelines';
-import { formatWhen, useLoad } from './ui';
+import { formatWhen, REQUESTS_CHANGED, useLoad } from './ui';
 import { Skeleton, WaveLoader } from './Loaders';
 
 export interface IMyBookingsProps {
@@ -34,15 +33,17 @@ export interface IMyBookingsProps {
   /** Former member: the list is read-only (no reserve, extend, cancel or check-in; the flows refuse them anyway). */
   readOnly?: boolean;
   /** Opens Check in; with a booking id it pre-picks that booking. */
-  onCheckIn?: (bookingId?: string) => void;
+  onCheckIn?: (bookingId?: string, kind?: CheckInKind) => void;
+  /** The member's own check-ins (already read by the portal's alerts); undefined = not read, nothing is offered. */
+  checkIns?: IMyCheckIn[];
   /** From ?booking=<id>&action=extend: open this booking's drawer (and its Extend dialog). */
   deepLink?: { bookingId: string; action?: string };
 }
 
-// A kitchen ticket carries a rubber stamp; the stamp is the status.
-const STAMP: Record<string, string> = { Approved: s.mbOk, Pending: s.mbWait, Declined: s.mbBad, Cancelled: s.mbOff, 'No-show credited': s.mbOff };
+// The status is a coloured word, not a pill or stamp (rules: statuses are words; 9 Dec 2026).
+const TONE: Record<string, string> = { Approved: 'ok', Pending: 'warn', Declined: 'bad', Cancelled: 'off', 'No-show credited': 'off' };
 const stampText = (r: IMyRequest): string => (!r.status || r.status === 'Pending' ? 'Waiting' : r.status === 'No-show credited' ? 'Credited' : r.status);
-const lengthOf = (r: IMyRequest): string => { const m: number = Math.round((Date.parse(r.endUtc) - Date.parse(r.startUtc)) / 60000); const h: number = Math.floor(m / 60); return `${h > 0 ? `${h} h` : ''}${m % 60 ? ` ${m % 60} min` : ''}`.trim(); };
+const lengthOf = (r: IMyRequest): string => lengthLabel(Math.round((Date.parse(r.endUtc) - Date.parse(r.startUtc)) / 60000));
 const statusText = (r: IMyRequest): string => (r.status === 'Pending' || !r.status ? 'Waiting for approval' : r.status);
 
 interface IEqItem { key: string; title: string; sub?: string; unit?: IResource; hint: string }
@@ -108,7 +109,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
   const all: IMyRequest[] = requests.data || [];
   const groups = agendaGroups(all, tz, now, view);
   const todayYmd: string = localDay(new Date(now), tz);
-  const strip = monthStrip(all, todayYmd, tz, 31, view);
+  const strip = monthStrip(all, todayYmd, tz, 31, view, now);
   // The day the strip opens on: the first upcoming booked day ("Next"), or in Past the most recent booked one.
   const booked = strip.filter(d => d.booked);
   const anchorYmd: string | undefined = view === 'past' ? (booked[booked.length - 1] || { ymd: undefined }).ymd : (booked[0] || { ymd: undefined }).ymd;
@@ -120,6 +121,10 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
   // Choosing a day (wheel, week bar, month grid, Today) marks it and brings its bookings into view.
   const pickStripDay = (ymd: string): void => { setFocusDay(ymd); const el: HTMLElement | null = document.getElementById(`day-${ymd}`); if (el) { scrollMainTo(el); } };
   const open: IMyRequest | undefined = all.filter(r => r.requestId === openId)[0];
+  // THE check-in rule (checkAction): the head pill is for the first reservation with something to do, and says which.
+  const actionOf = (r: IMyRequest): CheckAction => checkAction(r, props.checkIns, props.facility, now, all);
+  const headFirst: IMyRequest | undefined = all.slice().sort((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc)).filter(r => actionOf(r) === 'checkin' || actionOf(r) === 'checkout')[0];
+  const headAction: { r: IMyRequest; act: CheckAction } | undefined = headFirst ? { r: headFirst, act: actionOf(headFirst) } : undefined;
 
   // Not approved yet (Pending, or not echoed back): the member withdraws the request rather than cancelling a booking.
   const isPending = (r: IMyRequest): boolean => r.status === 'Pending' || !r.status;
@@ -155,7 +160,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
         toast(withdraw ? 'Withdrawal sent' : self ? 'Cancellation sent' : 'Message sent to Flavors');
         setDone(withdraw ? (self ? 'Withdrawal sent. Your request is withdrawn once it is processed.' : 'Withdrawal sent. It starts within 24 hours, so Flavors staff confirm it here.')
           : self ? 'Cancellation sent. Your hours are returned once it is processed.' : 'Request sent. Flavors staff will review it and reply here.');
-        setConfirm(undefined); setOpenId(undefined); requests.reload();
+        setConfirm(undefined); setOpenId(undefined); requests.reload(); window.dispatchEvent(new Event(REQUESTS_CHANGED));
       })
       .catch((e: Error) => { setError(e.message); toast('Could not send', 'bad'); })
       .then(release, release);
@@ -178,7 +183,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
     inFlight.current = true;
     setBusy(true);
     source.submitExtension(extend, endUtc, newSubmissionId('ext'), Date.now())
-      .then(() => { toast('Extension request sent'); setDone('Request for more time sent. Flavors will reply here.'); setExtend(undefined); requests.reload(); })
+      .then(() => { toast('Extension request sent'); setDone('Request for more time sent. Flavors will reply here.'); setExtend(undefined); requests.reload(); window.dispatchEvent(new Event(REQUESTS_CHANGED)); })
       .catch((e: Error) => { setExtendError(e.message); toast('Could not send', 'bad'); })
       .then(release, release);
   };
@@ -202,6 +207,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
   const artOf = (id: string): IResource | undefined => resources.filter(x => x.resourceId === id)[0];
 
   const drawer = (r: IMyRequest): React.ReactElement => {
+    const act: CheckAction = actionOf(r);
     const phase = phaseView({ startUtc: r.startUtc, endUtc: r.endUtc, status: r.status }, facility, Date.now());
     const total: number = Date.parse(r.endUtc) - Date.parse(r.startUtc);
     const early: number = (facility.earlyEntryMinutes || 0) * 60000;
@@ -218,16 +224,17 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
         footer={(
           <div className={s.mbdActs}>
             {extendable(r) && <button type="button" className={`${s.mbdAct} ${s.mbdPrimary}`} onClick={() => openExtend(r)}>Extend</button>}
-            {props.onCheckIn && tabOn('checkin') && todaysReservations([r], [], props.facility, Date.now()).length > 0 && <button type="button" className={`${s.mbdAct} ${extendable(r) ? '' : s.mbdPrimary}`} onClick={() => { setOpenId(undefined); props.onCheckIn!(r.requestId); }}><RefIcon name="clipboard-check" size={17} />Check-In</button>}
+            {props.onCheckIn && tabOn('checkin') && (act === 'checkin' || act === 'checkout') && <button type="button" className={`${s.mbdAct} ${extendable(r) ? '' : s.mbdPrimary}`} onClick={() => { setOpenId(undefined); props.onCheckIn!(r.requestId, act === 'checkout' ? 'Exit' : 'Entry'); }}><RefIcon name="clipboard-check" size={17} />{act === 'checkout' ? 'Check-Out' : 'Check-In'}</button>}
+            {act === 'done' && <span className={s.ciOk} role="status">Checked out</span>}
             <button type="button" className={s.mbdAct} aria-label="Add to calendar" onClick={() => addToCalendar(r)}><RefIcon name="calendar-plus" size={17} />Calendar</button>
             {cancellable(r) && <button type="button" className={s.mbdAct} onClick={() => { setDone(undefined); setCancelMsg(''); setConfirm(r); }} aria-label={cancelLabel(r)}><RefIcon name="x-circle" size={17} />{cancelLabel(r)}</button>}
           </div>
         )}>
         <div className={s.mbd}>
           <div className={s.mbdHead}>
-            <span className={`${s.mbStamp} ${STAMP[r.status || 'Pending']}`}>{stampText(r)}</span>
+            <span className={s.mbStatus} data-tone={TONE[r.status || 'Pending']}>{stampText(r)}</span>
             <h3>{dayHead}</h3>
-            <p className={s.mbdTime}>{localTime(r.startUtc, tz)} - {localTime(r.endUtc, tz)}<em>{lengthOf(r)}</em></p>
+            <p className={s.mbdTime}>{timeRange(r.startUtc, r.endUtc, tz)}<em>{lengthOf(r)}</em></p>
             {r.status === 'Approved' && phase.tone !== 'done' && <p className={s.drawerPhase}>{phase.headline}</p>}
           </div>
           {span > 0 && (
@@ -285,19 +292,18 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
     <section aria-label="My Reservations" className={s.mb}>
       <div className={s.pageHead}>
         <div className={`${s.container} ${s.headRow}`}>
-          <div className={rf['head-copy']}><h1 className={s.srOnly}>My Reservations</h1>
-            <dl className={s.factRow}>
+          <div className={rf['head-copy']}><h1 className={s.pageTitle}>My Reservations</h1>
+            {/* 10 Dec 2026: the figures wait for the first load (skeleton), so "Nothing reserved", 0 and 0 h never flash; none on an error. */}
+            {!requests.data && !requests.error && <Skeleton label="Loading your reservation figures" shape="stats" />}
+            {requests.data && <dl className={s.factRow}>
               <div><dt>{liveNow ? 'Now' : 'Next'}</dt><dd>{liveNow ? `In the kitchen until ${localTime(liveNow.endUtc, tz)}` : nextUp ? `${facilityDayLabel(localDay(nextUp.startUtc, tz), todayYmd)}, ${localTime(nextUp.startUtc, tz)}` : 'Nothing reserved'}</dd></div>
               <div><dt>Waiting</dt><dd>{waitingCount}</dd></div>
-              <div><dt>This month</dt><dd>{monthHours} h</dd></div>
-            </dl>
+              <div><dt>This Month</dt><dd>{monthHours} h</dd></div>
+            </dl>}
           </div>
           <div className={s.row}>
-            <div className={s.segmented} role="group" aria-label="Show">
-              <button type="button" aria-pressed={view === 'upcoming'} onClick={() => setView('upcoming')}>Upcoming</button>
-              <button type="button" aria-pressed={view === 'past'} onClick={() => setView('past')}>Past</button>
-            </div>
-            {props.onCheckIn && tabOn('checkin') && <button type="button" className={`${s.btn} ${s.btnTonal}`} onClick={() => props.onCheckIn!()}><RefIcon name="clipboard-check" size={17} />Check-In</button>}
+            <Segmented<'upcoming' | 'past'> label="Show" value={view} onChange={setView} items={[{ key: 'upcoming', label: 'Upcoming' }, { key: 'past', label: 'Reservation History' }]} />
+            {props.onCheckIn && tabOn('checkin') && headAction && <button type="button" className={`${s.btn} ${s.btnTonal}`} onClick={() => props.onCheckIn!(headAction.r.requestId, headAction.act === 'checkout' ? 'Exit' : 'Entry')}><RefIcon name="clipboard-check" size={17} />{headAction.act === 'checkout' ? 'Check-Out' : 'Check-In'}</button>}
           </div>
         </div>
       </div>
@@ -307,7 +313,6 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
         {requests.error && <div className={s.errorPanel} role="alert">{`Could not load your reservations. ${requests.error}`}</div>}
 
         <div key={view} className={s.pane} data-dir={pdir}>
-        {size === 'phone' && <div className={s.stripHead}><b>{new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(`${stripValue}T12:00:00Z`))}</b><button type="button" onClick={() => pickStripDay(todayYmd)}>Today</button></div>}
         {(() => {
           const stripLabel: string = view === 'past' ? 'Last 31 days, reserved days marked' : 'Next 31 days, reserved days marked';
           const lead: string[] = view === 'upcoming' ? Array.from({ length: 14 }, (_, i) => addDays(todayYmd, i - 14)) : [];
@@ -330,9 +335,8 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
               </>
             );
           };
-          return size === 'phone'
-            ? <div className={s.datePanel} data-idle><DateArc days={days} value={stripValue} onChange={pickStripDay} renderDay={cell} markers={marker} describe={describe} label={stripLabel} today={todayYmd} disabled={past} /></div>
-            : <DateStrip days={days} value={stripValue} onChange={pickStripDay} renderDay={cell} markers={marker} describe={describe} label={stripLabel} today={todayYmd} disabled={past} horizonDays={view === 'past' ? 0 : 365} showToday />;
+          // One date picker at every size (7 Dec 2026): the same flat strip as Reservations, on phones too.
+          return <DateStrip days={days} value={stripValue} onChange={pickStripDay} renderDay={cell} markers={marker} describe={describe} label={stripLabel} today={todayYmd} disabled={past} horizonDays={view === 'past' ? 0 : 365} showToday />;
         })()}
 
         {!requests.data && !requests.error && <Skeleton label="Loading your reservations" shape="rows" />}
@@ -359,12 +363,12 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
                           <span className={s.mbBody}>
                             {live && <span className={s.mbNow}><i aria-hidden="true" />In the kitchen until {localTime(r.endUtc, tz)}</span>}
                             {r.reservationType && <small className={s.muted}>{r.reservationType}</small>}
-                            <strong className={s.kitChips}>{chips.slice(0, 2).map(c => <i key={c}>{c}</i>)}{chips.length > 2 && <i>+{chips.length - 2}</i>}</strong>
+                            <strong className={s.kitChips} data-testid="row-equipment">{equipmentSummary(chips)}</strong>
                             {r.note && <em className={s.mbNote}>{r.note}</em>}
                           </span>
-                          {(r.status === 'Cancelled' || r.status === 'Declined') && <span className={`${s.mbStamp} ${STAMP[r.status || 'Pending']}`}>{stampText(r)}</span>}
+                          {(r.status === 'Cancelled' || r.status === 'Declined') && <span className={s.mbStatus} data-tone={TONE[r.status]} data-testid="row-status">{stampText(r)}</span>}
                         </button>
-                        {r.status !== 'Cancelled' && r.status !== 'Declined' && <BookingProgress status={r.status} live={live} past={view === 'past'} />}
+                        {r.status !== 'Cancelled' && r.status !== 'Declined' && <BookingProgress status={r.status} live={live} past={view === 'past'} checkedIn={checkedState(props.checkIns, r.requestId).entry} checkedOut={checkedState(props.checkIns, r.requestId).exit} />}
                         </div>
                         {/* 1.17.16: a fixed 96 x 72 thumbnail beside the block (not on phone, as before); the "+N" chip already counts the rest. */}
                         {size !== 'phone' && units.length > 0 && <EquipmentArt unit={units[0]} size="md" />}

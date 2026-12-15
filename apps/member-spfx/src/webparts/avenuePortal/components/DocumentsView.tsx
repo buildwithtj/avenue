@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { Count } from './siteMotion';
 import { scrollMainTo } from './smoothScroll';
 import { celebrate } from './feedback';
 import { MessageBar, MessageBarType } from '@fluentui/react';
@@ -10,14 +11,14 @@ import { documentCards } from '../../../avenue/home';
 import ComplianceWizard from './ComplianceWizard';
 import HaccpForm from './HaccpForm';
 import { Sheet } from './Sheet';
-import { COI_COVERAGE, NO_EXPIRY, isMobileMember, onbByType, requiredDocs, requiredTypesFor, type IOnbDoc } from '../../../avenue/onboardingDocs';
+import { COI_COVERAGE, NO_EXPIRY, isMobileMember, onbByType, requiredDocs, requiredTypesFor, type IOnbDoc, type RequiredEntry } from '../../../avenue/onboardingDocs';
 import m29 from './Checklist29.module.scss';
 import s from './Site.module.scss';
 import { flagState, hasHold, onboarding, requiredRows, requiredSummary, type IRequiredRow, type RequiredState } from '../../../avenue/compliance';
 import type { IMyMembership } from '../../../avenue/contracts';
 import type { IMyFlag } from '../../../avenue/contracts';
 import rx from './Ref.module.scss';
-import { EmptyState, ModuleCard, ModuleRow, StatCard } from './RefUi';
+import { EmptyState, ModuleCard, ModuleRow, PhotoPick } from './RefUi';
 import { ErrorBar, formatDate, LoadError, useLoad } from './ui';
 import { Skeleton, WaveLoader } from './Loaders';
 
@@ -34,51 +35,50 @@ export interface IDocumentsViewProps {
 
 const STATE_LABEL: Record<RequiredState, string> = { current: 'Current', waiting: 'Waiting for verification', expiring: 'Expiring', expired: 'Expired', missing: 'Missing' };
 
-const STATE_ICON: Record<RequiredState, string> = { current: 'M5 12.5l4.5 4.5L19 7.5', waiting: 'M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z', expiring: 'M12 8v5M12 17h.01M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z', expired: 'M6.5 6.5l11 11M17.5 6.5l-11 11', missing: 'M12 5v14M5 12h14' };
+const STATE_TONE: Record<RequiredState, string> = { current: 'ok', waiting: 'wait', expiring: 'wait', expired: 'bad', missing: 'bad' };
+/** Rows needing a document first (developer, 8 Dec 2026, Documents option A): missing and expired, then expiring, waiting, current. */
+const STATE_RANK: Record<RequiredState, number> = { missing: 0, expired: 0, expiring: 1, waiting: 2, current: 3 };
+const toSend = (r: IRequiredRow): boolean => r.state === 'missing' || r.state === 'expired';
+const actWord = (row: IRequiredRow, def: IOnbDoc): string => def.haccp ? (row.doc ? 'Fill In Again' : 'Fill In') : row.doc ? 'Upload New' : 'Upload';
+const rowId = (row: IRequiredRow): string => `dc-${row.type.replace(/[^A-Za-z0-9]+/g, '-')}`;
 
-/** One required document: a header (icon, name, status chip) that opens an animated panel with the detail and the upload action. */
-function DocRow(props: { row: IRequiredRow; def: IOnbDoc; index: number; open: boolean; onToggle: () => void; onUpload: () => void }): React.ReactElement {
+/**
+ * One required document (developer, 8 Dec 2026, option A): the name (600 15/22), a muted 13/20 date line and any cleared case as a
+ * history line, the status as a coloured word, and the row's own action (Upload, Upload New, Fill In, Fill In Again). The name opens
+ * the detail and help text (and the COI coverage table) as before.
+ */
+function DocRow(props: { row: IRequiredRow; def: IOnbDoc; open: boolean; history: string[]; notRequired?: boolean; onToggle: () => void; onUpload: () => void }): React.ReactElement {
   const { row, open, def } = props;
-  const id: string = `dc-${row.type.replace(/[^A-Za-z0-9]+/g, '-')}`;
+  const id: string = rowId(row);
+  const act: string = actWord(row, def);
+  // Developer, 9 Dec 2026: a Section B document that the plan does not require is muted ("Not required"), never a red Missing.
+  const muted: boolean = !!props.notRequired && toSend(row);
   return (
-    <div className={`${rx['dc-row']} ${rx[`is-${row.state}`]} ${open ? rx['is-open'] : ''}`} style={{ ['--i' as string]: props.index } as React.CSSProperties}>
-      <button type="button" className={rx['dc-head']} aria-expanded={open} aria-controls={`${id}-panel`} id={`${id}-head`} onClick={props.onToggle}>
-        <span className={rx['dc-ico']} aria-hidden="true"><svg viewBox="0 0 24 24"><path d={STATE_ICON[row.state]} /></svg></span>
-        <span className={rx['dc-name']}><b>{def.label}</b><span>{row.doc ? (def.noExpiry ? 'Sent' : `Expires ${formatDate(row.doc.expiryDate)}`) : 'Not sent yet'}</span></span>
-        <span className={rx['dc-chip']}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={STATE_ICON[row.state]} /></svg>{STATE_LABEL[row.state]}</span>
-        <svg className={rx['dc-chev']} viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+    <div className={s.dcRow} id={`${id}-row`} data-state={row.state}>
+      <button type="button" className={s.dcHead} aria-expanded={open} aria-controls={`${id}-panel`} id={`${id}-head`} onClick={props.onToggle}>
+        <span className={s.dcName}>
+          <b>{def.label}</b>
+          {/* One status per row (developer, 9 Dec 2026): nothing sent is said by the status word alone, so no "Not sent yet" line. */}
+          {row.doc && <small>{def.noExpiry ? 'Sent' : `${row.state === 'expired' ? 'Expired' : 'Expires'} ${formatDate(row.doc.expiryDate)}`}</small>}
+          {props.history.map(h => <small key={h}>{h}</small>)}
+        </span>
+        <span className={s.dcState} data-tone={muted ? 'muted' : STATE_TONE[row.state]}>{muted ? 'Not required' : STATE_LABEL[row.state]}</span>
       </button>
-      <div className={rx['dc-panel']} id={`${id}-panel`} role="region" aria-labelledby={`${id}-head`}>
-        <div><div className={rx['dc-body']}>
-          <span>{rowDetail(row, def)}</span>
-          <span>{def.help}</span>
-          {def.coverage && (
-            <table className={m29.covTable}><caption className={rx['visually-hidden']}>Minimum required coverage</caption>
-              <thead><tr><th scope="col">Coverage</th><th scope="col">Minimum limit</th></tr></thead>
-              <tbody>{COI_COVERAGE.map(c => <tr key={c.type}><td>{c.type}</td><td>{c.limit}</td></tr>)}</tbody>
-            </table>
-          )}
-          <div><button type="button" className={rx['primary-button']} tabIndex={open ? 0 : -1} onClick={props.onUpload} aria-label={`${def.haccp ? 'Fill in' : row.doc ? 'Upload new' : 'Upload'} ${def.label}`}>{def.haccp ? (row.doc ? 'Fill in again' : 'Fill in') : row.doc ? 'Upload new' : 'Upload'}</button></div>
-        </div></div>
+      <button type="button" className={row.doc || muted ? s.btn : `${s.btn} ${s.btnCitrus}`} onClick={props.onUpload} aria-label={`${act} ${def.label}`}>{act}</button>
+      <div className={s.dcBody} id={`${id}-panel`} role="region" aria-labelledby={`${id}-head`} hidden={!open}>
+        <span>{rowDetail(row, def)}</span>
+        <span>{def.help}</span>
+        {def.coverage && (
+          <table className={m29.covTable}><caption className={rx['visually-hidden']}>Minimum required coverage</caption>
+            <thead><tr><th scope="col">Coverage</th><th scope="col">Minimum Limit</th></tr></thead>
+            <tbody>{COI_COVERAGE.map(c => <tr key={c.type}><td>{c.type}</td><td>{c.limit}</td></tr>)}</tbody>
+          </table>
+        )}
       </div>
     </div>
   );
 }
 
-/** Completeness ring: the arc grows from empty to the share of current documents. */
-function Ring(props: { pct: number }): React.ReactElement {
-  const [shown, setShown] = React.useState<number>(0);
-  React.useEffect(() => { const t: number = window.setTimeout(() => setShown(props.pct), 30); return () => window.clearTimeout(t); }, [props.pct]);
-  return (
-    <div className={rx['dc-ring']} role="img" aria-label={`${Math.round(props.pct)} percent of required documents current`}>
-      <svg viewBox="0 0 36 36"><circle className={rx.track} cx="18" cy="18" r="15.915" pathLength={100} /><circle className={rx.arc} cx="18" cy="18" r="15.915" pathLength={100} style={{ strokeDashoffset: 100 - shown }} /></svg>
-      <b>{Math.round(props.pct)}%</b>
-    </div>
-  );
-}
-
-/** The checklist's name for a DocType choice ("Liability insurance" is the COI), else the choice itself. */
-const docLabel = (t: DocType): string => (onbByType(t) ? onbByType(t)!.label : t);
 
 function rowDetail(r: IRequiredRow, def?: IOnbDoc): string {
   if (!r.doc) { return 'Not sent yet.'; }
@@ -97,7 +97,12 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
   const userEmail: string = props.userEmail || '';
   const flags = useLoad<IMyFlag[]>(() => source.listMyFlags().catch((): IMyFlag[] => []), [source]);
   // `listed` undefined = the read failed: requiredDocs then falls back to the bundled checklist (same rule as Home).
-  const required = useLoad<{ listed?: DocType[] }>(() => source.listRequiredDocTypes().then(listed => ({ listed })).catch(() => ({})), [source]);
+  const required = useLoad<{ listed?: RequiredEntry[] }>(() => source.listRequiredDocTypes().then(listed => ({ listed })).catch(() => ({})), [source]);
+  const docDefs: IOnbDoc[] = requiredDocs(required.data && required.data.listed);
+  /** Staff's row for a type (AvenueRequiredDocTypes), else the bundled checklist's. */
+  const defOf = (t: DocType | undefined): IOnbDoc | undefined => docDefs.filter(d => d.type === t)[0] || onbByType(t);
+  /** The required-documents name for a DocType choice ("Liability insurance" is the COI), else the choice itself. */
+  const docLabel = (t: DocType): string => (defOf(t) ? defOf(t)!.label : t);
   const membership = useLoad<IMyMembership | undefined>(() => source.getMyMembership(userEmail).catch(() => undefined), [source, userEmail]);
   const [forMember, setForMember] = React.useState<string>('');
   const [openRow, setOpenRow] = React.useState<string>('');
@@ -130,7 +135,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
   const inFlight: React.MutableRefObject<boolean> = React.useRef<boolean>(false);
   const submit = (e: React.FormEvent): void => {
     e.preventDefault();
-    const noExp: boolean = !!onbByType(docType) && !!onbByType(docType)!.noExpiry;
+    const noExp: boolean = !!defOf(docType) && !!defOf(docType)!.noExpiry;
     const input = { facilityId: source.facilityId, docType, issueDate: noExp ? today : issueDate, expiryDate: noExp ? NO_EXPIRY : expiryDate, file: file ? { name: file.name, size: file.size } : undefined, ...(staffUpload && forMember.trim() ? { onBehalfOf: forMember } : {}) };
     const problems: string[] = validateDocument(input).concat(numberLabel && !docNumber.trim() ? [`Enter the ${numberLabel}.`] : []);
     setErrors(problems);
@@ -159,27 +164,27 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
       .then(() => { inFlight.current = false; setSending(false); }, () => { inFlight.current = false; setSending(false); });
   };
 
+  // A cleared or released case becomes a history line in its document's row; open, more-information and on-hold cases stay listed.
+  const isPast = (f: IMyFlag): boolean => { const st = flagState(f.outcome).state; return (st === 'cleared' || st === 'released') && docDefs.some(d => d.type === f.docType); };
+  const openCases: IMyFlag[] = (flags.data || []).filter(f => !isPast(f));
+  const docsReady: boolean = !!docs.data && !!required.data && !membership.loading;
+  const historyFor = (type: DocType): string[] => (flags.data || []).filter(f => f.docType === type && isPast(f)).map(f => `${f.reason}: ${flagState(f.outcome).text}`);
+
   return (
     <div className={styles.stack}>
+      {/* Developer, 8 Dec 2026 (Documents option A, status first): Getting Started is one line while a step is open; the hold banner and
+          only the open or on-hold cases; one ink band with the only count; one white card per section, rows needing a document first. */}
       {!staffUpload && docs.data && required.data && membership.data !== undefined && (() => {
-        const ob = onboarding(membership.data, docs.data, requiredTypesFor(required.data.listed, membership.data), today);
-        return ob.complete ? null : (
-          <section className={s.cwCases} aria-label="Getting Started">
-            <h2 className={styles.sectionLabel}>Getting Started</h2>
-            {ob.steps.map(st => (
-              <div key={st.key} className={`${s.cwCase} ${st.done ? '' : s.cwCaseInfo}`}>
-                <strong>{st.done ? 'Done: ' : 'To do: '}{st.label}</strong>
-                <span>{st.detail}</span>
-              </div>
-            ))}
-          </section>
+        const left = onboarding(membership.data, docs.data, requiredTypesFor(required.data.listed, membership.data), today).steps.filter(x => !x.done);
+        return left.length === 0 ? null : (
+          <section aria-label="Getting Started"><p className={s.dcSteps} data-testid="getting-started"><b>{`${left.length} step${left.length === 1 ? '' : 's'} left:`}</b> {left.map(x => x.label).join(', ')}</p></section>
         );
       })()}
       {!staffUpload && flags.data && hasHold(flags.data) && <div className={s.cwBanner} role="alert"><strong>New reservations are paused.</strong> Flavors is reviewing a compliance issue on your account. Follow the instructions below or contact management.</div>}
-      {!staffUpload && flags.data && flags.data.length > 0 && (
+      {!staffUpload && openCases.length > 0 && (
         <section aria-label="Your compliance cases" className={s.cwCases}>
           <h2 className={styles.sectionLabel}>Your Compliance Cases</h2>
-          {flags.data.map(f => { const st = flagState(f.outcome); return (
+          {openCases.map(f => { const st = flagState(f.outcome); return (
             <div key={f.submissionId} className={`${s.cwCase} ${st.state === 'hold' ? s.cwCaseHold : st.state === 'info' ? s.cwCaseInfo : ''}`}>
               <strong>{f.docType}: {f.reason}</strong>
               <span>{st.state === 'open' ? 'Waiting for Flavors to review.' : st.text}</span>
@@ -187,42 +192,57 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
         </section>
       )}
       {!staffUpload && <LoadError error={docs.error} what="your documents" onRetry={docs.reload} />}
-      {!docs.data && !docs.error && <Skeleton label="Loading your documents" shape="rows" />}
-      {!staffUpload && docs.data && required.data && (() => {
-        // Section A for everyone; Section B (mobile kitchens) counts only when the plan says so, otherwise it stays closed.
+      {/* 10 Dec 2026: the skeleton stays until the documents, the required list and the membership (Section B) have all loaded. */}
+      {!docsReady && !docs.error && <Skeleton label="Loading your documents" shape="rows" />}
+      {!staffUpload && docsReady && docs.data && required.data && (() => {
+        // Section A for everyone; Section B (mobile kitchens) counts only when the plan says so.
         const mobile: boolean | undefined = isMobileMember(membership.data);
-        const mk = (defs: IOnbDoc[]): { def: IOnbDoc; row: IRequiredRow }[] => defs.map(def => ({ def, row: requiredRows([def.type], docs.data!, today)[0] }));
-        const defs: IOnbDoc[] = requiredDocs(required.data!.listed);
-        const secA = mk(defs.filter(d => d.section === 'A'));
-        const secB = mk(defs.filter(d => d.section === 'B'));
-        const rows: IRequiredRow[] = secA.concat(mobile ? secB : []).map(x => x.row);
-        const n = requiredSummary(rows);
-        const renderRows = (list: { def: IOnbDoc; row: IRequiredRow }[], base: number): React.ReactNode => list.map((x, i) => <DocRow key={x.def.key} row={x.row} def={x.def} index={base + i} open={openRow === x.def.key} onToggle={() => setOpenRow(openRow === x.def.key ? '' : x.def.key)} onUpload={() => startUpload(x.def.type)} />);
+        const mk = (defs: IOnbDoc[]): { def: IOnbDoc; row: IRequiredRow }[] => defs.map(def => ({ def, row: requiredRows([def.type], docs.data!, today)[0] }))
+          .sort((x, y) => STATE_RANK[x.row.state] - STATE_RANK[y.row.state]);
+        const secA = mk(docDefs.filter(d => d.section === 'A'));
+        const secB = mk(docDefs.filter(d => d.section === 'B'));
+        const counted = secA.concat(mobile ? secB : []);
+        const n = requiredSummary(counted.map(x => x.row));
+        const first = counted.filter(x => toSend(x.row))[0];
+        const goFirst = (): void => {
+          if (!first) { return; }
+          setOpenRow(first.def.key);
+          const el: HTMLElement | null = document.getElementById(`${rowId(first.row)}-row`);
+          if (el) { scrollMainTo(el); }
+        };
+        const sent = (list: { row: IRequiredRow }[]): string => `${list.filter(x => !toSend(x.row)).length} of ${list.length} sent`;
+        const card = (key: string, title: string, list: { def: IOnbDoc; row: IRequiredRow }[], count: boolean, intro?: string, foot?: string): React.ReactNode => (
+          <section className={s.dcSec} aria-labelledby={`dc-sec-${key}`} data-testid={`doc-section-${key}`} data-attn={count && list.some(x => toSend(x.row)) ? 'warn' : undefined}>
+            {/* Developer, 9 Dec 2026: the head shows only "N of M sent"; the band above holds the one "N to send" count. */}
+            <div className={s.dcSecHead}><h2 id={`dc-sec-${key}`}>{title}</h2>{count && <span>{sent(list)}</span>}</div>
+            {intro && <p className={s.dcSecNote}>{intro}</p>}
+            <div className={s.dcRows}>{list.map(x => <DocRow key={x.def.key} row={x.row} def={x.def} notRequired={!count} history={historyFor(x.def.type)} open={openRow === x.def.key} onToggle={() => setOpenRow(openRow === x.def.key ? '' : x.def.key)} onUpload={() => startUpload(x.def.type)} />)}</div>
+            {foot && <p className={s.dcSecNote}>{foot}</p>}
+          </section>
+        );
         return (
-          <ModuleCard title="Required Documents" count={`${n.current} of ${rows.length} current`} className={s.dcReq}>
-            <div className={rx['dc-top']}>
-              <Ring pct={rows.length ? (100 * n.current) / rows.length : 0} />
-              <div className={rx['dc-legend']}><b>{n.current} of {rows.length} required documents current</b><small>{n.missing + n.expired > 0 ? `${n.missing + n.expired} still to send` : 'Nothing missing'}{n.expiring > 0 ? ` · ${n.expiring} expiring soon` : ''}</small></div>
-            </div>
-            <div className={rx['module-stat-grid']} role="list" aria-label="Summary" style={{ marginBottom: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))' }}>
-              <div role="listitem"><StatCard icon="shield-check" title={`${n.current} current`} sub="Verified and in date" pct={rows.length ? (100 * n.current) / rows.length : 0} /></div>
-              <div role="listitem"><StatCard icon="clock-3" title={`${n.waiting} waiting`} sub="Waiting for verification" /></div>
-              <div role="listitem"><StatCard icon="file-text" title={`${n.expiring} expiring`} sub="Send the renewal soon" /></div>
-              <div role="listitem"><StatCard icon="clipboard-check" title={`${n.missing + n.expired} to send`} sub="Missing or expired" /></div>
-            </div>
-            <h3 className={styles.sectionLabel}>Section A: Required for All Members</h3>
-            <div className={rx['dc-rows']}>{renderRows(secA, 0)}</div>
-            {secB.length > 0 && <details className={m29.sectionB} open={mobile === true} style={{ marginTop: 16 }}>
-              <summary>Section B: mobile kitchen members only{mobile === undefined ? ' (only for food trucks and trailers)' : ''}</summary>
-              <p className={styles.muted} style={{ margin: '8px 0 12px' }}>{mobile === false ? 'Your plan is not a mobile kitchen, so these are not required. Send them only if Flavors asks.' : 'For food trucks, trailers and mobile food service operators, in addition to Section A.'}</p>
-              <div className={rx['dc-rows']}>{renderRows(secB, secA.length)}</div>
-              <p className={styles.muted} style={{ margin: '12px 0 0' }}>Licence plate number: enter it in your profile or include it in your vehicle registration document.</p>
-            </details>}
-          </ModuleCard>
+          <div className={s.dcStatus}>
+            <section className={s.dcBand} data-done={first ? undefined : '1'} aria-label="Summary" data-testid="doc-band">
+              <div>
+                <p className={s.dcFig}>{first ? <Count text={`${n.missing + n.expired} to send`} /> : 'Nothing missing'}</p>
+                {/* Developer, 9 Dec 2026: no Upload here (the row's own Upload does it); the name scrolls to and opens its row. */}
+                {first && <p className={s.dcNext}><button type="button" className={s.dcNextLink} onClick={goFirst}>{first.def.label}</button><span className={s.dcNextState}>{STATE_LABEL[first.row.state]}</span></p>}
+              </div>
+              <div className={s.dcFacts} role="list">
+                <div role="listitem"><b>{`${n.current} current`}</b>Verified and in date</div>
+                <div role="listitem"><b>{`${n.waiting} waiting`}</b>Waiting for verification</div>
+                <div role="listitem"><b>{`${n.expiring} expiring`}</b>Send the renewal soon</div>
+              </div>
+            </section>
+            {card('A', 'Section A: Required for All Members', secA, true)}
+            {secB.length > 0 && card('B', `Section B: Mobile Kitchen Members Only${mobile === undefined ? ' (only for food trucks and trailers)' : ''}`, secB, mobile !== false,
+              mobile === false ? 'Your plan is not a mobile kitchen, so these are not required. Send them only if Flavors asks.' : 'For food trucks, trailers and mobile food service operators, in addition to Section A.',
+              'Licence plate number: enter it in your profile or include it in your vehicle registration document.')}
+          </div>
         );
       })()}
       <ModuleCard title="Send a Document">
-        <p className={styles.muted} style={{ margin: '0 0 14px' }}>Permits, licences, insurance and certifications. Flavors checks each one.</p>
+        <p className={styles.muted} style={{ margin: '0 0 16px' }}>Permits, licences, insurance and certifications. Flavors checks each one.</p>
         {sent && <div className={rx['dc-fresh']}><MessageBar messageBarType={MessageBarType.success} onDismiss={() => setSent(false)}>Document sent. Its status appears below.</MessageBar></div>}
         <form ref={formRef} onSubmit={submit} noValidate aria-label="Send a document" style={{ maxWidth: 640 }}>
           {staffUpload && (
@@ -237,7 +257,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
               {DOC_TYPES.map(t => <option key={t} value={t}>{docLabel(t)}</option>)}
             </select>
           </label>
-          {!(onbByType(docType) && onbByType(docType)!.noExpiry) && <div className={rx['modal-row']}>
+          {!(defOf(docType) && defOf(docType)!.noExpiry) && <div className={rx['modal-row']}>
             <label className={rx['modal-field']} htmlFor="avenue-doc-issue">Issue date
               <input id="avenue-doc-issue" ref={issueInput} type="date" value={issueDate} max={today} onChange={e => setIssueDate(e.target.value)} required />
             </label>
@@ -248,9 +268,9 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
           {numberLabel && <label className={rx['modal-field']} htmlFor="avenue-doc-number">{numberLabel}
             <input id="avenue-doc-number" type="text" value={docNumber} maxLength={100} autoComplete="off" onChange={e => setDocNumber(e.target.value)} required />
           </label>}
-          <label className={rx['modal-field']} htmlFor="avenue-doc-file">File (PDF, JPEG or PNG, up to 10 MB)
-            <input id="avenue-doc-file" ref={fileInput} type="file" accept={ALLOWED_EXTENSIONS.map(x => `.${x}`).join(',')} onChange={e => setFile(e.target.files && e.target.files[0] ? e.target.files[0] : undefined)} required />
-          </label>
+          <div className={rx['modal-field']} role="group" aria-label="File (PDF, JPEG or PNG, up to 10 MB)">File (PDF, JPEG or PNG, up to 10 MB)
+            <PhotoPick id="avenue-doc-file" inputRef={fileInput} accept={ALLOWED_EXTENSIONS.map(x => `.${x}`).join(',')} fileName={file && file.name} onPick={list => setFile(list && list[0] ? list[0] : undefined)} />
+          </div>
           <div style={{ marginBottom: 12 }}><ErrorBar error={errors.length ? errors.join(' ') : undefined} onDismiss={() => setErrors([])} /></div>
           <button type="submit" className={rx['primary-button']} disabled={sending}>{sending ? <><WaveLoader />Sending…</> : 'Send Document'}</button>
         </form>
@@ -261,7 +281,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
           <HaccpForm source={source} today={today} business={membership.data && membership.data.businessName} onSent={() => { setHaccpOpen(false); docs.reload(); }} />
         </Sheet>
       )}
-      <ModuleCard title="My Documents" count={docs.data ? `${docs.data.length} sent` : undefined} actions={<button type="button" className={rx['secondary-button']} onClick={docs.reload}>Refresh</button>}>
+      <ModuleCard title="My Documents" actions={<button type="button" className={rx['secondary-button']} onClick={docs.reload}>Refresh</button>}>
         {staffUpload && <LoadError error={docs.error} what="your documents" onRetry={docs.reload} />}
         {docs.data && docs.data.length === 0 && <EmptyState icon="file-text" title="No Documents Sent Yet" sub="Use the form above to send your first one." />}
         {docs.data && docs.data.length > 0 && (() => {
@@ -287,10 +307,10 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
                 ))}
               </div>
               {history.length > 0 && (
-                <details className={styles.history} style={{ marginTop: 14 }}>
-                  <summary>Earlier uploads ({history.length})</summary>
-                  <div className={rx['module-booking-list']} style={{ marginTop: 10 }}>
-                    {history.map(d => <ModuleRow key={d.submissionId} avatar={d.docType.charAt(0)} tone="slate" title={docLabel(d.docType)} sub={`Issued ${formatDate(d.issueDate)} · expired or replaced ${formatDate(d.expiryDate)}`} />)}
+                <details className={styles.history} style={{ marginTop: 16 }}>
+                  <summary>Earlier Uploads ({history.length})</summary>
+                  <div className={rx['module-booking-list']} style={{ marginTop: 8 }}>
+                    {history.map(d => <ModuleRow key={d.submissionId} avatar={d.docType.charAt(0)} tone="slate" title={docLabel(d.docType)} sub={`Issued ${formatDate(d.issueDate)}, expired or replaced ${formatDate(d.expiryDate)}`} />)}
                   </div>
                 </details>
               )}
@@ -301,8 +321,8 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
 
       {!staffUpload && docs.data && flags.data && (
         <details className={s.dcGuide}>
-          <summary>Step-by-step compliance check</summary>
-          <ComplianceWizard source={source} docs={docs.data} flags={flags.data} required={(required.data && required.data.listed) || []} today={today} onSent={() => { docs.reload(); flags.reload(); }} />
+          <summary>Step-by-Step Compliance Check</summary>
+          <ComplianceWizard source={source} docs={docs.data} flags={flags.data} required={required.data && required.data.listed ? docDefs.map(d => d.type) : []} today={today} onSent={() => { docs.reload(); flags.reload(); }} />
         </details>
       )}
     </div>

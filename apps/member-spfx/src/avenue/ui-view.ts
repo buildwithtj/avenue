@@ -7,8 +7,9 @@ import { type BookingMode, type BusyMap, type IBusyInterval, type IBusyRange, WH
 import { addDays, displayTimeZone, localDay, localTime, zonedToUtc } from './calendar';
 import { approvalNote, cleaningLine, earlyEntryLine, phaseLine } from './copy';
 import { EQUIPMENT_CATEGORIES, type EquipmentCategory, type ICalendarEntry, type IFacility, type IMyRequest, type IResource } from './contracts';
-import { type IWindowBooking, bookingPhase, bookingWindows, endsInText, startsInText } from './windows';
+import { type IWindowBooking, bookingPhase, bookingWindows, endsInText, reservationLength, startsInText } from './windows';
 import { minuteToUtc } from './ui-helpers';
+import { facilityDayLabel } from './home';
 
 const MIN_MS: number = 60000;
 
@@ -62,7 +63,7 @@ export function kitSelection(key: KitKey, units: IResource[], facility: IFacilit
 /** Equipment grouped by category in display order (prep tables only when `withPrep`). */
 export function categoryGroups(units: IResource[], withPrep: boolean = false): { category: EquipmentCategory; title: string; units: IResource[] }[] {
   const titles: Record<EquipmentCategory, string> = {
-    'Stove': 'Stoves', 'Grill': 'Grills', 'Oven': 'Ovens', 'Warmer': 'Warmers', 'Pizza oven': 'Pizza ovens', 'Fridge': 'Refrigerators', 'Mixer': 'Mixers', 'Prep table': 'Prep tables', 'Other': 'Other equipment'
+    'Stove': 'Stoves', 'Grill': 'Grills', 'Oven': 'Ovens', 'Warmer': 'Warmers', 'Pizza oven': 'Pizza Ovens', 'Fridge': 'Refrigerators', 'Mixer': 'Mixers', 'Prep table': 'Prep Tables', 'Other': 'Other Equipment'
   };
   const pool: IResource[] = cookingUnits(units).concat(withPrep ? prepTables(units) : []);
   return EQUIPMENT_CATEGORIES.map(c => ({ category: c, title: titles[c], units: pool.filter(u => (u.category || 'Other') === c) })).filter(g => g.units.length > 0);
@@ -160,10 +161,12 @@ export interface IAgendaDay { day: string; requests: IMyRequest[] }
 /**
  * Requests grouped by the day they start on the clock `tz` (pass displayTimeZone, so the groups match the times shown; a booking
  * that crosses midnight belongs to its start day). Upcoming: days soonest first; past: days newest first. Within a day, always by
- * start time.
+ * start time. Declined and cancelled requests are history only.
  */
 export function agendaGroups(requests: IMyRequest[], tz: string, nowMs: number, view: 'upcoming' | 'past'): IAgendaDay[] {
-  const list: IMyRequest[] = requests.filter(r => (Date.parse(r.endUtc) > nowMs) === (view === 'upcoming'))
+  // 9 Dec 2026: declined and cancelled go to Reservation History only, whatever their date.
+  const active = (r: IMyRequest): boolean => Date.parse(r.endUtc) > nowMs && r.status !== 'Cancelled' && r.status !== 'Declined';
+  const list: IMyRequest[] = requests.filter(r => active(r) === (view === 'upcoming'))
     .sort((a, b) => (view === 'upcoming' ? 1 : -1) * (Date.parse(a.startUtc) - Date.parse(b.startUtc)));
   const out: IAgendaDay[] = [];
   for (const r of list) {
@@ -175,13 +178,13 @@ export function agendaGroups(requests: IMyRequest[], tz: string, nowMs: number, 
   return out;
 }
 
-/** Date-card header: "Today · Tue, Dec 1", "Tomorrow · Wed, Dec 2", else "Thu, Dec 3"; the year only when it is not today's year. */
+/** Date-card header: "Today, Tue, Dec 1", "Tomorrow, Wed, Dec 2", else "Thu, Dec 3"; the year only when it is not today's year. */
 export function agendaDayHeader(ymd: string, todayYmd: string): string {
   const opts: Intl.DateTimeFormatOptions = { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' };
   if (ymd.slice(0, 4) !== todayYmd.slice(0, 4)) { opts.year = 'numeric'; }
   const date: string = new Intl.DateTimeFormat('en-US', opts).format(new Date(`${ymd}T12:00:00Z`));
   const diff: number = Math.round((Date.parse(`${ymd}T00:00:00Z`) - Date.parse(`${todayYmd}T00:00:00Z`)) / 86400000);
-  return diff === 0 ? `Today · ${date}` : diff === 1 ? `Tomorrow · ${date}` : date;
+  return diff === 0 ? `Today, ${date}` : diff === 1 ? `Tomorrow, ${date}` : date;
 }
 
 /**
@@ -214,7 +217,7 @@ export interface IMonthDay {
  * `count` days with each day's live bookings (cancelled and declined left out). Upcoming: today and the days after;
  * past: the `count` days ending today. An overnight booking marks every facility-local day it touches.
  */
-export function monthStrip(requests: IMyRequest[], todayYmd: string, tz: string, count: number = 31, view: 'upcoming' | 'past' = 'upcoming'): IMonthDay[] {
+export function monthStrip(requests: IMyRequest[], todayYmd: string, tz: string, count: number = 31, view: 'upcoming' | 'past' = 'upcoming', nowMs?: number): IMonthDay[] {
   const startYmd: string = view === 'past' ? addDays(todayYmd, 1 - count) : todayYmd;
   const out: IMonthDay[] = [];
   for (let i: number = 0; i < count; i++) {
@@ -224,6 +227,7 @@ export function monthStrip(requests: IMyRequest[], todayYmd: string, tz: string,
   const byDay: Map<string, IMonthDay> = new Map(out.map(d => [d.ymd, d] as [string, IMonthDay]));
   for (const r of requests) {
     if (r.status === 'Cancelled' || r.status === 'Declined') { continue; }
+    if (view === 'upcoming' && nowMs !== undefined && Date.parse(r.endUtc) <= nowMs) { continue; } // 9 Dec 2026: the tile time is the first active one
     const st: StripStatus = r.status === 'Approved' || r.status === 'No-show credited' ? 'Approved' : 'Pending';
     const first: string = localDay(r.startUtc, tz);
     const last: string = localDay(new Date(Math.max(Date.parse(r.startUtc), Date.parse(r.endUtc) - 1)), tz);
@@ -377,7 +381,7 @@ export function busyRangeText(r: IBusyRange, dayStartUtc: string, dayEndUtc: str
 /** A unit's day before a time is picked: "Free all day", "Busy 2:00 – 4:00 PM", "Busy 9:00 – 11:00 AM, 2:00 – 4:00 PM +1 more". */
 export function unitDayText(unitId: string, busy: BusyMap, dayStartUtc: string, dayEndUtc: string, tz: string): string {
   const ranges: IBusyRange[] = unitBusyRanges(unitId, busy, dayStartUtc, dayEndUtc);
-  if (ranges.length === 0) { return 'Free all day'; }
+  if (ranges.length === 0) { return 'Available all day'; }
   const shown: string = ranges.slice(0, 2).map(r => busyRangeText(r, dayStartUtc, dayEndUtc, tz)).join(', ');
   return `Busy ${shown}${ranges.length > 2 ? ` +${ranges.length - 2} more` : ''}`;
 }
@@ -385,26 +389,26 @@ export function unitDayText(unitId: string, busy: BusyMap, dayStartUtc: string, 
 export interface IUnitAtTime { free: boolean; text: string; freeFromUtc?: string }
 
 /**
- * A unit at the member's picked time: "Free at your time", or "Busy · free from 4:00 PM" (shortened 1.17.26 so it fits one line on a phone; the next moment it is
- * free, quiet gap included; another day is named: "free from 1:00 AM Wed").
+ * A unit at the member's picked time: "Available at your time", or "Busy, available from 4:00 PM" (shortened 1.17.26 so it fits one line on a phone; the next moment it is
+ * free, quiet gap included; another day is named: "available from 1:00 AM Wed").
  */
 export function unitAtTime(unitId: string, startUtc: string, endUtc: string, busy: BusyMap, tz: string): IUnitAtTime {
   const st = unitStatus(unitId, startUtc, endUtc, busy);
-  if (st.free) { return { free: true, text: 'Free at your time' }; }
+  if (st.free) { return { free: true, text: 'Available at your time' }; }
   const until: string | undefined = st.takenUntilUtc;
   if (!until) { return { free: false, text: 'Busy at your time' }; }
   const other: boolean = localDay(until, tz) !== localDay(startUtc, tz);
   const day: string = other ? ` ${new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(new Date(until))}` : '';
-  return { free: false, text: `Busy · free from ${localTime(until, tz)}${day}`, freeFromUtc: until };
+  return { free: false, text: `Busy, available from ${localTime(until, tz)}${day}`, freeFromUtc: until };
 }
 
-/** Category header count: "2 of 3 free" at the picked time, "2 of 3 free all day" before one is picked. */
+/** Category header count: "2 of 3 available" at the picked time, "2 of 3 available all day" before one is picked (client, 8 Dec 2026: "Free" is "Available"). */
 export function categoryFreeText(free: number, total: number, timed: boolean): string {
-  return `${free} of ${total} free${timed ? '' : ' all day'}`;
+  return `${free} of ${total} available${timed ? '' : ' all day'}`;
 }
 /** Home "Upcoming Reservations" card (client wording, 3 Dec 2026): "Starts in 2 h 1 min", "Entry opens 2:30 PM", "Today, 3:00 PM – 6:00 PM".
  *  While the reservation runs the first line is "Ends in …". `when` uses the device clock (tz); entry is the facility's early-entry time. */
-export function nextReservationLines(b: IWindowBooking, f: IFacility, tz: string, nowMs: number): { countdown: string; entry: string; when: string } {
+export function nextReservationLines(b: IWindowBooking, f: IFacility, tz: string, nowMs: number): { countdown: string; entry: string; when: string; day: string; time: string; length: string } {
   const st: number = Date.parse(b.startUtc);
   const s: string = startsInText(b, nowMs);
   const e: string = endsInText(b, nowMs);
@@ -412,15 +416,20 @@ export function nextReservationLines(b: IWindowBooking, f: IFacility, tz: string
   const today: string = localDay(new Date(nowMs), tz);
   const day: string = localDay(b.startUtc, tz);
   const diff: number = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
-  const dayLabel: string = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(st));
+  const dayLabel: string = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : facilityDayLabel(day, today); // the year when it is not this year (9 Dec 2026)
   return {
     countdown: s ? cap(s) : e ? cap(e) : 'Finished',
     entry: `Entry opens ${localTime(bookingWindows(b, f).entryOpensUtc, tz)}`,
-    when: `${dayLabel}, ${localTime(b.startUtc, tz)} – ${localTime(b.endUtc, tz)}`
+    when: `${dayLabel}, ${localTime(b.startUtc, tz)} – ${localTime(b.endUtc, tz)}`,
+    day: dayLabel, // Home (8 Dec 2026): the time is the key figure, the day and the length under it
+    time: `${localTime(b.startUtc, tz)} – ${localTime(b.endUtc, tz)}`,
+    length: reservationLength(Date.parse(b.endUtc) - st)
   };
 }
 
 export interface IOpenDay { ymd: string; text: string; state: 'free' | 'part' | 'busy'; }
+/** A day's state in one word, the same on Home's This Week and the Calendar (4 Dec audit: a partly busy day is not called Busy). */
+export function dayWord(x: IOpenDay): string { return x.state === 'free' ? 'Available' : x.state === 'part' ? 'Some busy' : 'Busy'; }
 
 /** One stretch of a day on the Open calendar. `part` can be reserved (some cooking equipment is still free); `event` is a private event. */
 export interface IOpenWindow { startMs: number; endMs: number; state: 'past' | 'free' | 'part' | 'busy' | 'event'; text: string; detail?: string }
@@ -453,7 +462,7 @@ export function openWindows(units: IResource[], busy: BusyMap, ymd: string, tz: 
     if (w.state === 'past') { continue; }
     const r: string = busyRangeText(w, dayA, dayB, tz);
     // Words follow `cookingLoad` (one rule): part is "Some equipment busy", never "Free" (4 Dec audit: "Free until 4:30 AM" while every stove was taken).
-    w.text = w.state === 'event' ? `Private event · facility closed ${r}` : `${w.state === 'busy' ? 'Busy' : w.state === 'part' ? 'Some equipment busy' : 'Free'} ${r}`;
+    w.text = w.state === 'event' ? `Private event, facility closed ${r}` : `${w.state === 'busy' ? 'Busy' : w.state === 'part' ? 'Some equipment busy' : 'Available'} ${r}`;
   }
   return out;
 }
@@ -468,7 +477,7 @@ export function openDayText(units: IResource[], busy: BusyMap, ymd: string, tz: 
   const list = (rs: IOpenWindow[]): string => `${rs.slice(0, 2).map(r => busyRangeText(r, dayA, dayB, tz)).join(', ')}${rs.length > 2 ? ` +${rs.length - 2} more` : ''}`;
   const full: IOpenWindow[] = ws.filter(w => w.state === 'busy' || w.state === 'event');
   const part: IOpenWindow[] = ws.filter(w => w.state === 'part');
-  if (full.length === 0 && part.length === 0) { return { ymd, text: 'Free all day', state: 'free' }; }
-  const text: string = [full.length > 0 ? `Busy ${list(full)}` : '', part.length > 0 ? `Some equipment busy ${list(part)}` : ''].filter(Boolean).join(' · ');
+  if (full.length === 0 && part.length === 0) { return { ymd, text: 'Available all day', state: 'free' }; }
+  const text: string = [full.length > 0 ? `Busy ${list(full)}` : '', part.length > 0 ? `Some equipment busy ${list(part)}` : ''].filter(Boolean).join(', ');
   return { ymd, text, state: ws.every(w => w.state === 'busy' || w.state === 'event') ? 'busy' : 'part' };
 }

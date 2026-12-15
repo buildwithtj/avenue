@@ -3,15 +3,15 @@ import styles from './AvenuePortal.module.scss';
 import rx from './Ref.module.scss';
 import { ModuleCard, StatCard } from './RefUi';
 import s from './Site.module.scss';
-import type { IFacility, IMyMembership, IMyRequest, IPlan } from '../../../avenue/contracts';
+import type { IFacility, IMyMembership, IMyRequest, IMySupportMessage, IPlan } from '../../../avenue/contracts';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
 import { hoursUsed } from '../../../avenue/booking';
 import { localDay } from '../../../avenue/calendar';
 import { formatCents, formatPrice, PAYMENTS_OFF_NOTE } from '../../../avenue/billing';
 import { dueInfo } from '../../../avenue/payments';
-import { firstOfNextMonth, memberPlan, offerGroup, planChangeMessage, planChoices, recommendPlan, usageState } from '../../../avenue/plans';
+import { firstOfNextMonth, memberPlan, offerGroup, openPlanChange, planChangeMessage, planChoices, recommendPlan, usageState } from '../../../avenue/plans';
 import { Sheet } from './Sheet';
-import { Empty, formatDate, LoadError, useLoad } from './ui';
+import { Empty, formatDate, formatMonthDay, LoadError, useLoad } from './ui';
 import { Skeleton, WaveLoader } from './Loaders';
 import OnboardingInfo from './OnboardingInfo';
 import { CUSTOM_RULE, isCustomPlan } from '../../../avenue/onboardingFees';
@@ -28,6 +28,8 @@ interface IMembershipData {
   facility: IFacility;
   requests: IMyRequest[];
   plans: IPlan[];
+  /** The member's own messages; undefined when they could not be read (then an open plan-change request is not known). */
+  messages?: IMySupportMessage[];
 }
 
 const money = (cents: number | undefined): string => (cents !== undefined ? formatCents(cents) : 'Not set yet');
@@ -38,13 +40,14 @@ const rateText = (p: IPlan): string => (p.extraHourRate !== undefined ? `${forma
 export default function MembershipView(props: IMembershipViewProps): React.ReactElement {
   const { source, userEmail } = props;
   const data = useLoad<IMembershipData>(async () => {
-    const [membership, facility, requests, plans] = await Promise.all([
+    const [membership, facility, requests, plans, messages] = await Promise.all([
       source.getMyMembership(userEmail).catch(() => undefined),
       source.getFacility(),
       source.listMyRequests(),
-      source.listPlans().catch((): IPlan[] => [])
+      source.listPlans().catch((): IPlan[] => []),
+      typeof source.listMySupportMessages === 'function' ? source.listMySupportMessages().catch(() => undefined) : Promise.resolve(undefined)
     ]);
-    return { membership, facility, requests, plans };
+    return { membership, facility, requests, plans, messages };
   }, [source, userEmail]);
   const [target, setTarget] = React.useState<IPlan | undefined>();
   const [note, setNote] = React.useState<string>('');
@@ -55,7 +58,7 @@ export default function MembershipView(props: IMembershipViewProps): React.React
   if (data.error) { return <LoadError error={data.error} what="your membership" onRetry={data.reload} />; }
   if (!data.data) { return <Skeleton label="Loading membership" shape="stats" />; }
 
-  const { membership: m, facility, requests, plans } = data.data;
+  const { membership: m, facility, requests, plans, messages } = data.data;
   if (!m) {
     return <Empty>Your membership details appear here once Flavors has set up your account.</Empty>;
   }
@@ -68,9 +71,16 @@ export default function MembershipView(props: IMembershipViewProps): React.React
   const recommended: IPlan | undefined = recommendPlan(choices, used);
   const due = m.collectionDay !== undefined ? dueInfo(m.collectionDay, today) : undefined;
   const pct: number = allowance ? Math.min(100, Math.round((used / allowance) * 100)) : 0;
+  // 9 Dec 2026: one plan-change request at a time. While one is open (sent here, or an unanswered "Plan change request" thread
+  // in Messages) Change Plan is disabled and says why, instead of sending another.
+  const pending: IMySupportMessage | undefined = messages ? openPlanChange(messages) : undefined;
+  const askedDay: string | undefined = sent ? today : pending && pending.created && !isNaN(Date.parse(pending.created)) ? localDay(pending.created, facility.timeZone) : undefined;
+  const waitReason: string | undefined = sent || pending
+    ? `You asked to change your plan${askedDay ? ` on ${formatMonthDay(askedDay)}` : ''}. Flavors will reply in Messages.`
+    : undefined;
 
   const send = (): void => {
-    if (!plan || !target || busy) { return; }
+    if (!plan || !target || busy || waitReason) { return; }
     setBusy(true); setSendError(undefined);
     source.submitSupportMessage(planChangeMessage(facility.facilityId, plan, target, note), newSubmissionId('msg'))
       .then(() => { setBusy(false); setSent(target.name); setTarget(undefined); setNote(''); })
@@ -92,28 +102,34 @@ export default function MembershipView(props: IMembershipViewProps): React.React
       {data.data && data.data.facility.stripeBillingOn !== true && <p className={s.mbNote} role="status">{PAYMENTS_OFF_NOTE}</p>}
 
       {plan && (
-        <ModuleCard eyebrow="Current plan" title={plan.name} ariaLabel="Current plan" count={plan.priceCents !== undefined ? (facility.discountCouponOn === true ? `${formatPrice(plan.priceCents)}/month · $0 with discount` : `${formatPrice(plan.priceCents)}/month`) : undefined}>
+        <ModuleCard eyebrow="Current Plan" title={plan.name} ariaLabel="Current plan" className={rx['plan-card']}>
+          {plan.priceCents !== undefined && (
+            <p className={s.planPrice}>
+              <span data-testid="plan-price">{`${formatPrice(plan.priceCents)}/month`}</span>
+              {facility.discountCouponOn === true && <span className={s.planDiscount} data-testid="plan-discount">Discount 100%, you pay $0</span>}
+            </p>
+          )}
           <div className={`${rx['module-stat-grid']} ${rx['plan-facts']}`} data-testid="plan-facts">
-            <StatCard icon="clock-3" title={allowance !== undefined ? `${allowance} h` : 'Not set yet'} sub="Hours each month" />
+            <StatCard icon="clock-3" title={allowance !== undefined ? `${allowance} h` : 'Not set yet'} sub="Hours Each Month" />
             <StatCard icon="credit-card" title={rateText(plan)} sub="Additional Hours" />
-            <StatCard icon="calendar-days" title={due ? formatDate(due.dueYmd) : 'Not set yet'} sub="Next collection" />
+            <StatCard icon="calendar-days" title={due ? formatDate(due.dueYmd) : 'Not set yet'} sub="Next Collection" />
           </div>
           {plan.priceCents !== undefined && plan.cardPriceCents !== undefined && (
-            <p className={s.mbNote} style={{ marginTop: 14 }}>{plan.cardPriceCents === plan.priceCents
+            <p className={s.mbNote} style={{ marginTop: 16 }}>{plan.cardPriceCents === plan.priceCents
               ? 'The card fee is already included in this price.'
               : `Bank (ACH) price. By card or other electronic payment 3% is added: ${formatCents(plan.cardPriceCents)}/month.`}</p>
           )}
         </ModuleCard>
       )}
 
-      <ModuleCard eyebrow="This month" title="Membership Hours" ariaLabel="Hours this month">
+      <ModuleCard eyebrow="This Month" title="Membership Hours" ariaLabel="Hours this month" count={usage.level === 'over' ? <span className={s.mbOverWord} data-testid="hours-over">{`${usage.overHours} h over`}</span> : undefined}>
         <div className={`${s.mbUsage} ${usage.level === 'over' ? s.mbOver : usage.level === 'high' ? s.mbHigh : ''}`}>
           {allowance !== undefined ? (
             <>
               <strong className={s.mbUsed}>{`${used} of ${allowance} h used`}<small>{`Resets on ${formatDate(firstOfNextMonth(today))}`}</small></strong>
               <span className={s.mbMeter} role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Membership hours used"><span style={{ width: `${pct}%` }} /></span>
               {usage.level === 'over' && (
-                <span className={s.mbOverText}>{`${usage.overHours} h over your plan${plan?.extraHourRate !== undefined ? ` · about ${formatCents(usage.extraCents)} in additional hours so far (estimate, before any card fee)` : ''}. Additional hours appear on your monthly invoice.`}</span>
+                <span className={s.mbOverText}>{`${usage.overHours} h over your plan${plan?.extraHourRate !== undefined ? `, about ${formatCents(usage.extraCents)} in additional hours so far (estimate, before any card fee)` : ''}. Additional hours appear on your monthly invoice.`}</span>
               )}
               {usage.level === 'high' && <span>Nearly at your membership hours. Hours do not roll over.</span>}
               {usage.level === 'ok' && <span>Hours do not roll over. An estimate from your approved reservations.</span>}
@@ -129,13 +145,14 @@ export default function MembershipView(props: IMembershipViewProps): React.React
 
       {plan && choices.length > 0 && (
         <ModuleCard title="Compare Plans" ariaLabel="Compare plans" count={`${choices.length} plans`}>
+          {waitReason && <p className={s.mbNote} id="plan-change-wait" role="status">{waitReason}</p>}
           <div className={s.mbCompare}>
             {choices.map(p => {
               const current: boolean = p.planId === plan.planId;
               return (
                 <article key={p.planId} className={`${s.mbCard} ${current ? s.mbCardOn : ''}`} aria-label={p.name}>
                   <div className={s.mbBadges}>
-                    {current && <span className={s.mbBadge}>Current plan</span>}
+                    {current && <span className={s.mbBadge}>Current Plan</span>}
                     {!current && recommended && recommended.planId === p.planId && <span className={`${s.mbBadge} ${s.mbBadgeRec}`} title="Smallest plan that covers this month's hours">Recommended</span>}
                   </div>
                   <h3>{p.name}</h3>
@@ -145,7 +162,7 @@ export default function MembershipView(props: IMembershipViewProps): React.React
                     <li>{`Additional hours ${rateText(p)}`}</li>
                     {p.cardPriceCents !== undefined && p.cardPriceCents !== p.priceCents && <li>{`${formatCents(p.cardPriceCents)} by card (+3%)`}</li>}
                   </ul>
-                  {current ? <span className={s.mbYours}>Your plan</span> : <button type="button" className={s.btn} onClick={() => { setTarget(p); setSendError(undefined); }}>Change plan</button>}
+                  {current ? <span className={s.mbYours}>Your plan</span> : <button type="button" className={s.btn} disabled={!!waitReason} aria-describedby={waitReason ? 'plan-change-wait' : undefined} onClick={() => { setTarget(p); setSendError(undefined); }}>Change Plan</button>}
                 </article>
               );
             })}

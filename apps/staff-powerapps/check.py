@@ -54,7 +54,7 @@ ALLOWED_DATA_SOURCES = {
     "AvenueMemberDocuments",
     "AvenueDocumentFiles",
     "AvenueMembers",
-    "AvenueNoticeDrafts",
+    "AvenueNoticeDrafts", "AvenueStaffMessages",
     "AvenueNotices",
     "AvenuePlans",
     "AvenueRequiredDocTypes",
@@ -62,10 +62,10 @@ ALLOWED_DATA_SOURCES = {
     "AvenueSensors", "AvenueSensorLatest", "AvenueSensorHourly", "AvenueTempExcursions",
     "AvenueSupportCases", "AvenueEventCases", "AvenueStorageCases", "AvenueStaffCapabilities",
     "AvenueResetRequests", "AvenueStaffChecklistItems", "AvenueStaffChecklistRuns", "AvenueStaffChecklistAnswers", "AvenueEventChecklists", "AvenueHaccpAnswers",
-    "AvenueSupportCategories", "AvenueSupportFiles", "AvenueSupportMessages", "AvenueDocumentSubmissions", "AvenueDiningTables", "AvenueTeamMembers", "AvenueComplianceFlags"
+    "AvenueCheckInSubmissions", "AvenueEventRequests", "AvenueStorageRequests", "AvenueNoticeReads", "AvenueSupportCategories", "AvenueSupportFiles", "AvenueSupportMessages", "AvenueDocumentSubmissions", "AvenueDiningTables", "AvenueTeamMembers", "AvenueComplianceFlags"
 }
 
-ALLOWED_NAV_TARGETS = {f"Screen{i}" for i in range(1, 31)}
+ALLOWED_NAV_TARGETS = {f"Screen{i}" for i in range(1, 34)}
 SKIP_NAV_FILES = {"approved-extensions.pa.yaml"}
 
 ALLOWED_POWER_FX_FUNCTIONS = {
@@ -77,7 +77,7 @@ ALLOWED_POWER_FX_FUNCTIONS = {
     "RGBA", "Refresh", "Remove", "RemoveIf", "Reset", "Right", "Round", "RoundDown",
     "Set", "Sort", "SortByColumns", "Split", "StartsWith", "Substitute", "Switch", "Sum",
     "Table", "Text", "TimeZoneOffset", "Today", "Trim", "UpdateIf",
-    "Upper", "Find", "User", "Value", "Weekday", "With", "Year", "SubmitForm", "EditForm", "ResetForm", "NewForm", "Choices", "And", "DataSourceInfo", "DateTime", "Day", "Hour", "Minute", "Month", "Second", "RoundUp"
+    "Upper", "Find", "User", "Value", "Weekday", "With", "Year", "SubmitForm", "EditForm", "ResetForm", "NewForm", "Choices", "And", "DataSourceInfo", "DateTime", "Day", "Hour", "Minute", "Month", "Second", "RoundUp", "Match", "DateTimeValue", "Ungroup", "Last", "Max"
 }
 
 REQUIRED_SCREEN_NAMES = [
@@ -96,7 +96,7 @@ UNKNOWN_QUESTION_MAP = {
 from release import files_on, primary_nav, screens_on
 
 
-V2_FILES = {"dashboard.pa.yaml", "requests.pa.yaml", "approved.pa.yaml", "settings.pa.yaml", "schedule.pa.yaml", "book.pa.yaml", "compliance.pa.yaml", "insights.pa.yaml", "checkins.pa.yaml", "notices.pa.yaml", "checklist.pa.yaml", "members.pa.yaml", "setup.pa.yaml", "more.pa.yaml", "payments.pa.yaml", "sensors.pa.yaml", "support.pa.yaml", "applicants.pa.yaml", "permissions.pa.yaml", "reports.pa.yaml", "events.pa.yaml", "storage.pa.yaml", "memberadmin.pa.yaml", "kosrun.pa.yaml", "foodrun.pa.yaml", "sessions.pa.yaml", "eventchecks.pa.yaml", "onboarding.pa.yaml", "haccp.pa.yaml", "dataadmin.pa.yaml"}   # UI v2 screens (2 Dec 2026): auto-layout containers, AutoHeight text
+V2_FILES = {"dashboard.pa.yaml", "requests.pa.yaml", "approved.pa.yaml", "settings.pa.yaml", "schedule.pa.yaml", "book.pa.yaml", "compliance.pa.yaml", "insights.pa.yaml", "checkins.pa.yaml", "notices.pa.yaml", "checklist.pa.yaml", "members.pa.yaml", "setup.pa.yaml", "more.pa.yaml", "payments.pa.yaml", "sensors.pa.yaml", "support.pa.yaml", "applicants.pa.yaml", "permissions.pa.yaml", "reports.pa.yaml", "events.pa.yaml", "storage.pa.yaml", "memberadmin.pa.yaml", "kosrun.pa.yaml", "foodrun.pa.yaml", "sessions.pa.yaml", "eventchecks.pa.yaml", "onboarding.pa.yaml", "haccp.pa.yaml", "dataadmin.pa.yaml", "crud1.pa.yaml", "crud2.pa.yaml", "crud3.pa.yaml"}   # UI v2 screens (2 Dec 2026): auto-layout containers, AutoHeight text
 
 
 def v2_controls(lines):
@@ -132,7 +132,7 @@ def v2_controls(lines):
 
 # Finished screens whose single-line status messages still use a plain space before AM/PM; left as published (byte-identical rule). New screens get no exemption.
 AMPM_LEGACY = {("approved.pa.yaml", "apAdjMsg"), ("book.pa.yaml", "bCheck"), ("requests.pa.yaml", "rqHeadS"), ("requests.pa.yaml", "rqChkConfTs"), ("requests.pa.yaml", "rqChkOvTs"), ("settings.pa.yaml", "sStripeState")}
-FLAT_FILES = {"schedule.pa.yaml", "book.pa.yaml", "compliance.pa.yaml", "insights.pa.yaml", "checkins.pa.yaml", "notices.pa.yaml", "checklist.pa.yaml", "members.pa.yaml", "setup.pa.yaml", "more.pa.yaml", "payments.pa.yaml", "sensors.pa.yaml", "support.pa.yaml", "applicants.pa.yaml", "permissions.pa.yaml", "reports.pa.yaml", "events.pa.yaml", "storage.pa.yaml", "memberadmin.pa.yaml", "kosrun.pa.yaml", "foodrun.pa.yaml", "sessions.pa.yaml", "eventchecks.pa.yaml", "onboarding.pa.yaml", "haccp.pa.yaml", "dataadmin.pa.yaml"}   # flat screens: no big background card (rule in UI_V2_RULES.md)
+FLAT_FILES = {"schedule.pa.yaml", "book.pa.yaml", "compliance.pa.yaml", "insights.pa.yaml", "checkins.pa.yaml", "notices.pa.yaml", "checklist.pa.yaml", "members.pa.yaml", "setup.pa.yaml", "more.pa.yaml", "payments.pa.yaml", "sensors.pa.yaml", "support.pa.yaml", "applicants.pa.yaml", "permissions.pa.yaml", "reports.pa.yaml", "events.pa.yaml", "storage.pa.yaml", "memberadmin.pa.yaml", "kosrun.pa.yaml", "foodrun.pa.yaml", "sessions.pa.yaml", "eventchecks.pa.yaml", "onboarding.pa.yaml", "haccp.pa.yaml", "dataadmin.pa.yaml", "crud1.pa.yaml", "crud2.pa.yaml", "crud3.pa.yaml"}   # flat screens: no big background card (rule in UI_V2_RULES.md)
 PICKER_PROPS = {"Classic/DropDown": ["ChevronFill", "ChevronBackground", "SelectionFill", "HoverFill", "BorderColor", "FocusedBorderColor", "PaddingRight"],
                 "Classic/DatePicker": ["IconFill", "IconBackground", "BorderColor", "FocusedBorderColor"],
                 "ListBox": ["SelectionFill", "HoverFill", "BorderColor", "FocusedBorderColor"],
@@ -148,6 +148,8 @@ def check_v2_rules(filename, lines):
         while stack and stack[-1][0] >= ind:
             stack.pop()
         parent = stack[-1][1] if stack else None
+        if 'DropDown' in ctype and 'Value' in p:
+            errs.append(f"{filename}:{ln}: {name}: Classic/DropDown has no 'Value' property (Studio PA2108); put the label in a Value column of Items")
         stack.append((ind, p))
         if ctype == "GroupContainer@1.3.0" and parent is not None and "Vertical" in parent.get("LayoutDirection", "") \
                 and re.fullmatch(r"=AlignInContainer\.(Start|Center|End)", p.get("AlignInContainer", "")) and "Width" not in p:
@@ -168,6 +170,42 @@ def check_v2_rules(filename, lines):
                 errs.append(f"[{filename}:{ln}] '{name}' has a fixed {k} of {m.group(1)}: a phone is 390 wide (358 of content), so it would run past the edge. Size it from Parent / Parent.TemplateWidth or the container.")
         if filename in FLAT_FILES and ctype == "GroupContainer@1.3.0" and ind > 0 and p.get("DropShadow", "=DropShadow.None") not in ("=DropShadow.None", ""):
             errs.append(f"[{filename}:{ln}] Container '{name}' has a shadow: flat screens use no card.")
+    return errs
+
+
+CRUD_FILES = {"checklist.pa.yaml", "crud1.pa.yaml", "crud2.pa.yaml", "crud3.pa.yaml"}   # editors built 8 Dec 2026 (gen_crud.py)
+INPUT_H = {"=If(App.Width < 600, 44, 36)", "=40", "=72", "=96"}
+
+
+def check_crud(filename, lines):
+    """Editor screens (developer, 8 Dec 2026): inputs and buttons share one height, nothing in a list row or field row leaves its template,
+    and always-visible siblings placed by number do not overlap."""
+    errs = []
+    ctl = v2_controls(lines)
+    stack = []
+    sib = {}
+    for name, ctype, ind, ln, p in ctl:
+        while stack and stack[-1][0] >= ind:
+            stack.pop()
+        par = stack[-1] if stack else None
+        stack.append((ind, ctype, p, name))
+        if ctype in ("Classic/TextInput", "Classic/DropDown") and p.get("Height") not in INPUT_H:
+            errs.append(f"[{filename}:{ln}] Input '{name}' has Height {p.get('Height')}: every input is 40 high (44 on a phone); a note box 72 or 96.")
+        if ctype == "Classic/Button" and (par is None or par[1] != "Gallery@2.15.0") and p.get("Height") not in ("=If(App.Width < 600, 44, 36)",) and "Visible" in p and name.startswith(("crud", "q")) and not name.endswith(("Up", "Down")) \
+                and p.get("DisplayMode") != "=DisplayMode.Disabled":      # a disabled button with no action is a status badge, not a button
+            errs.append(f"[{filename}:{ln}] Button '{name}' has Height {p.get('Height')}: buttons are 40 high (44 on a phone).")
+        if par is not None and par[1] == "Gallery@2.15.0":
+            ts = re.fullmatch(r"=(\d+)", par[2].get("TemplateSize", ""))
+            y, h = re.fullmatch(r"=(\d+)", p.get("Y", "")), re.fullmatch(r"=(\d+)", p.get("Height", ""))
+            if ts and y and h and int(y.group(1)) + int(h.group(1)) > int(ts.group(1)):
+                errs.append(f"[{filename}:{ln}] '{name}' ends at {int(y.group(1)) + int(h.group(1))} but its row template is {ts.group(1)} high: it would be cut off.")
+            if y and h and "Visible" not in p:
+                sib.setdefault(par[3], []).append((name, int(y.group(1)), int(y.group(1)) + int(h.group(1)), ln, p.get("X")))
+    for g, items in sib.items():
+        items.sort(key=lambda t: t[1])
+        for a, b in zip(items, items[1:]):
+            if b[1] < a[2] and a[4] == b[4]:      # same X: a different X formula is a different column (title and status word)
+                errs.append(f"[{filename}:{b[3]}] '{b[0]}' overlaps '{a[0]}' in the template of {g}.")
     return errs
 
 
@@ -561,7 +599,8 @@ def check_v2(filename, lines):
         if ctype == "Label":
             txt = p.get("Text", '=""')
             literal = re.fullmatch(r'="[^"]*"', txt) is not None
-            if txt != '=""' and p.get("AutoHeight") != "=true" and p.get("Wrap") != "=false":
+            sized = literal and "RoundUp(" in p.get("Height", "") and "Self.Width" in p.get("Height", "")      # long literal note: height from its measured length at its own width
+            if txt != '=""' and p.get("AutoHeight") != "=true" and p.get("Wrap") != "=false" and not sized:
                 errs.append(f"[{filename}:{ln}] Label '{name}' has text but neither AutoHeight nor Wrap off: it can clip.")
             if not literal and p.get("Wrap") != "=false" and p.get("AutoHeight") != "=true":
                 errs.append(f"[{filename}:{ln}] Label '{name}' shows formula text in a fixed-height box.")
@@ -697,6 +736,8 @@ def check_screens(screens_dir):
             errors += check_fit(filename, lines)
             errors += check_contrast(filename, lines)
             errors += check_borders(filename, lines)
+            if filename in CRUD_FILES:
+                errors += check_crud(filename, lines)
 
         # 6. Check demo screens contain the word 'DEMO' in at least one Label
         if filename in DEMO_SCREENS:
@@ -737,6 +778,32 @@ def check_screens(screens_dir):
             for ln, t, w in sentence_case_buttons(fh.read().split("\n")):
                 errors.append(f"[{filename}:{ln}] Button/tab label '{t}' is not Title Case ('{w}' needs a capital).")
 
+    # 7d. Option A refined (10 Dec 2026): every screen has its page head sentence; labels in Data Admin and the Data Editor are plain
+    # English (no raw CamelCase column names in L:"..." field records or in label text); one font (Segoe UI).
+    RAW = re.compile(r'\b[A-Z][a-z]+(?:[A-Z][a-z0-9]+)+\b')
+    RAW_OK = {"PowerApps", "SharePoint", "HACCP"}
+    for fp in files:
+        filename = os.path.basename(fp)
+        with open(fp, encoding="utf-8") as fh:
+            body = fh.read()
+        ctls = {n: p for n, t, i, l, p in v2_controls(body.split("\n"))}
+        phs = [n for n in ctls if n.endswith("PhS")]
+        if not phs or not re.fullmatch(r'="[^"]{12,}"', ctls[phs[0]].get("Text", "") or ""):
+            errors.append(f"[{filename}] No page head sentence (a Label named <prefix>PhS with a plain sentence).")
+        for m in re.finditer(r'Font: =([^\n]+)', body):
+            if m.group(1).strip() not in ("Font.'Segoe UI'", '"Segoe UI"'):
+                errors.append(f"[{filename}] Font {m.group(1).strip()} is not Segoe UI.")
+                break
+        if filename in ("dataadmin.pa.yaml", "crud1.pa.yaml", "crud2.pa.yaml", "crud3.pa.yaml"):
+            for m in re.finditer(r'\bL:"([^"]*)"', body):
+                bad = [w for w in RAW.findall(m.group(1)) if w not in RAW_OK]
+                if bad:
+                    errors.append(f"[{filename}] Field label '{m.group(1)}' shows a raw column name ({bad[0]}): add it to OA_LABEL in gen_optiona.py.")
+            for n, pr in ctls.items():
+                t = pr.get("Text", "") or ""
+                if re.fullmatch(r'="[^"]*"', t) and any(w not in RAW_OK for w in RAW.findall(t[2:-1])):
+                    errors.append(f"[{filename}] Label {n} text {t} shows a raw column name.")
+
     # 8. Check duplicate control names across screens
     for ctrl_name, occurrences in control_locations.items():
         if len(occurrences) > 1:
@@ -761,6 +828,7 @@ STR_LIT = re.compile(r'"(?:[^"]|"")*"')
 VISIBLE_KEYS = {"Text", "Tooltip", "AccessibleLabel", "HintText"}
 # Old Part 2 terms ("extra time" is left out: two stored conflict messages still use it, see PASTE_LIST_PART2.md).
 OLD_TERMS = re.compile(r"\b(plan hours|extra hours|review request|booked equipment)\b", re.I)
+STORED_OLD = ("ExtensionConflict",)      # list fields whose stored text still says "booking" (written before 4 Dec 2026)
 SMALL_WORDS = {"a", "an", "and", "as", "at", "but", "by", "for", "in", "of", "on", "or", "per", "the", "to", "vs"}
 
 
@@ -800,7 +868,9 @@ def banned_visible_words(lines):
         text = "\n".join(block)
         lits = []
         if key in VISIBLE_KEYS:
-            lits = STR_LIT.findall(text)
+            lits = STR_LIT.findall(re.sub(r'"[Bb]ook\w*", "[Rr]eserv\w*"', "", text))      # Substitute(x, "booking", "reservation") rewords old text: allowed
+            if key == "Text" and any(f in text for f in STORED_OLD) and "Substitute(" not in text:
+                yield i + 1, "booking (stored text written with the old wording: show it through Substitute(..., \"booking\", \"reservation\"))"
         for n in re.finditer(r"Notify\(", text):
             depth, k, call = 1, n.end(), ""
             while k < len(text) and depth:

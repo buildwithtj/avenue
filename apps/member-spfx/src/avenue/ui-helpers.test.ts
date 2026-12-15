@@ -42,8 +42,12 @@ describe('ui-helpers', () => {
   });
   it('summarises what a booking holds', () => {
     const res = [U('s1', 'Stove #1', 'Stove'), U('p1', 'Prep 1', 'Prep table'), U('p2', 'Prep 2', 'Prep table')];
-    expect(equipmentChips('Kitchen', ['s1', 'p1', 'p2'], res)).toEqual(['Whole kitchen']);
-    expect(equipmentChips('Kitchen', ['s1', 'p1', 'p2', 'x'], res.concat(U('o', 'Oven', 'Oven')))).toEqual(['Stove #1', 'X', '2 prep tables']);
+    expect(equipmentChips('Kitchen', ['s1', 'p1', 'p2'], res)).toEqual(['Stove #1', '2 Prep Tables']);
+    // Client: never wording about reserving the whole kitchen, even when every stove is held.
+    const all = [U('s1', 'Stove #1', 'Stove'), U('s2', 'Stove #2', 'Stove')];
+    expect(equipmentChips('Kitchen', ['s1', 's2'], all).join(' ')).not.toMatch(/whole kitchen/i);
+    expect(equipmentChips('Kitchen', ['s1', 's2'], all)).toEqual(['Stove #1', 'Stove #2']);
+    expect(equipmentChips('Kitchen', ['s1', 'p1', 'p2', 'x'], res.concat(U('o', 'Oven', 'Oven')))).toEqual(['Stove #1', 'X', '2 Prep Tables']);
     expect(equipmentChips('Dining', [], res)).toEqual(['Dining room']);
     expect(equipmentChips('Whole facility', [], res)).toEqual(['Private event']);
   });

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checklist ticking, two options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14262e;--muted:#5f7076;--line:#e6ebee;--teal:#0f4c5c;--ok:#1b6b45;--bad:#b3261e;--press:cubic-bezier(.2,0,0,1);--enter:cubic-bezier(.05,.7,.1,1)}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f8f8;font:16px/24px Manrope,system-ui,sans-serif;color:var(--ink)}
+main{max-width:1100px;margin:0 auto;padding:32px 16px 64px}
+h1{font:600 36px/44px Fraunces,Georgia,serif;margin:0 0 8px}
+h2{font:600 20px/28px Fraunces,Georgia,serif;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 32px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+@media (max-width:820px){.cols{grid-template-columns:1fr}}
+.opt{background:#fff;border-radius:16px;padding:24px}
+.opt>p{color:var(--muted);margin:0 0 16px;font-size:15px}
+.sec{font-size:13px;line-height:20px;color:var(--muted);margin:0 0 4px}
+ul{list-style:none;margin:0;padding:0}
+li{border-top:1px solid var(--line)}
+li:last-child{border-bottom:1px solid var(--line)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active{scale:.96;transition:scale 140ms var(--press)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:8px}
+
+/* ---------- Option A: the row is the checkbox (one tap = Yes), small No beside it ---------- */
+.a-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+.a-tap{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;text-align:left;padding:12px 0;min-height:56px}
+.a-tap:active{scale:1}
+.box{position:relative;width:28px;height:28px;margin-top:-2px;border-radius:8px;border:2px solid #b9c5c9;transition:border-color 160ms var(--press),background-color 160ms var(--press)}
+.box svg{position:absolute;inset:3px;width:18px;height:18px}
+.box path{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset 240ms var(--enter) 40ms}
+#A [data-a="Yes"] .box{background:var(--ok);border-color:var(--ok);animation:pop 280ms var(--enter)}
+#A [data-a="Yes"] .box path{stroke-dashoffset:0}
+#A [data-a="No"] .box{border-color:var(--bad)}
+.q{overflow-wrap:anywhere}
+[data-a="Yes"] .q{color:var(--muted);transition:color 160ms}
+.a-no{height:44px;padding:0 16px;border-radius:999px;font-weight:600;font-size:15px;color:var(--muted);border:1px solid var(--line);transition:background-color 160ms,color 160ms,border-color 160ms}
+[data-a="No"] .a-no{background:var(--bad);border-color:var(--bad);color:#fff}
+#A input.noteA{grid-column:1/-1;margin:0 0 12px 40px;width:calc(100% - 40px);display:none}
+#A [data-a="No"] .noteA{display:block;animation:enter 280ms var(--enter)}
+input[type=text]{width:100%;height:44px;border:1px solid #c9d3d6;border-radius:12px;padding:0 12px;font:inherit}
+
+/* ---------- Option B: two tick boxes per row, YES and NO columns (like the paper form) ---------- */
+.b-head{display:grid;grid-template-columns:minmax(0,1fr) 56px 56px;font-size:13px;line-height:20px;color:var(--muted);padding:0 0 4px}
+.b-head span{text-align:center}
+.b-row{display:grid;grid-template-columns:minmax(0,1fr) 56px 56px;align-items:center;min-height:56px}
+.b-row .q{padding:12px 8px 12px 0}
+.b-cell{height:56px;display:grid;place-items:center}
+.b-cell .box{margin:0}
+.b-cell[aria-checked="true"][data-v="Yes"] .box{background:var(--ok);border-color:var(--ok);animation:pop 280ms var(--enter)}
+.b-cell[aria-checked="true"][data-v="No"] .box{background:var(--bad);border-color:var(--bad);animation:pop 280ms var(--enter)}
+.b-cell[aria-checked="true"] .box path{stroke-dashoffset:0}
+.b-cell[data-v="No"] path{stroke-dasharray:30;stroke-dashoffset:30}
+.noteB{grid-column:1/-1;margin:0 0 12px;display:none}
+[data-a="No"] .noteB{display:block;animation:enter 280ms var(--enter)}
+
+.prog{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin:16px 0 0}
+.bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--ok);transform-origin:left;transform:scaleX(0);transition:transform 240ms var(--press)}
+@keyframes pop{0%{scale:.6}100%{scale:1}}
+@keyframes enter{from{opacity:0;translate:0 -4px}to{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<h1>Checklist Ticking</h1>
+<p class="lead">Two ways to answer, both with every item still required. Tap them to feel the speed and the animation. Item wording is from the Check-In document.</p>
+<div class="cols">
+  <section class="opt" id="A">
+    <h2>A. Tap the Row to Tick</h2>
+    <p>One tap anywhere on the item ticks YES (the box fills and the tick draws). NO is a pill on the right and opens the note. Fastest: one tap per item.</p>
+    <div class="sec">Part 1, Personal Hygiene</div>
+    <ul></ul>
+    <div class="prog"><span class="cnt"></span></div><div class="bar"><i></i></div>
+  </section>
+  <section class="opt" id="B">
+    <h2>B. YES and NO Boxes</h2>
+    <p>Two tick boxes per item, as on the paper form. Tap a box: it fills, the tick draws, and the other box clears.</p>
+    <div class="sec">Part 1, Personal Hygiene</div>
+    <div class="b-head"><span></span><span>YES</span><span>NO</span></div>
+    <ul></ul>
+    <div class="prog"><span class="cnt"></span></div><div class="bar"><i></i></div>
+  </section>
+</div>
+</main>
+<script>
+const items=['Wash your hands before starting your shift.','Sanitizer solution is prepared and tested with test strips.','Sanitizer wiping cloths are stored in sanitizer solution between uses.','Wash, Rinse, Sanitize for all surfaces and equipment.'];
+const tick='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.5l3.5 3.5 7.5-8"/></svg>';
+const cross='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"/></svg>';
+function progress(sec){const n=sec.querySelectorAll('li[data-a]').length;sec.querySelector('.cnt').textContent=n+' of '+items.length+' answered';sec.querySelector('.bar i').style.transform='scaleX('+n/items.length+')'}
+const A=document.querySelector('#A ul');
+items.forEach((t,i)=>{const li=document.createElement('li');li.innerHTML=`<div class="a-row"><button class="a-tap" role="checkbox" aria-checked="false"><span class="box">${tick}</span><span class="q">${t}</span></button><button class="a-no" aria-pressed="false">NO</button><input class="noteA" type="text" placeholder="Required: what did you find?" aria-label="Note"></div>`;
+ const tap=li.querySelector('.a-tap'),no=li.querySelector('.a-no');
+ tap.onclick=()=>{const y=li.dataset.a!=='Yes';y?li.dataset.a='Yes':delete li.dataset.a;tap.setAttribute('aria-checked',y);no.setAttribute('aria-pressed',false);progress(document.getElementById('A'))};
+ no.onclick=()=>{const n=li.dataset.a!=='No';n?li.dataset.a='No':delete li.dataset.a;no.setAttribute('aria-pressed',n);tap.setAttribute('aria-checked',false);progress(document.getElementById('A'))};
+ A.appendChild(li)});
+const B=document.querySelector('#B ul');
+items.forEach(t=>{const li=document.createElement('li');li.innerHTML=`<div class="b-row" role="radiogroup" aria-label="${t}"><span class="q">${t}</span><button class="b-cell" role="radio" aria-checked="false" data-v="Yes" aria-label="Yes"><span class="box">${tick}</span></button><button class="b-cell" role="radio" aria-checked="false" data-v="No" aria-label="No"><span class="box">${cross}</span></button><input class="noteB" type="text" placeholder="Required: what did you find?" aria-label="Note"></div>`;
+ li.querySelectorAll('.b-cell').forEach(c=>c.onclick=()=>{li.querySelectorAll('.b-cell').forEach(o=>o.setAttribute('aria-checked',o===c));li.dataset.a=c.dataset.v;progress(document.getElementById('B'))});
+ B.appendChild(li)});
+progress(document.getElementById('A'));progress(document.getElementById('B'));
+</script></body></html>

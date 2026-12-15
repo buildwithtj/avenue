@@ -16,3 +16,6 @@ sharepoint/solution/debug/
 *.key
 *.pfx
 *.p12
+
+# Demo video raw recordings (large, local only)
+Avenue Recordings/

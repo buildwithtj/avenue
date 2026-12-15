@@ -1,0 +1,96 @@
+{
+  "list": "AvenueChecklistQuestions",
+  "note": "Check-In rows (Kind Entry) for AvenueChecklistQuestions, Active = Yes. Title = QuestionKey, as the other seeded rows (mc3-q004...). Encoding and rules: docs/DATA_AND_ACCESS.md, 'Check-In rows'. Wording is the client's, unchanged. Not loaded on the site.",
+  "rows": [
+    {
+      "QuestionKey": "ci-q1",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "ci-q1",
+      "Question": "PART 1|Check-In Questions|yn|-|Are you wearing clean clothes?",
+      "SortOrder": 9110,
+      "Active": true
+    },
+    {
+      "QuestionKey": "ci-q2",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "ci-q2",
+      "Question": "PART 1|Check-In Questions|yn|-|Are you wearing slip-free shoes?",
+      "SortOrder": 9120,
+      "Active": true
+    },
+    {
+      "QuestionKey": "ci-q3",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "ci-q3",
+      "Question": "PART 1|Check-In Questions|yn|-|Are you wearing closed-toe shoes?",
+      "SortOrder": 9130,
+      "Active": true
+    },
+    {
+      "QuestionKey": "ci-q4",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "ci-q4",
+      "Question": "PART 1|Check-In Questions|yn|-|Please confirm that you have access to a hair net and/or beard net.",
+      "SortOrder": 9140,
+      "Active": true
+    },
+    {
+      "QuestionKey": "ci-q5",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "ci-q5",
+      "Question": "PART 1|Check-In Questions|yn|-|Please confirm that you are not wearing jewelry (a plain band ring is allowed).",
+      "SortOrder": 9150,
+      "Active": true
+    },
+    {
+      "QuestionKey": "ci-r1",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "ci-r1",
+      "Question": "PART 1|Reminders|ack@32|-|Wash your hands before starting your shift.",
+      "SortOrder": 9210,
+      "Active": true
+    },
+    {
+      "QuestionKey": "ci-r2",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "ci-r2",
+      "Question": "PART 1|Reminders|ack@36|-|Change gloves frequently in accordance with food safety protocols.",
+      "SortOrder": 9220,
+      "Active": true
+    },
+    {
+      "QuestionKey": "ci-r3",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "ci-r3",
+      "Question": "PART 1|Reminders|ack|-|Rinse food and dishes only in the rinse sink, not in the 3-compartment sink.",
+      "SortOrder": 9230,
+      "Active": true
+    },
+    {
+      "QuestionKey": "ci-r4",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "ci-r4",
+      "Question": "PART 1|Reminders|ack|-|Soap and sanitizer are located above the 3-compartment sink.",
+      "SortOrder": 9240,
+      "Active": true
+    },
+    {
+      "QuestionKey": "ci-sign",
+      "FacilityId": "flavors-hyattsville",
+      "Kind": "Entry",
+      "Title": "ci-sign",
+      "Question": "PART 1|Sign Here|ack|-|By completing this Kitchen Check-In, I acknowledge that I am aware and understand all requirements, rules, and regulations for accessing and working in the Flavors shared commercial kitchen.",
+      "SortOrder": 9310,
+      "Active": true
+    }
+  ]
+}

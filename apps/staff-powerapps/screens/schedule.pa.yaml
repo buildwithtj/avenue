@@ -8,7 +8,7 @@
       PaddingRight: =0
       PaddingBottom: =0
       PaddingLeft: =0
-      Fill: =RGBA(244,245,247,1)
+      Fill: =RGBA(245,246,248,1)
       LayoutAlignItems: =LayoutAlignItems.Stretch
       LayoutJustifyContent: =LayoutJustifyContent.Start
       DropShadow: =DropShadow.None
@@ -303,7 +303,7 @@
                 Control: Label
                 Properties:
                   Text: =""
-                  Size: =11
+                  Size: =10.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(31,31,31,1)
                   FontWeight: =FontWeight.Normal
@@ -313,7 +313,7 @@
                   PaddingRight: =0
                   VerticalAlign: =VerticalAlign.Middle
                   Wrap: =false
-                  Height: =21
+                  Height: =20
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -446,7 +446,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =RGBA(91,99,112,1)
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -526,7 +526,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =RGBA(91,99,112,1)
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -606,7 +606,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =RGBA(15,76,92,1)
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -686,7 +686,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =RGBA(91,99,112,1)
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -709,7 +709,7 @@
                 Control: Label
                 Properties:
                   Text: =""
-                  Size: =11
+                  Size: =10.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(31,31,31,1)
                   FontWeight: =FontWeight.Normal
@@ -719,7 +719,7 @@
                   PaddingRight: =0
                   VerticalAlign: =VerticalAlign.Middle
                   Wrap: =false
-                  Height: =21
+                  Height: =20
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -770,7 +770,7 @@
             PaddingRight: =If(App.Width < 600, 16, 24)
             PaddingBottom: =If(App.Width < 600, 16, 24)
             PaddingLeft: =If(App.Width < 600, 16, 24)
-            Fill: =RGBA(244,245,247,1)
+            Fill: =RGBA(245,246,248,1)
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutJustifyContent: =LayoutJustifyContent.Start
             DropShadow: =DropShadow.None
@@ -781,6 +781,158 @@
             LayoutMinHeight: =0
             AlignInContainer: =AlignInContainer.SetByContainer
           Children:
+            - schPh:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =If(!(App.Width < 600), LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutGap: =16
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =If(!(App.Width < 600), LayoutAlignItems.End, LayoutAlignItems.Stretch)
+                  LayoutJustifyContent: =LayoutJustifyContent.Start
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =If(!(App.Width < 600), 0 + 0 + Max(If(schPhT.Visible, schPhT.Height, 0)), 0 + 0 + Max(0, If(schPhT.Visible, schPhT.Height + 16, 0) - 16))
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - schPhT:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4
+                        PaddingTop: =0
+                        PaddingRight: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutJustifyContent: =LayoutJustifyContent.Start
+                        DropShadow: =DropShadow.None
+                        FillPortions: =If(!(App.Width < 600), 1, 0)
+                        Height: =0 + 0 + Max(0, If(schPhC.Visible, schPhC.Height + 4, 0) + If(schPhH.Visible, schPhH.Height + 4, 0) + If(schPhS.Visible, schPhS.Height + 4, 0) - 4)
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                      Children:
+                        - schPhC:
+                            Control: GroupContainer@1.3.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =4
+                              PaddingTop: =0
+                              PaddingRight: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              Fill: =RGBA(0,0,0,0)
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutJustifyContent: =LayoutJustifyContent.Start
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =0 + 0 + Max(If(schPhG.Visible, schPhG.Height, 0), If(schPhN.Visible, schPhN.Height, 0))
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                            Children:
+                              - schPhG:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="Reservations /"
+                                    Size: =9.75
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(91,99,112,1)
+                                    FontWeight: =FontWeight.Normal
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    Height: =19
+                                    FillPortions: =0
+                                    Width: =107
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                                    Visible: ="Reservations" <> "Schedule"
+                              - schPhN:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="Schedule"
+                                    Size: =9.75
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(31,31,31,1)
+                                    FontWeight: =FontWeight.Semibold
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    Height: =19
+                                    FillPortions: =0
+                                    Width: =71
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                        - schPhH:
+                            Control: Label
+                            Properties:
+                              Text: ="Schedule"
+                              Size: =18
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(15,76,92,1)
+                              FontWeight: =FontWeight.Semibold
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                        - schPhS:
+                            Control: Label
+                            Properties:
+                              Text: |-
+                                ="Approved reservations by day: one unit at a time, the next seven days, or the month calendar."
+                              Size: =10.5
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(91,99,112,1)
+                              FontWeight: =FontWeight.Normal
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+            - schPhL:
+                Control: Label
+                Properties:
+                  Text: =""
+                  Fill: =RGBA(230,235,238,1)
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  FillPortions: =0
+                  Height: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
             - schBar:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
@@ -846,14 +998,14 @@
                                   Control: Classic/DatePicker
                                   Properties:
                                     Font: =Font.'Segoe UI'
-                                    Size: =11
+                                    Size: =10.5
                                     BorderColor: =RGBA(213,220,224,1)
                                     BorderThickness: =1
                                     FocusedBorderColor: =RGBA(15,76,92,1)
                                     FocusedBorderThickness: =2
                                     Color: =RGBA(31,31,31,1)
                                     Fill: =RGBA(255,255,255,1)
-                                    IconBackground: =RGBA(244,245,247,1)
+                                    IconBackground: =RGBA(245,246,248,1)
                                     IconFill: =RGBA(15,76,92,1)
                                     PaddingLeft: =12
                                     DefaultDate: |-
@@ -862,7 +1014,7 @@
                                       =Set(varSchedDay, schDate.SelectedDate); If(Coalesce(varSchedMonth, false), ClearCollect(colMonth, With({s: With({tLocal: Coalesce(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), e: With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 42, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal)))}, Filter(AvenueBookings, FacilityId = "flavors-hyattsville", Status.Value = "Approved", StartUtc < DateAdd(e, 42, TimeUnit.Days), EndUtc > DateAdd(s, -42, TimeUnit.Days)))))
                                     FillPortions: =0
                                     Width: =200
-                                    Height: =If(App.Width < 600, 44, 40)
+                                    Height: =If(App.Width < 600, 44, 36)
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
@@ -900,21 +1052,21 @@
                                           DisabledColor: =RGBA(91,99,112,1)
                                           DisabledBorderColor: =RGBA(229,231,235,1)
                                           HoverColor: =RGBA(15,76,92,1)
-                                          RadiusTopLeft: =22
-                                          RadiusTopRight: =22
-                                          RadiusBottomLeft: =22
-                                          RadiusBottomRight: =22
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
                                           PaddingLeft: =0
                                           PaddingRight: =0
                                           Fill: =RGBA(255,255,255,1)
                                           Color: =RGBA(15,76,92,1)
-                                          HoverFill: =RGBA(244,245,247,1)
+                                          HoverFill: =RGBA(245,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
                                           FillPortions: =If(App.Width < 600, 1, 0)
                                           Width: =99
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
@@ -931,21 +1083,21 @@
                                           DisabledColor: =RGBA(91,99,112,1)
                                           DisabledBorderColor: =RGBA(229,231,235,1)
                                           HoverColor: =RGBA(15,76,92,1)
-                                          RadiusTopLeft: =22
-                                          RadiusTopRight: =22
-                                          RadiusBottomLeft: =22
-                                          RadiusBottomRight: =22
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
                                           PaddingLeft: =0
                                           PaddingRight: =0
                                           Fill: =RGBA(255,255,255,1)
                                           Color: =RGBA(15,76,92,1)
-                                          HoverFill: =RGBA(244,245,247,1)
+                                          HoverFill: =RGBA(245,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
                                           FillPortions: =If(App.Width < 600, 1, 0)
                                           Width: =82
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
@@ -962,21 +1114,21 @@
                                           DisabledColor: =RGBA(91,99,112,1)
                                           DisabledBorderColor: =RGBA(229,231,235,1)
                                           HoverColor: =RGBA(15,76,92,1)
-                                          RadiusTopLeft: =22
-                                          RadiusTopRight: =22
-                                          RadiusBottomLeft: =22
-                                          RadiusBottomRight: =22
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
                                           PaddingLeft: =0
                                           PaddingRight: =0
                                           Fill: =RGBA(255,255,255,1)
                                           Color: =RGBA(15,76,92,1)
-                                          HoverFill: =RGBA(244,245,247,1)
+                                          HoverFill: =RGBA(245,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
                                           FillPortions: =If(App.Width < 600, 1, 0)
                                           Width: =99
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
@@ -993,21 +1145,21 @@
                                           DisabledColor: =RGBA(91,99,112,1)
                                           DisabledBorderColor: =RGBA(229,231,235,1)
                                           HoverColor: =RGBA(15,76,92,1)
-                                          RadiusTopLeft: =22
-                                          RadiusTopRight: =22
-                                          RadiusBottomLeft: =22
-                                          RadiusBottomRight: =22
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
                                           PaddingLeft: =0
                                           PaddingRight: =0
                                           Fill: =RGBA(255,255,255,1)
                                           Color: =RGBA(15,76,92,1)
-                                          HoverFill: =RGBA(244,245,247,1)
+                                          HoverFill: =RGBA(245,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
                                           FillPortions: =If(App.Width < 600, 1, 0)
                                           Width: =99
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
@@ -1015,7 +1167,7 @@
                             Control: Label
                             Properties:
                               Text: =""
-                              Size: =11
+                              Size: =10.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(31,31,31,1)
                               FontWeight: =FontWeight.Normal
@@ -1025,7 +1177,7 @@
                               PaddingRight: =0
                               VerticalAlign: =VerticalAlign.Middle
                               Wrap: =false
-                              Height: =21
+                              Height: =20
                               FillPortions: =If(schBarR.Width >= 1084, 1, 0)
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
@@ -1065,21 +1217,21 @@
                                     DisabledColor: =RGBA(91,99,112,1)
                                     DisabledBorderColor: =RGBA(229,231,235,1)
                                     HoverColor: =If(Coalesce(varSchedMonth, false), RGBA(255,255,255,1), RGBA(15,76,92,1))
-                                    RadiusTopLeft: =22
-                                    RadiusTopRight: =22
-                                    RadiusBottomLeft: =22
-                                    RadiusBottomRight: =22
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
                                     PaddingLeft: =0
                                     PaddingRight: =0
                                     Fill: =If(Coalesce(varSchedMonth, false), RGBA(15,76,92,1), RGBA(255,255,255,1))
                                     Color: =If(Coalesce(varSchedMonth, false), RGBA(255,255,255,1), RGBA(15,76,92,1))
-                                    HoverFill: =If(Coalesce(varSchedMonth, false), RGBA(11,58,71,1), RGBA(244,245,247,1))
+                                    HoverFill: =If(Coalesce(varSchedMonth, false), RGBA(11,58,71,1), RGBA(245,246,248,1))
                                     PressedFill: =RGBA(11,58,71,1)
                                     BorderColor: =If(Coalesce(varSchedMonth, false), RGBA(15,76,92,1), RGBA(213,220,224,1))
                                     BorderThickness: =1
                                     FillPortions: =If(App.Width < 600, 1, 0)
                                     Width: =108
-                                    Height: =If(App.Width < 600, 44, 40)
+                                    Height: =If(App.Width < 600, 44, 36)
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
@@ -1095,21 +1247,21 @@
                                     DisabledColor: =RGBA(91,99,112,1)
                                     DisabledBorderColor: =RGBA(229,231,235,1)
                                     HoverColor: =If(!Coalesce(varScheduleWeek, false) && !Coalesce(varSchedMonth, false), RGBA(255,255,255,1), RGBA(15,76,92,1))
-                                    RadiusTopLeft: =22
-                                    RadiusTopRight: =22
-                                    RadiusBottomLeft: =22
-                                    RadiusBottomRight: =22
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
                                     PaddingLeft: =0
                                     PaddingRight: =0
                                     Fill: =If(!Coalesce(varScheduleWeek, false) && !Coalesce(varSchedMonth, false), RGBA(15,76,92,1), RGBA(255,255,255,1))
                                     Color: =If(!Coalesce(varScheduleWeek, false) && !Coalesce(varSchedMonth, false), RGBA(255,255,255,1), RGBA(15,76,92,1))
-                                    HoverFill: =If(!Coalesce(varScheduleWeek, false) && !Coalesce(varSchedMonth, false), RGBA(11,58,71,1), RGBA(244,245,247,1))
+                                    HoverFill: =If(!Coalesce(varScheduleWeek, false) && !Coalesce(varSchedMonth, false), RGBA(11,58,71,1), RGBA(245,246,248,1))
                                     PressedFill: =RGBA(11,58,71,1)
                                     BorderColor: =If(!Coalesce(varScheduleWeek, false) && !Coalesce(varSchedMonth, false), RGBA(15,76,92,1), RGBA(213,220,224,1))
                                     BorderThickness: =1
                                     FillPortions: =If(App.Width < 600, 1, 0)
                                     Width: =175
-                                    Height: =If(App.Width < 600, 44, 40)
+                                    Height: =If(App.Width < 600, 44, 36)
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
@@ -1125,21 +1277,21 @@
                                     DisabledColor: =RGBA(91,99,112,1)
                                     DisabledBorderColor: =RGBA(229,231,235,1)
                                     HoverColor: =If(Coalesce(varScheduleWeek, false) && !Coalesce(varSchedMonth, false), RGBA(255,255,255,1), RGBA(15,76,92,1))
-                                    RadiusTopLeft: =22
-                                    RadiusTopRight: =22
-                                    RadiusBottomLeft: =22
-                                    RadiusBottomRight: =22
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
                                     PaddingLeft: =0
                                     PaddingRight: =0
                                     Fill: =If(Coalesce(varScheduleWeek, false) && !Coalesce(varSchedMonth, false), RGBA(15,76,92,1), RGBA(255,255,255,1))
                                     Color: =If(Coalesce(varScheduleWeek, false) && !Coalesce(varSchedMonth, false), RGBA(255,255,255,1), RGBA(15,76,92,1))
-                                    HoverFill: =If(Coalesce(varScheduleWeek, false) && !Coalesce(varSchedMonth, false), RGBA(11,58,71,1), RGBA(244,245,247,1))
+                                    HoverFill: =If(Coalesce(varScheduleWeek, false) && !Coalesce(varSchedMonth, false), RGBA(11,58,71,1), RGBA(245,246,248,1))
                                     PressedFill: =RGBA(11,58,71,1)
                                     BorderColor: =If(Coalesce(varScheduleWeek, false) && !Coalesce(varSchedMonth, false), RGBA(15,76,92,1), RGBA(213,220,224,1))
                                     BorderThickness: =1
                                     FillPortions: =If(App.Width < 600, 1, 0)
                                     Width: =158
-                                    Height: =If(App.Width < 600, 44, 40)
+                                    Height: =If(App.Width < 600, 44, 36)
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
@@ -1229,7 +1381,7 @@
                                   Control: Label
                                   Properties:
                                     Text: ="Equipment"
-                                    Size: =12
+                                    Size: =11.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     FontWeight: =FontWeight.Semibold
@@ -1286,7 +1438,7 @@
                               BorderThickness: =0
                               TemplatePadding: =0
                               ShowScrollbar: =false
-                              TemplateFill: =If(ThisItem.IsSelected, RGBA(238,245,247,1), RGBA(0,0,0,0))
+                              TemplateFill: =If(ThisItem.IsSelected, RGBA(240,246,248,1), RGBA(0,0,0,0))
                               Height: =CountRows(Self.AllItems) * (80)
                               FillPortions: =0
                               LayoutMinWidth: =0
@@ -1314,7 +1466,7 @@
                                     Height: =48
                                     Fill: =RGBA(227,238,241,1)
                                     Color: =RGBA(15,76,92,1)
-                                    Size: =12
+                                    Size: =11.5
                                     Font: =Font.'Segoe UI'
                                     Wrap: =false
                                     Align: =Align.Center
@@ -1331,8 +1483,8 @@
                                     X: =72
                                     Y: =10
                                     Width: =Parent.TemplateWidth - 72 - 12
-                                    Height: =21
-                                    Size: =11
+                                    Height: =20
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     Wrap: =true
@@ -1350,7 +1502,7 @@
                                     Text: =Coalesce(ThisItem.Cat, "Equipment")
                                     X: =72
                                     Y: =schUnitName.Y + schUnitName.Height + 2
-                                    Width: =Parent.TemplateWidth - 72 - 12 - 132 - 8
+                                    Width: =Parent.TemplateWidth - 72 - 12 - 138 - 8
                                     Height: =18
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
@@ -1366,14 +1518,14 @@
                               - schUnitN:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: =If(ThisItem.N = 0, "Free", ThisItem.N & If(ThisItem.N = 1, " reservation", " reservations"))
+                                    Text: =If(ThisItem.N = 0, "Available", ThisItem.N & If(ThisItem.N = 1, " reservation", " reservations"))
                                     DisplayMode: =DisplayMode.Disabled
                                     Fill: =Switch(If(ThisItem.N = 0, "ok", "wait"), "ok", RGBA(225,241,227,1), "bad", RGBA(243,227,227,1), "wait", RGBA(244,235,211,1), "mute", RGBA(229,231,235,1), "gold", RGBA(201,162,77,1))
                                     DisabledFill: =Switch(If(ThisItem.N = 0, "ok", "wait"), "ok", RGBA(225,241,227,1), "bad", RGBA(243,227,227,1), "wait", RGBA(244,235,211,1), "mute", RGBA(229,231,235,1), "gold", RGBA(201,162,77,1))
                                     DisabledColor: =Switch(If(ThisItem.N = 0, "ok", "wait"), "ok", RGBA(31,107,42,1), "bad", RGBA(155,44,44,1), "wait", RGBA(107,79,16,1), "mute", RGBA(91,99,112,1), "gold", RGBA(31,31,31,1))
                                     Color: =Switch(If(ThisItem.N = 0, "ok", "wait"), "ok", RGBA(31,107,42,1), "bad", RGBA(155,44,44,1), "wait", RGBA(107,79,16,1), "mute", RGBA(91,99,112,1), "gold", RGBA(31,31,31,1))
                                     BorderThickness: =0
-                                    Size: =9
+                                    Size: =9.5
                                     FontWeight: =FontWeight.Semibold
                                     RadiusTopLeft: =12
                                     RadiusTopRight: =12
@@ -1382,9 +1534,9 @@
                                     Font: =Font.'Segoe UI'
                                     PaddingLeft: =0
                                     PaddingRight: =0
-                                    Width: =132
+                                    Width: =138
                                     Height: =24
-                                    X: =Parent.TemplateWidth - 12 - 132
+                                    X: =Parent.TemplateWidth - 12 - 138
                                     Y: =schUnitName.Y + schUnitName.Height - 1
                               - schUnitsSep:
                                   Control: Label
@@ -1439,7 +1591,7 @@
                                   Control: Label
                                   Properties:
                                     Text: =If(IsBlank(schUnits.Selected), "Select a unit", schUnits.Selected.Name)
-                                    Size: =12
+                                    Size: =11.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     FontWeight: =FontWeight.Semibold
@@ -1511,8 +1663,8 @@
                                     X: =12
                                     Y: =10
                                     Width: =Parent.TemplateWidth - 12 - 12 - 124 - 8
-                                    Height: =21
-                                    Size: =11
+                                    Height: =20
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     Wrap: =false
@@ -1533,7 +1685,7 @@
                                     DisabledColor: =Switch(Switch(ThisItem.Status.Value, "Pending", "wait", "Approved", "ok", "Declined", "bad", "mute"), "ok", RGBA(31,107,42,1), "bad", RGBA(155,44,44,1), "wait", RGBA(107,79,16,1), "mute", RGBA(91,99,112,1), "gold", RGBA(31,31,31,1))
                                     Color: =Switch(Switch(ThisItem.Status.Value, "Pending", "wait", "Approved", "ok", "Declined", "bad", "mute"), "ok", RGBA(31,107,42,1), "bad", RGBA(155,44,44,1), "wait", RGBA(107,79,16,1), "mute", RGBA(91,99,112,1), "gold", RGBA(31,31,31,1))
                                     BorderThickness: =0
-                                    Size: =9
+                                    Size: =9.5
                                     FontWeight: =FontWeight.Semibold
                                     RadiusTopLeft: =12
                                     RadiusTopRight: =12
@@ -1542,7 +1694,7 @@
                                     Font: =Font.'Segoe UI'
                                     PaddingLeft: =0
                                     PaddingRight: =0
-                                    Width: =89
+                                    Width: =93
                                     Height: =24
                                     X: =Parent.TemplateWidth - 12 - 124
                                     Y: =10
@@ -1554,8 +1706,8 @@
                                     X: =12
                                     Y: =34
                                     Width: =Parent.TemplateWidth - 12 - 12
-                                    Height: =21
-                                    Size: =11
+                                    Height: =20
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     Wrap: =false
@@ -1758,7 +1910,7 @@
                             Control: Label
                             Properties:
                               Text: ="The Week at a Glance"
-                              Size: =12
+                              Size: =11.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(31,31,31,1)
                               FontWeight: =FontWeight.Semibold
@@ -1878,10 +2030,10 @@
                                           DisabledColor: =RGBA(91,99,112,1)
                                           DisabledBorderColor: =RGBA(229,231,235,1)
                                           HoverColor: =RGBA(255,255,255,1)
-                                          RadiusTopLeft: =22
-                                          RadiusTopRight: =22
-                                          RadiusBottomLeft: =22
-                                          RadiusBottomRight: =22
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
                                           PaddingLeft: =0
                                           PaddingRight: =0
                                           Fill: =RGBA(15,76,92,1)
@@ -1891,7 +2043,7 @@
                                           BorderThickness: =0
                                           FillPortions: =0
                                           Width: =124
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
@@ -2014,10 +2166,10 @@
                                           DisabledColor: =RGBA(91,99,112,1)
                                           DisabledBorderColor: =RGBA(229,231,235,1)
                                           HoverColor: =RGBA(255,255,255,1)
-                                          RadiusTopLeft: =22
-                                          RadiusTopRight: =22
-                                          RadiusBottomLeft: =22
-                                          RadiusBottomRight: =22
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
                                           PaddingLeft: =0
                                           PaddingRight: =0
                                           Fill: =RGBA(15,76,92,1)
@@ -2027,7 +2179,7 @@
                                           BorderThickness: =0
                                           FillPortions: =0
                                           Width: =124
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
@@ -2150,10 +2302,10 @@
                                           DisabledColor: =RGBA(91,99,112,1)
                                           DisabledBorderColor: =RGBA(229,231,235,1)
                                           HoverColor: =RGBA(255,255,255,1)
-                                          RadiusTopLeft: =22
-                                          RadiusTopRight: =22
-                                          RadiusBottomLeft: =22
-                                          RadiusBottomRight: =22
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
                                           PaddingLeft: =0
                                           PaddingRight: =0
                                           Fill: =RGBA(15,76,92,1)
@@ -2163,7 +2315,7 @@
                                           BorderThickness: =0
                                           FillPortions: =0
                                           Width: =124
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
@@ -2286,10 +2438,10 @@
                                           DisabledColor: =RGBA(91,99,112,1)
                                           DisabledBorderColor: =RGBA(229,231,235,1)
                                           HoverColor: =RGBA(255,255,255,1)
-                                          RadiusTopLeft: =22
-                                          RadiusTopRight: =22
-                                          RadiusBottomLeft: =22
-                                          RadiusBottomRight: =22
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
                                           PaddingLeft: =0
                                           PaddingRight: =0
                                           Fill: =RGBA(15,76,92,1)
@@ -2299,7 +2451,7 @@
                                           BorderThickness: =0
                                           FillPortions: =0
                                           Width: =124
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
@@ -2422,10 +2574,10 @@
                                           DisabledColor: =RGBA(91,99,112,1)
                                           DisabledBorderColor: =RGBA(229,231,235,1)
                                           HoverColor: =RGBA(255,255,255,1)
-                                          RadiusTopLeft: =22
-                                          RadiusTopRight: =22
-                                          RadiusBottomLeft: =22
-                                          RadiusBottomRight: =22
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
                                           PaddingLeft: =0
                                           PaddingRight: =0
                                           Fill: =RGBA(15,76,92,1)
@@ -2435,7 +2587,7 @@
                                           BorderThickness: =0
                                           FillPortions: =0
                                           Width: =124
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
@@ -2558,10 +2710,10 @@
                                           DisabledColor: =RGBA(91,99,112,1)
                                           DisabledBorderColor: =RGBA(229,231,235,1)
                                           HoverColor: =RGBA(255,255,255,1)
-                                          RadiusTopLeft: =22
-                                          RadiusTopRight: =22
-                                          RadiusBottomLeft: =22
-                                          RadiusBottomRight: =22
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
                                           PaddingLeft: =0
                                           PaddingRight: =0
                                           Fill: =RGBA(15,76,92,1)
@@ -2571,7 +2723,7 @@
                                           BorderThickness: =0
                                           FillPortions: =0
                                           Width: =124
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
@@ -2694,10 +2846,10 @@
                                           DisabledColor: =RGBA(91,99,112,1)
                                           DisabledBorderColor: =RGBA(229,231,235,1)
                                           HoverColor: =RGBA(255,255,255,1)
-                                          RadiusTopLeft: =22
-                                          RadiusTopRight: =22
-                                          RadiusBottomLeft: =22
-                                          RadiusBottomRight: =22
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
                                           PaddingLeft: =0
                                           PaddingRight: =0
                                           Fill: =RGBA(15,76,92,1)
@@ -2707,7 +2859,7 @@
                                           BorderThickness: =0
                                           FillPortions: =0
                                           Width: =124
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
@@ -2900,7 +3052,7 @@
                                   Control: Label
                                   Properties:
                                     Text: ="Shared Calendar"
-                                    Size: =12
+                                    Size: =11.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     FontWeight: =FontWeight.Semibold
@@ -3170,7 +3322,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 0, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 0, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 0, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 0, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 0, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -3204,7 +3356,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 1, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 1, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 1, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 1, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -3238,7 +3390,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 2, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 2, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 2, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 2, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 2, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -3272,7 +3424,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 3, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 3, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 3, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 3, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 3, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -3306,7 +3458,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 4, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 4, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 4, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 4, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 4, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -3340,7 +3492,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 5, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 5, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 5, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 5, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 5, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -3374,7 +3526,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 6, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 6, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 6, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 6, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 6, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -3428,7 +3580,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 7, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 7, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 7, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 7, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 7, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -3462,7 +3614,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 8, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 8, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 8, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 8, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 8, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -3496,7 +3648,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 9, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 9, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 9, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 9, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 9, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -3530,7 +3682,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 10, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 10, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 10, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 10, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 10, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -3564,7 +3716,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 11, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 11, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 11, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 11, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 11, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -3598,7 +3750,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 12, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 12, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 12, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 12, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 12, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -3632,7 +3784,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 13, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 13, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 13, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 13, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 13, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -3686,7 +3838,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 14, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 14, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 14, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 14, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 14, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -3720,7 +3872,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 15, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 15, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 15, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 15, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 15, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -3754,7 +3906,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 16, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 16, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 16, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 16, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 16, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -3788,7 +3940,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 17, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 17, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 17, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 17, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 17, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -3822,7 +3974,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 18, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 18, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 18, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 18, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 18, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -3856,7 +4008,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 19, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 19, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 19, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 19, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 19, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -3890,7 +4042,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 20, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 20, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 20, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 20, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 20, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -3944,7 +4096,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 21, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 21, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 21, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 21, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 21, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -3978,7 +4130,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 22, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 22, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 22, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 22, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 22, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -4012,7 +4164,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 23, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 23, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 23, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 23, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 23, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -4046,7 +4198,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 24, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 24, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 24, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 24, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 24, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -4080,7 +4232,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 25, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 25, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 25, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 25, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 25, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -4114,7 +4266,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 26, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 26, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 26, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 26, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 26, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -4148,7 +4300,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 27, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 27, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 27, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 27, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 27, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -4202,7 +4354,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 28, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 28, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 28, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 28, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 28, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -4236,7 +4388,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 29, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 29, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 29, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 29, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 29, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -4270,7 +4422,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 30, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 30, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 30, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 30, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 30, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -4304,7 +4456,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 31, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 31, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 31, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 31, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 31, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -4338,7 +4490,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 32, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 32, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 32, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 32, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 32, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -4372,7 +4524,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 33, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 33, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 33, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 33, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 33, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -4406,7 +4558,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 34, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 34, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 34, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 34, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 34, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -4460,7 +4612,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 35, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 35, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 35, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 35, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 35, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -4494,7 +4646,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 36, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 36, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 36, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 36, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 36, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -4528,7 +4680,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 37, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 37, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 37, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 37, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 37, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -4562,7 +4714,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 38, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 38, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 38, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 38, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 38, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -4596,7 +4748,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 39, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 39, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 39, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 39, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 39, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -4630,7 +4782,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 40, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 40, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 40, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 40, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 40, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -4664,7 +4816,7 @@
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 41, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(15,76,92,1), If(CountRows(Filter(colMonth, StartUtc < With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 41, TimeUnit.Days), 1, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), EndUtc > With({tLocal: Coalesce(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 41, TimeUnit.Days), Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))))) > 0, RGBA(225,241,227,1), RGBA(255,255,255,1)))
                                           Color: |-
                                             =If(Text(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 41, TimeUnit.Days), "yyyymmdd") = Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "yyyymmdd"), RGBA(255,255,255,1), If(Month(DateAdd(DateAdd(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days), -(Weekday(DateAdd(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), 1 - Day(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), TimeUnit.Days)) - 1), TimeUnit.Days), 41, TimeUnit.Days)) <> Month(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal))), RGBA(91,99,112,1), RGBA(31,31,31,1)))
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -4720,7 +4872,7 @@
                                   Properties:
                                     Text: |-
                                       =Text(Coalesce(varSchedDay, With({tLocal: Today()}, tLocal)), "dddd d mmmm")
-                                    Size: =12
+                                    Size: =11.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     FontWeight: =FontWeight.Semibold
@@ -4772,8 +4924,8 @@
                                     X: =12
                                     Y: =10
                                     Width: =Parent.TemplateWidth - 12 - 12
-                                    Height: =21
-                                    Size: =11
+                                    Height: =20
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     Wrap: =false
@@ -4792,8 +4944,8 @@
                                     X: =12
                                     Y: =34
                                     Width: =Parent.TemplateWidth - 12 - 12
-                                    Height: =21
-                                    Size: =11
+                                    Height: =20
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     Wrap: =false
@@ -4876,7 +5028,7 @@
                               - schMonthEmpty:
                                   Control: Label
                                   Properties:
-                                    Text: =If(CountRows(schMonthDay.AllItems) = 0, "No approved reservations this day. The kitchen is free.", "")
+                                    Text: =If(CountRows(schMonthDay.AllItems) = 0, "No approved reservations this day. The kitchen is available.", "")
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)

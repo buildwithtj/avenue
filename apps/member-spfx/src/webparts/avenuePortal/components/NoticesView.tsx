@@ -9,6 +9,8 @@ import { Skeleton } from './Loaders';
 import { Sheet } from './Sheet';
 import { rise, useReducedMotion } from './motion';
 import r from './Ref.module.scss';
+import { ReservationAlerts } from './ReservationAlerts';
+import type { AlertAction, IReservationAlert } from '../../../avenue/reservationAlerts';
 import { EmptyState, ModuleCard, PageHead, Tabs } from './RefUi';
 
 export interface INoticesViewProps {
@@ -17,6 +19,9 @@ export interface INoticesViewProps {
   /** Notices already loaded by the shell (avoids a second read). */
   notices?: INotice[];
   onRead?: () => void;
+  /** P2-172: the reservation alerts that apply now (own reservations), shown above the notices. */
+  reservationAlerts?: IReservationAlert[];
+  onAlertAction?: (alert: IReservationAlert, action: AlertAction) => void;
 }
 
 type Filter = NoticeCategory | 'All' | 'Unread';
@@ -50,10 +55,15 @@ export default function NoticesView(props: INoticesViewProps): React.ReactElemen
   const unread = (n: INotice): boolean => read.indexOf(n.id) < 0;
   const unreadCount: number = all.filter(unread).length;
   const totalUnread: INotice[] = notices.data.filter(unread);
-  const list: INotice[] = filter === 'All' ? all : filter === 'Unread' ? all.filter(unread) : all.filter(n => n.category === filter);
+  const countOf = (c: Filter): number => (c === 'All' ? all.length : c === 'Unread' ? unreadCount : all.filter(n => n.category === c).length);
+  // 9 Dec 2026: only chips that would show something. Categories only when two or more have notices; Unread only when it is not
+  // the whole list (it stays while chosen, so "You are all caught up" shows). A chip that disappears clears its filter.
+  const cats: Filter[] = NOTICE_CATEGORIES.filter(c => countOf(c) > 0);
+  const chips: Filter[] = ((unreadCount > 0 && unreadCount < all.length) || filter === 'Unread' ? ['Unread'] as Filter[] : []).concat(cats.length > 1 ? cats : []);
+  const on: Filter = chips.indexOf(filter) >= 0 ? filter : 'All';
+  const list: INotice[] = on === 'All' ? all : on === 'Unread' ? all.filter(unread) : all.filter(n => n.category === on);
   const mark = (ids: number[]): void => { markRead(ids); if (props.onRead) { props.onRead(); } };
   const open = (n: INotice): void => { setOpenId(n.id); if (unread(n)) { mark([n.id]); } };
-  const countOf = (c: Filter): number => (c === 'All' ? all.length : c === 'Unread' ? unreadCount : all.filter(n => n.category === c).length);
   const groups: { g: NoticeGroup; items: INotice[] }[] = NOTICE_GROUPS
     .map(g => ({ g, items: list.filter(n => noticeGroup(n, nowMs, displayTimeZone(facility)) === g) }))
     .filter(x => x.items.length > 0);
@@ -66,28 +76,30 @@ export default function NoticesView(props: INoticesViewProps): React.ReactElemen
         eyebrow={props.facility.title}
         title="Notices"
         lede="News and schedule changes."
-        action={totalUnread.length > 0 ? <button type="button" className={r['secondary-button']} onClick={() => mark(totalUnread.map(n => n.id))}>Mark all as read ({totalUnread.length})</button> : undefined}
+        action={totalUnread.length > 0 ? <button type="button" className={r['secondary-button']} onClick={() => mark(totalUnread.map(n => n.id))}>Mark All as Read ({totalUnread.length})</button> : undefined}
       />
+      {props.reservationAlerts && props.onAlertAction && <ReservationAlerts alerts={props.reservationAlerts} onAction={props.onAlertAction} />}
       <ModuleCard title="All Notices" count={`${all.length} ${shown === 'Recent' ? 'in the last 7 days' : 'total'}`}>
         <Tabs<'Recent' | 'All'> label="Show notices" value={shown} items={[{ key: 'Recent', label: 'Recent' }, { key: 'All', label: 'All' }]} onChange={setTab} />
-        <div className={s.ntFilters} role="group" aria-label="Filter notices">
-          {/* The Recent/All toggle is the only "All"; a chip filters, and tapping it again clears the filter. */}
-          {(['Unread'] as Filter[]).concat(NOTICE_CATEGORIES).map(c => (
-            <button key={c} type="button" className={filter === c ? s.ntFilterOn : ''} aria-pressed={filter === c} onClick={() => setFilter(filter === c ? 'All' : c)}>
-              {c}<b>{countOf(c)}</b>
-            </button>
-          ))}
-        </div>
+        {chips.length > 0 && (
+          <div className={s.ntFilters} role="group" aria-label="Filter notices">
+            {/* The Recent/All toggle is the only "All"; a chip filters, and tapping it again clears the filter. */}
+            {chips.map(c => (
+              <button key={c} type="button" className={on === c ? s.ntFilterOn : ''} aria-pressed={on === c} onClick={() => setFilter(on === c ? 'All' : c)}>
+                {c}<b>{countOf(c)}</b>
+              </button>
+            ))}
+          </div>
+        )}
         {groups.length === 0 ? (
-          <EmptyState icon="bell" title={filter === 'All' ? (shown === 'Recent' ? 'No notices in the last 7 days.' : 'No notices right now.') : filter === 'Unread' ? 'You are all caught up.' : `No ${filter.toLowerCase()} notices.`} sub={shown === 'Recent' ? 'Older notices are under All.' : 'Flavors posts news and schedule changes here.'} />
+          <EmptyState icon="bell" title={on === 'All' ? (shown === 'Recent' ? 'No notices in the last 7 days.' : 'No notices right now.') : on === 'Unread' ? 'You are all caught up.' : `No ${on.toLowerCase()} notices.`} sub={shown === 'Recent' ? 'Older notices are under All.' : 'Flavors posts news and schedule changes here.'} />
         ) : groups.map(({ g, items }) => (
           <div key={`${shown}-${g}`} className={`${s.ntGroup} ${s.pane}`} data-dir={shown === 'All' ? 'fwd' : 'back'}>
             <h3 className={r['module-sub']}>{g}</h3>
             <ul className={`${s.ntRows} ${r['module-booking-list']}`}>
               {items.map(n => (
-                <li key={n.id} data-notice={n.id} {...rise(index++, reduced, `${unread(n) ? s.ntUnread : s.ntRead} ${n.category === 'Urgent' ? s.ntRowUrgent : ''}`)}>
+                <li key={n.id} data-notice={n.id} {...rise(index++, reduced, `${unread(n) ? '' : s.ntRead} ${n.category === 'Urgent' ? s.ntRowUrgent : ''}`)}>
                   <button type="button" className={`${r['module-row']} ${r['module-row-btn']}`} onClick={() => open(n)} aria-haspopup="dialog">
-                    <span className={`${r['tenant-avatar']} ${n.category === 'Urgent' ? r.gold : r.teal}`} aria-hidden="true">{n.category.charAt(0)}</span>
                     <span className={r['module-row-copy']}>
                       <strong>{unread(n) && <span className={s.ntDot} data-testid="unread-dot" role="img" aria-label="Unread" />}{n.title}</strong>
                       <span>{preview(n.body)}</span>
