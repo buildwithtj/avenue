@@ -343,7 +343,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   React.useEffect(() => {
     if (cal.ready && mineReady && startMin === undefined && firstA !== undefined && firstB !== undefined) { setStartMin(firstA); setEndMin(Math.min(firstB, firstA + defLen)); }
   }, [cal.ready, mineReady, startMin, firstA, firstB, defLen]);
-  // Requested Time bar (developer, 15 Dec 2026, replaces the clock dial): the Start and End buttons open it; the same rules feed it.
+  // Requested Time bar (developer, 15 Dec 2026, replaces the clock dial): shown in the page, no Start/End buttons or sheet; the same rules feed it.
   const win = startMin !== undefined ? windows.filter(w => startMin >= w.a && startMin < w.b)[0] : undefined;
   const pickStart = (a: number): void => {
     buzz('tap');
@@ -353,7 +353,6 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
     setEndMin(keep !== undefined ? keep : Math.min(w ? w.b : timeline.totalMinutes, a + defLen));
   };
   const pickEnd = (m: number): void => { buzz('tap'); setEndMin(m); };
-  const [clock, setClock] = React.useState<'start' | 'end' | undefined>(undefined);
   /** Ends allowed for a start: inside its free window, between the shortest and longest reservation, on the step. */
   const endsFor = (a: number): number[] => { const w = windows.filter(k => a >= k.a && a < k.b)[0]; return w ? Array.from({ length: Math.max(0, Math.floor((Math.min(a + bounds.max, w.b) - (a + bounds.min)) / bounds.step) + 1) }, (_, i) => a + bounds.min + i * bounds.step) : []; };
   const endOpts: number[] = startMin !== undefined && win ? endsFor(startMin) : [];
@@ -371,7 +370,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
     </div>
   );
   const focusTime = (): void => {
-    const el: HTMLElement | null = timeRef.current ? timeRef.current.querySelector('button') : null;
+    const el: HTMLElement | null = timeRef.current ? timeRef.current.querySelector('[role="slider"]') : null;
     if (el) { if (el.scrollIntoView) { el.scrollIntoView({ block: 'center' }); } el.focus(); }
   };
   // Equipment someone already has at the picked time: say so before sending and offer the client's three choices (3 Dec 2026).
@@ -531,22 +530,10 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
               {!cal.ready ? <Skeleton label="Checking what is reserved" height={120} />
                 : windows.length === 0 ? <p className={s.bfEmpty}>Nothing is available on this day for a {rt.title}. Try another day.</p> : (
                   <>
-                    <div className={s.bkTimes}>
-                      <button type="button" className={s.bkField} aria-haspopup="dialog" onClick={() => setClock('start')}>
-                        <span>Start</span>
-                        <b>{startMin === undefined ? 'Choose' : at12(startMin)}<RefIcon name="clock-3" size={18} /></b>
-                      </button>
-                      <button type="button" className={s.bkField} aria-haspopup="dialog" disabled={startMin === undefined || !win} onClick={() => setClock('end')}>
-                        <span>End</span>
-                        <b>{endMin === undefined ? 'Choose' : at12(endMin)}<RefIcon name="clock-3" size={18} /></b>
-                      </button>
-                    </div>
-                    {clock && startMin !== undefined && endMin !== undefined && (
-                      <Sheet title="Requested Time" peek onClose={() => setClock(undefined)}>
-                        <TimeRangeBar min={Math.floor(windows[0].a / 60) * 60} max={Math.min(timeline.totalMinutes, Math.ceil(windows[windows.length - 1].b / 60) * 60)} start={startMin} end={endMin} step={bounds.step}
-                          startOpts={startOpts} endOpts={endOpts} free={windows} format={at12} focus={clock}
-                          onStart={a => { buzz('tap'); setStartMin(a); }} onEnd={pickEnd} onJump={jumpTo} />
-                      </Sheet>
+                    {startMin !== undefined && endMin !== undefined && (
+                      <TimeRangeBar min={Math.floor(windows[0].a / 60) * 60} max={Math.min(timeline.totalMinutes, Math.ceil(windows[windows.length - 1].b / 60) * 60)} start={startMin} end={endMin} step={bounds.step}
+                        startOpts={startOpts} endOpts={endOpts} free={windows} format={at12}
+                        onStart={a => { buzz('tap'); setStartMin(a); }} onEnd={pickEnd} onJump={jumpTo} />
                     )}
                     <p className={s.bkSum} aria-live="polite">{timed && startMin !== undefined && endMin !== undefined ? <>{`${dur(endMin - startMin)}, ${at12(startMin)}${RANGE_DASH}${at12(endMin)} `}<span data-testid="zone-line">{`(your time, ${zoneOffsetLabel(tz, startUtc || timeline.dayStartUtc)})`}</span></> : `Available ${day === today ? 'today' : `on ${fmt(day, { weekday: 'short', month: 'short', day: 'numeric' })}`}: ${windows.slice(0, 3).map(k => `${at12(k.a)}${RANGE_DASH}${at12(k.b)}`).join(', ')}${windows.length > 3 ? ` +${windows.length - 3} more` : ''}`}</p>
                     {startUtc && endUtc && !sameClock(tz, facility.timeZone, [startUtc, endUtc]) && <p className={s.bkZone} data-testid="kitchen-time">{`Kitchen time ${timeRange(startUtc, endUtc, facility.timeZone)} ${zoneAbbr(facility.timeZone, endUtc)}`}</p>}

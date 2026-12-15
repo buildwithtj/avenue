@@ -92,7 +92,7 @@ describe('BookFlow (Part 2, 5 Dec 2026)', () => {
     await click(host.querySelector('button[data-unit="s1"]') as Element);
     await pickHours();
     await click(btn(/^Pick Another Time$/, host.querySelector('[data-testid="clash"]') as HTMLElement));
-    expect((document.activeElement as HTMLElement).textContent).toMatch(/^Start/);
+    expect((document.activeElement as HTMLElement).getAttribute('aria-label')).toBe('Start time');
     await click(btn(/^Pick Other Equipment$/, host.querySelector('[data-testid="clash"]') as HTMLElement));
     expect(cart().querySelector('ul')!.textContent).not.toContain('Stove 1');
     expect(host.querySelector('[data-testid="clash"]')).toBeNull();
@@ -146,27 +146,22 @@ describe('BookFlow (Part 2, 5 Dec 2026)', () => {
     expect(host.querySelector('[data-testid="book-hold"]')).toBeNull();
   });
 
-  it('Requested Time: Start and End buttons open the time bar (developer, 15 Dec 2026); the total reads under them', async () => {
+  it('Requested Time: the time bar sits in the page (developer, 15 Dec 2026), no Start/End buttons or sheet; handles move independently', async () => {
     await draw(<BookFlow source={source()} facility={facility()} resources={resources} tables={[]} onSent={() => undefined} userEmail="m@x" />);
     await pickHours();
     expect(host.querySelector('.bkHours h2')!.textContent).toBe('Requested Time');
-    expect(host.querySelector('[role="slider"]')).toBeNull();
-    const fields = Array.from(host.querySelectorAll('button[aria-haspopup="dialog"]')).map(b => (b.textContent || ''));
-    expect(fields).toEqual(['Start12:00 AM', 'End2:00 AM']);
-    expect(host.querySelector('.bkSum')!.textContent).toMatch(/^2 h, 12:00 AM – 2:00 AM \(your time, GMT[-+][\d:]+\)$/);
-    await click(host.querySelectorAll('button[aria-haspopup="dialog"]')[1]);
-    const dlg = document.body.querySelector('[role="dialog"]') as HTMLElement;
-    expect(dlg.getAttribute('aria-label')).toBe('Requested Time');
-    const [st, en] = Array.from(dlg.querySelectorAll('[role="slider"]')) as HTMLElement[];
+    expect(host.querySelector('button[aria-haspopup="dialog"]')).toBeNull();
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    const [st, en] = Array.from(host.querySelectorAll('.bkHours [role="slider"]')) as HTMLElement[];
     expect([st.getAttribute('aria-label'), st.getAttribute('aria-valuetext'), en.getAttribute('aria-label'), en.getAttribute('aria-valuetext')]).toEqual(['Start time', '12:00 AM', 'End time', '2:00 AM']);
-    expect(dlg.querySelector('[data-testid="trb-total"]')!.textContent).toBe('Total: 2 h');
-    // Independent handles: moving the end leaves the start where it is, and the Start / End buttons follow.
+    expect(host.querySelector('[data-testid="trb-total"]')!.textContent).toBe('Total: 2 h');
+    expect(host.querySelector('.bkSum')!.textContent).toMatch(/^2 h, 12:00 AM – 2:00 AM \(your time, GMT[-+][\d:]+\)$/);
     await act(async () => { en.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); }); await flush();
-    const fields2 = Array.from(host.querySelectorAll('button[aria-haspopup="dialog"]')).map(b => (b.textContent || ''));
-    expect(fields2).toEqual(['Start12:00 AM', 'End2:30 AM']);
-    const st2 = document.body.querySelector('[role="dialog"] [data-handle="start"]') as HTMLElement;
+    const [st2, en2] = Array.from(host.querySelectorAll('.bkHours [role="slider"]')) as HTMLElement[];
+    expect([st2.getAttribute('aria-valuetext'), en2.getAttribute('aria-valuetext')]).toEqual(['12:00 AM', '2:30 AM']);
     await act(async () => { st2.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); }); await flush();
-    expect(Array.from(host.querySelectorAll('button[aria-haspopup="dialog"]')).map(b => (b.textContent || ''))).toEqual(['Start12:30 AM', 'End2:30 AM']);
+    const [st3, en3] = Array.from(host.querySelectorAll('.bkHours [role="slider"]')) as HTMLElement[];
+    expect([st3.getAttribute('aria-valuetext'), en3.getAttribute('aria-valuetext')]).toEqual(['12:30 AM', '2:30 AM']);
   });
 
   it('Date: the month with previous / next month arrows; the calendar field runs to 12/31/2027', async () => {
@@ -540,7 +535,7 @@ describe('Make a Reservation, simplified (8 Dec 2026)', () => {
   });
   it('20: picking another day pre-selects the first free start and a two-hour end', async () => {
     await mount();
-    const fields = (): string[] => Array.from(host.querySelectorAll('button[aria-haspopup="dialog"]')).map(b => b.textContent || '');
+    const fields = (): string[] => Array.from(host.querySelectorAll('.bkHours [role="slider"]')).map(b => (b.getAttribute('aria-label') === 'Start time' ? 'Start' : 'End') + (b.getAttribute('aria-valuetext') || ''));
     expect(fields()).toEqual(['Start12:00 AM', 'End2:00 AM']);
     await click(host.querySelectorAll('[aria-label="Pick a day"] [role="option"]:not([aria-disabled])')[3]);
     expect(fields()).toEqual(['Start12:00 AM', 'End2:00 AM']);
@@ -552,7 +547,7 @@ describe('One member, one reservation at a time ([PROPOSED], developer 8 Dec 202
   const tomorrow = (): string => addDays(localDay(new Date(), tz), 1);
   const mineAt = (from: string, to: string, status?: string): Record<string, unknown> => ({ requestId: 'r-own', space: 'Kitchen', equipmentIds: ['s1'], reservationType: 'Cook Station',
     startUtc: zonedToUtc(tomorrow(), from, tz), endUtc: zonedToUtc(tomorrow(), to, tz), cancelSent: false, cancelRequested: false, status });
-  const fields = (): string[] => Array.from(host.querySelectorAll('button[aria-haspopup="dialog"]')).map(b => b.textContent || '');
+  const fields = (): string[] => Array.from(host.querySelectorAll('.bkHours [role="slider"]')).map(b => (b.getAttribute('aria-label') === 'Start time' ? 'Start' : 'End') + (b.getAttribute('aria-valuetext') || ''));
   it('a time that overlaps the member\'s own Pending reservation is not offered', async () => {
     const src = { ...(source() as unknown as Record<string, unknown>), listMyRequests: async () => [mineAt('00:00', '03:00', 'Pending')] } as never;
     await draw(<BookFlow source={src} facility={facility()} resources={resources} tables={[]} onSent={() => undefined} userEmail="m@x" />);
@@ -583,7 +578,7 @@ describe('Make a Reservation fixes (9 Dec 2026)', () => {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const tomorrow = (): string => addDays(localDay(new Date(), tz), 1);
   const at = (from: string, to: string): { startUtc: string; endUtc: string } => ({ startUtc: zonedToUtc(tomorrow(), from, tz), endUtc: zonedToUtc(tomorrow(), to, tz) });
-  const fields = (): string[] => Array.from(host.querySelectorAll('button[aria-haspopup="dialog"]')).map(b => b.textContent || '');
+  const fields = (): string[] => Array.from(host.querySelectorAll('.bkHours [role="slider"]')).map(b => (b.getAttribute('aria-label') === 'Start time' ? 'Start' : 'End') + (b.getAttribute('aria-valuetext') || ''));
   const own = (from: string, to: string, status?: string): Record<string, unknown> => ({ requestId: 'r-own', space: 'Kitchen', equipmentIds: ['s1'], reservationType: 'Cook Station', ...at(from, to), status });
 
   it('1: after a send, New Reservation reads the member\'s requests again and does not offer the same time', async () => {

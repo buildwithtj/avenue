@@ -32,15 +32,13 @@ describe('locked pickers', () => {
     await act(async () => { root.render(<DateArc days={DAYS} value="2026-12-08" today="2026-12-08" label="Pick a day" onChange={() => undefined} renderDay={d => <b>{d.slice(8)}</b>} />); });
     expect(norm(host.innerHTML)).toBe(DATE_ARC_HTML);
   });
-  it('Make a Reservation uses DateArc on a phone and the Requested Time bar from the Start and End buttons', async () => {
+  it('Make a Reservation uses DateArc on a phone and the Requested Time bar in the page', async () => {
     const src = { listCalendar: async () => [], getMyMembership: async () => ({ monthlyHours: 10 }), listMyRequests: async () => [] } as never;
     const fac = { facilityId: 'f', title: 'Flavors', timeZone: 'America/New_York', minBookingMinutes: 60, bookingStepMinutes: 30, minPrepTables: 1 } as never;
     await act(async () => { root.render(<SizeContext.Provider value="phone"><BookFlow source={src} facility={fac} resources={RES} preselectDay={addDays(localDay(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone), 1)} tables={[]} onSent={() => undefined} userEmail="m@x" /></SizeContext.Provider>); }); await flush();
     expect(host.querySelector('[data-arc]')).not.toBeNull();
-    const start = host.querySelectorAll('button[aria-haspopup="dialog"]')[0] as HTMLElement;
-    expect(start).toBeDefined();
-    await act(async () => { start.click(); }); await flush();
-    expect(document.body.querySelectorAll('[role="dialog"] [role="slider"]').length).toBe(2);
+    expect(host.querySelectorAll('[role="slider"]').length).toBe(2);
+    expect(host.querySelector('button[aria-haspopup="dialog"]')).toBeNull();
     expect(document.body.querySelector('.ckDial')).toBeNull();
   });
   it('BookFlow imports DateArc and the Requested Time bar, no longer the clock dial or the range slider', () => {
