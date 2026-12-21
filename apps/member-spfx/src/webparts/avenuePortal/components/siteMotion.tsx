@@ -141,13 +141,16 @@ const fmt = (f: { n: number; dec: number; comma: boolean }, v: number): string =
 
 /**
  * A key figure that counts up to its value when it comes into view (tabular numerals come from the figure's own style). While it
- * counts, screen readers get only the final text; when it ends the text is exactly `text`. Plain text when the reveal cannot run.
+ * counts, screen readers get only the final text; when it ends the text is exactly `text`. Plain text when the reveal cannot run,
+ * for money, and until the count starts.
  */
 export function Count(props: { text: string }): React.ReactElement {
   const reduced: boolean = useReducedMotion();
   const f = parseFigure(props.text);
-  const on: boolean = revealOn(reduced) && !!f && f.n !== 0;
-  const [v, setV] = React.useState<number | undefined>(on ? 0 : undefined);
+  // 20 Dec 2026 (portal test: the plan counted up from $0.00): money never counts, and a figure shows its real value until its count
+  // starts, so no wrong figure is ever on screen before the data or the reveal.
+  const on: boolean = revealOn(reduced) && !!f && f.n !== 0 && f.pre.indexOf('$') < 0;
+  const [v, setV] = React.useState<number | undefined>(undefined);
   const el: React.RefObject<HTMLSpanElement> = React.useRef<HTMLSpanElement>(null);
   React.useEffect(() => {
     if (!on || !f || !el.current) { setV(undefined); return undefined; }

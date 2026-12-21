@@ -7,7 +7,7 @@ import {
 } from '../../../avenue/availability';
 import { hoursUsed, monthPhrase } from '../../../avenue/booking';
 import {
-  type IAddOnLine, type IAddOnPick, type IAllowance, type ReservationKind, type StorageAnswer, LAST_RESERVABLE_DAY, RESERVATION_TYPES, STORAGE_ANSWERS, STORAGE_QUESTION,
+  type IAddOnLine, type IAddOnPick, type IAllowance, type ReservationKind, type StorageAnswer, LAST_DAY_TEXT, LAST_RESERVABLE_DAY, RESERVATION_TYPES, STORAGE_ANSWERS, STORAGE_QUESTION,
   NO_ANSWER_YET, addOnLines, addOnStorageInput, kitchenChargeUsd, addOnsMessage, additionalHoursText, allowanceBarText, assistanceMessage, equipmentClash, hasAddOns, ownOverlap, ownOverlapText, memberAllowance, monthStart,
   reservableDay, reservationAddsText, reservationType, selectionToRequest, sentOutcome, wantsStorage
 } from '../../../avenue/bookingFlow';
@@ -76,7 +76,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   const prep: IResource[] = prepTables(resources);
   const maxPrep: number = Math.max(prep.length, minPrep);
   const totalSeats: number | undefined = tables.length > 0 ? tables.reduce((a, t) => a + t.seats, 0) : undefined;
-  const catalog: { equipmentIds: string[]; totalSeats?: number } = { equipmentIds: resources.map(r => r.resourceId), totalSeats };
+  const catalog: { equipmentIds: string[]; totalSeats?: number; timeZone: string } = { equipmentIds: resources.map(r => r.resourceId), totalSeats, timeZone: tz };
   const today: string = localDay(new Date(), tz);
 
   const pre: boolean = !!props.preselectUnit && cooking.some(u => u.resourceId === props.preselectUnit);
@@ -215,7 +215,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   const rows: { id: string; label: string; group: string; removable: boolean; included?: boolean }[] = mode === 'equipment'
     ? (rt.dining ? [{ id: DINING_KEY, label: `Dining Room${peopleOk ? `, ${peopleNum} people` : ''}`, group: 'Dining Room', removable: false }] : []).concat(unitIds.map((id): { id: string; label: string; group: string; removable: boolean; included?: boolean } => ({ id, label: title(id), group: groupOf(id), removable: true }))
       .concat(prepShown > 0 ? [{ id: 'prep', label: `${prepShown} Prep ${prepShown === 1 ? 'Table' : 'Tables'}`, group: 'Included', removable: false, included: true }] : [])
-      .concat(fridge ? [{ id: fridge, label: title(fridge), group: 'Included', removable: false, included: true }] : []))
+      .concat(fridge ? [{ id: fridge, label: MEMBER_REFRIGERATOR.title, group: 'Included', removable: false, included: true }] : []))
     : [{ id: mode, label: 'Kitchen and Dining Room', group: rt.title, removable: false }];
   const inclTag = (x: { included?: boolean }): React.ReactNode => (x.included ? <em className={s.rvTag}>Included</em> : undefined);
   const itemCount: number = mode === 'equipment' ? rows.length : 1;
@@ -229,6 +229,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   const settingUp: boolean = mStatus === 'Onboarding' || mStatus === 'Invited' || mStatus === 'Paid';
   const addOnsOn: boolean = hasAddOns(kind);
   const missing: string | undefined = notActive ? 'Reservations open once Flavors approves your account'
+    : day > LAST_RESERVABLE_DAY ? LAST_DAY_TEXT
     : !timed ? 'Choose a time'
     : own ? ownOverlapText(own, formatWhen(own.startUtc, own.endUtc, tz))
     : itemCount === 0 ? 'Add at least one item'
@@ -263,6 +264,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   const send = (): void => {
     if (inFlight.current || sending || !result || startUtc === undefined || endUtc === undefined) { return; }
     if (problems.length > 0) { setErrors(problems); return; }
+    if (day > LAST_RESERVABLE_DAY) { setErrors([LAST_DAY_TEXT]); return; }
     if (own) { setErrors([ownOverlapText(own, formatWhen(own.startUtc, own.endUtc, tz))]); return; }
     const body: IBookingRequestInput = selectionToRequest({
       kind, facilityId: facility.facilityId, resolvedUnitIds: result.resolvedUnitIds,

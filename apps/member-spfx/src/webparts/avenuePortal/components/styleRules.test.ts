@@ -558,4 +558,11 @@ describe('Upcoming Reservations glass and later-row divider (developer, 8 Dec 20
     expect(site).toMatch(/\.site \.nmForm select \{ min-height: 44px; padding: 8px 48px 8px 12px; font-size: 15px; line-height: 24px; \}/);
     expect(site).toMatch(/\.site \.nmForm textarea \{ min-height: 72px;/);
   });
+  it('20 Dec 2026 portal test: phone clearance above the bars, compact banner and bar, full-width composer and events strip', () => {
+    const site: string = fs.readFileSync(dir + 'Site.module.scss', 'utf8');
+    expect(site).toMatch(/\.site\[data-size='phone'\] \.bf \{ padding-bottom: calc\(var\(--tab-h\) \+ 128px/);
+    expect(site).toMatch(/\.site\[data-size='phone'\] \.edge \{ z-index: 29;/);
+    expect(site).toMatch(/\.site \.legacy \.msgComposer \{ max-width: none; \}/);
+    expect(site).toMatch(/\.nmForm:has\(> \.evDate\) \{ max-width: none;/);
+  });
 });

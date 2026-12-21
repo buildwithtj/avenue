@@ -47,7 +47,7 @@ export const ONB_DOCS: IOnbDoc[] = [
   { key: 'haccp', type: 'HACCP questionnaire', section: 'A', haccp: true, noExpiry: true, label: 'Completed HACCP Intake Questionnaire', help: 'Fill it in here. It is saved and sent to Flavors for you.' },
   { key: 'logo', type: 'Business logo', section: 'A', noExpiry: true, label: 'Business Logo', help: 'Your logo as an image or PDF.' },
   { key: 'menu', type: 'Menu', section: 'A', noExpiry: true, label: 'Copy of Menu', help: 'Your full menu as a PDF or image.' },
-  { key: 'vehicle', type: 'Vehicle registration', section: 'B', label: 'Food Truck / Trailer Vehicle Registration', help: 'Current registration that matches the vehicle you use. Expired registrations are not accepted. Your licence plate number can be part of this document.' },
+  { key: 'vehicle', type: 'Vehicle registration', section: 'B', label: 'Food Truck / Trailer Vehicle Registration', help: 'Current registration that matches the vehicle you use. Expired registrations are not accepted. Your license plate number can be part of this document.' },
   { key: 'floor', type: 'Floor plan', section: 'B', noExpiry: true, label: 'Labeled Floor Plan of Food Truck / Trailer', help: 'Shows all major equipment, workstations and storage areas. PDF, PNG or JPG. The health department needs it for permitting; unlabeled or unreadable plans are returned.' }
 ];
 

@@ -109,7 +109,7 @@ export const STRUCTURED: Record<'Entry' | 'Exit' | 'EventArrival' | 'EventDepart
       // "Menu / Products Being Prepared Today" is removed (§6.2).
       { key: 'fsmName', label: 'Food Service Manager on duty', docLabel: 'FSM On Duty', kind: 'select', required: false, max: 80, fromData: true },
       { key: 'fsmCert', label: 'FSM certificate number', docLabel: 'FSM Cert #', kind: 'text', required: false, max: 40, fromData: true },
-      { key: 'permitNo', label: 'Permit or licence number', docLabel: 'Permit #', kind: 'text', required: false, max: 40, fromData: true }
+      { key: 'permitNo', label: 'Permit or license number', docLabel: 'Permit #', kind: 'text', required: false, max: 40, fromData: true }
     ],
     foot: [],
     issue: true

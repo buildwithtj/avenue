@@ -234,6 +234,12 @@ describe('member e-mail case and hours ledger (bug 1, 30 Nov)', () => {
       expect(urls.filter(u => u.indexOf(list) >= 0)[0]).toContain("(MemberId eq 'tddadmin@x.co' or MemberId eq 'TDDAdmin@x.co')");
     }
   });
+  it('20 Dec 2026 (#7): the same Stripe invoice written twice is listed once', async () => {
+    const inv = { InvoiceId: 'in_1', MemberId: 'a@b.co', Status: 'open', AmountDueCents: 80000, AmountPaidCents: 0, PeriodStart: '2026-12-01' };
+    const out = await src({ [LISTS.invoices]: [inv, { ...inv, AmountDueCents: 82400 }, { ...inv, InvoiceId: 'in_2', Kind: 'Overage' }] }).listMyInvoices('a@b.co');
+    expect(out.map(i => i.invoiceId)).toEqual(['in_1', 'in_2']);
+    expect(out[0].amountDueCents).toBe(82400);
+  });
   it('a missing hours mirror leaves membership as it was', async () => {
     const m = await src({ [LISTS.myMembership]: [{ MemberId: 'a@b.co', Status: 'Active' }], [LISTS.myHours]: new Error('404') }).getMyMembership('a@b.co');
     expect(m).toBeDefined();

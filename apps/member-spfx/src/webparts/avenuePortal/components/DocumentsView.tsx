@@ -11,7 +11,7 @@ import { documentCards } from '../../../avenue/home';
 import ComplianceWizard from './ComplianceWizard';
 import HaccpForm from './HaccpForm';
 import { Sheet } from './Sheet';
-import { COI_COVERAGE, NO_EXPIRY, isMobileMember, onbByType, requiredDocs, requiredTypesFor, type IOnbDoc, type RequiredEntry } from '../../../avenue/onboardingDocs';
+import { COI_COVERAGE, NO_EXPIRY, ONB_DOCS, isMobileMember, onbByType, requiredDocs, requiredTypesFor, type IOnbDoc, type RequiredEntry } from '../../../avenue/onboardingDocs';
 import m29 from './Checklist29.module.scss';
 import s from './Site.module.scss';
 import { flagState, hasHold, onboarding, requiredRows, requiredSummary, type IRequiredRow, type RequiredState } from '../../../avenue/compliance';
@@ -32,6 +32,9 @@ export interface IDocumentsViewProps {
   userEmail?: string;
 }
 
+
+/** The original generic types, replaced by the client's named documents in the type list; old rows keep their label. */
+const GENERIC_TYPES: DocType[] = ['Permit', 'Licence', 'Insurance', 'Certification'];
 
 const STATE_LABEL: Record<RequiredState, string> = { current: 'Current', waiting: 'Waiting for verification', expiring: 'Expiring', expired: 'Expired', missing: 'Missing' };
 
@@ -102,7 +105,12 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
   /** Staff's row for a type (AvenueRequiredDocTypes), else the bundled checklist's. */
   const defOf = (t: DocType | undefined): IOnbDoc | undefined => docDefs.filter(d => d.type === t)[0] || onbByType(t);
   /** The required-documents name for a DocType choice ("Liability insurance" is the COI), else the choice itself. */
-  const docLabel = (t: DocType): string => (defOf(t) ? defOf(t)!.label : t);
+  /** US spelling on screen: the old stored choice "Licence" reads "License". */
+  const docLabel = (t: DocType): string => (defOf(t) ? defOf(t)!.label : t === 'Licence' ? 'License' : t);
+  // Send a Document types (20 Dec 2026 test, #17): the client's named documents first (Flavors' required list, then the rest of the
+  // onboarding checklist), then the other choices, without the four generic types the named ones replace (kept only for old rows).
+  const typeChoices: DocType[] = docDefs.map(d => d.type).concat(ONB_DOCS.map(d => d.type), DOC_TYPES.filter(t => GENERIC_TYPES.indexOf(t) < 0))
+    .filter((t, i, all) => all.indexOf(t) === i);
   const membership = useLoad<IMyMembership | undefined>(() => source.getMyMembership(userEmail).catch(() => undefined), [source, userEmail]);
   const [forMember, setForMember] = React.useState<string>('');
   const [openRow, setOpenRow] = React.useState<string>('');
@@ -133,11 +141,14 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
   const today: string = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
   const inFlight: React.MutableRefObject<boolean> = React.useRef<boolean>(false);
+  const noExp: boolean = !!defOf(docType) && !!defOf(docType)!.noExpiry;
+  const input = { facilityId: source.facilityId, docType, issueDate: noExp ? today : issueDate, expiryDate: noExp ? NO_EXPIRY : expiryDate, file: file ? { name: file.name, size: file.size } : undefined, ...(staffUpload && forMember.trim() ? { onBehalfOf: forMember } : {}) };
+  const problemsNow = (): string[] => validateDocument(input).concat(numberLabel && !docNumber.trim() ? [`Enter the ${numberLabel}.`] : []);
+  // 20 Dec 2026 test (#15): once errors show, a field change re-checks the form, so a fixed field's error goes at once.
+  React.useEffect(() => { if (errors.length) { setErrors(problemsNow()); } }, [docType, issueDate, expiryDate, docNumber, file, forMember]);
   const submit = (e: React.FormEvent): void => {
     e.preventDefault();
-    const noExp: boolean = !!defOf(docType) && !!defOf(docType)!.noExpiry;
-    const input = { facilityId: source.facilityId, docType, issueDate: noExp ? today : issueDate, expiryDate: noExp ? NO_EXPIRY : expiryDate, file: file ? { name: file.name, size: file.size } : undefined, ...(staffUpload && forMember.trim() ? { onBehalfOf: forMember } : {}) };
-    const problems: string[] = validateDocument(input).concat(numberLabel && !docNumber.trim() ? [`Enter the ${numberLabel}.`] : []);
+    const problems: string[] = problemsNow();
     setErrors(problems);
     if (problems.length > 0 || !file) {
       return;
@@ -168,6 +179,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
   const isPast = (f: IMyFlag): boolean => { const st = flagState(f.outcome).state; return (st === 'cleared' || st === 'released') && docDefs.some(d => d.type === f.docType); };
   const openCases: IMyFlag[] = (flags.data || []).filter(f => !isPast(f));
   const docsReady: boolean = !!docs.data && !!required.data && !membership.loading;
+  // A case history line belongs to a document the member sent; a missing row never carries one (20 Dec 2026 test, #16).
   const historyFor = (type: DocType): string[] => (flags.data || []).filter(f => f.docType === type && isPast(f)).map(f => `${f.reason}: ${flagState(f.outcome).text}`);
 
   return (
@@ -216,7 +228,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
             {/* Developer, 9 Dec 2026: the head shows only "N of M sent"; the band above holds the one "N to send" count. */}
             <div className={s.dcSecHead}><h2 id={`dc-sec-${key}`}>{title}</h2>{count && <span>{sent(list)}</span>}</div>
             {intro && <p className={s.dcSecNote}>{intro}</p>}
-            <div className={s.dcRows}>{list.map(x => <DocRow key={x.def.key} row={x.row} def={x.def} notRequired={!count} history={historyFor(x.def.type)} open={openRow === x.def.key} onToggle={() => setOpenRow(openRow === x.def.key ? '' : x.def.key)} onUpload={() => startUpload(x.def.type)} />)}</div>
+            <div className={s.dcRows}>{list.map(x => <DocRow key={x.def.key} row={x.row} def={x.def} notRequired={!count} history={x.row.doc ? historyFor(x.def.type) : []} open={openRow === x.def.key} onToggle={() => setOpenRow(openRow === x.def.key ? '' : x.def.key)} onUpload={() => startUpload(x.def.type)} />)}</div>
             {foot && <p className={s.dcSecNote}>{foot}</p>}
           </section>
         );
@@ -237,12 +249,12 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
             {card('A', 'Section A: Required for All Members', secA, true)}
             {secB.length > 0 && card('B', `Section B: Mobile Kitchen Members Only${mobile === undefined ? ' (only for food trucks and trailers)' : ''}`, secB, mobile !== false,
               mobile === false ? 'Your plan is not a mobile kitchen, so these are not required. Send them only if Flavors asks.' : 'For food trucks, trailers and mobile food service operators, in addition to Section A.',
-              'Licence plate number: enter it in your profile or include it in your vehicle registration document.')}
+              'License plate number: enter it in your profile or include it in your vehicle registration document.')}
           </div>
         );
       })()}
       <ModuleCard title="Send a Document">
-        <p className={styles.muted} style={{ margin: '0 0 16px' }}>Permits, licences, insurance and certifications. Flavors checks each one.</p>
+        <p className={styles.muted} style={{ margin: '0 0 16px' }}>Permits, licenses, insurance and certifications. Flavors checks each one.</p>
         {sent && <div className={rx['dc-fresh']}><MessageBar messageBarType={MessageBarType.success} onDismiss={() => setSent(false)}>Document sent. Its status appears below.</MessageBar></div>}
         <form ref={formRef} onSubmit={submit} noValidate aria-label="Send a document" style={{ maxWidth: 640 }}>
           {staffUpload && (
@@ -254,7 +266,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
             <select id="avenue-doc-type" value={docType || ''} onChange={e => setDocType(e.target.value ? (e.target.value as DocType) : undefined)} required>
               <option value="">Choose a type</option>
               {/* The value is the SharePoint DocType choice; the text is the checklist's name for it (the COI is the choice "Liability insurance"). */}
-              {DOC_TYPES.map(t => <option key={t} value={t}>{docLabel(t)}</option>)}
+              {typeChoices.map(t => <option key={t} value={t}>{docLabel(t)}</option>)}
             </select>
           </label>
           {!(defOf(docType) && defOf(docType)!.noExpiry) && <div className={rx['modal-row']}>

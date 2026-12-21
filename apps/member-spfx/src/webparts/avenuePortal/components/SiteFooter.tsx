@@ -25,13 +25,25 @@ export const FOOT_GROUPS: { title: string; links: IFootLink[] }[] = [
 /** "Hyattsville" from "Flavors Culinary Hub Hyattsville"; undefined for any other title. */
 export const siteCity = (title: string): string | undefined => { const m: RegExpMatchArray | null = title.split(' · ')[0].match(/\s+(Hyattsville)$/i); return m ? m[1] : undefined; };
 
-const zoneAbbr = (timeZone: string): string | undefined => {
-  try { const m: RegExpMatchArray | null = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'short' }).format(new Date()).match(/,\s*(.+)$/); return m ? m[1] : undefined; } catch { return undefined; }
+/**
+ * "3:42 PM EST": the kitchen's own clock in the facility's zone (20 Dec 2026 portal test: "Kitchen time EST" alone read as if every
+ * time on the page were in that zone, while times follow the device). Undefined for an unknown zone.
+ */
+export const kitchenClock = (timeZone: string, at: Date): string | undefined => {
+  try { return new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(at).replace(/\u202f/g, ' '); } catch { return undefined; }
 };
 
 export function SiteFooter(props: { title: string; timeZone: string; isDemo: boolean; allow: (t: string) => boolean; onGo: (t: TabKey, anchor?: string) => void }): React.ReactElement {
   const city: string | undefined = siteCity(props.title);
-  const zone: string | undefined = zoneAbbr(props.timeZone);
+  // The clock moves on at each minute (one timer, aligned to the minute).
+  const [now, setNow] = React.useState<Date>(() => new Date());
+  React.useEffect(() => {
+    let id: number = 0;
+    const tick = (): void => { setNow(new Date()); id = window.setTimeout(tick, 60000 - (Date.now() % 60000)); };
+    id = window.setTimeout(tick, 60000 - (Date.now() % 60000));
+    return () => window.clearTimeout(id);
+  }, []);
+  const zone: string | undefined = kitchenClock(props.timeZone, now);
   const groups = FOOT_GROUPS.map(g => ({ title: g.title, links: g.links.filter(l => tabOn(l.tab, props.isDemo) && props.allow(l.tab)) })).filter(g => g.links.length > 0);
   const contact: boolean = tabOn('support', props.isDemo) && props.allow('support');
   return (
@@ -39,7 +51,7 @@ export function SiteFooter(props: { title: string; timeZone: string; isDemo: boo
       <div className={`${s.container} ${s.avFootTop}`}>
         <div className={s.avFootBrand}>
           <img className={s.avFootLogo} src={brandLogoOnDark} alt="Avenue" />
-          {(city || zone) && <p>{[city, zone ? `Kitchen time ${zone}` : ''].filter(Boolean).join(', ')}</p>}
+          {(city || zone) && <p data-testid="kitchen-clock">{[city, zone ? `Kitchen time ${zone}` : ''].filter(Boolean).join(', ')}</p>}
           {contact && <button type="button" className={s.avFootLink} onClick={() => props.onGo('support')}>Message Flavors</button>}
         </div>
         {groups.map(g => (

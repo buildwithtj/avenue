@@ -20,7 +20,7 @@ export interface ICategory {
 
 export const CATEGORIES: ICategory[] = [
   {
-    key: 'permits', title: 'Permits and Licences', blurb: 'Permits and licences you need to trade',
+    key: 'permits', title: 'Permits and Licenses', blurb: 'Permits and licenses you need to trade',
     items: [
       { type: 'County food permit', question: 'Do you have a Prince George\'s County Food Service Facility Permit?', help: 'The current permit. Enter its expiry date.' },
       { type: 'MD good standing', question: 'Is your business in good standing with the State of Maryland?', help: 'Your SDAT good-standing certificate. The annual report is due every April 15.' }

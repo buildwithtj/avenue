@@ -156,13 +156,14 @@ function NextReservation(props: { next: INextBooking; later: IMyRequest[]; more:
   const rq: IMyRequest = props.next.request;
   const tz: string = displayTimeZone(props.data.facility);
   const l = nextReservationLines(rq, props.data.facility, tz, props.now);
-  const label: string = `Your Next Reservation, ${SPACE_WORD[rq.space] || rq.space}`;
+  const label: string = `Your Next Reservation, ${rq.reservationType || SPACE_WORD[rq.space] || rq.space}`; // the type, as My Reservations names it (20 Dec 2026)
   const [entryOpen, setEntryOpen] = React.useState<boolean>(false);
   const side: boolean = props.later.length > 0;
   return (
     <div className={s.rowA} data-testid="upcoming-row">
       <div className={s.upInk} data-testid="upcoming-next">
-        <article className={`${s.nextResRow} ${s.nextResTop}`} aria-labelledby="next-res-label" data-testid="next-reservation">
+        {/* 20 Dec 2026 (portal test): the card shows with its content at once; a reveal on the row inside left the white surface blank for a moment. */}
+        <article className={`${s.nextResRow} ${s.nextResTop}`} aria-labelledby="next-res-label" data-testid="next-reservation" data-rv-skip="">
           <h3 id="next-res-label" className={s.nextResLabel}>{label}</h3>
           <button type="button" className={s.nextResInfo} aria-label="Entry details" aria-haspopup="dialog" aria-expanded={entryOpen} onClick={() => setEntryOpen(true)}>
             <RefIcon name="info" size={22} />
@@ -188,7 +189,7 @@ function NextReservation(props: { next: INextBooking; later: IMyRequest[]; more:
               <article key={q.requestId} className={s.nextResRow} data-testid="later-reservation">
                 <div className={s.nextResText}>
                   <h3 className={s.upRowTime}>{x.time}</h3>
-                  <p className={s.upRowMeta}>{`${SPACE_WORD[q.space] || q.space}, ${x.day}`}</p>
+                  <p className={s.upRowMeta}>{`${q.reservationType || SPACE_WORD[q.space] || q.space}, ${x.day}`}</p>
                   {gear.join() !== q.space && <p className={s.upRowMeta} data-testid="later-equipment">{equipmentSummary(gear)}</p>}
                   {q.status !== 'Approved' && <p className={s.nextResWait}>Waiting for Flavors to confirm</p>}
                 </div>

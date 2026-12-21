@@ -134,13 +134,14 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
   const extendable = (r: IMyRequest): boolean => !props.readOnly && r.status === 'Approved' && Date.parse(r.endUtc) > now && !extensionWaiting(r.extension);
   const openExtend = (r: IMyRequest): void => { setDone(undefined); setExtendError(undefined); setNewEnd(hhmm(new Date(Date.parse(r.endUtc) + 3600000).toISOString())); setExtend(r); };
 
-  // Deep link (the reminder e-mail): open the booking, and its Extend dialog when asked. Once.
-  const linked: React.MutableRefObject<boolean> = React.useRef<boolean>(false);
+  // Deep link (the reminder e-mail, Home "View Reservation"): open the booking, and its Extend dialog when asked. Once per link: the page stays
+  // mounted, so a second Home link (a new object) must open its own reservation too (20 Dec 2026 test).
+  const linked: React.MutableRefObject<unknown> = React.useRef<unknown>(undefined);
   React.useEffect(() => {
     const link = props.deepLink;
-    if (!link || linked.current || !requests.data) { return; }
+    if (!link || linked.current === link || !requests.data) { return; }
     const r: IMyRequest | undefined = requests.data.filter(x => x.requestId === link.bookingId)[0];
-    linked.current = true;
+    linked.current = link;
     if (!r) { return; }
     setView(Date.parse(r.endUtc) > Date.now() ? 'upcoming' : 'past');
     setOpenId(r.requestId);
@@ -355,6 +356,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
                     const live: boolean = r.status === 'Approved' && now >= st && now < en;
                     const units: IResource[] = (r.equipmentIds || []).map(artOf).filter((u): u is IResource => !!u && u.category !== 'Prep table');
                     const chips: string[] = equipmentChips(r.space, r.equipmentIds, resources);
+                    const named: boolean = !!r.reservationType && chips.length === 1 && chips[0] === r.space; // no piece named: the type is the name, not a bare space
                     return (
                       <li key={r.requestId} data-booking={r.requestId} className={`${live ? s.mbLive : ''} ${view === 'past' || r.status === 'Cancelled' || r.status === 'Declined' ? s.mbPast : ''}`}>
                         <div className={s.mbBlockMain}>
@@ -362,8 +364,8 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
                           <span className={s.mbWhen}><b>{blockTimeHeader(r.startUtc, r.endUtc, tz)}</b><em>{lengthOf(r)}</em></span>
                           <span className={s.mbBody}>
                             {live && <span className={s.mbNow}><i aria-hidden="true" />In the kitchen until {localTime(r.endUtc, tz)}</span>}
-                            {r.reservationType && <small className={s.muted}>{r.reservationType}</small>}
-                            <strong className={s.kitChips} data-testid="row-equipment">{equipmentSummary(chips)}</strong>
+                            {r.reservationType && !named && <small className={s.muted}>{r.reservationType}</small>}
+                            <strong className={s.kitChips} data-testid="row-equipment">{named ? r.reservationType : equipmentSummary(chips) || r.reservationType || r.space}</strong>
                             {r.note && <em className={s.mbNote}>{r.note}</em>}
                           </span>
                           {(r.status === 'Cancelled' || r.status === 'Declined') && <span className={s.mbStatus} data-tone={TONE[r.status]} data-testid="row-status">{stampText(r)}</span>}

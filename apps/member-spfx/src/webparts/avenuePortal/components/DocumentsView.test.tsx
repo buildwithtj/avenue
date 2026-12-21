@@ -159,3 +159,50 @@ describe('DocumentsView permit and certificate numbers (Part 2 B4)', () => {
     act(() => root.unmount());
   });
 });
+
+describe('DocumentsView 20 Dec 2026 portal test fixes', () => {
+  const setValue = async (el: Element | null, value: string): Promise<void> => {
+    await act(async () => {
+      const proto = el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+      Object.getOwnPropertyDescriptor(proto, 'value')!.set!.call(el, value);
+      el!.dispatchEvent(new Event(el instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }));
+    });
+  };
+  const mount = async (src: unknown): Promise<{ host: HTMLElement; unmount: () => void }> => {
+    const host = document.createElement('div'); document.body.appendChild(host);
+    const root = createRoot(host);
+    await act(async () => { root.render(<DocumentsView source={src as never} timeZone="America/New_York" userEmail="m@x" />); });
+    await flush();
+    return { host, unmount: () => { act(() => root.unmount()); host.remove(); } };
+  };
+  it('#15 an error goes as soon as its field is fixed', async () => {
+    const { host, unmount } = await mount(source);
+    await setValue(host.querySelector('#avenue-doc-type'), 'County food permit');
+    const form = host.querySelector('form[aria-label="Send a document"]') as HTMLFormElement;
+    await act(async () => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    await flush();
+    expect(host.textContent).toContain('Enter the Permit Number.');
+    await setValue(host.querySelector('#avenue-doc-number'), 'PG-1');
+    await flush();
+    expect(host.textContent).not.toContain('Enter the Permit Number.');
+    unmount();
+  });
+  it('#16 a cleared case never shows on a missing document', async () => {
+    const flags = [{ submissionId: 'f9', docType: 'Food handler card', reason: 'Name or business differs', outcome: 'Cleared' }];
+    const { host, unmount } = await mount({ ...(source as object), listMyFlags: async () => flags });
+    const row = Array.from(host.querySelectorAll('[data-state="missing"]')).find(r => /Food handler card/.test(r.textContent || '')) as HTMLElement;
+    expect(row).toBeTruthy();
+    expect(row.textContent).not.toContain('Name or business differs');
+    unmount();
+  });
+  it('#17 the type list starts with the required documents by name, then the checklist, without the four generic types; US spelling', async () => {
+    const { host, unmount } = await mount(source);
+    const opts = Array.from(host.querySelectorAll('#avenue-doc-type option')).map(o => (o as HTMLOptionElement).value).filter(Boolean);
+    expect(opts.slice(0, 5)).toEqual(['County food permit', 'MD good standing', 'Liability insurance', 'Workers comp or waiver', 'Food handler card']);
+    ['Permit', 'Licence', 'Insurance', 'Certification'].forEach(t => expect(opts).not.toContain(t));
+    expect(new Set(opts).size).toBe(opts.length);
+    expect(opts).toContain('Government ID front');
+    expect(host.textContent).not.toMatch(/licence/i);
+    unmount();
+  });
+});

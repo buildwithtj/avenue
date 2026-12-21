@@ -7,7 +7,7 @@ import SectionChecklist from './SectionChecklist';
 import { Sheet } from './Sheet';
 import { formatCents, formatPrice } from '../../../avenue/billing';
 import { addDays, groupByDay, localDay } from '../../../avenue/calendar';
-import { DINING_SEATS, EXTRA_HOUR_CENTS, DEPOSIT_CENTS, PACKAGES, eventQuote, validateEvent } from '../../../avenue/events';
+import { DINING_SEATS, EVENT_NOTICE_TEXT, EXTRA_HOUR_CENTS, DEPOSIT_CENTS, PACKAGES, eventQuote, firstEventDay, validateEvent } from '../../../avenue/events';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
 import { toast, celebrate } from './feedback';
 import rx from './Ref.module.scss';
@@ -39,10 +39,10 @@ export default function EventsView(props: IEventsViewProps): React.ReactElement 
       .then(() => setClBusy(false), () => setClBusy(false));
   };
   const [pkg, setPkg] = React.useState<EventPackage | ''>('');
-  // Developer, 9 Dec 2026: the shared date strip, not the browser's dd/mm/yyyy field. An event is after today, so the strip starts
-  // tomorrow with that day chosen (a switch always has one choice) and grows as the member scrolls.
-  const firstDay: string = addDays(today, 1);
-  const stripDays: string[] = React.useMemo(() => Array.from({ length: 90 }, (_x, i) => addDays(firstDay, i)), [firstDay]);
+  // Developer, 9 Dec 2026: the shared date strip, not the browser's dd/mm/yyyy field. 20 Dec 2026: the flow refuses events under
+  // 14 days away, so the strip starts tomorrow with those days greyed out (the line under it says why) and the first allowed day chosen.
+  const firstDay: string = firstEventDay(today);
+  const stripDays: string[] = React.useMemo(() => Array.from({ length: 90 }, (_x, i) => addDays(today, i + 1)), [today]);
   const [date, setDate] = React.useState<string>(firstDay);
   const [guests, setGuests] = React.useState<string>('');
   const [notes, setNotes] = React.useState<string>('');
@@ -54,7 +54,7 @@ export default function EventsView(props: IEventsViewProps): React.ReactElement 
   // Only the chosen day: the calendar query pads a day on each side (audit 8 Dec 2026).
   const dayBooked: number = validDate && day.ready ? groupByDay(day.entries, timeZone, date, 1)[0].entries.length : 0;
   const input = { facilityId, pkg, eventDate: date, guests: Number(guests), notes };
-  const quote = pkg && date && /^\d{4}-\d{2}-\d{2}$/.test(date) && date > today ? eventQuote(pkg, date, today, Number(guests) || 0) : undefined;
+  const quote = pkg && date && /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= firstDay ? eventQuote(pkg, date, today, Number(guests) || 0) : undefined;
 
   const submit = (e: React.FormEvent): void => {
     e.preventDefault();
@@ -82,8 +82,9 @@ export default function EventsView(props: IEventsViewProps): React.ReactElement 
         </fieldset>
         <div className={`${s.cwWide} ${s.evDate}`} role="group" aria-labelledby="evt-date-l">
           <span id="evt-date-l">Event Date: {formatDay(date)}</span>
-          <DateStrip days={stripDays} value={date} onChange={setDate} label="Event date" today={today} disabled={d => d <= today}
+          <DateStrip days={stripDays} value={date} onChange={setDate} label="Event date" today={today} disabled={d => d < firstDay}
             renderDay={d => { const dt: Date = new Date(`${d}T12:00:00Z`); return <><span className={ds.wd}>{new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short' }).format(dt)}</span><b className={ds.num}>{dt.getUTCDate()}</b></>; }} />
+          <span className={s.cwHint}>{EVENT_NOTICE_TEXT}</span>
           {dayBooked > 0 && <span className={s.cwHint} role="status">{`That date already has ${dayBooked === 1 ? 'a reservation' : `${dayBooked} reservations`} in the kitchen. Flavors will confirm whether your event fits.`}</span>}
         </div>
         <label>Guests (dining room seats {DINING_SEATS})<input type="number" inputMode="numeric" min={1} max={60} value={guests} onChange={e => setGuests(e.target.value)} /></label>

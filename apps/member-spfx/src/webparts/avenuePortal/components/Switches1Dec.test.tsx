@@ -85,6 +85,9 @@ describe('membership price chip', () => {
     await wait();
     expect((host.querySelector('[data-testid="plan-price"]') as HTMLElement).textContent).toBe('$800/month');
     expect((host.querySelector('[data-testid="plan-discount"]') as HTMLElement).textContent).toBe('Discount 100%, you pay $0');
+    // 20 Dec 2026 (#5): the card price agrees with the discount (3% on $0), never $824.
+    expect(host.textContent).toContain('3% is added: $0.00/month.');
+    expect(host.textContent).not.toContain('$824.00/month');
   });
 });
 

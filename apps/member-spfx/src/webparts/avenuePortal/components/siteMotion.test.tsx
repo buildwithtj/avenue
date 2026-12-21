@@ -61,11 +61,12 @@ describe('Option A motion (developer, 9 Dec 2026)', () => {
     expect(host.querySelectorAll(`.${s.rw}`).length).toBe(4);
     expect(host.querySelector('h2')!.textContent).toBe('Your Plan This Month');
   });
-  it('a counting figure gives screen readers only the final value', async () => {
+  it('a figure never shows a wrong value: the real value until its count starts, money never counts (20 Dec 2026 portal test)', async () => {
     withMotion(false);
-    await act(async () => { root.render(<p><Count text="$1,234.50" /></p>); });
-    expect(host.querySelector(`.${s.srOnly}`)!.textContent).toBe('$1,234.50');
-    expect(host.querySelector('[aria-hidden="true"]')!.textContent).toBe('$0.00');
+    await act(async () => { root.render(<><p id="h"><Count text="19.5 h" /></p><p id="m"><Count text="$1,234.50" /></p></>); });
+    expect(host.querySelector('#h')!.innerHTML).toBe('<span>19.5 h</span>'); // not "0.0 h" before it comes into view
+    expect(host.querySelector('#m')!.innerHTML).toBe('<span>$1,234.50</span>'); // never "$0.00"
+    expect(host.querySelector(`.${s.srOnly}`)).toBeNull();
     expect(parseFigure('12.5 h')).toEqual({ pre: '', n: 12.5, post: ' h', dec: 1, comma: false });
     expect(parseFigure('Not set')).toBeUndefined();
   });

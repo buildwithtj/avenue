@@ -121,8 +121,10 @@ describe('EventsView', () => {
     await draw(<EventsView source={src(sent)} facilityId="fac1" timeZone="America/New_York" />);
     await click(host.querySelector('input[value="Simplicity"]')!);
     expect(host.querySelector('input[type="date"]')).toBeNull();
-    expect(host.querySelector('[role="option"][aria-selected="true"]')!.getAttribute('data-d')).toBe(ahead(1));   // tomorrow chosen from the first render
+    expect(host.querySelector('[role="option"][aria-selected="true"]')!.getAttribute('data-d')).toBe(ahead(15));  // the first day the flow accepts, chosen from the first render
     expect(host.querySelector(`[role="option"][data-d="${ahead(0)}"]`)).toBeNull();                           // today and before are not offered
+    expect(host.querySelector(`[role="option"][data-d="${ahead(14)}"]`)!.getAttribute('aria-disabled')).toBe('true'); // under 14 days: shown, not offered
+    expect(host.textContent).toContain('The event date must be at least 14 days from today.');
     await pickDay(ahead(60)); await set(field(/Guests/), '30'); await set(field(/Notes/), 'Birthday');
     const [y, m, d] = ahead(60).split('-').map(Number);
     expect(host.querySelector('#evt-date-l')!.textContent).toBe(`Event Date: ${new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(Date.UTC(y, m - 1, d, 12)))}`);
@@ -132,9 +134,9 @@ describe('EventsView', () => {
   it('audit 8 Dec 2026: the "already has" hint counts only the chosen day, not the padded neighbours', async () => {
     const e = (id: string, s: string, en: string): object => ({ bookingId: id, resourceId: '', space: 'Kitchen', equipmentIds: [], memberName: 'X', startUtc: s, endUtc: en });
     const at = (n: number): [string, string] => [`${ahead(n)}T15:00:00Z`, `${ahead(n)}T17:00:00Z`];
-    const cal = async (): Promise<object[]> => [e('a', ...at(9)), e('b', ...at(10)), e('c', ...at(11))];
+    const cal = async (): Promise<object[]> => [e('a', ...at(19)), e('b', ...at(20)), e('c', ...at(21))];
     await draw(<EventsView source={{ ...(src([]) as object), listCalendar: cal } as never} facilityId="f" timeZone="America/New_York" />);
-    await pickDay(ahead(10));
+    await pickDay(ahead(20));
     expect(host.textContent).toContain('That date already has a reservation in the kitchen.');
   });
   it('refuses without a package, and lists earlier requests with their status and reply', async () => {

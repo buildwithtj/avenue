@@ -148,6 +148,10 @@ describe('My bookings date cards (1.17.15)', () => {
     const g = agendaGroups([r('night', '2026-12-04T03:00:00Z', '2026-12-04T07:00:00Z')], 'America/New_York', Date.parse('2026-12-01T12:00:00Z'), 'upcoming');
     expect(g.map(x => x.day)).toEqual(['2026-12-03']);
   });
+  it('20 Dec 2026: in Upcoming a reservation still running from yesterday is listed under Today, as the strip shows it', () => {
+    const g = agendaGroups([r('night', '2026-12-04T03:00:00Z', '2026-12-04T07:00:00Z'), r('later', '2026-12-04T15:00:00Z', '2026-12-04T16:00:00Z')], 'America/New_York', Date.parse('2026-12-04T06:00:00Z'), 'upcoming');
+    expect(g.map(x => [x.day, x.requests.map(q => q.requestId)])).toEqual([['2026-12-04', ['night', 'later']]]);
+  });
   it('a device in Asia/Kolkata groups and times by its own clock, not the facility date', () => {
     const b = r('ist', '2026-12-01T20:00:00Z', '2026-12-01T22:00:00Z'); // 3:00 PM Dec 1 in New York, 1:30 AM Dec 2 in India
     const now = Date.parse('2026-12-01T08:00:00Z');

@@ -63,7 +63,7 @@ describe('event, storage and team reads and writes', () => {
     await s.submitEventRequest({ facilityId: 'f1', pkg: 'Simplicity', eventDate: '2099-01-02', guests: 10, notes: '' }, 'evt-1', '2026-11-23');
     await s.submitStorageRequest({ facilityId: 'f1', item: 'Single Dry Storage Cage', portion: '1 Shelf', rentalPeriod: 'Daily', quantity: 1, notes: '' }, 'sto-1');
     expect(added.map(a => a[0])).toEqual([LISTS.eventRequests, LISTS.storageRequests]);
-    await expect(s.submitEventRequest({ facilityId: 'f1', pkg: 'Simplicity', eventDate: '2020-01-01', guests: 10, notes: '' }, 'evt-2', '2026-11-23')).rejects.toThrow(/after today/);
+    await expect(s.submitEventRequest({ facilityId: 'f1', pkg: 'Simplicity', eventDate: '2020-01-01', guests: 10, notes: '' }, 'evt-2', '2026-11-23')).rejects.toThrow(/at least 14 days/);
     await expect(s.submitStorageRequest({ facilityId: 'f1', item: '', portion: '', rentalPeriod: 'Daily', quantity: 1, notes: '' }, 'sto-2')).rejects.toThrow(/Choose a unit/);
     expect(added.length).toBe(2);
   });

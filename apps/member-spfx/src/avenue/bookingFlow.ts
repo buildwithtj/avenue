@@ -4,7 +4,7 @@
 
 import type { BookingMode } from './availability';
 import type { IBookingRequestInput, ICalendarEntry, IMyRequest, IResource, Space } from './contracts';
-import { validateRequest, type IRequestContext } from './booking';
+import { LAST_RESERVABLE_DAY, validateRequest, type IRequestContext } from './booking';
 import { type IStorageRate, type RentalPeriod, money, rateById, rateLabel, subtotalUsd } from './storageRates';
 
 export interface IAvailability {
@@ -168,8 +168,7 @@ export function assistanceMessage(p: { requestId: string; type: string; when: st
 
 // ---- Part 2 (client, 5 Dec 2026): date range, steps, storage question, paid add-ons, Reservation Summary arithmetic ----
 
-/** Members can reserve through 12/31/2027 (Part 2 sec. 2.2). */
-export const LAST_RESERVABLE_DAY: string = '2027-12-31';
+export { LAST_RESERVABLE_DAY, LAST_DAY_TEXT } from './booking';
 /** A day (YYYY-MM-DD) a member may pick: today up to LAST_RESERVABLE_DAY. */
 export function reservableDay(d: string, today: string): boolean { return d >= today && d <= LAST_RESERVABLE_DAY; }
 /** Month arrows: the first day of the month `k` months from `day`'s month, kept inside today..LAST_RESERVABLE_DAY. */

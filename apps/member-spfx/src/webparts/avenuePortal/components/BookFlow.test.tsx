@@ -259,7 +259,7 @@ describe('BookFlow (Part 2, 5 Dec 2026)', () => {
     expect((body.equipmentIds as string[]).slice().sort()).toEqual(['p1', 's1']);
     expect(Date.parse(body.endUtc as string) - Date.parse(body.startUtc as string)).toBe(2 * 3600000);
     expect(id).toMatch(/^req-/);
-    expect(catalog).toEqual({ equipmentIds: ['s1', 'p1'], totalSeats: undefined });
+    expect(catalog).toEqual({ equipmentIds: ['s1', 'p1'], totalSeats: undefined, timeZone: 'America/New_York' });
     const dialog = document.body.querySelector('[role="dialog"]') as HTMLElement;
     expect(dialog.getAttribute('aria-label')).toBe('Reservation Sent');
     expect(dialog.textContent).toContain('Reservation Request Sent');

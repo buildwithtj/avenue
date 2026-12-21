@@ -20,12 +20,20 @@ const toYmd = (ms: number): string => { const d: Date = new Date(ms); return `${
 
 export interface IEventInput { facilityId: string; pkg: EventPackage | ''; eventDate: string; guests: number; notes: string }
 
-/** `todayYmd` is the facility-local date. The earliest date is tomorrow: Flavors must approve first. */
+/** The request flow refuses an event less than 14 days away (flows/expressions.md, Event request `Refusal`, [PROPOSED] there). */
+export const EVENT_NOTICE_TEXT: string = 'The event date must be at least 14 days from today.';
+/**
+ * The earliest event date the flow accepts on any hour of `todayYmd`: it stores the date at 12:00 UTC and needs it more than
+ * 14 days after now, so day 14 passes only before about 7 AM in Hyattsville. Day 15 always passes (fail closed, never refused).
+ */
+export function firstEventDay(todayYmd: string): string { return toYmd(toMs(todayYmd) + 15 * DAY_MS); }
+
+/** `todayYmd` is the facility-local date. The earliest date is `firstEventDay`: the flow's 14-day notice. */
 export function validateEvent(i: IEventInput, todayYmd: string): string[] {
   const e: string[] = [];
   if (EVENT_PACKAGES.indexOf(i.pkg as EventPackage) < 0) { e.push('Choose a package.'); }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(i.eventDate) || isNaN(toMs(i.eventDate))) { e.push('Choose the event date.'); }
-  else if (i.eventDate <= todayYmd) { e.push('The event date must be after today.'); }
+  else if (i.eventDate < firstEventDay(todayYmd)) { e.push(EVENT_NOTICE_TEXT); }
   if (!Number.isInteger(i.guests) || i.guests < 1 || i.guests > MAX_GUESTS) { e.push(`Guests must be a whole number from 1 to ${MAX_GUESTS}.`); }
   if (i.notes.length > 1000) { e.push('Notes can be up to 1000 characters.'); }
   return e;

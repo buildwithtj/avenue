@@ -56,6 +56,8 @@ describe('member plans (P4)', () => {
   });
   it('a 100% discount coupon makes the total $0 and shows what it takes off', () => {
     expect(paymentEstimate(80000, 82400, 2.5, 75, 'Bank', true)).toMatchObject({ planCents: 80000, extraCents: 18750, totalCents: 0, discountCents: 98750 });
+    // 20 Dec 2026 (#5): the discount comes off before the card fee, so a card member pays no fee on $0.
+    expect(paymentEstimate(80000, 82400, 2.5, 75, 'Card', true)).toMatchObject({ feeCents: 0, totalCents: 0, discountCents: 98750 });
   });
   it('splits extra hours by booking date once the allowance is used', () => {
     const rs = [

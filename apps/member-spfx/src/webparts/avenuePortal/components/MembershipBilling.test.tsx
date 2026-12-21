@@ -89,6 +89,20 @@ describe('my membership (P4)', () => {
     expect(host.textContent).not.toContain('You asked to change your plan');
   });
 
+  it('20 Dec 2026 (#8): a stale page re-checks before sending; an open request found then refuses the send and says why', async () => {
+    const sent: unknown[][] = [];
+    let reads = 0;
+    const open = [{ id: 1, messageId: 'm1', threadId: 'm1', category: 'Billing', subject: 'Plan change request: Emerging 10 hours → Emerging-40', body: 'b', created: '2026-12-08T15:00:00Z' }];
+    const src = { ...(source(sent, []) as object), listMySupportMessages: async () => (reads++ === 0 ? [] : open) } as never;
+    await act(async () => { root.render(<MembershipView source={src} userEmail="a@b.co" />); });
+    await wait();
+    await act(async () => { ((host.querySelector('[aria-label="Emerging-40"]') as HTMLElement).querySelector('button') as HTMLButtonElement).click(); });
+    await click(/^Send Request$/);
+    await wait(250);
+    expect(sent).toHaveLength(0);
+    expect(host.textContent).toContain('You asked to change your plan on Dec 8. Flavors will reply in Messages.');
+  });
+
   it('9 Dec 2026: over the plan, the meter is red and the header says how far over', async () => {
     await act(async () => { root.render(<MembershipView source={source([], [])} userEmail="a@b.co" />); });
     await wait();

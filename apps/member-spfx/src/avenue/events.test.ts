@@ -1,4 +1,4 @@
-import { DEPOSIT_CENTS, eventQuote, PACKAGES, toEventItem, validateEvent } from './events';
+import { DEPOSIT_CENTS, eventQuote, firstEventDay, PACKAGES, toEventItem, validateEvent } from './events';
 
 const ok = { facilityId: 'f', pkg: 'Opulence' as const, eventDate: '2027-02-10', guests: 40, notes: '' };
 
@@ -11,7 +11,11 @@ describe('events', () => {
   it('validates package, date, guests and notes', () => {
     expect(validateEvent(ok, '2026-11-23')).toEqual([]);
     expect(validateEvent({ ...ok, pkg: '' }, '2026-11-23').length).toBe(1);
-    expect(validateEvent({ ...ok, eventDate: '2026-11-23' }, '2026-11-23')).toEqual(['The event date must be after today.']);
+    expect(validateEvent({ ...ok, eventDate: '2026-11-23' }, '2026-11-23')).toEqual(['The event date must be at least 14 days from today.']);
+    // 20 Dec 2026: the flow's 14-day notice. Day 14 is refused (the flow passes it only before about 7 AM), day 15 is the first allowed.
+    expect(validateEvent({ ...ok, eventDate: '2026-12-07' }, '2026-11-23')).toEqual(['The event date must be at least 14 days from today.']);
+    expect(validateEvent({ ...ok, eventDate: '2026-12-08' }, '2026-11-23')).toEqual([]);
+    expect(firstEventDay('2026-12-20')).toBe('2027-01-04');
     expect(validateEvent({ ...ok, eventDate: '' }, '2026-11-23')).toEqual(['Choose the event date.']);
     expect(validateEvent({ ...ok, guests: 0 }, '2026-11-23').length).toBe(1);
     expect(validateEvent({ ...ok, guests: 61 }, '2026-11-23').length).toBe(1);

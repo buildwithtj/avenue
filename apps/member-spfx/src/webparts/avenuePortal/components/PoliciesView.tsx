@@ -69,7 +69,9 @@ export default function PoliciesView(props: IPoliciesViewProps): React.ReactElem
         <ModuleCard id="policy-documents" title="Documents">
           <div className={s.polRows}>
             <p>Keep these current: county food service permit, Maryland good standing, liability insurance, workers’ compensation (or waiver), food safety manager certificate, food manager’s card, and a food handler or manager card for each team member.</p>
-            <p>Avenue reminds you 30, 15 and 10 days before a document expires.</p>
+            {/* 20 Dec 2026 test (#4): says only what the portal does (Home and Documents warn at the sheet's 30, 15 and 10 days); the
+                e-mail reminder flow sends one reminder and is off by default, so no e-mail is promised (see DECISIONS, Q-20DEC-04). */}
+            <p>Home and Documents warn you 30, 15 and 10 days before a document expires.</p>
             <p>With an expired document you cannot reserve until you upload a current one.</p>
           </div>
         </ModuleCard>

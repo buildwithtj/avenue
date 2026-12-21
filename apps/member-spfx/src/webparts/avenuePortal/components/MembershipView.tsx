@@ -82,8 +82,14 @@ export default function MembershipView(props: IMembershipViewProps): React.React
   const send = (): void => {
     if (!plan || !target || busy || waitReason) { return; }
     setBusy(true); setSendError(undefined);
-    source.submitSupportMessage(planChangeMessage(facility.facilityId, plan, target, note), newSubmissionId('msg'))
-      .then(() => { setBusy(false); setSent(target.name); setTarget(undefined); setNote(''); })
+    // 20 Dec 2026 test (#8): the page may be stale (another tab, an earlier visit), so the open request is checked again just
+    // before sending; one found refuses the send and the page reloads to say why.
+    const fresh: Promise<IMySupportMessage[] | undefined> = typeof source.listMySupportMessages === 'function' ? source.listMySupportMessages().catch(() => undefined) : Promise.resolve(undefined);
+    fresh.then(list => {
+      if (list && openPlanChange(list)) { setBusy(false); setTarget(undefined); data.reload(); return; }
+      return source.submitSupportMessage(planChangeMessage(facility.facilityId, plan, target, note), newSubmissionId('msg'))
+        .then(() => { setBusy(false); setSent(target.name); setTarget(undefined); setNote(''); });
+    })
       .catch(() => { setBusy(false); setSendError('We could not send your request. Check your connection and try again.'); });
   };
 
@@ -117,7 +123,7 @@ export default function MembershipView(props: IMembershipViewProps): React.React
           {plan.priceCents !== undefined && plan.cardPriceCents !== undefined && (
             <p className={s.mbNote} style={{ marginTop: 16 }}>{plan.cardPriceCents === plan.priceCents
               ? 'The card fee is already included in this price.'
-              : `Bank (ACH) price. By card or other electronic payment 3% is added: ${formatCents(plan.cardPriceCents)}/month.`}</p>
+              : `Bank (ACH) price. By card or other electronic payment 3% is added: ${formatCents(facility.discountCouponOn === true ? 0 : plan.cardPriceCents)}/month.`}</p>
           )}
         </ModuleCard>
       )}

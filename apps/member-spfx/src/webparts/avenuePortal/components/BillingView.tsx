@@ -68,6 +68,8 @@ function Balance(props: { cents: number; openCount: number }): React.ReactElemen
 const CHIP_CLASS: Record<InvoiceChip, string> = { 'Paid': s.biPaid, 'Open': s.biOpen, 'Past due': s.biLate, 'Void': s.biVoid };
 const Chip = (p: { chip: InvoiceChip }): React.ReactElement => <span className={`${s.biChip} ${CHIP_CLASS[p.chip]}`}>{p.chip}</span>;
 const period = (inv: IInvoice): string => (inv.periodStart ? `${formatDate(inv.periodStart)}${inv.periodEnd && inv.periodEnd !== inv.periodStart ? `${RANGE_DASH}${formatDate(inv.periodEnd)}` : ''}` : 'Period not shown');
+/** 20 Dec 2026 test (#7): an additional-hours or event invoice for the same month is named, so it never reads as a second monthly invoice. */
+const rowSub = (inv: IInvoice): string => `${inv.kind === 'Overage' ? 'Additional Hours, ' : inv.kind === 'Event' ? 'Private event, ' : ''}${period(inv)}`;
 
 interface IHoursData { requests: IMyRequest[]; membership?: IMyMembership; plans: IPlan[] }
 
@@ -149,7 +151,7 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
               {estimate.discountCents > 0 ? 'Discount (100%) applied. ' : ''}
               {ms?.payMethod === 'Bank' ? 'Bank payment: no processing fee. '
                 : ms?.payMethod === 'Card' ? (estimate.feeIncluded ? 'Card fee already included in your plan price. ' : '')
-                : `Bank (ACH) price. By card 3% is added${plan.cardPriceCents !== undefined && plan.cardPriceCents !== plan.priceCents ? ` (${formatCents(plan.cardPriceCents)} a month)` : ''}. `}
+                : `Bank (ACH) price. By card 3% is added${plan.cardPriceCents !== undefined && plan.cardPriceCents !== plan.priceCents ? ` (${formatCents(estimate.discountCents > 0 ? 0 : plan.cardPriceCents)} a month)` : ''}. `}
               Estimate until the invoice is issued.{due ? ` A ${formatCents(due.lateFeeCents)} late fee applies after the due date.` : ''}
             </p>
           </div>
@@ -196,7 +198,7 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
                   const ch: InvoiceChip = invoiceChip(inv, today);
                   return (
                     <li key={inv.invoiceId} className={rx['module-row-pair']}>
-                      <ModuleRow onClick={() => setDetail(inv)} title={`Invoice ${inv.number || inv.invoiceId}`} sub={period(inv)} time={formatCents(inv.amountDueCents)} status={ch} statusTone={ch === 'Paid' ? 'ok' : ch === 'Past due' ? 'bad' : 'wait'} />
+                      <ModuleRow onClick={() => setDetail(inv)} title={`Invoice ${inv.number || inv.invoiceId}`} sub={rowSub(inv)} time={formatCents(inv.amountDueCents)} status={ch} statusTone={ch === 'Paid' ? 'ok' : ch === 'Past due' ? 'bad' : 'wait'} />
                       {pay(inv) && <button type="button" className={rx['primary-button']} onClick={() => openUrl(pay(inv) as string)}>Pay</button>}
                     </li>
                   );

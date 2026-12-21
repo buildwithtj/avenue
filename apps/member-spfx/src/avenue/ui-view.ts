@@ -169,8 +169,12 @@ export function agendaGroups(requests: IMyRequest[], tz: string, nowMs: number, 
   const list: IMyRequest[] = requests.filter(r => active(r) === (view === 'upcoming'))
     .sort((a, b) => (view === 'upcoming' ? 1 : -1) * (Date.parse(a.startUtc) - Date.parse(b.startUtc)));
   const out: IAgendaDay[] = [];
+  // 20 Dec 2026 (portal test #13): in Upcoming a reservation still running from an earlier day sits under Today, the day the
+  // strip and the "Now" figure show it on, not under a past day's heading.
+  const today: string = localDay(new Date(nowMs), tz);
   for (const r of list) {
-    const day: string = localDay(r.startUtc, tz);
+    const start: string = localDay(r.startUtc, tz);
+    const day: string = view === 'upcoming' && start < today ? today : start;
     const last: IAgendaDay | undefined = out[out.length - 1];
     if (last && last.day === day) { last.requests.push(r); } else { out.push({ day, requests: [r] }); }
   }

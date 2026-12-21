@@ -83,7 +83,7 @@ export function paymentEstimate(priceCents: number, cardPriceCents: number | und
   const card: boolean = payMethod === 'Card';
   const extraCents: number = overHours > 0 && ratePerHour !== undefined ? Math.round(overHours * ratePerHour * 100) : 0;
   const planFee: number = card ? Math.max(0, (cardPriceCents ?? Math.round(priceCents * (1 + CARD_FEE_RATE))) - priceCents) : 0;
-  const feeCents: number = planFee + (card ? Math.round(extraCents * CARD_FEE_RATE) : 0);
-  const gross: number = priceCents + extraCents + feeCents;
-  return { planCents: priceCents, extraCents, feeCents, totalCents: discountOn ? 0 : gross, feeIncluded: cardPriceCents === priceCents, discountCents: discountOn ? gross : 0 };
+  // 20 Dec 2026 test (#5): the discount comes off before the 3% card fee, so a 100% discount leaves $0 and the fee on $0 is $0.
+  const feeCents: number = discountOn ? 0 : planFee + (card ? Math.round(extraCents * CARD_FEE_RATE) : 0);
+  return { planCents: priceCents, extraCents, feeCents, totalCents: discountOn ? 0 : priceCents + extraCents + feeCents, feeIncluded: cardPriceCents === priceCents, discountCents: discountOn ? priceCents + extraCents : 0 };
 }

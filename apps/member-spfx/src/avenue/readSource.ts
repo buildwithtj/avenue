@@ -316,10 +316,11 @@ export function toCalendarEntry(row: Row, facilityId: string): ICalendarEntry | 
   const rawSpace: string | undefined = text(row, 'Space');
   const space: Space | undefined = SPACES.filter(s => s === rawSpace)[0];
   const resourceId: string = text(row, 'ResourceId') || '';
-  const memberName: string | undefined = text(row, 'MemberDisplayName');
+  // A reservation is never hidden for want of a company name (the publish flow writes "Member" when it has none; 20 Dec 2026 test: approved reservations missing from the Calendar).
+  const memberName: string = text(row, 'MemberDisplayName') || 'Member';
   const startUtc: string | undefined = instant(row, 'StartUtc');
   const endUtc: string | undefined = instant(row, 'EndUtc');
-  if (text(row, 'FacilityId') !== facilityId || !bookingId || (!resourceId && !space) || !memberName || !startUtc || !endUtc || endUtc <= startUtc) {
+  if (text(row, 'FacilityId') !== facilityId || !bookingId || (!resourceId && !space) || !startUtc || !endUtc || endUtc <= startUtc) {
     return undefined;
   }
   const equipmentIds: string[] = (text(row, 'EquipmentIds') || '').split(';').map(s => s.trim()).filter(Boolean);
@@ -479,7 +480,7 @@ export class AvenueReadSource {
    * Sends a booking request to the intake list. The request is only a request: management approves every booking
    * (client call 11 Nov). Validation here is for the member's benefit; the processing flow must validate again.
    */
-  public async submitRequest(input: IBookingRequestInput, requestId: string, catalog: { equipmentIds: string[]; totalSeats?: number }, nowMs: number): Promise<void> {
+  public async submitRequest(input: IBookingRequestInput, requestId: string, catalog: { equipmentIds: string[]; totalSeats?: number; timeZone?: string }, nowMs: number): Promise<void> {
     const writer: IIntakeWriter = this._requireWriter();
     if (input.facilityId !== this.facilityId) {
       throw new Error('Avenue: request is for a different facility.');
@@ -596,7 +597,10 @@ export class AvenueReadSource {
     const email: string = (memberEmail || '').trim().toLowerCase();
     if (!EMAIL.test(email)) { return []; }
     const rows: Row[] = await this._items(LISTS.invoices, 'InvoiceId,MemberId,Number,Kind,Status,AmountDueCents,AmountPaidCents,DueDate,PeriodStart,PeriodEnd,HostedUrl,PdfUrl,Lines,StripeCreated', memberIdFilter(memberEmail));
-    return rows.map(toInvoice).filter(defined);
+    // 20 Dec 2026 test (#7): one row per Stripe invoice. A mirror that wrote the same InvoiceId twice shows it once (the last row).
+    const byId: Record<string, IInvoice> = {};
+    rows.map(toInvoice).filter(defined).forEach(inv => { byId[inv.invoiceId] = inv; });
+    return Object.keys(byId).map(k => byId[k]);
   }
 
   /** Asks the Stripe host for something (a checkout or payment-method page). The flow adds who asked and whether they may. */
