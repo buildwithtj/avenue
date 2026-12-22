@@ -1,5 +1,8 @@
 # Status
 
+## 22 Dec 2026: live 2.41.0.0, staging 1.17.79.0 deployed
+- White-on-white text fixed (Guests label, inline error line); contrast audit of all 13 pages at 3 widths found nothing else. 958 tests, 0 failed. Not committed. Open: client answers (Q-05, Q-UI2, Terms and Privacy text, temperature page); extra Stripe test subscriptions (invoices 115, 188) await the developer's OK.
+
 ## 16 Dec 2026: live 2.38.0.0, staging 1.17.76.0 deployed (not looked at on the pages)
 - Calendar company names, Home overage cost, draggable time bar (see CHANGELOG 16 Dec). Tests 82 suites, 0 failed. Pages not opened (site sign-in needs the developer's passkey): look at Make a Reservation, Calendar and Home at desktop and phone. Still pending: 17 staff screens paste, live flow edits, e-mail templates, client questions (docs/handover/client-questions-2026-12-14.md).
 

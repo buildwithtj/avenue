@@ -565,4 +565,10 @@ describe('Upcoming Reservations glass and later-row divider (developer, 8 Dec 20
     expect(site).toMatch(/\.site \.legacy \.msgComposer \{ max-width: none; \}/);
     expect(site).toMatch(/\.nmForm:has\(> \.evDate\) \{ max-width: none;/);
   });
+  it('keeps text on white surfaces dark: no on-ink colours left from the ink surfaces (22 Dec 2026, Guests label and error line were white on white)', () => {
+    const site = sheets[0].css;
+    expect(site).toMatch(/\.inlineErr \{ color: #b3261e;/);
+    expect(site).not.toMatch(/\.diningForm[^\n]*\$onInk/);
+    expect(site).not.toMatch(/#F0A5B2/i);
+  });
 });

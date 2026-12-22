@@ -227,7 +227,6 @@ $serif: var(--av-heading-font);
 
 
 .stepper { display: flex; align-items: center; gap: 8px; b { min-width: 24px; text-align: center; font-size: 20px; } }
-.diningStrip { display: flex; gap: 16px; align-items: center; margin-bottom: 12px; p { margin: 0; color: $mutedOnInk; } }
 .messages { min-height: 0; }
 
 
@@ -257,12 +256,12 @@ $serif: var(--av-heading-font);
 
 
 
-.inlineErr { color: #F0A5B2; font-weight: 600; margin: 0 0 8px; font-size: 16px; }
+.inlineErr { color: #b3261e; font-weight: 600; margin: 0 0 8px; font-size: 16px; }
 .facts { display: grid; gap: 0; margin: 0; div { display: grid; grid-template-columns: 130px 1fr; gap: 16px; padding: 12px 0; border-top: 1px solid $line; } dt { font-size: 15px; letter-spacing: 0; text-transform: none; color: $subtle; font-weight: 700; padding-top: 4px; } dd { margin: 0; font-weight: 600; } }
 
 .more { border-top: 1px solid $line; padding-top: 12px; summary { cursor: pointer; font-weight: 700; min-height: 32px; } ul { margin: 8px 0 0; padding-left: 24px; display: grid; gap: 8px; color: $subtle; } }
 .problems { margin: 8px 0 0; padding: 12px 16px 12px 32px; background: var(--av-bad-tint); color: var(--av-bad); border-radius: 12px; font-weight: 600; }
-.diningForm { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; margin-bottom: 12px; .inline { color: $onInk; } .inline input { color: $text; } }
+.diningForm { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; margin-bottom: 12px; .inline { color: $text; } }
 
 .slot { width: 100%; display: grid; text-align: left; gap: 0px; padding: 12px 16px; border-radius: 12px; border: 1.5px solid $line; background: #fff; font: inherit; cursor: pointer; min-height: 56px;@media (hover: hover) { &:hover { border-color: $ink; transform: translateY(-1px); } } b { color: var(--av-accent-deep); font-size: 13px;   } }
 [data-size='phone'] [data-size='phone'] .sheet .row { flex-wrap: nowrap; width: 100%; gap: 8px; .btn { flex: 1; padding: 0 8px; font-size: 15px; } }
