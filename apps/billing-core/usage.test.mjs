@@ -185,3 +185,14 @@ test("hardening M1: seeded randomized test (500 cases) asserts overage >= 0 and 
     }
   }
 });
+
+test("audit 8 Dec 2026: float residue is not an overage; member ids group regardless of case", () => {
+  const res = summariseUsage([
+    { entryId: "e1", memberId: "A@x.com", period: "2026-05", hours: 0.1 },
+    { entryId: "e2", memberId: "a@x.com", period: "2026-05", hours: 0.1 },
+    { entryId: "e3", memberId: "a@x.com", period: "2026-05", hours: 0.1 }
+  ], { "a@x.com": { monthlyHours: 0.3 } });
+  assert.equal(res.length, 1);
+  assert.equal(res[0].overageHours, 0);
+  assert.equal(res[0].status, undefined);
+});

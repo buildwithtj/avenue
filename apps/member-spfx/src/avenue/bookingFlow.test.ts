@@ -1,4 +1,9 @@
-import { equipmentAvailability, sentOutcome, stepProblems, stepsFor } from './bookingFlow';
+import {
+  LAST_RESERVABLE_DAY, STORAGE_ANSWERS, addOnLines, addOnStorageInput, addOnsMessage, addOnsTotalUsd, additionalHoursText, allowanceBarText, allowanceFill, reservationAddsText, NO_ANSWER_YET,
+  equipmentAvailability, hasAddOns, hoursText, kitchenChargeUsd, memberAllowance, monthStart, orderTotalUsd, reservableDay,
+  ownOverlap, ownOverlapText, sentOutcome, stepProblems, stepsFor, wantsStorage
+} from './bookingFlow';
+import { STORAGE_NOTICE, ADD_ONS_STORAGE_NOTICE } from './copy';
 import type { ICalendarEntry, IMyRequest, IResource } from './contracts';
 
 const RES: IResource[] = [{ resourceId: 'oven', title: 'Oven', kind: 'Equipment' }, { resourceId: 'mixer', title: 'Mixer', kind: 'Equipment' }];
@@ -71,5 +76,124 @@ describe('sentOutcome', () => {
     expect(d.state).toBe('declined');
     expect(d.detail).toMatch(/document has expired/);
     expect(sentOutcome(req('Declined')).detail).toBe('No reason was given.');
+  });
+});
+
+describe('Part 2 (5 Dec 2026): date range', () => {
+  it('members can reserve from today through 12/31/2027', () => {
+    expect(LAST_RESERVABLE_DAY).toBe('2027-12-31');
+    expect(reservableDay('2026-12-06', '2026-12-06')).toBe(true);
+    expect(reservableDay('2026-12-05', '2026-12-06')).toBe(false);
+    expect(reservableDay('2027-12-31', '2026-12-06')).toBe(true);
+    expect(reservableDay('2028-01-01', '2026-12-06')).toBe(false);
+  });
+  it('month arrows go to the first of the month, never before today or after the last day', () => {
+    expect(monthStart('2026-12-20', 1, '2026-12-06')).toBe('2027-01-01');
+    expect(monthStart('2027-01-15', -1, '2026-12-06')).toBe('2026-12-06');
+    expect(monthStart('2027-12-10', 1, '2026-12-06')).toBe('2027-12-31');
+    expect(monthStart('2027-02-28', 12, '2026-12-06')).toBe('2027-12-31');
+  });
+});
+
+describe('Part 2: steps and the storage question', () => {
+  it('Add-Ons for Cook Station, Private Event and Client Tasting; the inspection skips it (no step indicator: developer, 8 Dec 2026)', () => {
+    expect(['cook-station', 'private-event', 'client-tasting'].every(k => hasAddOns(k as never))).toBe(true);
+    expect(hasAddOns('inspection')).toBe(false);
+  });
+  it('the four options verbatim; any Yes wants storage', () => {
+    expect(STORAGE_ANSWERS.map(a => a.label)).toEqual(['No additional storage required.', 'Yes, before my reservation.', 'Yes, beyond my complimentary overnight period.', 'Yes, before and after my reservation.']);
+    expect(STORAGE_ANSWERS.map(a => wantsStorage(a.value))).toEqual([false, true, true, true]);
+    expect(wantsStorage(undefined)).toBe(false);
+  });
+  it('the Storage Notice keeps the client\'s three headings and wording', () => {
+    expect(STORAGE_NOTICE.map(b => b.heading)).toEqual(['Complimentary Storage', 'Advance & Extended Storage', 'Unauthorized Storage']);
+    expect(STORAGE_NOTICE[0].bullets).toEqual(['One (1) full Member Refrigerator during its scheduled reservation.', 'One (1) full Member Refrigerator for a single overnight storage period immediately following its reservation.']);
+    expect(STORAGE_NOTICE[2].lines[0]).toBe('Unoccupied storage space does not authorize complimentary use outside your designated reservation and overnight storage periods.');
+    expect(ADD_ONS_STORAGE_NOTICE.lines[0]).toBe('Items may not be delivered, dropped off or stored outside authorized reservation or storage periods without an active paid storage allocation.');
+  });
+});
+
+describe('Part 2: paid add-ons', () => {
+  const picks = [
+    { rateId: 'full-refrigerator:1-shelf', period: 'Monthly' as const, quantity: 1 },
+    { rateId: 'single-dry-storage-cage:1-shelf', period: 'Monthly' as const, quantity: 1 }
+  ];
+  it('lines, subtotals and total match the mock-up ($200 + $135 = $335)', () => {
+    const l = addOnLines(picks);
+    expect(l.map(x => [x.label, x.period, x.quantity, x.unitUsd, x.subtotalUsd])).toEqual([
+      ['Full Refrigerator: 1 Shelf', 'Monthly', 1, 200, 200], ['Single Dry Storage Cage: 1 Shelf', 'Monthly', 1, 135, 135]]);
+    expect(addOnsTotalUsd(l)).toBe(335);
+  });
+  it('quantity multiplies; unknown ids and zero quantities are left out', () => {
+    const l = addOnLines([{ rateId: 'full-freezer:full-unit', period: 'Weekly', quantity: 2 }, { rateId: 'nope', period: 'Daily', quantity: 1 }, { rateId: 'full-freezer:1-door', period: 'Daily', quantity: 0 }]);
+    expect(l.map(x => x.subtotalUsd)).toEqual([350]);
+  });
+  it('each add-on becomes a storage request carrying the reservation id, period and portion', () => {
+    const [l] = addOnLines(picks);
+    expect(addOnStorageInput(l, 'fac1', 'req-abc')).toEqual({
+      facilityId: 'fac1', item: 'Full Refrigerator', quantity: 1, rentalPeriod: 'Monthly', portion: '1 Shelf', reservationRequestId: 'req-abc',
+      notes: 'Paid add-on for reservation req-abc: Full Refrigerator: 1 Shelf, Monthly, 1 × $200.00 = $200.00.'
+    });
+    expect(addOnsMessage('req-abc', addOnLines(picks)).body).toContain('Total: $335.00');
+  });
+});
+
+describe('Part 2: Member Hours Allowance', () => {
+  it('the mock-up figures: 20 allowance, 12 used, 3 this reservation, 5 remaining, $0 kitchen charge', () => {
+    const a = memberAllowance(20, 12, 3);
+    expect(a).toEqual({ allowance: 20, used: 12, thisReservation: 3, allocated: 15, remaining: 5, additional: 0 });
+    expect(allowanceBarText(a)).toBe('12 of 20 h used');
+    expect(reservationAddsText(a)).toBe('This reservation adds 3 h');
+    expect(allowanceFill(a)).toBe(0.75);
+    expect(kitchenChargeUsd(a, 25)).toBe(0);
+    expect(orderTotalUsd(kitchenChargeUsd(a, 25), addOnLines([{ rateId: 'full-refrigerator:1-shelf', period: 'Monthly', quantity: 1 }]))).toBe(200);
+  });
+  it('over the allowance: only this reservation\'s Additional Hours, on the monthly invoice', () => {
+    const a = memberAllowance(10, 9, 2);
+    expect([a.remaining, a.additional]).toEqual([0, 1]);
+    expect(allowanceBarText(a)).toBe('9 of 10 h used');
+    expect(allowanceFill(a)).toBe(1);
+    expect(kitchenChargeUsd(a, 25)).toBe(25);
+    expect(additionalHoursText(a, 25)).toBe('1 hour × $25.00 = $25.00 (estimate)');
+    expect(kitchenChargeUsd(a, undefined)).toBeUndefined();
+    expect(additionalHoursText(a, undefined)).toBe('1 hour (estimate)');
+    // Already over before: the earlier overage is not charged again.
+    expect(memberAllowance(10, 12, 2).additional).toBe(2);
+  });
+  it('hours read as words', () => {
+    expect([hoursText(1), hoursText(2.5), hoursText(0)]).toEqual(['1 hour', '2.5 hours', '0 hours']);
+  });
+});
+
+describe('ownOverlap ([PROPOSED], developer 8 Dec 2026)', () => {
+  const r = (startUtc: string, endUtc: string, status?: string): IMyRequest => ({ requestId: 'x', space: 'Kitchen', startUtc, endUtc, cancelSent: false, cancelRequested: false, status: status as never });
+  it('finds an own Pending, Approved or unanswered reservation that overlaps, in any space', () => {
+    expect(ownOverlap([r('2026-12-10T14:00:00Z', '2026-12-10T16:00:00Z', 'Pending')], '2026-12-10T15:00:00Z', '2026-12-10T17:00:00Z')).toBeDefined();
+    expect(ownOverlap([r('2026-12-10T14:00:00Z', '2026-12-10T16:00:00Z', 'Approved')], '2026-12-10T13:00:00Z', '2026-12-10T18:00:00Z')).toBeDefined();
+    expect(ownOverlap([r('2026-12-10T14:00:00Z', '2026-12-10T16:00:00Z')], '2026-12-10T15:00:00Z', '2026-12-10T15:30:00Z')).toBeDefined();
+  });
+  it('ignores touching times, Declined, Cancelled and No-show credited, and an invalid range', () => {
+    expect(ownOverlap([r('2026-12-10T14:00:00Z', '2026-12-10T16:00:00Z', 'Approved')], '2026-12-10T16:00:00Z', '2026-12-10T17:00:00Z')).toBeUndefined();
+    expect(ownOverlap([r('2026-12-10T14:00:00Z', '2026-12-10T16:00:00Z', 'Approved')], '2026-12-10T12:00:00Z', '2026-12-10T14:00:00Z')).toBeUndefined();
+    ['Declined', 'Cancelled', 'No-show credited'].forEach(st => expect(ownOverlap([r('2026-12-10T14:00:00Z', '2026-12-10T16:00:00Z', st)], '2026-12-10T15:00:00Z', '2026-12-10T17:00:00Z')).toBeUndefined());
+    expect(ownOverlap([r('2026-12-10T14:00:00Z', '2026-12-10T16:00:00Z', 'Approved')], '2026-12-10T17:00:00Z', '2026-12-10T15:00:00Z')).toBeUndefined();
+  });
+  it('the line names the reservation, its time and status, and says "reservation"', () => {
+    const t: string = ownOverlapText({ ...r('a', 'b', 'Pending'), reservationType: 'Cook Station' }, 'Wed, Dec 10, 9:00 AM - 11:00 AM');
+    expect(t).toBe('You already have a reservation at this time: Cook Station, Wed, Dec 10, 9:00 AM - 11:00 AM, Waiting. Pick another time.');
+    expect(t).not.toMatch(/booking/i);
+  });
+});
+
+describe('9 Dec 2026 fixes', () => {
+  it('the used figure is Home\'s (one decimal, "19.5 of 10 h used"); the request is stated on its own line', () => {
+    const a = memberAllowance(10, 19.5, 2);
+    expect(allowanceBarText(a)).toBe('19.5 of 10 h used');
+    expect(reservationAddsText(a)).toBe('This reservation adds 2 h');
+    expect(allowanceBarText(a)).not.toMatch(/allocated|21\.5/);
+  });
+  it('copy: My Reservations in Title Case; the give-up line names it too', () => {
+    expect(sentOutcome({ requestId: 'r', space: 'Kitchen', startUtc: '', endUtc: '', status: 'Pending' } as never).detail).toContain('My Reservations.');
+    expect(NO_ANSWER_YET).toBe('Flavors has not answered yet. The result will appear in My Reservations.');
   });
 });

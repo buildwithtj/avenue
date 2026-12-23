@@ -1,3 +1,6 @@
+/* LOCKED COMPONENT (developer, 8 Dec 2026): the rounded date wheel. Make a Reservation uses it exactly as shipped in 1.17.28.0 / 1.17.35.0.
+ * Do NOT change this file, its styles (DateSelect.module.scss .arc, Site.module.scss .ck*, .bkField, .bkDateCard) or how BookFlow wires it unless the developer asks.
+ * Pinned by LockedPickers.test.tsx. */
 import * as React from 'react';
 import ds from './DateSelect.module.scss';
 import { buzz } from './feedback';

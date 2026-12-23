@@ -1,7 +1,7 @@
 import * as React from 'react';
 import s from './Site.module.scss';
 import type { IDayTimeline, ITimelineSegment } from '../../../avenue/availability';
-import { localTime } from '../../../avenue/calendar';
+import { localTime, RANGE_DASH } from '../../../avenue/calendar';
 import type { IResource } from '../../../avenue/contracts';
 import { minuteToUtc } from '../../../avenue/ui-helpers';
 import { categoryGroups } from '../../../avenue/ui-view';
@@ -15,12 +15,12 @@ export function unitStatus(segs: ITimelineSegment[], tl: IDayTimeline, tz: strin
   const at = (m: number): string => localTime(minuteToUtc(tl, m), tz);
   const nowMin: number = (nowMs - Date.parse(tl.dayStartUtc)) / 60000;
   const isToday: boolean = nowMin >= 0 && nowMin < tl.totalMinutes;
-  if (segs.length === 0) { return { free: true, text: 'Free all day' }; }
-  if (!isToday) { return { free: false, text: segs.length === 1 ? '1 reservation' : `${segs.length} reservations`, sub: `${at(segs[0].startMin)} - ${at(segs[segs.length - 1].endMin)}` }; }
+  if (segs.length === 0) { return { free: true, text: 'Available all day' }; }
+  if (!isToday) { return { free: false, text: segs.length === 1 ? '1 reservation' : `${segs.length} reservations`, sub: `${at(segs[0].startMin)}${RANGE_DASH}${at(segs[segs.length - 1].endMin)}` }; }
   const cur: ITimelineSegment | undefined = segs.filter(x => x.startMin <= nowMin && nowMin < x.endMin)[0];
   if (cur) { return { free: false, text: `In use until ${at(cur.endMin)}`, sub: cur.label || undefined }; }
   const nxt: ITimelineSegment | undefined = segs.filter(x => x.startMin > nowMin)[0];
-  return nxt ? { free: true, text: 'Free now', sub: `Next reservation ${at(nxt.startMin)}` } : { free: true, text: 'Free for the rest of today' };
+  return nxt ? { free: true, text: 'Available now', sub: `Next reservation ${at(nxt.startMin)}` } : { free: true, text: 'Available for the rest of today' };
 }
 
 /** Equipment as illustrated cards, grouped by category, each with a status line and a 24-hour strip. */
@@ -35,7 +35,7 @@ export function UnitCards(props: { timeline: IDayTimeline; units: IResource[]; t
   return (
     <div data-testid="unit-cards">
       <ScrollRow className={s.catTabs} label="equipment types">
-        {[{ category: 'all', title: 'All equipment' }].concat(groups.map(g => ({ category: g.category as string, title: g.title }))).map(g => (
+        {[{ category: 'all', title: 'All Equipment' }].concat(groups.map(g => ({ category: g.category as string, title: g.title }))).map(g => (
           <button key={g.category} type="button" role="tab" aria-selected={cat === g.category} className={cat === g.category ? s.catOn : ''} onClick={() => setCat(g.category)}>{g.title}</button>
         ))}
       </ScrollRow>

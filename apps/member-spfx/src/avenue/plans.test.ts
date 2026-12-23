@@ -1,8 +1,9 @@
-import { extraHourLines, firstOfNextMonth, memberPlan, planChangeMessage, planChoices, recommendPlan, usageState } from './plans';
+import { extraHourLines, firstOfNextMonth, memberPlan, openPlanChange, planChangeMessage, planChoices, recommendPlan, usageState } from './plans';
+import { memberText } from './support';
 import { paymentEstimate } from './payments';
 import { invoiceChip, type IInvoice } from './billing';
 import { sheetPlans } from './join';
-import type { IMyRequest, IPlan } from './contracts';
+import type { IMyRequest, IMySupportMessage, IPlan } from './contracts';
 
 const plans: IPlan[] = sheetPlans();
 const req = (start: string, end: string, o: Partial<IMyRequest> = {}): IMyRequest => ({ requestId: start, space: 'Kitchen', startUtc: start, endUtc: end, cancelSent: false, cancelRequested: false, status: 'Approved', ...o } as IMyRequest);
@@ -19,6 +20,10 @@ describe('member plans (P4)', () => {
     const p = memberPlan({ planId: 'legacy-launch', planName: 'Legacy-Launch' }, plans);
     expect([p?.priceCents, p?.cardPriceCents, p?.monthlyHours, p?.group]).toEqual([42400, 42400, 5, 'Legacy']);
     expect(planChoices(p as IPlan, plans).map(x => x.planId)).toEqual(['emerging-10', 'emerging-20', 'emerging-40', 'emerging-80']);
+  });
+  it('a legacy plan takes its AvenuePlans row values first, the sheet only for what the row leaves empty', () => {
+    const p = memberPlan({ planId: 'legacy-launch', planName: 'Legacy-Launch', monthlyHours: 6, planPriceCents: 45000 }, plans);
+    expect([p?.priceCents, p?.cardPriceCents, p?.monthlyHours, p?.extraHourRate, p?.group]).toEqual([45000, 45000, 6, 35, 'Legacy']);
   });
   it('offers only open plans in the same group, smallest first', () => {
     const mk = memberPlan({ planId: 'mobile kitchen-20' }, plans) as IPlan;
@@ -51,6 +56,8 @@ describe('member plans (P4)', () => {
   });
   it('a 100% discount coupon makes the total $0 and shows what it takes off', () => {
     expect(paymentEstimate(80000, 82400, 2.5, 75, 'Bank', true)).toMatchObject({ planCents: 80000, extraCents: 18750, totalCents: 0, discountCents: 98750 });
+    // 20 Dec 2026 (#5): the discount comes off before the card fee, so a card member pays no fee on $0.
+    expect(paymentEstimate(80000, 82400, 2.5, 75, 'Card', true)).toMatchObject({ feeCents: 0, totalCents: 0, discountCents: 98750 });
   });
   it('splits extra hours by booking date once the allowance is used', () => {
     const rs = [
@@ -65,6 +72,13 @@ describe('member plans (P4)', () => {
     ]);
     expect(extraHourLines(rs, undefined, 75, 'America/New_York', new Date('2026-11-20T12:00:00Z'))).toEqual([]);
   });
+  it('audit 8 Dec 2026: the extra-hour lines add up to the usageState figure (rounded on the running total)', () => {
+    const rs = [req('2026-11-03T14:00:00Z', '2026-11-04T00:00:00Z'), req('2026-11-05T14:00:00Z', '2026-11-05T14:20:00Z'),
+      req('2026-11-06T14:00:00Z', '2026-11-06T14:20:00Z'), req('2026-11-07T14:00:00Z', '2026-11-07T14:20:00Z')];
+    const lines = extraHourLines(rs, 10, 75, 'America/New_York', new Date('2026-11-20T12:00:00Z'));
+    expect(lines.reduce((a, l) => a + l.cents, 0)).toBe(usageState(11, 10, 75).extraCents);
+    expect(lines.map(l => l.hours)).toEqual([0.3, 0.4, 0.3]);
+  });
   it('resets on the 1st of next month', () => {
     expect(firstOfNextMonth('2026-11-23')).toBe('2026-12-01');
     expect(firstOfNextMonth('2026-12-02')).toBe('2027-01-01');
@@ -76,9 +90,23 @@ describe('member plans (P4)', () => {
     const msg = planChangeMessage('f1', from, to, '  more evenings ');
     expect(msg.category).toBe('Billing');
     expect(msg.subject).toBe('Plan change request: Emerging-10 → Emerging-20');
-    expect(msg.body).toContain('Current: Emerging-10 ($800.00/month · 10 h · $75.00 per extra hour)');
-    expect(msg.body).toContain('Requested: Emerging-20 ($1,400.00/month · 20 h · $65.00 per extra hour)');
+    expect(msg.body).toContain('Current: Emerging-10 ($800.00/month, 10 h, $75.00 per extra hour)');
+    expect(msg.body).toContain('Requested: Emerging-20 ($1,400.00/month, 20 h, $65.00 per extra hour)');
     expect(msg.body).toContain('Note: more evenings');
+  });
+  it('9 Dec 2026: plan-change text never has a mid-dot; older messages built with " · " read with commas', () => {
+    const from = memberPlan({ planId: 'emerging-10' }, plans) as IPlan;
+    const to = memberPlan({ planId: 'emerging-80' }, plans) as IPlan;
+    expect(planChangeMessage('f1', from, to, '').body).not.toContain('·');
+    expect(memberText('Current: Emerging-10 ($800.00/month · 10 h · $75.00 per extra hour)')).toBe('Current: Emerging-10 ($800.00/month, 10 h, $75.00 per extra hour)');
+  });
+  it('9 Dec 2026: finds the newest plan-change thread Flavors has not answered or closed', () => {
+    const m = (id: number, threadId: string, subject: string, o: Partial<IMySupportMessage> = {}): IMySupportMessage => ({ id, messageId: `m${id}`, threadId, category: 'Billing', subject, body: 'b', ...o });
+    expect(openPlanChange([])).toBeUndefined();
+    expect(openPlanChange([m(1, 'm1', 'Fridge question')])).toBeUndefined();
+    expect(openPlanChange([m(1, 'm1', 'Plan change request: A → B', { reply: 'Done.' })])).toBeUndefined();
+    expect(openPlanChange([m(1, 'm1', 'Plan change request: A → B', { outcome: 'Closed by Flavors' })])).toBeUndefined();
+    expect(openPlanChange([m(1, 'm1', 'Plan change request: A → B'), m(2, 'm2', 'Plan change request: A → C')])?.messageId).toBe('m2');
   });
   it('labels invoices Paid / Open / Past due / Void', () => {
     const inv = (o: Partial<IInvoice>): IInvoice => ({ invoiceId: 'i', periodStart: '2026-11-01', periodEnd: '2026-11-30', currency: 'usd', amountDueCents: 1, amountPaidCents: 0, status: 'open', dueDate: '2026-12-01', isEstimate: false, lines: [], ...o });

@@ -100,8 +100,15 @@ export function readingKey(reading) {
   if (!reading || typeof reading !== "object") {
     throw new Error("reading is required");
   }
-  return `${reading.sensorId}|${reading.timestamp}`;
+  return `${reading.sensorId}|${instantText(reading.timestamp)}`;
 }
+
+/** One spelling per instant (audit 8 Dec 2026): "…T10:00:00.000Z" and "…T05:00:00-05:00" both key as "…T10:00:00Z". Unparseable: as given. */
+function instantText(ts) {
+  const ms = Date.parse(ts);
+  return Number.isNaN(ms) ? String(ts) : new Date(ms).toISOString().replace('.000Z', 'Z');
+}
+const normaliseKey = k => { const i = String(k).lastIndexOf('|'); return i < 0 ? String(k) : `${String(k).slice(0, i)}|${instantText(String(k).slice(i + 1))}`; };
 
 /**
  * Filters incoming readings against existing keys, deduplicates within the batch,
@@ -116,7 +123,7 @@ export function newReadings(existingKeys, incoming) {
     return [];
   }
 
-  const keySet = existingKeys instanceof Set ? existingKeys : new Set(existingKeys || []);
+  const keySet = new Set(Array.from(existingKeys || [], normaliseKey));
   const seenInBatch = new Set();
   const result = [];
 
@@ -131,8 +138,8 @@ export function newReadings(existingKeys, incoming) {
   }
 
   result.sort((a, b) => {
-    const tsA = String(a.timestamp);
-    const tsB = String(b.timestamp);
+    const tsA = instantText(a.timestamp);
+    const tsB = instantText(b.timestamp);
     if (tsA < tsB) return -1;
     if (tsA > tsB) return 1;
     const idA = String(a.sensorId);

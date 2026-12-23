@@ -1,6 +1,7 @@
 import * as React from 'react';
 import s from './Site.module.scss';
-import type { IMyDocumentSubmission, IMyFlag, IMyMembership, IMyRequest, IPlan, DocType } from '../../../avenue/contracts';
+import type { IMyDocumentSubmission, IMyFlag, IMyMembership, IMyRequest, IPlan } from '../../../avenue/contracts';
+import type { RequiredEntry } from '../../../avenue/onboardingDocs';
 import { balanceDueCents } from '../../../avenue/billing';
 import { profileModel, type IProfileModel, type IProfileRow } from '../../../avenue/profile';
 import { anyReplyWaiting } from '../../../avenue/support';
@@ -119,7 +120,7 @@ function Switch(props: { label: string; on: boolean; onChange: () => void }): Re
 
 function DrawerBody(props: IProfileDrawerProps): React.ReactElement {
   const { source, isDemo, userEmail, onNavigate, onClose } = props;
-  const data = useLoad<{ membership?: IMyMembership; requests: IMyRequest[]; documents: IMyDocumentSubmission[]; flags: IMyFlag[]; required?: DocType[]; balance: number | 'not-connected'; replyWaiting: boolean; plans: IPlan[] } | undefined>(async () => {
+  const data = useLoad<{ membership?: IMyMembership; requests: IMyRequest[]; documents: IMyDocumentSubmission[]; flags: IMyFlag[]; required?: RequiredEntry[]; balance: number | 'not-connected'; replyWaiting: boolean; plans: IPlan[] } | undefined>(async () => {
     if (!source || !props.timeZone) { return undefined; }
     const [membership, requests, documents, flags, required, balance, replyWaiting, plans] = await Promise.all([
       source.getMyMembership(userEmail).catch(() => undefined),
@@ -152,7 +153,7 @@ function DrawerBody(props: IProfileDrawerProps): React.ReactElement {
         <div>
           <h2 id="pd-title">{props.userName}</h2>
           <p>{isDemo ? 'Demo account' : userEmail}</p>
-          {m && <p className={s.pdPlan}>{m.businessName ? `${m.businessName} · ` : ''}{m.status || 'Member'}{m.planName ? ` · ${m.planName}` : ''}</p>}
+          {m && <p className={s.pdPlan}>{m.businessName ? `${m.businessName}, ` : ''}{m.status || 'Member'}{m.planName ? `, ${m.planName}` : ''}</p>}
         </div>
       </header>
 
@@ -162,13 +163,13 @@ function DrawerBody(props: IProfileDrawerProps): React.ReactElement {
 
         {!props.profileOnly && model && model.attention.length > 0 && (
           <section aria-label="Needs attention" className={s.pdGroup}>
-            <h3>Needs attention</h3>
+            <h3>Needs Attention</h3>
             <Rows rows={model.attention} onPick={go} start={0} />
           </section>
         )}
         {model && model.glance.length > 0 && (
           <section aria-label="At a glance" className={s.pdGroup}>
-            <h3>At a glance</h3>
+            <h3>At a Glance</h3>
             <dl className={s.pdGlance}>
               {model.glance.map((g, k) => (
                 <div key={g.key} data-tone={g.tone || 'none'} style={{ ['--i' as string]: k } as React.CSSProperties}>
@@ -180,25 +181,25 @@ function DrawerBody(props: IProfileDrawerProps): React.ReactElement {
         )}
         {!props.profileOnly && model && model.account.length > 0 && (
           <section aria-label="Your account" className={s.pdGroup}>
-            <h3>Your account</h3>
+            <h3>Your Account</h3>
             <Rows rows={model.account} onPick={go} start={2} />
           </section>
         )}
         {props.profileOnly && (
           <section aria-label="Your details" className={s.pdGroup}>
-            <h3>Your details</h3>
+            <h3>Your Details</h3>
             <dl className={s.pdDetails}>
               <div><dt>Name</dt><dd>{props.userName}</dd></div>
-              <div><dt>Sign-in e-mail</dt><dd>{isDemo ? 'Demo account' : userEmail}</dd></div>
+              <div><dt>Sign-In E-mail</dt><dd>{isDemo ? 'Demo account' : userEmail}</dd></div>
               {m && m.businessName && <div><dt>Business</dt><dd>{m.businessName}</dd></div>}
-              {m && m.planName && <div><dt>Plan</dt><dd>{m.planName}{m.monthlyHours !== undefined ? ` · ${m.monthlyHours} h a month` : ''}</dd></div>}
+              {m && m.planName && <div><dt>Plan</dt><dd>{m.planName}{m.monthlyHours !== undefined ? `, ${m.monthlyHours} h a month` : ''}</dd></div>}
               {m && m.status && <div><dt>Status</dt><dd>{m.status}</dd></div>}
             </dl>
           </section>
         )}
         {model && model.onboarding && (
           <section aria-label="Getting started" className={s.pdGroup}>
-            <h3>Getting started</h3>
+            <h3>Getting Started</h3>
             <div className={s.pdProgress}>
               <span>{model.onboarding.steps.filter(x => x.done).length} of {model.onboarding.steps.length} steps done</span>
               <i aria-hidden="true"><b style={{ width: `${Math.round((model.onboarding.steps.filter(x => x.done).length / model.onboarding.steps.length) * 100)}%` }} /></i>
@@ -220,7 +221,7 @@ function DrawerBody(props: IProfileDrawerProps): React.ReactElement {
         {!props.profileOnly && <section aria-label="Help" className={s.pdGroup}>
           <h3>Help</h3>
           {model && model.help.length > 0 && <Rows rows={model.help} onPick={go} start={4} />}
-          <button type="button" className={s.pdPolicies} onClick={() => { onClose(); window.setTimeout(() => onNavigate('policies'), 0); }}><strong>Policies and help</strong><span>Reservations, cancellations, payments, documents</span></button>
+          <button type="button" className={s.pdPolicies} onClick={() => { onClose(); window.setTimeout(() => onNavigate('policies'), 0); }}><strong>Policies and Help</strong><span>Reservations, cancellations, payments, documents</span></button>
         </section>}
 
         {!isDemo && <a className={s.pdSignOut} href={signOut}>Sign out</a>}

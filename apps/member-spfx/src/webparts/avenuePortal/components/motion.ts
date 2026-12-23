@@ -94,32 +94,3 @@ export function useContainerLayout(ref: React.RefObject<HTMLElement>, breakpoint
 export type PortalSize = 'phone' | 'mid' | 'wide';
 export const SizeContext: React.Context<PortalSize> = React.createContext<PortalSize>('wide');
 export function useSize(): PortalSize { return React.useContext(SizeContext); }
-
-/** Elements that rise into view as they scroll in. One-time reveal from an IntersectionObserver (useRevealFallback); no scroll-linked CSS timelines (they re-ran every frame on SharePoint's scroller). Class names come in already resolved. */
-export function revealSelector(cls: Record<string, string>): string {
-  return ['kbList li', 'wkRail li', 'winList li', 'bkUnits li', 'agendaList li', 'mcList li', 'threeGrid li', 'unitCard', 'kTile', 'kbHead', 'wkHead', 'secHead', 'splitHead', 'mbTickets li', 'mbDayHead']
-    .map(sel => sel.split(' ').map((part, i) => (i === 0 ? `.${cls[part] || part}` : part)).join(' ')).join(',');
-}
-
-/** Fallback scroll reveal: marks matching elements `pending` (hidden, lowered) and reveals each once it is 10% in view.
- *  Off under reduced motion, without IntersectionObserver. Re-scans on `key`. */
-export function useRevealFallback(ref: React.RefObject<HTMLElement>, selector: string, pending: string, reduced: boolean, key: unknown): void {
-  React.useEffect(() => {
-    const root: HTMLElement | null = ref.current;
-    if (!root || reduced || typeof IntersectionObserver !== 'function') { return undefined; }
-    const io: IntersectionObserver = new IntersectionObserver(entries => {
-      for (const e of entries) { if (e.isIntersecting) { e.target.classList.remove(pending); io.unobserve(e.target); } }
-    }, { rootMargin: '0px 0px -10% 0px' });
-    const scan = (): void => {
-      root.querySelectorAll<HTMLElement>(selector).forEach(el => {
-        if (el.dataset.revealed) { return; }
-        el.dataset.revealed = '1';
-        const r: DOMRect = el.getBoundingClientRect();
-        if (r.top < window.innerHeight) { return; } // already on screen: never hide what the user can see
-        el.classList.add(pending); io.observe(el);
-      });
-    };
-    const t: number = window.setTimeout(scan, 120);
-    return () => { window.clearTimeout(t); io.disconnect(); };
-  }, [ref, selector, pending, reduced, key]);
-}

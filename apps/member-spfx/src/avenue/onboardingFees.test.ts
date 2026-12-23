@@ -17,7 +17,7 @@ describe('New Member Onboarding (client document, 3 Dec 2026)', () => {
     expect(feesFor(undefined)).toHaveLength(6);
   });
   it('keeps the document\'s order of steps and the custom plan\'s overage rule', () => {
-    expect(STEPS.map(s => s.title)).toEqual(['Step 1: Membership and fees', 'Step 2: Documents']);
+    expect(STEPS.map(s => s.title)).toEqual(['Step 1: Membership and Fees', 'Step 2: Documents']);
     expect(CUSTOM_RULE).toBe('Additional hours are added at $75/hr or you may scale up to the next tier, whichever is less expensive.');
     expect(isCustomPlan('custom emerging-15')).toBe(true);
     expect(isCustomPlan('emerging-10', 'Emerging-10')).toBe(false);

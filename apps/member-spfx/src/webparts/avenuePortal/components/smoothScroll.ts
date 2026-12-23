@@ -70,7 +70,13 @@ export function scrollMainTo(el: HTMLElement, smooth: boolean = true, offset?: n
   if (active) {
     const bar: number = parseFloat(getComputedStyle(el).getPropertyValue('--bar-h')) || 0;
     offset = offset === undefined ? -bar : offset;
-    active.scrollTo(el, { offset, immediate: !smooth }); return;
+    // A page change shrinks the page and the browser clamps the scroll without Lenis noticing: its record (and limit) went
+    // stale, it measured the target against the old position and did not move (7 Dec 2026: My Reservations opened scrolled down).
+    // Re-read the real position first.
+    const sc: HTMLElement | null = findMainScroller();
+    active.resize();
+    if (sc) { active.animatedScroll = active.targetScroll = sc.scrollTop; }
+    active.scrollTo(el, { offset, immediate: !smooth, force: true }); return;
   }
   if (el.scrollIntoView) { el.scrollIntoView(smooth ? { behavior: 'smooth', block: 'start' } : { block: 'start' }); }
 }

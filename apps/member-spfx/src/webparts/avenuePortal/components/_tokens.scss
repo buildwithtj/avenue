@@ -18,10 +18,10 @@ $warn: #8a5a00;
 $bad: #b3261e;
 $surface: var(--av-canvas, #f4f5f7);
 
-$ease: cubic-bezier(.22, 1, .36, 1);
-$t-press: 160ms;
-$t-enter: 260ms;
-$t-sheet: 360ms;
+$ease: cubic-bezier(.2, 0, 0, 1);          // 7 Dec 2026 motion tokens: standard; enter (.05, .7, .1, 1); exit (.3, 0, .8, .15)
+$t-press: 140ms;
+$t-enter: 280ms;
+$t-sheet: 320ms;
 $stagger: 30ms;
 
 // Spacing scale (px): every margin, padding and gap on Home and My bookings is one of these. Page gutter = the shell's content padding (see Flagship .hero offsets).
@@ -51,7 +51,6 @@ $shadow-float: 0 8px 28px rgba(8, 24, 30, .14);   // sheets, popovers, the phone
 // Press feedback: scale .98 on tap, 160 ms.
 @mixin press {
   transition: transform $t-press $ease;
-  &:active { transform: scale(.98); }
   @include still;
 }
 @mixin hov { @media (hover: hover) { &:hover { @content; } } }
@@ -67,10 +66,72 @@ $track-title: -.02em;
 $r-module: 20px;            // bento modules, the tab-bar capsule, the sidebar panel
 $r-chip: 999px;             // sticky day chip, segmented control
 $shadow-ambient: 0 12px 32px rgba(8, 24, 30, .10), 0 2px 6px rgba(8, 24, 30, .06);   // the one soft shadow under glass
-$t-fade-reduced: 120ms;     // reduced motion: everything becomes this fade
+$t-fade-reduced: 140ms;     // reduced motion: everything becomes this fade
 $rise: 12px;                // page enter: content rises this far
 $stagger-module: 40ms;      // module stagger, six at most
 $ok-glow: rgba(27, 107, 69, .2);
 $warn-glow: rgba(138, 90, 0, .2);
 $bad-glow: rgba(179, 38, 30, .2);
 $ink-glow: rgba(15, 76, 92, .2);
+
+// Key figures (client review, 8 Dec 2026): membership hours on Make a Reservation, Membership and Home share this one rule.
+// Equal columns, label over value, the figure on the column edge; the number and its unit never break ("12.5 h"), labels wrap
+// only at spaces; key figure 24/32, 20/28 on a phone (type one step down, developer, 9 Dec 2026); tabular numerals so columns line up.
+@mixin key-figure-value {
+  font-family: var(--av-heading-font); font-size: 24px; line-height: 32px; font-weight: 600;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+@mixin key-figure-value-phone { font-size: 20px; line-height: 28px; }
+@mixin key-figure-label { font-size: 13px; line-height: 20px; overflow-wrap: normal; word-break: normal; hyphens: none; }
+@mixin key-figures($cols, $phone-cols: $cols) {
+  display: grid; grid-template-columns: repeat($cols, minmax(0, 1fr)); gap: 16px; align-items: stretch;
+  // 8 Dec 2026 (visual sweep): a label that wraps grows upward; every value sits on the same bottom line.
+  > div { min-width: 0; display: grid; gap: 4px; align-content: end; justify-items: start; text-align: left; }
+  dt { @include key-figure-label; }
+  dd { margin: 0; @include key-figure-value; }
+  [data-size='phone'] & { grid-template-columns: repeat($phone-cols, minmax(0, 1fr)); dd { @include key-figure-value-phone; } }
+}
+
+// ---- Option A, Concentric (developer, 8 Dec 2026, docs/proposals/member-ui-next/v4/cards.html). Supersedes the radius-16 cards,
+// the 1px #e6ebee card border and "no shadow" on cards. Scaled to the portal's type (section 20/28, not the mock's 24/32):
+// outer 28 (sheets), cards 24 (20 phone), inner 12, pills full. Where corner-shape is supported the corners are continuous
+// squircles drawn larger so they read the same size (44 / 38 / 32). No borders: depth is layered soft shadows and a 1px top light.
+// L1 (the next reservation, the Documents band), L2 and L3 are raised white surfaces.
+// Colours (developer, 9 Dec 2026): the 6 Dec 2026 palette (white card surface, #14262e text, the 6 Dec card shadow colour
+// rgba(8, 24, 30) and its hairline); the Option A geometry stays. No attention top edge anywhere (developer, 9 Dec 2026).
+// Option A (developer, 9 Dec 2026): cards and photos radius 12 (squircle drawn at 16); sheets keep the outer 28.
+$r-outer: 28px;
+$r-card: 12px;
+$r-card-phone: 12px;
+$r-inner: 12px;
+$rs-outer: 44px;
+$rs-card: 16px;
+$rs-card-phone: 16px;
+$shc: rgba(20, 38, 46, .14);
+$shadow-l2: inset 0 1px 0 rgba(255, 255, 255, .9), 0 0 0 1px rgba(8, 24, 30, .04), 0 1px 2px rgba(8, 24, 30, .05), 0 4px 10px -2px rgba(8, 24, 30, .06), 0 16px 32px -14px rgba(8, 24, 30, .14);
+$shadow-l1: inset 0 1px 0 rgba(255, 255, 255, .16), 0 2px 4px rgba(8, 24, 30, .18), 0 12px 24px -6px rgba(8, 24, 30, .28), 0 28px 48px -20px rgba(8, 24, 30, .42);
+$shadow-l3: inset 0 1px 2px rgba(8, 24, 30, .06);
+$l1-fill: #fff;
+$l3-fill: #fff;
+
+// The radius custom properties, set once on the portal root (and the Sheet root, which shares the class).
+@mixin surface-vars {
+  --r-outer: #{$r-outer}; --r-card: #{$r-card};
+  &[data-size='phone'] { --r-card: #{$r-card-phone}; }
+  @supports (corner-shape: squircle) {
+    --r-outer: #{$rs-outer}; --r-card: #{$rs-card};
+    &[data-size='phone'] { --r-card: #{$rs-card-phone}; }
+  }
+}
+// Round corners everywhere; continuous squircle corners only where the browser draws them (the larger radius comes with it).
+@mixin squircle { @supports (corner-shape: squircle) { corner-shape: squircle; } }
+@mixin corners($r: card, $imp: null) { $v: var(--r-#{$r}); border-radius: $v $imp; @include squircle; }
+@mixin l1($imp: null) { background: $l1-fill $imp; color: #14262e; border: 0 $imp; box-shadow: $shadow-l1 $imp; @include corners(card, $imp); }
+@mixin l2($imp: null) { background: #fff $imp; border: 0 $imp; box-shadow: $shadow-l2 $imp; @include corners(card, $imp); }
+@mixin l3($imp: null) { background: $l3-fill $imp; border: 0 $imp; box-shadow: $shadow-l3 $imp; @include corners(card, $imp); }
+// Header rail: the section title, then a hairline that runs to the card edge, then the status word. Wraps without the rail on a phone.
+@mixin rail {
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 4px 16px; min-width: 0;
+  &::after { content: ''; order: 1; flex: 1 1 24px; height: 1px; background: $shc; }
+  &:is([data-size='phone'] *) { flex-wrap: wrap; &::after { display: none; } }
+}

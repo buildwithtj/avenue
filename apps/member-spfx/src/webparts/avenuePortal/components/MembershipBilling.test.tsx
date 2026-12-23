@@ -40,10 +40,10 @@ describe('my membership (P4)', () => {
     expect(host.textContent).toContain('Emerging 10 hours');
     expect(host.textContent).not.toContain('emerging-10 ');
     expect(host.textContent).toContain('12 of 10 h used');
-    expect(host.textContent).toContain('2 h over your plan · about $150.00 extra so far');
+    expect(host.textContent).toContain('2 h over your plan, about $150.00 in additional hours so far');
     const rec = host.querySelector('[aria-label="Emerging-20"]');
     expect(rec?.textContent).toContain('Recommended');
-    expect(host.querySelector('[aria-label="Emerging 10 hours"]')?.textContent).toContain('Current plan');
+    expect(host.querySelector('[aria-label="Emerging 10 hours"]')?.textContent).toContain('Current Plan');
   });
 
   it('sends one Billing support message for a plan change and no host request', async () => {
@@ -52,8 +52,8 @@ describe('my membership (P4)', () => {
     await wait();
     const card = host.querySelector('[aria-label="Emerging-40"]') as HTMLElement;
     await act(async () => { (card.querySelector('button') as HTMLButtonElement).click(); });
-    expect(document.body.textContent).toContain('Flavors confirms plan changes and when they start; nothing is charged now.');
-    await click(/^Send request$/);
+    expect(document.body.textContent).toContain('Flavors confirms plan changes and when they start.');
+    await click(/^Send Request$/);
     await wait(250);
     expect(sent).toHaveLength(1);
     const input = sent[0][0] as { category: string; subject: string; facilityId: string };
@@ -63,15 +63,61 @@ describe('my membership (P4)', () => {
     expect(btn(/^Open Messages$/)).toBeTruthy();
   });
 
+  it('9 Dec 2026: no repeat request. After sending, and while a plan-change thread is open in Messages, Change Plan is disabled and says why', async () => {
+    const sent: unknown[][] = [];
+    await act(async () => { root.render(<MembershipView source={source(sent, [])} userEmail="a@b.co" onNavigate={() => undefined} />); });
+    await wait();
+    await act(async () => { ((host.querySelector('[aria-label="Emerging-40"]') as HTMLElement).querySelector('button') as HTMLButtonElement).click(); });
+    await click(/^Send Request$/);
+    await wait(250);
+    const changes = (): HTMLButtonElement[] => Array.prototype.slice.call(host.querySelectorAll('button')).filter((b: HTMLElement) => b.textContent === 'Change Plan');
+    expect(changes().length).toBeGreaterThan(0);
+    changes().forEach(b => expect(b.disabled).toBe(true));
+    expect(host.textContent).toMatch(/You asked to change your plan on \w{3} \d+\. Flavors will reply in Messages\./);
+
+    const msg = (id: number, subject: string, extra: Record<string, unknown> = {}): unknown => ({ id, messageId: `m${id}`, threadId: `m${id}`, category: 'Billing', subject, body: 'Please change my plan.', created: '2026-12-08T15:00:00Z', ...extra });
+    const withMessages = (messages: unknown[]): never => ({ ...(source([], []) as object), listMySupportMessages: async () => messages }) as never;
+    await act(async () => { root.render(<MembershipView key="open" source={withMessages([msg(1, 'Plan change request: Emerging-10 → Emerging-20')])} userEmail="a@b.co" />); });
+    await wait();
+    changes().forEach(b => expect(b.disabled).toBe(true));
+    expect(host.textContent).toContain('You asked to change your plan on Dec 8. Flavors will reply in Messages.');
+
+    // Answered by Flavors, or another subject: the member may ask again.
+    await act(async () => { root.render(<MembershipView key="answered" source={withMessages([msg(1, 'Plan change request: Emerging-10 → Emerging-20', { reply: 'Done from Jan 1.' }), msg(2, 'Fridge question')])} userEmail="a@b.co" />); });
+    await wait();
+    changes().forEach(b => expect(b.disabled).toBe(false));
+    expect(host.textContent).not.toContain('You asked to change your plan');
+  });
+
+  it('20 Dec 2026 (#8): a stale page re-checks before sending; an open request found then refuses the send and says why', async () => {
+    const sent: unknown[][] = [];
+    let reads = 0;
+    const open = [{ id: 1, messageId: 'm1', threadId: 'm1', category: 'Billing', subject: 'Plan change request: Emerging 10 hours → Emerging-40', body: 'b', created: '2026-12-08T15:00:00Z' }];
+    const src = { ...(source(sent, []) as object), listMySupportMessages: async () => (reads++ === 0 ? [] : open) } as never;
+    await act(async () => { root.render(<MembershipView source={src} userEmail="a@b.co" />); });
+    await wait();
+    await act(async () => { ((host.querySelector('[aria-label="Emerging-40"]') as HTMLElement).querySelector('button') as HTMLButtonElement).click(); });
+    await click(/^Send Request$/);
+    await wait(250);
+    expect(sent).toHaveLength(0);
+    expect(host.textContent).toContain('You asked to change your plan on Dec 8. Flavors will reply in Messages.');
+  });
+
+  it('9 Dec 2026: over the plan, the meter is red and the header says how far over', async () => {
+    await act(async () => { root.render(<MembershipView source={source([], [])} userEmail="a@b.co" />); });
+    await wait();
+    expect((host.querySelector('[data-testid="hours-over"]') as HTMLElement).textContent).toBe('2 h over');
+  });
+
   it('1.17.12: the current plan shows its three facts as plain items (icon, number, label) in one plan-facts row', async () => {
     await act(async () => { root.render(<MembershipView source={source([], [])} userEmail="a@b.co" />); });
     await wait();
     const row = host.querySelector('[data-testid="plan-facts"]') as HTMLElement;
     expect(row.className).toContain('plan-facts');
     const items = Array.from(row.children) as HTMLElement[];
-    expect(items.map(i => i.querySelector('p')?.textContent)).toEqual(['Hours each month', 'Extra hours', 'Next collection']);
+    expect(items.map(i => i.querySelector('p')?.textContent)).toEqual(['Hours Each Month', 'Additional Hours', 'Next Collection']);
     expect(items.map(i => i.querySelector('h3')?.textContent)[0]).toBe('10 h');
-    items.forEach(i => { expect(i.querySelector('.kpi-icon svg, [class*="kpi-icon"]')).not.toBeNull(); });
+    items.forEach(i => { expect(i.querySelector('[class*="kpi-icon"]')).toBeNull(); }); // 7 Dec 2026: no icon in a tinted box
     expect(row.querySelectorAll('button').length).toBe(0);
   });
 
@@ -81,7 +127,7 @@ describe('my membership (P4)', () => {
     await wait();
     expect(host.textContent).toContain('We could not load your membership.');
     expect(host.textContent).not.toContain('SPException');
-    expect(btn(/^Try again$/)).toBeTruthy();
+    expect(btn(/^Try Again$/)).toBeTruthy();
   });
 });
 
@@ -98,11 +144,11 @@ describe('billing (P4)', () => {
     await wait();
     // 80000 + 2 h x $75 (15000) + 3% of 95000 (2850) = 97850.
     expect(host.textContent).toContain('$978.50');
-    expect(host.textContent).toContain('Card fee (3%)');
+    expect(host.textContent).toContain('Card Fee (3%)');
     expect(host.textContent).toContain('Estimate until the invoice is issued.');
-    expect(host.textContent).toMatch(/Extra hours · .* · 2 h\$150\.00/);
+    expect(host.textContent).toMatch(/Additional HoursDec \d+, 2 h\$150\.00/);
     expect(host.textContent).toContain('No invoices yet.');
-    await click(/^Manage payment method$/);
+    await click(/^Manage Payment Method$/);
     expect(host.textContent).toContain('Test mode: no money is charged');
   });
 
@@ -114,7 +160,7 @@ describe('billing (P4)', () => {
       listMyHostRequests: async () => sent.length ? [{ requestId: sent[0][2], kind: 'PaymentPortal', outcome: 'Payment page ready', link: 'https://billing.stripe.com/p/session/test_1' }] : [] } as never;
     await act(async () => { root.render(<BillingView isDemo={false} source={src} userEmail="a@b.co" timeZone="UTC" pollMs={5} openUrl={u => opened.push(u)} />); });
     await wait();
-    await click(/^Manage payment method$/);
+    await click(/^Manage Payment Method$/);
     await wait(80);
     const a = Array.prototype.slice.call(document.body.querySelectorAll('a')).filter((x: HTMLAnchorElement) => /Open payment page/.test(x.textContent || ''))[0] as HTMLAnchorElement;
     expect(a.getAttribute('href')).toBe('https://billing.stripe.com/p/session/test_1');
@@ -142,6 +188,6 @@ describe('billing (P4)', () => {
     await wait();
     expect(host.textContent).toContain('Invoices are not available right now.');
     expect(host.textContent).not.toContain('List does not exist');
-    expect(btn(/^Try again$/)).toBeTruthy();
+    expect(btn(/^Try Again$/)).toBeTruthy();
   });
 });

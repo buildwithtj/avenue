@@ -6,6 +6,7 @@
 // that has started and has not ended.
 
 import type { IMyDocumentSubmission, IMyFlag, IMyRequest } from './contracts';
+import { timeRange } from './calendar';
 
 export type BookingPhase = 'in-progress' | 'upcoming' | 'waiting' | 'none';
 
@@ -83,7 +84,9 @@ export function actionItems(documents: IMyDocumentSubmission[], requests: IMyReq
       out.push({ kind: 'compliance-info', key: `flag-${f.submissionId}`, target: 'documents', title: `Flavors needs more about your ${f.docType}`, consequence: 'Your case stays open until you answer.', howTo: o });
     }
   });
-  const latest: Map<string, IMyDocumentSubmission> = newestPerType(documents);
+  // A renewal Flavors did not accept never hides the expired document it was meant to replace (audit 8 Dec 2026; compliance.requiredRows
+  // already counts a rejected one as missing).
+  const latest: Map<string, IMyDocumentSubmission> = newestPerType(documents.filter(d => (d.outcome || '').indexOf('Not accepted') !== 0));
   const soon: string = new Date(Date.parse(`${todayYmd}T12:00:00Z`) + 30 * DAY_MS).toISOString().slice(0, 10);
   latest.forEach(d => {
     // A type Flavors no longer requires (e.g. a legacy "Licence") only matters once it has expired, because the booking check
@@ -142,7 +145,7 @@ export function dateParts(startUtc: string, endUtc: string, timeZone: string): I
     weekday: f({ weekday: 'short' }, startUtc),
     day: f({ day: 'numeric' }, startUtc),
     month: f({ month: 'short' }, startUtc),
-    time: `${f({ hour: 'numeric', minute: '2-digit' }, startUtc)} - ${f({ hour: 'numeric', minute: '2-digit' }, endUtc)}`
+    time: timeRange(startUtc, endUtc, timeZone)
   };
 }
 
@@ -219,10 +222,11 @@ export function documentCards(documents: IMyDocumentSubmission[], todayYmd: stri
   return { current, history };
 }
 
-/** "Today", "Tomorrow", or "Mon 16 Nov" for a facility-local YYYY-MM-DD, relative to the facility-local today. */
+/** "Today", "Tomorrow", "Mon, Nov 16", or "Thu, Mar 9, 2028" in another year, for a facility-local YYYY-MM-DD, relative to the facility-local today. */
 export function facilityDayLabel(ymd: string, todayYmd: string): string {
   const diff: number = Math.round((Date.parse(`${ymd}T00:00:00Z`) - Date.parse(`${todayYmd}T00:00:00Z`)) / DAY_MS);
   if (diff === 0) { return 'Today'; }
   if (diff === 1) { return 'Tomorrow'; }
-  return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(`${ymd}T12:00:00Z`));
+  // The year only when it is not this year's (9 Dec 2026: "Thu, Mar 9" for March 2028 read as this March).
+  return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', ...(ymd.slice(0, 4) !== todayYmd.slice(0, 4) ? { year: 'numeric' } : {}) }).format(new Date(`${ymd}T12:00:00Z`));
 }

@@ -10,8 +10,8 @@ async function reconcileAvenue(DEFS, APPLY) {
   const post = async (u, body, extra = {}) => { const r = await fetch(web + u, { method: 'POST', headers: { ...H, ...extra }, body: body ? JSON.stringify(body) : undefined }); if (!r.ok) throw new Error(`${r.status} POST ${u}: ${(await r.text()).slice(0, 200)}`); };
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const xml = f => { const a = `Name="${f.name}" StaticName="${f.name}" DisplayName="${f.name}"` + (f.indexed ? ' Indexed="TRUE"' : '') + (f.unique ? ' EnforceUniqueValues="TRUE"' : '');
-    return ({ Text: `<Field Type="Text" ${a} />`, Number: `<Field Type="Number" ${a} />`, Note: `<Field Type="Note" ${a} />`,
-      DateTime: `<Field Type="DateTime" Format="${f.dateOnly ? 'DateOnly' : 'DateTime'}" ${a} />`, Boolean: `<Field Type="Boolean" ${a}><Default>1</Default></Field>`,
+    return ({ Text: `<Field Type="Text" ${a} />`, Number: f.default === undefined ? `<Field Type="Number" ${a} />` : `<Field Type="Number" ${a}><Default>${f.default}</Default></Field>`, Note: `<Field Type="Note" ${a} />`,
+      DateTime: `<Field Type="DateTime" Format="${f.dateOnly ? 'DateOnly' : 'DateTime'}" ${a} />`, Boolean: `<Field Type="Boolean" ${a}><Default>${f.default === false ? 0 : 1}</Default></Field>`,
       Choice: `<Field Type="Choice" ${a}><CHOICES>${(f.choices || []).map(c => `<CHOICE>${esc(c)}</CHOICE>`).join('')}</CHOICES></Field>` })[f.type]; };
   const log = [];
   const act = async (desc, fn) => { log.push((APPLY ? 'do   ' : 'plan ') + desc); if (APPLY) await fn(); };
@@ -27,7 +27,8 @@ async function reconcileAvenue(DEFS, APPLY) {
         await post(`${L}/breakroleinheritance(copyRoleAssignments=false,clearSubscopes=true)`);
       });
     }
-    const info = existing.has(l.title) ? await get(`${L}?$select=EnableVersioning,HasUniqueRoleAssignments`) : { EnableVersioning: true, HasUniqueRoleAssignments: true };
+    const info = existing.has(l.title) ? await get(`${L}?$select=EnableVersioning,EnableAttachments,HasUniqueRoleAssignments`) : { EnableVersioning: true, EnableAttachments: true, HasUniqueRoleAssignments: true };
+    if (l.attachments && !info.EnableAttachments) await act(`attachments on ${l.title}`, () => post(L, { __metadata: { type: 'SP.List' }, EnableAttachments: true }, { 'X-HTTP-Method': 'MERGE', 'IF-MATCH': '*' }));
     if (!info.EnableVersioning) await act(`versioning on ${l.title}`, () => post(L, { __metadata: { type: 'SP.List' }, EnableVersioning: true }, { 'X-HTTP-Method': 'MERGE', 'IF-MATCH': '*' }));
     if (!info.HasUniqueRoleAssignments) { log.push(`WARN ${l.title} inherits permissions; not changed by this script`); continue; }
     const fields = existing.has(l.title) ? (await get(`${L}/fields?$select=InternalName,Choices,TypeAsString&$top=500`)).value : [];

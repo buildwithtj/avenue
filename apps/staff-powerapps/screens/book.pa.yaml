@@ -8,7 +8,7 @@
       PaddingRight: =0
       PaddingBottom: =0
       PaddingLeft: =0
-      Fill: =RGBA(244,245,247,1)
+      Fill: =RGBA(245,246,248,1)
       LayoutAlignItems: =LayoutAlignItems.Stretch
       LayoutJustifyContent: =LayoutJustifyContent.Start
       DropShadow: =DropShadow.None
@@ -102,7 +102,7 @@
             - bTitle:
                 Control: Label
                 Properties:
-                  Text: ="Reserve on behalf of a member"
+                  Text: ="Reserve on Behalf of a Member"
                   Size: =13
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(255,255,255,1)
@@ -303,7 +303,7 @@
                 Control: Label
                 Properties:
                   Text: =""
-                  Size: =11
+                  Size: =10.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(31,31,31,1)
                   FontWeight: =FontWeight.Normal
@@ -313,7 +313,7 @@
                   PaddingRight: =0
                   VerticalAlign: =VerticalAlign.Middle
                   Wrap: =false
-                  Height: =21
+                  Height: =20
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -446,7 +446,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =RGBA(91,99,112,1)
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -526,7 +526,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =RGBA(91,99,112,1)
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -606,7 +606,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =RGBA(91,99,112,1)
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -686,7 +686,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =RGBA(15,76,92,1)
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -709,7 +709,7 @@
                 Control: Label
                 Properties:
                   Text: =""
-                  Size: =11
+                  Size: =10.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(31,31,31,1)
                   FontWeight: =FontWeight.Normal
@@ -719,7 +719,7 @@
                   PaddingRight: =0
                   VerticalAlign: =VerticalAlign.Middle
                   Wrap: =false
-                  Height: =21
+                  Height: =20
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -770,7 +770,7 @@
             PaddingRight: =If(App.Width < 600, 16, 24)
             PaddingBottom: =If(App.Width < 600, 16, 24)
             PaddingLeft: =If(App.Width < 600, 16, 24)
-            Fill: =RGBA(244,245,247,1)
+            Fill: =RGBA(245,246,248,1)
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutJustifyContent: =LayoutJustifyContent.Start
             DropShadow: =DropShadow.None
@@ -781,6 +781,157 @@
             LayoutMinHeight: =0
             AlignInContainer: =AlignInContainer.SetByContainer
           Children:
+            - bPh:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =If(!(App.Width < 600), LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutGap: =16
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =If(!(App.Width < 600), LayoutAlignItems.End, LayoutAlignItems.Stretch)
+                  LayoutJustifyContent: =LayoutJustifyContent.Start
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =If(!(App.Width < 600), 0 + 0 + Max(If(bPhT.Visible, bPhT.Height, 0)), 0 + 0 + Max(0, If(bPhT.Visible, bPhT.Height + 16, 0) - 16))
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - bPhT:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4
+                        PaddingTop: =0
+                        PaddingRight: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutJustifyContent: =LayoutJustifyContent.Start
+                        DropShadow: =DropShadow.None
+                        FillPortions: =If(!(App.Width < 600), 1, 0)
+                        Height: =0 + 0 + Max(0, If(bPhC.Visible, bPhC.Height + 4, 0) + If(bPhH.Visible, bPhH.Height + 4, 0) + If(bPhS.Visible, bPhS.Height + 4, 0) - 4)
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                      Children:
+                        - bPhC:
+                            Control: GroupContainer@1.3.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =4
+                              PaddingTop: =0
+                              PaddingRight: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              Fill: =RGBA(0,0,0,0)
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutJustifyContent: =LayoutJustifyContent.Start
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =0 + 0 + Max(If(bPhG.Visible, bPhG.Height, 0), If(bPhN.Visible, bPhN.Height, 0))
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                            Children:
+                              - bPhG:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="Reservations /"
+                                    Size: =9.75
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(91,99,112,1)
+                                    FontWeight: =FontWeight.Normal
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    Height: =19
+                                    FillPortions: =0
+                                    Width: =107
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                                    Visible: ="Reservations" <> "Reserve for a Member"
+                              - bPhN:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="Reserve for a Member"
+                                    Size: =9.75
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(31,31,31,1)
+                                    FontWeight: =FontWeight.Semibold
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    Height: =19
+                                    FillPortions: =0
+                                    Width: =164
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                        - bPhH:
+                            Control: Label
+                            Properties:
+                              Text: ="Reserve for a Member"
+                              Size: =18
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(15,76,92,1)
+                              FontWeight: =FontWeight.Semibold
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                        - bPhS:
+                            Control: Label
+                            Properties:
+                              Text: ="Make a reservation for a member. It goes through the same checks as a member's own request."
+                              Size: =10.5
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(91,99,112,1)
+                              FontWeight: =FontWeight.Normal
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+            - bPhL:
+                Control: Label
+                Properties:
+                  Text: =""
+                  Fill: =RGBA(230,235,238,1)
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  FillPortions: =0
+                  Height: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
             - bPage:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
@@ -844,8 +995,8 @@
                               - bFormHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Reservation details"
-                                    Size: =12
+                                    Text: ="Reservation Details"
+                                    Size: =11.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     FontWeight: =FontWeight.Semibold
@@ -935,7 +1086,7 @@
                                         Control: Classic/DropDown
                                         Properties:
                                           Font: =Font.'Segoe UI'
-                                          Size: =11
+                                          Size: =10.5
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
                                           HoverBorderColor: =RGBA(15,76,92,1)
@@ -945,23 +1096,23 @@
                                           Color: =RGBA(31,31,31,1)
                                           Fill: =RGBA(255,255,255,1)
                                           HoverColor: =RGBA(31,31,31,1)
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedColor: =RGBA(31,31,31,1)
-                                          PressedFill: =RGBA(238,245,247,1)
+                                          PressedFill: =RGBA(240,246,248,1)
                                           SelectionColor: =RGBA(15,76,92,1)
-                                          SelectionFill: =RGBA(238,245,247,1)
-                                          ChevronBackground: =RGBA(244,245,247,1)
+                                          SelectionFill: =RGBA(240,246,248,1)
+                                          ChevronBackground: =RGBA(245,246,248,1)
                                           ChevronFill: =RGBA(15,76,92,1)
                                           ChevronHoverBackground: =RGBA(229,231,235,1)
                                           ChevronHoverFill: =RGBA(15,76,92,1)
-                                          ChevronDisabledBackground: =RGBA(244,245,247,1)
+                                          ChevronDisabledBackground: =RGBA(245,246,248,1)
                                           ChevronDisabledFill: =RGBA(138,145,156,1)
                                           PaddingLeft: =12
-                                          PaddingRight: =If(App.Width < 600, 44, 40) + 8
+                                          PaddingRight: =If(App.Width < 600, 44, 36) + 8
                                           Items: |-
                                             =ForAll(SortByColumns(Filter(AvenueMembers, FacilityId = "flavors-hyattsville", Status.Value = "Active"), "BusinessName", SortOrder.Ascending), {Value: If(App.Width < 600, Coalesce(BusinessName, MemberId), BusinessName & " · " & MemberId), Id: MemberId})
                                           FillPortions: =0
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
@@ -1028,7 +1179,7 @@
                                         Control: Classic/DropDown
                                         Properties:
                                           Font: =Font.'Segoe UI'
-                                          Size: =11
+                                          Size: =10.5
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
                                           HoverBorderColor: =RGBA(15,76,92,1)
@@ -1038,24 +1189,24 @@
                                           Color: =RGBA(31,31,31,1)
                                           Fill: =RGBA(255,255,255,1)
                                           HoverColor: =RGBA(31,31,31,1)
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedColor: =RGBA(31,31,31,1)
-                                          PressedFill: =RGBA(238,245,247,1)
+                                          PressedFill: =RGBA(240,246,248,1)
                                           SelectionColor: =RGBA(15,76,92,1)
-                                          SelectionFill: =RGBA(238,245,247,1)
-                                          ChevronBackground: =RGBA(244,245,247,1)
+                                          SelectionFill: =RGBA(240,246,248,1)
+                                          ChevronBackground: =RGBA(245,246,248,1)
                                           ChevronFill: =RGBA(15,76,92,1)
                                           ChevronHoverBackground: =RGBA(229,231,235,1)
                                           ChevronHoverFill: =RGBA(15,76,92,1)
-                                          ChevronDisabledBackground: =RGBA(244,245,247,1)
+                                          ChevronDisabledBackground: =RGBA(245,246,248,1)
                                           ChevronDisabledFill: =RGBA(138,145,156,1)
                                           PaddingLeft: =12
-                                          PaddingRight: =If(App.Width < 600, 44, 40) + 8
+                                          PaddingRight: =If(App.Width < 600, 44, 36) + 8
                                           Items: =["Kitchen", "Dining", "Whole facility"]
                                           Default: ="Kitchen"
                                           FillPortions: =0
                                           Width: =280
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.Start
@@ -1082,7 +1233,7 @@
                                     - bDateLbl:
                                         Control: Label
                                         Properties:
-                                          Text: ="Date, from, to (HH:MM, this device's time zone)"
+                                          Text: ="Date, From, to (HH:MM, This Device's Time Zone)"
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -1122,21 +1273,21 @@
                                               Control: Classic/DatePicker
                                               Properties:
                                                 Font: =Font.'Segoe UI'
-                                                Size: =11
+                                                Size: =10.5
                                                 BorderColor: =RGBA(213,220,224,1)
                                                 BorderThickness: =1
                                                 FocusedBorderColor: =RGBA(15,76,92,1)
                                                 FocusedBorderThickness: =2
                                                 Color: =RGBA(31,31,31,1)
                                                 Fill: =RGBA(255,255,255,1)
-                                                IconBackground: =RGBA(244,245,247,1)
+                                                IconBackground: =RGBA(245,246,248,1)
                                                 IconFill: =RGBA(15,76,92,1)
                                                 PaddingLeft: =12
                                                 DefaultDate: |-
                                                   =With({tLocal: Today()}, tLocal)
                                                 FillPortions: =0
                                                 Width: =200
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -1148,9 +1299,9 @@
                                                 PressedFill: =RGBA(255,255,255,1)
                                                 Default: ="09:00"
                                                 Mode: =TextMode.SingleLine
-                                                Size: =11
+                                                Size: =10.5
                                                 Font: =Font.'Segoe UI'
-                                                BorderColor: =RGBA(213,220,224,1)
+                                                BorderColor: =RGBA(213,220,225,1)
                                                 BorderThickness: =1
                                                 Color: =RGBA(31,31,31,1)
                                                 Fill: =RGBA(255,255,255,1)
@@ -1164,7 +1315,7 @@
                                                 PaddingLeft: =12
                                                 FillPortions: =0
                                                 Width: =120
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -1176,9 +1327,9 @@
                                                 PressedFill: =RGBA(255,255,255,1)
                                                 Default: ="13:00"
                                                 Mode: =TextMode.SingleLine
-                                                Size: =11
+                                                Size: =10.5
                                                 Font: =Font.'Segoe UI'
-                                                BorderColor: =RGBA(213,220,224,1)
+                                                BorderColor: =RGBA(213,220,225,1)
                                                 BorderThickness: =1
                                                 Color: =RGBA(31,31,31,1)
                                                 Fill: =RGBA(255,255,255,1)
@@ -1192,7 +1343,7 @@
                                                 PaddingLeft: =12
                                                 FillPortions: =0
                                                 Width: =120
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -1243,7 +1394,7 @@
                                             =ForAll(SortByColumns(Filter(AvenueEquipment, FacilityId = "flavors-hyattsville", Active = true), "SortOrder", SortOrder.Ascending), {Value: Title & " (" & Category.Value & ")", EquipmentId: EquipmentId})
                                           SelectMultiple: =true
                                           Font: =Font.'Segoe UI'
-                                          Size: =11
+                                          Size: =10.5
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
                                           HoverBorderColor: =RGBA(15,76,92,1)
@@ -1253,11 +1404,11 @@
                                           Color: =RGBA(31,31,31,1)
                                           Fill: =RGBA(255,255,255,1)
                                           HoverColor: =RGBA(31,31,31,1)
-                                          HoverFill: =RGBA(238,245,247,1)
+                                          HoverFill: =RGBA(240,246,248,1)
                                           PressedColor: =RGBA(31,31,31,1)
-                                          PressedFill: =RGBA(238,245,247,1)
+                                          PressedFill: =RGBA(240,246,248,1)
                                           SelectionColor: =RGBA(15,76,92,1)
-                                          SelectionFill: =RGBA(238,245,247,1)
+                                          SelectionFill: =RGBA(240,246,248,1)
                                           FillPortions: =0
                                           Height: =204
                                           LayoutMinWidth: =0
@@ -1287,7 +1438,7 @@
                                     - bPeopleLbl:
                                         Control: Label
                                         Properties:
-                                          Text: ="Number of people"
+                                          Text: ="Number of People"
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -1311,9 +1462,9 @@
                                           PressedFill: =RGBA(255,255,255,1)
                                           Default: =""
                                           Mode: =TextMode.SingleLine
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
-                                          BorderColor: =RGBA(213,220,224,1)
+                                          BorderColor: =RGBA(213,220,225,1)
                                           BorderThickness: =1
                                           Color: =RGBA(31,31,31,1)
                                           Fill: =RGBA(255,255,255,1)
@@ -1328,7 +1479,7 @@
                                           Format: =TextFormat.Number
                                           FillPortions: =0
                                           Width: =200
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.Start
@@ -1355,7 +1506,7 @@
                                     - bNoteLbl:
                                         Control: Label
                                         Properties:
-                                          Text: ="Note to the member (optional)"
+                                          Text: ="Note to the Member (Optional)"
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -1379,9 +1530,9 @@
                                           PressedFill: =RGBA(255,255,255,1)
                                           Default: =""
                                           Mode: =TextMode.MultiLine
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
-                                          BorderColor: =RGBA(213,220,224,1)
+                                          BorderColor: =RGBA(213,220,225,1)
                                           BorderThickness: =1
                                           Color: =RGBA(31,31,31,1)
                                           Fill: =RGBA(255,255,255,1)
@@ -1441,8 +1592,8 @@
                               - bCheckHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Availability and checks"
-                                    Size: =12
+                                    Text: ="Availability and Checks"
+                                    Size: =11.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     FontWeight: =FontWeight.Semibold
@@ -1512,8 +1663,8 @@
                                   Control: Label
                                   Properties:
                                     Text: |-
-                                      =If(IsBlank(bCheck.Text), If(bSpace.Selected.Value = "Kitchen" && CountRows(bEquip.SelectedItems) > 0 && IsMatch(bStart.Text, "([01][0-9]|2[0-3]):[0-5][0-9]") && IsMatch(bEnd.Text, "([01][0-9]|2[0-3]):[0-5][0-9]"), "Free: all " & CountRows(bEquip.SelectedItems) & " selected unit(s) are free at this time.", "Ready to reserve."), "")
-                                    Size: =11
+                                      =If(IsBlank(bCheck.Text), If(bSpace.Selected.Value = "Kitchen" && CountRows(bEquip.SelectedItems) > 0 && IsMatch(bStart.Text, "([01][0-9]|2[0-3]):[0-5][0-9]") && IsMatch(bEnd.Text, "([01][0-9]|2[0-3]):[0-5][0-9]"), "Available: all " & CountRows(bEquip.SelectedItems) & " selected unit(s) are available at this time.", "Ready to reserve."), "")
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(15,76,92,1)
                                     FontWeight: =FontWeight.Semibold
@@ -1534,7 +1685,7 @@
                                   Properties:
                                     Text: |-
                                       =If(IsBlank(bMember.Selected), "Choose a member.", !(IsMatch(bStart.Text, "([01][0-9]|2[0-3]):[0-5][0-9]") && IsMatch(bEnd.Text, "([01][0-9]|2[0-3]):[0-5][0-9]")), "Enter times as HH:MM.", DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bEnd.Text, 2)) * 60 + Value(Right(bEnd.Text, 2)), TimeUnit.Minutes) <= DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bStart.Text, 2)) * 60 + Value(Right(bStart.Text, 2)), TimeUnit.Minutes), "The end must be after the start.", DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bStart.Text, 2)) * 60 + Value(Right(bStart.Text, 2)), TimeUnit.Minutes) < Now(), "The start is in the past.", bSpace.Selected.Value = "Kitchen" && CountRows(bEquip.SelectedItems) = 0, "Choose the equipment.", bSpace.Selected.Value = "Dining" && !(Value(bPeople.Text) > 0), "Enter the number of people.", With({n: If(IsMatch(bStart.Text, "([01][0-9]|2[0-3]):[0-5][0-9]") && IsMatch(bEnd.Text, "([01][0-9]|2[0-3]):[0-5][0-9]") && bSpace.Selected.Value = "Kitchen" && CountRows(bEquip.SelectedItems) > 0, CountRows(With({s: DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bStart.Text, 2)) * 60 + Value(Right(bStart.Text, 2)), TimeUnit.Minutes), e: DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bEnd.Text, 2)) * 60 + Value(Right(bEnd.Text, 2)), TimeUnit.Minutes)}, Filter(Filter(AvenueBookings, FacilityId = "flavors-hyattsville", Status.Value = "Approved", StartUtc < e, EndUtc > s) As b, CountRows(Filter(Split(b.EquipmentIds, ";"), Trim(Value) in Split(Concat(bEquip.SelectedItems, EquipmentId, ";"), ";"))) > 0))), 0)}, If(n > 0, "Not available: " & With({c: First(With({s: DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bStart.Text, 2)) * 60 + Value(Right(bStart.Text, 2)), TimeUnit.Minutes), e: DateAdd(With({tLocal: Coalesce(bDate.SelectedDate, Today())}, Date(Year(tLocal), Month(tLocal), Day(tLocal))), Value(Left(bEnd.Text, 2)) * 60 + Value(Right(bEnd.Text, 2)), TimeUnit.Minutes)}, Filter(Filter(AvenueBookings, FacilityId = "flavors-hyattsville", Status.Value = "Approved", StartUtc < e, EndUtc > s) As b, CountRows(Filter(Split(b.EquipmentIds, ";"), Trim(Value) in Split(Concat(bEquip.SelectedItems, EquipmentId, ";"), ";"))) > 0)))}, Concat(Filter(Split(c.EquipmentIds, ";"), Trim(Value) in Split(Concat(bEquip.SelectedItems, EquipmentId, ";"), ";")), Coalesce(LookUp(AvenueEquipment, EquipmentId = Trim(Value)).Title, Trim(Value)), ", ") & " is reserved by " & Coalesce(LookUp(AvenueCalendar, BookingId = c.BookingId).MemberDisplayName, c.MemberId) & " until " & With({tLocal: c.EndUtc}, If(IsBlank(tLocal), "", Text(tLocal, "h:mm AM/PM")))) & If(n > 1, " (and " & (n - 1) & " more)", "") & ". Choose another time or unit.", If(CountRows(Filter(Filter(AvenueMemberDocuments, MemberId = bMember.Selected.Id) As d, Lower(d.MemberId) = Lower(bMember.Selected.Id) && d.DocStatus.Value = "Expired" && IsBlank(d.SupersededBy))) > 0 && IsBlank(LookUp(AvenueComplianceOverrides, MemberId = bMember.Selected.Id && Active = true)), "This member has an expired document that has not been renewed. Only the Flavors owner can override (the flow checks this too).", ""))))
-                                    Size: =11
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(155,44,44,1)
                                     FontWeight: =FontWeight.Semibold
@@ -1583,10 +1734,10 @@
                                     DisabledColor: =RGBA(91,99,112,1)
                                     DisabledBorderColor: =RGBA(229,231,235,1)
                                     HoverColor: =RGBA(31,31,31,1)
-                                    RadiusTopLeft: =22
-                                    RadiusTopRight: =22
-                                    RadiusBottomLeft: =22
-                                    RadiusBottomRight: =22
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
                                     PaddingLeft: =0
                                     PaddingRight: =0
                                     Fill: =RGBA(201,162,77,1)
@@ -1597,7 +1748,7 @@
                                     DisplayMode: =If(IsBlank(bCheck.Text), DisplayMode.Edit, DisplayMode.Disabled)
                                     FillPortions: =0
                                     Width: =99
-                                    Height: =If(App.Width < 600, 44, 40)
+                                    Height: =If(App.Width < 600, 44, 36)
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.Start
@@ -1637,7 +1788,7 @@
                                   Control: Label
                                   Properties:
                                     Text: ="Result"
-                                    Size: =12
+                                    Size: =11.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     FontWeight: =FontWeight.Semibold
@@ -1657,7 +1808,7 @@
                                   Properties:
                                     Text: |-
                                       =If(IsBlank(varLastReq), "Nothing sent yet.", "Last request: " & Coalesce(LookUp(AvenueBookingRequests, RequestId = varLastReq).Outcome, "being checked (press Refresh in a minute)"))
-                                    Size: =11
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
                                     FontWeight: =FontWeight.Normal
@@ -1675,7 +1826,7 @@
                               - bRefresh:
                                   Control: Classic/Button
                                   Properties:
-                                    Text: ="Refresh result"
+                                    Text: ="Refresh Result"
                                     OnSelect: =Refresh(AvenueBookingRequests); Refresh(AvenueBookings)
                                     Size: =10.5
                                     Font: =Font.'Segoe UI'
@@ -1684,21 +1835,21 @@
                                     DisabledColor: =RGBA(91,99,112,1)
                                     DisabledBorderColor: =RGBA(229,231,235,1)
                                     HoverColor: =RGBA(15,76,92,1)
-                                    RadiusTopLeft: =22
-                                    RadiusTopRight: =22
-                                    RadiusBottomLeft: =22
-                                    RadiusBottomRight: =22
+                                    RadiusTopLeft: =8
+                                    RadiusTopRight: =8
+                                    RadiusBottomLeft: =8
+                                    RadiusBottomRight: =8
                                     PaddingLeft: =0
                                     PaddingRight: =0
                                     Fill: =RGBA(255,255,255,1)
                                     Color: =RGBA(15,76,92,1)
-                                    HoverFill: =RGBA(244,245,247,1)
+                                    HoverFill: =RGBA(245,246,248,1)
                                     PressedFill: =RGBA(229,231,235,1)
                                     BorderColor: =RGBA(213,220,224,1)
                                     BorderThickness: =1
                                     FillPortions: =0
                                     Width: =158
-                                    Height: =If(App.Width < 600, 44, 40)
+                                    Height: =If(App.Width < 600, 44, 36)
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.Start

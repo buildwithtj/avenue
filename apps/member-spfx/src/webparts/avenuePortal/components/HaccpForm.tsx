@@ -5,6 +5,7 @@ import type { IDocumentInput } from '../../../avenue/documents';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
 import { celebrate } from './feedback';
 import rx from './Ref.module.scss';
+import { PhotoPick } from './RefUi';
 import m from './Checklist29.module.scss';
 
 export interface IHaccpFormProps { source: AvenueReadSource; today: string; business?: string; onSent: () => void }
@@ -54,7 +55,7 @@ export default function HaccpForm(props: IHaccpFormProps): React.ReactElement {
         </div>
       ))}
       <button type="button" className={rx['secondary-button']} disabled={a.items.length >= MAX_ITEMS} onClick={() => setA(prev => ({ ...prev, items: prev.items.concat({ name: '', ingredients: '', process: '' }) }))}>{t.add}</button>
-      <label className={m.field} htmlFor="hq-menu">{t.menuFile}<input id="hq-menu" type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={e => setMenu(e.target.files && e.target.files[0] ? e.target.files[0] : undefined)} /></label>
+      <div className={m.field} role="group" aria-label={t.menuFile}>{t.menuFile}<PhotoPick id="hq-menu" accept=".pdf,.jpg,.jpeg,.png" fileName={menu && menu.name} onPick={list => setMenu(list && list[0] ? list[0] : undefined)} /></div>
       <label className={m.field} htmlFor="hq-pack">{t.packaging}<textarea id="hq-pack" maxLength={600} value={a.packaging} onChange={e => setA({ ...a, packaging: e.target.value })} /></label>
       <label className={m.field} htmlFor="hq-sup">{t.supplier}<input id="hq-sup" type="text" maxLength={600} value={a.supplier} onChange={e => setA({ ...a, supplier: e.target.value })} /></label>
       <label className={m.field} htmlFor="hq-shelf">{t.shelf}<input id="hq-shelf" type="text" maxLength={600} value={a.shelfLife} onChange={e => setA({ ...a, shelfLife: e.target.value })} /></label>

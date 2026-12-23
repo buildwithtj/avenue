@@ -6,7 +6,7 @@ ROW_H = {'mUpcoming': 76}
 SEL_BAR = {'supGal'}      # master lists that mark the open row like Requests (fill + left bar)      # gallery rows that carry a date line and a time line
 _gal = gal   # Data admin code in gen.py later reuses the name gal as a variable
 CONV_PFX = {'c', 'k', 'n', 'q', 'm', 'u', 'pay', 'sen', 'sup', 'ev', 'sto', 'app', 'per', 'rpt', 'ma', 'kos', 'fc', 'mc', 'ec', 'ob', 'hc'}
-HH = f'If({PHONE}, 44, 40)'
+HH = f'If({PHONE}, 44, 36)'
 
 
 class Rec:
@@ -50,6 +50,10 @@ def conv_txt(r, **place):
     t = p['Text']
     if 'AM/PM' in t: t = nb(t)
     e = txt(r.name, t, pt=pt, bold=bold, color=col, vis=p.get('Visible'), **place)
+    lit = re.fullmatch(r'"((?:[^"]|"")*)"', t.strip())
+    if lit and len(lit.group(1)) > 90:      # long intro note: AutoHeight clipped it in Studio (Sensors, 10 Dec 2026); height from the measured text at the label's own width
+        e.props.pop('AutoHeight'); e.props['VerticalAlign'] = 'VerticalAlign.Top'
+        e.props['Height'] = f'{lh(pt)} * Max(1, RoundUp({round(tpx(lit.group(1), pt, bold) * 1.15)} / Max(1, Self.Width), 0))'
     return e, kind
 
 
@@ -143,7 +147,8 @@ def conv_gal(r, galx=None):
         if k.ctype == 'Classic/Button':
             e = conv_btn(k, cap=False)
             for a in ('FillPortions', 'LayoutMinWidth', 'LayoutMinHeight', 'AlignInContainer'): e.props.pop(a, None)
-            e.props.update(X=x, Y=y, Width=max(w, e.props['Width']) if isinstance(e.props['Width'], int) else w, Height=36); els.append(e); continue
+            nx = min((_n(q.props.get('X'), 0) for q in left if q.ctype == 'Classic/Button' and _n(q.props.get('X'), 0) > x and _n(q.props.get('Y'), 0) == y), default=9999)
+            e.props.update(X=x, Y=y, Width=int(min(max(w, e.props['Width']) if isinstance(e.props['Width'], int) else w, nx - x - 6)), Height=36); els.append(e); continue      # never over the next button
         e = conv_input(k)
         for a in ('FillPortions', 'LayoutMinWidth', 'LayoutMinHeight', 'AlignInContainer'): e.props.pop(a, None)
         e.props.update(X=x, Y=y, Width=f'Min({w}, {TWV} - {x + 12})', Height=h if h >= 36 else 36); els.append(e)
@@ -182,7 +187,7 @@ def conv_gal(r, galx=None):
             e = conv_input(k); h = 36; e.props['Height'] = 36; w = min(w, 160)
         for a in ('FillPortions', 'LayoutMinWidth', 'LayoutMinHeight', 'AlignInContainer'): e.props.pop(a, None)
         e.props['Width'] = w
-        e.props['X'] = f'If({TN}, {cum}, {TWV} - {int(Wg - cx)})'
+        e.props['X'] = f'If({TN}, {cum}, {TWV} - {max(int(Wg - cx), w + 4)})'
         e.props['Y'] = f'If({TN}, {bot} + 8, {y})'
         els.append(e); cum += w + 8; maxh = max(maxh, h)
     narrow = 8 + ntext + ((8 + maxh + 10) if right else 10)
@@ -278,6 +283,13 @@ def _colbox(px, kids, cond, portions):
     return c
 
 
+def _ocard(b):
+    """Option A card look on a converted box: white, radius 12, hairline, 16/24 padding (no new control, so names stay as they were)."""
+    b.props.update({'Fill': SURFACE, 'BorderColor': LINE, 'BorderThickness': 1, 'RadiusTopLeft': 12, 'RadiusTopRight': 12, 'RadiusBottomLeft': 12, 'RadiusBottomRight': 12,
+                    'PaddingTop': f'If({PHONE}, 16, 20)', 'PaddingBottom': f'If({PHONE}, 16, 20)', 'PaddingLeft': f'If({PHONE}, 16, 24)', 'PaddingRight': f'If({PHONE}, 16, 24)'})
+    return b
+
+
 def _section(px, blocks, ncols=None, frac=1.0):
     """Blocks (positioned) -> one column or several side by side; rows of blocks at the same height are a row that wraps to a column when narrow."""
     blocks = [b for b in blocks if b]
@@ -327,13 +339,20 @@ def _section(px, blocks, ncols=None, frac=1.0):
     def stack(bs, name, nc=None):
         bs = sorted(bs, key=lambda b: (b.y, b.x))
         rows = []
-        for b in bs:
-            if rows and b.kind != 'g' and rows[-1][0].kind != 'g' and abs(b.y - rows[-1][0].y) <= 14 and b.x >= rows[-1][-1].x + rows[-1][-1].w - 4: rows[-1].append(b)
+        for b in bs:        # a row: items within 14 px of its first y, then read left to right (a label 4 px under its input came out under it, 10 Dec 2026)
+            if rows and b.kind != 'g' and rows[-1][0].kind != 'g' and abs(b.y - rows[-1][0].y) <= 14: rows[-1].append(b)
             else: rows.append([b])
+        split = []
+        for row in rows:
+            row = sorted(row, key=lambda b: b.x)
+            if all(row[k + 1].x >= row[k].x + row[k].w - 4 for k in range(len(row) - 1)): split.append(row)
+            else: split += [[b] for b in sorted(row, key=lambda b: (b.y, b.x))]
+        rows = split
         els = []
         for i, row in enumerate(rows):
             if len(row) == 1:
                 e = row[0].el
+                if row[0].kind == 'b': e.props['AlignInContainer'] = 'AlignInContainer.Start'      # a lone button keeps its own width (was a full-width gold bar, 10 Dec 2026)
                 if row[0].head and i > 0: e = box(_uid(px, 'H'), [e], pad=(12, 0, 0, 0))
                 els.append(e)
             else:
@@ -466,13 +485,15 @@ def conv_write(fname, parts, info, pre=None, skip=(), subs=None, post=None, galx
                 if els: r_els.append(box(_uid(px, 'S'), els, d='v', gap=12, vis=g))
             l_els = _section(px, left, 2, 0.33)
             cond = 'App.Width >= 900'
-            body.append(rowcol(_uid(px, 'CR'), [_colbox(px, l_els, cond, 1), _colbox(px, [box(_uid(px, 'RB'), r_els, d='v', gap=12)], cond, 2)], row_if=cond, gap=24, items_row='Start'))
+            # Option A refined (10 Dec 2026): the list column is a list card 380 wide, the selected item's sections one record card beside it.
+            lc = _ocard(_colbox(px, l_els, cond, 1)); lc.props['FillPortions'] = 0; lc.props['Width'] = 380
+            body.append(rowcol(_uid(px, 'CR'), [lc, _ocard(_colbox(px, [box(_uid(px, 'RB'), r_els, d='v', gap=12)], cond, 2))], row_if=cond, gap=24, items_row='Start'))
         else:
             for g, bs in groups:
                 els = _section(px, bs)
                 if not els: continue
                 if g is None: body += els
-                else: body.append(box(_uid(px, 'S'), els, d='v', gap=12, vis=g))
+                else: body.append(_ocard(box(_uid(px, 'S'), els, d='v', gap=12, vis=g)))
         return body
 
     # The moved heading row changes how many generated names (_uid) this screen uses; the running counter is put back to where the old layout
@@ -483,22 +504,28 @@ def conv_write(fname, parts, info, pre=None, skip=(), subs=None, post=None, galx
     lay(*copy.deepcopy((final, groups)), False)
     _GC[0] = key in GAL_COL_SCREENS
     c_old = _RUNN[0]; _RUNN[0] = c0
+    # "Back to More" (10 Dec 2026): not a full-width gold bar in the body but a small white button in the page head actions (the dry run above keeps it, so later names stay put)
+    backs = [b.rec for b in final if b.rec is not None and b.kind == 'b' and b.rec.props.get('OnSelect') == 'Navigate(Screen12)' and 'Back to More' in str(b.rec.props.get('Text'))]
+    final = [b for b in final if b.rec not in backs]
+    groups = [(g, bs) for g, bs in ((g, [b for b in bs if b.rec not in backs]) for g, bs in groups) if bs]
     body = lay(final, groups, True)
     _GC[0] = False
     _RUNN[0] = c_old
     body += list(post or [])
-    finish_v2(fname, key, px, screen, title, body, timers)
+    acts = [pbtn(r.name, 'Back to More', 'Navigate(Screen12)', kind='out', vis=r.props.get('Visible')) for r in backs]
+    finish_v2(fname, key, px, screen, title, body, timers, **({'actions': acts} if acts else {}))
 
 
-def finish_v2(fname, key, px, screen, title, body, timers=(), tms=None):
-    """Shell + body + the screen-show timer (+ hidden timers) -> screens/<fname>; the time-zone note shows when the screen formats times."""
+def finish_v2(fname, key, px, screen, title, body, timers=(), tms=None, **head):
+    """Shell + body + the screen-show timer (+ hidden timers) -> screens/<fname>; the time-zone note shows when the screen formats times.
+    head: actions / head_vis / aw / pinned for the Option A page head (shell_v2)."""
     tm = {'Duration': 420, 'AutoStart': 'true', 'Repeat': 'false', 'Visible': 'false', 'X': 0, 'Y': 0, 'Width': 10, 'Height': 10}
     if key in ON_SHOW: tm['OnTimerEnd'] = ON_SHOW[key]
     tms = [ctl('tm_' + key.replace('-', '_'), 'Timer', tm)] + [ctl(r.name, 'Timer', r.props) for r in timers]
-    root = shell_v2(px, screen, title, body)
+    root = shell_v2(px, screen, title, list(body), key=key, **head)
     if TZ_MARK in root.yaml(0):
         right = [txt(px + 'Tz', '"' + TZ_TITLE.strip(' ·') + '"', pt=PT['small'], color=SUBTLE, one_line=True, w=tpx(TZ_TITLE, PT['small']) + 8, align='Right', vis=TZ_VIS)]
-        root = shell_v2(px, screen, title, body, right=right)
+        root = shell_v2(px, screen, title, list(body), right=right, key=key, **head)
     write_v2(fname, root, tms)
 
 

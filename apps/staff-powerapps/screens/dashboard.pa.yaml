@@ -8,7 +8,7 @@
       PaddingRight: =0
       PaddingBottom: =0
       PaddingLeft: =0
-      Fill: =RGBA(244,245,247,1)
+      Fill: =RGBA(245,246,248,1)
       LayoutAlignItems: =LayoutAlignItems.Stretch
       LayoutJustifyContent: =LayoutJustifyContent.Start
       DropShadow: =DropShadow.None
@@ -303,7 +303,7 @@
                 Control: Label
                 Properties:
                   Text: =""
-                  Size: =11
+                  Size: =10.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(31,31,31,1)
                   FontWeight: =FontWeight.Normal
@@ -313,7 +313,7 @@
                   PaddingRight: =0
                   VerticalAlign: =VerticalAlign.Middle
                   Wrap: =false
-                  Height: =21
+                  Height: =20
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -446,7 +446,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =RGBA(15,76,92,1)
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -526,7 +526,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =RGBA(91,99,112,1)
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -549,7 +549,7 @@
                 Control: Label
                 Properties:
                   Text: =""
-                  Size: =11
+                  Size: =10.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(31,31,31,1)
                   FontWeight: =FontWeight.Normal
@@ -559,7 +559,7 @@
                   PaddingRight: =0
                   VerticalAlign: =VerticalAlign.Middle
                   Wrap: =false
-                  Height: =21
+                  Height: =20
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -625,7 +625,7 @@
                         PaddingLeft: =0
                         PaddingRight: =0
                         OnSelect: |-
-                          =Refresh(AvenueBookings); Refresh(AvenueHoursLedger); Refresh(AvenueMemberDocuments); Refresh(AvenueCheckIns); Refresh(AvenueMembers); Refresh(AvenueFacilities); Refresh(AvenuePlans); Refresh(AvenueApplicants); Refresh(AvenueInvoices); Refresh(AvenueComplianceCases); ClearCollect(colAtt, {Cap: "Asked to cancel or withdraw", Sub: "Members waiting for an answer", N: CountRows(Filter(AvenueBookings, Status.Value = "Approved" || Status.Value = "Pending", !IsBlank(CancelRequestedAt))), T: 1, Ic: "calendar_cancel", Tone: "wait"}, {Cap: "Documents expired", Sub: "Not renewed · reservations blocked", N: CountRows(Filter(AvenueMemberDocuments, DocStatus.Value = "Expired", IsBlank(SupersededBy))), T: 4, Ic: "document_error", Tone: "bad"}, {Cap: "Documents expiring", Sub: "Within 30 days", N: CountRows(Filter(AvenueMemberDocuments, DocStatus.Value = "Expiring", IsBlank(SupersededBy))), T: 4, Ic: "document_error", Tone: "wait"}, {Cap: "Documents to verify", Sub: "Uploaded, not yet checked", N: CountRows(Filter(AvenueMemberDocuments, Verified = false)), T: 4, Ic: "document_checkmark", Tone: "wait"}, {Cap: "Failed checklists to follow up", Sub: "Last 7 days", N: CountRows(Filter(AvenueCheckIns, AllPassed = false, IsBlank(ResolvedAt), SubmittedAt >= DateAdd(Now(), -7, TimeUnit.Days))), T: 5, Ic: "clipboard_error", Tone: "bad"}, {Cap: "Missed entry checklists", Sub: "Staff to follow up", N: CountRows(Filter(Filter(AvenueBookings, Status.Value = "Approved", StartUtc <= Now(), EndUtc >= DateAdd(Now(), -12, TimeUnit.Hours)) As b, !IsBlank(b.MissedCheckInAt) && IsBlank(b.OutreachAt) && IsBlank(LookUp(AvenueCheckIns, BookingId = b.BookingId && Kind.Value = "Entry")))), T: 5, Ic: "door_arrow_left", Tone: "wait"}, {Cap: "Exit checklists overdue", Sub: "Staff to follow up", N: CountRows(Filter(Filter(AvenueBookings, Status.Value = "Approved", EndUtc <= Now(), EndUtc >= DateAdd(Now(), -24, TimeUnit.Hours)) As b, !IsBlank(b.ExitFlaggedAt) && IsBlank(b.ExitOutreachAt) && IsBlank(LookUp(AvenueCheckIns, BookingId = b.BookingId && Kind.Value = "Exit")))), T: 5, Ic: "door_arrow_right", Tone: "wait"}, {Cap: "Compliance cases to review", Sub: "Open cases", N: CountRows(Filter(AvenueComplianceCases, FacilityId = "flavors-hyattsville", Status.Value = "Open")), T: 4, Ic: "shield_error", Tone: "bad"}, {Cap: "Reservation holds active", Sub: "Members who cannot reserve", N: CountRows(Filter(AvenueComplianceCases, FacilityId = "flavors-hyattsville", Active = true)), T: 4, Ic: "lock_closed", Tone: "wait"}, {Cap: "Applicants waiting", Sub: "Onboarding or invite", N: CountRows(Filter(AvenueApplicants, FacilityId = "flavors-hyattsville", Stage.Value = "Onboarding" || Stage.Value = "InviteNeeded")), T: 16, Ic: "person_add", Tone: "wait"}, {Cap: "Invoices overdue", Sub: "Past the due date", N: CountRows(Filter(AvenueInvoices, FacilityId = "flavors-hyattsville", Status.Value = "open", DueDate < Today())), T: 13, Ic: "receipt_money", Tone: "bad"}, {Cap: "Staff alert e-mail not set", Sub: "Settings › E-mail", N: If(IsBlank(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StaffAlertEmail), 1, 0), T: 10, Ic: "mail_warning", Tone: "wait"}); Set(varRefreshed, Now())
+                          =Refresh(AvenueBookings); Refresh(AvenueHoursLedger); Refresh(AvenueMemberDocuments); Refresh(AvenueCheckIns); Refresh(AvenueMembers); Refresh(AvenueFacilities); Refresh(AvenuePlans); Refresh(AvenueApplicants); Refresh(AvenueInvoices); Refresh(AvenueComplianceCases); ClearCollect(colAtt, {Cap: "Asked to Cancel or Withdraw", Sub: "Members waiting for an answer", N: CountRows(Filter(AvenueBookings, Status.Value = "Approved" || Status.Value = "Pending", !IsBlank(CancelRequestedAt))), T: 1, Ic: "calendar_cancel", Tone: "wait"}, {Cap: "Documents Expired", Sub: "Not renewed · reservations blocked", N: CountRows(Filter(AvenueMemberDocuments, DocStatus.Value = "Expired", IsBlank(SupersededBy))), T: 4, Ic: "document_error", Tone: "bad"}, {Cap: "Documents Expiring", Sub: "Within 30 days", N: CountRows(Filter(AvenueMemberDocuments, DocStatus.Value = "Expiring", IsBlank(SupersededBy))), T: 4, Ic: "document_error", Tone: "wait"}, {Cap: "Documents to Verify", Sub: "Uploaded, not yet checked", N: CountRows(Filter(AvenueMemberDocuments, Verified = false)), T: 4, Ic: "document_checkmark", Tone: "wait"}, {Cap: "Failed Checklists to Follow Up", Sub: "Last 7 days", N: CountRows(Filter(AvenueCheckIns, AllPassed = false, IsBlank(ResolvedAt), SubmittedAt >= DateAdd(Now(), -7, TimeUnit.Days))), T: 5, Ic: "clipboard_error", Tone: "bad"}, {Cap: "Missed Entry Checklists", Sub: "Staff to follow up", N: CountRows(Filter(Filter(AvenueBookings, Status.Value = "Approved", StartUtc <= Now(), EndUtc >= DateAdd(Now(), -12, TimeUnit.Hours)) As b, !IsBlank(b.MissedCheckInAt) && IsBlank(b.OutreachAt) && IsBlank(LookUp(AvenueCheckIns, BookingId = b.BookingId && Kind.Value = "Entry")))), T: 5, Ic: "door_arrow_left", Tone: "wait"}, {Cap: "Exit Checklists Overdue", Sub: "Staff to follow up", N: CountRows(Filter(Filter(AvenueBookings, Status.Value = "Approved", EndUtc <= Now(), EndUtc >= DateAdd(Now(), -24, TimeUnit.Hours)) As b, !IsBlank(b.ExitFlaggedAt) && IsBlank(b.ExitOutreachAt) && IsBlank(LookUp(AvenueCheckIns, BookingId = b.BookingId && Kind.Value = "Exit")))), T: 5, Ic: "door_arrow_right", Tone: "wait"}, {Cap: "Compliance Cases to Review", Sub: "Open cases", N: CountRows(Filter(AvenueComplianceCases, FacilityId = "flavors-hyattsville", Status.Value = "Open")), T: 4, Ic: "shield_error", Tone: "bad"}, {Cap: "Reservation Holds Active", Sub: "Members who cannot reserve", N: CountRows(Filter(AvenueComplianceCases, FacilityId = "flavors-hyattsville", Active = true)), T: 4, Ic: "lock_closed", Tone: "wait"}, {Cap: "Applicants Waiting", Sub: "Onboarding or invite", N: CountRows(Filter(AvenueApplicants, FacilityId = "flavors-hyattsville", Stage.Value = "Onboarding" || Stage.Value = "InviteNeeded")), T: 16, Ic: "person_add", Tone: "wait"}, {Cap: "Invoices Overdue", Sub: "Past the due date", N: CountRows(Filter(AvenueInvoices, FacilityId = "flavors-hyattsville", Status.Value = "open", DueDate < Today())), T: 13, Ic: "receipt_money", Tone: "bad"}, {Cap: "Staff Alert E-mail Not Set", Sub: "Settings › E-mail", N: If(IsBlank(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StaffAlertEmail), 1, 0), T: 10, Ic: "mail_warning", Tone: "wait"}); Set(varRefreshed, Now())
                         FillPortions: =0
                         Width: =18
                         Height: =18
@@ -655,7 +655,7 @@
             PaddingRight: =If(App.Width < 600, 16, 24)
             PaddingBottom: =If(App.Width < 600, 16, 24)
             PaddingLeft: =If(App.Width < 600, 16, 24)
-            Fill: =RGBA(244,245,247,1)
+            Fill: =RGBA(245,246,248,1)
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutJustifyContent: =LayoutJustifyContent.Start
             DropShadow: =DropShadow.None
@@ -666,6 +666,157 @@
             LayoutMinHeight: =0
             AlignInContainer: =AlignInContainer.SetByContainer
           Children:
+            - dPh:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =If(!(App.Width < 600), LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutGap: =16
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =If(!(App.Width < 600), LayoutAlignItems.End, LayoutAlignItems.Stretch)
+                  LayoutJustifyContent: =LayoutJustifyContent.Start
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =If(!(App.Width < 600), 0 + 0 + Max(If(dPhT.Visible, dPhT.Height, 0)), 0 + 0 + Max(0, If(dPhT.Visible, dPhT.Height + 16, 0) - 16))
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - dPhT:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4
+                        PaddingTop: =0
+                        PaddingRight: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutJustifyContent: =LayoutJustifyContent.Start
+                        DropShadow: =DropShadow.None
+                        FillPortions: =If(!(App.Width < 600), 1, 0)
+                        Height: =0 + 0 + Max(0, If(dPhC.Visible, dPhC.Height + 4, 0) + If(dPhH.Visible, dPhH.Height + 4, 0) + If(dPhS.Visible, dPhS.Height + 4, 0) - 4)
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                      Children:
+                        - dPhC:
+                            Control: GroupContainer@1.3.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =4
+                              PaddingTop: =0
+                              PaddingRight: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              Fill: =RGBA(0,0,0,0)
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutJustifyContent: =LayoutJustifyContent.Start
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =0 + 0 + Max(If(dPhG.Visible, dPhG.Height, 0), If(dPhN.Visible, dPhN.Height, 0))
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                            Children:
+                              - dPhG:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="Dashboard /"
+                                    Size: =9.75
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(91,99,112,1)
+                                    FontWeight: =FontWeight.Normal
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    Height: =19
+                                    FillPortions: =0
+                                    Width: =85
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                                    Visible: ="Dashboard" <> "Dashboard"
+                              - dPhN:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="Dashboard"
+                                    Size: =9.75
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(31,31,31,1)
+                                    FontWeight: =FontWeight.Semibold
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    Height: =19
+                                    FillPortions: =0
+                                    Width: =79
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                        - dPhH:
+                            Control: Label
+                            Properties:
+                              Text: ="Dashboard"
+                              Size: =18
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(15,76,92,1)
+                              FontWeight: =FontWeight.Semibold
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                        - dPhS:
+                            Control: Label
+                            Properties:
+                              Text: ="What needs attention today, recent requests and hours used this month. Select a figure or a row to open its list."
+                              Size: =10.5
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(91,99,112,1)
+                              FontWeight: =FontWeight.Normal
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+            - dPhL:
+                Control: Label
+                Properties:
+                  Text: =""
+                  Fill: =RGBA(230,235,238,1)
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  FillPortions: =0
+                  Height: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
             - dKpis:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
@@ -700,11 +851,11 @@
                         Fill: =RGBA(255,255,255,1)
                         LayoutAlignItems: =LayoutAlignItems.Center
                         LayoutJustifyContent: =LayoutJustifyContent.Start
-                        DropShadow: =DropShadow.Light
-                        RadiusTopLeft: =16
-                        RadiusTopRight: =16
-                        RadiusBottomLeft: =16
-                        RadiusBottomRight: =16
+                        DropShadow: =DropShadow.None
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
                         BorderColor: =RGBA(201,162,77,1)
                         BorderThickness: =2
                         FillPortions: =1
@@ -797,7 +948,7 @@
                               - dKl0:
                                   Control: Label
                                   Properties:
-                                    Text: =If(App.Width < 600, "Waiting", "Waiting for approval")
+                                    Text: =If(App.Width < 600, "Waiting", "Waiting for Approval")
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -844,11 +995,11 @@
                         Fill: =RGBA(255,255,255,1)
                         LayoutAlignItems: =LayoutAlignItems.Center
                         LayoutJustifyContent: =LayoutJustifyContent.Start
-                        DropShadow: =DropShadow.Light
-                        RadiusTopLeft: =16
-                        RadiusTopRight: =16
-                        RadiusBottomLeft: =16
-                        RadiusBottomRight: =16
+                        DropShadow: =DropShadow.None
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
                         BorderColor: =RGBA(230,235,238,1)
                         BorderThickness: =1
                         FillPortions: =1
@@ -971,11 +1122,11 @@
                         Fill: =RGBA(255,255,255,1)
                         LayoutAlignItems: =LayoutAlignItems.Center
                         LayoutJustifyContent: =LayoutJustifyContent.Start
-                        DropShadow: =DropShadow.Light
-                        RadiusTopLeft: =16
-                        RadiusTopRight: =16
-                        RadiusBottomLeft: =16
-                        RadiusBottomRight: =16
+                        DropShadow: =DropShadow.None
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
                         BorderColor: =RGBA(230,235,238,1)
                         BorderThickness: =1
                         FillPortions: =1
@@ -1068,7 +1219,7 @@
                               - dKl2:
                                   Control: Label
                                   Properties:
-                                    Text: =If(App.Width < 600, "Starting in 2 h", "Starting in 2 hours")
+                                    Text: =If(App.Width < 600, "Starting in 2 h", "Starting in 2 Hours")
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -1098,11 +1249,11 @@
                         Fill: =RGBA(255,255,255,1)
                         LayoutAlignItems: =LayoutAlignItems.Center
                         LayoutJustifyContent: =LayoutJustifyContent.Start
-                        DropShadow: =DropShadow.Light
-                        RadiusTopLeft: =16
-                        RadiusTopRight: =16
-                        RadiusBottomLeft: =16
-                        RadiusBottomRight: =16
+                        DropShadow: =DropShadow.None
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
                         BorderColor: =RGBA(230,235,238,1)
                         BorderThickness: =1
                         FillPortions: =1
@@ -1195,7 +1346,7 @@
                               - dKl3:
                                   Control: Label
                                   Properties:
-                                    Text: =If(App.Width < 600, "Ending soon", "Ending in " & Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").CheckoutAlertMinutes, 0) & " min")
+                                    Text: =If(App.Width < 600, "Ending Soon", "Ending in " & Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").CheckoutAlertMinutes, 0) & " min")
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -1246,11 +1397,11 @@
                         Fill: =RGBA(255,255,255,1)
                         LayoutAlignItems: =LayoutAlignItems.Stretch
                         LayoutJustifyContent: =LayoutJustifyContent.Start
-                        DropShadow: =DropShadow.Light
-                        RadiusTopLeft: =16
-                        RadiusTopRight: =16
-                        RadiusBottomLeft: =16
-                        RadiusBottomRight: =16
+                        DropShadow: =DropShadow.None
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
                         BorderColor: =RGBA(230,235,238,1)
                         BorderThickness: =1
                         FillPortions: =1
@@ -1282,8 +1433,8 @@
                               - dAttT:
                                   Control: Label
                                   Properties:
-                                    Text: ="Needs attention"
-                                    Size: =12
+                                    Text: ="Needs Attention"
+                                    Size: =11.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     FontWeight: =FontWeight.Semibold
@@ -1382,8 +1533,8 @@
                                     X: =80
                                     Y: =12
                                     Width: =Parent.TemplateWidth - 80 - 60
-                                    Height: =21
-                                    Size: =11
+                                    Height: =20
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     Wrap: =false
@@ -1596,11 +1747,11 @@
                               Fill: =RGBA(255,255,255,1)
                               LayoutAlignItems: =LayoutAlignItems.Stretch
                               LayoutJustifyContent: =LayoutJustifyContent.Start
-                              DropShadow: =DropShadow.Light
-                              RadiusTopLeft: =16
-                              RadiusTopRight: =16
-                              RadiusBottomLeft: =16
-                              RadiusBottomRight: =16
+                              DropShadow: =DropShadow.None
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
                               BorderColor: =RGBA(230,235,238,1)
                               BorderThickness: =1
                               FillPortions: =0
@@ -1632,8 +1783,8 @@
                                     - dRecT:
                                         Control: Label
                                         Properties:
-                                          Text: ="Recent requests"
-                                          Size: =12
+                                          Text: ="Recent Requests"
+                                          Size: =11.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -1660,15 +1811,15 @@
                                           DisabledColor: =RGBA(91,99,112,1)
                                           DisabledBorderColor: =RGBA(229,231,235,1)
                                           HoverColor: =RGBA(15,76,92,1)
-                                          RadiusTopLeft: =16
-                                          RadiusTopRight: =16
-                                          RadiusBottomLeft: =16
-                                          RadiusBottomRight: =16
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
                                           PaddingLeft: =0
                                           PaddingRight: =0
                                           Fill: =RGBA(255,255,255,1)
                                           Color: =RGBA(15,76,92,1)
-                                          HoverFill: =RGBA(244,245,247,1)
+                                          HoverFill: =RGBA(245,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
@@ -1807,8 +1958,8 @@
                                           X: =24
                                           Y: =If(Parent.TemplateWidth < 600, 12, 14)
                                           Width: =If(Parent.TemplateWidth < 600, Parent.TemplateWidth - 24 - 24 - 140 - 16, Round((Parent.TemplateWidth - 48 - 140 - 32) * 3 / 7, 0))
-                                          Height: =21
-                                          Size: =11
+                                          Height: =20
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           Wrap: =false
@@ -1827,8 +1978,8 @@
                                           X: =If(Parent.TemplateWidth < 600, 24, 24 + Round((Parent.TemplateWidth - 48 - 140 - 32) * 3 / 7, 0) + 16)
                                           Y: =If(Parent.TemplateWidth < 600, 36, 14)
                                           Width: =If(Parent.TemplateWidth < 600, Parent.TemplateWidth - 48, Round((Parent.TemplateWidth - 48 - 140 - 32) * 4 / 7, 0))
-                                          Height: =21
-                                          Size: =If(Parent.TemplateWidth < 600, 9.5, 11)
+                                          Height: =20
+                                          Size: =If(Parent.TemplateWidth < 600, 9.5, 10.5)
                                           Font: =Font.'Segoe UI'
                                           Color: =If(Parent.TemplateWidth < 600, RGBA(91,99,112,1), RGBA(31,31,31,1))
                                           Wrap: =false
@@ -1849,7 +2000,7 @@
                                           DisabledColor: =Switch(Switch(ThisItem.Status.Value, "Pending", "wait", "Approved", "ok", "Declined", "bad", "mute"), "ok", RGBA(31,107,42,1), "bad", RGBA(155,44,44,1), "wait", RGBA(107,79,16,1), "mute", RGBA(91,99,112,1), "gold", RGBA(31,31,31,1))
                                           Color: =Switch(Switch(ThisItem.Status.Value, "Pending", "wait", "Approved", "ok", "Declined", "bad", "mute"), "ok", RGBA(31,107,42,1), "bad", RGBA(155,44,44,1), "wait", RGBA(107,79,16,1), "mute", RGBA(91,99,112,1), "gold", RGBA(31,31,31,1))
                                           BorderThickness: =0
-                                          Size: =9
+                                          Size: =9.5
                                           FontWeight: =FontWeight.Semibold
                                           RadiusTopLeft: =12
                                           RadiusTopRight: =12
@@ -1858,7 +2009,7 @@
                                           Font: =Font.'Segoe UI'
                                           PaddingLeft: =0
                                           PaddingRight: =0
-                                          Width: =140
+                                          Width: =146
                                           Height: =24
                                           X: =If(Parent.TemplateWidth < 600, Parent.TemplateWidth - 24 - Self.Width, Parent.TemplateWidth - 24 - 140)
                                           Y: =If(Parent.TemplateWidth < 600, 10, 12)
@@ -1924,11 +2075,11 @@
                               Fill: =RGBA(255,255,255,1)
                               LayoutAlignItems: =LayoutAlignItems.Stretch
                               LayoutJustifyContent: =LayoutJustifyContent.Start
-                              DropShadow: =DropShadow.Light
-                              RadiusTopLeft: =16
-                              RadiusTopRight: =16
-                              RadiusBottomLeft: =16
-                              RadiusBottomRight: =16
+                              DropShadow: =DropShadow.None
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
                               BorderColor: =RGBA(230,235,238,1)
                               BorderThickness: =1
                               FillPortions: =0
@@ -1960,8 +2111,8 @@
                                     - dHrsT:
                                         Control: Label
                                         Properties:
-                                          Text: ="Hours this month"
-                                          Size: =12
+                                          Text: ="Hours This Month"
+                                          Size: =11.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -2035,8 +2186,8 @@
                                           X: =24
                                           Y: =12
                                           Width: =Round((Parent.TemplateWidth - 48) * 0.32, 0)
-                                          Height: =21
-                                          Size: =11
+                                          Height: =20
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           Wrap: =false
@@ -2575,4 +2726,4 @@
       Width: =10
       Height: =10
       OnTimerEnd: |-
-        =Refresh(AvenueBookings); Refresh(AvenueBookingRequests); Refresh(AvenueHoursLedger); Refresh(AvenueMemberDocuments); Refresh(AvenueCheckIns); Set(varRefreshed, Now()); ClearCollect(colAtt, {Cap: "Asked to cancel or withdraw", Sub: "Members waiting for an answer", N: CountRows(Filter(AvenueBookings, Status.Value = "Approved" || Status.Value = "Pending", !IsBlank(CancelRequestedAt))), T: 1, Ic: "calendar_cancel", Tone: "wait"}, {Cap: "Documents expired", Sub: "Not renewed · reservations blocked", N: CountRows(Filter(AvenueMemberDocuments, DocStatus.Value = "Expired", IsBlank(SupersededBy))), T: 4, Ic: "document_error", Tone: "bad"}, {Cap: "Documents expiring", Sub: "Within 30 days", N: CountRows(Filter(AvenueMemberDocuments, DocStatus.Value = "Expiring", IsBlank(SupersededBy))), T: 4, Ic: "document_error", Tone: "wait"}, {Cap: "Documents to verify", Sub: "Uploaded, not yet checked", N: CountRows(Filter(AvenueMemberDocuments, Verified = false)), T: 4, Ic: "document_checkmark", Tone: "wait"}, {Cap: "Failed checklists to follow up", Sub: "Last 7 days", N: CountRows(Filter(AvenueCheckIns, AllPassed = false, IsBlank(ResolvedAt), SubmittedAt >= DateAdd(Now(), -7, TimeUnit.Days))), T: 5, Ic: "clipboard_error", Tone: "bad"}, {Cap: "Missed entry checklists", Sub: "Staff to follow up", N: CountRows(Filter(Filter(AvenueBookings, Status.Value = "Approved", StartUtc <= Now(), EndUtc >= DateAdd(Now(), -12, TimeUnit.Hours)) As b, !IsBlank(b.MissedCheckInAt) && IsBlank(b.OutreachAt) && IsBlank(LookUp(AvenueCheckIns, BookingId = b.BookingId && Kind.Value = "Entry")))), T: 5, Ic: "door_arrow_left", Tone: "wait"}, {Cap: "Exit checklists overdue", Sub: "Staff to follow up", N: CountRows(Filter(Filter(AvenueBookings, Status.Value = "Approved", EndUtc <= Now(), EndUtc >= DateAdd(Now(), -24, TimeUnit.Hours)) As b, !IsBlank(b.ExitFlaggedAt) && IsBlank(b.ExitOutreachAt) && IsBlank(LookUp(AvenueCheckIns, BookingId = b.BookingId && Kind.Value = "Exit")))), T: 5, Ic: "door_arrow_right", Tone: "wait"}, {Cap: "Compliance cases to review", Sub: "Open cases", N: CountRows(Filter(AvenueComplianceCases, FacilityId = "flavors-hyattsville", Status.Value = "Open")), T: 4, Ic: "shield_error", Tone: "bad"}, {Cap: "Reservation holds active", Sub: "Members who cannot reserve", N: CountRows(Filter(AvenueComplianceCases, FacilityId = "flavors-hyattsville", Active = true)), T: 4, Ic: "lock_closed", Tone: "wait"}, {Cap: "Applicants waiting", Sub: "Onboarding or invite", N: CountRows(Filter(AvenueApplicants, FacilityId = "flavors-hyattsville", Stage.Value = "Onboarding" || Stage.Value = "InviteNeeded")), T: 16, Ic: "person_add", Tone: "wait"}, {Cap: "Invoices overdue", Sub: "Past the due date", N: CountRows(Filter(AvenueInvoices, FacilityId = "flavors-hyattsville", Status.Value = "open", DueDate < Today())), T: 13, Ic: "receipt_money", Tone: "bad"}, {Cap: "Staff alert e-mail not set", Sub: "Settings › E-mail", N: If(IsBlank(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StaffAlertEmail), 1, 0), T: 10, Ic: "mail_warning", Tone: "wait"})
+        =Refresh(AvenueBookings); Refresh(AvenueBookingRequests); Refresh(AvenueHoursLedger); Refresh(AvenueMemberDocuments); Refresh(AvenueCheckIns); Set(varRefreshed, Now()); ClearCollect(colAtt, {Cap: "Asked to Cancel or Withdraw", Sub: "Members waiting for an answer", N: CountRows(Filter(AvenueBookings, Status.Value = "Approved" || Status.Value = "Pending", !IsBlank(CancelRequestedAt))), T: 1, Ic: "calendar_cancel", Tone: "wait"}, {Cap: "Documents Expired", Sub: "Not renewed · reservations blocked", N: CountRows(Filter(AvenueMemberDocuments, DocStatus.Value = "Expired", IsBlank(SupersededBy))), T: 4, Ic: "document_error", Tone: "bad"}, {Cap: "Documents Expiring", Sub: "Within 30 days", N: CountRows(Filter(AvenueMemberDocuments, DocStatus.Value = "Expiring", IsBlank(SupersededBy))), T: 4, Ic: "document_error", Tone: "wait"}, {Cap: "Documents to Verify", Sub: "Uploaded, not yet checked", N: CountRows(Filter(AvenueMemberDocuments, Verified = false)), T: 4, Ic: "document_checkmark", Tone: "wait"}, {Cap: "Failed Checklists to Follow Up", Sub: "Last 7 days", N: CountRows(Filter(AvenueCheckIns, AllPassed = false, IsBlank(ResolvedAt), SubmittedAt >= DateAdd(Now(), -7, TimeUnit.Days))), T: 5, Ic: "clipboard_error", Tone: "bad"}, {Cap: "Missed Entry Checklists", Sub: "Staff to follow up", N: CountRows(Filter(Filter(AvenueBookings, Status.Value = "Approved", StartUtc <= Now(), EndUtc >= DateAdd(Now(), -12, TimeUnit.Hours)) As b, !IsBlank(b.MissedCheckInAt) && IsBlank(b.OutreachAt) && IsBlank(LookUp(AvenueCheckIns, BookingId = b.BookingId && Kind.Value = "Entry")))), T: 5, Ic: "door_arrow_left", Tone: "wait"}, {Cap: "Exit Checklists Overdue", Sub: "Staff to follow up", N: CountRows(Filter(Filter(AvenueBookings, Status.Value = "Approved", EndUtc <= Now(), EndUtc >= DateAdd(Now(), -24, TimeUnit.Hours)) As b, !IsBlank(b.ExitFlaggedAt) && IsBlank(b.ExitOutreachAt) && IsBlank(LookUp(AvenueCheckIns, BookingId = b.BookingId && Kind.Value = "Exit")))), T: 5, Ic: "door_arrow_right", Tone: "wait"}, {Cap: "Compliance Cases to Review", Sub: "Open cases", N: CountRows(Filter(AvenueComplianceCases, FacilityId = "flavors-hyattsville", Status.Value = "Open")), T: 4, Ic: "shield_error", Tone: "bad"}, {Cap: "Reservation Holds Active", Sub: "Members who cannot reserve", N: CountRows(Filter(AvenueComplianceCases, FacilityId = "flavors-hyattsville", Active = true)), T: 4, Ic: "lock_closed", Tone: "wait"}, {Cap: "Applicants Waiting", Sub: "Onboarding or invite", N: CountRows(Filter(AvenueApplicants, FacilityId = "flavors-hyattsville", Stage.Value = "Onboarding" || Stage.Value = "InviteNeeded")), T: 16, Ic: "person_add", Tone: "wait"}, {Cap: "Invoices Overdue", Sub: "Past the due date", N: CountRows(Filter(AvenueInvoices, FacilityId = "flavors-hyattsville", Status.Value = "open", DueDate < Today())), T: 13, Ic: "receipt_money", Tone: "bad"}, {Cap: "Staff Alert E-mail Not Set", Sub: "Settings › E-mail", N: If(IsBlank(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StaffAlertEmail), 1, 0), T: 10, Ic: "mail_warning", Tone: "wait"})

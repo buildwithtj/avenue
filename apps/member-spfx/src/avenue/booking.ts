@@ -12,7 +12,14 @@ export interface IRequestContext {
   /** Total dining seats from the dining tables list, when known. */
   totalSeats?: number;
   nowMs: number;
+  /** Zone whose calendar day is checked against LAST_RESERVABLE_DAY (the member's device zone); UTC when absent. */
+  timeZone?: string;
 }
+
+/** Members can reserve through 12/31/2027 (client, Part 2 sec. 2.2, 5 Dec 2026). */
+export const LAST_RESERVABLE_DAY: string = '2027-12-31';
+/** The client's wording for the limit. */
+export const LAST_DAY_TEXT: string = 'Members can reserve through 12/31/2027.';
 
 export function validateRequest(input: IBookingRequestInput, ctx: IRequestContext): string[] {
   const errors: string[] = [];
@@ -26,6 +33,9 @@ export function validateRequest(input: IBookingRequestInput, ctx: IRequestContex
     }
     if (start < ctx.nowMs) {
       errors.push('The start time is in the past.');
+    }
+    if (localDay(new Date(start), ctx.timeZone || 'UTC') > LAST_RESERVABLE_DAY) {
+      errors.push(LAST_DAY_TEXT);
     }
   }
   const unknown: string[] = input.equipmentIds.filter(id => ctx.equipmentIds.indexOf(id) < 0);
