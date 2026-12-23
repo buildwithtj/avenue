@@ -17,8 +17,8 @@ export function motionAllowed(): boolean {
 }
 
 /**
- * Opens the Sheet that holds `ref` (scale .96→1 + fade, or slide up for the bottom sheet; 220 ms power2.out) and
- * returns `close(done)`: plays it back in 160 ms, then calls `done` (at once when nothing was animated).
+ * Opens the Sheet that holds `ref` (scale .96→1 + fade, or slide up for the bottom sheet; 280 ms enter curve) and
+ * returns `close(done)`: plays it back in 180 ms, then calls `done` (at once when nothing was animated).
  * Pass `motion="external"` to that Sheet so its CSS animation does not run as well.
  */
 export function useSheetMotion(ref: React.RefObject<HTMLElement>, open: boolean, bottom: boolean): (done: () => void) => void {
@@ -29,7 +29,7 @@ export function useSheetMotion(ref: React.RefObject<HTMLElement>, open: boolean,
     if (!open || !panel || !motionAllowed()) { return undefined; }
     const mm = gsap.matchMedia();
     mm.add(OK, () => {
-      const t: gsap.core.Timeline = gsap.timeline({ defaults: { duration: 0.22, ease: 'power2.out' } });
+      const t: gsap.core.Timeline = gsap.timeline({ defaults: { duration: 0.28, ease: 'expo.out' } }) // enter token: 280 ms, decelerating (7 Dec 2026);
       if (panel.previousElementSibling) { t.fromTo(panel.previousElementSibling, { opacity: 0 }, { opacity: 1 }, 0); }
       // The centred dialog is placed with translate(-50%, -50%); keep it while scaling.
       t.fromTo(panel, bottom ? { yPercent: 100 } : { xPercent: -50, yPercent: -50, x: 0, y: 0, scale: 0.96, opacity: 0 },
@@ -43,7 +43,7 @@ export function useSheetMotion(ref: React.RefObject<HTMLElement>, open: boolean,
     const t: gsap.core.Timeline | undefined = tl.current;
     if (!t) { done(); return; }
     t.eventCallback('onReverseComplete', done);
-    t.timeScale(220 / 160).reverse();
+    t.timeScale(280 / 180).reverse(); // exit token: 180 ms
   }, []);
 }
 
@@ -59,8 +59,8 @@ export function useFlipList(ref: React.RefObject<HTMLElement>, key: string): () 
     const el: HTMLElement | null = ref.current;
     if (!st || !el || !motionAllowed()) { return; }
     Flip.from(st, {
-      targets: el.querySelectorAll('[data-flip-id]'), duration: 0.22, ease: 'power2.out',
-      onEnter: (els: Element[]) => gsap.fromTo(els, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.2, ease: 'power2.out' })
+      targets: el.querySelectorAll('[data-flip-id]'), duration: 0.24, ease: 'power3.out',
+      onEnter: (els: Element[]) => gsap.fromTo(els, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.16, ease: 'power3.out' })
     });
   }, [key]);
   return React.useCallback((): void => {
@@ -72,5 +72,5 @@ export function useFlipList(ref: React.RefObject<HTMLElement>, key: string): () 
 /** The "added" tick: a short pop on `el`. */
 export function popIn(el: Element | undefined): void {
   if (!el || !motionAllowed()) { return; }
-  gsap.fromTo(el, { scale: 0.5 }, { scale: 1, duration: 0.28, ease: 'back.out(3)', clearProps: 'transform' });
+  gsap.fromTo(el, { scale: 0.8 }, { scale: 1, duration: 0.16, ease: 'power3.out', clearProps: 'transform' }); // no overshoot (7 Dec 2026)
 }

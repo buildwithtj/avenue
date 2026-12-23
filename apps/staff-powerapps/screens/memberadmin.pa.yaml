@@ -8,7 +8,7 @@
       PaddingRight: =0
       PaddingBottom: =0
       PaddingLeft: =0
-      Fill: =RGBA(244,245,247,1)
+      Fill: =RGBA(245,246,248,1)
       LayoutAlignItems: =LayoutAlignItems.Stretch
       LayoutJustifyContent: =LayoutJustifyContent.Start
       DropShadow: =DropShadow.None
@@ -102,7 +102,7 @@
             - zmaTitle:
                 Control: Label
                 Properties:
-                  Text: ="Member admin"
+                  Text: ="Member Admin"
                   Size: =13
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(255,255,255,1)
@@ -303,7 +303,7 @@
                 Control: Label
                 Properties:
                   Text: =""
-                  Size: =11
+                  Size: =10.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(31,31,31,1)
                   FontWeight: =FontWeight.Normal
@@ -313,7 +313,7 @@
                   PaddingRight: =0
                   VerticalAlign: =VerticalAlign.Middle
                   Wrap: =false
-                  Height: =21
+                  Height: =20
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -446,7 +446,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =RGBA(15,76,92,1)
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -469,7 +469,7 @@
                 Control: Label
                 Properties:
                   Text: =""
-                  Size: =11
+                  Size: =10.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(31,31,31,1)
                   FontWeight: =FontWeight.Normal
@@ -479,7 +479,7 @@
                   PaddingRight: =0
                   VerticalAlign: =VerticalAlign.Middle
                   Wrap: =false
-                  Height: =21
+                  Height: =20
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -530,7 +530,7 @@
             PaddingRight: =If(App.Width < 600, 16, 24)
             PaddingBottom: =If(App.Width < 600, 16, 24)
             PaddingLeft: =If(App.Width < 600, 16, 24)
-            Fill: =RGBA(244,245,247,1)
+            Fill: =RGBA(245,246,248,1)
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutJustifyContent: =LayoutJustifyContent.Start
             DropShadow: =DropShadow.None
@@ -541,59 +541,233 @@
             LayoutMinHeight: =0
             AlignInContainer: =AlignInContainer.SetByContainer
           Children:
-            - zmaR198:
+            - zmaPh:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
-                  LayoutDirection: =If((App.Width >= 600 && App.Width < 900) || (App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutDirection: =If(!(App.Width < 600), LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutGap: =16
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =If(!(App.Width < 600), LayoutAlignItems.End, LayoutAlignItems.Stretch)
+                  LayoutJustifyContent: =LayoutJustifyContent.Start
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =If(!(App.Width < 600), 0 + 0 + Max(If(zmaPhT.Visible, zmaPhT.Height, 0), If(zmaPhA.Visible, zmaPhA.Height, 0)), 0 + 0 + Max(0, If(zmaPhT.Visible, zmaPhT.Height + 16, 0) + If(zmaPhA.Visible, zmaPhA.Height + 16, 0) - 16))
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - zmaPhT:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4
+                        PaddingTop: =0
+                        PaddingRight: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutJustifyContent: =LayoutJustifyContent.Start
+                        DropShadow: =DropShadow.None
+                        FillPortions: =If(!(App.Width < 600), 1, 0)
+                        Height: =0 + 0 + Max(0, If(zmaPhC.Visible, zmaPhC.Height + 4, 0) + If(zmaPhH.Visible, zmaPhH.Height + 4, 0) + If(zmaPhS.Visible, zmaPhS.Height + 4, 0) - 4)
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                      Children:
+                        - zmaPhC:
+                            Control: GroupContainer@1.3.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =4
+                              PaddingTop: =0
+                              PaddingRight: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              Fill: =RGBA(0,0,0,0)
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutJustifyContent: =LayoutJustifyContent.Start
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =0 + 0 + Max(If(zmaPhG.Visible, zmaPhG.Height, 0), If(zmaPhN.Visible, zmaPhN.Height, 0))
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                            Children:
+                              - zmaPhG:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="More /"
+                                    Size: =9.75
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(91,99,112,1)
+                                    FontWeight: =FontWeight.Normal
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    Height: =19
+                                    FillPortions: =0
+                                    Width: =49
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                                    Visible: ="More" <> "Member Admin"
+                              - zmaPhN:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="Member Admin"
+                                    Size: =9.75
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(31,31,31,1)
+                                    FontWeight: =FontWeight.Semibold
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    Height: =19
+                                    FillPortions: =0
+                                    Width: =102
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                        - zmaPhH:
+                            Control: Label
+                            Properties:
+                              Text: ="Member Admin"
+                              Size: =18
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(15,76,92,1)
+                              FontWeight: =FontWeight.Semibold
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                        - zmaPhS:
+                            Control: Label
+                            Properties:
+                              Text: |-
+                                ="One member at a time: profile, hours ledger, documents and team."
+                              Size: =10.5
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(91,99,112,1)
+                              FontWeight: =FontWeight.Normal
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                  - zmaPhA:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        PaddingTop: =0
+                        PaddingRight: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutJustifyContent: =LayoutJustifyContent.End
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Width: =141
+                        Height: =0 + 0 + Max(If(maBack.Visible, maBack.Height, 0))
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                      Children:
+                        - maBack:
+                            Control: Classic/Button
+                            Properties:
+                              Text: ="Back to More"
+                              OnSelect: =Navigate(Screen12)
+                              Size: =10.5
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              DisabledFill: =RGBA(229,231,235,1)
+                              DisabledColor: =RGBA(91,99,112,1)
+                              DisabledBorderColor: =RGBA(229,231,235,1)
+                              HoverColor: =RGBA(15,76,92,1)
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Fill: =RGBA(255,255,255,1)
+                              Color: =RGBA(15,76,92,1)
+                              HoverFill: =RGBA(245,246,248,1)
+                              PressedFill: =RGBA(229,231,235,1)
+                              BorderColor: =RGBA(213,220,224,1)
+                              BorderThickness: =1
+                              FillPortions: =0
+                              Width: =141
+                              Height: =If(App.Width < 600, 44, 36)
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+            - zmaPhL:
+                Control: Label
+                Properties:
+                  Text: =""
+                  Fill: =RGBA(230,235,238,1)
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  FillPortions: =0
+                  Height: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+            - zmaR195:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =If(true, LayoutDirection.Horizontal, LayoutDirection.Vertical)
                   LayoutGap: =12
                   PaddingTop: =0
                   PaddingRight: =0
                   PaddingBottom: =0
                   PaddingLeft: =0
                   Fill: =RGBA(0,0,0,0)
-                  LayoutAlignItems: =If((App.Width >= 600 && App.Width < 900) || (App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
+                  LayoutAlignItems: =If(true, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =If((App.Width >= 600 && App.Width < 900) || (App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, 0 + 0 + Max(If(maBack.Visible, maBack.Height, 0), If(maHead.Visible, maHead.Height, 0), If(maRefresh.Visible, maRefresh.Height, 0)), 0 + 0 + Max(0, If(maBack.Visible, maBack.Height + 12, 0) + If(maHead.Visible, maHead.Height + 12, 0) + If(maRefresh.Visible, maRefresh.Height + 12, 0) - 12))
+                  Height: =If(true, 0 + 0 + Max(If(maHead.Visible, maHead.Height, 0), If(maRefresh.Visible, maRefresh.Height, 0)), 0 + 0 + Max(0, If(maHead.Visible, maHead.Height + 12, 0) + If(maRefresh.Visible, maRefresh.Height + 12, 0) - 12))
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
                 Children:
-                  - maBack:
-                      Control: Classic/Button
-                      Properties:
-                        Text: ="Back to More"
-                        OnSelect: =Navigate(Screen12)
-                        Size: =10.5
-                        Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Semibold
-                        DisabledFill: =RGBA(229,231,235,1)
-                        DisabledColor: =RGBA(91,99,112,1)
-                        DisabledBorderColor: =RGBA(229,231,235,1)
-                        HoverColor: =RGBA(31,31,31,1)
-                        RadiusTopLeft: =22
-                        RadiusTopRight: =22
-                        RadiusBottomLeft: =22
-                        RadiusBottomRight: =22
-                        PaddingLeft: =0
-                        PaddingRight: =0
-                        Fill: =RGBA(201,162,77,1)
-                        Color: =RGBA(31,31,31,1)
-                        HoverFill: =RGBA(179,141,60,1)
-                        PressedFill: =RGBA(179,141,60,1)
-                        BorderThickness: =0
-                        FillPortions: =0
-                        Width: =Min(141, Parent.Width)
-                        Height: =If(App.Width < 600, 44, 40)
-                        LayoutMinWidth: =0
-                        LayoutMinHeight: =0
-                        AlignInContainer: =AlignInContainer.SetByContainer
                   - maHead:
                       Control: Label
                       Properties:
-                        Text: ="Member admin"
+                        Text: ="Member Admin"
                         Size: =21
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(15,76,92,1)
@@ -609,6 +783,7 @@
                         LayoutMinWidth: =160
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
+                        Visible: =false
                   - maRefresh:
                       Control: Classic/Button
                       Properties:
@@ -621,21 +796,21 @@
                         DisabledColor: =RGBA(91,99,112,1)
                         DisabledBorderColor: =RGBA(229,231,235,1)
                         HoverColor: =RGBA(15,76,92,1)
-                        RadiusTopLeft: =22
-                        RadiusTopRight: =22
-                        RadiusBottomLeft: =22
-                        RadiusBottomRight: =22
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
                         PaddingLeft: =0
                         PaddingRight: =0
                         Fill: =RGBA(255,255,255,1)
                         Color: =RGBA(15,76,92,1)
-                        HoverFill: =RGBA(244,245,247,1)
+                        HoverFill: =RGBA(245,246,248,1)
                         PressedFill: =RGBA(229,231,235,1)
                         BorderColor: =RGBA(213,220,224,1)
                         BorderThickness: =1
                         FillPortions: =0
                         Width: =Min(99, Parent.Width)
-                        Height: =If(App.Width < 600, 44, 40)
+                        Height: =If(App.Width < 600, 44, 36)
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
@@ -701,7 +876,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =If(Coalesce(varMaTab, "profile") = "profile", RGBA(15,76,92,1), RGBA(91,99,112,1))
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -744,7 +919,7 @@
                         - maTabLedger:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Hours ledger"
+                              Text: ="Hours Ledger"
                               OnSelect: =Set(varMaTab, "ledger")
                               Size: =10.5
                               Font: =Font.'Segoe UI'
@@ -761,7 +936,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =If(Coalesce(varMaTab, "profile") = "ledger", RGBA(15,76,92,1), RGBA(91,99,112,1))
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -821,7 +996,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =If(Coalesce(varMaTab, "profile") = "docs", RGBA(15,76,92,1), RGBA(91,99,112,1))
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -881,7 +1056,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =If(Coalesce(varMaTab, "profile") = "team", RGBA(15,76,92,1), RGBA(91,99,112,1))
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -925,7 +1100,7 @@
                         - maTabReset:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Reset (testing)"
+                              Text: ="Reset (Testing)"
                               OnSelect: =Set(varMaTab, "reset")
                               Size: =10.5
                               Font: =Font.'Segoe UI'
@@ -942,7 +1117,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =If(Coalesce(varMaTab, "profile") = "reset", RGBA(15,76,92,1), RGBA(91,99,112,1))
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -962,7 +1137,7 @@
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
                               AlignInContainer: =AlignInContainer.SetByContainer
-            - zmaCR215:
+            - zmaCR213:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
@@ -977,30 +1152,37 @@
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =If(App.Width >= 900, 0 + 0 + Max(If(zmaC216.Visible, zmaC216.Height, 0), If(zmaC218.Visible, zmaC218.Height, 0)), 0 + 0 + Max(0, If(zmaC216.Visible, zmaC216.Height + 24, 0) + If(zmaC218.Visible, zmaC218.Height + 24, 0) - 24))
+                  Height: =If(App.Width >= 900, 0 + 0 + Max(If(zmaC212.Visible, zmaC212.Height, 0), If(zmaC215.Visible, zmaC215.Height, 0)), 0 + 0 + Max(0, If(zmaC212.Visible, zmaC212.Height + 24, 0) + If(zmaC215.Visible, zmaC215.Height + 24, 0) - 24))
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
                 Children:
-                  - zmaC216:
+                  - zmaC212:
                       Control: GroupContainer@1.3.0
                       Variant: AutoLayout
                       Properties:
                         LayoutDirection: =LayoutDirection.Vertical
                         LayoutGap: =12
-                        PaddingTop: =0
-                        PaddingRight: =0
-                        PaddingBottom: =0
-                        PaddingLeft: =0
-                        Fill: =RGBA(0,0,0,0)
+                        PaddingTop: =If(App.Width < 600, 16, 20)
+                        PaddingRight: =If(App.Width < 600, 16, 24)
+                        PaddingBottom: =If(App.Width < 600, 16, 20)
+                        PaddingLeft: =If(App.Width < 600, 16, 24)
+                        Fill: =RGBA(255,255,255,1)
                         LayoutAlignItems: =LayoutAlignItems.Stretch
                         LayoutJustifyContent: =LayoutJustifyContent.Start
                         DropShadow: =DropShadow.None
-                        FillPortions: =If(App.Width >= 900, 1, 0)
-                        Height: =0 + 0 + Max(0, If(maSearch.Visible, maSearch.Height + 12, 0) + If(maGal.Visible, maGal.Height + 12, 0) + If(maGalEmpty.Visible, maGalEmpty.Height + 12, 0) + If(zmaH213.Visible, zmaH213.Height + 12, 0) + If(zmaR214.Visible, zmaR214.Height + 12, 0) + If(maAdd.Visible, maAdd.Height + 12, 0) - 12)
+                        FillPortions: =0
+                        Height: =0 + 0 + Max(0, If(maSearch.Visible, maSearch.Height + 12, 0) + If(maGal.Visible, maGal.Height + 12, 0) + If(maGalEmpty.Visible, maGalEmpty.Height + 12, 0) + If(zmaH210.Visible, zmaH210.Height + 12, 0) + If(zmaR211.Visible, zmaR211.Height + 12, 0) + If(maAdd.Visible, maAdd.Height + 12, 0) - 12)
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =If(App.Width >= 900, AlignInContainer.Start, AlignInContainer.Stretch)
+                        BorderColor: =RGBA(230,235,238,1)
+                        BorderThickness: =1
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        Width: =380
                       Children:
                         - maSearch:
                             Control: Classic/TextInput
@@ -1011,9 +1193,9 @@
                               PressedFill: =RGBA(255,255,255,1)
                               Default: =""
                               Mode: =TextMode.SingleLine
-                              Size: =11
+                              Size: =10.5
                               Font: =Font.'Segoe UI'
-                              BorderColor: =RGBA(213,220,224,1)
+                              BorderColor: =RGBA(213,220,225,1)
                               BorderThickness: =1
                               Color: =RGBA(31,31,31,1)
                               Fill: =RGBA(255,255,255,1)
@@ -1026,7 +1208,7 @@
                               RadiusBottomRight: =8
                               PaddingLeft: =12
                               FillPortions: =0
-                              Height: =If(App.Width < 600, 44, 40)
+                              Height: =If(App.Width < 600, 44, 36)
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
                               AlignInContainer: =AlignInContainer.SetByContainer
@@ -1036,13 +1218,13 @@
                             Properties:
                               Items: |-
                                 =With({s: Trim(maSearch.Text)}, SortByColumns(If(IsBlank(s), Filter(AvenueMembers, FacilityId = "flavors-hyattsville"), IsMatch(s, "@", MatchOptions.Contains), Filter(AvenueMembers, FacilityId = "flavors-hyattsville", StartsWith(MemberId, Lower(s))), Filter(AvenueMembers, FacilityId = "flavors-hyattsville", StartsWith(BusinessName, s))), "BusinessName", SortOrder.Ascending))
-                              TemplateSize: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 100, 78)
+                              TemplateSize: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 98, 78)
                               Fill: =RGBA(0,0,0,0)
                               BorderThickness: =0
                               TemplatePadding: =0
                               ShowScrollbar: =false
-                              TemplateFill: =If(ThisItem.IsSelected, RGBA(238,245,247,1), RGBA(0,0,0,0))
-                              Height: =CountRows(Self.AllItems) * (If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 100, 78))
+                              TemplateFill: =If(ThisItem.IsSelected, RGBA(240,246,248,1), RGBA(0,0,0,0))
+                              Height: =CountRows(Self.AllItems) * (If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 98, 78))
                               FillPortions: =0
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
@@ -1055,8 +1237,8 @@
                                     X: =8
                                     Y: =4
                                     Width: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), Parent.TemplateWidth - 20, Parent.TemplateWidth - 20)
-                                    Height: =21
-                                    Size: =11
+                                    Height: =20
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     Wrap: =true
@@ -1117,7 +1299,7 @@
                               LayoutMinHeight: =0
                               AlignInContainer: =AlignInContainer.SetByContainer
                               Visible: =CountRows(maGal.AllItems) = 0
-                        - zmaH213:
+                        - zmaH210:
                             Control: GroupContainer@1.3.0
                             Variant: AutoLayout
                             Properties:
@@ -1140,8 +1322,8 @@
                               - maNewHead:
                                   Control: Label
                                   Properties:
-                                    Text: ="Add a member (starts as Onboarding)"
-                                    Size: =12
+                                    Text: ="Add a Member (Starts as Onboarding)"
+                                    Size: =11.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     FontWeight: =FontWeight.Semibold
@@ -1156,7 +1338,7 @@
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
-                        - zmaR214:
+                        - zmaR211:
                             Control: GroupContainer@1.3.0
                             Variant: AutoLayout
                             Properties:
@@ -1184,9 +1366,9 @@
                                     PressedFill: =RGBA(255,255,255,1)
                                     Default: =""
                                     Mode: =TextMode.SingleLine
-                                    Size: =11
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
-                                    BorderColor: =RGBA(213,220,224,1)
+                                    BorderColor: =RGBA(213,220,225,1)
                                     BorderThickness: =1
                                     Color: =RGBA(31,31,31,1)
                                     Fill: =RGBA(255,255,255,1)
@@ -1199,7 +1381,7 @@
                                     RadiusBottomRight: =8
                                     PaddingLeft: =12
                                     FillPortions: =1
-                                    Height: =If(App.Width < 600, 44, 40)
+                                    Height: =If(App.Width < 600, 44, 36)
                                     LayoutMinWidth: =160
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
@@ -1212,9 +1394,9 @@
                                     PressedFill: =RGBA(255,255,255,1)
                                     Default: =""
                                     Mode: =TextMode.SingleLine
-                                    Size: =11
+                                    Size: =10.5
                                     Font: =Font.'Segoe UI'
-                                    BorderColor: =RGBA(213,220,224,1)
+                                    BorderColor: =RGBA(213,220,225,1)
                                     BorderThickness: =1
                                     Color: =RGBA(31,31,31,1)
                                     Fill: =RGBA(255,255,255,1)
@@ -1227,7 +1409,7 @@
                                     RadiusBottomRight: =8
                                     PaddingLeft: =12
                                     FillPortions: =1
-                                    Height: =If(App.Width < 600, 44, 40)
+                                    Height: =If(App.Width < 600, 44, 36)
                                     LayoutMinWidth: =160
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
@@ -1235,7 +1417,7 @@
                         - maAdd:
                             Control: Classic/Button
                             Properties:
-                              Text: ="Add member"
+                              Text: ="Add Member"
                               OnSelect: |-
                                 =If(!IsBlank(LookUp(AvenueMembers, MemberId = Lower(Trim(maNewEmail.Text)))), Notify("This e-mail is already a member.", NotificationType.Warning), IfError(Patch(AvenueMembers, Defaults(AvenueMembers), {Title: Left(Trim(maNewBiz.Text), 255), FacilityId: "flavors-hyattsville", MemberId: Lower(Trim(maNewEmail.Text)), BusinessName: Trim(maNewBiz.Text), Status: {Value: "Onboarding"}, ChangeReason: "Added by staff" & " (" & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & ")"}); Reset(maNewBiz); Reset(maNewEmail); Notify("Member added as Onboarding. Set the plan and day, then make them Active when ready. A SharePoint admin grants site access.", NotificationType.Success), Notify("Could not add the member.", NotificationType.Error)))
                               Size: =10.5
@@ -1245,10 +1427,10 @@
                               DisabledColor: =RGBA(91,99,112,1)
                               DisabledBorderColor: =RGBA(229,231,235,1)
                               HoverColor: =RGBA(31,31,31,1)
-                              RadiusTopLeft: =22
-                              RadiusTopRight: =22
-                              RadiusBottomLeft: =22
-                              RadiusBottomRight: =22
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
                               PaddingLeft: =0
                               PaddingRight: =0
                               Fill: =RGBA(201,162,77,1)
@@ -1258,33 +1440,39 @@
                               BorderThickness: =0
                               FillPortions: =0
                               Width: =Min(124, Parent.Width)
-                              Height: =If(App.Width < 600, 44, 40)
+                              Height: =If(App.Width < 600, 44, 36)
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
-                              AlignInContainer: =AlignInContainer.SetByContainer
+                              AlignInContainer: =AlignInContainer.Start
                               Visible: =(Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true))
                               DisplayMode: =If(!IsBlank(Trim(maNewBiz.Text)) && IsMatch(Trim(maNewEmail.Text), Match.Email), DisplayMode.Edit, DisplayMode.Disabled)
-                  - zmaC218:
+                  - zmaC215:
                       Control: GroupContainer@1.3.0
                       Variant: AutoLayout
                       Properties:
                         LayoutDirection: =LayoutDirection.Vertical
                         LayoutGap: =12
-                        PaddingTop: =0
-                        PaddingRight: =0
-                        PaddingBottom: =0
-                        PaddingLeft: =0
-                        Fill: =RGBA(0,0,0,0)
+                        PaddingTop: =If(App.Width < 600, 16, 20)
+                        PaddingRight: =If(App.Width < 600, 16, 24)
+                        PaddingBottom: =If(App.Width < 600, 16, 20)
+                        PaddingLeft: =If(App.Width < 600, 16, 24)
+                        Fill: =RGBA(255,255,255,1)
                         LayoutAlignItems: =LayoutAlignItems.Stretch
                         LayoutJustifyContent: =LayoutJustifyContent.Start
                         DropShadow: =DropShadow.None
                         FillPortions: =If(App.Width >= 900, 2, 0)
-                        Height: =0 + 0 + Max(0, If(zmaRB217.Visible, zmaRB217.Height + 12, 0) - 12)
+                        Height: =0 + 0 + Max(0, If(zmaRB214.Visible, zmaRB214.Height + 12, 0) - 12)
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =If(App.Width >= 900, AlignInContainer.Start, AlignInContainer.Stretch)
+                        BorderColor: =RGBA(230,235,238,1)
+                        BorderThickness: =1
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
                       Children:
-                        - zmaRB217:
+                        - zmaRB214:
                             Control: GroupContainer@1.3.0
                             Variant: AutoLayout
                             Properties:
@@ -1299,7 +1487,7 @@
                               LayoutJustifyContent: =LayoutJustifyContent.Start
                               DropShadow: =DropShadow.None
                               FillPortions: =0
-                              Height: =0 + 0 + Max(0, If(maSelHead.Visible, maSelHead.Height + 12, 0) + If(zmaS201.Visible, zmaS201.Height + 12, 0) + If(zmaS205.Visible, zmaS205.Height + 12, 0) + If(zmaS207.Visible, zmaS207.Height + 12, 0) + If(zmaS211.Visible, zmaS211.Height + 12, 0) + If(zmaS212.Visible, zmaS212.Height + 12, 0) - 12)
+                              Height: =0 + 0 + Max(0, If(maSelHead.Visible, maSelHead.Height + 12, 0) + If(zmaS198.Visible, zmaS198.Height + 12, 0) + If(zmaS202.Visible, zmaS202.Height + 12, 0) + If(zmaS204.Visible, zmaS204.Height + 12, 0) + If(zmaS208.Visible, zmaS208.Height + 12, 0) + If(zmaS209.Visible, zmaS209.Height + 12, 0) - 12)
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
                               AlignInContainer: =AlignInContainer.SetByContainer
@@ -1308,7 +1496,7 @@
                                   Control: Label
                                   Properties:
                                     Text: =If(IsBlank(maGal.Selected), "Select a member on the left", maGal.Selected.BusinessName & " · " & maGal.Selected.Status.Value)
-                                    Size: =12
+                                    Size: =11.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(31,31,31,1)
                                     FontWeight: =FontWeight.Semibold
@@ -1323,7 +1511,7 @@
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
-                              - zmaS201:
+                              - zmaS198:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -1338,7 +1526,7 @@
                                     LayoutJustifyContent: =LayoutJustifyContent.Start
                                     DropShadow: =DropShadow.None
                                     FillPortions: =0
-                                    Height: =0 + 0 + Max(0, If(maInfo.Visible, maInfo.Height + 12, 0) + If(maBizW.Visible, maBizW.Height + 12, 0) + If(maPlanW.Visible, maPlanW.Height + 12, 0) + If(zmaR199.Visible, zmaR199.Height + 12, 0) + If(maReason.Visible, maReason.Height + 12, 0) + If(zmaR200.Visible, zmaR200.Height + 12, 0) + If(maHelp.Visible, maHelp.Height + 12, 0) - 12)
+                                    Height: =0 + 0 + Max(0, If(maInfo.Visible, maInfo.Height + 12, 0) + If(maBizW.Visible, maBizW.Height + 12, 0) + If(maPlanW.Visible, maPlanW.Height + 12, 0) + If(zmaR196.Visible, zmaR196.Height + 12, 0) + If(maReason.Visible, maReason.Height + 12, 0) + If(zmaR197.Visible, zmaR197.Height + 12, 0) + If(maHelp.Visible, maHelp.Height + 12, 0) - 12)
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
@@ -1389,7 +1577,7 @@
                                           - maBizLbl:
                                               Control: Label
                                               Properties:
-                                                Text: ="Business name"
+                                                Text: ="Business Name"
                                                 Size: =9.5
                                                 Font: =Font.'Segoe UI'
                                                 Color: =RGBA(91,99,112,1)
@@ -1414,9 +1602,9 @@
                                                 PressedFill: =RGBA(255,255,255,1)
                                                 Default: =Coalesce(maGal.Selected.BusinessName, "")
                                                 Mode: =TextMode.SingleLine
-                                                Size: =11
+                                                Size: =10.5
                                                 Font: =Font.'Segoe UI'
-                                                BorderColor: =RGBA(213,220,224,1)
+                                                BorderColor: =RGBA(213,220,225,1)
                                                 BorderThickness: =1
                                                 Color: =RGBA(31,31,31,1)
                                                 Fill: =RGBA(255,255,255,1)
@@ -1429,7 +1617,7 @@
                                                 RadiusBottomRight: =8
                                                 PaddingLeft: =12
                                                 FillPortions: =0
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -1458,7 +1646,7 @@
                                           - maPlanLbl:
                                               Control: Label
                                               Properties:
-                                                Text: ="Plan (active plans; empty keeps the current one)"
+                                                Text: ="Plan (Active Plans; Empty Keeps the Current One)"
                                                 Size: =9.5
                                                 Font: =Font.'Segoe UI'
                                                 Color: =RGBA(91,99,112,1)
@@ -1479,7 +1667,7 @@
                                               Control: Classic/DropDown
                                               Properties:
                                                 Font: =Font.'Segoe UI'
-                                                Size: =11
+                                                Size: =10.5
                                                 BorderColor: =RGBA(213,220,224,1)
                                                 BorderThickness: =1
                                                 HoverBorderColor: =RGBA(15,76,92,1)
@@ -1489,29 +1677,29 @@
                                                 Color: =RGBA(31,31,31,1)
                                                 Fill: =RGBA(255,255,255,1)
                                                 HoverColor: =RGBA(31,31,31,1)
-                                                HoverFill: =RGBA(238,245,247,1)
+                                                HoverFill: =RGBA(240,246,248,1)
                                                 PressedColor: =RGBA(31,31,31,1)
-                                                PressedFill: =RGBA(238,245,247,1)
+                                                PressedFill: =RGBA(240,246,248,1)
                                                 SelectionColor: =RGBA(15,76,92,1)
-                                                SelectionFill: =RGBA(238,245,247,1)
-                                                ChevronBackground: =RGBA(244,245,247,1)
+                                                SelectionFill: =RGBA(240,246,248,1)
+                                                ChevronBackground: =RGBA(245,246,248,1)
                                                 ChevronFill: =RGBA(15,76,92,1)
                                                 ChevronHoverBackground: =RGBA(229,231,235,1)
                                                 ChevronHoverFill: =RGBA(15,76,92,1)
-                                                ChevronDisabledBackground: =RGBA(244,245,247,1)
+                                                ChevronDisabledBackground: =RGBA(245,246,248,1)
                                                 ChevronDisabledFill: =RGBA(138,145,156,1)
                                                 PaddingLeft: =12
-                                                PaddingRight: =If(App.Width < 600, 44, 40) + 8
+                                                PaddingRight: =If(App.Width < 600, 44, 36) + 8
                                                 Items: |-
                                                   =ForAll(SortByColumns(Filter(AvenuePlans, FacilityId = "flavors-hyattsville", Active = true), "PlanId", SortOrder.Ascending), {Value: PlanId})
                                                 Default: =Coalesce(maGal.Selected.PlanId, "")
                                                 FillPortions: =0
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
                                                 Visible: =Coalesce(varMaTab, "profile") = "profile"
-                                    - zmaR199:
+                                    - zmaR196:
                                         Control: GroupContainer@1.3.0
                                         Variant: AutoLayout
                                         Properties:
@@ -1539,9 +1727,9 @@
                                                 PressedFill: =RGBA(255,255,255,1)
                                                 Default: =If(IsBlank(maGal.Selected.CollectionDay), "", Text(maGal.Selected.CollectionDay))
                                                 Mode: =TextMode.SingleLine
-                                                Size: =11
+                                                Size: =10.5
                                                 Font: =Font.'Segoe UI'
-                                                BorderColor: =RGBA(213,220,224,1)
+                                                BorderColor: =RGBA(213,220,225,1)
                                                 BorderThickness: =1
                                                 Color: =RGBA(31,31,31,1)
                                                 Fill: =RGBA(255,255,255,1)
@@ -1554,7 +1742,7 @@
                                                 RadiusBottomRight: =8
                                                 PaddingLeft: =12
                                                 FillPortions: =0
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -1565,7 +1753,7 @@
                                               Control: Classic/DropDown
                                               Properties:
                                                 Font: =Font.'Segoe UI'
-                                                Size: =11
+                                                Size: =10.5
                                                 BorderColor: =RGBA(213,220,224,1)
                                                 BorderThickness: =1
                                                 HoverBorderColor: =RGBA(15,76,92,1)
@@ -1575,23 +1763,23 @@
                                                 Color: =RGBA(31,31,31,1)
                                                 Fill: =RGBA(255,255,255,1)
                                                 HoverColor: =RGBA(31,31,31,1)
-                                                HoverFill: =RGBA(238,245,247,1)
+                                                HoverFill: =RGBA(240,246,248,1)
                                                 PressedColor: =RGBA(31,31,31,1)
-                                                PressedFill: =RGBA(238,245,247,1)
+                                                PressedFill: =RGBA(240,246,248,1)
                                                 SelectionColor: =RGBA(15,76,92,1)
-                                                SelectionFill: =RGBA(238,245,247,1)
-                                                ChevronBackground: =RGBA(244,245,247,1)
+                                                SelectionFill: =RGBA(240,246,248,1)
+                                                ChevronBackground: =RGBA(245,246,248,1)
                                                 ChevronFill: =RGBA(15,76,92,1)
                                                 ChevronHoverBackground: =RGBA(229,231,235,1)
                                                 ChevronHoverFill: =RGBA(15,76,92,1)
-                                                ChevronDisabledBackground: =RGBA(244,245,247,1)
+                                                ChevronDisabledBackground: =RGBA(245,246,248,1)
                                                 ChevronDisabledFill: =RGBA(138,145,156,1)
                                                 PaddingLeft: =12
-                                                PaddingRight: =If(App.Width < 600, 44, 40) + 8
+                                                PaddingRight: =If(App.Width < 600, 44, 36) + 8
                                                 Items: =If(maGal.Selected.Status.Value = "Inactive", ["Inactive", "Invited", "Paid", "Onboarding", "Active"], ["Invited", "Paid", "Onboarding", "Active"])
                                                 Default: =Coalesce(maGal.Selected.Status.Value, "Onboarding")
                                                 FillPortions: =0
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -1605,9 +1793,9 @@
                                           PressedFill: =RGBA(255,255,255,1)
                                           Default: =""
                                           Mode: =TextMode.SingleLine
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
-                                          BorderColor: =RGBA(213,220,224,1)
+                                          BorderColor: =RGBA(213,220,225,1)
                                           BorderThickness: =1
                                           Color: =RGBA(31,31,31,1)
                                           Fill: =RGBA(255,255,255,1)
@@ -1620,12 +1808,12 @@
                                           RadiusBottomRight: =8
                                           PaddingLeft: =12
                                           FillPortions: =0
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
                                           Visible: =Coalesce(varMaTab, "profile") = "profile"
-                                    - zmaR200:
+                                    - zmaR197:
                                         Control: GroupContainer@1.3.0
                                         Variant: AutoLayout
                                         Properties:
@@ -1658,10 +1846,10 @@
                                                 DisabledColor: =RGBA(91,99,112,1)
                                                 DisabledBorderColor: =RGBA(229,231,235,1)
                                                 HoverColor: =RGBA(31,31,31,1)
-                                                RadiusTopLeft: =22
-                                                RadiusTopRight: =22
-                                                RadiusBottomLeft: =22
-                                                RadiusBottomRight: =22
+                                                RadiusTopLeft: =8
+                                                RadiusTopRight: =8
+                                                RadiusBottomLeft: =8
+                                                RadiusBottomRight: =8
                                                 PaddingLeft: =0
                                                 PaddingRight: =0
                                                 Fill: =RGBA(201,162,77,1)
@@ -1671,7 +1859,7 @@
                                                 BorderThickness: =0
                                                 FillPortions: =0
                                                 Width: =Min(74, Parent.Width)
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -1680,7 +1868,7 @@
                                           - maDeactivate:
                                               Control: Classic/Button
                                               Properties:
-                                                Text: ="Deactivate and cancel reservations"
+                                                Text: ="Deactivate and Cancel Reservations"
                                                 OnSelect: |-
                                                   =With({m: maGal.Selected}, IfError(Patch(AvenueMembers, m, {Status: {Value: "Inactive"}, ChangeReason: Trim(maReason.Text) & " (" & User().Email & ", " & With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "d mmm yyyy h:mm AM/PM"))) & ")"}); Reset(maReason); ForAll(Filter(Filter(AvenueBookings, MemberId = m.MemberId, StartUtc > Now()) As b0, Lower(b0.MemberId) = Lower(m.MemberId) && (b0.Status.Value = "Approved" || b0.Status.Value = "Pending")) As b, Patch(AvenueBookings, b, {Status: {Value: "Cancelled"}, OverlapNote: "Cancelled because the membership was deactivated."})); If(!IsBlank(m.SubscriptionId), Patch(AvenueHostRequests, Defaults(AvenueHostRequests), {Title: "CancelSubscription", FacilityId: "flavors-hyattsville", RequestId: "cancel-" & Text(GUID()), Kind: {Value: "CancelSubscription"}, Payload: "{""memberEmail"":""" & m.MemberId & """}"})); Notify("Member deactivated; future reservations cancelled and hours returned. Their Stripe subscription ends at the end of the paid period.", NotificationType.Success), Notify("Could not deactivate the member.", NotificationType.Error)))
                                                 Size: =10.5
@@ -1690,10 +1878,10 @@
                                                 DisabledColor: =RGBA(91,99,112,1)
                                                 DisabledBorderColor: =RGBA(229,231,235,1)
                                                 HoverColor: =RGBA(31,31,31,1)
-                                                RadiusTopLeft: =22
-                                                RadiusTopRight: =22
-                                                RadiusBottomLeft: =22
-                                                RadiusBottomRight: =22
+                                                RadiusTopLeft: =8
+                                                RadiusTopRight: =8
+                                                RadiusBottomLeft: =8
+                                                RadiusBottomRight: =8
                                                 PaddingLeft: =0
                                                 PaddingRight: =0
                                                 Fill: =RGBA(201,162,77,1)
@@ -1703,7 +1891,7 @@
                                                 BorderThickness: =0
                                                 FillPortions: =0
                                                 Width: =Min(326, Parent.Width)
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -1712,7 +1900,7 @@
                                     - maHelp:
                                         Control: Label
                                         Properties:
-                                          Text: ="Members are never deleted. Deactivate keeps all history and ends the Stripe subscription at the end of the paid period; removing site access is a SharePoint admin step. Plan changes here do not change Stripe (STR-06, Q-R2)."
+                                          Text: ="Members are never deleted. Deactivate keeps all history and ends the Stripe subscription at the end of the paid period; removing site access is a SharePoint admin step. Plan changes here do not change Stripe."
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -1721,15 +1909,15 @@
                                           PaddingBottom: =0
                                           PaddingLeft: =0
                                           PaddingRight: =0
-                                          VerticalAlign: =VerticalAlign.Middle
+                                          VerticalAlign: =VerticalAlign.Top
                                           Wrap: =true
-                                          AutoHeight: =true
                                           FillPortions: =0
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
                                           Visible: =Coalesce(varMaTab, "profile") = "profile"
-                              - zmaS205:
+                                          Height: =18 * Max(1, RoundUp(1787 / Max(1, Self.Width), 0))
+                              - zmaS202:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -1744,7 +1932,7 @@
                                     LayoutJustifyContent: =LayoutJustifyContent.Start
                                     DropShadow: =DropShadow.None
                                     FillPortions: =0
-                                    Height: =0 + 0 + Max(0, If(maRstHead.Visible, maRstHead.Height + 12, 0) + If(maRstHelp.Visible, maRstHelp.Height + 12, 0) + If(zmaH202.Visible, zmaH202.Height + 12, 0) + If(zmaR203.Visible, zmaR203.Height + 12, 0) + If(maRstRefresh.Visible, maRstRefresh.Height + 12, 0) + If(zmaH204.Visible, zmaH204.Height + 12, 0) + If(maRstGal.Visible, maRstGal.Height + 12, 0) + If(maRstGalEmpty.Visible, maRstGalEmpty.Height + 12, 0) - 12)
+                                    Height: =0 + 0 + Max(0, If(maRstHead.Visible, maRstHead.Height + 12, 0) + If(maRstHelp.Visible, maRstHelp.Height + 12, 0) + If(zmaH199.Visible, zmaH199.Height + 12, 0) + If(zmaR200.Visible, zmaR200.Height + 12, 0) + If(maRstRefresh.Visible, maRstRefresh.Height + 12, 0) + If(zmaH201.Visible, zmaH201.Height + 12, 0) + If(maRstGal.Visible, maRstGal.Height + 12, 0) + If(maRstGalEmpty.Visible, maRstGalEmpty.Height + 12, 0) - 12)
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
@@ -1753,7 +1941,7 @@
                                     - maRstHead:
                                         Control: Label
                                         Properties:
-                                          Text: ="Reset member (testing)"
+                                          Text: ="Reset Member (Testing)"
                                           Size: =15
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
@@ -1783,15 +1971,15 @@
                                           PaddingBottom: =0
                                           PaddingLeft: =0
                                           PaddingRight: =0
-                                          VerticalAlign: =VerticalAlign.Middle
+                                          VerticalAlign: =VerticalAlign.Top
                                           Wrap: =true
-                                          AutoHeight: =true
                                           FillPortions: =0
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
                                           Visible: =Coalesce(varMaTab, "profile") = "reset" && Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").TestToolsOn, false) && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true))
-                                    - zmaH202:
+                                          Height: =18 * Max(1, RoundUp(1963 / Max(1, Self.Width), 0))
+                                    - zmaH199:
                                         Control: GroupContainer@1.3.0
                                         Variant: AutoLayout
                                         Properties:
@@ -1816,7 +2004,7 @@
                                               Properties:
                                                 Text: |-
                                                   =If(IsBlank(maGal.Selected), "Select a member on the left", If((Lower(maGal.Selected.MemberId) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || !IsBlank(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(maGal.Selected.MemberId))) || Lower(maGal.Selected.MemberId) = Lower(User().Email)), "Refused: this is a staff or owner account.", "Target: " & Lower(maGal.Selected.MemberId)))
-                                                Size: =12
+                                                Size: =11.5
                                                 Font: =Font.'Segoe UI'
                                                 Color: =If(!IsBlank(maGal.Selected) && (Lower(maGal.Selected.MemberId) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || !IsBlank(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(maGal.Selected.MemberId))) || Lower(maGal.Selected.MemberId) = Lower(User().Email)), RGBA(155,44,44,1), RGBA(15,76,92,1))
                                                 FontWeight: =FontWeight.Semibold
@@ -1832,7 +2020,7 @@
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
                                                 Visible: =Coalesce(varMaTab, "profile") = "reset" && Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").TestToolsOn, false) && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true))
-                                    - zmaR203:
+                                    - zmaR200:
                                         Control: GroupContainer@1.3.0
                                         Variant: AutoLayout
                                         Properties:
@@ -1860,9 +2048,9 @@
                                                 PressedFill: =RGBA(255,255,255,1)
                                                 Default: =""
                                                 Mode: =TextMode.SingleLine
-                                                Size: =11
+                                                Size: =10.5
                                                 Font: =Font.'Segoe UI'
-                                                BorderColor: =RGBA(213,220,224,1)
+                                                BorderColor: =RGBA(213,220,225,1)
                                                 BorderThickness: =1
                                                 Color: =RGBA(31,31,31,1)
                                                 Fill: =RGBA(255,255,255,1)
@@ -1875,7 +2063,7 @@
                                                 RadiusBottomRight: =8
                                                 PaddingLeft: =12
                                                 FillPortions: =1
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =160
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -1884,7 +2072,7 @@
                                           - maRstGo:
                                               Control: Classic/Button
                                               Properties:
-                                                Text: ="Request reset"
+                                                Text: ="Request Reset"
                                                 OnSelect: |-
                                                   =IfError(Set(varRstReq, Patch(AvenueResetRequests, Defaults(AvenueResetRequests), {Title: "reset-" & Text(GUID()), MemberId: Lower(maGal.Selected.MemberId), FacilityId: "flavors-hyattsville"})); Reset(maRstConfirm); Notify("Reset requested. The flow reports the result below.", NotificationType.Success), Notify("Could not write the request.", NotificationType.Error))
                                                 Size: =10.5
@@ -1894,10 +2082,10 @@
                                                 DisabledColor: =RGBA(91,99,112,1)
                                                 DisabledBorderColor: =RGBA(229,231,235,1)
                                                 HoverColor: =RGBA(31,31,31,1)
-                                                RadiusTopLeft: =22
-                                                RadiusTopRight: =22
-                                                RadiusBottomLeft: =22
-                                                RadiusBottomRight: =22
+                                                RadiusTopLeft: =8
+                                                RadiusTopRight: =8
+                                                RadiusBottomLeft: =8
+                                                RadiusBottomRight: =8
                                                 PaddingLeft: =0
                                                 PaddingRight: =0
                                                 Fill: =RGBA(201,162,77,1)
@@ -1907,7 +2095,7 @@
                                                 BorderThickness: =0
                                                 FillPortions: =0
                                                 Width: =Min(150, Parent.Width)
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -1916,7 +2104,7 @@
                                     - maRstRefresh:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Refresh result"
+                                          Text: ="Refresh Result"
                                           OnSelect: =Refresh(AvenueResetRequests)
                                           Size: =10.5
                                           Font: =Font.'Segoe UI'
@@ -1925,26 +2113,26 @@
                                           DisabledColor: =RGBA(91,99,112,1)
                                           DisabledBorderColor: =RGBA(229,231,235,1)
                                           HoverColor: =RGBA(15,76,92,1)
-                                          RadiusTopLeft: =22
-                                          RadiusTopRight: =22
-                                          RadiusBottomLeft: =22
-                                          RadiusBottomRight: =22
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
                                           PaddingLeft: =0
                                           PaddingRight: =0
                                           Fill: =RGBA(255,255,255,1)
                                           Color: =RGBA(15,76,92,1)
-                                          HoverFill: =RGBA(244,245,247,1)
+                                          HoverFill: =RGBA(245,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
                                           FillPortions: =0
                                           Width: =Min(158, Parent.Width)
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
-                                          AlignInContainer: =AlignInContainer.SetByContainer
+                                          AlignInContainer: =AlignInContainer.Start
                                           Visible: =Coalesce(varMaTab, "profile") = "reset" && Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").TestToolsOn, false) && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true))
-                                    - zmaH204:
+                                    - zmaH201:
                                         Control: GroupContainer@1.3.0
                                         Variant: AutoLayout
                                         Properties:
@@ -1967,8 +2155,8 @@
                                           - maRstOutHead:
                                               Control: Label
                                               Properties:
-                                                Text: ="Requests for this member (newest first)"
-                                                Size: =12
+                                                Text: ="Requests for This Member (Newest First)"
+                                                Size: =11.5
                                                 Font: =Font.'Segoe UI'
                                                 Color: =RGBA(31,31,31,1)
                                                 FontWeight: =FontWeight.Semibold
@@ -1989,13 +2177,13 @@
                                         Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
                                         Properties:
                                           Items: =If(IsBlank(maGal.Selected), Blank(), SortByColumns(Filter(AvenueResetRequests, MemberId = Lower(maGal.Selected.MemberId)), "Created", SortOrder.Descending))
-                                          TemplateSize: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 100, 88)
+                                          TemplateSize: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 98, 88)
                                           Fill: =RGBA(0,0,0,0)
                                           BorderThickness: =0
                                           TemplatePadding: =0
                                           ShowScrollbar: =false
-                                          TemplateFill: =If(ThisItem.IsSelected, RGBA(238,245,247,1), RGBA(0,0,0,0))
-                                          Height: =CountRows(Self.AllItems) * (If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 100, 88))
+                                          TemplateFill: =If(ThisItem.IsSelected, RGBA(240,246,248,1), RGBA(0,0,0,0))
+                                          Height: =CountRows(Self.AllItems) * (If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 98, 88))
                                           FillPortions: =0
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
@@ -2010,8 +2198,8 @@
                                                 X: =8
                                                 Y: =4
                                                 Width: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), Parent.TemplateWidth - 20, Parent.TemplateWidth - 20)
-                                                Height: =21
-                                                Size: =11
+                                                Height: =20
+                                                Size: =10.5
                                                 Font: =Font.'Segoe UI'
                                                 Color: =RGBA(31,31,31,1)
                                                 Wrap: =true
@@ -2072,7 +2260,7 @@
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
                                           Visible: =CountRows(maRstGal.AllItems) = 0 && (Coalesce(varMaTab, "profile") = "reset" && Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").TestToolsOn, false) && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageMembers, true)))
-                              - zmaS207:
+                              - zmaS204:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -2087,7 +2275,7 @@
                                     LayoutJustifyContent: =LayoutJustifyContent.Start
                                     DropShadow: =DropShadow.None
                                     FillPortions: =0
-                                    Height: =0 + 0 + Max(0, If(maLgSum.Visible, maLgSum.Height + 12, 0) + If(maLgGal.Visible, maLgGal.Height + 12, 0) + If(maLgGalEmpty.Visible, maLgGalEmpty.Height + 12, 0) + If(zmaR206.Visible, zmaR206.Height + 12, 0) + If(maLgHelp.Visible, maLgHelp.Height + 12, 0) - 12)
+                                    Height: =0 + 0 + Max(0, If(maLgSum.Visible, maLgSum.Height + 12, 0) + If(maLgGal.Visible, maLgGal.Height + 12, 0) + If(maLgGalEmpty.Visible, maLgGalEmpty.Height + 12, 0) + If(zmaR203.Visible, zmaR203.Height + 12, 0) + If(maLgHelp.Visible, maLgHelp.Height + 12, 0) - 12)
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
@@ -2098,7 +2286,7 @@
                                         Properties:
                                           Text: |-
                                             =If(IsBlank(maGal.Selected), "", With({p: With({u: DateAdd(Now(), TimeZoneOffset(Now()), TimeUnit.Minutes)}, With({m3: Date(Year(u), 3, 1), n11: Date(Year(u), 11, 1)}, Text(DateAdd(u, -If(u >= DateAdd(DateAdd(m3, Mod(8 - Weekday(m3), 7) + 7, TimeUnit.Days), 7, TimeUnit.Hours) && u < DateAdd(DateAdd(n11, Mod(8 - Weekday(n11), 7), TimeUnit.Days), 6, TimeUnit.Hours), 4, 5), TimeUnit.Hours), "yyyy-mm")))}, "This month (" & p & "): " & Text(Coalesce(Sum(Filter(AvenueHoursLedger, MemberId = maGal.Selected.MemberId, Period = p), Hours), 0)) & " h used (ledger)"))
-                                          Size: =12
+                                          Size: =11.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Semibold
@@ -2124,7 +2312,7 @@
                                           BorderThickness: =0
                                           TemplatePadding: =0
                                           ShowScrollbar: =false
-                                          TemplateFill: =If(ThisItem.IsSelected, RGBA(238,245,247,1), RGBA(0,0,0,0))
+                                          TemplateFill: =If(ThisItem.IsSelected, RGBA(240,246,248,1), RGBA(0,0,0,0))
                                           Height: =CountRows(Self.AllItems) * (If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 94, 70))
                                           FillPortions: =0
                                           LayoutMinWidth: =0
@@ -2201,7 +2389,7 @@
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
                                           Visible: =CountRows(maLgGal.AllItems) = 0 && (Coalesce(varMaTab, "profile") = "ledger")
-                                    - zmaR206:
+                                    - zmaR203:
                                         Control: GroupContainer@1.3.0
                                         Variant: AutoLayout
                                         Properties:
@@ -2229,9 +2417,9 @@
                                                 PressedFill: =RGBA(255,255,255,1)
                                                 Default: =""
                                                 Mode: =TextMode.SingleLine
-                                                Size: =11
+                                                Size: =10.5
                                                 Font: =Font.'Segoe UI'
-                                                BorderColor: =RGBA(213,220,224,1)
+                                                BorderColor: =RGBA(213,220,225,1)
                                                 BorderThickness: =1
                                                 Color: =RGBA(31,31,31,1)
                                                 Fill: =RGBA(255,255,255,1)
@@ -2244,7 +2432,7 @@
                                                 RadiusBottomRight: =8
                                                 PaddingLeft: =12
                                                 FillPortions: =1
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =160
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -2253,7 +2441,7 @@
                                           - maLgReverse:
                                               Control: Classic/Button
                                               Properties:
-                                                Text: ="Counter-adjust selected"
+                                                Text: ="Counter-adjust Selected"
                                                 OnSelect: |-
                                                   =With({r: maLgGal.Selected, id: "adj-" & Text(GUID())}, IfError(Patch(AvenueHoursLedger, Defaults(AvenueHoursLedger), {Title: "Adjustment", FacilityId: "flavors-hyattsville", EntryId: id, ChargeKey: id, MemberId: Lower(r.MemberId), BookingId: "", Period: r.Period, Hours: -r.Hours, Reason: {Value: "Adjustment"}, Note: "Reverses " & r.EntryId & ": " & Trim(maLgWhy.Text) & " (by " & User().Email & ")"}); Reset(maLgWhy); Notify("Counter-adjustment recorded in the same month.", NotificationType.Success), Notify("Could not record it.", NotificationType.Error)))
                                                 Size: =10.5
@@ -2263,10 +2451,10 @@
                                                 DisabledColor: =RGBA(91,99,112,1)
                                                 DisabledBorderColor: =RGBA(229,231,235,1)
                                                 HoverColor: =RGBA(31,31,31,1)
-                                                RadiusTopLeft: =22
-                                                RadiusTopRight: =22
-                                                RadiusBottomLeft: =22
-                                                RadiusBottomRight: =22
+                                                RadiusTopLeft: =8
+                                                RadiusTopRight: =8
+                                                RadiusBottomLeft: =8
+                                                RadiusBottomRight: =8
                                                 PaddingLeft: =0
                                                 PaddingRight: =0
                                                 Fill: =RGBA(201,162,77,1)
@@ -2276,7 +2464,7 @@
                                                 BorderThickness: =0
                                                 FillPortions: =0
                                                 Width: =Min(234, Parent.Width)
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -2295,15 +2483,15 @@
                                           PaddingBottom: =0
                                           PaddingLeft: =0
                                           PaddingRight: =0
-                                          VerticalAlign: =VerticalAlign.Middle
+                                          VerticalAlign: =VerticalAlign.Top
                                           Wrap: =true
-                                          AutoHeight: =true
                                           FillPortions: =0
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
                                           Visible: =Coalesce(varMaTab, "profile") = "ledger"
-                              - zmaS211:
+                                          Height: =18 * Max(1, RoundUp(1699 / Max(1, Self.Width), 0))
+                              - zmaS208:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -2318,7 +2506,7 @@
                                     LayoutJustifyContent: =LayoutJustifyContent.Start
                                     DropShadow: =DropShadow.None
                                     FillPortions: =0
-                                    Height: =0 + 0 + Max(0, If(maDocGal.Visible, maDocGal.Height + 12, 0) + If(maDocGalEmpty.Visible, maDocGalEmpty.Height + 12, 0) + If(zmaH208.Visible, zmaH208.Height + 12, 0) + If(zmaR209.Visible, zmaR209.Height + 12, 0) + If(maDocStart.Visible, maDocStart.Height + 12, 0) + If(maDocForm.Visible, maDocForm.Height + 12, 0) + If(zmaR210.Visible, zmaR210.Height + 12, 0) + If(maDocOut.Visible, maDocOut.Height + 12, 0) - 12)
+                                    Height: =0 + 0 + Max(0, If(maDocGal.Visible, maDocGal.Height + 12, 0) + If(maDocGalEmpty.Visible, maDocGalEmpty.Height + 12, 0) + If(zmaH205.Visible, zmaH205.Height + 12, 0) + If(zmaR206.Visible, zmaR206.Height + 12, 0) + If(maDocStart.Visible, maDocStart.Height + 12, 0) + If(maDocForm.Visible, maDocForm.Height + 12, 0) + If(zmaR207.Visible, zmaR207.Height + 12, 0) + If(maDocOut.Visible, maDocOut.Height + 12, 0) - 12)
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
@@ -2329,13 +2517,13 @@
                                         Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
                                         Properties:
                                           Items: =If(IsBlank(maGal.Selected), Blank(), SortByColumns(Filter(AvenueMemberDocuments, MemberId = maGal.Selected.MemberId), "ExpiryDate", SortOrder.Descending))
-                                          TemplateSize: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 144, 74)
+                                          TemplateSize: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 142, 74)
                                           Fill: =RGBA(0,0,0,0)
                                           BorderThickness: =0
                                           TemplatePadding: =0
                                           ShowScrollbar: =false
-                                          TemplateFill: =If(ThisItem.IsSelected, RGBA(238,245,247,1), RGBA(0,0,0,0))
-                                          Height: =CountRows(Self.AllItems) * (If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 144, 74))
+                                          TemplateFill: =If(ThisItem.IsSelected, RGBA(240,246,248,1), RGBA(0,0,0,0))
+                                          Height: =CountRows(Self.AllItems) * (If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 142, 74))
                                           FillPortions: =0
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
@@ -2349,8 +2537,8 @@
                                                 X: =8
                                                 Y: =2
                                                 Width: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), Parent.TemplateWidth - 20, Parent.TemplateWidth - 140)
-                                                Height: =21
-                                                Size: =11
+                                                Height: =20
+                                                Size: =10.5
                                                 Font: =Font.'Segoe UI'
                                                 Color: =RGBA(31,31,31,1)
                                                 Wrap: =true
@@ -2395,10 +2583,10 @@
                                                 DisabledColor: =RGBA(91,99,112,1)
                                                 DisabledBorderColor: =RGBA(229,231,235,1)
                                                 HoverColor: =RGBA(31,31,31,1)
-                                                RadiusTopLeft: =22
-                                                RadiusTopRight: =22
-                                                RadiusBottomLeft: =22
-                                                RadiusBottomRight: =22
+                                                RadiusTopLeft: =8
+                                                RadiusTopRight: =8
+                                                RadiusBottomLeft: =8
+                                                RadiusBottomRight: =8
                                                 PaddingLeft: =0
                                                 PaddingRight: =0
                                                 Fill: =RGBA(201,162,77,1)
@@ -2440,7 +2628,7 @@
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
                                           Visible: =CountRows(maDocGal.AllItems) = 0 && (Coalesce(varMaTab, "profile") = "docs")
-                                    - zmaH208:
+                                    - zmaH205:
                                         Control: GroupContainer@1.3.0
                                         Variant: AutoLayout
                                         Properties:
@@ -2463,8 +2651,8 @@
                                           - maUpHead:
                                               Control: Label
                                               Properties:
-                                                Text: ="Upload a document for this member"
-                                                Size: =12
+                                                Text: ="Upload a Document for This Member"
+                                                Size: =11.5
                                                 Font: =Font.'Segoe UI'
                                                 Color: =RGBA(31,31,31,1)
                                                 FontWeight: =FontWeight.Semibold
@@ -2480,7 +2668,7 @@
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
                                                 Visible: =Coalesce(varMaTab, "profile") = "docs"
-                                    - zmaR209:
+                                    - zmaR206:
                                         Control: GroupContainer@1.3.0
                                         Variant: AutoLayout
                                         Properties:
@@ -2504,7 +2692,7 @@
                                               Control: Classic/DropDown
                                               Properties:
                                                 Font: =Font.'Segoe UI'
-                                                Size: =11
+                                                Size: =10.5
                                                 BorderColor: =RGBA(213,220,224,1)
                                                 BorderThickness: =1
                                                 HoverBorderColor: =RGBA(15,76,92,1)
@@ -2514,22 +2702,22 @@
                                                 Color: =RGBA(31,31,31,1)
                                                 Fill: =RGBA(255,255,255,1)
                                                 HoverColor: =RGBA(31,31,31,1)
-                                                HoverFill: =RGBA(238,245,247,1)
+                                                HoverFill: =RGBA(240,246,248,1)
                                                 PressedColor: =RGBA(31,31,31,1)
-                                                PressedFill: =RGBA(238,245,247,1)
+                                                PressedFill: =RGBA(240,246,248,1)
                                                 SelectionColor: =RGBA(15,76,92,1)
-                                                SelectionFill: =RGBA(238,245,247,1)
-                                                ChevronBackground: =RGBA(244,245,247,1)
+                                                SelectionFill: =RGBA(240,246,248,1)
+                                                ChevronBackground: =RGBA(245,246,248,1)
                                                 ChevronFill: =RGBA(15,76,92,1)
                                                 ChevronHoverBackground: =RGBA(229,231,235,1)
                                                 ChevronHoverFill: =RGBA(15,76,92,1)
-                                                ChevronDisabledBackground: =RGBA(244,245,247,1)
+                                                ChevronDisabledBackground: =RGBA(245,246,248,1)
                                                 ChevronDisabledFill: =RGBA(138,145,156,1)
                                                 PaddingLeft: =12
-                                                PaddingRight: =If(App.Width < 600, 44, 40) + 8
+                                                PaddingRight: =If(App.Width < 600, 44, 36) + 8
                                                 Items: =["Permit", "Licence", "Insurance", "Certification", "County food permit", "MD good standing", "Liability insurance", "Workers comp or waiver", "Food safety manager", "Food manager card", "Food handler card", "Government ID front", "Government ID back", "HACCP questionnaire", "Business logo", "Menu", "Vehicle registration", "License plate number", "Floor plan"]
                                                 FillPortions: =0
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -2539,19 +2727,19 @@
                                               Control: Classic/DatePicker
                                               Properties:
                                                 Font: =Font.'Segoe UI'
-                                                Size: =11
+                                                Size: =10.5
                                                 BorderColor: =RGBA(213,220,224,1)
                                                 BorderThickness: =1
                                                 FocusedBorderColor: =RGBA(15,76,92,1)
                                                 FocusedBorderThickness: =2
                                                 Color: =RGBA(31,31,31,1)
                                                 Fill: =RGBA(255,255,255,1)
-                                                IconBackground: =RGBA(244,245,247,1)
+                                                IconBackground: =RGBA(245,246,248,1)
                                                 IconFill: =RGBA(15,76,92,1)
                                                 PaddingLeft: =12
                                                 DefaultDate: =Blank()
                                                 FillPortions: =0
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -2561,19 +2749,19 @@
                                               Control: Classic/DatePicker
                                               Properties:
                                                 Font: =Font.'Segoe UI'
-                                                Size: =11
+                                                Size: =10.5
                                                 BorderColor: =RGBA(213,220,224,1)
                                                 BorderThickness: =1
                                                 FocusedBorderColor: =RGBA(15,76,92,1)
                                                 FocusedBorderThickness: =2
                                                 Color: =RGBA(31,31,31,1)
                                                 Fill: =RGBA(255,255,255,1)
-                                                IconBackground: =RGBA(244,245,247,1)
+                                                IconBackground: =RGBA(245,246,248,1)
                                                 IconFill: =RGBA(15,76,92,1)
                                                 PaddingLeft: =12
                                                 DefaultDate: =Blank()
                                                 FillPortions: =0
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -2582,7 +2770,7 @@
                                     - maDocStart:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="1. Start upload"
+                                          Text: ="1. Start Upload"
                                           OnSelect: |-
                                             =With({sid: "staff-doc-" & Text(GUID())}, IfError(Set(varMaDoc, Patch(AvenueDocumentSubmissions, Defaults(AvenueDocumentSubmissions), {Title: sid, FacilityId: "flavors-hyattsville", SubmissionId: sid, DocType: {Value: maDocType.Selected.Value}, IssueDate: maIssue.SelectedDate, ExpiryDate: maExpiry.SelectedDate, OnBehalfOf: Lower(maGal.Selected.MemberId), Outcome: "Uploading"})); EditForm(maDocForm); Notify("Now attach the file(s) below and press 2. Upload and send.", NotificationType.Information), Notify("Could not start the upload.", NotificationType.Error)))
                                           Size: =10.5
@@ -2592,10 +2780,10 @@
                                           DisabledColor: =RGBA(91,99,112,1)
                                           DisabledBorderColor: =RGBA(229,231,235,1)
                                           HoverColor: =RGBA(31,31,31,1)
-                                          RadiusTopLeft: =22
-                                          RadiusTopRight: =22
-                                          RadiusBottomLeft: =22
-                                          RadiusBottomRight: =22
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
                                           PaddingLeft: =0
                                           PaddingRight: =0
                                           Fill: =RGBA(201,162,77,1)
@@ -2605,10 +2793,10 @@
                                           BorderThickness: =0
                                           FillPortions: =0
                                           Width: =Min(166, Parent.Width)
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
-                                          AlignInContainer: =AlignInContainer.SetByContainer
+                                          AlignInContainer: =AlignInContainer.Start
                                           Visible: =Coalesce(varMaTab, "profile") = "docs" && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true))
                                           DisplayMode: =If(!IsBlank(maGal.Selected) && !IsBlank(maDocType.Selected.Value) && !IsBlank(maExpiry.SelectedDate) && (IsBlank(maIssue.SelectedDate) || maExpiry.SelectedDate > maIssue.SelectedDate) && IsBlank(varMaDoc), DisplayMode.Edit, DisplayMode.Disabled)
                                     - maDocForm:
@@ -2627,7 +2815,7 @@
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
-                                    - zmaR210:
+                                    - zmaR207:
                                         Control: GroupContainer@1.3.0
                                         Variant: AutoLayout
                                         Properties:
@@ -2650,7 +2838,7 @@
                                           - maDocSend:
                                               Control: Classic/Button
                                               Properties:
-                                                Text: ="2. Upload and send"
+                                                Text: ="2. Upload and Send"
                                                 OnSelect: =SubmitForm(maDocForm)
                                                 Size: =10.5
                                                 Font: =Font.'Segoe UI'
@@ -2659,10 +2847,10 @@
                                                 DisabledColor: =RGBA(91,99,112,1)
                                                 DisabledBorderColor: =RGBA(229,231,235,1)
                                                 HoverColor: =RGBA(31,31,31,1)
-                                                RadiusTopLeft: =22
-                                                RadiusTopRight: =22
-                                                RadiusBottomLeft: =22
-                                                RadiusBottomRight: =22
+                                                RadiusTopLeft: =8
+                                                RadiusTopRight: =8
+                                                RadiusBottomLeft: =8
+                                                RadiusBottomRight: =8
                                                 PaddingLeft: =0
                                                 PaddingRight: =0
                                                 Fill: =RGBA(201,162,77,1)
@@ -2672,7 +2860,7 @@
                                                 BorderThickness: =0
                                                 FillPortions: =0
                                                 Width: =Min(192, Parent.Width)
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -2680,7 +2868,7 @@
                                           - maDocCancel:
                                               Control: Classic/Button
                                               Properties:
-                                                Text: ="Cancel upload"
+                                                Text: ="Cancel Upload"
                                                 OnSelect: |-
                                                   =IfError(Patch(AvenueDocumentSubmissions, LookUp(AvenueDocumentSubmissions, SubmissionId = varMaDoc.SubmissionId), {Outcome: "Cancelled by staff"}); Set(varMaDoc, Blank()); ResetForm(maDocForm), Notify("Could not cancel.", NotificationType.Error))
                                                 Size: =10.5
@@ -2690,21 +2878,21 @@
                                                 DisabledColor: =RGBA(91,99,112,1)
                                                 DisabledBorderColor: =RGBA(229,231,235,1)
                                                 HoverColor: =RGBA(15,76,92,1)
-                                                RadiusTopLeft: =22
-                                                RadiusTopRight: =22
-                                                RadiusBottomLeft: =22
-                                                RadiusBottomRight: =22
+                                                RadiusTopLeft: =8
+                                                RadiusTopRight: =8
+                                                RadiusBottomLeft: =8
+                                                RadiusBottomRight: =8
                                                 PaddingLeft: =0
                                                 PaddingRight: =0
                                                 Fill: =RGBA(255,255,255,1)
                                                 Color: =RGBA(15,76,92,1)
-                                                HoverFill: =RGBA(244,245,247,1)
+                                                HoverFill: =RGBA(245,246,248,1)
                                                 PressedFill: =RGBA(229,231,235,1)
                                                 BorderColor: =RGBA(213,220,224,1)
                                                 BorderThickness: =1
                                                 FillPortions: =0
                                                 Width: =Min(150, Parent.Width)
-                                                Height: =If(App.Width < 600, 44, 40)
+                                                Height: =If(App.Width < 600, 44, 36)
                                                 LayoutMinWidth: =0
                                                 LayoutMinHeight: =0
                                                 AlignInContainer: =AlignInContainer.SetByContainer
@@ -2730,7 +2918,7 @@
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
                                           Visible: =Coalesce(varMaTab, "profile") = "docs"
-                              - zmaS212:
+                              - zmaS209:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -2761,7 +2949,7 @@
                                           BorderThickness: =0
                                           TemplatePadding: =0
                                           ShowScrollbar: =false
-                                          TemplateFill: =If(ThisItem.IsSelected, RGBA(238,245,247,1), RGBA(0,0,0,0))
+                                          TemplateFill: =If(ThisItem.IsSelected, RGBA(240,246,248,1), RGBA(0,0,0,0))
                                           Height: =CountRows(Self.AllItems) * (If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 56, 62))
                                           FillPortions: =0
                                           LayoutMinWidth: =0
@@ -2830,14 +3018,14 @@
                                           PaddingBottom: =0
                                           PaddingLeft: =0
                                           PaddingRight: =0
-                                          VerticalAlign: =VerticalAlign.Middle
+                                          VerticalAlign: =VerticalAlign.Top
                                           Wrap: =true
-                                          AutoHeight: =true
                                           FillPortions: =0
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
                                           Visible: =Coalesce(varMaTab, "profile") = "team" && CountRows(maTeamGal.AllItems) = 0
+                                          Height: =18 * Max(1, RoundUp(1210 / Max(1, Self.Width), 0))
       - zmaBotLine:
           Control: Label
           Properties:

@@ -3,12 +3,13 @@ import { createPortal } from 'react-dom';
 import s from './Site.module.scss';
 import { SUPPORT_CATEGORIES, type IMySupportMessage } from '../../../avenue/contracts';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
-import { ATTACH_ACCEPT, SUPPORT_ATTACHMENTS_ENABLED, groupThreads, MAX_ATTACHMENTS, threadStatus, validateAttachments, validateSupport, type IThread, type ISupportInput, type ThreadStatus } from '../../../avenue/support';
+import { ATTACH_ACCEPT, memberText, supportStored, supportTopic, SUPPORT_ATTACHMENTS_ENABLED, groupThreads, MAX_ATTACHMENTS, threadStatus, validateAttachments, validateSupport, type IThread, type ISupportInput, type ThreadStatus } from '../../../avenue/support';
 import { toast } from './feedback';
 import { useSize } from './motion';
 import { RefIcon } from './RefUi';
 import { Media } from './Media';
-import { useLoad, LoadError } from './ui';
+import { formatMonthDay, useLoad, LoadError } from './ui';
+import { displayTimeZone, localDay, localTime } from '../../../avenue/calendar';
 import { Skeleton } from './Loaders';
 
 export interface ISupportViewProps { source: AvenueReadSource; facilityId: string }
@@ -17,33 +18,35 @@ type Picked = Blob & { name: string; size: number };
 type Screen = 'list' | 'topic' | 'subject' | 'chat';
 
 const STATUS_LABEL: Record<ThreadStatus, string> = { Open: 'Open', Answered: 'Answered', Closed: 'Closed', Archived: 'Archived', Uploading: 'Not sent' };
-const TOPIC_ICON: Record<string, string> = { Booking: 'calendar-days', Billing: 'credit-card', Documents: 'file-text', Equipment: 'cooking-pot', Other: 'message-square' };
-const topicIcon = (c: string): string => TOPIC_ICON[c] || 'sparkles';
-// 'Booking' is the stored category value (flows read it); members see "Reservations".
-const topicLabel = (c: string): string => (c === 'Other' ? 'General' : c === 'Booking' ? 'Reservations' : c);
+const TOPIC_ICON: Record<string, string> = { Reservation: 'calendar-days', Billing: 'credit-card', Documents: 'file-text', Equipment: 'cooking-pot', Other: 'message-square' };
+const topicIcon = (c: string): string => TOPIC_ICON[supportTopic(c)] || 'sparkles';
+// Stored and sent as 'Booking'; members see one topic, "Reservations".
+const topicLabel = (c: string): string => (c === 'Other' ? 'General' : supportTopic(c) === 'Reservation' ? 'Reservations' : c);
 /** Suggested subjects per topic: shortcuts for the subject field only; the member can write anything. */
 const SUGGEST: Record<string, string[]> = {
-  Booking: ['Change or cancel a reservation', 'Question about my reservation times', 'Equipment is not available'],
-  Billing: ['Question about an invoice', 'Update my payment method', 'Extra hours on my bill'],
+  Reservation: ['Change or cancel a reservation', 'Question about my reservation times', 'Equipment is not available'],
+  Billing: ['Question about an invoice', 'Update my payment method', 'Additional hours on my bill'],
   Documents: ['Upload or renew a document', 'Is my document accepted?', 'A document shows as expired'],
   Equipment: ['Something is broken or missing', 'Cleaning or supplies', 'Question about an appliance'],
   Other: ['General question', 'Access or door code', 'Something else']
 };
-const suggestions = (c: string): string[] => SUGGEST[c] || ['Question', 'A problem to report', 'A request'];
+const suggestions = (c: string): string[] => SUGGEST[supportTopic(c)] || ['Question', 'A problem to report', 'A request'];
 
 /** Thumbnails only for formats every browser draws; HEIC and PDF show as a file chip. */
 const drawable = (name: string): boolean => /\.(jpe?g|png|webp)$/i.test(name);
 const kb = (n: number): string => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+const deviceZone = (): string => displayTimeZone({ timeZone: 'UTC' });
 const dayKey = (iso: string): string => { const d: Date = new Date(iso); return isNaN(d.getTime()) ? '' : d.toDateString(); };
 const dayLabel = (iso: string): string => {
   const d: Date = new Date(iso); const t: Date = new Date(); const y: Date = new Date(Date.now() - 86400000);
-  return d.toDateString() === t.toDateString() ? 'Today' : d.toDateString() === y.toDateString() ? 'Yesterday' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return d.toDateString() === t.toDateString() ? 'Today' : d.toDateString() === y.toDateString() ? 'Yesterday' : formatMonthDay(localDay(iso, deviceZone()));
 };
-const clock = (iso: string): string => { const d: Date = new Date(iso); return isNaN(d.getTime()) ? '' : d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); };
+const clock = (iso: string): string => (isNaN(Date.parse(iso)) ? '' : localTime(iso, deviceZone()));
 
 /** A 3D circular icon (the shared icon primitive) used for conversations and topic tiles. */
 function Ico(props: { name: string; size?: 'lg' | 'md' | 'sm'; tone?: string }): React.ReactElement {
-  return <span className={`${s.ico3d} ${props.size === 'lg' ? s.ico44 : props.size === 'sm' ? s.ico32 : s.ico40}`} data-tone={props.tone || 'teal'} aria-hidden="true"><RefIcon name={props.name} size={props.size === 'lg' ? 22 : 19} /></span>;
+  // 7 Dec 2026 (developer, all pages): a plain line icon that helps recognise the topic; no tinted or glossy circle. `tone` is kept for callers.
+  return <span className={s.msgIco} aria-hidden="true"><RefIcon name={props.name} size={props.size === 'lg' ? 24 : 20} /></span>;
 }
 
 // Messages with Flavors as a messaging console: conversation list, a new-message flow (topic, subject) and a chat.
@@ -55,7 +58,7 @@ export default function SupportView(props: ISupportViewProps): React.ReactElemen
   const phone: boolean = size === 'phone';
   const data = useLoad<IMySupportMessage[]>(() => source.listMySupportMessages(), [source]);
   const cats = useLoad<string[]>(() => (typeof source.listSupportCategories === 'function' ? source.listSupportCategories() : Promise.resolve(SUPPORT_CATEGORIES.slice())), [source]);
-  const categories: string[] = cats.data || SUPPORT_CATEGORIES;
+  const categories: string[] = (cats.data || SUPPORT_CATEGORIES).map(supportTopic).filter((c, i, a) => a.indexOf(c) === i);
   const [screen, setScreen] = React.useState<Screen>('list');
   const [dir, setDir] = React.useState<'fwd' | 'back'>('fwd');
   const [openId, setOpenId] = React.useState<string | undefined>();
@@ -82,12 +85,13 @@ export default function SupportView(props: ISupportViewProps): React.ReactElemen
   const send = (body: string, files: Picked[]): boolean => {
     const base = current ? { category: current.category, subject: `Re: ${current.subject}`.slice(0, 120) } : draft;
     if (!base) { return false; }
-    const input: ISupportInput = { facilityId, category: base.category, subject: base.subject, body };
-    const errors: string[] = validateSupport(input, current ? [current.category] : categories).concat(validateAttachments(files));
+    const input: ISupportInput = { facilityId, category: supportStored(base.category), subject: base.subject, body };
+    const allowed: string[] = current ? [supportStored(current.category)] : categories.map(supportStored);
+    const errors: string[] = validateSupport(input, allowed).concat(validateAttachments(files));
     if (errors.length > 0) { setError(errors.join(' ')); return false; }
     setBusy(true); setError(undefined);
     setPending(p => p.concat({ key: newSubmissionId('p'), body, names: files.map(f => f.name) }));
-    source.submitSupportMessage(input, newSubmissionId('msg'), current ? current.threadId : undefined, files, categories)
+    source.submitSupportMessage(input, newSubmissionId('msg'), current ? current.threadId : undefined, files, allowed)
       .then(() => { toast('Message sent to Flavors.'); setBusy(false); waiting.current = true; data.reload(); })
       .catch((e: Error) => { setPending([]); setBusy(false); setError(files.length ? `${e.message} Your message was not sent with its files. Try again.` : e.message); });
     return true;
@@ -97,22 +101,24 @@ export default function SupportView(props: ISupportViewProps): React.ReactElemen
     <div className={s.msgList}>
       <div className={s.msgHeadRow}>
         <p className={s.msgCount}>{threads.length > 0 ? `${threads.length} ${threads.length === 1 ? 'conversation' : 'conversations'} with Flavors` : ''}</p>
-        <button type="button" className={s.msgNew} onClick={() => { setDraft(undefined); setOpenId(undefined); go('topic', 'fwd'); }}><RefIcon name="message-square" size={18} /><span>New message</span></button>
+        <button type="button" className={s.msgNew} onClick={() => { setDraft(undefined); setOpenId(undefined); go('topic', 'fwd'); }}><RefIcon name="message-square" size={18} /><span>New Message</span></button>
       </div>
       <LoadError error={data.error} what="your conversations" onRetry={data.reload} />
-      {data.loading && !data.data ? <Skeleton label="Loading your messages" shape="rows" /> : threads.length === 0 ? (
-        <div className={s.msgEmpty} role="status"><Ico name="message-square" size="lg" /><b>No messages yet</b><p>Use New message to write to Flavors. Replies appear here.</p></div>
+      {/* 10 Dec 2026: "No messages yet" only after a successful load; a failed one shows only the error line above. */}
+      {!data.data ? (data.error ? null : <Skeleton label="Loading your messages" shape="rows" />) : threads.length === 0 ? (
+        <div className={s.msgEmpty} role="status"><b>No messages yet</b><p>Use New Message to write to Flavors. Replies appear here.</p></div>
       ) : (
         <ul className={s.msgRows}>
           {threads.map((t, i) => {
             const st: ThreadStatus = threadStatus(t);
-            const preview: string = ((t.last.reply || '').trim() || t.last.body || '').replace(/\s+/g, ' ');
+            // 9 Dec 2026: a row is the subject and one short line (day, status word); the message itself shows in the conversation.
+            const when: string = t.last.created && !isNaN(Date.parse(t.last.created)) ? dayLabel(t.last.created) : '';
             return (
               <li key={t.threadId} style={{ ['--i' as string]: Math.min(i, 8) } as React.CSSProperties}>
                 <button type="button" className={`${s.msgRow} ${t.threadId === openId && screen === 'chat' ? s.msgRowOn : ''}`} data-status={st} onClick={() => { setOpenId(t.threadId); setDraft(undefined); go('chat', 'fwd'); }}>
                   <Ico name={topicIcon(t.category)} size="lg" tone={st === 'Answered' ? 'teal' : st === 'Open' ? 'gold' : 'slate'} />
-                  <span className={s.msgRowText}><strong>{t.subject}</strong><small>{(t.replyReceived ? 'Flavors: ' : 'You: ') + preview}</small></span>
-                  <span className={s.msgRowMeta}><em className={`${s.msgChip} ${st === 'Answered' ? s.msgChipOk : st === 'Open' ? s.msgChipWait : ''}`}>{STATUS_LABEL[st]}</em>{st === 'Answered' && <i className={s.msgDot} aria-label="Reply received" />}</span>
+                  <span className={s.msgRowText}><strong>{t.subject}</strong><small data-testid="msg-row-line">{when ? `${when}, ` : ''}<em className={`${s.msgChip} ${st === 'Answered' ? s.msgChipOk : st === 'Open' ? s.msgChipWait : ''}`}>{STATUS_LABEL[st]}</em></small></span>
+                  {st === 'Answered' && <span className={s.msgRowMeta}><i className={s.msgDot} aria-label="Reply received" /></span>}
                 </button>
               </li>
             );
@@ -124,7 +130,7 @@ export default function SupportView(props: ISupportViewProps): React.ReactElemen
 
   const topicPane: React.ReactElement = (
     <div className={`${s.msgStep} ${s.pane}`} data-dir={dir}>
-      <header className={s.msgStepHead}><button type="button" className={s.msgBack} aria-label="Back to messages" onClick={() => go('list', 'back')}><RefIcon name="chevron-left" size={20} /></button><div><small>Step 1 of 2</small><h2>What is it about?</h2></div></header>
+      <header className={s.msgStepHead}><button type="button" className={s.msgBack} aria-label="Back to messages" onClick={() => go('list', 'back')}><RefIcon name="chevron-left" size={20} /></button><div><small>Step 1 of 2</small><h2>What Is It About?</h2></div></header>
       <ul className={s.msgTopics}>
         {categories.map((c, i) => (
           <li key={c} style={{ ['--i' as string]: i } as React.CSSProperties}>
@@ -143,13 +149,15 @@ export default function SupportView(props: ISupportViewProps): React.ReactElemen
   const subjectOk: boolean = subject.trim().length >= 3 && subject.trim().length <= 120;
   const subjectPane: React.ReactElement = (
     <div className={`${s.msgStep} ${s.pane}`} data-dir={dir}>
-      <header className={s.msgStepHead}><button type="button" className={s.msgBack} aria-label="Back to topics" onClick={() => go('topic', 'back')}><RefIcon name="chevron-left" size={20} /></button><div><small>Step 2 of 2 · {draft ? topicLabel(draft.category) : ''}</small><h2>What is the subject?</h2></div></header>
+      <header className={s.msgStepHead}><button type="button" className={s.msgBack} aria-label="Back to topics" onClick={() => go('topic', 'back')}><RefIcon name="chevron-left" size={20} /></button><div><small>Step 2 of 2, {draft ? topicLabel(draft.category) : ''}</small><h2>What Is the Subject?</h2></div></header>
       <div className={s.msgChips} role="group" aria-label="Suggested subjects">
         {draft && suggestions(draft.category).map(t => <button key={t} type="button" aria-pressed={subject === t} className={subject === t ? s.msgChipOn : ''} onClick={() => setSubject(t)}>{t}</button>)}
       </div>
       <label className={s.msgSubject}><span>Subject</span><input value={subject} maxLength={120} placeholder="Or write your own" onChange={e => setSubject(e.target.value)} /></label>
       {error && <p className={s.cwErr} role="alert">{error}</p>}
-      <button type="button" className={`${s.btn} ${s.btnCitrus} ${s.msgGo}`} disabled={!subjectOk} onClick={() => { if (draft) { setDraft({ ...draft, subject: subject.trim() }); go('chat', 'fwd'); } }}>Start chat<RefIcon name="chevron-right" size={16} /></button>
+      <button type="button" className={`${s.btn} ${s.btnCitrus} ${s.msgGo}`} disabled={!subjectOk} onClick={() => { if (draft) { setDraft({ ...draft, subject: subject.trim() }); go('chat', 'fwd'); } }}>Start Chat</button>
+      {/* 10 Dec 2026: a disabled control says why (the subject rule's own wording, support.ts). */}
+      {!subjectOk && <p className={s.muted} role="status" data-testid="subject-why">The subject needs 3 to 120 characters.</p>}
     </div>
   );
 
@@ -160,7 +168,7 @@ export default function SupportView(props: ISupportViewProps): React.ReactElemen
   const chatNode: React.ReactNode = chat && phone ? createPortal(chat, root || document.body) : chat;
 
   const right: React.ReactNode = screen === 'topic' ? topicPane : screen === 'subject' ? subjectPane : screen === 'chat' ? chatNode
-    : <div className={s.msgHint}><Ico name="message-square" size="lg" /><b>Select a conversation</b></div>;
+    : <div className={s.msgHint}><b>Select a conversation</b></div>;
 
   return (
     <section className={s.msg} aria-label="Messages with Flavors" ref={el => { host.current = el; }} data-phone={phone ? '1' : undefined}>
@@ -242,7 +250,7 @@ function Chat(props: { thread?: IThread; draftSubject?: string; topic: string; p
   let lastDay: string = '';
   const title: string = t ? t.subject : props.draftSubject || '';
   return (
-    <div ref={box} className={`${s.msgChat} ${props.phone ? s.msgChatFull : ''} ${s.pane}`} data-dir={props.dir} role="region" aria-label={`Conversation: ${title}`}>
+    <div ref={box} className={`${s.msgChat} ${props.phone ? s.msgChatFull : ''} ${s.pane}`} data-rv-skip="" data-dir={props.dir} role="region" aria-label={`Conversation: ${title}`}>
       <header className={s.msgChatHead}>
         <button type="button" className={s.msgBack} aria-label="Back to messages" onClick={props.onBack}><RefIcon name="chevron-left" size={20} /></button>
         <Ico name={topicIcon(props.topic)} size="lg" />
@@ -262,7 +270,7 @@ function Chat(props: { thread?: IThread; draftSubject?: string; topic: string; p
             <React.Fragment key={m.id}>
               {sep && created && <li className={s.msgDay}><span>{dayLabel(created)}</span></li>}
               <li className={`${s.msgBubble} ${s.msgMine}`} style={{ ['--i' as string]: Math.min(n, 8) } as React.CSSProperties}>
-                <p>{m.body}</p>
+                <p>{memberText(m.body)}</p>
                 <Files files={m.attachments} />
                 <span className={s.msgFoot}>{created ? <time dateTime={created}>{clock(created)}</time> : null}<Ticks state={state} /></span>
                 {m.outcome === 'Uploading' && <small className={s.tkWarn}>Files did not finish uploading, so Flavors has not received this message. Send it again.</small>}
@@ -281,7 +289,7 @@ function Chat(props: { thread?: IThread; draftSubject?: string; topic: string; p
           {files.map((f, n) => (
             <li key={`${f.name}-${n}`} className={s.tkFile}>
               {previews[n] ? <Media src={previews[n]} size="icon" /> : <span aria-hidden="true">{/\.pdf$/i.test(f.name) ? 'PDF' : 'File'}</span>}
-              <em>{f.name} · {kb(f.size)}</em>
+              <em>{f.name}, {kb(f.size)}</em>
               <button type="button" className={s.tkRemove} aria-label={`Remove ${f.name}`} onClick={() => { setFiles(files.filter((_, i) => i !== n)); setLocal(undefined); }}>×</button>
             </li>
           ))}
@@ -289,6 +297,12 @@ function Chat(props: { thread?: IThread; draftSubject?: string; topic: string; p
       )}
       {(local || props.error) && <p className={`${s.cwErr} ${s.msgErr}`} role="alert">{local || props.error}</p>}
       <form className={s.msgComposer} onSubmit={submit}>
+        {SUPPORT_ATTACHMENTS_ENABLED && (
+          <label className={s.msgAttach} aria-label="Take Photo" title={`Up to ${MAX_ATTACHMENTS} files, 10 MB each`}>
+            <input type="file" accept="image/*" capture="environment" data-capture="" onChange={e => { pick(e.target.files); e.target.value = ''; }} disabled={files.length >= MAX_ATTACHMENTS} />
+            <RefIcon name="camera" size={20} />
+          </label>
+        )}
         {SUPPORT_ATTACHMENTS_ENABLED && (
           <label className={s.msgAttach} aria-label="Attach photos or PDF" title={`Up to ${MAX_ATTACHMENTS} files, 10 MB each`}>
             <input ref={input} type="file" multiple accept={ATTACH_ACCEPT} onChange={e => pick(e.target.files)} disabled={files.length >= MAX_ATTACHMENTS} />

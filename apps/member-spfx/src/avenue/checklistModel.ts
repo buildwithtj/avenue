@@ -7,13 +7,15 @@
 //   e.g. `Part 1|1A Sign-in and Avenue check-in|yn|c|Avenue compliance status confirmed: Good Standing.`
 //   type: yn = Yes/No, pf = Pass/Fail/N/A, tf = Pass/Fail (no N/A); add "+unit" for a reading, e.g. tf+°F, pf+ppm.
 //   c = critical, - = not critical. Text may itself contain "|" (only the first four separators count).
+//   ack = acknowledge (Check-In Reminders, Sign Here): `ack` or `ack@32,36`, the document item numbers (SortOrder / 10, "101A" for x10+5)
+//   the acknowledgement also answers Yes. Check-In reads the sections "Check-In Questions", "Reminders" and "Sign Here" (checklistFlow.ts).
 // A question without this form is a plain Yes/No question with no section (the old behaviour).
 
 import type { Answer } from './checkin';
 import type { IChecklistQuestion } from './contracts';
 import { ATTEST, sectionDoc } from './checklistDoc';
 
-export type ItemType = 'yn' | 'pf' | 'tf';
+export type ItemType = 'yn' | 'pf' | 'tf' | 'ack';
 
 export interface IParsedQuestion {
   id: number;
@@ -25,18 +27,20 @@ export interface IParsedQuestion {
   /** Reading unit (°F, ppm); empty when the item takes no reading. */
   unit: string;
   critical: boolean;
+  /** `ack@32,36`: item numbers this acknowledgement answers Yes (upper case); empty otherwise. */
+  covers: string[];
   allowNA: boolean;
   /** True when the question carried metadata (it belongs to a section). */
   structured: boolean;
 }
 
-const META: RegExp = /^([^|]{1,40})\|([^|]{1,80})\|(yn|pf|tf)(?:\+([^|]{1,6}))?\|(c|-)\|([\s\S]+)$/;
+const META: RegExp = /^([^|]{1,40})\|([^|]{1,80})\|(yn|pf|tf|ack)(?:\+([^|@]{1,6})|@([0-9A-Za-z,]{1,40}))?\|(c|-)\|([\s\S]+)$/;
 
 export function parseQuestion(q: { id: number; text: string }): IParsedQuestion {
   const m: RegExpExecArray | null = META.exec(q.text);
-  if (!m) { return { id: q.id, text: q.text, part: '', section: '', type: 'yn', unit: '', critical: false, allowNA: false, structured: false }; }
+  if (!m) { return { id: q.id, text: q.text, part: '', section: '', type: 'yn', unit: '', critical: false, covers: [], allowNA: false, structured: false }; }
   const type: ItemType = m[3] as ItemType;
-  return { id: q.id, text: m[6].trim(), part: m[1].trim(), section: m[2].trim(), type, unit: m[4] || '', critical: m[5] === 'c', allowNA: type === 'pf', structured: true };
+  return { id: q.id, text: m[7].trim(), part: m[1].trim(), section: m[2].trim(), type, unit: m[4] || '', critical: m[6] === 'c', covers: m[5] ? m[5].toUpperCase().split(',').filter(Boolean) : [], allowNA: type === 'pf', structured: true };
 }
 
 /** Question text for storing in the record: the readable text only. */
@@ -46,7 +50,7 @@ export const isStructured = (questions: IChecklistQuestion[]): boolean => questi
 
 /** Button label and stored value for each answer of an item type. */
 export function choices(type: ItemType): { label: string; value: Answer }[] {
-  return type === 'yn' ? [{ label: 'Yes', value: 'Yes' }, { label: 'No', value: 'No' }]
+  return type === 'yn' || type === 'ack' ? [{ label: 'Yes', value: 'Yes' }, { label: 'No', value: 'No' }]
     : type === 'pf' ? [{ label: 'Pass', value: 'Yes' }, { label: 'Fail', value: 'No' }, { label: 'N/A', value: 'N/A' }]
     : [{ label: 'Pass', value: 'Yes' }, { label: 'Fail', value: 'No' }];
 }
@@ -66,25 +70,56 @@ export function sectionsOf(questions: IChecklistQuestion[]): ISection[] {
 
 // ---- Header and sign-off fields -------------------------------------------------------------------------------------
 
-export interface ISessionField { key: string; label: string; /** The document's own label, shown on screen (label stays the stored name). */ docLabel?: string; kind: 'text' | 'long' | 'select'; required: boolean; options?: string[]; max?: number; hint?: string }
-export interface IStructuredConfig { head: ISessionField[]; foot: ISessionField[]; attest?: string[] }
+export interface ISessionField {
+  key: string; label: string; /** The document's own label, shown on screen (label stays the stored name). */ docLabel?: string;
+  kind: 'text' | 'long' | 'select'; required: boolean; options?: string[]; max?: number; hint?: string;
+  /** Filled from the member's records (read-only on screen) and hidden while there is no data; never typed by the member. */
+  fromData?: boolean;
+}
+export interface IStructuredConfig {
+  head: ISessionField[]; foot: ISessionField[]; attest?: string[];
+  /** Part 2 §6.3: optional issue photos with a short report (CheckInPhotos), and §2.5: the overnight storage declaration (Exit). */
+  issue?: boolean; storage?: boolean;
+}
+
+/** Part 2 §6.3: the member's short report of an issue or repair (optional), sent with the issue photos. */
+export const ISSUE_FIELD: ISessionField = { key: 'issueNote', label: 'Issue or concern reported', kind: 'long', required: false, max: 500 };
+
+// ---- Overnight Storage Declaration (client 5 Dec 2026, Part 2 §2.5 and §6.4: declared at Check-Out with the refrigerator(s) used) --
+export const STORAGE_KEY: string = 'overnightStorage';
+export const STORAGE_LABEL: string = 'Overnight Storage Declaration';
+export const NO_STORAGE: string = 'No Overnight Storage';
+export const FRIDGES: string[] = ['Member Refrigerator 1', 'Member Refrigerator 2'];
+/** The stored value: "No Overnight Storage", "Yes: Member Refrigerator 1 and Member Refrigerator 2", or "Yes" while no refrigerator is ticked (invalid). */
+export const storageValue = (yes: boolean, fridges: string[]): string => !yes ? NO_STORAGE : FRIDGES.some(f => fridges.indexOf(f) >= 0) ? `Yes: ${FRIDGES.filter(f => fridges.indexOf(f) >= 0).join(' and ')}` : 'Yes';
+export const storageFridges = (v: string): string[] => FRIDGES.filter(f => (v || '').indexOf(f) >= 0);
+export function storageError(v: string | undefined): string | undefined {
+  const x: string = (v || '').trim();
+  if (x === NO_STORAGE || (x.indexOf('Yes: ') === 0 && x === storageValue(true, storageFridges(x)))) { return undefined; }
+  return x.indexOf('Yes') === 0 ? 'Choose the Member Refrigerator(s) used for overnight storage.' : 'Answer the Overnight Storage Declaration.';
+}
 
 const SIGN: ISessionField = { key: 'signedName', label: 'Type your full name as your signature', docLabel: 'Member Signature (type your full name)', kind: 'text', required: true, max: 80 };
 
 export const STRUCTURED: Record<'Entry' | 'Exit' | 'EventArrival' | 'EventDeparture', IStructuredConfig> = {
   Entry: {
     head: [
-      { key: 'fsmName', label: 'Food Service Manager on duty', docLabel: 'Food Service Manager on Duty', kind: 'text', required: true, max: 80 },
-      { key: 'fsmCert', label: 'FSM certificate number', docLabel: 'FSM Cert #', kind: 'text', required: true, max: 40 },
-      { key: 'permitNo', label: 'Permit or licence number', docLabel: 'Permit / License #', kind: 'text', required: true, max: 40 },
-      { key: 'products', label: 'Menu or products being prepared today', docLabel: 'Menu / Products Being Prepared Today', kind: 'long', required: true, max: 300 }
+      // Client 5 Dec 2026 (Part 2 §6.2): pre-filled from the member's records, not typed. The records do not exist yet (Phase B:
+      // permit number on the document, cert number on the team member with Role FSM), so these show only when the data is passed in.
+      // "Menu / Products Being Prepared Today" is removed (§6.2).
+      { key: 'fsmName', label: 'Food Service Manager on duty', docLabel: 'FSM On Duty', kind: 'select', required: false, max: 80, fromData: true },
+      { key: 'fsmCert', label: 'FSM certificate number', docLabel: 'FSM Cert #', kind: 'text', required: false, max: 40, fromData: true },
+      { key: 'permitNo', label: 'Permit or license number', docLabel: 'Permit #', kind: 'text', required: false, max: 40, fromData: true }
     ],
-    foot: []
+    foot: [],
+    issue: true
   },
   Exit: {
     head: [],
     foot: [SIGN, { key: 'fsmSignedName', label: 'FSM name as signature, if different from yours', docLabel: 'FSM Signature (if different)', kind: 'text', required: false, max: 80 }],
-    attest: ATTEST
+    attest: ATTEST,
+    issue: true,
+    storage: true
   },
   EventArrival: {
     head: [
@@ -162,7 +197,9 @@ export function validateStructured(kind: StructuredKind, questions: IChecklistQu
   if (parsed.some(p => !itemDone(p, st))) { errors.push('Answer every item, with a reading where one is asked.'); }
   if (parsed.some(p => criticalNeedsNote(p, st))) { errors.push('Add a note to every critical item answered No.'); }
   if (parsed.some(p => (st.notes[p.id] || '').length > MAX_NOTE || (st.values[p.id] || '').length > MAX_VALUE)) { errors.push('A note or reading is too long.'); }
-  errors.push(...fieldErrors(cfg.head.concat(cfg.foot), st.session));
+  errors.push(...fieldErrors(cfg.head.concat(cfg.foot, cfg.issue ? [ISSUE_FIELD] : []), st.session));
+  const storage: string | undefined = cfg.storage ? storageError(st.session[STORAGE_KEY]) : undefined;
+  if (storage) { errors.push(storage); }
   if (cfg.attest && st.session.attested !== 'yes') { errors.push('Confirm the statements at the end.'); }
   return errors;
 }
@@ -178,7 +215,8 @@ export function toAnswerEntries(kind: StructuredKind, questions: IChecklistQuest
     return { q: p.text, a, ...(note ? { n: note } : {}), ...(p.unit && a !== 'N/A' && val ? { v: `${val} ${p.unit}` } : {}), ...(p.critical ? { c: 1 } : {}), s: p.section };
   });
   // [PROPOSED] header and sign-off values travel as Info entries (a = "Info") so the Answers column keeps one shape.
-  const info: Record<string, unknown>[] = cfg.head.concat(cfg.foot).concat(cfg.attest ? [{ key: 'attested', label: 'Attestation confirmed', kind: 'text' as const, required: true }] : [])
+  const info: Record<string, unknown>[] = cfg.head.concat(cfg.foot, cfg.issue ? [ISSUE_FIELD] : [], cfg.storage ? [{ key: STORAGE_KEY, label: STORAGE_LABEL, kind: 'text' as const, required: true }] : [])
+    .concat(cfg.attest ? [{ key: 'attested', label: 'Attestation confirmed', kind: 'text' as const, required: true }] : [])
     .filter(f => (st.session[f.key] || '').trim()).map(f => ({ q: f.label, a: 'Info', v: (st.session[f.key] || '').trim() }));
   const fixed: Record<string, unknown>[] = (FIXED_INFO[kind] || []).map(f => ({ q: f.q, a: 'Info', v: f.v }))
     .concat(all.some(p => sectionDoc(p.section).lastPerson) ? [{ q: LAST_PERSON_LABEL, a: 'Info', v: st.session.lastPerson === 'yes' ? 'Yes' : 'No' }] : []);

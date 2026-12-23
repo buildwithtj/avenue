@@ -76,6 +76,14 @@ export function localTime(instant: string, timeZone: string): string {
   return new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit' }).format(new Date(instant));
 }
 
+/** The one range separator (developer, 8 Dec 2026): a spaced en dash, "9:00 AM – 1:00 PM", "Dec 1 – Dec 7". */
+export const RANGE_DASH: string = ' \u2013 ';
+
+/** A time range on the clock `timeZone`: "12:00 AM – 2:00 AM". */
+export function timeRange(startUtc: string, endUtc: string, timeZone: string): string {
+  return `${localTime(startUtc, timeZone)}${RANGE_DASH}${localTime(endUtc, timeZone)}`;
+}
+
 export function addDays(ymd: string, days: number): string {
   return new Date(Date.parse(`${ymd}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 }

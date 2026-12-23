@@ -10,7 +10,7 @@ $placeholder: #e9eef0;
 .media > :not(img) { width: 100%; height: 100%; }
 .media[data-state='loading'] { background: linear-gradient(90deg, $placeholder 0%, #f5f8f9 50%, $placeholder 100%); background-size: 200% 100%; animation: mediaFade 1.2s ease-in-out infinite; }
 .media[data-state='loading'] .img { opacity: 0; }
-.media[data-state='ok'] .img { opacity: 1; transition: opacity .2s ease-out; }
+.media[data-state='ok'] .img { opacity: 1; transition: opacity 180ms cubic-bezier(.2, 0, 0, 1); }
 .media[data-dim='1'] .img { filter: grayscale(.5); }
 // Dark slot: behind white text (photo cards, the Home hero), so a missing or loading picture never leaves white on light grey.
 .media[data-tone='dark'], .media[data-tone='dark'][data-state='loading'] { background: linear-gradient(160deg, #123a45, #0b1f26); animation: none; }
@@ -21,8 +21,8 @@ $placeholder: #e9eef0;
 .media[data-m='thumb'] { width: 96px; height: 72px; }
 [data-size='phone'] .media[data-m='thumb'] { width: 64px; height: 48px; }
 .media[data-m='small'] { width: 64px; height: 48px; }
-.media[data-m='mini'] { width: 36px; height: 28px; border-radius: 8px; }
-.media[data-m='icon'] { width: 36px; height: 36px; border-radius: 8px; }
+.media[data-m='mini'] { width: 36px; height: 28px; border-radius: 12px; }
+.media[data-m='icon'] { width: 36px; height: 36px; border-radius: 12px; }
 .media[data-m='card'] { width: 100%; height: auto; aspect-ratio: 4 / 3; }
 .media[data-m='fill'] { width: 100%; height: 100%; min-height: 0; border-radius: inherit; }
 

@@ -1,4 +1,4 @@
-import { anyReplyWaiting, groupThreads, toSupportItem, validateSupport } from './support';
+import { anyReplyWaiting, groupThreads, supportStored, supportTopic, toSupportItem, validateSupport } from './support';
 import type { IMySupportMessage } from './contracts';
 
 const m = (id: number, thread: string, o: Partial<IMySupportMessage> = {}): IMySupportMessage => ({ id, messageId: `m${id}`, threadId: thread, category: 'Billing', subject: 'Invoice question', body: 'Hello there', ...o });
@@ -31,5 +31,15 @@ describe('support', () => {
     expect(groupThreads([m(1, 'a', { reply: '  ' })])[0].replyReceived).toBe(false);
     expect(anyReplyWaiting([m(1, 'a', { reply: 'x' }), m(2, 'b')])).toBe(true);
     expect(anyReplyWaiting([])).toBe(false);
+  });
+});
+
+describe('Reservation topic (live category row, 7 Dec 2026)', () => {
+  it('stores Reservation; old Booking items still read and reply as Reservation', () => {
+    expect(supportStored('Reservation')).toBe('Reservation');
+    expect(supportStored('Booking')).toBe('Reservation');
+    expect(supportStored('Billing')).toBe('Billing');
+    expect(supportTopic('Booking')).toBe('Reservation');
+    expect(supportTopic('Reservation')).toBe('Reservation');
   });
 });

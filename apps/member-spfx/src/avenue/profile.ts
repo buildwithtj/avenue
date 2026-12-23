@@ -5,7 +5,7 @@ import type { DocType, IMyDocumentSubmission, IMyFlag, IMyMembership, IMyRequest
 import { actionItems, hoursSummary } from './home';
 import { hoursUsed } from './booking';
 import { onboarding, requiredRows, requiredSummary, type IOnboarding } from './compliance';
-import { requiredTypesFor } from './onboardingDocs';
+import { requiredTypesFor, type RequiredEntry } from './onboardingDocs';
 import { dueInfo, paymentEstimate } from './payments';
 import { memberPlan } from './plans';
 import { formatCents, isOverdue } from './billing';
@@ -25,7 +25,7 @@ export interface IProfileInput {
   documents: IMyDocumentSubmission[];
   flags: IMyFlag[];
   /** Active AvenueRequiredDocTypes rows; undefined when the read failed. */
-  required?: DocType[];
+  required?: RequiredEntry[];
   timeZone: string;
   /** Facility-local YYYY-MM-DD. */
   todayYmd: string;
@@ -68,8 +68,8 @@ export function profileModel(i: IProfileInput): IProfileModel {
   const h = hoursSummary(used, m && m.monthlyHours);
   if (i.on('bookings') || i.on('billing')) {
     glance.push(h.allowance === undefined
-      ? { key: 'hours', label: 'Hours this month', value: `${h.used} h`, note: 'Plan hours not set yet' }
-      : { key: 'hours', label: 'Hours this month', value: h.over > 0 ? `${h.over} h over` : `${h.left} h left`, note: `${h.used} of ${h.allowance} h used`, tone: h.over > 0 ? 'bad' : 'ok' });
+      ? { key: 'hours', label: 'Hours This Month', value: `${h.used} h`, note: 'Membership hours not set yet' }
+      : { key: 'hours', label: 'Hours This Month', value: h.over > 0 ? `${h.over} h over` : `${h.left} h left`, note: `${h.used} of ${h.allowance} h used`, tone: h.over > 0 ? 'bad' : 'ok' });
   }
   if (i.on('billing')) {
     // Same estimate as Billing's Next payment: plan + extra hours x rate (+ card fee), minus the discount when it is on.
@@ -79,11 +79,11 @@ export function profileModel(i: IProfileInput): IProfileModel {
     // Payment day always comes from the membership record (CollectionDay), with or without a known price.
     const dueText: string | undefined = d ? `Due ${new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(`${d.dueYmd}T12:00:00Z`))}` : undefined;
     glance.push(c
-      ? { key: 'payment', label: 'Next payment', value: formatCents(c.totalCents), note: dueText || 'Payment day not set yet' }
-      : { key: 'payment', label: 'Next payment', value: dueText || 'Not set yet', note: dueText ? 'Amount shown once Flavors confirms your plan' : 'Payment day not set yet', tone: 'muted' });
+      ? { key: 'payment', label: 'Next Payment', value: formatCents(c.totalCents), note: dueText || 'Payment day not set yet' }
+      : { key: 'payment', label: 'Next Payment', value: dueText || 'Not set yet', note: dueText ? 'Amount shown once Flavors confirms your plan' : 'Payment day not set yet', tone: 'muted' });
     glance.push(i.balance === 'not-connected'
-      ? { key: 'balance', label: 'Balance due', value: 'Not available', note: 'Invoices could not be loaded', tone: 'muted' }
-      : { key: 'balance', label: 'Balance due', value: formatCents(i.balance), tone: i.balance > 0 ? 'warn' : 'ok' });
+      ? { key: 'balance', label: 'Balance Due', value: 'Not available', note: 'Invoices could not be loaded', tone: 'muted' }
+      : { key: 'balance', label: 'Balance Due', value: formatCents(i.balance), tone: i.balance > 0 ? 'warn' : 'ok' });
   }
 
   const required: DocType[] = requiredTypesFor(i.required, i.membership);
@@ -94,14 +94,14 @@ export function profileModel(i: IProfileInput): IProfileModel {
   const next: string | undefined = nextBookingText(i.requests, i.now);
   const account: IProfileRow[] = [];
   const add = (tab: TabKey, row: Omit<IProfileRow, 'target'>): void => { if (i.on(tab)) { account.push({ ...row, target: tab }); } };
-  add('membership', { key: 'membership', label: 'Membership', detail: m && m.planName ? `${m.planName}${m.collectionDay !== undefined ? ` · payment day: the ${ord(m.collectionDay)}` : ''}` : undefined });
+  add('membership', { key: 'membership', label: 'Membership', detail: m && m.planName ? `${m.planName}${m.collectionDay !== undefined ? `, payment day: the ${ord(m.collectionDay)}` : ''}` : undefined });
   add('documents', { key: 'documents', label: 'Documents', detail: `${reqN.current} of ${reqRows.length} current`, tone: docsNeed ? 'warn' : undefined });
   add('billing', { key: 'billing', label: 'Billing', detail: m && m.collectionDay !== undefined ? `Payment day: the ${ord(m.collectionDay)}` : 'Payment day not set yet' });
-  add('bookings', { key: 'bookings', label: 'My reservations', detail: next ? `Next: ${next}` : undefined });
-  add('checkin', { key: 'checkin', label: 'Check in' });
+  add('bookings', { key: 'bookings', label: 'My Reservations', detail: next ? `Next: ${next}` : undefined });
+  add('checkin', { key: 'checkin', label: 'Check-In/Check-Out' });
   add('events', { key: 'events', label: 'Events', detail: 'Reserve the dining room for a private event' });
   add('storage', { key: 'storage', label: 'Storage', detail: 'Fridge, freezer and dry storage on request' });
-  add('team', { key: 'team', label: 'My team', detail: 'Names for the wellness check' });
+  add('team', { key: 'team', label: 'My Team', detail: 'Names for the wellness check' });
   const help: IProfileRow[] = [];
   if (i.on('support')) { help.push({ key: 'support', label: 'Messages', detail: i.replyWaiting ? 'Reply received' : 'Ask a question or report a problem', tone: i.replyWaiting ? 'warn' : undefined, target: 'support' }); }
 

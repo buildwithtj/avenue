@@ -5,10 +5,11 @@ import { brandLogoOnDark } from '../assets';
 import { MessageBar, MessageBarType } from '@fluentui/react';
 import styles from './AvenuePortal.module.scss';
 import s from './Site.module.scss';
-import type { IDiningTable, IFacility, INotice, IResource } from '../../../avenue/contracts';
+import { type CheckInKind, fsmList, pickPermitNumber, type IDiningTable, type IFacility, type IMyDocumentSubmission, type INotice, type IResource } from '../../../avenue/contracts';
 import type { AvenueReadSource } from '../../../avenue/readSource';
 import CalendarView from './CalendarView';
-import CheckInView from './CheckInView';
+import CheckInView, { type ICheckInViewProps } from './CheckInView';
+import { Skeleton } from './Loaders';
 import DocumentsView from './DocumentsView';
 import HomeView from './HomeView';
 import { type IFeedbackPrefs, type IToast, buzz, chime, notify, readPrefs, toast, writePrefs } from './feedback';
@@ -34,8 +35,10 @@ import { MOCK_PAYMENTS } from '../../../avenue/billing';
 import { joinGate, MOCK_JOIN_KEY, mockJoined } from '../../../avenue/join';
 import { tabOn } from '../../../avenue/release';
 import type { ReservationKind } from '../../../avenue/bookingFlow';
+import { reservationAlerts, type AlertAction, type IReservationAlert } from '../../../avenue/reservationAlerts';
 import { ErrorBoundary, useAlerts, useLoad, useReadIds } from './ui';
-import { SizeContext, anim, revealSelector, useContainerLayout, useReducedMotion, useRevealFallback, type PortalSize } from './motion';
+import { SizeContext, anim, useContainerLayout, useReducedMotion, type PortalSize } from './motion';
+import { useSiteMotion } from './siteMotion';
 import { initials } from '../../../avenue/ui-view';
 import { coveredBelow } from '../../../avenue/ui-helpers';
 import r from './Ref.module.scss';
@@ -69,8 +72,8 @@ const PRIMARY: { key: TabKey; label: string; icon: string }[] = [
   // Kitchen icons: chef's hat, stock pot, order ticket, prep calendar, service bell.
   { key: 'home', label: 'Home', icon: 'M7 14.5a4 4 0 1 1 1.6-7.7 4 4 0 0 1 6.8 0A4 4 0 1 1 17 14.5V18H7zM7 21h10M10 18v-3M14 18v-3' },
   { key: 'book', label: 'Reservations', icon: 'M3 10h18M5 10v7a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-7M2 12h3M19 12h3M9 7V5M12 7V3.5M15 7V5' },
-  { key: 'bookings', label: 'My reservations', icon: 'M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4zM9 8h6M9 12h6M9 16h3' },
-  { key: 'calendar', label: 'Open calendar', icon: 'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5M9 15h2M13 15h2' },
+  { key: 'bookings', label: 'My Reservations', icon: 'M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4zM9 8h6M9 12h6M9 16h3' },
+  { key: 'calendar', label: 'Calendar', icon: 'M4 6h16v14H4zM4 11h16M8 3v5M16 3v5M9 15h2M13 15h2' },
   { key: 'notices', label: 'Notices', icon: 'M5 17a7 7 0 0 1 14 0zM12 10V8M10.5 7h3M3 20h18' }
 ];
 
@@ -88,42 +91,60 @@ const IC = {
 };
 const SIDE: { label: string; items: { key: TabKey; label: string; icon: string }[] }[] = [
   { label: 'Member', items: [
-    { key: 'home', label: 'Home', icon: '' }, { key: 'book', label: 'Reservations', icon: '' }, { key: 'bookings', label: 'My reservations', icon: '' },
-    { key: 'calendar', label: 'Open calendar', icon: '' }, { key: 'checkin', label: 'Check in', icon: IC.checkin }] },
+    { key: 'home', label: 'Home', icon: '' }, { key: 'book', label: 'Reservations', icon: '' }, { key: 'bookings', label: 'My Reservations', icon: '' },
+    { key: 'calendar', label: 'Calendar', icon: '' }, { key: 'checkin', label: 'Check-In/Check-Out', icon: IC.checkin }] },
   { label: 'Account', items: [
     { key: 'membership', label: 'Membership', icon: IC.membership }, { key: 'billing', label: 'Billing', icon: IC.billing }, { key: 'documents', label: 'Documents', icon: IC.documents },
     { key: 'notices', label: 'Notices', icon: '' }, { key: 'support', label: 'Messages', icon: IC.support }, { key: 'events', label: 'Events', icon: IC.events },
-    { key: 'storage', label: 'Storage', icon: IC.storage }, { key: 'policies', label: 'Policies and help', icon: IC.policies }] }
+    { key: 'storage', label: 'Storage', icon: IC.storage }, { key: 'policies', label: 'Policies and Help', icon: IC.policies }] }
 ];
-const CRUMB: Partial<Record<TabKey, string>> = { home: 'Overview', book: 'Reservations', bookings: 'My reservations', calendar: 'Open calendar', notices: 'Notices', checkin: 'Check in', documents: 'Documents', billing: 'Billing', membership: 'Membership', support: 'Messages', events: 'Events', storage: 'Storage', team: 'My team', policies: 'Policies and help', join: 'Join' };
+const CRUMB: Partial<Record<TabKey, string>> = { home: 'Overview', book: 'Reservations', bookings: 'My Reservations', calendar: 'Calendar', notices: 'Notices', checkin: 'Check-In/Check-Out', documents: 'Documents', billing: 'Billing', membership: 'Membership', support: 'Messages', events: 'Events', storage: 'Storage', team: 'My Team', policies: 'Policies and Help', join: 'Join' };
 
 /** Header for every screen without its own: eyebrow, title, one line. Same band and type size as the main pages. */
 const PAGE_HEAD: Partial<Record<TabKey, { title: string; lede: string }>> = {
-  checkin: { title: 'Check in', lede: 'Entry and exit checklists, and team wellness.' },
+  checkin: { title: 'Check-In/Check-Out', lede: 'Entry and exit checklists, and team wellness.' },
   documents: { title: 'Documents', lede: 'Permits and insurance, kept current.' },
   billing: { title: 'Billing', lede: 'Invoices and payments.' },
   membership: { title: 'Membership', lede: 'Your plan and hours.' },
   support: { title: 'Messages', lede: 'Ask a question or report a problem. Flavors replies here.' },
   events: { title: 'Events', lede: 'Reserve the dining room for a private event.' },
   storage: { title: 'Storage', lede: 'Fridge, freezer and dry storage on request.' },
-  team: { title: 'My team', lede: 'The people who work with you. Their names fill in the wellness check.' },
-  policies: { title: 'Policies and help', lede: 'How reservations, cancellations, payments and documents work at Flavors.' },
+  team: { title: 'My Team', lede: 'The people who work with you. Their names fill in the wellness check.' },
+  policies: { title: 'Policies and Help', lede: 'How reservations, cancellations, payments and documents work at Flavors.' },
   join: { title: 'Join', lede: 'Choose a plan to start making reservations.' }
 };
 /** Account screens open from the avatar menu; while one is open the avatar shows as the current place. */
 const SIDE_ICON: Record<string, string> = { home: 'layout-dashboard', book: 'cooking-pot', bookings: 'calendar-days', calendar: 'clock-3', checkin: 'clipboard-check', membership: 'id-card', billing: 'credit-card', documents: 'file-text', notices: 'bell', support: 'message-square', events: 'sparkles', storage: 'archive', policies: 'shield-check', team: 'users' };
 /** Which primary item a secondary screen belongs to, so the bar always shows where you are. */
 const PARENT: Partial<Record<TabKey, TabKey>> = { checkin: 'bookings', join: 'home', events: 'book', team: 'bookings' };
-/** Phone tab labels (11px, five tabs): "Reservations" does not fit at 343-375 px (seen 3 Dec 2026), so the list tab says Upcoming. */
-const TAB_LABEL: Partial<Record<TabKey, string>> = { book: 'Reserve', bookings: 'Upcoming', calendar: 'Calendar' }; // "Open calendar" was cut to "Open calend…" at 390 px
-/** Phone bar: Reserve sits in the middle, raised; Notices stay one tap away under the bell; More opens the account menu. */
-const PHONE: TabKey[] = ['home', 'bookings', 'book', 'calendar'];
+/** Phone tab bar (developer, 7 Dec 2026): five tabs in a floating glass capsule; only the open tab shows its name, so the full names fit.
+ *  Notices is not a tab on the phone: the bell opens it, and More lists it. */
+const PHONE: TabKey[] = ['home', 'book', 'bookings', 'calendar'];
 
 /** ?reservation=<id>&action=extend (1.17.27); ?booking=<id> still works for links the flows already send. */
-function readDeepLink(): { bookingId: string; action?: string } | undefined {
+/**
+ * Part 2 B4: Check-In's Permit # (the number on the newest current permit) and FSM On Duty choices (team members marked FSM with a
+ * certificate number). Waits for both reads so the form opens pre-filled; a failed or missing read leaves that field empty.
+ */
+function CheckInWithSession(props: ICheckInViewProps): React.ReactElement {
+  const { source, facility } = props;
+  const info = useLoad<{ permitNo?: string; fsms: { name: string; certNo: string }[]; fsmError: boolean }>(async () => {
+    const [docs, team] = await Promise.all([
+      Promise.resolve().then(() => source.listMyDocuments()).catch((): IMyDocumentSubmission[] => []),
+      Promise.resolve().then(() => source.listMyTeam()).catch((): undefined => undefined)
+    ]);
+    return { permitNo: pickPermitNumber(docs, localDay(new Date(), displayTimeZone(facility))), fsms: fsmList(team || []), fsmError: !team };
+  }, [source, facility]);
+  return info.data ? <CheckInView {...props} permitNo={info.data.permitNo} fsms={info.data.fsms} fsmError={info.data.fsmError} /> : <Skeleton label="Loading Check-In" shape="rows" />;
+}
+
+type DeepLink = { bookingId: string; action?: string; open?: string };
+/** `?open=storage` opens Storage; `?reservation=<id>&action=checkin|checkout` opens Check-In/Check-Out for it; other actions open My Reservations. */
+export function readDeepLink(): DeepLink | undefined {
   try {
     const q: URLSearchParams = new URLSearchParams(window.location.search);
     const id: string | null = q.get('reservation') || q.get('booking');
+    if (q.get('open') === 'storage' && !id) { return { bookingId: '', open: 'storage' }; }
     return id && /^[A-Za-z0-9._-]{1,80}$/.test(id) ? { bookingId: id, action: q.get('action') || undefined } : undefined;
   } catch { return undefined; }
 }
@@ -142,7 +163,7 @@ function Icon(props: { d: string }): React.ReactElement {
 
 /** Toasts raised by feedback.toast(): slide up above the tab bar, slide out after 3.2 s; hover or focus pauses the timer.
  *  Errors are announced as alerts, the rest politely. */
-/** Success moment: a check that morphs in and 10 dots bursting outward, about 700 ms, once per event; then it removes itself. Reduced motion: none. */
+/** Success moment: a check that draws in (no confetti, 7 Dec 2026), once per event; then it removes itself. Reduced motion: none. */
 function Celebration(): React.ReactElement | null {
   const [shot, setShot] = React.useState<{ id: number; text: string } | undefined>();
   const reduced: boolean = useReducedMotion();
@@ -161,7 +182,6 @@ function Celebration(): React.ReactElement | null {
   return (
     <div key={shot.id} className={s.cele} aria-hidden="true">
       <span className={s.celeRing}><svg viewBox="0 0 52 52"><path d="M15 27l8 8 15-17" pathLength={1} /></svg></span>
-      {Array.from({ length: 10 }).map((_, i) => <i key={i} style={{ ['--a' as string]: `${i * 36 + (i % 2 ? 10 : -6)}deg`, ['--d' as string]: `${54 + (i % 3) * 12}px` } as React.CSSProperties} />)}
     </div>
   );
 }
@@ -221,6 +241,18 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   React.useEffect(() => { setFull(!!props.immersive); }, [props.immersive]);
   // Lenis-style glide for every horizontal rail (wheel sideways and mouse drag); vertical scrolling stays native.
   React.useEffect(() => (rootRef.current ? installSmoothScrollX(rootRef.current) : undefined), []);
+  // iOS Safari only fires :active (the press animation, Site.module.scss) when the page has a touch listener. A passive no-op on the
+  // document covers the portal root and the sheets and menus that render in document.body. It never prevents anything and does no work.
+  React.useEffect(() => { const noop = (): void => undefined; document.addEventListener('touchstart', noop, { passive: true }); return () => document.removeEventListener('touchstart', noop); }, []);
+  // The press shrinks a control to .96; on a wide one that moved its edge away from the pointer and the click was lost. Cap the move at 4px a side.
+  React.useEffect(() => {
+    const cap = (e: Event): void => {
+      const el = (e.target as Element | null)?.closest?.<HTMLElement>('button, a[href], [role], label');
+      if (el && el.offsetWidth > 200) { el.style.setProperty('--press', String(1 - 8 / el.offsetWidth)); }
+    };
+    document.addEventListener('pointerdown', cap, { passive: true, capture: true });
+    return () => document.removeEventListener('pointerdown', cap, { capture: true });
+  }, []);
   React.useEffect(() => installSmoothScroll(rootRef.current), []);
   React.useEffect(() => {
     if (!full) { return undefined; }
@@ -228,14 +260,20 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
     return releaseImmersive;
   }, [full]);
   const link = React.useMemo(readDeepLink, []);
-  const [tab, setTabRaw] = React.useState<TabKey>(link && tabOn('bookings') ? 'bookings' : 'home');
-  const [deep, setDeep] = React.useState<{ bookingId: string; action?: string } | undefined>(link);
+  const linkKind: CheckInKind | undefined = link && link.action === 'checkin' ? 'Entry' : link && link.action === 'checkout' ? 'Exit' : undefined;
+  const startTab: TabKey = !link ? 'home'
+    : link.open === 'storage' ? (tabOn('storage') ? 'storage' : 'home')
+    : linkKind ? (tabOn('checkin') ? 'checkin' : 'home')
+    : tabOn('bookings') ? 'bookings' : 'home';
+  const [tab, setTabRaw] = React.useState<TabKey>(startTab);
+  const [deep, setDeep] = React.useState<DeepLink | undefined>(startTab === 'bookings' ? link : undefined);
   const [menu, setMenu] = React.useState<boolean>(false);
   const [more, setMore] = React.useState<boolean>(false);
   // Sections stay mounted once visited (no reload on return); `dir` tells the page which side to enter from.
-  const [visited, setVisited] = React.useState<TabKey[]>([link && tabOn('bookings') ? 'bookings' : 'home']);
+  const [visited, setVisited] = React.useState<TabKey[]>([startTab]);
   const [dir, setDir] = React.useState<'left' | 'right' | 'none'>('none');
   const [fresh, setFresh] = React.useState<number>(0);
+  const [teamVer, setTeamVer] = React.useState<number>(0); // a My Team change reloads Check-In, which stays mounted
   const order = (t: TabKey): number => { const k: TabKey = PARENT[t] || t; const i: number = PRIMARY.map(x => x.key).indexOf(k); return i < 0 ? PRIMARY.length : i; };
   const go = (t: TabKey): void => {
     setTabRaw(prev => { if (prev !== t) { setDir(order(t) >= order(prev) ? 'right' : 'left'); buzz('tap'); } return t; });
@@ -244,9 +282,10 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   // Pages opened from the More sheet keep "More" lit on the phone tab bar; any other navigation clears it.
   const [viaMore, setViaMore] = React.useState<boolean>(false);
   // Booking details -> Check in for that booking (the checklist page pre-picks it).
-  const [checkInFor, setCheckInFor] = React.useState<string | undefined>();
+  const [checkInFor, setCheckInFor] = React.useState<string | undefined>(startTab === 'checkin' && link ? link.bookingId : undefined);
+  const [checkInKind, setCheckInKind] = React.useState<CheckInKind | undefined>(startTab === 'checkin' ? linkKind : undefined);
   const inactiveRef: React.MutableRefObject<boolean> = React.useRef<boolean>(false); // read by setTab, which is defined before the gate
-  const setTab = (t: TabKey): void => { if (t !== 'checkin') { setCheckInFor(undefined); } if (tabOn(t, isDemo) && (!inactiveRef.current || INACTIVE_TABS.indexOf(t) >= 0)) { go(t); setMenu(false); setViaMore(false); if (t !== 'bookings') { setDeep(undefined); } } };
+  const setTab = (t: TabKey): void => { if (t !== 'checkin') { setCheckInFor(undefined); setCheckInKind(undefined); } if (tabOn(t, isDemo) && (!inactiveRef.current || INACTIVE_TABS.indexOf(t) >= 0)) { go(t); setMenu(false); setViaMore(false); if (t !== 'bookings') { setDeep(undefined); } } };
   const goFromMore = (t: TabKey): void => { setTab(t); setViaMore(true); };
   const [prefs, setPrefs] = React.useState<IFeedbackPrefs>(readPrefs);
   const setPref = (k: keyof IFeedbackPrefs, v: boolean): void => { const n: IFeedbackPrefs = { ...prefs, [k]: v }; setPrefs(n); writePrefs(n); if (v && k === 'sound') { chime('info'); } if (v && k === 'haptics') { buzz('success'); } };
@@ -305,12 +344,28 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
     .sort((a, b) => b.publishedUtc.localeCompare(a.publishedUtc)).slice(0, 5 - bellUnread.length);
   const bellNotice = (n: INotice, wasRead: boolean): React.ReactElement => (
     <li key={n.id} className={wasRead ? s.bellRead : undefined}><button type="button" role="menuitem" onClick={() => { if (!wasRead) { markRead([n.id]); } setBell(false); setTab('notices'); }}>
-      <span className={s.bellCat}><i className={`${s.ntIcon} ${s.bellNtIcon} ${n.category === 'Urgent' ? s.ntUrgent : n.category === 'Maintenance' ? s.ntMaintenance : n.category === 'Schedule' ? s.ntSchedule : s.ntGeneral}`} aria-hidden="true">{n.category.charAt(0)}</i>Notice · {n.category}</span><strong>{n.title}</strong>
+      <span className={s.bellCat}>Notice, {n.category}</span><strong>{n.title}</strong>
       <em>{new Intl.DateTimeFormat('en-US', { timeZone: portal.data ? displayTimeZone(portal.data.facility) : undefined, month: 'short', day: 'numeric' }).format(new Date(n.publishedUtc))}</em>
     </button></li>
   );
-  const { alerts, markSeen } = useAlerts(source, portal.data ? displayTimeZone(portal.data.facility) : undefined, tabOn('bookings') && !isDemo);
-  const unread: number = unreadList.length + alerts.length;
+  const { alerts, markSeen, requests: myReqs, checkIns: myCheckIns } = useAlerts(source, portal.data ? displayTimeZone(portal.data.facility) : undefined, tabOn('bookings') && !isDemo);
+  // P2-172: the reservation alerts that apply now, from the member's own reservations; the clock moves them in and out of their windows.
+  const [clock, setClock] = React.useState<number>(() => Date.now());
+  React.useEffect(() => { const id: number = window.setInterval(() => setClock(Date.now()), 30000); return () => window.clearInterval(id); }, []);
+  const resAlerts: IReservationAlert[] = React.useMemo(() => {
+    if (!portal.data || !myReqs) { return []; }
+    const ok = (x: AlertAction): boolean => (x === 'view' || x === 'extend' ? tabOn('bookings') : x === 'storage' ? tabOn('storage') : tabOn('checkin') && !inactiveRef.current);
+    return reservationAlerts(myReqs, myCheckIns, portal.data.facility, displayTimeZone(portal.data.facility), clock)
+      .map(a => ({ ...a, actions: a.actions.filter(x => ok(x.action)) }));
+  }, [portal.data, myReqs, myCheckIns, clock]);
+  const runAlert = (a: IReservationAlert, x: AlertAction): void => {
+    setBell(false);
+    if (x === 'view') { openBooking(a.requestId); }
+    else if (x === 'extend') { openBooking(a.requestId, 'extend'); }
+    else if (x === 'storage') { setTab('storage'); }
+    else { setCheckInFor(a.requestId); setCheckInKind(x === 'checkout' ? 'Exit' : 'Entry'); setTab('checkin'); }
+  };
+  const unread: number = unreadList.length + alerts.length + resAlerts.length;
   const lastAlerts: React.MutableRefObject<number> = React.useRef<number>(-1);
   React.useEffect(() => {
     if (lastAlerts.current >= 0 && alerts.length > lastAlerts.current) {
@@ -357,9 +412,10 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
     gate.reload();
     setTab('documents');
   };
-  const here: TabKey = PARENT[tab] || tab;
+  // Tablet bar (7 Dec 2026): it lights the open page itself; a page reached through More (Check-In/Check-Out, Events, My Team...) lights More, never a PARENT link.
+  const here: TabKey = tab === 'join' ? 'home' : tab;
   // The sidebar lists Check in and Events as their own items, so it lights the screen itself, not its PARENT (1.17.15).
-  const sideHere: TabKey = SIDE.some(g => g.items.some(i => i.key === tab)) ? tab : here;
+  const sideHere: TabKey = SIDE.some(g => g.items.some(i => i.key === tab)) ? tab : PARENT[tab] || tab;
   const linksRef: React.RefObject<HTMLElement> = React.useRef<HTMLElement>(null);
   const [ink, setInk] = React.useState<{ left: number; width: number } | undefined>();
   React.useLayoutEffect(() => {
@@ -371,22 +427,45 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
       if (on.offsetLeft - 24 < nav.scrollLeft) { nav.scrollLeft = Math.max(0, on.offsetLeft - 24); } else if (on.offsetLeft + on.offsetWidth + 24 > nav.scrollLeft + nav.clientWidth) { nav.scrollLeft = on.offsetLeft + on.offsetWidth + 24 - nav.clientWidth; }
     }
   }, [here, size, portal.data]);
+  // Sidebar: one white marker slides to the open page (developer, 7 Dec 2026); measured, because the two groups have labels between them.
+  const sideNav: React.RefObject<HTMLElement> = React.useRef<HTMLElement>(null);
+  const [mark, setMark] = React.useState<{ top: number; h: number } | undefined>();
+  React.useLayoutEffect(() => {
+    const on: HTMLElement | null = sideNav.current ? sideNav.current.querySelector('[aria-current="page"]') : null;
+    const set = (): void => setMark(on ? { top: on.offsetTop, h: on.offsetHeight } : undefined);
+    set();
+    window.addEventListener('resize', set); // a shorter window tightens the rows
+    return () => window.removeEventListener('resize', set);
+  }, [sideHere, size, rail, portal.data, inactive]);
   // Tablet: pages not in the bar (Check in, Billing, Documents, Messages...) are one tap away under More, the same sheet as the phone's; it lights while one is open.
-  const midMoreOn: boolean = !PRIMARY.some(p => p.key === here);
+  const midMoreOn: boolean = here === 'notices' || !PRIMARY.some(p => p.key === here);
   // The bar slims down once the page scrolls (SharePoint scrolls an inner element, not the window).
   const [compact, setCompact] = React.useState<boolean>(false);
+  // Scroll edge (developer, 7 Dec 2026): the page fades out under the floating controls once content has scrolled under them;
+  // on Home only after the photo has gone by (nothing fades over the photo).
+  const [edge, setEdge] = React.useState<boolean>(false);
+  // Desktop floating circles (developer, 9 Dec 2026: they covered the later panel's View): they slide away while the page scrolls down
+  // and come back on any scroll up, near the top, or when focused; the panel they open keeps them shown.
+  const [toolsAway, setToolsAway] = React.useState<boolean>(false);
   React.useEffect(() => {
     let el: HTMLElement | null = rootRef.current ? rootRef.current.parentElement : null;
     // Match on overflow only: at mount the page may not be taller than the scroller yet, and a height test would fall back to window and never fire.
     while (el && !/(auto|scroll)/.test(getComputedStyle(el).overflowY)) { el = el.parentElement; }
     const target: HTMLElement | Window = el || window;
     // Hysteresis (on above 32 px, off below 8 px), rAF-throttled, state set only when the boolean flips: no flicker around the threshold.
-    let on: boolean = false; let queued: boolean = false;
+    let on: boolean = false; let edgeOn: boolean = false; let queued: boolean = false; let lastY: number = 0; let away: boolean = false;
     const write = (): void => {
       queued = false;
       const y: number = el ? el.scrollTop : window.scrollY;
+      const dy: number = y - lastY;
+      const nextAway: boolean = y < 120 ? false : dy > 4 ? true : dy < -4 ? false : away; // 4 px dead band: no flicker on a resting trackpad
+      if (Math.abs(dy) > 4 || y < 120) { lastY = y; }
+      if (nextAway !== away) { away = nextAway; setToolsAway(nextAway); }
       const next: boolean = on ? y > 8 : y > 32;
       if (next !== on) { on = next; setCompact(next); }
+      const hero: HTMLElement | null = rootRef.current ? rootRef.current.querySelector(`.${r.hero}`) : null;
+      const e: boolean = y > (hero && hero.offsetParent ? hero.offsetHeight - 72 : 8);
+      if (e !== edgeOn) { edgeOn = e; setEdge(e); }
     };
     const read = (): void => { if (!queued) { queued = true; window.requestAnimationFrame(write); } };
     target.addEventListener('scroll', read, { passive: true } as AddEventListenerOptions);
@@ -424,16 +503,24 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
       // phone and mid). The portal keeps clear under its footer exactly what they cover, so the footer is never under a bar.
       const bars: { top: number; gap?: number }[] = [];
       for (let k = 0; k < root.children.length; k++) { const c: Element = root.children[k]; if (c.tagName === 'NAV' && getComputedStyle(c).position === 'fixed') { const b: DOMRect = c.getBoundingClientRect(); if (b.height > 0) { bars.push({ top: b.top }); } } }
-      root.querySelectorAll('[data-floatbar]').forEach(c => { const b: DOMRect = c.getBoundingClientRect(); if (b.height > 0 && getComputedStyle(c).position === 'fixed') { bars.push({ top: b.top, gap: 16 }); } });
+      root.querySelectorAll('[data-floatbar]').forEach(c => { const b: DOMRect = c.getBoundingClientRect(); if (b.height > 0 && c.getAttribute('data-empty') !== '1' && getComputedStyle(c).position === 'fixed') { bars.push({ top: b.top, gap: 16 }); } });
       const visBottom: number = er ? Math.min(er.bottom, window.innerHeight) : window.innerHeight;
       const covered: number = coveredBelow(visBottom, bars);
       if (covered > 0) { root.style.setProperty('--av-tabpad', `${covered}px`); } else { root.style.removeProperty('--av-tabpad'); }
+      // 8 Dec 2026: anything scrolled into view (focus, anchors) stops above the bars, not under them.
+      if (el) { el.style.scrollPaddingBottom = covered > 0 ? `${covered}px` : ''; }
     };
     set();
     const ro: ResizeObserver | undefined = el && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(set) : undefined;
     if (ro && el) { ro.observe(el); }
+    // 8 Dec 2026 (developer, phone Make a Reservation): the Reservation Summary bar slides in after the first choice. Measure again when
+    // a floating bar appears, goes or changes (after its 240ms slide), so the reserved space always matches what the bars cover.
+    let later: number | undefined;
+    const again = (): void => { if (later !== undefined) { window.clearTimeout(later); } later = window.setTimeout(set, 280); };
+    const mo: MutationObserver | undefined = typeof MutationObserver !== 'undefined' ? new MutationObserver(again) : undefined;
+    if (mo) { mo.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-empty', 'data-floatbar'] }); }
     window.addEventListener('resize', set);
-    return () => { window.removeEventListener('resize', set); if (ro) { ro.disconnect(); } };
+    return () => { window.removeEventListener('resize', set); if (ro) { ro.disconnect(); } if (mo) { mo.disconnect(); } if (later !== undefined) { window.clearTimeout(later); } };
   }, [wide, size, portal.data, showJoin, tab]);
   // The nav list opens at its top; it only scrolls to the active item when that item is out of view (short windows).
   React.useEffect(() => {
@@ -467,12 +554,17 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   const phoneKeys: TabKey[] = PHONE.filter(k => navOn(k));
   const phoneHere: TabKey | undefined = viaMore ? undefined : tab === 'join' ? 'home' : tab; // More destinations (checkin, events, team...) are not in PHONE, so index -1 lights More
   const phoneIndex: number = phoneHere === undefined ? -1 : phoneKeys.indexOf(phoneHere);
-  useRevealFallback(rootRef, React.useMemo(() => revealSelector(s as unknown as Record<string, string>), []), s.rvPending, reduced, `${tab}-${fresh}-${!!portal.data}`);
+  // Option A motion (developer, 9 Dec 2026, after potadot.com.my): scroll reveals, heading words, photo clip, hero parallax (siteMotion.tsx).
+  useSiteMotion(rootRef, reduced, size !== 'phone', `${tab}-${fresh}-${!!portal.data}`);
   // A new section starts at its top, not at the scroll position of the last one.
   const firstTab: React.MutableRefObject<boolean> = React.useRef<boolean>(true);
   React.useEffect(() => {
     if (firstTab.current) { firstTab.current = false; return; }
-    if (rootRef.current) { scrollMainTo(rootRef.current, false, 0); }
+    const top = (): void => { if (rootRef.current) { scrollMainTo(rootRef.current, false, 0); } };
+    top();
+    // SharePoint's own scroll handler answers a jump to the top by moving 36px down again (its command bar), which cut the page title: once more after it.
+    const t: number = window.setTimeout(top, 60);
+    return () => window.clearTimeout(t);
   }, [tab]);
 
   const renderTab = (t: TabKey): React.ReactElement | null => {
@@ -480,11 +572,11 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
     const d: IPortalData = portal.data;
     const sent = (): void => { setFresh(n => n + 1); setTab('bookings'); };
     switch (t) {
-      case 'home': if (inactive) { return <InactiveView facilityTitle={d.facility.title} on={navOn} onNavigate={setTab} />; } return <HomeView source={source} data={d} userEmail={email} userName={userDisplayName} isDemo={isDemo} onNavigate={setTab} onOpenBooking={openBooking} onBook={(k, day) => { setPreKind(k); setPreDay(day); setPreStart(undefined); setPreUnit(undefined); setBookKey(n => n + 1); setTab('book'); }} onOpenCalendar={day => { setCalDay(day); setCalKey(n => n + 1); setTab('calendar'); }} />;
-      case 'book': return <BookFlow key={bookKey} preselectKind={preKind} preselectDay={preDay} preselectStart={preStart} preselectUnit={preUnit} source={source} facility={d.facility} resources={d.resources} tables={d.tables} userEmail={email} onSent={sent} onNavigate={setTab} />;
-      case 'calendar': return <CalendarView key={calKey} source={source} facility={d.facility} resources={d.resources} initialDay={calDay} onBook={navOn('book') ? (day: string, startMin: number) => { setPreKind(undefined); setPreDay(day); setPreStart(startMin); setPreUnit(undefined); setBookKey(n => n + 1); setTab('book'); } : undefined} />;
-      case 'bookings': return <MyBookings source={source} facility={d.facility} resources={d.resources} readOnly={inactive} onBook={() => setTab('book')} onCheckIn={inactive ? undefined : (id?: string) => { setCheckInFor(id); setTab('checkin'); }} deepLink={deep} />;
-      case 'notices': return <NoticesView source={source} facility={d.facility} notices={notices.data} />;
+      case 'home': if (inactive) { return <InactiveView facilityTitle={d.facility.title} on={navOn} onNavigate={setTab} />; } return <HomeView source={source} data={d} userEmail={email} userName={userDisplayName} isDemo={isDemo} checkIns={myCheckIns} onNavigate={setTab} onOpenBooking={openBooking} onBook={(k, day) => { setPreKind(k); setPreDay(day); setPreStart(undefined); setPreUnit(undefined); setBookKey(n => n + 1); setTab('book'); }} onOpenCalendar={day => { setCalDay(day); setCalKey(n => n + 1); setTab('calendar'); }} />;
+      case 'book': return <BookFlow key={bookKey} active={tab === 'book'} preselectKind={preKind} preselectDay={preDay} preselectStart={preStart} preselectUnit={preUnit} source={source} facility={d.facility} resources={d.resources} tables={d.tables} userEmail={email} onSent={sent} onNavigate={setTab} />;
+      case 'calendar': return <CalendarView key={calKey} source={source} facility={d.facility} resources={d.resources} initialDay={calDay} onBook={navOn('book') ? (day: string, startMin?: number) => { setPreKind(undefined); setPreDay(day); setPreStart(startMin); setPreUnit(undefined); setBookKey(n => n + 1); setTab('book'); } : undefined} />;
+      case 'bookings': return <MyBookings source={source} facility={d.facility} resources={d.resources} readOnly={inactive} onBook={() => setTab('book')} checkIns={myCheckIns} onCheckIn={inactive ? undefined : (id?: string, k?: CheckInKind) => { setCheckInFor(id); setCheckInKind(k); setTab('checkin'); }} deepLink={deep} />;
+      case 'notices': return <NoticesView source={source} facility={d.facility} notices={notices.data} reservationAlerts={resAlerts} onAlertAction={runAlert} />;
       default: {
         const h = PAGE_HEAD[t];
         return (
@@ -494,20 +586,18 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
               eyebrow={d.facility.title}
               title={h.title}
               lede={h.lede}
-              action={t === 'billing' && tabOn('membership') ? <button type="button" className={s.crossLink} onClick={() => setTab('membership')}>My membership ›</button>
-                : t === 'membership' && tabOn('billing') ? <button type="button" className={s.crossLink} onClick={() => setTab('billing')}>Billing and payments ›</button> : undefined}
             />
           )}
         <div className={s.container}>
           <div className={`${s.legacy} ${s.pgBody}`}>
-            {t === 'checkin' && <CheckInView key={checkInFor || 'any'} source={source} facility={d.facility} userEmail={email} userName={userDisplayName} rosterOn={tabOn('team', isDemo)} resources={d.resources} initialBookingId={checkInFor} onExtend={(id) => openBooking(id, 'extend')} />}
+            {t === 'checkin' && <CheckInWithSession key={`${checkInFor || 'any'}-${teamVer}`} source={source} facility={d.facility} userEmail={email} userName={userDisplayName} rosterOn={tabOn('team', isDemo)} resources={d.resources} initialBookingId={checkInFor} initialKind={checkInKind} onExtend={(id) => openBooking(id, 'extend')} />}
             {t === 'documents' && <DocumentsView source={source} timeZone={displayTimeZone(d.facility)} staffUpload={staffUpload} userEmail={email} />}
             {t === 'billing' && <BillingView isDemo={isDemo} source={source} userEmail={email} timeZone={d.facility.timeZone} mockPayments={MOCK_PAYMENTS} stripeBillingOn={d.facility.stripeBillingOn === true} discountCouponOn={d.facility.discountCouponOn === true} />}
             {t === 'membership' && <MembershipView source={source} userEmail={email} onNavigate={setTab} />}
             {t === 'support' && <SupportView source={source} facilityId={d.facility.facilityId} />}
             {t === 'events' && <EventsView source={source} facilityId={d.facility.facilityId} timeZone={displayTimeZone(d.facility)} />}
             {t === 'storage' && <StorageView source={source} facilityId={d.facility.facilityId} />}
-            {t === 'team' && <TeamView source={source} />}
+            {t === 'team' && <TeamView source={source} onChanged={() => setTeamVer(n => n + 1)} />}
             {t === 'join' && isDemo && <JoinView source={source} today={localDay(new Date(), d.facility.timeZone)} onMockPay={MOCK_PAYMENTS ? () => setTab('home') : undefined} />}
             {t === 'policies' && <PoliciesView source={source} facility={d.facility} onNavigate={setTab} />}
           </div>
@@ -526,7 +616,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   ) : null;
   return (
     <SizeContext.Provider value={size}>
-      <div className={`${styles.avenuePortal} ${s.site} ${r.refVars} ${wide ? `${r['app-shell']} ${rail ? r['sidebar-collapsed'] : ''}` : ''}`} ref={rootRef} data-layout={layout} data-size={size} data-hero={tab === 'home' && !compact && !showJoin ? 'top' : undefined} data-rail={rail ? 'on' : 'off'} data-screen={xxl === 'wide' ? 'xxl' : undefined} data-motion={reduced ? 'reduce' : 'full'} data-immersive={full ? 'on' : 'off'} data-compact={compact ? 'on' : 'off'}>
+      <div className={`${styles.avenuePortal} ${s.site} ${r.refVars} ${wide ? `${r['app-shell']} ${rail ? r['sidebar-collapsed'] : ''}` : ''}`} ref={rootRef} data-layout={layout} data-size={size} data-hero={tab === 'home' && !compact && !showJoin ? 'top' : undefined} data-rail={rail ? 'on' : 'off'} data-screen={xxl === 'wide' ? 'xxl' : undefined} data-motion={reduced ? 'reduce' : 'full'} data-immersive={full ? 'on' : 'off'} data-compact={compact ? 'on' : 'off'} data-edge={edge ? 'on' : 'off'} data-tools={wide && toolsAway && !bell && !menu ? 'away' : undefined}>
         {wide && (
           <aside className={r.sidebar} aria-label="Avenue navigation">
             <div className={r.brand}>
@@ -538,17 +628,18 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
               </button>
               <button type="button" className={r['collapse-btn']} aria-label={rail ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!rail} onClick={toggleRail}><RefIcon name="chevron-left" size={16} /></button>
             </div>
-            <nav className={r['nav-groups']} aria-label="Avenue menu">
+            <nav ref={sideNav} className={r['nav-groups']} aria-label="Avenue menu">
+              {mark && <span className={r['nav-marker']} aria-hidden="true" style={{ height: mark.h, transform: `translateY(${mark.top}px)` }} />}
               {SIDE.map(g => {
                 const its = g.items.filter(i => navOn(i.key));
                 return its.length === 0 ? null : (
                   <div key={g.label} className={r['nav-group']}>
-                    <div className={r['nav-label']}>{g.label.toUpperCase()}</div>
+                    <div className={r['nav-label']}>{g.label}</div>
                     {its.map(i => {
                       const badge: number = i.key === 'notices' ? unreadList.length : i.key === 'bookings' ? alerts.length : 0;
                       return (
                         <button key={i.key} type="button" title={i.label} className={`${r['nav-item']} ${sideHere === i.key ? r.selected : ''}`} aria-current={sideHere === i.key ? 'page' : undefined} onClick={() => setTab(i.key)}>
-                          <RefIcon name={SIDE_ICON[i.key] || 'circle-question-mark'} /><span>{i.label}</span>{badge > 0 && <span className={r['nav-count']} aria-label={`${badge} unread`}>{badge > 9 ? '9+' : badge}</span>}
+                          <RefIcon name={SIDE_ICON[i.key] || 'circle-question-mark'} /><span>{i.label}</span>{badge > 0 && <span className={r['nav-count']} aria-label={i.key === 'bookings' ? `${badge} new ${badge === 1 ? 'update' : 'updates'}` : `${badge} unread`}>{badge > 9 ? '9+' : badge}</span>}
                         </button>
                       );
                     })}
@@ -573,20 +664,21 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
           </aside>
         )}
         <div className={wide ? r['main-area'] : s.col} data-col>
+        <div className={s.edge} aria-hidden="true" />
         {isDemo && <div className={s.demoBar}><MessageBar messageBarType={MessageBarType.warning}>Demo data: invented sample records. Nothing you do here is saved.</MessageBar></div>}
         {wide && announceEl}
-        <header className={wide ? r.topbar : s.topbar}>
+        <header className={wide ? `${r.topbar} ${s.deskTools}` : s.topbar}>
           {!wide && announceEl}
           <div className={s.bar} data-wide={wide ? '1' : undefined}>
             {!wide && <button type="button" className={s.brand} onClick={() => setTab('home')} aria-label={`${portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'}, home`}>
-              {/* The location's logo is the top bar on tablet and phone (1.17.27: no Avenue logo here). Coloured on the light bar; white only over the phone Home photo. */}
-              <span className={s.facStack} data-testid="topbar-facility"><FacilityLogo place="bar" decorative title={portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'} /><FacilityLogo place="bar" tone="white" decorative title={portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'} /></span></button>}
+              {/* The location's logo is the top bar on tablet and the glass capsule on phone (1.17.27: no Avenue logo here). Always the coloured logo (7 Dec 2026). */}
+              <FacilityLogo place="bar" decorative title={portal.data ? portal.data.facility.title : 'Flavors Culinary Hub'} /></button>}
             {wide
               ? <span aria-hidden="true" />
               : <p className={s.crumb} aria-label="You are here"><span>{portal.data ? portal.data.facility.title : 'Flavors'}</span><i aria-hidden="true">›</i><strong>{CRUMB[tab] || 'Avenue'}</strong></p>}
             {!wide && <nav className={s.links} aria-label="Avenue sections" ref={linksRef}>
               {ink && <span className={s.navInk} style={{ transform: `translateX(${ink.left}px)`, width: ink.width }} aria-hidden="true" />}
-              {PRIMARY.filter(t => navOn(t.key)).map(t => (
+              {PRIMARY.filter(t => navOn(t.key) && t.key !== 'notices').map(t => ( // 7 Dec 2026: Notices leaves the tablet bar (the bell opens it; More lists it)
                 <button key={t.key} type="button" className={`${s.link} ${here === t.key ? s.linkOn : ''}`} aria-current={here === t.key ? 'page' : undefined} onClick={() => setTab(t.key)}>
                   {t.label}{((t.key === 'notices' && unreadList.length > 0) || (t.key === 'bookings' && alerts.length > 0)) && <i className={s.navDot} aria-label={`${unread} unread`} />}
                 </button>
@@ -605,10 +697,15 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
                     <div className={s.bellBackdrop} data-state={bell ? 'open' : 'closing'} onClick={() => setBell(false)} />
                     <span className={s.bellNotch} data-state={bell ? 'open' : 'closing'} aria-hidden="true" style={size === 'phone' && bellBox ? { position: 'fixed', top: bellBox.top + 3, left: bellBox.mid - 5, right: 'auto' } : undefined} />
                     <div ref={bellRef} className={s.bellMenu} data-state={bell ? 'open' : 'closing'} style={size === 'phone' && bellBox ? { top: bellBox.top + 8 } : undefined} role="menu" aria-label="Notifications" aria-hidden={!bell}>
-                      <div className={s.bellHead}><strong>Notifications</strong>{unread > 0 && <button type="button" className={s.linkBtn} onClick={() => { markRead(unreadList.map(n => n.id)); markSeen(alerts.map(a => a.key)); }}>Mark all as read</button>}</div>
+                      <div className={s.bellHead}><strong>Notifications</strong>{unread > 0 && <button type="button" className={s.linkBtn} onClick={() => { markRead(unreadList.map(n => n.id)); markSeen(alerts.map(a => a.key)); }}>Mark All as Read</button>}</div>
                       {unread === 0 && <p className={s.bellEmpty}><span aria-hidden="true">✓</span>You are all caught up.</p>}
                       {(unread > 0 || bellEarlier.length > 0) && (
                         <ul>
+                          {resAlerts.map(a => (
+                            <li key={a.key}><button type="button" role="menuitem" onClick={() => { if (a.actions[0]) { runAlert(a, a.actions[0].action); } else { setBell(false); setTab('notices'); } }}>
+                              <span className={`${s.bellCat} ${s.bellBad}`}>! Reservation Alert</span><strong>{a.title}</strong><em>{a.paragraphs[0]}</em>
+                            </button></li>
+                          ))}
                           {alerts.slice(0, 6).map(a => (
                             <li key={a.key}><button type="button" role="menuitem" onClick={() => { markSeen([a.key]); setBell(false); if (a.requestId) { openBooking(a.requestId); } else { setTab(a.target); } }}>
                               <span className={`${s.bellCat} ${a.tone === 'ok' ? s.bellOk : a.tone === 'bad' ? s.bellBad : ''}`}>{a.tone === 'ok' ? '✓ Reservation' : a.tone === 'bad' ? '! Attention' : 'Update'}</span><strong>{a.title}</strong><em>{a.text}</em>
@@ -619,7 +716,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
                           {bellEarlier.map(n => bellNotice(n, true))}
                         </ul>
                       )}
-                      <button type="button" className={s.bellAll} onClick={() => { setBell(false); setTab('notices'); }}>See all notices</button>
+                      <button type="button" className={s.bellAll} onClick={() => { setBell(false); setTab('notices'); }}>See All Notices</button>
                     </div>
                   </>
                 )}
@@ -668,14 +765,13 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
         <MoreSheet only={inactive ? INACTIVE_TABS : undefined} open={more} onClose={() => setMore(false)} onNavigate={goFromMore} isDemo={isDemo} badges={{ notices: unreadList.length, bookings: alerts.length }} />
         <Toaster />
         <Celebration />
-        <nav className={s.tabbar} aria-label="Avenue sections (phone)" data-book={tab === 'book' ? '1' : undefined} style={{ ['--tabs' as string]: phoneKeys.length + 1, ['--ti' as string]: phoneIndex < 0 ? phoneKeys.length : phoneIndex } as React.CSSProperties}>
-          <span className={s.tabInk} aria-hidden="true" />
+        <nav className={s.tabCap} aria-label="Avenue sections (phone)">
           {phoneKeys.map(k => { const t = PRIMARY.filter(x => x.key === k)[0]; return (
-            <button key={t.key} type="button" className={`${s.tab} ${phoneHere === t.key ? s.tabOn : ''} ${t.key === 'book' ? s.tabBook : ''}`} aria-current={phoneHere === t.key ? 'page' : undefined} onClick={() => setTab(t.key)}>
-              <Icon d={TAB_ICON[t.key] || t.icon} /><span>{TAB_LABEL[t.key] || t.label}</span>{t.key === 'bookings' && alerts.length > 0 && <i className={s.navDot} aria-hidden="true" />}
+            <button key={t.key} type="button" className={`${s.capTab} ${phoneHere === t.key && !more ? s.capOn : ''}`} aria-current={phoneHere === t.key ? 'page' : undefined} onClick={() => setTab(t.key)}>
+              <Icon d={TAB_ICON[t.key] || t.icon} /><span>{t.label}</span>{t.key === 'bookings' && alerts.length > 0 && <i className={s.navDot} aria-hidden="true" />}
             </button>
           ); })}
-          <button type="button" className={`${s.tab} ${phoneIndex < 0 || more ? s.tabOn : ''}`} aria-haspopup="dialog" aria-expanded={more} onClick={() => { setMore(!more); setMenu(false); setBell(false); }}>
+          <button type="button" className={`${s.capTab} ${phoneIndex < 0 || more ? s.capOn : ''}`} aria-haspopup="dialog" aria-expanded={more} onClick={() => { setMore(!more); setMenu(false); setBell(false); }}>
             <Icon d={TAB_ICON.more} /><span>More</span>{unreadList.length > 0 && <i className={s.navDot} aria-hidden="true" />}
           </button>
         </nav>

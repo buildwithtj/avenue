@@ -117,7 +117,7 @@ export default function Board(props: IBoardProps): React.ReactElement {
     <div className={s.boardWrap}>
       {interactive && (
         <p className={s.boardHint} role="status" aria-live="polite">
-          {pending ? `Start ${timeOf(pending.min)}. Tap where you finish.` : 'Drag across a free row, or tap a start and then an end.'}
+          {pending ? `Start ${timeOf(pending.min)}. Tap where you finish.` : 'Drag across an available row, or tap a start and then an end.'}
           {pending && <button type="button" className={s.linkBtn} onClick={() => setPending(undefined)}>Cancel</button>}
         </p>
       )}
@@ -160,7 +160,7 @@ export default function Board(props: IBoardProps): React.ReactElement {
         </div>
       </div>
       <ul className={s.legend} aria-label="Legend">
-        <li><i className={s.keyFree} />Free</li><li><i className={s.keyBusy} />Reserved by another member</li>{interactive && <li><i className={s.keyBlock} />Your block</li>}
+        <li><i className={s.keyFree} />Available</li><li><i className={s.keyBusy} />Reserved by another member</li>{interactive && <li><i className={s.keyBlock} />Your block</li>}
       </ul>
     </div>
   );

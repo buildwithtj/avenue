@@ -11,6 +11,7 @@ export function verifySignature(rawBody, header, secret, nowSec, toleranceSec = 
   const t = parts.find(p => p[0] === 't')?.[1];
   const sigs = parts.filter(p => p[0] === 'v1').map(p => p[1]);
   if (!t || !/^\d+$/.test(t) || sigs.length === 0) throw new Error('signature: malformed header');
+  if (!Number.isFinite(nowSec)) throw new Error('signature: missing clock');   // NaN would pass the window check (audit 8 Dec 2026)
   if (Math.abs(nowSec - Number(t)) > toleranceSec) throw new Error('signature: timestamp outside tolerance');
   const expected = createHmac('sha256', secret).update(`${t}.${rawBody}`).digest();
   const ok = sigs.some(s => {

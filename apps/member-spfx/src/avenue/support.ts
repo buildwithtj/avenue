@@ -1,6 +1,11 @@
 // Messages with Flavors: validation, the intake item, and thread grouping. Pure. No promise about reply times (Q-13).
 import { SUPPORT_CATEGORIES, type IMySupportMessage } from './contracts';
 
+/** Old items stored 'Booking' (before 7 Dec 2026); they still read as Reservation. */
+export const supportTopic = (c: string): string => (c === 'Booking' ? 'Reservation' : c);
+/** What is stored and sent: 'Reservation' (live AvenueSupportCategories row Id 6, accepted by F6, 7 Dec 2026). */
+export const supportStored = (c: string): string => (c === 'Booking' ? 'Reservation' : c);
+
 /** `category` is free text: the choices come from AvenueSupportCategories (staff-managed), falling back to SUPPORT_CATEGORIES. */
 export interface ISupportInput { facilityId: string; category: string; subject: string; body: string }
 
@@ -42,6 +47,9 @@ export function groupThreads(messages: IMySupportMessage[]): IThread[] {
     return { threadId: id, subject: ms[0].subject, category: ms[0].category, messages: ms, last, replyReceived: !!(last.reply && last.reply.trim()) };
   }).sort((a, b) => b.last.id - a.last.id);
 }
+
+/** Older items were built with the flow separator " · " (e.g. plan-change lines); members read commas (no mid-dot in member text). */
+export const memberText = (text: string): string => text.split(' · ').join(', ');
 
 export const anyReplyWaiting = (messages: IMySupportMessage[]): boolean => groupThreads(messages).some(t => t.replyReceived);
 

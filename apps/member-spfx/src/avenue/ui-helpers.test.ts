@@ -42,8 +42,12 @@ describe('ui-helpers', () => {
   });
   it('summarises what a booking holds', () => {
     const res = [U('s1', 'Stove #1', 'Stove'), U('p1', 'Prep 1', 'Prep table'), U('p2', 'Prep 2', 'Prep table')];
-    expect(equipmentChips('Kitchen', ['s1', 'p1', 'p2'], res)).toEqual(['Whole kitchen']);
-    expect(equipmentChips('Kitchen', ['s1', 'p1', 'p2', 'x'], res.concat(U('o', 'Oven', 'Oven')))).toEqual(['Stove #1', 'X', '2 prep tables']);
+    expect(equipmentChips('Kitchen', ['s1', 'p1', 'p2'], res)).toEqual(['Stove #1', '2 Prep Tables']);
+    // Client: never wording about reserving the whole kitchen, even when every stove is held.
+    const all = [U('s1', 'Stove #1', 'Stove'), U('s2', 'Stove #2', 'Stove')];
+    expect(equipmentChips('Kitchen', ['s1', 's2'], all).join(' ')).not.toMatch(/whole kitchen/i);
+    expect(equipmentChips('Kitchen', ['s1', 's2'], all)).toEqual(['Stove #1', 'Stove #2']);
+    expect(equipmentChips('Kitchen', ['s1', 'p1', 'p2', 'x'], res.concat(U('o', 'Oven', 'Oven')))).toEqual(['Stove #1', 'X', '2 Prep Tables']);
     expect(equipmentChips('Dining', [], res)).toEqual(['Dining room']);
     expect(equipmentChips('Whole facility', [], res)).toEqual(['Private event']);
   });
@@ -74,8 +78,8 @@ describe('notice list grouping and times (facility time zone)', () => {
   it('groups pinned first, then today / this week / earlier by local day', () => {
     expect(noticeGroup({ pinned: true, publishedUtc: '2025-01-01T00:00:00Z' }, now, tz)).toBe('Pinned');
     expect(noticeGroup({ pinned: false, publishedUtc: '2026-11-23T06:00:00Z' }, now, tz)).toBe('Today');      // 01:00 local, same day
-    expect(noticeGroup({ pinned: false, publishedUtc: '2026-11-23T03:00:00Z' }, now, tz)).toBe('This week');  // 22:00 local, yesterday
-    expect(noticeGroup({ pinned: false, publishedUtc: '2026-11-17T15:00:00Z' }, now, tz)).toBe('This week');
+    expect(noticeGroup({ pinned: false, publishedUtc: '2026-11-23T03:00:00Z' }, now, tz)).toBe('This Week');  // 22:00 local, yesterday
+    expect(noticeGroup({ pinned: false, publishedUtc: '2026-11-17T15:00:00Z' }, now, tz)).toBe('This Week');
     expect(noticeGroup({ pinned: false, publishedUtc: '2026-11-16T15:00:00Z' }, now, tz)).toBe('Earlier');
   });
   it('writes short relative times', () => {

@@ -8,7 +8,7 @@
       PaddingRight: =0
       PaddingBottom: =0
       PaddingLeft: =0
-      Fill: =RGBA(244,245,247,1)
+      Fill: =RGBA(245,246,248,1)
       LayoutAlignItems: =LayoutAlignItems.Stretch
       LayoutJustifyContent: =LayoutJustifyContent.Start
       DropShadow: =DropShadow.None
@@ -102,7 +102,7 @@
             - zfcTitle:
                 Control: Label
                 Properties:
-                  Text: ="Food compliance checklist"
+                  Text: ="Food Compliance Checklist"
                   Size: =13
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(255,255,255,1)
@@ -303,7 +303,7 @@
                 Control: Label
                 Properties:
                   Text: =""
-                  Size: =11
+                  Size: =10.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(31,31,31,1)
                   FontWeight: =FontWeight.Normal
@@ -313,7 +313,7 @@
                   PaddingRight: =0
                   VerticalAlign: =VerticalAlign.Middle
                   Wrap: =false
-                  Height: =21
+                  Height: =20
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -446,7 +446,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =RGBA(15,76,92,1)
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -469,7 +469,7 @@
                 Control: Label
                 Properties:
                   Text: =""
-                  Size: =11
+                  Size: =10.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(31,31,31,1)
                   FontWeight: =FontWeight.Normal
@@ -479,7 +479,7 @@
                   PaddingRight: =0
                   VerticalAlign: =VerticalAlign.Middle
                   Wrap: =false
-                  Height: =21
+                  Height: =20
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -530,7 +530,7 @@
             PaddingRight: =If(App.Width < 600, 16, 24)
             PaddingBottom: =If(App.Width < 600, 16, 24)
             PaddingLeft: =If(App.Width < 600, 16, 24)
-            Fill: =RGBA(244,245,247,1)
+            Fill: =RGBA(245,246,248,1)
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutJustifyContent: =LayoutJustifyContent.Start
             DropShadow: =DropShadow.None
@@ -541,59 +541,232 @@
             LayoutMinHeight: =0
             AlignInContainer: =AlignInContainer.SetByContainer
           Children:
-            - zfcR226:
+            - zfcPh:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
-                  LayoutDirection: =If((App.Width >= 600 && App.Width < 900) || (App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutDirection: =If(!(App.Width < 600), LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutGap: =16
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =If(!(App.Width < 600), LayoutAlignItems.End, LayoutAlignItems.Stretch)
+                  LayoutJustifyContent: =LayoutJustifyContent.Start
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =If(!(App.Width < 600), 0 + 0 + Max(If(zfcPhT.Visible, zfcPhT.Height, 0), If(zfcPhA.Visible, zfcPhA.Height, 0)), 0 + 0 + Max(0, If(zfcPhT.Visible, zfcPhT.Height + 16, 0) + If(zfcPhA.Visible, zfcPhA.Height + 16, 0) - 16))
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - zfcPhT:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4
+                        PaddingTop: =0
+                        PaddingRight: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutJustifyContent: =LayoutJustifyContent.Start
+                        DropShadow: =DropShadow.None
+                        FillPortions: =If(!(App.Width < 600), 1, 0)
+                        Height: =0 + 0 + Max(0, If(zfcPhC.Visible, zfcPhC.Height + 4, 0) + If(zfcPhH.Visible, zfcPhH.Height + 4, 0) + If(zfcPhS.Visible, zfcPhS.Height + 4, 0) - 4)
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                      Children:
+                        - zfcPhC:
+                            Control: GroupContainer@1.3.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =4
+                              PaddingTop: =0
+                              PaddingRight: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              Fill: =RGBA(0,0,0,0)
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutJustifyContent: =LayoutJustifyContent.Start
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =0 + 0 + Max(If(zfcPhG.Visible, zfcPhG.Height, 0), If(zfcPhN.Visible, zfcPhN.Height, 0))
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                            Children:
+                              - zfcPhG:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="More /"
+                                    Size: =9.75
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(91,99,112,1)
+                                    FontWeight: =FontWeight.Normal
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    Height: =19
+                                    FillPortions: =0
+                                    Width: =49
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                                    Visible: ="More" <> "Food Compliance"
+                              - zfcPhN:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="Food Compliance"
+                                    Size: =9.75
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(31,31,31,1)
+                                    FontWeight: =FontWeight.Semibold
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    Height: =19
+                                    FillPortions: =0
+                                    Width: =125
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                        - zfcPhH:
+                            Control: Label
+                            Properties:
+                              Text: ="Food Compliance"
+                              Size: =18
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(15,76,92,1)
+                              FontWeight: =FontWeight.Semibold
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                        - zfcPhS:
+                            Control: Label
+                            Properties:
+                              Text: ="The food compliance checklist for a member's shift. Start the run, answer each item, save and sign off."
+                              Size: =10.5
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(91,99,112,1)
+                              FontWeight: =FontWeight.Normal
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                  - zfcPhA:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        PaddingTop: =0
+                        PaddingRight: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutJustifyContent: =LayoutJustifyContent.End
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Width: =141
+                        Height: =0 + 0 + Max(If(fcBack.Visible, fcBack.Height, 0))
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                      Children:
+                        - fcBack:
+                            Control: Classic/Button
+                            Properties:
+                              Text: ="Back to More"
+                              OnSelect: =Navigate(Screen12)
+                              Size: =10.5
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              DisabledFill: =RGBA(229,231,235,1)
+                              DisabledColor: =RGBA(91,99,112,1)
+                              DisabledBorderColor: =RGBA(229,231,235,1)
+                              HoverColor: =RGBA(15,76,92,1)
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Fill: =RGBA(255,255,255,1)
+                              Color: =RGBA(15,76,92,1)
+                              HoverFill: =RGBA(245,246,248,1)
+                              PressedFill: =RGBA(229,231,235,1)
+                              BorderColor: =RGBA(213,220,224,1)
+                              BorderThickness: =1
+                              FillPortions: =0
+                              Width: =141
+                              Height: =If(App.Width < 600, 44, 36)
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+            - zfcPhL:
+                Control: Label
+                Properties:
+                  Text: =""
+                  Fill: =RGBA(230,235,238,1)
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  FillPortions: =0
+                  Height: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+            - zfcR222:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =If(true, LayoutDirection.Horizontal, LayoutDirection.Vertical)
                   LayoutGap: =12
                   PaddingTop: =0
                   PaddingRight: =0
                   PaddingBottom: =0
                   PaddingLeft: =0
                   Fill: =RGBA(0,0,0,0)
-                  LayoutAlignItems: =If((App.Width >= 600 && App.Width < 900) || (App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
+                  LayoutAlignItems: =If(true, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =If((App.Width >= 600 && App.Width < 900) || (App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, 0 + 0 + Max(If(fcBack.Visible, fcBack.Height, 0), If(fcHead.Visible, fcHead.Height, 0), If(fcRefresh.Visible, fcRefresh.Height, 0)), 0 + 0 + Max(0, If(fcBack.Visible, fcBack.Height + 12, 0) + If(fcHead.Visible, fcHead.Height + 12, 0) + If(fcRefresh.Visible, fcRefresh.Height + 12, 0) - 12))
+                  Height: =If(true, 0 + 0 + Max(If(fcHead.Visible, fcHead.Height, 0), If(fcRefresh.Visible, fcRefresh.Height, 0)), 0 + 0 + Max(0, If(fcHead.Visible, fcHead.Height + 12, 0) + If(fcRefresh.Visible, fcRefresh.Height + 12, 0) - 12))
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
                 Children:
-                  - fcBack:
-                      Control: Classic/Button
-                      Properties:
-                        Text: ="Back to More"
-                        OnSelect: =Navigate(Screen12)
-                        Size: =10.5
-                        Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Semibold
-                        DisabledFill: =RGBA(229,231,235,1)
-                        DisabledColor: =RGBA(91,99,112,1)
-                        DisabledBorderColor: =RGBA(229,231,235,1)
-                        HoverColor: =RGBA(31,31,31,1)
-                        RadiusTopLeft: =22
-                        RadiusTopRight: =22
-                        RadiusBottomLeft: =22
-                        RadiusBottomRight: =22
-                        PaddingLeft: =0
-                        PaddingRight: =0
-                        Fill: =RGBA(201,162,77,1)
-                        Color: =RGBA(31,31,31,1)
-                        HoverFill: =RGBA(179,141,60,1)
-                        PressedFill: =RGBA(179,141,60,1)
-                        BorderThickness: =0
-                        FillPortions: =0
-                        Width: =Min(141, Parent.Width)
-                        Height: =If(App.Width < 600, 44, 40)
-                        LayoutMinWidth: =0
-                        LayoutMinHeight: =0
-                        AlignInContainer: =AlignInContainer.SetByContainer
                   - fcHead:
                       Control: Label
                       Properties:
-                        Text: ="Food compliance checklist"
+                        Text: ="Food Compliance Checklist"
                         Size: =21
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(15,76,92,1)
@@ -609,6 +782,7 @@
                         LayoutMinWidth: =160
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
+                        Visible: =false
                   - fcRefresh:
                       Control: Classic/Button
                       Properties:
@@ -621,21 +795,21 @@
                         DisabledColor: =RGBA(91,99,112,1)
                         DisabledBorderColor: =RGBA(229,231,235,1)
                         HoverColor: =RGBA(15,76,92,1)
-                        RadiusTopLeft: =22
-                        RadiusTopRight: =22
-                        RadiusBottomLeft: =22
-                        RadiusBottomRight: =22
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
                         PaddingLeft: =0
                         PaddingRight: =0
                         Fill: =RGBA(255,255,255,1)
                         Color: =RGBA(15,76,92,1)
-                        HoverFill: =RGBA(244,245,247,1)
+                        HoverFill: =RGBA(245,246,248,1)
                         PressedFill: =RGBA(229,231,235,1)
                         BorderColor: =RGBA(213,220,224,1)
                         BorderThickness: =1
                         FillPortions: =0
                         Width: =Min(99, Parent.Width)
-                        Height: =If(App.Width < 600, 44, 40)
+                        Height: =If(App.Width < 600, 44, 36)
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
@@ -658,7 +832,7 @@
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
-            - zfcR227:
+            - zfcR223:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
@@ -673,7 +847,7 @@
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =If((App.Width >= 600 && App.Width < 900) || (App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, 0 + 0 + Max(If(fcOp.Visible, fcOp.Height, 0), If(fcStart.Visible, fcStart.Height, 0)), 0 + 0 + Max(0, If(fcOp.Visible, fcOp.Height + 12, 0) + If(fcStart.Visible, fcStart.Height + 12, 0) - 12))
+                  Height: =If((App.Width >= 600 && App.Width < 900) || (App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, 0 + 0 + Max(If(fcOp.Visible, fcOp.Height, 0), If(fcOpHint.Visible, fcOpHint.Height, 0), If(fcStart.Visible, fcStart.Height, 0)), 0 + 0 + Max(0, If(fcOp.Visible, fcOp.Height + 12, 0) + If(fcOpHint.Visible, fcOpHint.Height + 12, 0) + If(fcStart.Visible, fcStart.Height + 12, 0) - 12))
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
@@ -682,7 +856,7 @@
                       Control: Classic/DropDown
                       Properties:
                         Font: =Font.'Segoe UI'
-                        Size: =11
+                        Size: =10.5
                         BorderColor: =RGBA(213,220,224,1)
                         BorderThickness: =1
                         HoverBorderColor: =RGBA(15,76,92,1)
@@ -692,30 +866,49 @@
                         Color: =RGBA(31,31,31,1)
                         Fill: =RGBA(255,255,255,1)
                         HoverColor: =RGBA(31,31,31,1)
-                        HoverFill: =RGBA(238,245,247,1)
+                        HoverFill: =RGBA(240,246,248,1)
                         PressedColor: =RGBA(31,31,31,1)
-                        PressedFill: =RGBA(238,245,247,1)
+                        PressedFill: =RGBA(240,246,248,1)
                         SelectionColor: =RGBA(15,76,92,1)
-                        SelectionFill: =RGBA(238,245,247,1)
-                        ChevronBackground: =RGBA(244,245,247,1)
+                        SelectionFill: =RGBA(240,246,248,1)
+                        ChevronBackground: =RGBA(245,246,248,1)
                         ChevronFill: =RGBA(15,76,92,1)
                         ChevronHoverBackground: =RGBA(229,231,235,1)
                         ChevronHoverFill: =RGBA(15,76,92,1)
-                        ChevronDisabledBackground: =RGBA(244,245,247,1)
+                        ChevronDisabledBackground: =RGBA(245,246,248,1)
                         ChevronDisabledFill: =RGBA(138,145,156,1)
                         PaddingLeft: =12
-                        PaddingRight: =If(App.Width < 600, 44, 40) + 8
+                        PaddingRight: =If(App.Width < 600, 44, 36) + 8
                         Items: =SortByColumns(Filter(AvenueMembers, FacilityId = "flavors-hyattsville", Status.Value = "Active"), "BusinessName", SortOrder.Ascending)
                         FillPortions: =1
-                        Height: =If(App.Width < 600, 44, 40)
+                        Height: =If(App.Width < 600, 44, 36)
                         LayoutMinWidth: =160
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
                         Width: =0
+                  - fcOpHint:
+                      Control: Label
+                      Properties:
+                        Text: ="Operator / business for this shift (pick the member)"
+                        Size: =9.5
+                        Font: =Font.'Segoe UI'
+                        Color: =RGBA(91,99,112,1)
+                        FontWeight: =FontWeight.Normal
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        VerticalAlign: =VerticalAlign.Middle
+                        Wrap: =true
+                        AutoHeight: =true
+                        FillPortions: =1
+                        LayoutMinWidth: =160
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
                   - fcStart:
                       Control: Classic/Button
                       Properties:
-                        Text: ="Start today's run"
+                        Text: ="Start Today's Run"
                         OnSelect: |-
                           =With({rid: "fc-" & Text(GUID())}, IfError(Set(varfcSel, Patch(AvenueStaffChecklistRuns, Defaults(AvenueStaffChecklistRuns), {Title: rid, FacilityId: "flavors-hyattsville", RunId: rid, ChecklistKey: {Value: "FoodCompliance"}, RunDay: With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "yyyy-mm-dd"))), StaffEmail: User().Email, Status: {Value: "Open"}, OperatorMemberId: Lower(fcOp.Selected.MemberId), OperatorName: fcOp.Selected.BusinessName})); Refresh(AvenueStaffChecklistRuns); Notify("Run started. Pick it in the list and answer by section.", NotificationType.Success), Notify("Could not start the run.", NotificationType.Error)))
                         Size: =10.5
@@ -725,10 +918,10 @@
                         DisabledColor: =RGBA(91,99,112,1)
                         DisabledBorderColor: =RGBA(229,231,235,1)
                         HoverColor: =RGBA(31,31,31,1)
-                        RadiusTopLeft: =22
-                        RadiusTopRight: =22
-                        RadiusBottomLeft: =22
-                        RadiusBottomRight: =22
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
                         PaddingLeft: =0
                         PaddingRight: =0
                         Fill: =RGBA(201,162,77,1)
@@ -738,32 +931,13 @@
                         BorderThickness: =0
                         FillPortions: =0
                         Width: =Min(183, Parent.Width)
-                        Height: =If(App.Width < 600, 44, 40)
+                        Height: =If(App.Width < 600, 44, 36)
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
                         DisplayMode: |-
                           =If(!IsBlank(fcOp.Selected) && !!IsBlank(LookUp(AvenueStaffChecklistRuns, FacilityId = "flavors-hyattsville" && ChecklistKey.Value = "FoodCompliance" && RunDay = With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "yyyy-mm-dd"))) && OperatorMemberId = fcOp.Selected.MemberId && Status.Value = "Open")) && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
-            - fcOpHint:
-                Control: Label
-                Properties:
-                  Text: ="Operator / business for this shift (pick the member)"
-                  Size: =9.5
-                  Font: =Font.'Segoe UI'
-                  Color: =RGBA(91,99,112,1)
-                  FontWeight: =FontWeight.Normal
-                  PaddingTop: =0
-                  PaddingBottom: =0
-                  PaddingLeft: =0
-                  PaddingRight: =0
-                  VerticalAlign: =VerticalAlign.Middle
-                  Wrap: =true
-                  AutoHeight: =true
-                  FillPortions: =0
-                  LayoutMinWidth: =0
-                  LayoutMinHeight: =0
-                  AlignInContainer: =AlignInContainer.SetByContainer
-            - zfcR228:
+            - zfcR224:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
@@ -786,7 +960,7 @@
                   - fcHistHead:
                       Control: Label
                       Properties:
-                        Text: ="Runs (newest first)"
+                        Text: ="Runs (Newest First)"
                         Size: =15
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(31,31,31,1)
@@ -806,7 +980,7 @@
                       Control: Label
                       Properties:
                         Text: =If(IsBlank(fcRuns.Selected), "Select a run", fcRuns.Selected.RunDay & " · " & fcRuns.Selected.StaffEmail & " · " & fcRuns.Selected.Status.Value & If(IsBlank(fcRuns.Selected.OperatorName), "", " · " & fcRuns.Selected.OperatorName))
-                        Size: =12
+                        Size: =11.5
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(31,31,31,1)
                         FontWeight: =FontWeight.Semibold
@@ -826,13 +1000,13 @@
                 Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
                 Properties:
                   Items: =SortByColumns(Filter(AvenueStaffChecklistRuns, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "FoodCompliance"), "RunDay", SortOrder.Descending, "Created", SortOrder.Descending)
-                  TemplateSize: =If(App.Width < 600, 132, 90)
+                  TemplateSize: =If(App.Width < 600, 130, 90)
                   Fill: =RGBA(0,0,0,0)
                   BorderThickness: =0
                   TemplatePadding: =0
                   ShowScrollbar: =false
-                  TemplateFill: =If(ThisItem.IsSelected, RGBA(238,245,247,1), RGBA(0,0,0,0))
-                  Height: =CountRows(Self.AllItems) * (If(App.Width < 600, 132, 90))
+                  TemplateFill: =If(ThisItem.IsSelected, RGBA(240,246,248,1), RGBA(0,0,0,0))
+                  Height: =CountRows(Self.AllItems) * (If(App.Width < 600, 130, 90))
                   FillPortions: =0
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -845,8 +1019,8 @@
                         X: =8
                         Y: =4
                         Width: =If(App.Width < 600, Parent.TemplateWidth - 20, Parent.TemplateWidth - 160)
-                        Height: =21
-                        Size: =11
+                        Height: =20
+                        Size: =10.5
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(31,31,31,1)
                         Wrap: =true
@@ -888,7 +1062,7 @@
                         DisabledColor: =Switch(ThisItem.Status.Value, "Open", RGBA(107,79,16,1), "Signed off", RGBA(15,76,92,1), RGBA(91,99,112,1))
                         Color: =Switch(ThisItem.Status.Value, "Open", RGBA(107,79,16,1), "Signed off", RGBA(15,76,92,1), RGBA(91,99,112,1))
                         BorderThickness: =0
-                        Size: =9
+                        Size: =9.5
                         FontWeight: =FontWeight.Semibold
                         RadiusTopLeft: =12
                         RadiusTopRight: =12
@@ -897,7 +1071,7 @@
                         Font: =Font.'Segoe UI'
                         PaddingLeft: =0
                         PaddingRight: =0
-                        Width: =68
+                        Width: =70
                         Height: =24
                         X: =If(App.Width < 600, 12, Parent.TemplateWidth - 144)
                         Y: =If(App.Width < 600, Max(fcRunT.Y + fcRunT.Height, fcRunM.Y + fcRunM.Height) + 8, 4)
@@ -930,7 +1104,27 @@
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
                   Visible: =CountRows(fcRuns.AllItems) = 0
-            - zfcR229:
+            - fcNoRuns:
+                Control: Label
+                Properties:
+                  Text: ="No runs yet. Start one above."
+                  Size: =9.5
+                  Font: =Font.'Segoe UI'
+                  Color: =RGBA(91,99,112,1)
+                  FontWeight: =FontWeight.Normal
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  VerticalAlign: =VerticalAlign.Middle
+                  Wrap: =true
+                  AutoHeight: =true
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                  Visible: =CountRows(Filter(AvenueStaffChecklistRuns, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "FoodCompliance")) = 0
+            - zfcR225:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
@@ -945,36 +1139,16 @@
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =If((App.Width >= 600 && App.Width < 900) || (App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, 0 + 0 + Max(If(fcNoRuns.Visible, fcNoRuns.Height, 0), If(fcSec.Visible, fcSec.Height, 0), If(fcSecProg.Visible, fcSecProg.Height, 0)), 0 + 0 + Max(0, If(fcNoRuns.Visible, fcNoRuns.Height + 12, 0) + If(fcSec.Visible, fcSec.Height + 12, 0) + If(fcSecProg.Visible, fcSecProg.Height + 12, 0) - 12))
+                  Height: =If((App.Width >= 600 && App.Width < 900) || (App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, 0 + 0 + Max(If(fcSec.Visible, fcSec.Height, 0), If(fcSecProg.Visible, fcSecProg.Height, 0)), 0 + 0 + Max(0, If(fcSec.Visible, fcSec.Height + 12, 0) + If(fcSecProg.Visible, fcSecProg.Height + 12, 0) - 12))
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
                 Children:
-                  - fcNoRuns:
-                      Control: Label
-                      Properties:
-                        Text: ="No runs yet. Start one above."
-                        Size: =9.5
-                        Font: =Font.'Segoe UI'
-                        Color: =RGBA(91,99,112,1)
-                        FontWeight: =FontWeight.Normal
-                        PaddingTop: =0
-                        PaddingBottom: =0
-                        PaddingLeft: =0
-                        PaddingRight: =0
-                        VerticalAlign: =VerticalAlign.Middle
-                        Wrap: =true
-                        AutoHeight: =true
-                        FillPortions: =1
-                        LayoutMinWidth: =160
-                        LayoutMinHeight: =0
-                        AlignInContainer: =AlignInContainer.SetByContainer
-                        Visible: =CountRows(Filter(AvenueStaffChecklistRuns, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "FoodCompliance")) = 0
                   - fcSec:
                       Control: Classic/DropDown
                       Properties:
                         Font: =Font.'Segoe UI'
-                        Size: =11
+                        Size: =10.5
                         BorderColor: =RGBA(213,220,224,1)
                         BorderThickness: =1
                         HoverBorderColor: =RGBA(15,76,92,1)
@@ -984,22 +1158,22 @@
                         Color: =RGBA(31,31,31,1)
                         Fill: =RGBA(255,255,255,1)
                         HoverColor: =RGBA(31,31,31,1)
-                        HoverFill: =RGBA(238,245,247,1)
+                        HoverFill: =RGBA(240,246,248,1)
                         PressedColor: =RGBA(31,31,31,1)
-                        PressedFill: =RGBA(238,245,247,1)
+                        PressedFill: =RGBA(240,246,248,1)
                         SelectionColor: =RGBA(15,76,92,1)
-                        SelectionFill: =RGBA(238,245,247,1)
-                        ChevronBackground: =RGBA(244,245,247,1)
+                        SelectionFill: =RGBA(240,246,248,1)
+                        ChevronBackground: =RGBA(245,246,248,1)
                         ChevronFill: =RGBA(15,76,92,1)
                         ChevronHoverBackground: =RGBA(229,231,235,1)
                         ChevronHoverFill: =RGBA(15,76,92,1)
-                        ChevronDisabledBackground: =RGBA(244,245,247,1)
+                        ChevronDisabledBackground: =RGBA(245,246,248,1)
                         ChevronDisabledFill: =RGBA(138,145,156,1)
                         PaddingLeft: =12
-                        PaddingRight: =If(App.Width < 600, 44, 40) + 8
+                        PaddingRight: =If(App.Width < 600, 44, 36) + 8
                         Items: =Distinct(SortByColumns(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "FoodCompliance", Active = true), "SortOrder", SortOrder.Ascending), Section)
                         FillPortions: =1
-                        Height: =If(App.Width < 600, 44, 40)
+                        Height: =If(App.Width < 600, 44, 36)
                         LayoutMinWidth: =160
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
@@ -1029,13 +1203,13 @@
                 Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
                 Properties:
                   Items: =If(IsBlank(fcRuns.Selected), Blank(), SortByColumns(Filter(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "FoodCompliance", Active = true), Section = fcSec.Selected.Value), "SortOrder", SortOrder.Ascending))
-                  TemplateSize: =If(App.Width < 600, 106, 114)
+                  TemplateSize: =If(App.Width < 600, 104, 114)
                   Fill: =RGBA(0,0,0,0)
                   BorderThickness: =0
                   TemplatePadding: =0
                   ShowScrollbar: =false
-                  TemplateFill: =If(ThisItem.IsSelected, RGBA(238,245,247,1), RGBA(0,0,0,0))
-                  Height: =CountRows(Self.AllItems) * (If(App.Width < 600, 106, 114))
+                  TemplateFill: =If(ThisItem.IsSelected, RGBA(240,246,248,1), RGBA(0,0,0,0))
+                  Height: =CountRows(Self.AllItems) * (If(App.Width < 600, 104, 114))
                   FillPortions: =0
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -1054,10 +1228,10 @@
                         DisabledColor: =RGBA(91,99,112,1)
                         DisabledBorderColor: =RGBA(229,231,235,1)
                         HoverColor: =RGBA(31,31,31,1)
-                        RadiusTopLeft: =22
-                        RadiusTopRight: =22
-                        RadiusBottomLeft: =22
-                        RadiusBottomRight: =22
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
                         PaddingLeft: =0
                         PaddingRight: =0
                         Fill: =If(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "") = Self.Text, RGBA(220,232,235,1), RGBA(255,255,255,1))
@@ -1066,7 +1240,7 @@
                         PressedFill: =If(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "") = Self.Text, RGBA(220,232,235,1), RGBA(255,255,255,1))
                         BorderColor: =RGBA(213,220,224,1)
                         BorderThickness: =1
-                        Width: =108
+                        Width: =78
                         Height: =36
                         Visible: =!IsBlank(Self.Text)
                         DisplayMode: =If((!IsBlank(fcRuns.Selected) && fcRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
@@ -1085,10 +1259,10 @@
                         DisabledColor: =RGBA(91,99,112,1)
                         DisabledBorderColor: =RGBA(229,231,235,1)
                         HoverColor: =RGBA(31,31,31,1)
-                        RadiusTopLeft: =22
-                        RadiusTopRight: =22
-                        RadiusBottomLeft: =22
-                        RadiusBottomRight: =22
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
                         PaddingLeft: =0
                         PaddingRight: =0
                         Fill: =If(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "") = Self.Text, RGBA(243,227,227,1), RGBA(255,255,255,1))
@@ -1097,7 +1271,7 @@
                         PressedFill: =If(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "") = Self.Text, RGBA(243,227,227,1), RGBA(255,255,255,1))
                         BorderColor: =RGBA(213,220,224,1)
                         BorderThickness: =1
-                        Width: =108
+                        Width: =78
                         Height: =36
                         Visible: =!IsBlank(Self.Text)
                         DisplayMode: =If((!IsBlank(fcRuns.Selected) && fcRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
@@ -1116,10 +1290,10 @@
                         DisabledColor: =RGBA(91,99,112,1)
                         DisabledBorderColor: =RGBA(229,231,235,1)
                         HoverColor: =RGBA(31,31,31,1)
-                        RadiusTopLeft: =22
-                        RadiusTopRight: =22
-                        RadiusBottomLeft: =22
-                        RadiusBottomRight: =22
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
                         PaddingLeft: =0
                         PaddingRight: =0
                         Fill: =If(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "") = Self.Text, RGBA(244,235,211,1), RGBA(255,255,255,1))
@@ -1147,10 +1321,10 @@
                         DisabledColor: =RGBA(91,99,112,1)
                         DisabledBorderColor: =RGBA(229,231,235,1)
                         HoverColor: =RGBA(31,31,31,1)
-                        RadiusTopLeft: =22
-                        RadiusTopRight: =22
-                        RadiusBottomLeft: =22
-                        RadiusBottomRight: =22
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
                         PaddingLeft: =0
                         PaddingRight: =0
                         Fill: =If(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "") = Self.Text, RGBA(229,231,235,1), RGBA(255,255,255,1))
@@ -1172,8 +1346,8 @@
                         X: =8
                         Y: =4
                         Width: =If(App.Width < 600, Parent.TemplateWidth - 20, Parent.TemplateWidth - 20)
-                        Height: =21
-                        Size: =11
+                        Height: =20
+                        Size: =10.5
                         Font: =Font.'Segoe UI'
                         Color: =If(ThisItem.Critical, RGBA(155,44,44,1), RGBA(31,31,31,1))
                         Wrap: =true
@@ -1193,9 +1367,9 @@
                         PressedFill: =RGBA(255,255,255,1)
                         Default: =Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Value, "")
                         Mode: =TextMode.SingleLine
-                        Size: =11
+                        Size: =10.5
                         Font: =Font.'Segoe UI'
-                        BorderColor: =RGBA(213,220,224,1)
+                        BorderColor: =RGBA(213,220,225,1)
                         BorderThickness: =1
                         Color: =RGBA(31,31,31,1)
                         Fill: =RGBA(255,255,255,1)
@@ -1225,10 +1399,10 @@
                         DisabledColor: =RGBA(91,99,112,1)
                         DisabledBorderColor: =RGBA(229,231,235,1)
                         HoverColor: =RGBA(31,31,31,1)
-                        RadiusTopLeft: =22
-                        RadiusTopRight: =22
-                        RadiusBottomLeft: =22
-                        RadiusBottomRight: =22
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
                         PaddingLeft: =0
                         PaddingRight: =0
                         Fill: =RGBA(201,162,77,1)
@@ -1239,7 +1413,7 @@
                         Width: =74
                         Height: =36
                         DisplayMode: =If((!IsBlank(fcRuns.Selected) && fcRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)) && (!IsBlank(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "")) || ThisItem.Response.Value = "Text"), DisplayMode.Edit, DisplayMode.Disabled)
-                        X: =If(App.Width < 600, 180, Parent.TemplateWidth - 62)
+                        X: =If(App.Width < 600, 180, Parent.TemplateWidth - 78)
                         Y: =If(App.Width < 600, Max(fcIQ.Y + fcIQ.Height) + 8, 52)
                   - fcItemsSep:
                       Control: Label
@@ -1270,7 +1444,7 @@
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
                   Visible: =CountRows(fcItems.AllItems) = 0
-            - zfcH230:
+            - zfcH226:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
@@ -1293,10 +1467,10 @@
                   - fcProg:
                       Control: Label
                       Properties:
-                        Text: =If(IsBlank(fcRuns.Selected), "", Text(CountRows(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId))) & " of " & Text(CountRows(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "FoodCompliance", Active = true))) & " answered · " & Text(CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC"))) & " finding(s), " & Text(CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Critical = true, Answer = "NC" || Answer = "No" || Answer = "Fail"))) & " critical")
-                        Size: =12
+                        Text: =If(IsBlank(fcRuns.Selected), "", Text(CountRows(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId))) & " of " & Text(CountRows(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "FoodCompliance", Active = true))) & " answered · " & Text(CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC"))) & " finding(s), " & Text(Coalesce(Sum(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC"), If(Critical, 1, 0)), 0)) & " critical")
+                        Size: =11.5
                         Font: =Font.'Segoe UI'
-                        Color: =If(IsBlank(fcRuns.Selected), RGBA(31,31,31,1), If(CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Critical = true, Answer = "NC" || Answer = "No" || Answer = "Fail")) > 0, RGBA(155,44,44,1), RGBA(31,31,31,1)))
+                        Color: =If(IsBlank(fcRuns.Selected), RGBA(31,31,31,1), If(Coalesce(Sum(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC"), If(Critical, 1, 0)), 0) > 0, RGBA(155,44,44,1), RGBA(31,31,31,1)))
                         FontWeight: =FontWeight.Semibold
                         PaddingTop: =0
                         PaddingBottom: =0
@@ -1317,9 +1491,9 @@
                   PressedFill: =RGBA(255,255,255,1)
                   Default: =Coalesce(fcRuns.Selected.Notes, "")
                   Mode: =TextMode.MultiLine
-                  Size: =11
+                  Size: =10.5
                   Font: =Font.'Segoe UI'
-                  BorderColor: =RGBA(213,220,224,1)
+                  BorderColor: =RGBA(213,220,225,1)
                   BorderThickness: =1
                   Color: =RGBA(31,31,31,1)
                   Fill: =RGBA(255,255,255,1)
@@ -1337,92 +1511,71 @@
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
                   DisplayMode: =If((!IsBlank(fcRuns.Selected) && fcRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
-            - zfcR231:
-                Control: GroupContainer@1.3.0
-                Variant: AutoLayout
+            - fcRes:
+                Control: Classic/DropDown
                 Properties:
-                  LayoutDirection: =If((App.Width >= 600 && App.Width < 900) || (App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, LayoutDirection.Horizontal, LayoutDirection.Vertical)
-                  LayoutGap: =12
-                  PaddingTop: =0
-                  PaddingRight: =0
-                  PaddingBottom: =0
-                  PaddingLeft: =0
-                  Fill: =RGBA(0,0,0,0)
-                  LayoutAlignItems: =If((App.Width >= 600 && App.Width < 900) || (App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
-                  LayoutJustifyContent: =LayoutJustifyContent.Start
-                  DropShadow: =DropShadow.None
+                  Font: =Font.'Segoe UI'
+                  Size: =10.5
+                  BorderColor: =RGBA(213,220,224,1)
+                  BorderThickness: =1
+                  HoverBorderColor: =RGBA(15,76,92,1)
+                  PressedBorderColor: =RGBA(15,76,92,1)
+                  FocusedBorderColor: =RGBA(15,76,92,1)
+                  FocusedBorderThickness: =2
+                  Color: =RGBA(31,31,31,1)
+                  Fill: =RGBA(255,255,255,1)
+                  HoverColor: =RGBA(31,31,31,1)
+                  HoverFill: =RGBA(240,246,248,1)
+                  PressedColor: =RGBA(31,31,31,1)
+                  PressedFill: =RGBA(240,246,248,1)
+                  SelectionColor: =RGBA(15,76,92,1)
+                  SelectionFill: =RGBA(240,246,248,1)
+                  ChevronBackground: =RGBA(245,246,248,1)
+                  ChevronFill: =RGBA(15,76,92,1)
+                  ChevronHoverBackground: =RGBA(229,231,235,1)
+                  ChevronHoverFill: =RGBA(15,76,92,1)
+                  ChevronDisabledBackground: =RGBA(245,246,248,1)
+                  ChevronDisabledFill: =RGBA(138,145,156,1)
+                  PaddingLeft: =12
+                  PaddingRight: =If(App.Width < 600, 44, 36) + 8
+                  Items: =["Cleared to operate", "Cleared with conditions", "Not cleared - do not operate"]
+                  DisplayMode: =If((!IsBlank(fcRuns.Selected) && fcRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
                   FillPortions: =0
-                  Height: =If((App.Width >= 600 && App.Width < 900) || (App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, 0 + 0 + Max(If(fcRes.Visible, fcRes.Height, 0), If(fcSign.Visible, fcSign.Height, 0)), 0 + 0 + Max(0, If(fcRes.Visible, fcRes.Height + 12, 0) + If(fcSign.Visible, fcSign.Height + 12, 0) - 12))
+                  Height: =If(App.Width < 600, 44, 36)
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
-                Children:
-                  - fcRes:
-                      Control: Classic/DropDown
-                      Properties:
-                        Font: =Font.'Segoe UI'
-                        Size: =11
-                        BorderColor: =RGBA(213,220,224,1)
-                        BorderThickness: =1
-                        HoverBorderColor: =RGBA(15,76,92,1)
-                        PressedBorderColor: =RGBA(15,76,92,1)
-                        FocusedBorderColor: =RGBA(15,76,92,1)
-                        FocusedBorderThickness: =2
-                        Color: =RGBA(31,31,31,1)
-                        Fill: =RGBA(255,255,255,1)
-                        HoverColor: =RGBA(31,31,31,1)
-                        HoverFill: =RGBA(238,245,247,1)
-                        PressedColor: =RGBA(31,31,31,1)
-                        PressedFill: =RGBA(238,245,247,1)
-                        SelectionColor: =RGBA(15,76,92,1)
-                        SelectionFill: =RGBA(238,245,247,1)
-                        ChevronBackground: =RGBA(244,245,247,1)
-                        ChevronFill: =RGBA(15,76,92,1)
-                        ChevronHoverBackground: =RGBA(229,231,235,1)
-                        ChevronHoverFill: =RGBA(15,76,92,1)
-                        ChevronDisabledBackground: =RGBA(244,245,247,1)
-                        ChevronDisabledFill: =RGBA(138,145,156,1)
-                        PaddingLeft: =12
-                        PaddingRight: =If(App.Width < 600, 44, 40) + 8
-                        Items: =["Cleared to operate", "Cleared with conditions", "Not cleared - do not operate"]
-                        DisplayMode: =If((!IsBlank(fcRuns.Selected) && fcRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
-                        FillPortions: =1
-                        Height: =If(App.Width < 600, 44, 40)
-                        LayoutMinWidth: =160
-                        LayoutMinHeight: =0
-                        AlignInContainer: =AlignInContainer.SetByContainer
-                        Width: =0
-                  - fcSign:
-                      Control: Classic/Button
-                      Properties:
-                        Text: ="Sign off with my account"
-                        OnSelect: |-
-                          =IfError(Patch(AvenueStaffChecklistRuns, LookUp(AvenueStaffChecklistRuns, RunId = fcRuns.Selected.RunId), {Status: {Value: "Signed off"}, Result: {Value: fcRes.Selected.Value}, Notes: Trim(fcNotes.Text), IssueCount: CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC")), CriticalCount: CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Critical = true, Answer = "NC" || Answer = "No" || Answer = "Fail")), SignedOffBy: User().Email, SignedOffAt: Now()}); Refresh(AvenueStaffChecklistRuns); Notify("Signed off as " & User().Email & ".", NotificationType.Success), Notify("Could not sign off.", NotificationType.Error))
-                        Size: =10.5
-                        Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Semibold
-                        DisabledFill: =RGBA(229,231,235,1)
-                        DisabledColor: =RGBA(91,99,112,1)
-                        DisabledBorderColor: =RGBA(229,231,235,1)
-                        HoverColor: =RGBA(31,31,31,1)
-                        RadiusTopLeft: =22
-                        RadiusTopRight: =22
-                        RadiusBottomLeft: =22
-                        RadiusBottomRight: =22
-                        PaddingLeft: =0
-                        PaddingRight: =0
-                        Fill: =RGBA(201,162,77,1)
-                        Color: =RGBA(31,31,31,1)
-                        HoverFill: =RGBA(179,141,60,1)
-                        PressedFill: =RGBA(179,141,60,1)
-                        BorderThickness: =0
-                        FillPortions: =0
-                        Width: =Min(242, Parent.Width)
-                        Height: =If(App.Width < 600, 44, 40)
-                        LayoutMinWidth: =0
-                        LayoutMinHeight: =0
-                        AlignInContainer: =AlignInContainer.SetByContainer
-                        DisplayMode: =If((!IsBlank(fcRuns.Selected) && fcRuns.Selected.Status.Value = "Open") && CountRows(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId)) = CountRows(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "FoodCompliance", Active = true)) && CountRows(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "FoodCompliance", Active = true)) > 0 && (CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC")) = 0 || !IsBlank(Trim(fcNotes.Text))) && (CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Critical = true, Answer = "NC" || Answer = "No" || Answer = "Fail")) = 0 || fcRes.Selected.Value <> "Cleared to operate") && (CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC")) = 0 || fcRes.Selected.Value <> "Cleared to operate" || !IsBlank(Trim(fcNotes.Text))) && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
+            - fcSign:
+                Control: Classic/Button
+                Properties:
+                  Text: ="Sign Off With My Account"
+                  OnSelect: |-
+                    =IfError(Patch(AvenueStaffChecklistRuns, LookUp(AvenueStaffChecklistRuns, RunId = fcRuns.Selected.RunId), {Status: {Value: "Signed off"}, Result: {Value: fcRes.Selected.Value}, Notes: Trim(fcNotes.Text), IssueCount: CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC")), CriticalCount: Coalesce(Sum(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC"), If(Critical, 1, 0)), 0), SignedOffBy: User().Email, SignedOffAt: Now()}); Refresh(AvenueStaffChecklistRuns); Notify("Signed off as " & User().Email & ".", NotificationType.Success), Notify("Could not sign off.", NotificationType.Error))
+                  Size: =10.5
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  DisabledFill: =RGBA(229,231,235,1)
+                  DisabledColor: =RGBA(91,99,112,1)
+                  DisabledBorderColor: =RGBA(229,231,235,1)
+                  HoverColor: =RGBA(31,31,31,1)
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  Fill: =RGBA(201,162,77,1)
+                  Color: =RGBA(31,31,31,1)
+                  HoverFill: =RGBA(179,141,60,1)
+                  PressedFill: =RGBA(179,141,60,1)
+                  BorderThickness: =0
+                  FillPortions: =0
+                  Width: =Min(242, Parent.Width)
+                  Height: =If(App.Width < 600, 44, 36)
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.Start
+                  DisplayMode: =If((!IsBlank(fcRuns.Selected) && fcRuns.Selected.Status.Value = "Open") && CountRows(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId)) = CountRows(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "FoodCompliance", Active = true)) && CountRows(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "FoodCompliance", Active = true)) > 0 && (CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC")) = 0 || !IsBlank(Trim(fcNotes.Text))) && (Coalesce(Sum(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC"), If(Critical, 1, 0)), 0) = 0 || fcRes.Selected.Value <> "Cleared to operate") && (CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = fcRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC")) = 0 || fcRes.Selected.Value <> "Cleared to operate" || !IsBlank(Trim(fcNotes.Text))) && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
             - fcResHint:
                 Control: Label
                 Properties:

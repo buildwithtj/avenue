@@ -2,23 +2,39 @@ import * as React from 'react';
 import s_nm from './Site.module.scss';
 import { MessageBar, MessageBarType } from '@fluentui/react';
 import styles from './AvenuePortal.module.scss';
-import type { BookingStatus, ICalendarEntry } from '../../../avenue/contracts';
+import type { BookingStatus, ICalendarEntry, IMyCheckIn, IMyRequest } from '../../../avenue/contracts';
 import { queryWindow } from '../../../avenue/calendar';
 import type { AvenueReadSource } from '../../../avenue/readSource';
 import { type IAlert, bookingAlerts, markAlertsSeen, markNoticesRead, readNoticeIds, unseenAlerts } from '../../../avenue/ui-helpers';
 import { actionItems } from '../../../avenue/home';
-import { localDay } from '../../../avenue/calendar';
+import { localDay, RANGE_DASH } from '../../../avenue/calendar';
 import rr from './Ref.module.scss';
-import { ModuleCard, EmptyArt, RefIcon } from './RefUi';
+import { ModuleCard } from './RefUi';
 
-/** "Wed 18 Nov, 9:00 AM - 1:00 PM" in the facility's time zone. */
+/** Window event sent after the member changes a reservation (cancel, withdraw, extend), so Home reads again (9 Dec 2026). */
+export const REQUESTS_CHANGED: string = 'avenue-requests-changed';
+
+/** "Wed, Nov 18, 9:00 AM – 1:00 PM" in the facility's time zone. */
 export function formatWhen(startUtc: string, endUtc: string, timeZone: string): string {
   const day: string = new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(startUtc));
   const time = (iso: string): string => new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
-  return `${day}, ${time(startUtc)} - ${time(endUtc)}`;
+  return `${day}, ${time(startUtc)}${RANGE_DASH}${time(endUtc)}`;
 }
 
-/** "18 Nov 2026" for a YYYY-MM-DD date (no time zone involved). */
+/**
+ * Date formats (developer, 8 Dec 2026), one per context:
+ * - formatDate "Dec 8, 2026": records and money (invoices, documents, collection and renewal dates, notices).
+ * - formatDay "Tue, Dec 8": days of reservations and events (rows, headers, summaries).
+ * - formatMonthDay "Dec 8": a line inside a month already named (this month's charges).
+ */
+export function formatDay(ymd: string): string {
+  return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(`${ymd}T12:00:00Z`));
+}
+export function formatMonthDay(ymd: string): string {
+  return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }).format(new Date(`${ymd}T12:00:00Z`));
+}
+
+/** "Nov 18, 2026" for a YYYY-MM-DD date (no time zone involved). */
 export function formatDate(ymd: string): string {
   return new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${ymd}T12:00:00Z`));
 }
@@ -64,13 +80,13 @@ export function LoadError(props: { error?: string; what: string; onRetry: () => 
   return props.error ? (
     <div className={rr['ref-alert']} role="alert">
       <strong>{`We could not load ${props.what}.`}</strong><span>Check your connection and try again. If it keeps happening, tell the Flavors team.</span>
-      <button type="button" className={rr['secondary-button']} onClick={props.onRetry}>Try again</button>
+      <button type="button" className={rr['secondary-button']} onClick={props.onRetry}>Try Again</button>
     </div>
   ) : <></>;
 }
 
 export function Empty(props: { children: React.ReactNode }): React.ReactElement {
-  return <div className={rr['ref-empty']} role="status"><EmptyArt /><p>{props.children}</p></div>;
+  return <div className={rr['ref-empty']} role="status"><p>{props.children}</p></div>;
 }
 
 /** Shows a plain message instead of a blank web part if any screen throws while rendering. */
@@ -112,9 +128,16 @@ export function useCalendarDay(source: AvenueReadSource, day: string, days: numb
     const { fromUtc, toUtc } = queryWindow(day, days);
     Promise.resolve().then(() => source.listCalendar(fromUtc, toUtc))
       .then(entries => { if (live) { setState({ rangeKey, entries, failed: false }); } })
-      .catch(() => { if (live) { setState({ rangeKey, entries: [], failed: true }); } });
+      .catch(() => { if (live) { setState(prev => (prev.rangeKey === rangeKey && !prev.failed ? prev : { rangeKey, entries: [], failed: true })); } });
     return () => { live = false; };
   }, [source, day, days, tick]);
+  // Sections stay mounted, so an approval made while the page is open shows within a minute (or on returning to the tab).
+  React.useEffect(() => {
+    const again = (): void => { if (!document.hidden) { setTick(t => t + 1); } };
+    const id: number = window.setInterval(again, 60000);
+    window.addEventListener('focus', again);
+    return () => { window.clearInterval(id); window.removeEventListener('focus', again); };
+  }, []);
   const ready: boolean = state.rangeKey === rangeKey;
   return { entries: ready ? state.entries : [], ready, failed: ready && state.failed, reload: () => setTick(t => t + 1) };
 }
@@ -166,12 +189,15 @@ export function useReadIds(source?: ReadStore): [number[], (ids: number[]) => vo
  * The member's alerts: booking decisions (confirmed, declined, cancelled, extra time) and items that need them (documents).
  * Reads their own requests and documents every minute and when the tab regains focus. Returns only alerts not yet seen.
  */
-export function useAlerts(source: AvenueReadSource | undefined, tz: string | undefined, enabled: boolean): { alerts: IAlert[]; markSeen: (keys: string[]) => void } {
+export function useAlerts(source: AvenueReadSource | undefined, tz: string | undefined, enabled: boolean): { alerts: IAlert[]; markSeen: (keys: string[]) => void; requests?: IMyRequest[]; checkIns?: IMyCheckIn[]; refresh: () => void } {
   const [alerts, setAlerts] = React.useState<IAlert[]>([]);
+  // P2-172: the same reads feed the reservation alerts (own items only); nothing extra is loaded except the member's own check-ins.
+  const [mine, setMine] = React.useState<{ requests?: IMyRequest[]; checkIns?: IMyCheckIn[] }>({});
   const refresh = React.useCallback(() => {
     if (!source || !tz || !enabled) { return; }
-    Promise.all([source.listMyRequests().catch(() => undefined), source.listMyDocuments().catch(() => undefined), source.listMyFlags().catch(() => undefined)]).then(([reqs, docs, flg]) => {
+    Promise.all([source.listMyRequests().catch(() => undefined), source.listMyDocuments().catch(() => undefined), source.listMyFlags().catch(() => undefined), Promise.resolve().then(() => source.listMyCheckIns()).catch(() => undefined)]).then(([reqs, docs, flg, cis]) => {
       if (!reqs) { return; }
+      setMine({ requests: reqs, checkIns: cis });
       const all: IAlert[] = bookingAlerts(reqs, r => formatWhen(r.startUtc, r.endUtc, tz), Date.now());
       actionItems(docs || [], reqs, localDay(new Date(), tz), flg || []).forEach(i => { if (i.target === 'documents') { all.push({ key: `attn|${i.key}`, tone: i.kind === 'document-expired' || i.kind === 'compliance-hold' ? 'bad' : 'info', title: i.title, text: i.howTo, target: 'documents' }); } });
       setAlerts(unseenAlerts(all));
@@ -182,17 +208,18 @@ export function useAlerts(source: AvenueReadSource | undefined, tz: string | und
     const id: number = window.setInterval(refresh, 60000);
     window.addEventListener('focus', refresh);
     window.addEventListener('avenue-notices-read', refresh);
-    return () => { window.clearInterval(id); window.removeEventListener('focus', refresh); window.removeEventListener('avenue-notices-read', refresh); };
+    window.addEventListener('avenue-checkins-changed', refresh); // a check-in was just sent: no second polling loop, one refresh
+    return () => { window.clearInterval(id); window.removeEventListener('focus', refresh); window.removeEventListener('avenue-notices-read', refresh); window.removeEventListener('avenue-checkins-changed', refresh); };
   }, [refresh]);
   const markSeen = (keys: string[]): void => { markAlertsSeen(keys); setAlerts(a => a.filter(x => keys.indexOf(x.key) < 0)); };
-  return { alerts, markSeen };
+  return { alerts, markSeen, requests: mine.requests, checkIns: mine.checkIns, refresh };
 }
 
 /** What happened to a request the member sent: the echoed outcome and, when staff wrote one, their reply (display only). */
 export function RequestStatus(props: { outcome?: string; reply?: string }): React.ReactElement {
   return (
     <>
-      <p className={s_nm.nmOutcome}>{props.outcome || 'Waiting for Flavors.'}</p>
+      <p className={s_nm.nmOutcome}>{props.outcome ? props.outcome.split(' · ').join(', ') : 'Waiting for Flavors.'}</p>
       {props.reply && props.reply.trim() && <blockquote className={s_nm.nmReply}><strong>Reply from Flavors</strong><span>{props.reply}</span></blockquote>}
     </>
   );

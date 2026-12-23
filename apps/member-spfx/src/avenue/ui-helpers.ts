@@ -113,7 +113,7 @@ export function colourIndex(name: string, buckets: number): number {
 }
 
 /**
- * Short chips for what a booking holds: "Stove #1", "2 prep tables", or "Whole kitchen" / "Dining room" / "Private event".
+ * Short chips for what a booking holds: "Stove #1", "2 prep tables", or "Dining room" / "Private event".
  * Unknown ids are humanised ("stove-1" -> "Stove 1"), never shown raw.
  */
 export function humaniseId(id: string): string {
@@ -127,13 +127,16 @@ export function equipmentChips(space: string, ids: string[] | undefined, resourc
   const list: string[] = ids || [];
   const find = (id: string): IResource | undefined => resources.filter(r => r.resourceId === id)[0];
   const isPrep = (id: string): boolean => { const r: IResource | undefined = find(id); return !!r && (r.category === 'Prep table' || (!r.category && r.kind === 'Prep table')); };
-  // Every cooking unit means the whole kitchen (prep tables and the complimentary fridges do not decide it).
-  const cooking: IResource[] = resources.filter(r => r.bookable !== false && r.kind !== 'Space' && r.category !== 'Fridge' && !isPrep(r.resourceId));
-  if (list.length > 0 && cooking.length > 0 && cooking.every(r => list.indexOf(r.resourceId) >= 0)) { return ['Whole kitchen']; }
   const prep: string[] = list.filter(isPrep);
   const chips: string[] = list.filter(id => !isPrep(id)).map(id => (find(id) ? (find(id) as IResource).title : humaniseId(id)));
-  if (prep.length > 0) { chips.push(`${prep.length} prep ${prep.length === 1 ? 'table' : 'tables'}`); }
+  if (prep.length > 0) { chips.push(`${prep.length} Prep ${prep.length === 1 ? 'Table' : 'Tables'}`); }
   return chips.length > 0 ? chips : [space];
+}
+
+/** A row's equipment, compact (developer, 8 Dec 2026): the first `shown` names, then "+N more" in words. Wraps; never cut. */
+export function equipmentSummary(names: string[], shown: number = 2): string {
+  const rest: number = names.length - shown;
+  return rest > 0 ? `${names.slice(0, shown).join(', ')} +${rest} more` : names.join(', ');
 }
 
 // ---- Notices: per-device read state ----
@@ -205,13 +208,14 @@ export function bookingAlerts(requests: IMyRequest[], when: (r: IMyRequest) => s
     // Reminders (client sheet: "an alert when reminded about an upcoming booking"). [PROPOSED] lead times: 24 hours and 1 hour.
     if (nowMs !== undefined && r.status === 'Approved') {
       const left: number = Date.parse(r.startUtc) - nowMs;
-      if (left > 0 && left <= 3600000) { out.push({ key: `${r.requestId}|remind1`, tone: 'info', title: 'Starting within the hour', text: when(r), target: 'bookings', requestId: r.requestId }); }
-      else if (left > 3600000 && left <= 86400000) { out.push({ key: `${r.requestId}|remind24`, tone: 'info', title: 'Reservation in the next 24 hours', text: when(r), target: 'bookings', requestId: r.requestId }); }
+      if (left > 0 && left <= 3600000) { out.push({ key: `${r.requestId}|remind1`, tone: 'info', title: 'Starting Within the Hour', text: when(r), target: 'bookings', requestId: r.requestId }); }
+      else if (left > 3600000 && left <= 86400000) { out.push({ key: `${r.requestId}|remind24`, tone: 'info', title: 'Reservation in the Next 24 Hours', text: when(r), target: 'bookings', requestId: r.requestId }); }
     }
-    if (r.status === 'Approved') { out.push({ key: `${r.requestId}|Approved`, tone: 'ok', title: 'Reservation confirmed', text: when(r), target: 'bookings', requestId: r.requestId }); }
-    if (r.status === 'Declined') { out.push({ key: `${r.requestId}|Declined`, tone: 'bad', title: 'Request declined', text: r.note ? `${when(r)}. ${r.note}` : when(r), target: 'bookings', requestId: r.requestId }); }
-    if (r.status === 'Cancelled') { out.push({ key: `${r.requestId}|Cancelled`, tone: 'info', title: 'Reservation cancelled', text: when(r), target: 'bookings', requestId: r.requestId }); }
-    if (r.extension && r.extension.outcome) { out.push({ key: `${r.requestId}|ext|${r.extension.outcome}`, tone: 'info', title: 'Extra time update', text: r.extension.outcome, target: 'bookings', requestId: r.requestId }); }
+    if (r.status === 'Approved') { out.push({ key: `${r.requestId}|Approved`, tone: 'ok', title: 'Reservation Confirmed', text: when(r), target: 'bookings', requestId: r.requestId }); }
+    if (r.status === 'Declined') { out.push({ key: `${r.requestId}|Declined`, tone: 'bad', title: 'Request Declined', text: r.note ? `${when(r)}. ${r.note}` : when(r), target: 'bookings', requestId: r.requestId }); }
+    if (r.status === 'Cancelled') { out.push({ key: `${r.requestId}|Cancelled`, tone: 'info', title: 'Reservation Cancelled', text: when(r), target: 'bookings', requestId: r.requestId }); }
+    // The flow's approval text gives the end on the kitchen clock; the reservation's own (new) time reads in the member's zone.
+    if (r.extension && r.extension.outcome) { out.push({ key: `${r.requestId}|ext|${r.extension.outcome}`, tone: 'info', title: 'Additional Hours Update', text: r.extension.outcome.indexOf('Extension approved') === 0 ? `Extension approved, ${when(r)}` : r.extension.outcome, target: 'bookings', requestId: r.requestId }); }
   }
   return out;
 }
@@ -249,14 +253,14 @@ function ymdIn(iso: string, timeZone: string): string {
 }
 const dayNumber = (ymd: string): number => Date.UTC(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, +ymd.slice(8, 10)) / 86400000;
 
-export type NoticeGroup = 'Pinned' | 'Today' | 'This week' | 'Earlier';
-export const NOTICE_GROUPS: NoticeGroup[] = ['Pinned', 'Today', 'This week', 'Earlier'];
+export type NoticeGroup = 'Pinned' | 'Today' | 'This Week' | 'Earlier';
+export const NOTICE_GROUPS: NoticeGroup[] = ['Pinned', 'Today', 'This Week', 'Earlier'];
 
 /** Group for the notification list: pinned first, then by facility-local day (today, the 6 days before, older). */
 export function noticeGroup(n: { pinned: boolean; publishedUtc: string }, nowMs: number, timeZone: string): NoticeGroup {
   if (n.pinned) { return 'Pinned'; }
   const age: number = dayNumber(ymdIn(new Date(nowMs).toISOString(), timeZone)) - dayNumber(ymdIn(n.publishedUtc, timeZone));
-  return age <= 0 ? 'Today' : age < 7 ? 'This week' : 'Earlier';
+  return age <= 0 ? 'Today' : age < 7 ? 'This Week' : 'Earlier';
 }
 
 /** Short time for a list row: "now", "5 min ago", "3 h ago" today (same units as every countdown); weekday this week; "12 Nov" older; "12 Nov 2025" another year. */

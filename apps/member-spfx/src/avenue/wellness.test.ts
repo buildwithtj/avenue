@@ -1,4 +1,5 @@
-import { checkInCountdown } from './checklist';
+import * as checklist from './checklist';
+import { FACE_CHOICES, REMINDERS_KEY, SIGN_KEY, WELLNESS_FACES } from './checklistDoc';
 import { toCheckInItem, validateCheckIn } from './checkin';
 import type { IChecklistQuestion } from './contracts';
 
@@ -16,14 +17,19 @@ describe('wellness check-in', () => {
     expect(JSON.parse(item.Answers as string)).toEqual([{ q: 'Feeling well?', a: 'No' }]);
     expect(toCheckInItem({ facilityId: 'f', bookingId: 'b1', kind: 'Entry', answers: { 1: 'Yes' } }, Q, 's2').PersonName).toBeUndefined();
   });
-  it('counts down only inside the window (30 min before to 10 min after the start)', () => {
-    const start = '2026-11-21T15:00:00Z';
-    const at = (iso: string): number => Date.parse(iso);
-    expect(checkInCountdown(start, at('2026-11-21T14:29:00Z'))).toBeUndefined();
-    expect(checkInCountdown(start, at('2026-11-21T14:30:00Z'))).toBe(40);
-    expect(checkInCountdown(start, at('2026-11-21T15:02:30Z'))).toBe(8);
-    expect(checkInCountdown(start, at('2026-11-21T15:10:00Z'))).toBe(0);
-    expect(checkInCountdown(start, at('2026-11-21T15:10:01Z'))).toBeUndefined();
-    expect(checkInCountdown('nope', 0)).toBeUndefined();
+  it('client 5 Dec: no Check-In countdown exists any more (Check-In stays open until it is completed)', () => {
+    expect((checklist as unknown as Record<string, unknown>).checkInCountdown).toBeUndefined();
+  });
+  it('Wellness Check-In: 1B questions keep section and critical mark; faces, reminders and signature travel as Info', () => {
+    const q1b: IChecklistQuestion = { id: -7, kind: 'Wellness', order: 70, text: 'PART 1|1B DRESS CODE & PERSONAL READINESS|yn|c|Free of illness.' };
+    const faces = { 'Mental Wellness': 'Good', 'Emotional Wellness': 'Okay', 'Physical Wellness': 'Not good' };
+    const input = { facilityId: 'f', bookingId: 'b1', kind: 'Wellness' as const, answers: { [-7]: 'No' as const }, personName: 'Ana', session: { ...faces, [REMINDERS_KEY]: 'Yes', [SIGN_KEY]: 'Ana Diaz' } };
+    expect(validateCheckIn(input, [q1b])).toEqual([]);
+    expect(validateCheckIn({ ...input, session: { ...input.session, 'Mental Wellness': 'Great' } }, [q1b])).toEqual(['Choose a face for Mental, Emotional and Physical Wellness.']);
+    expect(validateCheckIn({ ...input, answers: {} }, [])).toEqual([]);   // no Yes/No questions at all: the faces are enough
+    const rows = JSON.parse(toCheckInItem(input, [q1b], 's1').Answers as string);
+    expect(rows[0]).toEqual({ q: 'Free of illness.', a: 'No', c: 1, s: '1B DRESS CODE & PERSONAL READINESS' });
+    expect(rows.slice(1)).toEqual(WELLNESS_FACES.map(k => ({ q: k, a: 'Info', v: faces[k as keyof typeof faces] })).concat([{ q: REMINDERS_KEY, a: 'Info', v: 'Yes' }, { q: SIGN_KEY, a: 'Info', v: 'Ana Diaz' }]));
+    expect(FACE_CHOICES.map(c => c.value)).toEqual(['Good', 'Okay', 'Not good']);
   });
 });

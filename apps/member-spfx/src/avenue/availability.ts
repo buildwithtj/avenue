@@ -220,11 +220,11 @@ export function validateSelection(input: ISelectionInput): ISelectionResult {
       }
       const tables: { ids: string[]; shortBy: number } = assignPrepTables(units, busy, startUtc, endUtc, input.prepTableCount);
       if (tables.shortBy > 0) {
-        problems.push(`Only ${tables.ids.length} prep ${tables.ids.length === 1 ? 'table is' : 'tables are'} free then. Choose another time or fewer tables.`);
+        problems.push(`Only ${tables.ids.length} prep ${tables.ids.length === 1 ? 'table is' : 'tables are'} available then. Choose another time or fewer tables.`);
       }
       const fr: IResource[] = fridgeUnits(units);
       const freeFridge: IResource | undefined = fr.filter(u => unitStatus(u.resourceId, startUtc, endUtc, busy).free)[0];
-      if (fr.length > 0 && !freeFridge) { problems.push('No refrigerator is free then (one comes with every reservation). Choose another time.'); }
+      if (fr.length > 0 && !freeFridge) { problems.push('No refrigerator is available then (one comes with every reservation). Choose another time.'); }
       resolved = picked.concat(tables.ids, freeFridge ? [freeFridge.resourceId] : []);
     } else if (mode === 'whole-kitchen' || mode === 'private-event') {
       const all: IResource[] = cooking.concat(prep, fridgeUnits(units));
