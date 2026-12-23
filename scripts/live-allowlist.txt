@@ -22,6 +22,8 @@ apps/member-spfx/
 !apps/member-spfx/scripts/build-staging.mjs
 !apps/member-spfx/scripts/overflow-scan.browser.js
 !apps/member-spfx/scripts/overflow-scan.frame.browser.js
+# reads the schema seed files, which are staging only (the test runs on staging)
+!apps/member-spfx/src/avenue/checklistText.test.ts
 # image and font sources: the build uses the generated *.generated.ts files only
 !apps/member-spfx/src/webparts/avenuePortal/assets/photos/
 !apps/member-spfx/src/webparts/avenuePortal/assets/dining-room.jpg
