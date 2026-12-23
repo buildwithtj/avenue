@@ -88,6 +88,10 @@ markers-ok apps/member-spfx/src/avenue/profile.test.ts
 markers-ok apps/member-spfx/src/webparts/avenuePortal/components/Sheet.tsx
 markers-ok apps/member-spfx/src/webparts/avenuePortal/components/ConsoleScreens.test.tsx
 markers-ok apps/staff-powerapps/gen.py
+markers-ok apps/staff-powerapps/screens/checklist.pa.yaml
+markers-ok apps/staff-powerapps/screens/crud1.pa.yaml
+markers-ok apps/staff-powerapps/screens/crud2.pa.yaml
+markers-ok apps/staff-powerapps/screens/crud3.pa.yaml
 markers-ok apps/staff-powerapps/screens/dataadmin.pa.yaml
 markers-ok schema/lists.v2.json
 markers-ok flows/expressions.md
