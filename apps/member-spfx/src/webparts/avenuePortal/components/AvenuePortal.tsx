@@ -244,6 +244,15 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   // iOS Safari only fires :active (the press animation, Site.module.scss) when the page has a touch listener. A passive no-op on the
   // document covers the portal root and the sheets and menus that render in document.body. It never prevents anything and does no work.
   React.useEffect(() => { const noop = (): void => undefined; document.addEventListener('touchstart', noop, { passive: true }); return () => document.removeEventListener('touchstart', noop); }, []);
+  // The press shrinks a control to .96; on a wide one that moved its edge away from the pointer and the click was lost. Cap the move at 4px a side.
+  React.useEffect(() => {
+    const cap = (e: Event): void => {
+      const el = (e.target as Element | null)?.closest?.<HTMLElement>('button, a[href], [role], label');
+      if (el && el.offsetWidth > 200) { el.style.setProperty('--press', String(1 - 8 / el.offsetWidth)); }
+    };
+    document.addEventListener('pointerdown', cap, { passive: true, capture: true });
+    return () => document.removeEventListener('pointerdown', cap, { capture: true });
+  }, []);
   React.useEffect(() => installSmoothScroll(rootRef.current), []);
   React.useEffect(() => {
     if (!full) { return undefined; }
@@ -264,6 +273,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   const [visited, setVisited] = React.useState<TabKey[]>([startTab]);
   const [dir, setDir] = React.useState<'left' | 'right' | 'none'>('none');
   const [fresh, setFresh] = React.useState<number>(0);
+  const [teamVer, setTeamVer] = React.useState<number>(0); // a My Team change reloads Check-In, which stays mounted
   const order = (t: TabKey): number => { const k: TabKey = PARENT[t] || t; const i: number = PRIMARY.map(x => x.key).indexOf(k); return i < 0 ? PRIMARY.length : i; };
   const go = (t: TabKey): void => {
     setTabRaw(prev => { if (prev !== t) { setDir(order(t) >= order(prev) ? 'right' : 'left'); buzz('tap'); } return t; });
@@ -422,7 +432,10 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   const [mark, setMark] = React.useState<{ top: number; h: number } | undefined>();
   React.useLayoutEffect(() => {
     const on: HTMLElement | null = sideNav.current ? sideNav.current.querySelector('[aria-current="page"]') : null;
-    setMark(on ? { top: on.offsetTop, h: on.offsetHeight } : undefined);
+    const set = (): void => setMark(on ? { top: on.offsetTop, h: on.offsetHeight } : undefined);
+    set();
+    window.addEventListener('resize', set); // a shorter window tightens the rows
+    return () => window.removeEventListener('resize', set);
   }, [sideHere, size, rail, portal.data, inactive]);
   // Tablet: pages not in the bar (Check in, Billing, Documents, Messages...) are one tap away under More, the same sheet as the phone's; it lights while one is open.
   const midMoreOn: boolean = here === 'notices' || !PRIMARY.some(p => p.key === here);
@@ -547,7 +560,11 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   const firstTab: React.MutableRefObject<boolean> = React.useRef<boolean>(true);
   React.useEffect(() => {
     if (firstTab.current) { firstTab.current = false; return; }
-    if (rootRef.current) { scrollMainTo(rootRef.current, false, 0); }
+    const top = (): void => { if (rootRef.current) { scrollMainTo(rootRef.current, false, 0); } };
+    top();
+    // SharePoint's own scroll handler answers a jump to the top by moving 36px down again (its command bar), which cut the page title: once more after it.
+    const t: number = window.setTimeout(top, 60);
+    return () => window.clearTimeout(t);
   }, [tab]);
 
   const renderTab = (t: TabKey): React.ReactElement | null => {
@@ -555,7 +572,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
     const d: IPortalData = portal.data;
     const sent = (): void => { setFresh(n => n + 1); setTab('bookings'); };
     switch (t) {
-      case 'home': if (inactive) { return <InactiveView facilityTitle={d.facility.title} on={navOn} onNavigate={setTab} />; } return <HomeView source={source} data={d} userEmail={email} userName={userDisplayName} isDemo={isDemo} onNavigate={setTab} onOpenBooking={openBooking} onBook={(k, day) => { setPreKind(k); setPreDay(day); setPreStart(undefined); setPreUnit(undefined); setBookKey(n => n + 1); setTab('book'); }} onOpenCalendar={day => { setCalDay(day); setCalKey(n => n + 1); setTab('calendar'); }} />;
+      case 'home': if (inactive) { return <InactiveView facilityTitle={d.facility.title} on={navOn} onNavigate={setTab} />; } return <HomeView source={source} data={d} userEmail={email} userName={userDisplayName} isDemo={isDemo} checkIns={myCheckIns} onNavigate={setTab} onOpenBooking={openBooking} onBook={(k, day) => { setPreKind(k); setPreDay(day); setPreStart(undefined); setPreUnit(undefined); setBookKey(n => n + 1); setTab('book'); }} onOpenCalendar={day => { setCalDay(day); setCalKey(n => n + 1); setTab('calendar'); }} />;
       case 'book': return <BookFlow key={bookKey} active={tab === 'book'} preselectKind={preKind} preselectDay={preDay} preselectStart={preStart} preselectUnit={preUnit} source={source} facility={d.facility} resources={d.resources} tables={d.tables} userEmail={email} onSent={sent} onNavigate={setTab} />;
       case 'calendar': return <CalendarView key={calKey} source={source} facility={d.facility} resources={d.resources} initialDay={calDay} onBook={navOn('book') ? (day: string, startMin?: number) => { setPreKind(undefined); setPreDay(day); setPreStart(startMin); setPreUnit(undefined); setBookKey(n => n + 1); setTab('book'); } : undefined} />;
       case 'bookings': return <MyBookings source={source} facility={d.facility} resources={d.resources} readOnly={inactive} onBook={() => setTab('book')} checkIns={myCheckIns} onCheckIn={inactive ? undefined : (id?: string, k?: CheckInKind) => { setCheckInFor(id); setCheckInKind(k); setTab('checkin'); }} deepLink={deep} />;
@@ -573,14 +590,14 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
           )}
         <div className={s.container}>
           <div className={`${s.legacy} ${s.pgBody}`}>
-            {t === 'checkin' && <CheckInWithSession key={checkInFor || 'any'} source={source} facility={d.facility} userEmail={email} userName={userDisplayName} rosterOn={tabOn('team', isDemo)} resources={d.resources} initialBookingId={checkInFor} initialKind={checkInKind} onExtend={(id) => openBooking(id, 'extend')} />}
+            {t === 'checkin' && <CheckInWithSession key={`${checkInFor || 'any'}-${teamVer}`} source={source} facility={d.facility} userEmail={email} userName={userDisplayName} rosterOn={tabOn('team', isDemo)} resources={d.resources} initialBookingId={checkInFor} initialKind={checkInKind} onExtend={(id) => openBooking(id, 'extend')} />}
             {t === 'documents' && <DocumentsView source={source} timeZone={displayTimeZone(d.facility)} staffUpload={staffUpload} userEmail={email} />}
             {t === 'billing' && <BillingView isDemo={isDemo} source={source} userEmail={email} timeZone={d.facility.timeZone} mockPayments={MOCK_PAYMENTS} stripeBillingOn={d.facility.stripeBillingOn === true} discountCouponOn={d.facility.discountCouponOn === true} />}
             {t === 'membership' && <MembershipView source={source} userEmail={email} onNavigate={setTab} />}
             {t === 'support' && <SupportView source={source} facilityId={d.facility.facilityId} />}
             {t === 'events' && <EventsView source={source} facilityId={d.facility.facilityId} timeZone={displayTimeZone(d.facility)} />}
             {t === 'storage' && <StorageView source={source} facilityId={d.facility.facilityId} />}
-            {t === 'team' && <TeamView source={source} />}
+            {t === 'team' && <TeamView source={source} onChanged={() => setTeamVer(n => n + 1)} />}
             {t === 'join' && isDemo && <JoinView source={source} today={localDay(new Date(), d.facility.timeZone)} onMockPay={MOCK_PAYMENTS ? () => setTab('home') : undefined} />}
             {t === 'policies' && <PoliciesView source={source} facility={d.facility} onNavigate={setTab} />}
           </div>

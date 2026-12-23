@@ -1269,7 +1269,7 @@
                                     - sHelp:
                                         Control: Label
                                         Properties:
-                                          Text: ="Facility settings used by Avenue's automations. Defaults are proposals until Flavors confirms them (Q-10)."
+                                          Text: ="Facility settings used by Avenue's automations. Defaults are proposals until Flavors confirms them."
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -1480,7 +1480,7 @@
                                     - sPayTest:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Stripe Test Mode (STR-06)"
+                                          Text: ="Stripe Test Mode"
                                           DisplayMode: =DisplayMode.Disabled
                                           Fill: =RGBA(244,235,211,1)
                                           DisabledFill: =RGBA(244,235,211,1)
@@ -1730,7 +1730,7 @@
                                                 - sCfPayTx:
                                                     Control: Label
                                                     Properties:
-                                                      Text: ="Turn ON Payments required? New members must complete Stripe checkout before onboarding continues. Checkout runs in Stripe TEST mode until the client approves (STR-06)."
+                                                      Text: ="Turn ON Payments required? New members must complete Stripe checkout before onboarding continues. Checkout runs in Stripe TEST mode until the client approves."
                                                       Size: =9.5
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(107,79,16,1)
@@ -1922,7 +1922,7 @@
                                                 - swBillWhy:
                                                     Control: Label
                                                     Properties:
-                                                      Text: ="Plans, invoices, checkout and payment actions run through Stripe (test mode until STR-06)."
+                                                      Text: ="Plans, invoices, checkout and payment actions run through Stripe (test mode until Flavors approves live payments)."
                                                       Size: =9.5
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(91,99,112,1)
@@ -2055,7 +2055,7 @@
                                                 - sCfBillTx:
                                                     Control: Label
                                                     Properties:
-                                                      Text: ="Turn ON Stripe billing? Plans, invoices, checkout and overage billing will run through Stripe (test mode until STR-06) and the server may create Stripe objects."
+                                                      Text: ="Turn ON Stripe billing? Plans, invoices, checkout and overage billing will run through Stripe (test mode until Flavors approves live payments) and the server may create Stripe objects."
                                                       Size: =9.5
                                                       Font: =Font.'Segoe UI'
                                                       Color: =RGBA(107,79,16,1)
@@ -4980,7 +4980,7 @@
                                         Control: Label
                                         Properties:
                                           Text: |-
-                                            =If(Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StripeBillingOn, false), "Stripe billing is ON (test mode until STR-06): plans below are the ones members can pick.", "Stripe billing is OFF: members see plans and hours but no payment actions.")
+                                            =If(Coalesce(LookUp(AvenueFacilities, FacilityId = "flavors-hyattsville").StripeBillingOn, false), "Stripe billing is ON (test mode until Flavors approves live payments): plans below are the ones members can pick.", "Stripe billing is OFF: members see plans and hours but no payment actions.")
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -5161,7 +5161,7 @@
                                     - sPlHelp:
                                         Control: Label
                                         Properties:
-                                          Text: ="Hours and prices are edited on Setup > Plans. These toggles only change whether a plan is active and open to new members. Changing a plan does not change Stripe prices or existing subscriptions (STR-06)."
+                                          Text: ="Hours and prices are edited on Setup > Plans. These toggles only change whether a plan is active and open to new members. Changing a plan does not change Stripe prices or existing subscriptions."
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)

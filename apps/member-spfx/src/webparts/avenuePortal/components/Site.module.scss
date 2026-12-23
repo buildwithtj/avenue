@@ -1013,7 +1013,7 @@ $rv-ease: cubic-bezier(.16, 1, .3, 1);
 .mcBars { display: flex; flex-direction: column; gap: 4px; i { display: block; height: 5px; border-radius: 4px; background: $ink; opacity: .85; } i:nth-child(2) { opacity: .65; } i:nth-child(3) { opacity: .5; } i:nth-child(4) { opacity: .38; }
   em { font-style: normal; font-size: 13px; font-weight: 700; color: $ink; } }
 .mcSide { position: sticky; top: calc(var(--bar-h) + 16px); padding-top: 4px; border-top: 2px solid $ink;
-  .eyebrow { margin-top: 8px; color: $subtle; } h3 { font-size: 28px; font-weight: 800; margin: 0px 0 12px !important; } }
+  .eyebrow { margin-top: 8px; color: $subtle; line-height: 20px; } h3 { font-size: 28px; line-height: 36px; font-weight: 800; margin: 0px 0 12px !important; } }
 .mcList { list-style: none; margin: 0; padding: 0;
   li { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 12px; padding: 12px 0; border-bottom: 1px solid $line; }
   b { grid-row: 1 / span 2; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; color: $ink; padding-right: 12px; border-right: 2px dashed #D3DAE0; }
@@ -1913,8 +1913,11 @@ button, a, [role='button'], input, select, textarea, summary, [role='radio'], [r
 // iOS needs a touchstart listener on the page for :active to fire (AvenuePortal installs a passive no-op one).
 $tappable: "button, a[href], [role='button'], [role='radio'], [role='tab'], [role='menuitem'], [role='switch'], [role='slider'], summary, label:has(> input[type='radio']), label:has(> input[type='checkbox'])";
 :where(#{$tappable}) { -webkit-tap-highlight-color: transparent; transition: scale 140ms cubic-bezier(.2, 0, 0, 1); }
-:where(#{$tappable}):active:not(:disabled):not([aria-disabled='true']) { scale: .96; animation: pressIn 140ms cubic-bezier(.2, 0, 0, 1); }
-@keyframes pressIn { from { scale: 1; } to { scale: .96; } }
+:where(#{$tappable}):active:not(:disabled):not([aria-disabled='true']) { scale: var(--press, .96); animation: pressIn 140ms cubic-bezier(.2, 0, 0, 1); }
+@keyframes pressIn { from { scale: 1; } to { scale: var(--press, .96); } }
+// 22 Dec 2026: a wide control shrank out from under the pointer, so the click was lost. AvenuePortal sets --press so an edge never moves more
+// than 4px; a disclosure line (text at its very edge) does not move at all, it dims.
+:where(summary):active:not(:disabled):not([aria-disabled='true']) { scale: none; animation: none; opacity: .7; }
 @media (prefers-reduced-motion: reduce) {
   :where(#{$tappable}) { transition: none; }
   :where(#{$tappable}):active:not(:disabled):not([aria-disabled='true']) { scale: none; animation: none; }
@@ -2586,7 +2589,7 @@ $fb-ink: #0f4c5c; $fb-gold: #c9a24d; $fb-edge: #c9d4d9;
 .mbCard > ul { flex: 1 1 auto; }
 .mbCard > .btn, .mbCard > .mbYours { margin-top: auto; }
 .mbYours { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; border-radius: 999px; border: 1.5px solid #b9c8ce; background: transparent; color: #0f4c5c; font-size: 15px; font-weight: 700; }
-.jnPlans { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.jnPlans { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-top: 16px; }
 
 /* Book page: steps and "How booking works" share one row; date strip is rounded tiles with a soft fade; Calendar stays inside the column. */
 .flowRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 4px 0 12px; }
@@ -2601,6 +2604,7 @@ $fb-ink: #0f4c5c; $fb-gold: #c9a24d; $fb-edge: #c9d4d9;
 // Sheets (Sheet.tsx: bottom sheet, drawer, centre): glass panel over the dim scrim; text sits on >= .82 white.
 .sheet { @include liquid-glass(rgba(255, 255, 255, .84), #fff, rgba(255, 255, 255, .8), false); }
 .sheetFoot { background: rgba(255, 255, 255, .6) !important; }
+.sheetCenter, .sheetRight { overflow: hidden; } // the square footer corners showed past the rounded sheet
 // Tablet top bar (developer, 7 Dec 2026): solid, so the glass bell panel inside it is never glass on glass. Desktop has no top bar.
 .site[data-size='mid'] .topbar { background: #fafaf7; box-shadow: inset 0 -1px 0 rgba(15, 76, 92, .08); }
 // Toasts: dark glass, white text on .84 ink.
@@ -2668,7 +2672,7 @@ $fb-ink: #0f4c5c; $fb-gold: #c9a24d; $fb-edge: #c9d4d9;
 .wkBox { position: relative; height: 100%; box-sizing: border-box; }
 .wkBox:focus-visible { outline: 2px solid #0f4c5c; outline-offset: 2px; }
 .wkHead { flex-wrap: nowrap; }
-.wkToday .wkHead em { position: absolute; top: -9px; right: 10px; margin: 0; }
+.wkToday .wkHead em { position: absolute; top: -20px; right: 10px; margin: 0; }
 .wkEntry strong { overflow-wrap: anywhere; }
 // Past days: grey by colour, not by opacity (opacity .7 dropped the grey 12 px text below 4.5:1).
 .wkPast { opacity: 1; background: #f4f6f7; }
@@ -3136,7 +3140,7 @@ dl.pdDetails { padding: 0; }
 @media (prefers-reduced-motion: reduce) { .edge { transition: none; } }
 [data-motion='reduce'] .edge { transition: none; }
 .site[data-size='wide'] .bellWrap { margin: 0; }
-.site[data-size='wide'] .siteFooter.avFoot { margin-left: calc(var(--side-w, 0px) + 24px); } /* 9 Dec 2026 (developer): the footer band starts 12px right of the floating sidebar, never under it */
+.site[data-size='wide'] .siteFooter.avFoot { margin-left: calc(var(--side-w, -24px) + 24px); } /* 9 Dec 2026 (developer): the footer band starts 12px right of the floating sidebar, never under it; no sidebar (Join, Welcome): full width */
 
 // Phone top: the Flavors logo in a glass capsule (left) and the notices and account circles (right).
 .site.site[data-size='phone'] .topbar .brand { height: 48px; min-height: 48px; padding: 0 16px; border: 0; border-radius: 999px; @include liquid-glass(rgba(250, 250, 247, .78), #fafaf7, rgba(255, 255, 255, .55), true, null, 28px, true); }
@@ -3210,8 +3214,8 @@ dl.pdDetails { padding: 0; }
 .ciSent { margin: 0; font-size: 16px; line-height: 24px; color: #14262e; }
 .ciOk { color: #1b6b45; font-weight: 600; }
 .ciWait { color: #8a5a00; font-weight: 600; }
-.ciMore { margin-top: 4px; }
-.ciMore summary { min-height: 24px; font-size: 13px; line-height: 20px; color: #5b6370; cursor: pointer; }
+.ciMore { margin-top: 0; }
+.ciMore summary { padding: 12px 0; font-size: 13px; line-height: 20px; color: #5b6370; cursor: pointer; }
 .ciMore span { display: block; font-size: 13px; line-height: 20px; color: #5b6370; overflow-wrap: anywhere; }
 .ciShowAll { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: #0f4c5c; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 // Sent Checklists on a phone (developer, 9 Dec 2026): the header keeps the hairline rail like the other headers, and each row keeps its
@@ -3467,7 +3471,7 @@ dl.pdDetails { padding: 0; }
 [data-motion='reduce'] .lqStrip, [data-motion='reduce'] .bk7Chk { transition: none; }
 
 // Reservation Sent (option 3 with the liquid): the base card is a vessel; three layers float over it, then press into one flat card.
-.xs { position: relative; width: 100%; height: 196px; display: grid; place-items: center; perspective: 1000px; }
+.xs { position: relative; width: 100%; height: 196px; margin: 16px 0 24px; /* 22 Dec 2026: the tilted stack stays clear of the sheet top and the heading */ display: grid; place-items: center; perspective: 1000px; }
 [data-size='phone'] .xs { height: 184px; }
 .xsFly { position: relative; width: 312px; max-width: 100%; height: 172px; }
 [data-size='phone'] .xsFly { width: 296px; height: 164px; }
@@ -3500,7 +3504,7 @@ dl.pdDetails { padding: 0; }
 .xs[data-still][data-kind='approved'] [data-mark='t'], .xs[data-still][data-kind='declined'] [data-mark='x'] { stroke-dashoffset: 0; }
 // The "Checking with Flavors" lines fade, then their row closes (280ms) so the buttons do not sit under a gap.
 .bk7Chk { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 280ms cubic-bezier(.05, .7, .1, 1), opacity 180ms cubic-bezier(.3, 0, .8, .15); }
-.bk7Chk > div { display: grid; gap: 8px; min-height: 0; overflow: hidden; }
+.bk7Chk > div { display: grid; gap: 8px; min-height: 0; overflow: hidden; > p:first-child { display: flex; align-items: center; justify-content: center; gap: 8px; } }
 .bk7Chk[data-done] { grid-template-rows: 0fr; opacity: 0; }
 
 // ---- 9 Dec 2026 (developer, "fix all"): Home, My Reservations, Calendar ----
@@ -3558,7 +3562,7 @@ dl.pdDetails { padding: 0; }
 .weekTile[aria-pressed='true'] b { color: #0f4c5c; }
 .wkInd { position: absolute; left: 0; top: 0; height: 2px; border-radius: 4px; background: #0f4c5c; pointer-events: none; transition: transform 240ms cubic-bezier(.2, 0, 0, 1), width 240ms cubic-bezier(.2, 0, 0, 1); }
 .wkOut { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; padding-top: 16px; border-top: 1px solid #e6ebee; }
-.wkOut p { flex: 1 1 260px; min-width: 0; margin: 0; font-size: 15px; line-height: 22px; font-weight: 600; color: #14262e; font-variant-numeric: tabular-nums; transition: opacity 160ms cubic-bezier(.2, 0, 0, 1), transform 160ms cubic-bezier(.2, 0, 0, 1); }
+.wkOut p { flex: 1 1 260px; min-width: 0; max-width: none; margin: 0; font-size: 15px; line-height: 22px; font-weight: 600; color: #14262e; font-variant-numeric: tabular-nums; transition: opacity 160ms cubic-bezier(.2, 0, 0, 1), transform 160ms cubic-bezier(.2, 0, 0, 1); }
 .wkOut p[data-swap] { opacity: 0; transform: translateY(4px); transition-duration: 160ms; }
 .threeA { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
 .threeA > .homeSec + .homeSec { border-top: 1px solid #e6ebee; padding-top: 32px; }
@@ -3619,3 +3623,12 @@ dl.pdDetails { padding: 0; }
 // Phone, every page: anything scrolled to (anchors, focus) stops above the tab bar.
 .site[data-size='phone'] .bf { padding-bottom: calc(var(--tab-h) + 128px + env(safe-area-inset-bottom, 0px)); }
 .site[data-size='phone'] { scroll-padding-bottom: calc(var(--tab-h) + 112px); }
+
+// My Team: the list keeps 16px from the form, a row's buttons sit beside the name, and FSM lines up with its box.
+.tmFsm { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; input[type='checkbox'] { flex: none; width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; accent-color: #0f4c5c; } }
+.tmList { margin-top: 16px; }
+.tmItem { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 8px;
+  strong, small { grid-column: 1; overflow-wrap: anywhere; } button { grid-row: 1 / span 2; } form { grid-column: 1 / -1; } }
+.site[data-size='phone'] .tmItem { grid-template-columns: auto minmax(0, 1fr); strong, small { grid-column: 1 / -1; } button { grid-row: auto; } }
+// The account panel's name sits on teal; the global heading colour made it dark.
+.site .pdHead h2, .pdHead h2 { color: #fff !important; }

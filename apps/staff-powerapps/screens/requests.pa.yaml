@@ -2052,7 +2052,8 @@
                                           - rqFacts2V:
                                               Control: Label
                                               Properties:
-                                                Text: =Text(Round(DateDiff(galQueue.Selected.StartUtc, galQueue.Selected.EndUtc, TimeUnit.Minutes) / 60, 1)) & " hours"
+                                                Text: |-
+                                                  =With({h: Round(DateDiff(galQueue.Selected.StartUtc, galQueue.Selected.EndUtc, TimeUnit.Minutes) / 60, 1)}, Text(h) & If(h = 1, " hour", " hours"))
                                                 Size: =10.5
                                                 Font: =Font.'Segoe UI'
                                                 Color: =RGBA(15,76,92,1)

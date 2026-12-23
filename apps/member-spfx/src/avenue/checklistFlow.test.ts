@@ -95,6 +95,8 @@ describe('section progress, Next gating and Review', () => {
     expect(readingLimit('Freezer temperature — must be 0°F or below.')).toBe(0);
     expect(readingLimit('Calibration reading confirmed: _______ °F')).toBeUndefined();
     const p = parseQuestion({ id: 1, text: 'PART 1|1D X|tf+°F|c|Freezer temperature — must be 0°F or below.' });
+    const sani = { ...p, text: 'Chlorine: 50–100 ppm  OR  Quaternary ammonium: 200–400 ppm. Actual reading: _______ ppm' };
+    expect(['38', '75', '150', '300'].map(v => readingState(sani, v))).toEqual(['out', 'in', 'out', 'in']);
     expect(readingState(p, '0')).toBe('in'); expect(readingState(p, '5')).toBe('out'); expect(readingState(p, 'abc')).toBeUndefined();
   });
 });
@@ -104,6 +106,7 @@ describe('titleCase (client: Title Case everywhere)', () => {
   it('keeps the same words, changes only the capitals', () => {
     expect(titleCase('DRESS CODE & PERSONAL READINESS')).toBe('Dress Code & Personal Readiness');
     expect(titleCase('IF YOU ARE THE LAST PERSON ON-SITE')).toBe('If You Are The Last Person On-Site');
+    expect(titleCase('HACCP PLAN & FOOD SAFETY SYSTEMS (IF APPLICABLE)')).toBe('HACCP Plan & Food Safety Systems (If Applicable)');
     expect(titleCase('PART 2 — FOOD SAFETY COMPLIANCE (BEFORE FOOD PREP BEGINS)')).toBe('Part 2 — Food Safety Compliance (Before Food Prep Begins)');
   });
 });

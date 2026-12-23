@@ -68,8 +68,8 @@ export function profileModel(i: IProfileInput): IProfileModel {
   const h = hoursSummary(used, m && m.monthlyHours);
   if (i.on('bookings') || i.on('billing')) {
     glance.push(h.allowance === undefined
-      ? { key: 'hours', label: 'Hours this month', value: `${h.used} h`, note: 'Membership hours not set yet' }
-      : { key: 'hours', label: 'Hours this month', value: h.over > 0 ? `${h.over} h over` : `${h.left} h left`, note: `${h.used} of ${h.allowance} h used`, tone: h.over > 0 ? 'bad' : 'ok' });
+      ? { key: 'hours', label: 'Hours This Month', value: `${h.used} h`, note: 'Membership hours not set yet' }
+      : { key: 'hours', label: 'Hours This Month', value: h.over > 0 ? `${h.over} h over` : `${h.left} h left`, note: `${h.used} of ${h.allowance} h used`, tone: h.over > 0 ? 'bad' : 'ok' });
   }
   if (i.on('billing')) {
     // Same estimate as Billing's Next payment: plan + extra hours x rate (+ card fee), minus the discount when it is on.
@@ -79,11 +79,11 @@ export function profileModel(i: IProfileInput): IProfileModel {
     // Payment day always comes from the membership record (CollectionDay), with or without a known price.
     const dueText: string | undefined = d ? `Due ${new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(`${d.dueYmd}T12:00:00Z`))}` : undefined;
     glance.push(c
-      ? { key: 'payment', label: 'Next payment', value: formatCents(c.totalCents), note: dueText || 'Payment day not set yet' }
-      : { key: 'payment', label: 'Next payment', value: dueText || 'Not set yet', note: dueText ? 'Amount shown once Flavors confirms your plan' : 'Payment day not set yet', tone: 'muted' });
+      ? { key: 'payment', label: 'Next Payment', value: formatCents(c.totalCents), note: dueText || 'Payment day not set yet' }
+      : { key: 'payment', label: 'Next Payment', value: dueText || 'Not set yet', note: dueText ? 'Amount shown once Flavors confirms your plan' : 'Payment day not set yet', tone: 'muted' });
     glance.push(i.balance === 'not-connected'
-      ? { key: 'balance', label: 'Balance due', value: 'Not available', note: 'Invoices could not be loaded', tone: 'muted' }
-      : { key: 'balance', label: 'Balance due', value: formatCents(i.balance), tone: i.balance > 0 ? 'warn' : 'ok' });
+      ? { key: 'balance', label: 'Balance Due', value: 'Not available', note: 'Invoices could not be loaded', tone: 'muted' }
+      : { key: 'balance', label: 'Balance Due', value: formatCents(i.balance), tone: i.balance > 0 ? 'warn' : 'ok' });
   }
 
   const required: DocType[] = requiredTypesFor(i.required, i.membership);

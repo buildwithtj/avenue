@@ -121,6 +121,8 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
   // Choosing a day (wheel, week bar, month grid, Today) marks it and brings its bookings into view.
   const pickStripDay = (ymd: string): void => { setFocusDay(ymd); const el: HTMLElement | null = document.getElementById(`day-${ymd}`); if (el) { scrollMainTo(el); } };
   const open: IMyRequest | undefined = all.filter(r => r.requestId === openId)[0];
+  // Check-Out sent: the member has left, so nothing says "In the kitchen" any more.
+  const out = (r: IMyRequest): boolean => checkedState(props.checkIns, r.requestId).exit;
   // THE check-in rule (checkAction): the head pill is for the first reservation with something to do, and says which.
   const actionOf = (r: IMyRequest): CheckAction => checkAction(r, props.checkIns, props.facility, now, all);
   const headFirst: IMyRequest | undefined = all.slice().sort((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc)).filter(r => actionOf(r) === 'checkin' || actionOf(r) === 'checkout')[0];
@@ -236,7 +238,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
             <span className={s.mbStatus} data-tone={TONE[r.status || 'Pending']}>{stampText(r)}</span>
             <h3>{dayHead}</h3>
             <p className={s.mbdTime}>{timeRange(r.startUtc, r.endUtc, tz)}<em>{lengthOf(r)}</em></p>
-            {r.status === 'Approved' && phase.tone !== 'done' && <p className={s.drawerPhase}>{phase.headline}</p>}
+            {r.status === 'Approved' && phase.tone !== 'done' && !out(r) && <p className={s.drawerPhase}>{phase.headline}</p>}
           </div>
           {span > 0 && (
             <div className={s.mbdCard} aria-label="Entry, reserved and cleaning times" role="group">
@@ -284,8 +286,10 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
   };
 
   const upcoming: IMyRequest[] = all.filter(r => Date.parse(r.endUtc) > now && r.status !== 'Cancelled' && r.status !== 'Declined').sort((x, y) => Date.parse(x.startUtc) - Date.parse(y.startUtc));
-  const liveNow: IMyRequest | undefined = upcoming.filter(r => r.status === 'Approved' && Date.parse(r.startUtc) <= now)[0];
-  const nextUp: IMyRequest | undefined = upcoming.filter(r => Date.parse(r.startUtc) > now)[0] || upcoming[0];
+  const liveNow: IMyRequest | undefined = upcoming.filter(r => r.status === 'Approved' && Date.parse(r.startUtc) <= now && !out(r))[0];
+  const nextUp: IMyRequest | undefined = upcoming.filter(r => Date.parse(r.startUtc) > now && !out(r))[0] || upcoming.filter(r => !out(r))[0];
+  const nextOne: IMyRequest | undefined = liveNow || nextUp;
+  const nextYmd: string | undefined = nextOne && localDay(nextOne.startUtc, tz); // the "Next" tag on the strip: never a checked-out one
   const waitingCount: number = upcoming.filter(r => !r.status || r.status === 'Pending').length;
   const monthHours: number = Math.round(hoursThisMonth(all, facility.timeZone, new Date(now)) * 10) / 10;
 
@@ -323,14 +327,14 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
           const describe = (ymd: string): string => {
             const d = byDay.get(ymd);
             const what: string = !d || !d.booked ? '' : d.status === 'Approved' ? 'approved' : d.status === 'Pending' ? 'waiting for approval' : 'approved and waiting';
-            return `${d && d.booked ? `, ${d.count} ${d.count === 1 ? 'reservation' : 'reservations'} ${what}${d.firstStartUtc ? ` from ${localTime(d.firstStartUtc, tz)}` : ', continues overnight'}` : ''}${view === 'upcoming' && ymd === anchorYmd ? ', next reservation' : ''}`;
+            return `${d && d.booked ? `, ${d.count} ${d.count === 1 ? 'reservation' : 'reservations'} ${what}${d.firstStartUtc ? ` from ${localTime(d.firstStartUtc, tz)}` : ', continues overnight'}` : ''}${view === 'upcoming' && ymd === nextYmd ? ', next reservation' : ''}`;
           };
           const cell = (ymd: string): React.ReactNode => {
             const d = byDay.get(ymd);
             const dt = new Date(`${ymd}T12:00:00Z`);
             return (
               <>
-                {view === 'upcoming' && ymd === anchorYmd && <em className={ds.tag} aria-hidden="true">Next</em>}
+                {view === 'upcoming' && ymd === nextYmd && <em className={ds.tag} aria-hidden="true">Next</em>}
                 <span className={ds.wd}>{new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short' }).format(dt)}</span><b className={ds.num}>{dt.getUTCDate()}</b>
                 {d && d.booked && <small className={ds.time} aria-hidden="true">{d.firstStartUtc ? shortTime(d.firstStartUtc) : 'cont.'}</small>}
               </>
@@ -353,7 +357,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
                 <ul className={s.mbTickets}>
                   {g.requests.map(r => {
                     const st: number = Date.parse(r.startUtc); const en: number = Date.parse(r.endUtc);
-                    const live: boolean = r.status === 'Approved' && now >= st && now < en;
+                    const live: boolean = r.status === 'Approved' && now >= st && now < en && !out(r);
                     const units: IResource[] = (r.equipmentIds || []).map(artOf).filter((u): u is IResource => !!u && u.category !== 'Prep table');
                     const chips: string[] = equipmentChips(r.space, r.equipmentIds, resources);
                     const named: boolean = !!r.reservationType && chips.length === 1 && chips[0] === r.space; // no piece named: the type is the name, not a bare space
@@ -364,7 +368,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
                           <span className={s.mbWhen}><b>{blockTimeHeader(r.startUtc, r.endUtc, tz)}</b><em>{lengthOf(r)}</em></span>
                           <span className={s.mbBody}>
                             {live && <span className={s.mbNow}><i aria-hidden="true" />In the kitchen until {localTime(r.endUtc, tz)}</span>}
-                            {r.reservationType && !named && <small className={s.muted}>{r.reservationType}</small>}
+                            {r.reservationType && !named && equipmentSummary(chips).toLowerCase() !== r.reservationType.toLowerCase() && <small className={s.muted}>{r.reservationType}</small>}
                             <strong className={s.kitChips} data-testid="row-equipment">{named ? r.reservationType : equipmentSummary(chips) || r.reservationType || r.space}</strong>
                             {r.note && <em className={s.mbNote}>{r.note}</em>}
                           </span>

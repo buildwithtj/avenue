@@ -154,8 +154,10 @@ describe('stylesheet rules', () => {
     const site: string = fs.readFileSync(dir + 'Site.module.scss', 'utf8');
     expect(site).toMatch(/\$tappable: "button, a\[href\], \[role='button'\], \[role='radio'\], \[role='tab'\], \[role='menuitem'\], \[role='switch'\], \[role='slider'\], summary, label:has\(> input\[type='radio'\]\), label:has\(> input\[type='checkbox'\]\)";/);
     expect(site).toContain("transition: scale 140ms cubic-bezier(.2, 0, 0, 1); }");
-    expect(site).toMatch(/:active:not\(:disabled\):not\(\[aria-disabled='true'\]\) \{ scale: \.96; animation: pressIn 140ms cubic-bezier\(\.2, 0, 0, 1\); \}/);
-    expect(site).toContain('@keyframes pressIn { from { scale: 1; } to { scale: .96; } }');
+    expect(site).toMatch(/:active:not\(:disabled\):not\(\[aria-disabled='true'\]\) \{ scale: var\(--press, \.96\); animation: pressIn 140ms cubic-bezier\(\.2, 0, 0, 1\); \}/);
+    expect(site).toContain('@keyframes pressIn { from { scale: 1; } to { scale: var(--press, .96); } }');
+    // 22 Dec 2026: a wide control must not shrink away from the pointer (the click was lost)
+    expect(site).toMatch(/:where\(summary\):active[^{]*\{ scale: none; animation: none; opacity: \.7; \}/);
     expect(site).toMatch(/button, a, \[role='button'\], input, select, textarea, summary, \[role='radio'\][^{]*\{ touch-action: manipulation; \}/);
     // the off-switch: the OS setting and the portal's own [data-motion='reduce']
     expect(site).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*:where\(#\{\$tappable\}\) \{ transition: none; \}\s*:where\(#\{\$tappable\}\):active:not\(:disabled\):not\(\[aria-disabled='true'\]\) \{ scale: none; animation: none; \}/);
@@ -164,6 +166,7 @@ describe('stylesheet rules', () => {
     for (const { f, css } of sheets) { expect([f, /:active[^{}]*\{[^}]*transform:\s*[^;}]*scale\(\.\d/.test(css)]).toEqual([f, false]); }
     // iOS needs a touch listener for :active
     const portal: string = fs.readFileSync(dir + 'AvenuePortal.tsx', 'utf8');
+    expect(portal).toContain("'--press', String(1 - 8 / el.offsetWidth)");
     expect(portal).toMatch(/addEventListener\('touchstart', noop, \{ passive: true \}\)/);
   });
   it('checklist section change keeps the progress header in view (scroll-margin-top on .wrap)', () => {

@@ -385,16 +385,17 @@ export function toMirrorDocument(row: Row): IMyDocumentSubmission | undefined {
   };
 }
 
-/** Records first; a submission that is the same document (type + expiry) as a record is dropped so it is not listed twice. */
+/** Records first; a submission that is the same document as a record is dropped so it is not listed twice. Same document: type + expiry, or type +
+ * issue date when Flavors corrected the expiry (22 Dec 2026: the old submission hid an expired record as "Waiting for verification"). */
 export function mergeDocuments(records: IMyDocumentSubmission[], submissions: IMyDocumentSubmission[]): IMyDocumentSubmission[] {
   const key = (d: IMyDocumentSubmission): string => `${d.docType}|${d.expiryDate}`;
-  const recorded: string[] = records.map(key);
+  const same = (r: IMyDocumentSubmission, d: IMyDocumentSubmission): boolean => key(r) === key(d) || (r.docType === d.docType && !!r.issueDate && r.issueDate === d.issueDate);
   // The mirror has no DocNumber (B4): a record keeps the number the member gave with the same upload.
   const withNumber: IMyDocumentSubmission[] = records.map(r => {
-    const n: string | undefined = r.docNumber || (submissions.filter(d => key(d) === key(r) && d.docNumber)[0] || {}).docNumber;
+    const n: string | undefined = r.docNumber || (submissions.filter(d => same(r, d) && d.docNumber)[0] || {}).docNumber;
     return n ? { ...r, docNumber: n } : r;
   });
-  return withNumber.concat(submissions.filter(d => recorded.indexOf(key(d)) < 0));
+  return withNumber.concat(submissions.filter(d => !records.some(r => same(r, d))));
 }
 
 /**

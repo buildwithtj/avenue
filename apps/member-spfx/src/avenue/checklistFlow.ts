@@ -81,6 +81,11 @@ export type ReadingState = 'in' | 'out' | undefined;
 export function readingState(p: IParsedQuestion, value: string): ReadingState {
   const limit: number | undefined = readingLimit(p.text);
   const v: string = (value || '').trim();
+  // "50–100 ppm OR 200–400 ppm": in range when the reading falls in any range the item states.
+  const ppm: string[] = p.text.match(/\d+\s*[–-]\s*\d+(?=\s*ppm)/g) || [];
+  if (ppm.length > 0 && /^\d{1,4}(\.\d{1,2})?$/.test(v)) {
+    return ppm.some(r => { const [lo, hi] = r.split(/[–-]/).map(Number); return Number(v) >= lo && Number(v) <= hi; }) ? 'in' : 'out';
+  }
   if (limit === undefined || !/^-?\d{1,4}(\.\d{1,2})?$/.test(v)) { return undefined; }
   return Number(v) <= limit ? 'in' : 'out';
 }

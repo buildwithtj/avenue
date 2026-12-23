@@ -91,7 +91,8 @@ def run_screen(p, scr, key, title, fname, operator):
     T = f'CountRows({ITEMS})'
     N = f'CountRows({ANS_ALL})'
     ISS = f'CountRows(Filter({ANS_ALL}, {BAD}))'
-    CRIT = f'CountRows(Filter({ANS_ALL}, Critical = true, Answer = "NC" || Answer = "No" || Answer = "Fail"))'
+    # Counted in the app, not by SharePoint: the delegated "Critical = true" filter came back inverted (22 Dec 2026: a critical NC counted 0, a plain Fail counted 1)
+    CRIT = f'Coalesce(Sum(Filter({ANS_ALL}, {BAD}), If(Critical, 1, 0)), 0)'
     parts.append(label(f'{p}Prog', f'If(IsBlank({RUN}), "", Text({N}) & " of " & Text({T}) & " answered · " & Text({ISS}) & " finding(s), " & Text({CRIT}) & " critical")', 690, 626, 640, 24, Size=12, FontWeight=SEMI,
                        Color=f'If(IsBlank({RUN}), {TEXT}, If({CRIT} > 0, {BAD_C}, {TEXT}))'))
     parts.append(ctl(f'{p}Notes', 'Classic/TextInput', {'Default': f'Coalesce({RUN}.Notes, "")', 'HintText': '"Notes' + ('' if operator else ' and handoff to the members on site') + ' (needed when there are findings)"',
@@ -149,7 +150,7 @@ parts.append(gallery('mcList', 'With({f: Coalesce(mcShow.Selected.Value, "All se
     child('mcM', f_local('ThisItem.SubmittedAt', 'ddd d mmm, h:mm AM/PM') + ' & " · reservation " & ThisItem.BookingId', 8, 34, 480, 22, Size=11, Color=SUBTLE),
     pill('mcP', 'If(ThisItem.AllPassed, "All clear", If(IsBlank(ThisItem.ResolvedAt), "Failed - open", "Failed - resolved"))', 'If(ThisItem.AllPassed, ' + OKTINT + ', If(IsBlank(ThisItem.ResolvedAt), ' + BADTINT + ', ' + MUTEDTINT + '))',
          'If(ThisItem.AllPassed, ' + OKTEXT + ', If(IsBlank(ThisItem.ResolvedAt), ' + BAD + ', ' + MUTED + '))', 496, 20, 128)]))
-parts.append(label('mcSelHead', f'If(IsBlank({MC}), "Select a session", Coalesce(LookUp(AvenueMembers, MemberId = {MC}.MemberId).BusinessName, {MC}.MemberId) & " · " & {MC}.Kind.Value & " · " & Coalesce({MC}.PersonName, "-"))', 690, 104, 640, 28, FontWeight=SEMI))
+parts.append(label('mcSelHead', f'If(IsBlank({MC}), "Select a session", Coalesce(LookUp(AvenueMembers, MemberId = {MC}.MemberId).BusinessName, {MC}.MemberId) & " · " & {MC}.Kind.Value & If(IsBlank({MC}.PersonName), "", " · " & {MC}.PersonName))', 690, 104, 640, 28, FontWeight=SEMI))
 parts.append(ans_summary('mc', 136))
 parts.append(answers_panel('mc', f'{MC}.Answers', 690, 164, 640, 380))
 FO = f'!IsBlank({MC}) && !{MC}.AllPassed && IsBlank({MC}.ResolvedAt)'

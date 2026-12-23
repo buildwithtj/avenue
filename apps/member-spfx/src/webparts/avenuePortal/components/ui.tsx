@@ -128,9 +128,16 @@ export function useCalendarDay(source: AvenueReadSource, day: string, days: numb
     const { fromUtc, toUtc } = queryWindow(day, days);
     Promise.resolve().then(() => source.listCalendar(fromUtc, toUtc))
       .then(entries => { if (live) { setState({ rangeKey, entries, failed: false }); } })
-      .catch(() => { if (live) { setState({ rangeKey, entries: [], failed: true }); } });
+      .catch(() => { if (live) { setState(prev => (prev.rangeKey === rangeKey && !prev.failed ? prev : { rangeKey, entries: [], failed: true })); } });
     return () => { live = false; };
   }, [source, day, days, tick]);
+  // Sections stay mounted, so an approval made while the page is open shows within a minute (or on returning to the tab).
+  React.useEffect(() => {
+    const again = (): void => { if (!document.hidden) { setTick(t => t + 1); } };
+    const id: number = window.setInterval(again, 60000);
+    window.addEventListener('focus', again);
+    return () => { window.clearInterval(id); window.removeEventListener('focus', again); };
+  }, []);
   const ready: boolean = state.rangeKey === rangeKey;
   return { entries: ready ? state.entries : [], ready, failed: ready && state.failed, reload: () => setTick(t => t + 1) };
 }

@@ -758,7 +758,7 @@
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =If((App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, 0 + 0 + Max(If(supHead.Visible, supHead.Height, 0), If(supCatHint.Visible, supCatHint.Height, 0), If(supCatFilter.Visible, supCatFilter.Height, 0), If(supRefresh.Visible, supRefresh.Height, 0)), 0 + 0 + Max(0, If(supHead.Visible, supHead.Height + 12, 0) + If(supCatHint.Visible, supCatHint.Height + 12, 0) + If(supCatFilter.Visible, supCatFilter.Height + 12, 0) + If(supRefresh.Visible, supRefresh.Height + 12, 0) - 12))
+                  Height: =If((App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, 0 + 0 + Max(If(supHead.Visible, supHead.Height, 0), If(supCatFilter.Visible, supCatFilter.Height, 0), If(supRefresh.Visible, supRefresh.Height, 0)), 0 + 0 + Max(0, If(supHead.Visible, supHead.Height + 12, 0) + If(supCatFilter.Visible, supCatFilter.Height + 12, 0) + If(supRefresh.Visible, supRefresh.Height + 12, 0) - 12))
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
@@ -782,26 +782,6 @@
                         LayoutMinWidth: =160
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
-                  - supCatHint:
-                      Control: Label
-                      Properties:
-                        Text: ="Topic filter (empty = all topics)"
-                        Size: =9.5
-                        Font: =Font.'Segoe UI'
-                        Color: =RGBA(91,99,112,1)
-                        FontWeight: =FontWeight.Normal
-                        PaddingTop: =0
-                        PaddingBottom: =0
-                        PaddingLeft: =0
-                        PaddingRight: =0
-                        VerticalAlign: =VerticalAlign.Middle
-                        Wrap: =true
-                        AutoHeight: =true
-                        FillPortions: =1
-                        LayoutMinWidth: =160
-                        LayoutMinHeight: =0
-                        AlignInContainer: =AlignInContainer.SetByContainer
-                        Visible: =IsBlank(supCatFilter.Selected.Value)
                   - supCatFilter:
                       Control: Classic/DropDown
                       Properties:
@@ -830,8 +810,8 @@
                         PaddingLeft: =12
                         PaddingRight: =If(App.Width < 600, 44, 36) + 8
                         Items: |-
-                          =ForAll(SortByColumns(Filter(AvenueSupportCategories, FacilityId = "flavors-hyattsville"), "SortOrder", SortOrder.Ascending), {Value: Title})
-                        Default: =Blank()
+                          =Ungroup(Table({t: Table({Value: "All topics"})}, {t: Distinct(SortByColumns(Filter(AvenueSupportCategories, FacilityId = "flavors-hyattsville"), "SortOrder", SortOrder.Ascending), Title)}), t)
+                        Default: ="All topics"
                         FillPortions: =0
                         Height: =If(App.Width < 600, 44, 36)
                         LayoutMinWidth: =0
@@ -1234,7 +1214,7 @@
                             Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
                             Properties:
                               Items: |-
-                                =With({st: Coalesce(varSupStage, "All"), ct: supCatFilter.Selected.Value}, SortByColumns(AddColumns(If(st = "All", If(IsBlank(ct), Filter(AvenueSupportCases, FacilityId = "flavors-hyattsville", Status.Value <> "Archived"), Filter(AvenueSupportCases, FacilityId = "flavors-hyattsville", Status.Value <> "Archived", Category = ct)), If(IsBlank(ct), Filter(AvenueSupportCases, FacilityId = "flavors-hyattsville", Status.Value = st), Filter(AvenueSupportCases, FacilityId = "flavors-hyattsville", Status.Value = st, Category = ct))), Rank, Switch(Status.Value, "Open", 0, "Answered", 1, "Closed", 2, 3)), "Rank", SortOrder.Ascending, "CreatedAt", SortOrder.Descending))
+                                =With({st: Coalesce(varSupStage, "All"), ct: If(supCatFilter.Selected.Value = "All topics", Blank(), supCatFilter.Selected.Value)}, SortByColumns(AddColumns(If(st = "All", If(IsBlank(ct), Filter(AvenueSupportCases, FacilityId = "flavors-hyattsville", Status.Value <> "Archived"), Filter(AvenueSupportCases, FacilityId = "flavors-hyattsville", Status.Value <> "Archived", Category = ct)), If(IsBlank(ct), Filter(AvenueSupportCases, FacilityId = "flavors-hyattsville", Status.Value = st), Filter(AvenueSupportCases, FacilityId = "flavors-hyattsville", Status.Value = st, Category = ct))), Rank, Switch(Status.Value, "Open", 0, "Answered", 1, "Closed", 2, 3)), "Rank", SortOrder.Ascending, "CreatedAt", SortOrder.Descending))
                               TemplateSize: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 130, 84)
                               Fill: =RGBA(0,0,0,0)
                               BorderThickness: =0
@@ -2000,7 +1980,7 @@
                         - supHelp:
                             Control: Label
                             Properties:
-                              Text: ="Replies are shown to the member in the portal. Nobody is promised a reply time and no contact details are published (Q-13 and Q-P1 are open). Archive hides a case from All; nothing is deleted from this screen (Q-R5)."
+                              Text: ="Replies are shown to the member in the portal. Nobody is promised a reply time and no contact details are published. Archive hides a case from All; nothing is deleted from this screen."
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)

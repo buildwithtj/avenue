@@ -1,8 +1,9 @@
 import * as React from 'react';
 import s from './Site.module.scss';
-import type { DocType, ICalendarEntry, IMyDocumentSubmission, IMyEventRequest, IMyFlag, IMyMembership, IMyRequest, INotice, IPlan, Space } from '../../../avenue/contracts';
+import type { DocType, ICalendarEntry, IMyCheckIn, IMyDocumentSubmission, IMyEventRequest, IMyFlag, IMyMembership, IMyRequest, INotice, IPlan, Space } from '../../../avenue/contracts';
 import { addDays, displayTimeZone, localDay, queryWindow } from '../../../avenue/calendar';
 import type { AvenueReadSource } from '../../../avenue/readSource';
+import { checkedState } from '../../../avenue/checklist';
 import { actionItems, facilityDayLabel, isBookingBlocked, newestPerType, pickNextBooking } from '../../../avenue/home';
 import { requiredRows, type IRequiredRow } from '../../../avenue/compliance';
 import { hoursUsed } from '../../../avenue/booking';
@@ -35,6 +36,8 @@ export interface IHomeViewProps {
   userEmail: string;
   userName?: string;
   isDemo: boolean;
+  /** The member's sent Check-Ins and Check-Outs (undefined while loading or unreadable). */
+  checkIns?: IMyCheckIn[];
   onNavigate: (tab: TabKey) => void;
   /** Start a reservation, optionally with its type and day chosen (Calendar passes the day). */
   onBook?: (kind?: ReservationKind, day?: string) => void;
@@ -327,8 +330,10 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
   const items: IActionItem[] = actionItems(d.documents, d.requests, todayYmd, d.flags, requiredTypes);
   const blocked: boolean = isBookingBlocked(items);
   const blockingDoc: string | undefined = blocked ? Array.from(newestPerType(d.documents).values()).find(x => x.expiryDate < todayYmd)?.docType : undefined;
-  const next: INextBooking | undefined = pickNextBooking(d.requests, now);
-  const rest: IMyRequest[] = next ? d.requests.filter(q => q.requestId !== next.request.requestId && q.status !== 'Cancelled' && q.status !== 'Declined' && Date.parse(q.endUtc) > now).sort((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc)) : [];
+  // A reservation whose Check-Out is sent is over, even before its end time.
+  const open_: IMyRequest[] = d.requests.filter(q => !checkedState(props.checkIns, q.requestId).exit);
+  const next: INextBooking | undefined = pickNextBooking(open_, now);
+  const rest: IMyRequest[] = next ? open_.filter(q => q.requestId !== next.request.requestId && q.status !== 'Cancelled' && q.status !== 'Declined' && Date.parse(q.endUtc) > now).sort((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc)) : [];
   const later: IMyRequest[] = rest.slice(0, 2);
   const busy = buildBusyMap(d.week, undefined, (data.facility.earlyEntryMinutes || 0) + (data.facility.cleanupMinutes || 0)); // the Calendar's and Reservations' gap
   const days: IOpenDay[] = Array.from({ length: OPEN_DAYS }, (_, i) => openDayText(data.resources, busy, addDays(todayYmd, i), tz, now));

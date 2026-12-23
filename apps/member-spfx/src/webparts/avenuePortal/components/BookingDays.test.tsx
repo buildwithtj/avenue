@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { act } from 'react-dom/test-utils';
-import type { IFacility, IMyRequest } from '../../../avenue/contracts';
+import type { IFacility, IMyCheckIn, IMyRequest } from '../../../avenue/contracts';
 import { addDays, localDay, zonedToUtc } from '../../../avenue/calendar';
 import { agendaDayHeader } from '../../../avenue/ui-view';
 import MyBookings from './MyBookings';
@@ -66,6 +66,18 @@ describe('My bookings date cards', () => {
     const word = host.querySelector('li[data-booking="no"] [data-testid="row-status"]') as HTMLElement;
     expect([word.textContent, word.getAttribute('data-tone')]).toEqual(['Declined', 'bad']);
     expect(word.className).not.toMatch(/mbStamp/);
+  });
+  it('22 Dec 2026: once Check-Out is sent, nothing says "In the kitchen" any more, before the end time too', async () => {
+    const running: IMyRequest = { requestId: 'r', space: 'Kitchen', startUtc: new Date(Date.now() - 60000).toISOString(), endUtc: new Date(Date.now() + 3600000).toISOString(), cancelSent: false, cancelRequested: false, status: 'Approved' };
+    const show = async (checkIns: IMyCheckIn[]): Promise<string> => {
+      await act(async () => { root.render(<MyBookings source={{ listMyRequests: async () => [running] } as never} facility={facility} checkIns={checkIns} onBook={() => undefined} />); });
+      await flush();
+      return host.textContent || '';
+    };
+    const entry: IMyCheckIn = { submissionId: '1', bookingId: 'r', kind: 'Entry', outcome: 'Recorded' };
+    expect(await show([entry])).toContain('In the kitchen until');
+    expect(await show([entry, { submissionId: '2', bookingId: 'r', kind: 'Exit', outcome: 'Recorded' }])).not.toContain('In the kitchen');
+    expect(Array.from(host.querySelectorAll('em')).map(e => e.textContent)).not.toContain('Next');
   });
   it('Today label on the device date', async () => {
     const today: string = localDay(new Date(), DEVICE);

@@ -40,6 +40,7 @@ $rust: #9a3412;
   input, select, textarea { width: 100%; box-sizing: border-box; height: 32px; border: 1px solid $line; border-radius: 4px; padding: 4px 8px; font: inherit; font-size: 15px; color: $text; background: #fff; }
   textarea { height: auto; min-height: 32px; resize: vertical; }
   [aria-invalid='true'] { border-color: $rust; } }
+section > .cell { border: 1px solid $line; border-radius: 12px; }
 .cellLabel { font-size: 13px; line-height: 20px; font-weight: 600; color: $muted; }
 .fact { font-weight: 600; min-height: 20px; overflow-wrap: anywhere; }
 

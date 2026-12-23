@@ -110,6 +110,10 @@ describe('alerts', () => {
     const a2 = bookingAlerts([req('r1', 'Approved'), req('r2', 'Approved'), req('r3', 'Declined')], () => 'when');
     expect(unseenAlerts(a2, st).map(a => a.title)).toEqual(['Reservation Confirmed', 'Request Declined']);
   });
+  it('an approved extension gives the new time in the member\'s zone, not the flow\'s kitchen clock', () => {
+    const r = { ...(req('r1', 'Approved') as object), extension: { endUtc: 'z', outcome: 'Extension approved \u00b7 now ends 4:30 PM' } } as never;
+    expect(bookingAlerts([r], () => 'Mon, 12:00 AM \u2013 3:00 AM').map(a => a.text)).toContain('Extension approved, Mon, 12:00 AM \u2013 3:00 AM');
+  });
   it('ignores pending requests', () => { expect(bookingAlerts([req('r1', 'Pending')], () => 'w')).toHaveLength(0); });
   it('reminds 24 hours and 1 hour before an approved booking, once each', () => {
     const now = Date.parse('2026-06-02T12:00:00Z');

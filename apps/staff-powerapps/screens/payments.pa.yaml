@@ -835,7 +835,7 @@
                       Control: Label
                       Properties:
                         Text: |-
-                          ="Invoices on the Flavors Stripe account, copied here by the Avenue server (Stripe TEST MODE: no real money until the client approves, STR-06). Members pay from their own Billing page."
+                          ="Invoices on the Flavors Stripe account, copied here by the Avenue server (Stripe TEST MODE: no real money until the client approves). Members pay from their own Billing page."
                         Size: =9.5
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(91,99,112,1)
@@ -1977,7 +1977,7 @@
                       Control: Label
                       Properties:
                         Text: |-
-                          ="From active members, plan prices and hours this month (facility time). Bank (ACH) pays the list price; card adds 3% (Q-M1 default); legacy plans already include the fee. Late fee $99 after the due date (Q-13: grace to the 5th is open)."
+                          ="From active members, plan prices and hours this month (facility time). Bank (ACH) pays the list price; card adds 3%; legacy plans already include the fee. Late fee $99 after the due date (grace to the 5th is open)."
                         Size: =9.5
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(91,99,112,1)

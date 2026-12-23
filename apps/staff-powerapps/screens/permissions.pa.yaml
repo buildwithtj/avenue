@@ -664,7 +664,7 @@
             - perNote:
                 Control: Label
                 Properties:
-                  Text: ="These switches hide buttons for each staff member; they do not stop a staff account from changing data directly in SharePoint. Real enforcement is a flow and list-permission task, and the list of capabilities is not decided (Q-15)."
+                  Text: ="These switches hide buttons for each staff member; they do not stop a staff account from changing data directly in SharePoint. Real enforcement is a flow and list-permission task, and the list of capabilities is not decided."
                   Size: =9.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(91,99,112,1)

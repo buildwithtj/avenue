@@ -1401,7 +1401,7 @@
                         PressedFill: =If(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "") = Self.Text, RGBA(220,232,235,1), RGBA(255,255,255,1))
                         BorderColor: =RGBA(213,220,224,1)
                         BorderThickness: =1
-                        Width: =108
+                        Width: =78
                         Height: =36
                         Visible: =!IsBlank(Self.Text)
                         DisplayMode: =If((!IsBlank(kosRuns.Selected) && kosRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
@@ -1432,7 +1432,7 @@
                         PressedFill: =If(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "") = Self.Text, RGBA(243,227,227,1), RGBA(255,255,255,1))
                         BorderColor: =RGBA(213,220,224,1)
                         BorderThickness: =1
-                        Width: =108
+                        Width: =78
                         Height: =36
                         Visible: =!IsBlank(Self.Text)
                         DisplayMode: =If((!IsBlank(kosRuns.Selected) && kosRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
@@ -1574,7 +1574,7 @@
                         Width: =74
                         Height: =36
                         DisplayMode: =If((!IsBlank(kosRuns.Selected) && kosRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)) && (!IsBlank(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "")) || ThisItem.Response.Value = "Text"), DisplayMode.Edit, DisplayMode.Disabled)
-                        X: =If(App.Width < 600, 180, Parent.TemplateWidth - 62)
+                        X: =If(App.Width < 600, 180, Parent.TemplateWidth - 78)
                         Y: =If(App.Width < 600, Max(kosIQ.Y + kosIQ.Height) + 8, 52)
                   - kosItemsSep:
                       Control: Label
@@ -1628,10 +1628,10 @@
                   - kosProg:
                       Control: Label
                       Properties:
-                        Text: =If(IsBlank(kosRuns.Selected), "", Text(CountRows(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId))) & " of " & Text(CountRows(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "KOS", Active = true))) & " answered · " & Text(CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC"))) & " finding(s), " & Text(CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Critical = true, Answer = "NC" || Answer = "No" || Answer = "Fail"))) & " critical")
+                        Text: =If(IsBlank(kosRuns.Selected), "", Text(CountRows(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId))) & " of " & Text(CountRows(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "KOS", Active = true))) & " answered · " & Text(CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC"))) & " finding(s), " & Text(Coalesce(Sum(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC"), If(Critical, 1, 0)), 0)) & " critical")
                         Size: =11.5
                         Font: =Font.'Segoe UI'
-                        Color: =If(IsBlank(kosRuns.Selected), RGBA(31,31,31,1), If(CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Critical = true, Answer = "NC" || Answer = "No" || Answer = "Fail")) > 0, RGBA(155,44,44,1), RGBA(31,31,31,1)))
+                        Color: =If(IsBlank(kosRuns.Selected), RGBA(31,31,31,1), If(Coalesce(Sum(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC"), If(Critical, 1, 0)), 0) > 0, RGBA(155,44,44,1), RGBA(31,31,31,1)))
                         FontWeight: =FontWeight.Semibold
                         PaddingTop: =0
                         PaddingBottom: =0
@@ -1677,7 +1677,7 @@
                 Properties:
                   Text: ="Sign Off With My Account"
                   OnSelect: |-
-                    =IfError(Patch(AvenueStaffChecklistRuns, LookUp(AvenueStaffChecklistRuns, RunId = kosRuns.Selected.RunId), {Status: {Value: "Signed off"}, Notes: Trim(kosNotes.Text), IssueCount: CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC")), CriticalCount: CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Critical = true, Answer = "NC" || Answer = "No" || Answer = "Fail")), SignedOffBy: User().Email, SignedOffAt: Now()}); Refresh(AvenueStaffChecklistRuns); Notify("Signed off as " & User().Email & ".", NotificationType.Success), Notify("Could not sign off.", NotificationType.Error))
+                    =IfError(Patch(AvenueStaffChecklistRuns, LookUp(AvenueStaffChecklistRuns, RunId = kosRuns.Selected.RunId), {Status: {Value: "Signed off"}, Notes: Trim(kosNotes.Text), IssueCount: CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC")), CriticalCount: Coalesce(Sum(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC"), If(Critical, 1, 0)), 0), SignedOffBy: User().Email, SignedOffAt: Now()}); Refresh(AvenueStaffChecklistRuns); Notify("Signed off as " & User().Email & ".", NotificationType.Success), Notify("Could not sign off.", NotificationType.Error))
                   Size: =10.5
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Semibold

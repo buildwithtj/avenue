@@ -1504,7 +1504,7 @@
                             Control: Label
                             Properties:
                               Text: |-
-                                ="Nothing is charged or invoiced from this screen: the owner bills storage by hand (Q-25: storage is not confirmed for Phase 1)."
+                                ="Nothing is charged or invoiced from this screen: the owner bills storage by hand (storage is not confirmed for Phase 1)."
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)

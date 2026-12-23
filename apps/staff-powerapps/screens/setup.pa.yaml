@@ -1453,7 +1453,7 @@
                               - uEqHelp:
                                   Control: Label
                                   Properties:
-                                    Text: ="The list is PARTIAL until the client's Equipment tab arrives (Q-B7). Names are what members see."
+                                    Text: ="The list is PARTIAL until the client's Equipment tab arrives. Names are what members see."
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -3280,7 +3280,7 @@
                                     - uRuHelp:
                                         Control: Label
                                         Properties:
-                                          Text: ="Empty means not set; nothing is assumed (Q-B1 to Q-B8). The member portal reads these same fields."
+                                          Text: ="Empty means not set; nothing is assumed. The member portal reads these same fields."
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -3804,7 +3804,7 @@
                                     - uPlanHelp:
                                         Control: Label
                                         Properties:
-                                          Text: ="Prices come from the client sheet (card = bank + 3 %, Q-M1). Changing a price here does not change Stripe prices or existing subscriptions (STR-06, Q-R2). Type a new id to add a plan."
+                                          Text: ="Prices come from the client sheet (card = bank + 3 %). Changing a price here does not change Stripe prices or existing subscriptions. Type a new id to add a plan."
                                           Size: =9.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(91,99,112,1)
@@ -3865,7 +3865,7 @@
                               - uReqHelp:
                                   Control: Label
                                   Properties:
-                                    Text: ="Leave empty until Flavors decides (Q-11). Nothing is assumed."
+                                    Text: ="Leave empty until Flavors decides. Nothing is assumed."
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)
@@ -4753,7 +4753,7 @@
                                   Control: Label
                                   Properties:
                                     Text: |-
-                                      ="Seat counts come from the client (Q-22: about 50 seats with the current set-up). To retire a table untick Active and Save; it is kept."
+                                      ="Seat counts come from the client (about 50 seats with the current set-up). To retire a table untick Active and Save; it is kept."
                                     Size: =9.5
                                     Font: =Font.'Segoe UI'
                                     Color: =RGBA(91,99,112,1)

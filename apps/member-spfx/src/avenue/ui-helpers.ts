@@ -214,7 +214,8 @@ export function bookingAlerts(requests: IMyRequest[], when: (r: IMyRequest) => s
     if (r.status === 'Approved') { out.push({ key: `${r.requestId}|Approved`, tone: 'ok', title: 'Reservation Confirmed', text: when(r), target: 'bookings', requestId: r.requestId }); }
     if (r.status === 'Declined') { out.push({ key: `${r.requestId}|Declined`, tone: 'bad', title: 'Request Declined', text: r.note ? `${when(r)}. ${r.note}` : when(r), target: 'bookings', requestId: r.requestId }); }
     if (r.status === 'Cancelled') { out.push({ key: `${r.requestId}|Cancelled`, tone: 'info', title: 'Reservation Cancelled', text: when(r), target: 'bookings', requestId: r.requestId }); }
-    if (r.extension && r.extension.outcome) { out.push({ key: `${r.requestId}|ext|${r.extension.outcome}`, tone: 'info', title: 'Additional Hours Update', text: r.extension.outcome, target: 'bookings', requestId: r.requestId }); }
+    // The flow's approval text gives the end on the kitchen clock; the reservation's own (new) time reads in the member's zone.
+    if (r.extension && r.extension.outcome) { out.push({ key: `${r.requestId}|ext|${r.extension.outcome}`, tone: 'info', title: 'Additional Hours Update', text: r.extension.outcome.indexOf('Extension approved') === 0 ? `Extension approved, ${when(r)}` : r.extension.outcome, target: 'bookings', requestId: r.requestId }); }
   }
   return out;
 }

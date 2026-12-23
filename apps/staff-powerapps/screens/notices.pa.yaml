@@ -1057,7 +1057,7 @@
                         - nExpHelp:
                             Control: Label
                             Properties:
-                              Text: ="24 h by default [PROPOSED, Q-R1]; empty keeps it until withdrawn. Expired notices are hidden, not deleted."
+                              Text: ="24 h by default; empty keeps it until withdrawn. Expired notices are hidden, not deleted."
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)

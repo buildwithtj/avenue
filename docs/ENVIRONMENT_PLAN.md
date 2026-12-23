@@ -21,6 +21,8 @@ Status: **plan only, not built** (21 Nov 2026). It is the next module after onbo
 | A00JRF | Half Door Freezer Unit | Freezer | Storage Room | −8–0 |
 | (9th row) | to confirm: the sheet lists 9 sensors, 8 rows are readable here | | | |
 
+**Superseded 22 Dec 2026 for six units (developer):** the names, types and ranges in use are those of `schema/sensors.seed.mjs`, matched to Swift Sensors.
+
 ## 2. Research
 | Topic | Finding | Source |
 |---|---|---|

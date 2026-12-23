@@ -889,7 +889,7 @@
                   - mcSelHead:
                       Control: Label
                       Properties:
-                        Text: =If(IsBlank(mcList.Selected), "Select a session", Coalesce(LookUp(AvenueMembers, MemberId = mcList.Selected.MemberId).BusinessName, mcList.Selected.MemberId) & " · " & mcList.Selected.Kind.Value & " · " & Coalesce(mcList.Selected.PersonName, "-"))
+                        Text: =If(IsBlank(mcList.Selected), "Select a session", Coalesce(LookUp(AvenueMembers, MemberId = mcList.Selected.MemberId).BusinessName, mcList.Selected.MemberId) & " · " & mcList.Selected.Kind.Value & If(IsBlank(mcList.Selected.PersonName), "", " · " & mcList.Selected.PersonName))
                         Size: =11.5
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(31,31,31,1)
@@ -1024,7 +1024,7 @@
                         PaddingRight: =0
                         Width: =154
                         Height: =24
-                        X: =If(App.Width < 600, 12, Parent.TemplateWidth - 144)
+                        X: =If(App.Width < 600, 12, Parent.TemplateWidth - 158)
                         Y: =If(App.Width < 600, Max(mcT.Y + mcT.Height, mcM.Y + mcM.Height) + 8, 20)
                   - mcListSep:
                       Control: Label

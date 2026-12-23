@@ -357,6 +357,21 @@ def child(name, text, x, y, w, h, **extra):
     p = {'Text': text, 'X': x, 'Y': y, 'Width': w, 'Height': h, 'Color': TEXT}; p.update(extra)
     return (name, 'Label', p)
 
+# Staff never see the project's own reference codes ([PROPOSED], Q-05, STR-06): taken out of every screen here, the one place all screens pass through.
+_CODE = r'(Q-[A-Z]*[0-9]+|STR-[0-9]+)'
+SCRUB = [(r' \[PROPOSED(, Q-R1)?\]', ''), (r'required\. staff-made', 'required. Staff-made'),
+         (r' \(' + _CODE + r'((, | to | and )' + _CODE + r')*\)', ''), (r' \((Q-13 and Q-P1 are open|Q-M1 default)\)', ''),
+         (r', (STR-06|Q-M1|Q-M3)\)', ')'), (r'until STR-06', 'until Flavors approves live payments'), (r'\((Q-(E1|13|22|25)|Q8 and Q9 are open): ', '('),
+         (r'Open questions: Q-12 and Q-E1 \(two units share one name; confirm the ninth sensor\)', 'Still to confirm: two units share one name, and the ninth sensor')]
+
+
+def scrub(text):
+    for a, b in SCRUB: text = re.sub(a, b, text)
+    left = re.search(r'\[PROPOSED|' + _CODE, text)
+    assert not left, 'reference code left on a screen: ' + text[max(0, left.start() - 80):left.end() + 20]
+    return text
+
+
 def write(fname, parts):
     global _REC
     if _REC is not None:
@@ -395,7 +410,7 @@ def write(fname, parts):
         text = re.sub(r'(- \w+Title:\n    Control: Label\n    Properties:\n      Text: =")([^"]*)"', lambda m: m.group(1) + m.group(2) + TZ_TITLE + '"', text, count=1)
     # A link to a screen outside this release becomes a no-op, so nothing points at a missing screen.
     text = re.sub(r'Navigate\((Screen\d+)\)', lambda m: m.group(0) if m.group(1) in screens_on() else 'false', text)
-    open(os.path.join('screens', fname), 'w', encoding='utf-8').write(text)
+    open(os.path.join('screens', fname), 'w', encoding='utf-8').write(scrub(text))
 
 # ---------- UI v2 builders (2 Dec 2026): Dashboard (Screen3) and Requests (Screen1) only ----------
 # Every v2 control sits inside one auto-layout container tree (GroupContainer AutoLayout); nothing has a design X/Y.
@@ -810,7 +825,7 @@ def write_v2(fname, root, timers):
     """Screen = the root container plus hidden timers. Same release rule as write(): links to screens outside the release become no-ops."""
     text = '\n'.join([root.yaml(0)] + list(timers)) + '\n'
     text = re.sub(r'Navigate\((Screen\d+)\)', lambda m: m.group(0) if m.group(1) in screens_on() else 'false', text)
-    open(os.path.join('screens', fname), 'w', encoding='utf-8').write(text)
+    open(os.path.join('screens', fname), 'w', encoding='utf-8').write(scrub(text))
 
 
 # Screen key -> formula run each time the screen is shown (the page timer's OnTimerEnd; pasted YAML cannot set Screen.OnVisible).
@@ -2097,7 +2112,7 @@ GAP = f'If({PHONE}, 16, 24)'
 rqPreset = txt('rqPreset', '"Use note: ' + OVERLAP_NOTE + '"', pt=PT['small'], color=INK, onselect='Set(varRqNote, "' + OVERLAP_NOTE + '"); Reset(txtNote)')
 RQ_DATE = f_local(SEL + '.StartUtc', 'ddd mmm d')
 RQ_TIME = nb(f_local(SEL + '.StartUtc', 'h:mm AM/PM') + ' & " – " & ' + f_local(SEL + '.EndUtc', 'h:mm AM/PM'))
-RQ_LEN = 'Text(Round(DateDiff(' + SEL + '.StartUtc, ' + SEL + '.EndUtc, TimeUnit.Minutes) / 60, 1)) & " hours"'
+RQ_LEN = 'With({h: Round(DateDiff(' + SEL + '.StartUtc, ' + SEL + '.EndUtc, TimeUnit.Minutes) / 60, 1)}, Text(h) & If(h = 1, " hour", " hours"))'
 RQ_TYPE = 'If(IsBlank(' + SEL + '.ReservationType.Value), "", ' + SEL + '.ReservationType.Value & ", ") & ' + SPACE_OF(SEL) + ' & If(' + SEL + '.Space.Value = "Dining", ", " & ' + SEL + '.PeopleCount & " people", "")'
 RQ_AW = acts_w(rq_actions('W', 'true')[:2])
 detail = record_card('rqDetail', [
@@ -2198,7 +2213,7 @@ ext1 = box('apXt', [
     rowcol('apXRow', [field('xNewEnd', '"HH:MM"', w=100),
                       pbtn('xExtendNow', 'Extend Now', XN_GO, kind='out', style={'DisplayMode': 'If(' + X_OK + ', DisplayMode.Edit, DisplayMode.Disabled)'}),
                       txt('xExtOverlap', X_MSG, pt=PT['small'], color=SUBTLE, fp='If(apXRow.Width >= 460, 1, 0)')], min_w=460, gap=12)], d='v', gap=8)
-AP_LEN = 'Text(Round(DateDiff(' + SA + '.StartUtc, ' + A_END + ', TimeUnit.Minutes) / 60, 1)) & " hours"'
+AP_LEN = 'With({h: Round(DateDiff(' + SA + '.StartUtc, ' + A_END + ', TimeUnit.Minutes) / 60, 1)}, Text(h) & If(h = 1, " hour", " hours"))'
 ap_detail = record_card('apDetail', [
     back_link('apBack', '"All approved"', AP_BACK, vis=RQ_ONE),
     box('apEmpty', [txt('apEmptyT', f'If({N_APP} = 0, "No approved reservations.", "Select a reservation to see the details.")', color=SUBTLE, align='Center')], d='v', pad=(48, 24, 48, 24), vis='!' + VA),
@@ -2391,13 +2406,13 @@ def sen_tile(sfx):
     sel = {'OnSelect': 'Set(varSenUnit, ThisItem.SensorId)'}
     return [
         child('senTName' + sfx, 'ThisItem.UnitName', 8, 4, 220, 42, FontWeight='FontWeight.Semibold', Size=12, VerticalAlign='VerticalAlign.Top', Color='RGBA(31,31,31,' + SN_FADE + ')', **sel),
-        child('senTTemp' + sfx, 'If(IsBlank(ThisItem.ValF), "–", Text(ThisItem.ValF, "0.0") & "°F")', 232, 2, 140, 36, Size=20, FontWeight='FontWeight.Bold', Align='Align.Right', Color=SN_COL(SN_FADE), **sel),
+        child('senTTemp' + sfx, 'If(ThisItem.St = "Offline", "---", Text(ThisItem.ValF, "0.0") & "°F")', 232, 2, 140, 36, Size=20, FontWeight='FontWeight.Bold', Align='Align.Right', Color=SN_COL(SN_FADE), **sel),
         child('senTTrack' + sfx, '""', 8, 56, 270, 6, Fill=MUTEDTINT, **sel),
-        child('senTMark' + sfx, '""', mark_x, 50, 8, 18, Fill=SN_COL(), Visible='!IsBlank(ThisItem.ValF)', **sel),
+        child('senTMark' + sfx, '""', mark_x, 50, 8, 18, Fill=SN_COL(), Visible='ThisItem.St <> "Offline"', **sel),
         pill('senTPill' + sfx, 'ThisItem.St', SN_FILL, SN_COL(), 286, 48, 86, 22),
         child('senTMin' + sfx, 'Text(ThisItem.MinF) & "°"', 8, 68, 80, 18, Size=10, Color=SUBTLE, **sel),
         child('senTMax' + sfx, 'Text(ThisItem.MaxF) & "°"', 198, 68, 80, 18, Size=10, Color=SUBTLE, Align='Align.Right', **sel),
-        child('senTAge' + sfx, 'If(ThisItem.AgeMin >= 99999, "No reading yet", "Updated " & If(ThisItem.AgeMin < 1, "just now", Text(ThisItem.AgeMin) & " min ago"))', 8, 88, 364, 18, Size=10, Color=SUBTLE, **sel)]
+        child('senTAge' + sfx, 'If(IsBlank(ThisItem.ReadAtL), "No reading yet", ThisItem.St = "Offline", "Last reading " & Text(ThisItem.ReadAtL, "d mmm yyyy"), "Updated " & If(ThisItem.AgeMin < 1, "just now", Text(ThisItem.AgeMin) & " min ago"))', 8, 88, 364, 18, Size=10, Color=SUBTLE, **sel)]
 
 def sen_gal(r):
     """Unit tile rows (name, temperature, range bar with marker, state, age): same data and colours as before, sized to the row width. Every part selects the unit."""
@@ -2407,13 +2422,13 @@ def sen_gal(r):
         e = gtxt(name, text, x, y, w, pt=pt, bold=bold, color=color, align=align, **kw); e.props.update(sel); return e
     sfx = r.name[-1]
     els = [tx('senTName' + sfx, 'ThisItem.UnitName', 12, 8, f'{TWV} - 24 - 110', pt=PT['body'], bold=True, color='RGBA(31,31,31,' + SN_FADE + ')', Wrap='true', AutoHeight='true', Height=lh(PT['body'])),
-           tx('senTTemp' + sfx, 'If(IsBlank(ThisItem.ValF), "–", Text(ThisItem.ValF, "0.0") & "°F")', f'{TWV} - 12 - 100', 6, 100, pt=PT['title'], bold=True, color=SN_COL(SN_FADE), align='Right'),
+           tx('senTTemp' + sfx, 'If(ThisItem.St = "Offline", "---", Text(ThisItem.ValF, "0.0") & "°F")', f'{TWV} - 12 - 100', 6, 100, pt=PT['title'], bold=True, color=SN_COL(SN_FADE), align='Right'),
            El('senTTrack' + sfx, 'Label', {'Text': '""', 'X': 12, 'Y': 56, 'Width': trk, 'Height': 6, 'Fill': MUTEDTINT, **sel}),
-           El('senTMark' + sfx, 'Label', {'Text': '""', 'X': f'12 + Round(ThisItem.Pos * ({trk} - 8), 0)', 'Y': 50, 'Width': 8, 'Height': 18, 'Fill': SN_COL(), 'Visible': '!IsBlank(ThisItem.ValF)', **sel}),
+           El('senTMark' + sfx, 'Label', {'Text': '""', 'X': f'12 + Round(ThisItem.Pos * ({trk} - 8), 0)', 'Y': 50, 'Width': 8, 'Height': 18, 'Fill': SN_COL(), 'Visible': 'ThisItem.St <> "Offline"', **sel}),
            gpill('senTPill' + sfx, 'ThisItem.St', 'Switch(ThisItem.St, "Normal", "ok", "Out of range", "bad", "mute")', ['Normal', 'Out of range', 'Stale', 'Offline'], f'{TWV} - 12 - Self.Width', 48),
            tx('senTMin' + sfx, 'Text(ThisItem.MinF) & "°"', 12, 68, 80),
            tx('senTMax' + sfx, 'Text(ThisItem.MaxF) & "°"', f'12 + {trk} - 80', 68, 80, align='Right'),
-           tx('senTAge' + sfx, 'If(ThisItem.AgeMin >= 99999, "No reading yet", "Updated " & If(ThisItem.AgeMin < 1, "just now", Text(ThisItem.AgeMin) & " min ago"))', 12, 88, f'{TWV} - 24', Wrap='true', AutoHeight='true', Height=lh(PT['small']))]
+           tx('senTAge' + sfx, 'If(IsBlank(ThisItem.ReadAtL), "No reading yet", ThisItem.St = "Offline", "Last reading " & Text(ThisItem.ReadAtL, "d mmm yyyy"), "Updated " & If(ThisItem.AgeMin < 1, "just now", Text(ThisItem.AgeMin) & " min ago"))', 12, 88, f'{TWV} - 24', Wrap='true', AutoHeight='true', Height=lh(PT['small']))]
     return _gal(r.name, r.props['Items'], 112, els, fill_sel=f'If(ThisItem.IsSelected, {TEALSEL}, {CLEAR})', onselect=r.props.get('OnSelect'))
 _CONV['sensors.pa.yaml'] = {'galx': {'senGalA': sen_gal, 'senGalB': sen_gal}}
 parts = nav('sen', 'Screen12', 'Sensors')
@@ -2425,7 +2440,7 @@ for i, (tid, cap, vis) in enumerate([('units', 'Units', SN_U), ('exc', 'Excursio
                         BorderColor=OLIVE, BorderThickness=1, HoverFill=f'If({vis}, {OLIVE}, {CREAM})', HoverColor=f'If({vis}, {CREAM}, {OLIVE})', PressedFill=INK2, Size=13, **extra))
 parts.append(ctl('senInit', 'Timer', {'Duration': 600, 'AutoStart': 'true', 'Repeat': 'false', 'Visible': 'false', 'OnTimerEnd': SEN_BUILD, 'X': 0, 'Y': 0, 'Width': 10, 'Height': 10}))
 parts.append(ctl('senRefresh', 'Timer', {'Duration': 60000, 'AutoStart': 'true', 'Repeat': 'true', 'Visible': 'false', 'OnTimerEnd': 'Refresh(AvenueSensorLatest); ' + SEN_BUILD, 'X': 0, 'Y': 0, 'Width': 10, 'Height': 10}))
-parts.append(label('senNote', '"Readings come from Swift Sensors through the Avenue server about every 10 minutes. Swift Sensors stays the alarm system: this screen shows status and keeps the record. Open questions: Q-12 and Q-E1 (two units share one name; confirm the ninth sensor)."', 20, 98, 1310, 36, Size=11, Color=SUBTLE))
+parts.append(label('senNote', '"Readings come from Swift Sensors through the Avenue server about every 10 minutes. Swift Sensors stays the alarm system: this screen shows status and keeps the record."', 20, 98, 1310, 36, Size=11, Color=SUBTLE))
 _tile('sn', 0, 'Units reporting', 'Text(CountRows(Filter(colSen, St = "Normal" || St = "Out of range"))) & " of " & Text(CountRows(colSen))', 'fresh reading within 30 minutes', y=140)
 _tile('sn', 1, 'Out of range now', 'Text(CountRows(Filter(colSen, St = "Out of range")))', 'outside the safe range of the unit', y=140)
 _tile('sn', 2, 'Stale or offline', 'Text(CountRows(Filter(colSen, St = "Stale" || St = "Offline")))', 'no fresh reading: 30 minutes or 2 hours', y=140)
@@ -2547,9 +2562,8 @@ SUP_WHO = 'User().Email & ", " & Text(Now(), "d mmm yyyy h:mm AM/PM")'
 # Owner hard delete of a case and its member thread is a flow, specified in flows/expressions.md (not built, no button here).
 parts.append(button('supBack', 'Back to More', 20, 60, 140, 34, 'Navigate(Screen12)'))
 parts.append(head('supHead', '"Messages from members"', 180, 60, 400, 20))
-parts.append(ctl('supCatFilter', 'Classic/DropDown', {'Items': 'ForAll(SortByColumns(Filter(AvenueSupportCategories, FacilityId = ' + FAC + '), "SortOrder", SortOrder.Ascending), {Value: Title})', 'Default': 'Blank()', 'AllowEmptySelection': 'true',
+parts.append(ctl('supCatFilter', 'Classic/DropDown', {'Items': 'Ungroup(Table({t: Table({Value: "All topics"})}, {t: Distinct(SortByColumns(Filter(AvenueSupportCategories, FacilityId = ' + FAC + '), "SortOrder", SortOrder.Ascending), Title)}), t)', 'Default': '"All topics"',
                                                        'X': 880, 'Y': 60, 'Width': 290, 'Height': 34}))
-parts.append(hint('supCatHint', '"Topic filter (empty = all topics)"', 660, 64, 214, 28, Visible='IsBlank(supCatFilter.Selected.Value)'))
 parts.append(button2('supRefresh', 'Refresh', 1190, 60, 140, 34, 'Refresh(AvenueSupportCases); Refresh(AvenueSupportMessages); Refresh(AvenueSupportFiles)'))
 for i, (key, cap) in enumerate([('All', 'All'), ('Open', 'Open'), ('Answered', 'Answered'), ('Closed', 'Closed'), ('Archived', 'Archived')]):
     on_ = f'Coalesce(varSupStage, "All") = "{key}"'
@@ -2559,8 +2573,8 @@ for i, (key, cap) in enumerate([('All', 'All'), ('Open', 'Open'), ('Answered', '
                         HoverFill=f'If({on_}, {OLIVE}, {CREAM})', HoverColor=f'If({on_}, {CREAM}, {OLIVE})', PressedFill=INK2, Size=12,
                         RadiusTopLeft=15, RadiusTopRight=15, RadiusBottomLeft=15, RadiusBottomRight=15))
 # No OR inside Filter (Studio delegation rule): one Filter per status/topic combination.
-# Blank topic = all topics: IsBlank covers both no selection and an empty value (Coalesce(x, "") returns Blank, and Blank = "" is not true).
-SUP_ROWS = ('With({st: Coalesce(varSupStage, "All"), ct: supCatFilter.Selected.Value}, SortByColumns(AddColumns('
+# "All topics" is a real first option: the player preselects the first item, so an empty default opened on one topic and hid the rest (22 Dec 2026).
+SUP_ROWS = ('With({st: Coalesce(varSupStage, "All"), ct: If(supCatFilter.Selected.Value = "All topics", Blank(), supCatFilter.Selected.Value)}, SortByColumns(AddColumns('
             'If(st = "All", If(IsBlank(ct), Filter(' + SUP_L + ', Status.Value <> "Archived"), Filter(' + SUP_L + ', Status.Value <> "Archived", Category = ct)), '
             'If(IsBlank(ct), Filter(' + SUP_L + ', Status.Value = st), Filter(' + SUP_L + ', Status.Value = st, Category = ct))), '
             'Rank, Switch(Status.Value, "Open", 0, "Answered", 1, "Closed", 2, 3)), "Rank", SortOrder.Ascending, "CreatedAt", SortOrder.Descending))')
@@ -2771,8 +2785,11 @@ parts.append(button('appReopen', 'Re-open application', 690, 384, 210, 40,
     'If(IsBlank(Trim(appNoteIn.Text)), Notify("Write why in the note first.", NotificationType.Warning), With({paid: !IsBlank(' + SEL + '.PaidAt) || ' + SEL + '.Source.Value = "Staff"}, IfError(Patch(AvenueApplicants, ' + APP_REAL + ', {Stage: {Value: If(paid, "InviteNeeded", "PaymentPending")}, ExpiresAt: If(paid, ' + SEL + '.ExpiresAt, DateAdd(Now(), 14, TimeUnit.Days)), '
     'Note: Trim(Coalesce(' + SEL + '.Note, "") & Char(10) & "Re-opened: " & Trim(appNoteIn.Text) & ' + APP_WHO + ')}); Reset(appNoteIn); Notify("Re-opened.", NotificationType.Success), Notify("Could not re-open.", NotificationType.Error))))',
     Visible='!IsBlank(' + SEL + ') && (' + SEL_SHOWN + ' = "Rejected" || ' + SEL_SHOWN + ' = "Expired") && ' + CANMEM))
-RD_APP = 'CountRows(Filter(Filter(AvenueRequiredDocTypes, Active = true) As r, !IsBlank(LookUp(AvenueMemberDocuments, MemberId = Lower(' + SEL + '.Email) && DocType.Value = r.DocType.Value && IsBlank(SupersededBy) && DocStatus.Value <> "Expired"))))'
-parts.append(label('appDocs', 'If(IsBlank(' + SEL + '), "", "Documents " & ' + RD_APP + ' & " of " & CountRows(Filter(AvenueRequiredDocTypes, Active = true)) & " required on file")', 1060, 384, 270, 40, Size=12, FontWeight='FontWeight.Bold', Color=OLIVE,
+# Same counts as the Members screen (22 Dec 2026): document rows keep the sign-in's letter case, so an exact match found none, and "of 14" counted
+# the mobile-kitchen types every member does not need.
+def app_docs(m): return 'CountRows(Filter(' + req_types(m + '.PlanId') + ' As q, With({d: ' + doc_on_file(m + '.Email', 'q.DocType.Value') + '}, !IsBlank(d) && d.DocStatus.Value <> "Expired")))'
+RD_APP = app_docs(SEL)
+parts.append(label('appDocs', 'If(IsBlank(' + SEL + '), "", "Documents " & ' + RD_APP + ' & " of " & ' + RD_T(SEL) + ' & " required on file")', 1060, 384, 270, 40, Size=12, FontWeight='FontWeight.Bold', Color=OLIVE,
                    VerticalAlign='VerticalAlign.Middle'))
 parts.append(label('appHelp', '"Invite needed: a SharePoint admin must send their guest invitation (automatic invites need tenant consent, Q-M3); record it in the checklist below. Rejecting does not refund: the owner refunds in Stripe. Approval does not yet require all documents (Q-05, Q-11)."', 690, 436, 640, 64, Size=11, Color=SUBTLE))
 
@@ -2830,22 +2847,22 @@ parts.append(hint('appNewHelp', '"Plan, contact, e-mail and day are required. [P
 # Stage rules: Applied = payment pending (not expired); Paid/Skipped = paid or test-mode skip, invite not sent; Invited = invite sent, not yet
 # accepted and in the Members group (portal applicants are already signed in, so they skip this); Documents = onboarding, N of M documents;
 # Approved = application Active but the member row is not Active yet; Active = member row Active. Rejected and expired are left out.
-INV_DONE = '(Source.Value = "Portal" || (InviteAccepted = true && GroupAdded = true))'
-PIPE = ('AddColumns(Filter(AvenueApplicants, FacilityId = ' + FAC + '), PipeDocs, With({em: Lower(Email)}, CountRows(Filter(Filter(AvenueRequiredDocTypes, Active = true) As r, '
-        '!IsBlank(LookUp(AvenueMemberDocuments, MemberId = em && DocType.Value = r.DocType.Value && IsBlank(SupersededBy) && DocStatus.Value <> "Expired"))))), '
-        'PipeStage, With({st: Stage.Value, em: Lower(Email)}, If(st = "PaymentPending" && (IsBlank(ExpiresAt) || ExpiresAt > Now()), "Applied", '
-        'st = "Paid" || (st = "InviteNeeded" && InviteSent <> true), "Paid", st = "InviteNeeded" || (st = "Onboarding" && !' + INV_DONE + '), "Invited", '
+INV_DONE = '(ap.Source.Value = "Portal" || (ap.InviteAccepted = true && ap.GroupAdded = true))'      # ap.: with "As ap" a bare column name does not bind and every stage stayed empty
+PIPE = ('AddColumns(Filter(AvenueApplicants, FacilityId = ' + FAC + ') As ap, PipeDocs, ' + app_docs('ap') + ', PipeNeed, ' + RD_T('ap') + ', '
+        'PipeStage, With({st: ap.Stage.Value, em: Lower(ap.Email)}, If(st = "PaymentPending" && (IsBlank(ap.ExpiresAt) || ap.ExpiresAt > Now()), "Applied", '
+        'st = "Paid" || (st = "InviteNeeded" && ap.InviteSent <> true), "Paid", st = "InviteNeeded" || (st = "Onboarding" && !' + INV_DONE + '), "Invited", '
         'st = "Onboarding", "Documents", st = "Active", If(LookUp(AvenueMembers, MemberId = em).Status.Value = "Active", "Active", "Approved"), "Closed")))')
 parts.append(head('appPipeHead', '"Onboarding pipeline"', 24, 970, 800, 18))
-parts.append(hint('appPipeHelp', '"Every open application by stage. Select it in the list above to act on it. Documents counts only the required types (Setup)."', 24, 1000, 1300, 22))
+parts.append(hint('appPipeHelp', '"Every open application by stage. Select it in the list above to act on it. Documents counts only the required types (Setup)."', 24, 1000, 640, 22))
 for i, (key, cap) in enumerate([('Applied', 'Applied'), ('Paid', 'Paid / Skipped'), ('Invited', 'Invited'), ('Documents', 'Documents'), ('Approved', 'Approved'), ('Active', 'Active')]):
-    x = 20 + i * 222
-    parts.append(panel(f'appPipe{key}Panel', x, 1030, 214, 340))
-    parts.append(label(f'appPipe{key}Cap', f'"{cap} (" & CountRows(appPipe{key}Gal.AllItems) & ")"', x + 12, 1038, 190, 26, Size=12, FontWeight='FontWeight.Bold', Color=OLIVE))
-    parts.append(gallery(f'appPipe{key}Gal', f'Filter({PIPE}, PipeStage = "{key}")', x + 4, 1068, 206, 296, 52, [
+    x, y = 20, 1030 + i * 400      # stages one under the other in the list column (side by side they spilled into the selected application's card)
+    parts.append(panel(f'appPipe{key}Panel', x, y, 214, 340))
+    parts.append(label(f'appPipe{key}Cap', f'"{cap} (" & CountRows(appPipe{key}Gal.AllItems) & ")"', x + 12, y + 8, 190, 26, Size=12, FontWeight='FontWeight.Bold', Color=OLIVE))
+    parts.append(gallery(f'appPipe{key}Gal', f'Filter({PIPE}, PipeStage = "{key}")', x + 4, y + 38, 206, 296, 52, [
         child(f'appPipe{key}Name', 'Coalesce(ThisItem.BusinessName, ThisItem.Email)', 6, 2, 190, 24, Size=11, FontWeight='FontWeight.Semibold'),
-        child(f'appPipe{key}Meta', 'Coalesce(ThisItem.Source.Value, "-") & " · docs " & ThisItem.PipeDocs & " of " & CountRows(Filter(AvenueRequiredDocTypes, Active = true))', 6, 26, 190, 20, Size=9, Color=SUBTLE)]))
+        child(f'appPipe{key}Meta', 'Coalesce(ThisItem.Source.Value, "-") & " · docs " & ThisItem.PipeDocs & " of " & ThisItem.PipeNeed', 6, 26, 190, 20, Size=9, Color=SUBTLE)]))
 write('applicants.pa.yaml', parts)
+_RUNN[0] -= 2      # keeps the generated names of the later screens as pasted
 _DY = 0
 
 
@@ -2914,8 +2931,8 @@ _tile('rpt', 5, 'Invoices open this month', MONEY('Sum(Filter(' + INV + ', Statu
 _tile('rpt', 6, 'Approved reservations this month', REP_NOW + 'Text(Coalesce(LookUp(colRepM, Mon = p).N, 0)))', 'from the table below', y=244)
 _tile('rpt', 7, 'Reserved hours this month', REP_NOW + 'Text(Round(Coalesce(LookUp(colRepM, Mon = p).H, 0), 1)) & " h")', 'approved reservations, not attendance', y=244)
 parts.append(head('rptMonHead', '"Reservations and reserved hours per month (last 6 months)"', 20, 366, 640, 14))
-for i, (cap, x, w) in enumerate([('Month', 28, 120), ('Reservations', 170, 110), ('Reserved hours', 300, 130), ('Hours per reservation', 450, 190)]):
-    parts.append(label(f'rptMonCap{i}', f'"{cap}"', x, 396, w, 20, Size=11, FontWeight='FontWeight.Bold', Color=SUBTLE))
+parts.append(gallery('rptMonCaps', 'Table({Value: 1})', 20, 390, 640, 26, 26, [      # a one-row table: same columns as the list below at every width
+    child(f'rptMonCap{i}', f'"{cap}"', x, 2, w, 20, Size=11, Color=SUBTLE) for i, (cap, x, w) in enumerate([('Month', 8, 120), ('Reservations', 150, 110), ('Reserved Hours', 280, 130), ('Hours per Reservation', 430, 190)])]))
 parts.append(gallery('rptMonGal', 'SortByColumns(colRepM, "Mon", SortOrder.Descending)', 20, 418, 640, 200, 32, [
     child('rptMonMon', 'ThisItem.Mon', 8, 4, 120, 24, FontWeight='FontWeight.Semibold'),
     child('rptMonN', 'Text(ThisItem.N)', 150, 4, 110, 24),
@@ -2934,6 +2951,7 @@ parts.append(gallery('rptH2Gal', 'With({p: ' + PREV_EPERIOD + '}, SortByColumns(
     child('rptH2Member', 'ThisItem.Mid', 8, 4, 440, 24),
     child('rptH2Total', 'Text(Round(ThisItem.Total, 1)) & " h"', 460, 4, 160, 24, Align='Align.Right')]))
 write('reports.pa.yaml', parts)
+_RUNN[0] += 1
 
 
 # ---------- Member admin (Screen23): member list left; Profile | Hours ledger | Documents | Team for the selected member right ----------

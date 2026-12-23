@@ -88,9 +88,6 @@ REQUIRED_SCREEN_NAMES = [
 
 DEMO_SCREENS = set()
 
-UNKNOWN_QUESTION_MAP = {
-    "permissions.pa.yaml": "Q-15"
-}
 
 
 from release import files_on, primary_nav, screens_on
@@ -756,13 +753,9 @@ def check_screens(screens_dir):
                     f"[{filename}] Demo screen must contain the word 'DEMO' in at least one Label."
                 )
 
-        # 7. Check screens with UNKNOWN questions mention the relevant question id
-        if filename in UNKNOWN_QUESTION_MAP:
-            qid = UNKNOWN_QUESTION_MAP[filename]
-            if qid not in content:
-                errors.append(
-                    f"[{filename}] Screen must mention required question id '{qid}'."
-                )
+        # 7. No project reference codes on a staff screen (22 Dec 2026)
+        if re.search(r"\[PROPOSED|\bQ-[A-Z]*[0-9]|\bSTR-[0-9]", content):
+            errors.append(f"[{filename}] A reference code ([PROPOSED], Q-.., STR-..) is on the screen.")
 
     # 7b. No "booking" in staff-visible text
     for fp in files:

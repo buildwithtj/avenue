@@ -79,8 +79,8 @@ $tint: #eef4f5;
 .rateLink { margin-top: 16px; padding-top: 12px; border-top: 1px solid $line; }
 .actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
 // One bar with the step's single primary action, always in view (8 Dec 2026). Above the floating tab bar on a phone.
-.stickyBar { position: sticky; bottom: 0; z-index: 20; display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid $line; background: #fff; }
-[data-size='phone'] .stickyBar { bottom: calc(var(--tab-h, 100px) + 4px); padding: 12px 16px; border: 1px solid $line; border-radius: 16px; }
+.stickyBar { position: sticky; bottom: 0; z-index: 20; display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid $line; background: #f4f5f7; }
+[data-size='phone'] .stickyBar { background: #fff; bottom: calc(var(--tab-h, 100px) + 4px); padding: 12px 16px; border: 1px solid $line; border-radius: 16px; }
 [data-size='mid'] .stickyBar { bottom: env(safe-area-inset-bottom, 0px); }
 .why { margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; color: $quiet; }
 .ratesWrap { overflow-x: auto; max-width: 100%; }

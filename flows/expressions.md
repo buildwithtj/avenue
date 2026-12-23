@@ -530,7 +530,7 @@ Developer approved 2 Dec ("Yes, switch on"); timing from the client sheet (compl
 - `Join_refused_alert` (after Stripe_status_answer, Succeeded): `@and(startsWith(coalesce(body('HTTP')?['outcome'], 'x'), 'Refused: online payments are not set up yet'), not(empty(coalesce(F?['StaffAlertEmail'], trim(' ')))))`; true: one e-mail To StaffAlertEmail, "Online payments are not set up yet" / "A member tried to join but online payments are not set up yet. Open Settings > Payments in the staff console." (no member details).
 
 ### Membership card (26b5a5bf-7b3d-4903-8225-d1063fbb8f4f), saved
-- `Update_item` and `Create_item` (AvenueMyMembership): new `item/PayMethod` = `@coalesce(triggerOutputs()?['body/PayMethod/Value'], '')` (members choice -> mirror text; empty stays empty). `PaymentStatus` exists on both lists and is still NOT mirrored (not asked).
+- `Update_item` and `Create_item` (AvenueMyMembership): new `item/PayMethod` = `@coalesce(triggerOutputs()?['body/PayMethod/Value'], '')` (members choice -> mirror text; empty stays empty). 22 Dec 2026: both actions also set `item/PaymentStatus` = `@coalesce(triggerOutputs()?['body/PaymentStatus/Value'], '')`; tested live: member 23 set PastDue, the mirror (item 19) showed it after 34 s, both restored to Current.
 
 ### R5 tests (automations@, gaptest-r5 rows, MemberEmailsOn ON then OFF 06:49:00-06:50:46Z 1 Dec, then back to Yes)
 Status per action read from each run's run view.

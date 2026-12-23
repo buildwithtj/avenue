@@ -160,3 +160,18 @@ crud2.pa.yaml cded56e3d48801e44755f6c091c1d2743bc8967c PASTED 10 Dec Option A (s
 crud3.pa.yaml 839f4fd49b985b90d368095dec9de4537df5032b PASTED 10 Dec Option A (staging, saved, not published)
 checklist.pa.yaml 62517a138579b88b20465bc27fc8ff65b37edd1a PASTED 10 Dec Option A (staging, saved, not published)
 crud1.pa.yaml 1047fbb54d48511d7256622b166e9bf5d04ed1cf PASTED 10 Dec Option A (staging, saved, not published)
+support.pa.yaml ad09862ec32bf8cce7ef75fbaa54a2d4c42f67fe PASTED 22 Dec (staging, root only, saved and published)
+applicants.pa.yaml cf31941b559d1b7b25d2020925c92551a35e2455 PASTED 22 Dec (staging, root only, saved and published)
+requests.pa.yaml eb49ecc43083c1b99b49d5832a3e5767f792a36c PASTED 22 Dec (staging, root only, saved and published)
+approved.pa.yaml 91f5b46b9c289b77e6b4a89410a5a7b3887ed5ba PASTED 22 Dec (staging, root only, saved and published)
+reports.pa.yaml 3f5fba3c50a4ac150fe85838718c042e6e184f03 PASTED 22 Dec (staging, root only, saved and published)
+kosrun.pa.yaml 9cfd5b48461986937bf6667e3eff1d71fe40952e PASTED 22 Dec (staging, root only, saved and published)
+foodrun.pa.yaml 924d535e4ecfa54ccbb408768ab0984f581385dd PASTED 22 Dec (staging, root only, saved and published)
+sessions.pa.yaml 2b6a3d76b88ad1620ffa4aa438eaa129468a638e PASTED 22 Dec (staging, root only, saved and published)
+reports.pa.yaml d51708a620398e0e4c7ab35016cd6d597b52683b PASTED 22 Dec evening (staging, root only, saved and published)
+applicants.pa.yaml 3d22496bf83298455b16ef311f59db34fa9ab3e8 PASTED 22 Dec evening (staging, root only, saved and published)
+events.pa.yaml 7afa2ad1e6986ba86364a63c028bb190df76163b PASTED 22 Dec evening (staging, root only, saved and published)
+memberadmin.pa.yaml 428f660bf4b143b891aad619463273675fe74a23 PASTED 22 Dec evening (staging, root only, saved and published)
+# Regenerated 22 Dec evening, wording only (reference codes removed), NOT pasted: events (one note changed again) notices payments permissions sensors settings setup storage support.
+applicants.pa.yaml 20fc7c7eeef1127e459cdf489933e6b2065d57d5 PASTED 22 Dec 17:19 (staging, root only, published; pipeline fix)
+# 22 Dec 17:27: live app 05e28a9d = staging copy (Version 54).

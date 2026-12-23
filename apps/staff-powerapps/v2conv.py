@@ -147,7 +147,8 @@ def conv_gal(r, galx=None):
         if k.ctype == 'Classic/Button':
             e = conv_btn(k, cap=False)
             for a in ('FillPortions', 'LayoutMinWidth', 'LayoutMinHeight', 'AlignInContainer'): e.props.pop(a, None)
-            e.props.update(X=x, Y=y, Width=max(w, e.props['Width']) if isinstance(e.props['Width'], int) else w, Height=36); els.append(e); continue
+            nx = min((_n(q.props.get('X'), 0) for q in left if q.ctype == 'Classic/Button' and _n(q.props.get('X'), 0) > x and _n(q.props.get('Y'), 0) == y), default=9999)
+            e.props.update(X=x, Y=y, Width=int(min(max(w, e.props['Width']) if isinstance(e.props['Width'], int) else w, nx - x - 6)), Height=36); els.append(e); continue      # never over the next button
         e = conv_input(k)
         for a in ('FillPortions', 'LayoutMinWidth', 'LayoutMinHeight', 'AlignInContainer'): e.props.pop(a, None)
         e.props.update(X=x, Y=y, Width=f'Min({w}, {TWV} - {x + 12})', Height=h if h >= 36 else 36); els.append(e)
@@ -186,7 +187,7 @@ def conv_gal(r, galx=None):
             e = conv_input(k); h = 36; e.props['Height'] = 36; w = min(w, 160)
         for a in ('FillPortions', 'LayoutMinWidth', 'LayoutMinHeight', 'AlignInContainer'): e.props.pop(a, None)
         e.props['Width'] = w
-        e.props['X'] = f'If({TN}, {cum}, {TWV} - {int(Wg - cx)})'
+        e.props['X'] = f'If({TN}, {cum}, {TWV} - {max(int(Wg - cx), w + 4)})'
         e.props['Y'] = f'If({TN}, {bot} + 8, {y})'
         els.append(e); cum += w + 8; maxh = max(maxh, h)
     narrow = 8 + ntext + ((8 + maxh + 10) if right else 10)

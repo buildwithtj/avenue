@@ -1368,7 +1368,7 @@
                             Control: Label
                             Properties:
                               Text: |-
-                                ="Dining room only. A $500 refundable deposit is due now; the package balance is due 30 days before the event, or at once when reserved less than 30 days ahead. The deposit is lost if cancelled under 30 days (Q8 and Q9 are open: no refund is built, refunds are done by the owner in Stripe)."
+                                ="Dining room only. A $500 refundable deposit is due now; the package balance is due 30 days before the event, or at once when reserved less than 30 days ahead. The deposit is lost if cancelled under 30 days (no refund is built, refunds are done by the owner in Stripe)."
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)
@@ -1607,7 +1607,7 @@
                         - evHelp:
                             Control: Label
                             Properties:
-                              Text: =If(evGal.Selected.EventDate <= Now(), "This event date has passed, so invoices cannot be requested.", "Approving needs a future event date. Payment stays in Stripe test mode until the client approves (STR-06).")
+                              Text: =If(evGal.Selected.EventDate <= Now(), "This event date has passed, so invoices cannot be requested.", "Approving needs a future event date. Payment stays in Stripe test mode until the client approves.")
                               Size: =9.5
                               Font: =Font.'Segoe UI'
                               Color: =RGBA(91,99,112,1)

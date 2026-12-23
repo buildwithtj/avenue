@@ -8,7 +8,7 @@ import { ModuleCard } from './RefUi';
 import { Empty, useLoad, LoadError } from './ui';
 import { Skeleton } from './Loaders';
 
-export interface ITeamViewProps { source: AvenueReadSource }
+export interface ITeamViewProps { source: AvenueReadSource; onChanged?: () => void }
 
 // The member's own team roster. It only prefills names in the wellness check; it grants no access to anything.
 export default function TeamView(props: ITeamViewProps): React.ReactElement {
@@ -26,7 +26,7 @@ export default function TeamView(props: ITeamViewProps): React.ReactElement {
 
   const run = (p: Promise<void>, done: string): void => {
     setBusy(true); setError(undefined);
-    p.then(() => { toast(done); setBusy(false); data.reload(); }).catch((e: Error) => { setError(e.message); setBusy(false); });
+    p.then(() => { toast(done); setBusy(false); data.reload(); if (props.onChanged) { props.onChanged(); } }).catch((e: Error) => { setError(e.message); setBusy(false); });
   };
   const add = (e: React.FormEvent): void => {
     e.preventDefault();
@@ -51,7 +51,7 @@ export default function TeamView(props: ITeamViewProps): React.ReactElement {
         <input id="team-name" value={name} maxLength={80} placeholder="Name" onChange={e => setName(e.target.value)} />
         <label className={s.srOnly} htmlFor="team-role">Role</label>
         <select id="team-role" value={role} onChange={e => setRole(e.target.value as 'Lead' | 'Member')}><option value="Member">Team member</option><option value="Lead">Lead</option></select>
-        <label htmlFor="team-fsm"><input id="team-fsm" type="checkbox" checked={fsm} onChange={e => setFsm(e.target.checked)} /> FSM</label>
+        <label className={s.tmFsm} htmlFor="team-fsm"><input id="team-fsm" type="checkbox" checked={fsm} onChange={e => setFsm(e.target.checked)} /> FSM</label>
         {fsm && <><label className={s.srOnly} htmlFor="team-cert">FSM Certificate Number</label>
           <input id="team-cert" value={cert} maxLength={100} placeholder="FSM Certificate Number" autoComplete="off" onChange={e => setCert(e.target.value)} /></>}
         <button type="submit" className={s.cwYes} disabled={busy}>Add</button>
@@ -60,13 +60,13 @@ export default function TeamView(props: ITeamViewProps): React.ReactElement {
       <LoadError error={data.error} what="your team" onRetry={data.reload} />
       {!data.data && !data.error && <Skeleton label="Loading your team" shape="rows" />}
       {data.data && active.length === 0 && <Empty>No one on your team yet. Add the people you work with.</Empty>}
-      <ul className={s.nmList}>
+      <ul className={`${s.nmList} ${s.tmList}`}>
         {active.map(m => (
-          <li key={m.id} className={s.nmItem}>
+          <li key={m.id} className={`${s.nmItem} ${s.tmItem}`}>
             <strong>{m.personName}</strong><small>{m.role === 'Lead' ? 'Lead' : 'Team member'}{m.isFSM ? `, FSM${m.certNumber ? `, FSM Certificate Number ${m.certNumber}` : ''}` : ''}</small>
             {editing && editing.id === m.id ? (
               <form className={s.wlAdd} onSubmit={saveFsm} aria-label={`FSM details for ${m.personName}`}>
-                <label htmlFor={`fsm-${m.id}`}><input id={`fsm-${m.id}`} type="checkbox" checked={editing.fsm} onChange={e => setEditing({ ...editing, fsm: e.target.checked })} /> FSM</label>
+                <label className={s.tmFsm} htmlFor={`fsm-${m.id}`}><input id={`fsm-${m.id}`} type="checkbox" checked={editing.fsm} onChange={e => setEditing({ ...editing, fsm: e.target.checked })} /> FSM</label>
                 {editing.fsm && <><label className={s.srOnly} htmlFor={`cert-${m.id}`}>FSM Certificate Number</label>
                   <input id={`cert-${m.id}`} value={editing.cert} maxLength={100} placeholder="FSM Certificate Number" autoComplete="off" onChange={e => setEditing({ ...editing, cert: e.target.value })} /></>}
                 <button type="submit" className={s.cwYes} disabled={busy}>Save</button>
@@ -80,9 +80,9 @@ export default function TeamView(props: ITeamViewProps): React.ReactElement {
       {gone.length > 0 && (
         <details className={s.pdDetails}>
           <summary>Removed ({gone.length})</summary>
-          <ul className={s.nmList}>
+          <ul className={`${s.nmList} ${s.tmList}`}>
             {gone.map(m => (
-              <li key={m.id} className={s.nmItem}><strong>{m.personName}</strong>
+              <li key={m.id} className={`${s.nmItem} ${s.tmItem}`}><strong>{m.personName}</strong>
                 <button type="button" className={s.cwSkip} disabled={busy} aria-label={`Bring back ${m.personName}`} onClick={() => run(validateTeamName(m.personName, team).length ? Promise.reject(new Error('That person is already on your team.')) : source.setTeamMemberActive(m.id, true), 'Back on your team.')}>Bring Back</button>
               </li>
             ))}

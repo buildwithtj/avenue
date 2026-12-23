@@ -15,7 +15,7 @@ test('8 sensors, unique Swift ids and names, fields exist in the schema', () => 
   for (const r of rows) for (const k of Object.keys(r.fields)) assert.ok(names.has(k), `${k} not in schema`);
 });
 
-test('sheet ranges: fridges 36-40 F, freezers -8-0 F', () => {
-  for (const { fields: f } of rows) assert.deepEqual([f.MinF, f.MaxF], f.UnitType === 'Fridge' ? [36, 40] : [-8, 0]);
-  assert.equal(rows.filter(r => r.fields.UnitType === 'Freezer').length, 3);
+test('ranges: fridges 32-41 F, freezers -20-0 F, the two offline units keep the sheet range', () => {
+  for (const { key, fields: f } of rows) assert.deepEqual([f.MinF, f.MaxF], ['A00L4N', 'A00JP7'].includes(key) ? [36, 40] : f.UnitType === 'Fridge' ? [32, 41] : [-20, 0]);
+  assert.deepEqual(rows.filter(r => r.fields.UnitType === 'Freezer').map(r => r.key), ['A00JN6', 'A00JRF']);
 });

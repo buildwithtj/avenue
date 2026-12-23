@@ -1,5 +1,14 @@
 # Status
 
+## 22 Dec 2026 (evening): live 2.44.0.0, staging 1.17.82.0, live staff app Version 54
+- Full flow test on the real site, in flow order; client canvas `docs/evidence/handover-22dec/Avenue-screens-canvas.html` (one row per job, member and staff screens together; replaces the PDF beside it, some of whose captions are one step off). Member TDDAdmin (live page), staff automations@ (staff staging copy). Stripe test mode. Committed 23 Dec 2026 (screenshots and canvas stay on this Mac: 55 MB, public repository).
+- Client review of the screens: https://avenue-screens-review.vercel.app (comments, no login).
+- **Live staff app (05e28a9d) = staging: Version 54 published 22 Dec** (package import, developer's word). Seen live as automations@: Dashboard, More, Applicants (12 of 12, pipeline Active 1), Food Compliance, Reports, Requests. Rollback: Versions > Version 53 > Publish this version.
+- Before real billing: turn off `DiscountCouponOn` (every invoice is $0.00). StaffAlertEmail and ReplyToEmail are empty.
+- Test records of this run (member "Handover Test Kitchen") are still on the site; clear them before handover, on the developer's word.
+- Staff screens regenerated without reference codes but not pasted: events, notices, payments, permissions, sensors, settings, setup, storage, support. Member Admin: the Add Member button is cut off at the bottom of its card.
+- Sensor names, types and ranges corrected live 22 Dec in `AvenueSensors` (client to confirm lower limits and A00JN6; A00L4N and A00JP7 offline since June, Q-12). Open: Make a Reservation does not warn about an expired document or overdue payment before sending (the flow declines it); a storage decline reason is not shown to the member. Not tested: change of plan, the in-kitchen countdown, a critical No at Check-Out, Settings tabs other than Payments.
+
 ## 22 Dec 2026: live 2.41.0.0, staging 1.17.79.0 deployed
 - White-on-white text fixed (Guests label, inline error line); contrast audit of all 13 pages at 3 widths found nothing else. 958 tests, 0 failed. Not committed. Open: client answers (Q-05, Q-UI2, Terms and Privacy text, temperature page); extra Stripe test subscriptions (invoices 115, 188) await the developer's OK.
 

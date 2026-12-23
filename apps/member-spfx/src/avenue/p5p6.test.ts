@@ -41,6 +41,9 @@ describe('documents mirror (AvenueMyDocuments)', () => {
     expect(toMirrorDocument({ Id: 1, DocType: 'MD good standing', ExpiryDate: '2027-01-01', Status: 'Rejected', Verified: true })).toMatchObject({ verified: false, outcome: expect.stringMatching(/^Not accepted/) });
     expect(toMirrorDocument({ Id: 1, DocType: 'Unknown', ExpiryDate: '2027-01-01' })).toBeUndefined();
     expect(mergeDocuments([], [doc({})])).toHaveLength(1);
+    // Flavors corrected the expiry: the record wins, the old submission does not hide it
+    const mine = doc({ issueDate: '2026-06-01', expiryDate: '2027-06-01' });
+    expect(mergeDocuments([{ ...mine, submissionId: 'record-1', fromRecord: true, expiryDate: '2026-12-01' }], [mine]).map(d => d.expiryDate)).toEqual(['2026-12-01']);
   });
 });
 
