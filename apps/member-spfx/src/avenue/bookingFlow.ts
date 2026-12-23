@@ -4,7 +4,8 @@
 
 import type { BookingMode } from './availability';
 import type { IBookingRequestInput, ICalendarEntry, IMyRequest, IResource, Space } from './contracts';
-import { validateRequest, type IRequestContext } from './booking';
+import { LAST_RESERVABLE_DAY, validateRequest, type IRequestContext } from './booking';
+import { type IStorageRate, type RentalPeriod, money, rateById, rateLabel, subtotalUsd } from './storageRates';
 
 export interface IAvailability {
   resourceId: string;
@@ -73,6 +74,9 @@ export interface ISentOutcome {
  * What to tell the member about the request they just sent, from the flow's own echoed status and note.
  * `Pending` is how an overlap is referred to Flavors; the note carries the reason.
  */
+/** [PROPOSED] wording (9 Dec 2026): shown once polling stops without the flow's answer, in place of the endless loader. */
+export const NO_ANSWER_YET: string = 'Flavors has not answered yet. The result will appear in My Reservations.';
+
 export function sentOutcome(request: IMyRequest | undefined): ISentOutcome {
   if (!request || !request.status) {
     return { state: 'checking', title: 'Request sent. Avenue is checking it.', detail: 'The status updates here.', final: false };
@@ -81,7 +85,7 @@ export function sentOutcome(request: IMyRequest | undefined): ISentOutcome {
     case 'Approved':
       return { state: 'approved', title: 'Approved. Your reservation is confirmed.', detail: request.note || 'It is on the facility calendar.', final: true };
     case 'Pending':
-      return { state: 'waiting', title: 'Sent to Flavors for a decision.', detail: request.note || 'Flavors reviews every request that needs a decision. The result appears in My reservations.', final: true };
+      return { state: 'waiting', title: 'Sent to Flavors for a decision.', detail: request.note || 'Flavors reviews every request that needs a decision. The result appears in My Reservations.', final: true };
     case 'Declined':
       return { state: 'declined', title: 'This request was not accepted.', detail: request.note || 'No reason was given.', final: true };
     case 'Cancelled':
@@ -129,6 +133,23 @@ export function selectionToRequest(
   return { ...base, space: 'Kitchen', equipmentIds: sel.resolvedUnitIds };
 }
 
+/**
+ * [PROPOSED] One member, one reservation at a time (developer, 8 Dec 2026): the member's own reservation that overlaps
+ * [startUtc, endUtc) in any space and is still Pending, Approved, or not yet answered by the flow. Touching times do not overlap.
+ * Extension and cancel items are not in `requests` (listMyRequests leaves them out). The request flow refuses the same case.
+ */
+export function ownOverlap(requests: IMyRequest[], startUtc: string, endUtc: string): IMyRequest | undefined {
+  const start: number = Date.parse(startUtc);
+  const end: number = Date.parse(endUtc);
+  if (isNaN(start) || isNaN(end) || end <= start) { return undefined; }
+  return requests.filter(r => (!r.status || r.status === 'Pending' || r.status === 'Approved') &&
+    Date.parse(r.startUtc) < end && start < Date.parse(r.endUtc))[0];
+}
+/** The line shown in place of Continue / Confirm: names the reservation, its time and its status. */
+export function ownOverlapText(r: IMyRequest, when: string): string {
+  return `You already have a reservation at this time: ${r.reservationType || r.space}, ${when}, ${r.status === 'Approved' ? 'Approved' : 'Waiting'}. Pick another time.`;
+}
+
 /** Picked equipment that an approved reservation already holds at the chosen time (from validateSelection's `unavailable`). */
 export function equipmentClash(unavailable: { unitId: string; title: string }[], pickedIds: string[]): { unitId: string; title: string }[] {
   return unavailable.filter(u => pickedIds.indexOf(u.unitId) >= 0);
@@ -142,5 +163,111 @@ export function assistanceMessage(p: { requestId: string; type: string; when: st
   return {
     subject: 'Request assistance: shared equipment',
     body: `I sent a ${p.type} reservation for ${p.when} (request ${p.requestId}). ${p.equipment.join(', ')} ${p.equipment.length === 1 ? 'is' : 'are'} already reserved for part of that time. Please check with the member who has ${p.equipment.length === 1 ? 'it' : 'them'} whether we can share.`
+  };
+}
+
+// ---- Part 2 (client, 5 Dec 2026): date range, steps, storage question, paid add-ons, Reservation Summary arithmetic ----
+
+export { LAST_RESERVABLE_DAY, LAST_DAY_TEXT } from './booking';
+/** A day (YYYY-MM-DD) a member may pick: today up to LAST_RESERVABLE_DAY. */
+export function reservableDay(d: string, today: string): boolean { return d >= today && d <= LAST_RESERVABLE_DAY; }
+/** Month arrows: the first day of the month `k` months from `day`'s month, kept inside today..LAST_RESERVABLE_DAY. */
+export function monthStart(day: string, k: number, today: string): string {
+  const d: string = new Date(Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1 + k, 1)).toISOString().slice(0, 10);
+  return d < today ? today : d > LAST_RESERVABLE_DAY ? LAST_RESERVABLE_DAY : d;
+}
+
+/** Types whose form has the Add-Ons step (sec. 2.6). The Annual Food Safety Inspection skips it. */
+export const ADD_ON_KINDS: ReservationKind[] = ['cook-station', 'private-event', 'client-tasting'];
+export const hasAddOns = (kind: ReservationKind): boolean => ADD_ON_KINDS.indexOf(kind) >= 0;
+
+/** "Will you require additional storage?" (sec. 2.5), the client's options verbatim. Any Yes opens Paid Add-Ons. */
+export type StorageAnswer = 'none' | 'before' | 'after' | 'both';
+export const STORAGE_QUESTION: string = 'Will you require additional storage?';
+export const STORAGE_ANSWERS: { value: StorageAnswer; label: string }[] = [
+  { value: 'none', label: 'No additional storage required.' },
+  { value: 'before', label: 'Yes, before my reservation.' },
+  { value: 'after', label: 'Yes, beyond my complimentary overnight period.' },
+  { value: 'both', label: 'Yes, before and after my reservation.' }
+];
+export const wantsStorage = (a: StorageAnswer | undefined): boolean => !!a && a !== 'none';
+
+/** One chosen paid storage add-on. */
+export interface IAddOnPick { rateId: string; period: RentalPeriod; quantity: number }
+export interface IAddOnLine { rate: IStorageRate; label: string; period: RentalPeriod; quantity: number; unitUsd: number; subtotalUsd: number }
+/** The Paid Storage Add-Ons rows; unknown rate ids and zero quantities are left out. */
+export function addOnLines(picks: IAddOnPick[]): IAddOnLine[] {
+  const out: IAddOnLine[] = [];
+  picks.forEach(p => {
+    const rate: IStorageRate | undefined = rateById(p.rateId);
+    const sub: number = rate ? subtotalUsd(rate, p.period, p.quantity) : 0;
+    if (rate && sub > 0) { out.push({ rate, label: rateLabel(rate), period: p.period, quantity: Math.floor(p.quantity), unitUsd: rate.usd[p.period], subtotalUsd: sub }); }
+  });
+  return out;
+}
+export const addOnsTotalUsd = (lines: IAddOnLine[]): number => lines.reduce((a, l) => a + l.subtotalUsd, 0);
+
+/** "1 hour", "2.5 hours". */
+export function hoursText(n: number): string { const r: number = Math.round(n * 100) / 100; return `${r} ${r === 1 ? 'hour' : 'hours'}`; }
+
+/** Member Hours Allowance (sec. 2.7), all from the plan's monthly hours and the hours already used that month. */
+export interface IAllowance {
+  allowance: number;
+  /** Hours used before this reservation. */
+  used: number;
+  thisReservation: number;
+  /** Used plus this reservation. */
+  allocated: number;
+  remaining: number;
+  /** Hours over the allowance added by THIS reservation only (an earlier overage is not counted again). */
+  additional: number;
+}
+export function memberAllowance(planHours: number, usedHours: number, thisHours: number): IAllowance {
+  const r = (n: number): number => Math.round(n * 100) / 100;
+  const allocated: number = usedHours + thisHours;
+  return {
+    allowance: r(planHours), used: r(usedHours), thisReservation: r(thisHours), allocated: r(allocated),
+    remaining: r(Math.max(0, planHours - allocated)), additional: r(Math.max(0, allocated - planHours) - Math.max(0, usedHours - planHours))
+  };
+}
+/**
+ * The bar's line, the same used figure as Home's Membership Hours (rounded to one decimal): "12 of 20 h used".
+ * This reservation is stated separately (`reservationAddsText`), so the two screens never disagree (9 Dec 2026).
+ */
+export function allowanceBarText(a: IAllowance): string { return `${Math.round(a.used * 10) / 10} of ${a.allowance} h used`; }
+/** "This reservation adds 2 h". */
+export function reservationAddsText(a: IAllowance): string { return `This reservation adds ${a.thisReservation} h`; }
+/** Share of the bar filled, 0..1. */
+export const allowanceFill = (a: IAllowance): number => (a.allowance > 0 ? Math.min(1, a.allocated / a.allowance) : 1);
+/** Kitchen Charge: $0 within the allowance; Additional Hours x the plan rate otherwise; undefined when the rate is unknown. */
+export function kitchenChargeUsd(a: IAllowance, extraHourRate: number | undefined): number | undefined {
+  if (a.additional <= 0) { return 0; }
+  return extraHourRate === undefined ? undefined : Math.round(a.additional * extraHourRate * 100) / 100;
+}
+/** "1 hour × $25.00 = $25.00 (estimate)" */
+export function additionalHoursText(a: IAllowance, extraHourRate: number | undefined): string {
+  const usd: number | undefined = kitchenChargeUsd(a, extraHourRate);
+  return `${hoursText(a.additional)}${usd !== undefined && extraHourRate !== undefined ? ` × ${money(extraHourRate)} = ${money(usd)}` : ''} (estimate)`;
+}
+/** Order Summary total: the kitchen charge (when known) plus the paid storage add-ons. */
+export const orderTotalUsd = (kitchenUsd: number | undefined, lines: IAddOnLine[]): number => (kitchenUsd || 0) + addOnsTotalUsd(lines);
+
+/**
+ * A chosen add-on as a storage request (AvenueStorageRequests through the existing storage flow; staff bill by hand, nothing is
+ * charged in Stripe). RentalPeriod, Portion and ReservationRequestId are new optional fields (schema B1); the reservation's
+ * RequestId is also in Notes so staff can match them before B1 lands.
+ */
+export interface IAddOnStorageInput { facilityId: string; item: string; quantity: number; notes: string; rentalPeriod: RentalPeriod; portion: string; reservationRequestId: string }
+export function addOnStorageInput(line: IAddOnLine, facilityId: string, reservationRequestId: string): IAddOnStorageInput {
+  return {
+    facilityId, item: line.rate.unit, quantity: line.quantity, rentalPeriod: line.period, portion: line.rate.portion, reservationRequestId,
+    notes: `Paid add-on for reservation ${reservationRequestId}: ${line.label}, ${line.period}, ${line.quantity} × ${money(line.unitUsd)} = ${money(line.subtotalUsd)}.`
+  };
+}
+/** If the storage requests cannot be sent, the add-ons go to Flavors as one message so the order is not lost. */
+export function addOnsMessage(reservationRequestId: string, lines: IAddOnLine[]): { subject: string; body: string } {
+  return {
+    subject: 'Paid Storage Add-Ons',
+    body: `Paid storage add-ons for reservation ${reservationRequestId}:\n${lines.map(l => `- ${l.label}, ${l.period}, ${l.quantity} × ${money(l.unitUsd)} = ${money(l.subtotalUsd)}`).join('\n')}\nTotal: ${money(addOnsTotalUsd(lines))}`
   };
 }

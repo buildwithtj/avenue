@@ -70,3 +70,8 @@ test('unhandled types are recorded as ignored, failed payments carry the amount 
   assert.equal(fail.paid, false);
   assert.equal(fail.amountCents, 5000);
 });
+
+test('audit 8 Dec 2026: a missing clock fails closed (an old signature is not accepted)', () => {
+  const body = event();
+  assert.throws(() => verifySignature(body, sign(body, NOW - 1000), SECRET, undefined), /missing clock/);
+});

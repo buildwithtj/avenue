@@ -58,19 +58,24 @@ describe('billing estimate', () => {
   it('unknown method: bank price, card price only in a note', async () => {
     await act(async () => { root.render(<BillingView isDemo={false} source={source(undefined)} userEmail="a@b.co" timeZone="UTC" stripeBillingOn />); });
     await wait();
-    expect(estimate()).not.toContain('Card fee (3%)');
+    expect(estimate()).not.toContain('Card Fee (3%)');
     expect(estimate()).toContain('Bank (ACH) price. By card 3% is added ($824.00 a month).');
   });
   it('100% coupon ON: a Discount (100%) line and a $0.00 total', async () => {
     await act(async () => { root.render(<BillingView isDemo={false} source={source('Bank')} userEmail="a@b.co" timeZone="UTC" stripeBillingOn discountCouponOn />); });
     await wait();
-    expect(estimate()).toContain('Discount (100%)-$800.00');
     expect(estimate()).toMatch(/Estimate\$0\.00/);
+    expect(estimate()).toContain('Discount (100%) applied.');
+    // 9 Dec 2026: the line items are listed once, under Charges This Month, not again under Next Payment.
+    expect(estimate()).not.toContain('Discount (100%)-$800.00');
+    const lines = (host.querySelector('[class*="biLines"]') as HTMLElement).textContent || '';
+    expect(lines).toContain('Discount (100%)-$800.00');
+    expect(estimate()).not.toContain('Emerging');
   });
 });
 
 describe('membership price chip', () => {
-  it('says $0 with discount while the coupon is ON', async () => {
+  it('shows the price, and the discount on its own line, while the coupon is ON (9 Dec 2026)', async () => {
     const src = {
       getMyMembership: async () => ({ businessName: 'B', status: 'Active', planId: 'emerging-10', collectionDay: 5, payMethod: 'Bank' }),
       getFacility: async () => ({ facilityId: 'f1', title: 'F', timeZone: 'UTC', stripeBillingOn: true, discountCouponOn: true }),
@@ -78,7 +83,11 @@ describe('membership price chip', () => {
     } as never;
     await act(async () => { root.render(<MembershipView source={src} userEmail="a@b.co" />); });
     await wait();
-    expect(host.textContent).toContain('$800/month · $0 with discount');
+    expect((host.querySelector('[data-testid="plan-price"]') as HTMLElement).textContent).toBe('$800/month');
+    expect((host.querySelector('[data-testid="plan-discount"]') as HTMLElement).textContent).toBe('Discount 100%, you pay $0');
+    // 20 Dec 2026 (#5): the card price agrees with the discount (3% on $0), never $824.
+    expect(host.textContent).toContain('3% is added: $0.00/month.');
+    expect(host.textContent).not.toContain('$824.00/month');
   });
 });
 
@@ -100,25 +109,25 @@ describe('paid join', () => {
     await click(/^Next$/);
     await act(async () => { (host.querySelector('[aria-label="5th of the month"]') as HTMLButtonElement).click(); });
     await click(/^Next$/);
-    await click(/^Bank account/);
+    await click(/^Bank Account/);
   };
   it('review: the estimate follows the server rule ($126.09 on 30 Nov, day 5), and the coupon shows $0.00 due today', async () => {
     await act(async () => { root.render(<JoinView source={source(undefined, { n: 0 })} today="2026-11-30" paymentsRequired nowMs={NOW} pollMs={5} />); });
     await toReview();
-    expect(host.textContent).toContain('Due today (estimate)$126.09');
+    expect(host.textContent).toContain('Due Today (Estimate)$126.09');
     await act(async () => { root.render(<JoinView source={source(undefined, { n: 0 })} today="2026-11-30" paymentsRequired nowMs={NOW} pollMs={5} discountCouponOn />); });
     expect(host.textContent).toContain('Discount (100%)-$126.09');
-    expect(host.textContent).toContain('Due today (estimate)$0.00');
+    expect(host.textContent).toContain('Due Today (Estimate)$0.00');
   });
   it('"not set up" refusal: calm notice, stays on review, button disabled, no Retry', async () => {
     await act(async () => { root.render(<JoinView source={source('Refused: online payments are not set up yet. Flavors has been told.', { n: 0 })} today="2026-11-30" paymentsRequired nowMs={NOW} pollMs={5} />); });
     await toReview();
-    await click(/^Continue to secure payment$/); await wait(60);
+    await click(/^Continue to Secure Payment$/); await wait(60);
     const note = Array.prototype.slice.call(host.querySelectorAll('[role="status"]')).filter((e: HTMLElement) => /not set up yet/.test(e.textContent || ''))[0] as HTMLElement;
     expect(note.textContent).toBe('Online payments are not set up yet. Flavors has been told.');
     expect(note.className).not.toMatch(/cwErr/);
     expect(host.textContent).toContain('Review and pay');
-    expect(btn(/^Continue to secure payment$/).disabled).toBe(true);
+    expect(btn(/^Continue to Secure Payment$/).disabled).toBe(true);
     expect(btn(/^Retry$/)).toBeUndefined();
   });
   it('keeps asking for at least 150 s at the default 1.5 s interval before "still being prepared"', async () => {
@@ -126,7 +135,7 @@ describe('paid join', () => {
     await act(async () => { root.render(<JoinView source={source(undefined, calls)} today="2026-11-30" paymentsRequired nowMs={NOW} pollMs={1} />); });
     await toReview();
     const before: number = calls.n;
-    await click(/^Continue to secure payment$/); await wait(1500);
+    await click(/^Continue to Secure Payment$/); await wait(1500);
     expect(host.textContent).toContain('still being prepared');
     expect((calls.n - before) * 1.5).toBeGreaterThanOrEqual(150);
   });

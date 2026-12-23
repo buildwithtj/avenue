@@ -28,7 +28,7 @@ let nextId: number = 1;
 
 // Sample team roster so the demo wellness check and My team screen have people; held in the store so Remove/Bring back work.
 demoStore[LISTS.teamMembers] = [
-  { Id: 9101, FacilityId: DEMO_FACILITY_ID, TeamMemberId: 'demo-t1', PersonName: 'Sample Lead', Role: 'Lead', Active: true },
+  { Id: 9101, FacilityId: DEMO_FACILITY_ID, TeamMemberId: 'demo-t1', PersonName: 'Sample Lead', Role: 'Lead', Active: true, IsFSM: true, CertNumber: 'DEMO-FSM-0001' },
   { Id: 9102, FacilityId: DEMO_FACILITY_ID, TeamMemberId: 'demo-t2', PersonName: 'Sample Cook', Role: 'Member', Active: true }
 ];
 
@@ -94,21 +94,21 @@ function rows(list: string): Row[] {
     case LISTS.calendar:
       return [
         // Two companies, same window, different equipment.
-        { FacilityId: f, BookingId: 'demo-1', Space: 'Kitchen', EquipmentIds: 'stove-1;grill-1;prep-1;prep-2', MemberDisplayName: 'Sample Bakery', StartUtc: at(0, 14), EndUtc: at(0, 18) },
-        { FacilityId: f, BookingId: 'demo-2', Space: 'Kitchen', EquipmentIds: 'oven-up;prep-3;prep-4', MemberDisplayName: 'Sample Catering', StartUtc: at(0, 15), EndUtc: at(0, 17) },
+        { FacilityId: f, BookingId: 'demo-1', Space: 'Kitchen', EquipmentIds: 'stove-1;grill-1;prep-1;prep-2', MemberDisplayName: 'Sample Bakery', StartUtc: at(0, 14), EndUtc: at(0, 18), ReservationType: 'Cook Station' },
+        { FacilityId: f, BookingId: 'demo-2', Space: 'Kitchen', EquipmentIds: 'oven-up;prep-3;prep-4', MemberDisplayName: 'Sample Catering', StartUtc: at(0, 15), EndUtc: at(0, 17), ReservationType: 'Cook Station' },
         // Starts exactly when demo-1 ends (touching, not a clash).
         { FacilityId: f, BookingId: 'demo-3', Space: 'Kitchen', EquipmentIds: 'stove-1;prep-1;prep-2', MemberDisplayName: 'Sample Tacos', StartUtc: at(0, 18), EndUtc: at(0, 20) },
         // Crosses midnight.
         { FacilityId: f, BookingId: 'demo-4', Space: 'Kitchen', EquipmentIds: 'pizza-up;prep-5;prep-6', MemberDisplayName: 'Sample Pizza', StartUtc: at(1, 22), EndUtc: at(2, 3) },
-        { FacilityId: f, BookingId: 'demo-5', Space: 'Dining', EquipmentIds: '', MemberDisplayName: 'Sample Catering', StartUtc: at(3, 15), EndUtc: at(3, 21) },
-        { FacilityId: f, BookingId: 'demo-6', Space: 'Whole facility', EquipmentIds: '', MemberDisplayName: 'Sample Events', StartUtc: at(5, 14), EndUtc: at(5, 22) },
+        { FacilityId: f, BookingId: 'demo-5', Space: 'Dining', EquipmentIds: '', MemberDisplayName: 'Sample Catering', StartUtc: at(3, 15), EndUtc: at(3, 21), ReservationType: 'Client Tasting' },
+        { FacilityId: f, BookingId: 'demo-6', Space: 'Whole facility', EquipmentIds: '', MemberDisplayName: 'Sample Events', StartUtc: at(5, 14), EndUtc: at(5, 22), ReservationType: 'Private Event' },
         // Deliberately foreign row: the read path must drop it.
         { FacilityId: 'other-facility', BookingId: 'x-1', Space: 'Kitchen', MemberDisplayName: 'Must not appear', StartUtc: at(0, 14), EndUtc: at(0, 15) }
       ];
     case LISTS.requests:
       return [
-        { FacilityId: f, RequestId: 'demo-r1', Space: 'Kitchen', StartUtc: at(2, 14), EndUtc: at(2, 17), Outcome: 'Approved' },
-        { FacilityId: f, RequestId: 'demo-r2', Space: 'Dining', StartUtc: at(5, 16), EndUtc: at(5, 19), Outcome: 'Pending' },
+        { FacilityId: f, RequestId: 'demo-r1', Space: 'Kitchen', StartUtc: at(2, 14), EndUtc: at(2, 17), Outcome: 'Approved', ReservationType: 'Cook Station' },
+        { FacilityId: f, RequestId: 'demo-r2', Space: 'Dining', StartUtc: at(5, 16), EndUtc: at(5, 19), Outcome: 'Pending', ReservationType: 'Client Tasting' },
         ...(demoStore[list] || [])
       ];
     case LISTS.myMembership:

@@ -81,7 +81,7 @@ describe('toCalendarEntry (fail closed, allowlist)', () => {
   it('drops foreign-facility, incomplete, unparseable and inverted rows', () => {
     expect(toCalendarEntry({ ...good, FacilityId: 'f2' }, 'f1')).toBeUndefined();
     expect(toCalendarEntry({ ...good, FacilityId: undefined }, 'f1')).toBeUndefined();
-    expect(toCalendarEntry({ ...good, MemberDisplayName: ' ' }, 'f1')).toBeUndefined();
+    expect(toCalendarEntry({ ...good, MemberDisplayName: ' ' }, 'f1')!.memberName).toBe('Member'); // never hidden for want of a name (20 Dec 2026)
     expect(toCalendarEntry({ ...good, StartUtc: 'not a date' }, 'f1')).toBeUndefined();
     expect(toCalendarEntry({ ...good, EndUtc: good.StartUtc }, 'f1')).toBeUndefined();
   });
@@ -106,7 +106,7 @@ describe('AvenueReadSource', () => {
     for (const url of urls) {
       expect(url).toContain("$filter=FacilityId eq 'f1' and ");
     }
-    expect(urls[1]).toContain("/sites/a/_api/web/lists/getbytitle('AvenueCalendar')/items?$select=FacilityId,BookingId,ResourceId,Space,EquipmentIds,MemberDisplayName,StartUtc,EndUtc&");
+    expect(urls[1]).toContain("/sites/a/_api/web/lists/getbytitle('AvenueCalendar')/items?$select=FacilityId,BookingId,ResourceId,Space,EquipmentIds,MemberDisplayName,StartUtc,EndUtc,ReservationType&");
     expect(urls[1]).toContain("StartUtc lt datetime'2026-11-18T00:00:00.000Z' and EndUtc gt datetime'2026-11-09T00:00:00.000Z'");
   });
 
@@ -166,6 +166,16 @@ describe('booking requests', () => {
 
   it('accepts a good kitchen request', () => {
     expect(validateRequest(base, ctx)).toEqual([]);
+  });
+  it('refuses a start after 12/31/2027 on the member\'s own calendar day (client C-18); the last day still passes', () => {
+    const late = { ...base, startUtc: '2028-01-01T15:00:00Z', endUtc: '2028-01-01T17:00:00Z' };
+    expect(validateRequest(late, ctx)).toEqual(['Members can reserve through 12/31/2027.']);
+    const last = { ...base, startUtc: '2027-12-31T15:00:00Z', endUtc: '2027-12-31T17:00:00Z' };
+    expect(validateRequest(last, ctx)).toEqual([]);
+    // 11 PM on 12/31 in New York is already 1/1 in UTC: judged on the member's zone, it still passes.
+    const nye = { ...base, startUtc: '2028-01-01T04:00:00Z', endUtc: '2028-01-01T05:00:00Z' };
+    expect(validateRequest(nye, { ...ctx, timeZone: 'America/New_York' })).toEqual([]);
+    expect(validateRequest(nye, ctx)).toEqual(['Members can reserve through 12/31/2027.']);
   });
   it('rejects bad times, unknown equipment, and missing equipment', () => {
     expect(validateRequest({ ...base, endUtc: base.startUtc }, ctx).length).toBe(1);

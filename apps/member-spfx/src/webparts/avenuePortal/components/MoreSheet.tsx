@@ -20,7 +20,7 @@ interface IDest { key: TabKey; label: string; hint: string; icon: string; tone: 
 
 /** Everything that is not one of the four main tabs. Same tab keys and tabOn gating as the sidebar. */
 const DESTS: IDest[] = [
-  { key: 'checkin', label: 'Check in', hint: 'Entry and exit checklists, and team wellness', icon: 'clipboard-check', tone: 'teal' },
+  { key: 'checkin', label: 'Check-In/Check-Out', hint: 'Entry and exit checklists, and team wellness', icon: 'clipboard-check', tone: 'teal' },
   { key: 'membership', label: 'Membership', hint: 'Your plan and hours', icon: 'id-card', tone: 'gold' },
   { key: 'billing', label: 'Billing', hint: 'Invoices and payments', icon: 'credit-card', tone: 'sky' },
   { key: 'documents', label: 'Documents', hint: 'Permits and insurance', icon: 'file-text', tone: 'rose' },
@@ -28,8 +28,8 @@ const DESTS: IDest[] = [
   { key: 'support', label: 'Messages', hint: 'Ask a question or report a problem', icon: 'message-square', tone: 'teal' },
   { key: 'events', label: 'Events', hint: 'Reserve the dining room for a private event', icon: 'sparkles', tone: 'slate' },
   { key: 'storage', label: 'Storage', hint: 'Fridge, freezer and dry storage on request', icon: 'archive', tone: 'sky' },
-  { key: 'team', label: 'My team', hint: 'Names for the wellness check', icon: 'users', tone: 'teal' },
-  { key: 'policies', label: 'Policies and help', hint: 'How things work', icon: 'shield-check', tone: 'slate' }
+  { key: 'team', label: 'My Team', hint: 'Names for the wellness check', icon: 'users', tone: 'teal' },
+  { key: 'policies', label: 'Policies and Help', hint: 'How things work', icon: 'shield-check', tone: 'slate' }
 ];
 
 const EXIT_MS = 260;
@@ -101,8 +101,8 @@ export default function MoreSheet(props: IMoreSheetProps): React.ReactElement | 
             return (
               <li key={d.key} style={{ ['--i' as string]: i } as React.CSSProperties}>
                 <button type="button" className={s.moreTile} data-tone={d.tone} onClick={() => { onClose(); window.setTimeout(() => props.onNavigate(d.key), 0); }}>
-                  <span className={s.moreIcon}><RefIcon name={d.icon} size={22} />{n > 0 && <b aria-label={`${n} new`}>{n > 9 ? '9+' : n}</b>}</span>
-                  <strong>{d.label}</strong><small>{d.hint}</small>
+                  <span className={s.moreIcon} aria-hidden="true"><RefIcon name={d.icon} size={22} /></span>
+                  <strong>{d.label}{n > 0 && <span className={s.moreNew}>{`${n} new`}</span>}</strong><small>{d.hint}</small>
                 </button>
               </li>
             );

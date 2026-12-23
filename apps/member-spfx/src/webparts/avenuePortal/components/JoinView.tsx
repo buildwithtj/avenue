@@ -8,6 +8,7 @@ import { formatDate, ordinal, useLoad } from './ui';
 import { WaveLoader } from './Loaders';
 import { useReducedMotion } from './motion';
 import OnboardingInfo from './OnboardingInfo';
+import { Segmented } from './RefUi';
 import o from './OnboardingInfo.module.scss';
 
 export interface IJoinViewProps {
@@ -137,7 +138,7 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
           return;
         }
         if (tries < POLL_TRIES) { window.setTimeout(pollFree, pollMs); } else { setBusy(false); setOutcome('Your request is still being processed. Press "Send my request" again in a minute.'); }
-      }).catch(() => { if (live.current && tries < POLL_TRIES) { window.setTimeout(pollFree, pollMs); } });
+      }).catch(() => { if (!live.current) { return; } if (tries < POLL_TRIES) { window.setTimeout(pollFree, pollMs); } else { setBusy(false); setOutcome('Your request is still being processed. Press "Send my request" again in a minute.'); } });
     };
     const poll = (): void => {
       tries += 1;
@@ -156,7 +157,7 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
           return;
         }
         if (tries < POLL_TRIES) { window.setTimeout(poll, pollMs); } else { setBusy(false); setOutcome('Your payment page is still being prepared. Press "Continue to secure payment" again in a minute.'); }
-      }).catch(() => { if (live.current && tries < POLL_TRIES) { window.setTimeout(poll, pollMs); } });
+      }).catch(() => { if (!live.current) { return; } if (tries < POLL_TRIES) { window.setTimeout(poll, pollMs); } else { setBusy(false); setOutcome('Your payment page is still being prepared. Press "Continue to secure payment" again in a minute.'); } });
     };
     source.submitHostRequest('Join', toJoinPayload(input, required), id)
       .then(() => { if (live.current) { window.setTimeout(required ? poll : pollFree, pollMs); } })
@@ -174,7 +175,7 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
     <section className={`${s.cw} ${s.jn}`} aria-label="Join Flavors">
       <header className={s.cwHead}>
         <div>
-          <h2>Become a member</h2>
+          <h2>Become a Member</h2>
           <p>Step {step + 1} of {steps.length}: {steps[step]}</p>
         </div>
         <ol className={s.jnRail} aria-hidden="true">
@@ -185,7 +186,7 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
       {required && resume && step === 0 && !props.onMockPay && (
         <div className={s.jnResume} role="status">
           <span>You already started joining. Your secure payment page is ready.</span>
-          <button type="button" className={s.cwYes} onClick={() => navigate(resume)}>Continue to payment</button>
+          <button type="button" className={s.cwYes} onClick={() => navigate(resume)}>Continue to Payment</button>
         </div>
       )}
 
@@ -194,10 +195,8 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
           {step === 0 && (
             <>
               <span className={s.cwEyebrow}>Choose your plan</span>
-              <h3 ref={heading} tabIndex={-1}>Which plan fits your kitchen time?</h3>
-              <div className={s.jnSegs} role="tablist" aria-label="Plan type">
-                {GROUPS.map(g => <button key={g} type="button" role="tab" aria-selected={group === g} className={`${s.jnSeg} ${group === g ? s.jnSegOn : ''}`} onClick={() => setGroup(g)}>{g}</button>)}
-              </div>
+              <h3 ref={heading} tabIndex={-1}>Which Plan Fits Your Kitchen Time?</h3>
+              <Segmented<PlanGroup> label="Plan type" value={group} onChange={setGroup} items={GROUPS.map(g => ({ key: g, label: g }))} />
               {plans.error && <p className={s.cwErr} role="alert">Plans could not be loaded. {plans.error}</p>}
               {!plans.data && !plans.error && <p className={s.cwHelp} role="status"><WaveLoader />Loading plans…</p>}
               <div className={s.jnPlans} role="radiogroup" aria-label={`${group} plans`}>
@@ -209,14 +208,14 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
                       <strong>{p.name}</strong>
                       <b>{p.priceCents !== undefined ? formatPrice(p.priceCents) : 'Price on request'}<small>/month</small></b>
                       <span>{p.monthlyHours !== undefined ? `${p.monthlyHours} hours a month` : 'Hours set by Flavors'}</span>
-                      {p.extraHourRate !== undefined && <span>Extra hours ${p.extraHourRate}/h</span>}
+                      {p.extraHourRate !== undefined && <span>Additional Hours ${p.extraHourRate}/h</span>}
                     </button>
                   );
                 })}
               </div>
               <p className={s.cwHelp}>Bank payments are at this price; card payments add 3%. Hours reset on the 1st and do not roll over.</p>
               <details className={o.more}>
-                <summary>How joining works, fees and storage rates</summary>
+                <summary>How Joining Works, Fees and Storage Rates</summary>
                 <OnboardingInfo group={group === 'Mobile Kitchen' ? 'Mobile Kitchen' : 'Emerging'} steps storage />
               </details>
             </>
@@ -224,7 +223,7 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
           {step === 1 && (
             <>
               <span className={s.cwEyebrow}>Your business</span>
-              <h3 ref={heading} tabIndex={-1}>Tell us about your business</h3>
+              <h3 ref={heading} tabIndex={-1}>Tell Us About Your Business</h3>
               <div className={s.cwForm}>
                 <label className={s.cwWide}>Business name<input value={input.businessName} maxLength={120} autoComplete="organization" onChange={e => set('businessName', e.target.value)} /></label>
                 <label>Contact person<input value={input.contactName} maxLength={120} autoComplete="name" onChange={e => set('contactName', e.target.value)} /></label>
@@ -237,22 +236,22 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
           {required && step === 2 && (
             <>
               <span className={s.cwEyebrow}>Monthly payment day</span>
-              <h3 ref={heading} tabIndex={-1}>Which day of the month should we collect?</h3>
+              <h3 ref={heading} tabIndex={-1}>Which Day of the Month Should We Collect?</h3>
               <div className={s.jnDays} role="radiogroup" aria-label="Payment day">
                 {Array.from({ length: 15 }, (_x, k) => k + 1).map(d => (
                   <button key={d} type="button" role="radio" aria-checked={input.collectionDay === d} aria-label={`${ordinal(d)} of the month`} className={`${s.jnDay} ${input.collectionDay === d ? s.jnDayOn : ''}`} onClick={() => set('collectionDay', d)}>{d}</button>
                 ))}
               </div>
-              {preview && <p className={s.jnDates}>Next charges: {preview.charges.map(formatDate).join(' · ')}</p>}
+              {preview && <p className={s.jnDates}>Next charges: {preview.charges.map(formatDate).join(', ')}</p>}
             </>
           )}
           {!required && step === last && (
             <>
               <span className={s.cwEyebrow}>Review</span>
-              <h3 ref={heading} tabIndex={-1}>Check your details</h3>
+              <h3 ref={heading} tabIndex={-1}>Check Your Details</h3>
               {plan && (
                 <dl className={s.jnSum}>
-                  <div><dt>Plan</dt><dd>{plan.name}{plan.monthlyHours !== undefined ? ` · ${plan.monthlyHours} h a month` : ''}</dd></div>
+                  <div><dt>Plan</dt><dd>{plan.name}{plan.monthlyHours !== undefined ? `, ${plan.monthlyHours} h a month` : ''}</dd></div>
                   <div><dt>Business</dt><dd>{input.businessName.trim()}</dd></div>
                   <div><dt>Also to Flavors</dt><dd>{ADMIN_FEE_LINE}</dd></div>
                 </dl>
@@ -263,14 +262,14 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
           {required && step === 3 && (
             <>
               <span className={s.cwEyebrow}>Review and pay</span>
-              <h3 ref={heading} tabIndex={-1}>How would you like to pay?</h3>
+              <h3 ref={heading} tabIndex={-1}>How Would You Like to Pay?</h3>
               <div className={s.jnMethods} role="radiogroup" aria-label="Payment method">
                 {(['Bank', 'Card'] as PayMethod[]).map(m => {
                   const c: number | undefined = plan ? planPriceCents(plan, m) : undefined;
                   return (
                     <button key={m} type="button" role="radio" aria-checked={input.payMethod === m} className={`${s.jnPlan} ${input.payMethod === m ? s.jnPlanOn : ''}`} onClick={() => set('payMethod', m)}>
                       {input.payMethod === m && <i className={s.jnCheck} aria-hidden="true">✓</i>}
-                      <strong>{m === 'Bank' ? 'Bank account (ACH)' : 'Card, Apple Pay or Google Pay'}</strong>
+                      <strong>{m === 'Bank' ? 'Bank Account (ACH)' : 'Card, Apple Pay or Google Pay'}</strong>
                       <b>{c !== undefined ? formatPrice(c) : '-'}<small>/month</small></b>
                       <span>{m === 'Bank' ? 'No processing fee.' : plan && plan.cardPriceCents === plan.priceCents ? 'Fee already included.' : 'Includes a 3% card processing fee.'}</span>
                     </button>
@@ -279,19 +278,19 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
               </div>
               {plan && (
                 <dl className={s.jnSum}>
-                  <div><dt>Plan</dt><dd>{plan.name}{plan.monthlyHours !== undefined ? ` · ${plan.monthlyHours} h a month` : ''}</dd></div>
+                  <div><dt>Plan</dt><dd>{plan.name}{plan.monthlyHours !== undefined ? `, ${plan.monthlyHours} h a month` : ''}</dd></div>
                   <div><dt>Business</dt><dd>{input.businessName.trim()}</dd></div>
-                  <div><dt>Payment day</dt><dd>{ordinal(input.collectionDay)} of each month</dd></div>
+                  <div><dt>Payment Day</dt><dd>{ordinal(input.collectionDay)} of each month</dd></div>
                   <div><dt>Also to Flavors</dt><dd>{ADMIN_FEE_LINE}</dd></div>
-                  {input.payMethod === 'Card' && price !== undefined && plan.priceCents !== undefined && price > plan.priceCents && <div><dt>Card fee (3%)</dt><dd>{formatCents(price - plan.priceCents)} a month</dd></div>}
+                  {input.payMethod === 'Card' && price !== undefined && plan.priceCents !== undefined && price > plan.priceCents && <div><dt>Card Fee (3%)</dt><dd>{formatCents(price - plan.priceCents)} a month</dd></div>}
                   {preview && input.payMethod && discount && <div><dt>Discount (100%)</dt><dd>{`-${formatCents(preview.prorationCents)}`}</dd></div>}
-                  {preview && input.payMethod && <div className={s.jnTotal}><dt>Due today (estimate)</dt><dd>{formatCents(discount ? 0 : preview.prorationCents)}</dd></div>}
+                  {preview && input.payMethod && <div className={s.jnTotal}><dt>Due Today (Estimate)</dt><dd>{formatCents(discount ? 0 : preview.prorationCents)}</dd></div>}
                   {preview && input.payMethod && price !== undefined && <div><dt>Then</dt><dd>{formatCents(price)} on {formatDate(preview.anchorYmd)} and the {ordinal(input.collectionDay)} of every month</dd></div>}
                 </dl>
               )}
               {props.onMockPay
                 ? <p className={s.jnNote} role="status">{TEST_MODE_NOTE}. The button below takes you straight into Avenue.</p>
-                : <>{PAYMENTS_TEST_MODE && <p className={s.testPill} role="note">{TEST_MODE_NOTE}</p>}<p className={s.cwHelp}>Today you pay for the days up to your first payment day; Stripe shows the exact amount before you confirm. {input.payMethod === 'Card' ? 'The 3% card fee is shown on Stripe\'s page before you pay.' : ''} Payment opens on Stripe&apos;s secure page; Avenue never sees your card or bank details.</p></>}
+                : <>{PAYMENTS_TEST_MODE && <p className={s.testLine} role="note">{TEST_MODE_NOTE}</p>}<p className={s.cwHelp}>Today you pay for the days up to your first payment day; Stripe shows the exact amount before you confirm. {input.payMethod === 'Card' ? 'The 3% card fee is shown on Stripe\'s page before you pay.' : ''} Payment opens on Stripe&apos;s secure page; Avenue never sees your card or bank details.</p></>}
             </>
           )}
 
@@ -304,12 +303,12 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
       <footer className={s.cwNav}>
         <button type="button" className={s.cwSkip} disabled={step === 0 || busy || done} onClick={() => go(step - 1)}>Back</button>
         {done
-          ? <button type="button" className={s.cwYes} onClick={props.onJoined}>Continue to onboarding</button>
+          ? <button type="button" className={s.cwYes} onClick={props.onJoined}>Continue to Onboarding</button>
           : step < last
           ? <button type="button" className={s.cwYes} onClick={() => go(step + 1)}>Next</button>
           : !required
-          ? <button type="button" className={s.cwYes} disabled={busy || paused} onClick={send}>{busy ? <><WaveLoader />Working…</> : outcome && outcome.indexOf('Please try again') === 0 ? 'Retry' : 'Send my request'}</button>
-          : <button type="button" className={s.cwYes} disabled={busy || paused} onClick={send}>{props.onMockPay ? 'Pay and continue to Avenue' : busy ? <><WaveLoader />Working…</> : 'Continue to secure payment'}</button>}
+          ? <button type="button" className={s.cwYes} disabled={busy || paused} onClick={send}>{busy ? <><WaveLoader />Working…</> : outcome && outcome.indexOf('Please try again') === 0 ? 'Retry' : 'Send My Request'}</button>
+          : <button type="button" className={s.cwYes} disabled={busy || paused} onClick={send}>{props.onMockPay ? 'Pay and Continue to Avenue' : busy ? <><WaveLoader />Working…</> : 'Continue to Secure Payment'}</button>}
       </footer>
     </section>
   );

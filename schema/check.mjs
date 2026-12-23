@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { defs, plan, fieldXml } from './provision.mjs';
 
 const web = 'https://example.sharepoint.com/sites/avenue-test';
-const CALENDAR_ALLOWED = ['FacilityId', 'BookingId', 'ResourceId', 'Space', 'EquipmentIds', 'MemberDisplayName', 'StartUtc', 'EndUtc'];
+const CALENDAR_ALLOWED = ['FacilityId', 'BookingId', 'ResourceId', 'Space', 'EquipmentIds', 'MemberDisplayName', 'StartUtc', 'EndUtc', 'ReservationType'];
 const titles = defs.lists.map(l => l.title);
 assert.equal(new Set(titles).size, titles.length, 'duplicate list titles');
 

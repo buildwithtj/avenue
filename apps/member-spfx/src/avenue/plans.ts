@@ -1,22 +1,31 @@
 // Membership plans for the member's own pages (My membership, Billing). Pure. Nothing here charges anyone or changes a plan:
 // a plan change is a support message Flavors acts on (no proration or start date is invented; Q-R2).
-import type { IMyMembership, IMyRequest, IPlan, PlanGroup } from './contracts';
+import type { IMyMembership, IMyRequest, IMySupportMessage, IPlan, PlanGroup } from './contracts';
 import { planFromSheet } from './join';
 import { localDay } from './calendar';
 import { formatCents } from './billing';
-import type { ISupportInput } from './support';
+import { groupThreads, threadStatus, type IThread, type ISupportInput } from './support';
+
+/** Every plan-change message's subject starts with this (planChangeMessage); openPlanChange looks for it. */
+export const PLAN_CHANGE_SUBJECT: string = 'Plan change request:';
 
 /**
- * The member's plan as a plan record: the AvenuePlans row from listPlans when it is there, otherwise the membership's plan
- * row (name, hours, rate) with prices from the client sheet (PLAN_PRICES fallback, e.g. legacy plans listPlans never returns).
+ * The member's plan as a plan record: the AvenuePlans row from listPlans when it is there, otherwise the membership's own plan
+ * row (name, hours, rate, prices; e.g. legacy plans listPlans never returns). FALLBACK: a value that row leaves empty comes from
+ * the client sheet (join.ts PLAN_PRICES), display only; the host charges from AvenuePlans and Stripe, never from this.
  */
 export function memberPlan(m: IMyMembership | undefined, plans: IPlan[]): IPlan | undefined {
   if (!m || !m.planId) { return undefined; }
   const found: IPlan | undefined = plans.filter(p => p.planId === m.planId)[0];
   // Shown to members: a plan id is never a display name.
   const name: string = found?.name || m.planName || 'Plan not named yet';
-  const base: IPlan = found || { planId: m.planId, name, ...planFromSheet(m.planId, m.planName || m.planId) };
-  return { ...base, monthlyHours: base.monthlyHours ?? m.monthlyHours, extraHourRate: base.extraHourRate ?? m.extraHourRate };
+  if (found) { return { ...found, monthlyHours: found.monthlyHours ?? m.monthlyHours, extraHourRate: found.extraHourRate ?? m.extraHourRate }; }
+  const sheet = planFromSheet(m.planId, m.planName || m.planId);
+  return {
+    planId: m.planId, name, ...sheet,
+    monthlyHours: m.monthlyHours ?? sheet.monthlyHours, extraHourRate: m.extraHourRate ?? sheet.extraHourRate,
+    priceCents: m.planPriceCents ?? sheet.priceCents, cardPriceCents: m.planCardPriceCents ?? m.planPriceCents ?? sheet.cardPriceCents
+  };
 }
 
 /** The group a member may move within. A legacy plan offers the current plans of its kind; legacy plans are never offered. */
@@ -70,7 +79,15 @@ export function extraHourLines(requests: IMyRequest[], allowance: number | undef
         by[d] += over;
       }
     });
-  return days.map(ymd => { const hours: number = Math.round(by[ymd] * 10) / 10; return { ymd, hours, cents: Math.round(hours * rate * 100) }; });
+  // Round the running total, not each day (audit 8 Dec 2026): the lines then add up to usageState's rounded over-hours and its cents.
+  let cum: number = 0;
+  let shown: number = 0;
+  return days.map(ymd => {
+    cum += by[ymd];
+    const tenths: number = Math.round(cum * 10) - shown;
+    shown += tenths;
+    return { ymd, hours: tenths / 10, cents: Math.round(tenths * rate * 10) };
+  });
 }
 
 /** "1 Dec" style reset day: the 1st of the next month (sheet: hours reset on the 1st; no rollover for any member, new members included: developer, 2 Dec 2026). */
@@ -79,12 +96,12 @@ export function firstOfNextMonth(todayYmd: string): string {
   return m === 12 ? `${y + 1}-01-01` : `${y}-${m < 9 ? '0' : ''}${m + 1}-01`;
 }
 
-/** "$800.00/month · 10 h · $75.00 per extra hour" (bank price). */
+/** "$800.00/month, 10 h, $75.00 per extra hour" (bank price). */
 export function planLine(p: IPlan): string {
   const price: string = p.priceCents !== undefined ? `${formatCents(p.priceCents)}/month` : 'price not set';
   const hours: string = p.monthlyHours !== undefined ? `${p.monthlyHours} h` : 'hours not set';
   const rate: string = p.extraHourRate !== undefined ? `${formatCents(Math.round(p.extraHourRate * 100))} per extra hour` : 'extra-hour rate not set';
-  return `${price} · ${hours} · ${rate}`;
+  return `${price}, ${hours}, ${rate}`;
 }
 
 /** The support message for a plan change. Flavors confirms the change and when it starts; nothing is charged by it. */
@@ -92,7 +109,16 @@ export function planChangeMessage(facilityId: string, from: IPlan, to: IPlan, no
   const n: string = note.trim().slice(0, 1000);
   return {
     facilityId, category: 'Billing',
-    subject: `Plan change request: ${from.name} → ${to.name}`.slice(0, 120),
+    subject: `${PLAN_CHANGE_SUBJECT} ${from.name} → ${to.name}`.slice(0, 120),
     body: [`Please change my plan.`, `Current: ${from.name} (${planLine(from)})`, `Requested: ${to.name} (${planLine(to)})`, n ? `Note: ${n}` : ''].filter(Boolean).join('\n')
   };
+}
+
+/**
+ * The member's newest plan-change conversation that Flavors has not yet answered or closed (status Open), or undefined.
+ * Read from the member's own messages; while one is open the portal does not offer another request.
+ */
+export function openPlanChange(messages: IMySupportMessage[]): IMySupportMessage | undefined {
+  const t: IThread | undefined = groupThreads(messages).filter(x => x.subject.indexOf(PLAN_CHANGE_SUBJECT) === 0 && threadStatus(x) === 'Open')[0];
+  return t ? t.messages[0] : undefined;
 }

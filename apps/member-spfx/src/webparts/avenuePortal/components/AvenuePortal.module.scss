@@ -1,3 +1,4 @@
+@use 'tokens' as kf;
 // Warm, food-forward palette. Every colour is a CSS custom property on the portal root (.avenuePortal) so the whole
 // portal can be re-themed in one place (Flavors' own brand colours arrive with Q-B16). SCSS names below just point at them.
 // Contrast (checked): text on surface/canvas >= 7:1, subtle text >= 5:1, white on primary >= 7:1, status text on its tint >= 4.5:1.
@@ -31,12 +32,13 @@ $badTint: var(--av-bad-tint);
   font-family: var(--av-font);
   font-feature-settings: "cv11", "ss01";
   font-size: 16px;
-  line-height: 1.55;
+  line-height: 24px;
+  &[data-size='phone'] { font-size: 15px; line-height: 22px; } // type one step down (developer, 9 Dec 2026): phone body 15/22, sheets included
   margin: 0;
   box-sizing: border-box;
   *, *::before, *::after { box-sizing: border-box; }
   :where(h1, h2, h3) { margin: 0; font-weight: 700; letter-spacing: -.02em; font-family: var(--av-heading-font); }
-  :focus-visible { outline: 2px solid #0F4C5C; outline-offset: 2px; box-shadow: 0 0 0 4px #fff; } /* teal ring, 9.5:1 on white (the reference's gold ring is 2.4:1) */
+  :focus-visible:not([tabindex='-1']) { outline: 2px solid #0F4C5C; outline-offset: 2px; box-shadow: 0 0 0 4px #fff; } /* teal ring, 9.5:1 on white (the reference's gold ring is 2.4:1). Not on a container focused by script (a sheet or dialog, tabindex -1): that drew a teal line round the More sheet (7 Dec 2026) */
   .tabbar :focus-visible, .siteFooter :focus-visible, .splash :focus-visible { outline-color: #fff; box-shadow: none; }
   :global(.ms-Button--primary) { background: $primary !important; border-color: $primary !important; color: #fff !important; border-radius: 999px; }
 @media (hover: hover) { :global(.ms-Button--primary:hover) { background: $primaryDark !important; border-color: $primaryDark !important; } }
@@ -46,25 +48,18 @@ $badTint: var(--av-bad-tint);
   :global(.ms-Button--primary.is-disabled), :global(.ms-Button--default.is-disabled) { opacity: .6; }
 }
 
-.eyebrow { color: $primaryDark; font-size: 14px; font-weight: 700; text-transform: none; }
+.eyebrow { color: $primaryDark; font-size: 15px; font-weight: 700; text-transform: none; }
 
-.stack { display: grid; gap: 16px; }
+.stack { display: grid; gap: 16px; --stack-gap: 16px; } /* sections in a stack take the gap off their 32px divider space (Ref .module-view) */
 
-.card { background: $surface; border: 1px solid $border; padding: 20px 22px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); }
+.card { background: $surface; border: 1px solid $border; padding: 24px 24px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); }
 
-.cardHeader {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 8px 16px;
-  margin-bottom: 12px;
-}
 
-.cardTitle { font-size: 17px; }
-.cardActions { display: flex; flex-wrap: wrap; gap: 8px; }
 
-.muted { color: $subtle; margin: 2px 0 0; }
+
+
+
+.muted { color: $subtle; margin: 0px 0 0; }
 .empty { color: $subtle; margin: 8px 0; }
 
 .list {
@@ -77,7 +72,7 @@ $badTint: var(--av-bad-tint);
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 6px 16px;
+    gap: 4px 16px;
     padding: 12px 0;
     border-top: 1px solid $border;
   }
@@ -85,15 +80,15 @@ $badTint: var(--av-bad-tint);
   > li:first-child { border-top: none; }
 }
 
-.rowMain { display: grid; gap: 2px; min-width: 0; }
-.rowTitle { font-weight: 600; }
-.rowMeta { color: $subtle; overflow-wrap: anywhere; }
+
+
+
 
 .badge {
   display: inline-block;
-  padding: 2px 10px;
+  padding: 4px 12px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -110,11 +105,11 @@ $badTint: var(--av-bad-tint);
   align-items: end;
 }
 
-.formWide { grid-column: 1 / -1; }
 
-.fieldLabel { display: block; font-weight: 600; margin-bottom: 4px; }
 
-.nativeInput { font: inherit; border: 1px solid $strong; background: $surface; color: $text; }
+
+
+
 
 .error { color: #8E3445; }
 .hint { color: $subtle; margin: 4px 0; }
@@ -123,260 +118,80 @@ $badTint: var(--av-bad-tint);
   
   
   
-  .card { padding: 14px; }
+  .card { padding: 16px; }
   
 }
 
 /* Appended styles for Billing, Membership, and Join views */
-.summaryCard {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 16px;
-  padding: 16px;
-  background: $canvas;
-  border-radius: 6px;
-  border: 1px solid $border;
-  margin-bottom: 12px;
-}
 
-.summaryTile {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
 
-.summaryLabel {
-  font-size: 12px;
-  color: $subtle;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
 
-.summaryValue { color: $text; }
 
-.summaryMeta {
-  font-size: 13px;
-  color: $subtle;
-}
 
-.invoiceCard {
-  border: 1px solid $border;
-  border-radius: 6px;
-  padding: 14px 16px;
-  background: #ffffff;
-}
 
-.invoiceHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 12px;
-}
 
-.invoiceMain {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
 
-.invoiceTitle {
-  font-size: 16px;
-  font-weight: 600;
-  margin: 0;
-}
 
-.invoiceMeta {
-  font-size: 12px;
-  color: $subtle;
-}
 
-.estimateCallout {
-  font-size: 12px;
-  color: #6B4F10;
-  background: #F4EBD3;
-  padding: 2px 8px;
-  border-radius: 4px;
-  border: 1px dashed #C9A24D;
-  display: inline-block;
-  margin-top: 4px;
-}
 
-.invoiceRight {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
 
-.invoiceAmount {
-  font-size: 16px;
-  font-weight: 700;
-}
 
-.smallButton {
-  min-width: 80px;
-}
 
-.invoiceLines {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid $border;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
 
-.linesHeader {
-  font-size: 12px;
-  font-weight: 600;
-  color: $subtle;
-  text-transform: uppercase;
-  margin-bottom: 4px;
-}
 
-.invoiceLine {
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-  padding: 4px 0;
-  border-bottom: 1px dashed $border;
 
-  &:last-child {
-    border-bottom: none;
-  }
-}
 
-.lineAmount {
-  font-weight: 600;
-}
 
-.wizardSteps {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid $border;
-}
 
-.wizardStep {
-  font-size: 13px;
-  font-weight: 600;
-  color: $subtle;
-  padding: 4px 10px;
-  border-radius: 4px;
-  background: $canvas;
-}
 
-.wizardStepActive {
-  background: $primary;
-  color: #ffffff;
-}
 
-.wizardErrors {
-  margin-bottom: 12px;
-}
 
-.planCards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
-  margin-top: 12px;
-}
 
-.planCard {
-  border: 2px solid $border;
-  border-radius: 8px;
-  padding: 16px;
-  cursor: pointer;
-  background: #ffffff;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  transition: border-color 0.15s ease-in-out;
 
-@media (hover: hover) { &:hover {
-    border-color: $primary;
-  } }
-}
 
-.planCardSelected {
-  border-color: $primary;
-  background: #EEF7F8;
-}
 
-.planCardHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
 
-.planCardTitle {
-  font-weight: 700;
-  font-size: 15px;
-}
 
-.planCardHours {
-  font-size: 12px;
-  font-weight: 600;
-  color: $primary;
-}
 
-.planCardDesc {
-  font-size: 12px;
-  color: $subtle;
-  margin: 0;
-  flex: 1;
-}
 
-.planCardPrice {
-  font-size: 12px;
-  font-style: italic;
-  color: $subtle;
-  border-top: 1px dashed $border;
-  padding-top: 8px;
-  margin-top: 8px;
-}
 
-.wizardActions {
-  display: flex;
-  gap: 12px;
-  margin-top: 16px;
-}
 
-.reviewSummary {
-  background: $canvas;
-  border: 1px solid $border;
-  border-radius: 6px;
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
 
-.reviewRow {
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-  padding: 2px 0;
-}
 
-.paymentSection {
-  margin-top: 16px;
-  padding: 16px;
-  border: 1px dashed $border;
-  border-radius: 6px;
-  background: #FFFFFF;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
 
-.disabledPayButton {
-  align-self: flex-start;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* ---- Member home redesign (14 Nov 2026) ----
    Colours still come from the SharePoint site theme tokens above; no brand is hard-coded. Status colours (green, amber,
@@ -384,100 +199,82 @@ $badTint: var(--av-bad-tint);
 
 .main { padding-bottom: 24px; order: 1; }
 
-.nextActions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-.bigButton { min-height: 48px; min-width: 140px; border-radius: 999px; font-size: 16px; }
-.statusPill { padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
 
-.statusWaiting { background: $waitTint; color: $wait; }
 
-.sectionLabel { font-size: 15px; font-weight: 700; letter-spacing: 0; text-transform: none; color: $text; margin: 6px 2px 8px !important; }
 
-.summaryRow { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-.summaryButton {
-  display: grid;
-  gap: 4px;
-  text-align: left;
-  padding: 16px;
-  border-radius: 4px;
-  border: 1px solid $border;
-  background: $surface;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-  min-height: 96px;
-@media (hover: hover) { &:hover { border-color: $primary; } }
-}
-.summaryKey { font-size: 13px; font-weight: 700; color: $subtle; text-transform: none; letter-spacing: .05em; }
-.summaryValue { font-size: 24px; font-weight: 700; }
-.summaryNote { color: $subtle; font-size: 13px; }
+
+
+
+.sectionLabel { font-size: 15px; font-weight: 700; letter-spacing: 0; text-transform: none; color: $text; margin: 4px 0px 8px !important; }
+
+
+
+
+
+
 .meter { display: block; height: 8px; border-radius: 4px; background: $border; overflow: hidden; }
-.meterFill { display: block; height: 100%; background: $primary; border-radius: 4px; transition: width .4s ease; }
-.meterOver { background: $wait; }
+
+
 
 .errorPanel {
-  display: grid; gap: 8px; justify-items: start; padding: 18px; border-radius: 4px; background: $badTint; border: 1px solid $bad;
+  display: grid; gap: 8px; justify-items: start; padding: 16px; border-radius: 4px; background: $badTint; border: 1px solid $bad;
 }
 
-.navIcon { font-size: 20px; line-height: 1; }
+.navIcon { font-size: 20px; line-height: 20px; }
 
 [data-size='phone'] {
   
   
   
-  .nextActions .bigButton { flex: 1 1 100%; }
+
 }
 @media (prefers-reduced-motion: reduce) {
-  .meterFill { transition: none; }
+
 }
 
 /* ---- Documents and Bookings (14 Nov 2026) ---- */
-.statusBad { background: $badTint; color: $bad; }
-.docHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.docCards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-.docCard { display: grid; gap: 6px; padding: 16px; border-radius: 4px; border: 1px solid $border; background: $surface; border-left: 6px solid $ok; }
-.docExpired { border-left-color: $bad; background: $badTint; }
-.docTop { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 17px; }
-.docDate { font-size: 20px; font-weight: 700; }
-.history { margin-top: 14px; summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: $primary; } }
 
-.bookCard { display: flex; gap: 14px; align-items: flex-start; padding: 14px; border-radius: 4px; border: 1px solid $border; background: $surface; list-style: none; }
 
-.bookBody { flex: 1; min-width: 0; display: grid; gap: 4px; overflow-wrap: anywhere; }
 
-.bookGroup { display: grid; gap: 10px; padding: 0; margin: 0; }
-[data-size='phone'] { .bookCard { flex-direction: column; }  }
+
+
+
+
+.history { margin-top: 12px; summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: $primary; } }
+
+
+
+
+
+
+[data-size='phone'] {  }
 
 /* ---- Check-in (14 Nov 2026) ---- */
-.segment { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.segmentBtn { min-height: 52px; border-radius: 4px; border: 2px solid $border; background: $surface; font: inherit; font-weight: 600; cursor: pointer; color: $text; }
-.segmentOn { border-color: $primary; background: $primaryTint; color: $primaryDark; }
-.checkProgress { font-size: 14px; color: $subtle; font-weight: 700; }
-.questionList { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.questionCard { display: grid; gap: 10px; padding: 14px; border-radius: 4px; border: 1px solid $border; background: $surface; }
-.questionText { font-weight: 600; overflow-wrap: anywhere; }
-.yesNo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.yesNoBtn { min-height: 52px; border-radius: 4px; border: 2px solid $border; background: $surface; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; color: $text; }
-.yesOn { border-color: $ok; background: $okTint; color: $ok; }
-.noOn { border-color: $bad; background: $badTint; color: $bad; }
+
+
+
+
+
+
+
+
 
 .notConnected { display: grid; gap: 4px; padding: 16px; border-radius: 4px; background: $canvas; border: 1px dashed $border; span { color: $subtle; } }
 
 /* ---- Notices, Membership, Calendar (14 Nov 2026) ---- */
-.memberHero { display: grid; gap: 6px; padding: 22px; border-radius: 4px; background: $primary; color: #fff; .eyebrow { color: rgba(255, 255, 255, 0.85); } }
-.memberName { font-size: 26px; margin: 0; overflow-wrap: anywhere; }
-.memberMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.factList { margin: 0; display: grid; gap: 0; border: 1px solid $border; border-radius: 4px; background: $surface; overflow: hidden;
-  > div { display: flex; justify-content: space-between; gap: 16px; padding: 14px 16px; border-bottom: 1px solid $border; &:last-child { border-bottom: 0; } }
-  dt { color: $subtle; } dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; } }
 
-[data-size='phone'] { .factList > div { flex-direction: column; gap: 2px; } .factList dd { text-align: left; } .memberHero { padding: 18px; } }
+.memberName { font-size: 28px; margin: 0; overflow-wrap: anywhere; }
+
+
+
+[data-size='phone'] { }
 
 /* ---- Phone pass (14 Nov 2026) ---- */
 [data-size='phone'] {
   .avenuePortal { padding-left: 12px; padding-right: 12px; }
-  .bookCard { flex-direction: row; gap: 12px; }
+
   
-  .docHead { flex-wrap: wrap; }
+
   
   
 }
@@ -493,16 +290,16 @@ $badTint: var(--av-bad-tint);
 .srOnly { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 .fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-.nativeInput { min-height: 48px; border-radius: 4px; padding: 8px 12px; font-size: 16px; }
 
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
-.errorPanel ul { margin: 0; padding-left: 18px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.errorPanel ul { margin: 0; padding-left: 16px; }
 
 /* Buttons: native, 48px high, one family. */
 .btn {
   min-height: 48px;
-  padding: 0 20px;
+  padding: 0 24px;
   border-radius: 4px;
   border: 2px solid $strong;
   background: $surface;
@@ -519,62 +316,46 @@ $badTint: var(--av-bad-tint);
 }
 
 /* Wizard */
-.bookForm { display: grid; gap: 16px; padding-bottom: 8px; }
 
-.hoursLine { margin: 0; padding: 10px 12px; border-radius: 10px; background: $primaryTint; }
+
+
 
 /* Summary bar: sticky above the navigation bar on phones. */
 
-.sentCard { display: grid; gap: 8px; padding: 22px; border-radius: 4px; border: 2px solid $border; background: $surface; }
-.sentOk { border-color: $ok; background: $okTint; }
-.sentBad { border-color: $bad; background: $badTint; }
 
-.nextActions .btn { flex: 1 1 160px; }
+
+
+
+
 
 /* Day timeline (busy bar) */
 
 /* Schedule board */
 
-.weekDay { border: 1px solid $border; border-radius: 4px; background: $surface; padding: 14px; min-width: 0;
-  p { color: $subtle; font-size: 14px; margin: 12px 0 4px; }
-  ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
-  li { border-left: 3px solid $primary; background: $canvas; border-radius: 4px 8px 8px 4px; padding: 8px 10px; display: grid; gap: 2px; overflow-wrap: anywhere; }
-  li span { color: $subtle; font-size: 13px; }
-}
-.weekDayHead { display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  strong { font-family: var(--av-heading-font); font-size: 18px; }
-  button { border: 0; background: transparent; color: $primary; cursor: pointer; font: inherit; font-weight: 700; min-height: 44px; }
-}
-[data-size='wide'] {  .weekDayHead { align-items: flex-start; flex-direction: column; } }
+
+
+[data-size='wide'] { }
 
 .board { display: none; }
 
-.wfBanner {
-  padding: 14px 16px;
-  border-radius: 4px;
-  background: $accent;
-  ul { margin: 6px 0 0; padding-left: 18px; }
-}
+
 
 /* Home */
 
 /* My bookings */
-.bookCard { border-radius: var(--av-radius); }
+
 
 /* Notices */
 
-.noticeMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.unreadDot { width: 12px; height: 12px; border-radius: 50%; background: $accent; flex: 0 0 auto; }
 
-.noticeBody {
-  overflow-wrap: anywhere;
-  p { margin: 0 0 8px; white-space: pre-line; }
-}
 
-.catGeneral { background: #ECE8DD; color: #2E3445; }
-.catMaintenance { background: $waitTint; color: $wait; }
-.catSchedule { background: #dcebf5; color: #1C4257; }
-.catUrgent { background: $badTint; color: $bad; border: 1px solid $bad; }
+
+
+
+
+
+
+
 
 [data-size='mid'], [data-size='wide'] {
   
@@ -596,11 +377,11 @@ $badTint: var(--av-bad-tint);
 /* Two-column wizard and Home are decided by the portal's own width (data-layout, see motion.ts), not the viewport: see the layout section at the end. */
 
 /* Still used by Check-in. */
-.spaceCards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-.spaceCard { display: grid; gap: 2px; padding: 14px; border-radius: 4px; border: 2px solid $border; background: $surface; cursor: pointer; min-height: 72px; position: relative;
+.spaceCards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.spaceCard { display: grid; gap: 0px; padding: 16px; border-radius: 4px; border: 2px solid $border; background: $surface; cursor: pointer; min-height: 72px; position: relative;
   input { position: absolute; opacity: 0; } span { color: $subtle; font-size: 13px; } &:focus-within { outline: 3px solid $accent; outline-offset: 2px; } }
 .spaceOn { border-color: $primary; background: $primaryTint; }
-.stepActions { display: flex; flex-wrap: wrap; gap: 10px; padding: 8px 0; }
+
 
 /* ================= Visual and motion pass (Nov 2026) =================
    Colours are the --av-* tokens on .avenuePortal. Motion is CSS only and uses transform/opacity (plus clip-path, stroke-dashoffset and
@@ -622,7 +403,7 @@ $badTint: var(--av-bad-tint);
 @keyframes avRing { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.9); opacity: 0; } }
 @keyframes avBarIn { from { opacity: 0; transform: translate3d(0, 44px, 0); } to { opacity: 1; transform: none; } }
 
-.rise { animation: avRise .5s var(--av-ease) backwards; animation-delay: calc(var(--i, 0) * 55ms); }
+.rise { animation: avRise 320ms var(--av-ease) backwards; animation-delay: calc(var(--i, 0) * 55ms); }
 
 /* ---- Canvas, hero, type ---- */
 .avenuePortal {
@@ -644,9 +425,10 @@ $badTint: var(--av-bad-tint);
   --av-free: #0F4C5C;
   --av-free-tint: #DCE8EB;
   --av-taken: #5B6370;
+  @include kf.surface-vars; // Option A corner radii (developer, 8 Dec 2026), defined once in _tokens.scss
   --av-taken-tint: #E8EAED;
-  --av-ease: cubic-bezier(.2, .8, .2, 1);
-  --av-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --av-ease: cubic-bezier(.2, 0, 0, 1);
+  --av-spring: cubic-bezier(.2, 0, 0, 1);
   --av-shadow-1: 0 1px 2px rgba(31, 31, 31, .06), 0 2px 8px rgba(31, 31, 31, .05);
   --av-shadow-2: 0 2px 4px rgba(31, 31, 31, .06), 0 10px 26px rgba(31, 31, 31, .11);
   --av-shadow-3: 0 4px 8px rgba(31, 31, 31, .10), 0 20px 44px rgba(31, 31, 31, .20);
@@ -686,49 +468,37 @@ $badTint: var(--av-bad-tint);
   h1, h2, h3 { letter-spacing: -.015em; }
 }
 
-.pageTitle { line-height: 1.2; font-size: clamp(26px, 3vw, 34px); letter-spacing: -.02em; }
+.pageTitle { line-height: 40px; font-size: 32px; letter-spacing: -.02em; }
 
-.eyebrow { letter-spacing: .12em; }
+.eyebrow {  }
 
-.card, .bookCard { box-shadow: var(--av-shadow-1); }
+.card { box-shadow: var(--av-shadow-1); }
 .card { border-radius: var(--av-radius); }
-.nativeInput {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  transition: border-color .2s, box-shadow .2s;
-  &:focus { border-color: $primary; box-shadow: 0 0 0 3px rgba(23, 35, 59, .22); outline: none; }
-}
+
 
 /* ---- Buttons ---- */
 .btn {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  transition: transform .18s var(--av-ease), box-shadow .25s var(--av-ease), background-color .2s, border-color .2s;
+  transition: transform 180ms var(--av-ease), box-shadow 240ms var(--av-ease), background-color 180ms, border-color 180ms;
 @media (hover: hover) { &:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--av-shadow-2); } }
-  &:active:not(:disabled) { transform: scale(.97); box-shadow: none; }
+  &:active:not(:disabled) { box-shadow: none; }
   &::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transform: scale(.3);
-    background: radial-gradient(circle at center, rgba(255, 255, 255, .45) 0, transparent 62%); transition: transform .5s var(--av-ease), opacity .5s var(--av-ease); }
+    background: radial-gradient(circle at center, rgba(255, 255, 255, .45) 0, transparent 62%); transition: transform 320ms var(--av-ease), opacity 320ms var(--av-ease); }
   &:active:not(:disabled)::after { opacity: 1; transform: scale(1.7); transition-duration: 0s; }
 }
 
-.wfBanner { color: var(--av-on-accent); }
+
 
 /* ---- Navigation ---- */
 
-.navIcon { transition: transform .3s var(--av-spring); }
+.navIcon { transition: transform 280ms var(--av-spring); }
 
 /* ---- Home ---- */
 
-.summaryButton {
-  box-shadow: var(--av-shadow-1);
-  transition: transform .25s var(--av-ease), box-shadow .3s var(--av-ease), border-color .2s;
-@media (hover: hover) { &:hover { transform: translateY(-3px); box-shadow: var(--av-shadow-2); } }
-  &:active { transform: scale(.98); }
-}
-.summaryValue { font-family: var(--av-heading-font); letter-spacing: -.02em; }
+
+
 
 /* ---- Wizard: stepper (a line that fills, numbered dots, a check that draws) ---- */
 
@@ -736,46 +506,46 @@ $badTint: var(--av-bad-tint);
 
 /* ---- Wizard: step transition, mode cards, equipment cards ---- */
 
-.statusPill { display: inline-flex; align-items: center; }
-.statusOk { background: var(--av-free-tint); color: #0F4C5C; }
 
-.dot { position: relative; display: inline-block; flex: 0 0 auto; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--av-free); }
+
+
+.dot { position: relative; display: inline-block; flex: 0 0 auto; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--av-free); }
 
 /* ---- Wizard: day strip ---- */
 
 /* ---- Wizard: review, success ---- */
 
-.sentCard { justify-items: center; text-align: center; padding: 34px 22px; box-shadow: var(--av-shadow-2); .nextActions { justify-content: center; } }
 
-.sentTitle { font-size: clamp(26px, 3vw, 34px); letter-spacing: -.02em; }
+
+
 
 /* ---- Timeline bars and schedule board ---- */
 
-.nowPulse::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--av-accent); animation: avNow 2s var(--av-ease) infinite; pointer-events: none; }
+.nowPulse::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--av-accent); animation: none; pointer-events: none; }
 
 .board { box-shadow: var(--av-shadow-1); }
 
 /* ---- Notices ---- */
 
-.noticeBody { overflow: hidden; transition: max-height .45s var(--av-ease); }
+
 
  // ponytail: a fixed ceiling so max-height can animate; notices longer than ~120em would clip, raise it if that ever happens
 
 /* ---- Reduced motion: no animation, no transitions, no movement. Opacity/colour changes are instant. ---- */
 .avenuePortal[data-motion='reduce'] {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-  .btn, .modeCard, .equipCard, .dayChip, .dayChipOn, .noticeCard, .roundBtn, .chipBtn, .summaryButton, .modeTick, .progressNum, .navIcon, .exitFull { transform: none !important; }
+  .btn, .modeCard, .roundBtn, .navIcon { transform: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .avenuePortal {
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-    .btn, .modeCard, .equipCard, .dayChip, .dayChipOn, .noticeCard, .roundBtn, .chipBtn, .summaryButton, .modeTick, .progressNum, .navIcon, .exitFull { transform: none !important; }
+    .btn, .modeCard, .roundBtn, .navIcon { transform: none !important; }
   }
 }
 
 /* ---- Phones: nothing may force a horizontal scroll at 360 to 430px ---- */
 [data-size='phone'] {
-  .avenuePortal { padding: 10px 10px 16px; border-radius: 4px; }
+  .avenuePortal { padding: 12px 12px 16px; border-radius: 4px; }
   
   
   
@@ -793,18 +563,16 @@ $badTint: var(--av-bad-tint);
 // Second phone fix: grid tracks sized by max-content let the date/time fields grow with the day strip. Every track may shrink.
 .stack { grid-template-columns: minmax(0, 1fr); }
 .stack > * { min-width: 0; max-width: 100%; }
+.stack > * > * { --stack-gap: 0px; } /* only the stack's own children sit in its gap */
 
 
 /* v10b: legacy Check in / Documents blocks in the reference's look */
-.spaceCard { border: 1px solid #E9EBED; border-radius: 9px; font-size: 13px; transition: border-color .2s, transform .2s; }
+.spaceCard { border: 1px solid #E9EBED; border-radius: 12px; font-size: 13px; transition: border-color 180ms, transform 180ms; }
 .spaceOn { border-color: #0F4C5C; background: #EAF0F1; box-shadow: 0 0 0 1px #0F4C5C; }
 @media (hover: hover) { .spaceCard:hover { border-color: #C9A24D; transform: translateY(-1px); } }
-.segment { gap: 6px; }
-.segmentBtn { min-height: 40px; border: 1px solid #DDE1E3; border-radius: 7px; font-size: 13px; background: #fff; }
-.segmentOn { border-color: #0F4C5C; background: #EAF0F1; color: #0F4C5C; }
-.questionCard { border: 1px solid #E9EBED; border-radius: 9px; padding: 14px 16px; }
-.yesNoBtn { min-height: 44px; border: 1px solid #DDE1E3; border-radius: 7px; font-size: 14px; }
-.yesOn { border-color: #0F4C5C; background: #EAF0F1; color: #0F4C5C; }
-.noOn { border-color: #8A2C2C; background: #F8E7E9; color: #8A2C2C; }
-.checkProgress { font-size: 12px; letter-spacing: .5px; color: #5B6370; }
+
+
+
+
+
 .history summary { font-size: 13px; font-weight: 650; }

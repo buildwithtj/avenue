@@ -32,7 +32,7 @@ export const REQUIREMENTS: string = 'Memberships require you to have a registere
 
 /** The document's two steps, in order. */
 export const STEPS: { title: string; text: string }[] = [
-  { title: 'Step 1: Membership and fees', text: 'Onboarding and registration begin once your initial membership and the Annual Admin & Technology Fee have been paid.' },
+  { title: 'Step 1: Membership and Fees', text: 'Onboarding and registration begin once your initial membership and the Annual Admin & Technology Fee have been paid.' },
   { title: 'Step 2: Documents', text: 'Begins once Step 1 has been completed: upload your required documents in Avenue (Documents). Flavors verifies them before your membership is activated.' }
 ];
 

@@ -47,29 +47,41 @@ export const ONB_DOCS: IOnbDoc[] = [
   { key: 'haccp', type: 'HACCP questionnaire', section: 'A', haccp: true, noExpiry: true, label: 'Completed HACCP Intake Questionnaire', help: 'Fill it in here. It is saved and sent to Flavors for you.' },
   { key: 'logo', type: 'Business logo', section: 'A', noExpiry: true, label: 'Business Logo', help: 'Your logo as an image or PDF.' },
   { key: 'menu', type: 'Menu', section: 'A', noExpiry: true, label: 'Copy of Menu', help: 'Your full menu as a PDF or image.' },
-  { key: 'vehicle', type: 'Vehicle registration', section: 'B', label: 'Food Truck / Trailer Vehicle Registration', help: 'Current registration that matches the vehicle you use. Expired registrations are not accepted. Your licence plate number can be part of this document.' },
+  { key: 'vehicle', type: 'Vehicle registration', section: 'B', label: 'Food Truck / Trailer Vehicle Registration', help: 'Current registration that matches the vehicle you use. Expired registrations are not accepted. Your license plate number can be part of this document.' },
   { key: 'floor', type: 'Floor plan', section: 'B', noExpiry: true, label: 'Labeled Floor Plan of Food Truck / Trailer', help: 'Shows all major equipment, workstations and storage areas. PDF, PNG or JPG. The health department needs it for permitting; unlabeled or unreadable plans are returned.' }
 ];
 
 export const docsFor = (section: OnbSection): IOnbDoc[] => ONB_DOCS.filter(d => d.section === section);
 export const onbByType = (t: string | undefined): IOnbDoc | undefined => ONB_DOCS.filter(d => d.type === t)[0];
 
+/** One active AvenueRequiredDocTypes row as staff set it (readSource.listRequiredDocTypes). Empty columns are left out. */
+export interface IRequiredDocRow { type: DocType; section?: OnbSection; label?: string; help?: string }
+/** A listed required document: a bare type (older callers and tests) or the staff row. */
+export type RequiredEntry = DocType | IRequiredDocRow;
+
 /**
- * The ONE required-documents set for Home, Documents and the profile: the active rows of AvenueRequiredDocTypes (`listed`),
- * each with its checklist wording when ONB_DOCS has that type (otherwise its own name, Section A). The bundled checklist
- * (ONB_DOCS) is used only when that read failed (`listed` undefined); an empty list means Flavors requires nothing yet.
+ * The ONE required-documents set for Home, Documents and the profile: the active rows of AvenueRequiredDocTypes (`listed`), in
+ * their order, with the staff's Label, HelpText and section (AppliesTo). A column staff left empty takes the bundled checklist
+ * wording for that type (ONB_DOCS), else the type's own name, Section A. FALLBACK: the whole bundled checklist (ONB_DOCS) is
+ * used only when that read failed (`listed` undefined); an empty list means Flavors requires nothing yet. The upload
+ * behaviour (no expiry, HACCP form, coverage table) stays keyed to the type.
  */
-export function requiredDocs(listed: DocType[] | undefined): IOnbDoc[] {
+export function requiredDocs(listed: RequiredEntry[] | undefined): IOnbDoc[] {
   if (!listed) { return ONB_DOCS; }
   const help = (t: DocType): string => (wizardSteps().filter(x => x.item.type === t)[0] || { item: { help: '' } }).item.help;
-  return listed.map(t => onbByType(t) || { key: t.toLowerCase().replace(/[^a-z0-9]+/g, '-'), type: t, section: 'A' as OnbSection, label: t, help: help(t) });
+  return listed.map(e => {
+    const row: IRequiredDocRow = typeof e === 'string' ? { type: e } : e;
+    const t: DocType = row.type;
+    const base: IOnbDoc = onbByType(t) || { key: t.toLowerCase().replace(/[^a-z0-9]+/g, '-'), type: t, section: 'A', label: t, help: help(t) };
+    return { ...base, section: row.section || base.section, label: row.label || base.label, help: row.help || base.help };
+  });
 }
 
 /** The documents that count for this member: Section A, plus Section B only for a mobile kitchen. */
 export const countedDocs = (docs: IOnbDoc[], mobile: boolean | undefined): IOnbDoc[] => docs.filter(d => d.section === 'A' || mobile === true);
 
 /** Required types for this member, as counted on Home, Documents and the profile. */
-export const requiredTypesFor = (listed: DocType[] | undefined, m: IMyMembership | undefined): DocType[] => countedDocs(requiredDocs(listed), isMobileMember(m)).map(d => d.type);
+export const requiredTypesFor = (listed: RequiredEntry[] | undefined, m: IMyMembership | undefined): DocType[] => countedDocs(requiredDocs(listed), isMobileMember(m)).map(d => d.type);
 
 const MOBILE: RegExp = /mobile|truck|trailer/i;
 

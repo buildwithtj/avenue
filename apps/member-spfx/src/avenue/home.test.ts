@@ -55,6 +55,11 @@ describe('actionItems', () => {
     expect(items).toEqual([]);
     expect(isBookingBlocked(items)).toBe(false);
   });
+  it('audit 8 Dec 2026: a renewal Flavors did not accept does not hide the expired document', () => {
+    const items = actionItems([doc('1', 'Permit', '2026-11-01'), { ...doc('2', 'Permit', '2028-11-01'), outcome: 'Not accepted by Flavors. Please send it again.' }], [], '2026-11-14');
+    expect(items.map(i => i.kind)).toEqual(['document-expired']);
+    expect(isBookingBlocked(items)).toBe(true);
+  });
   it('flags a document expiring before day 30 (same rule as the earlier Home screen); expiry today is not yet expired', () => {
     expect(actionItems([doc('1', 'Licence', '2026-12-13')], [], '2026-11-14')[0].kind).toBe('document-expiring');
     expect(actionItems([doc('1', 'Licence', '2026-12-14')], [], '2026-11-14')).toEqual([]);
@@ -76,7 +81,7 @@ describe('actionItems', () => {
 
 describe('dateParts and relativeDay use the facility time zone', () => {
   it('formats 02:00Z on the 15th as the evening of the 14th in New York', () => {
-    expect(dateParts('2026-11-15T02:00:00Z', '2026-11-15T04:30:00Z', TZ)).toEqual({ weekday: 'Sat', day: '14', month: 'Nov', time: '9:00 PM - 11:30 PM' });
+    expect(dateParts('2026-11-15T02:00:00Z', '2026-11-15T04:30:00Z', TZ)).toEqual({ weekday: 'Sat', day: '14', month: 'Nov', time: '9:00 PM – 11:30 PM' });
   });
   it('labels Today, Tomorrow and In N days by facility-local day', () => {
     expect(relativeDay('2026-11-14T23:00:00Z', NOW, TZ)).toBe('Today');
@@ -143,6 +148,7 @@ describe('dayLabel', () => {
     expect(dayLabel('2026-11-16', '2026-11-14')).toBe('Mon, Nov 16');
     expect(dayLabel('2026-11-13', '2026-11-14')).toBe('Fri, Nov 13');
     expect(dayLabel('2027-01-01', '2026-12-31')).toBe('Tomorrow');
+    expect(dayLabel('2028-03-09', '2026-12-09')).toBe('Thu, Mar 9, 2028'); // 9 Dec 2026: the year when it is not this year
   });
 });
 

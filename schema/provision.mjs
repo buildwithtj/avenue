@@ -18,9 +18,9 @@ const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&
 
 export function fieldXml(f) {
   const a = `Name="${f.name}" StaticName="${f.name}" DisplayName="${f.name}"` +
-    (f.indexed ? ' Indexed="TRUE"' : '') + (f.unique ? ' EnforceUniqueValues="TRUE"' : '');
+    (f.indexed ? ' Indexed="TRUE"' : '') + (f.unique ? ' EnforceUniqueValues="TRUE"' : '') + (f.required ? ' Required="TRUE"' : '');
   switch (f.type) {
-    case 'Text': return `<Field Type="Text" ${a} />`;
+    case 'Text': return `<Field Type="Text" ${a}${f.maxLength ? ` MaxLength="${f.maxLength}"` : ''} />`;
     case 'Number': return `<Field Type="Number" ${a} />`;
     case 'Note': return `<Field Type="Note" ${a} />`;
     case 'DateTime': return `<Field Type="DateTime" Format="${f.dateOnly ? 'DateOnly' : 'DateTime'}" ${a} />`;

@@ -41,6 +41,9 @@ export function splitSection(section: string): { code: string; name: string } {
   return m ? { code: m[1], name: m[2] } : { code: '', name: section.trim() };
 }
 
+/** Title Case for the document's own headings (client, 7 Dec 2026: Title Case everywhere); the same words, only the capitals change. */
+export const titleCase = (s: string): string => s.toLowerCase().replace(/(^|[^a-z0-9'’])([a-z])/g, (_m: string, a: string, b: string) => a + b.toUpperCase()).replace(/\b(haccp|fsm)\b/gi, (m: string) => m.toUpperCase());
+
 export const sectionDoc = (section: string): ISectionDoc => SECTIONS[splitSection(section).code] || {};
 
 /** The answer column heading the document uses: Temperature where a reading with Pass/Fail is taken, Result for Pass/Fail/N/A, else Response. */
@@ -77,5 +80,30 @@ export const INTRO: string[] = [
   'Your sign-in and sign-out times are logged automatically by Avenue. This checklist is tied to your session record.'
 ];
 
-/** Item number: rows are stored with SortOrder = document number × 10. */
-export const itemNumber = (order: number): string => (order >= 10 && order % 10 === 0 ? String(order / 10) : '');
+/** Item number: rows are stored with SortOrder = document number × 10. An item the client added after a numbered one (5 Dec, LIGHTS)
+ *  sits at that number × 10 + 5 and shows as e.g. "101A". */
+export const itemNumber = (order: number): string => (order >= 10 && order % 10 === 0 ? String(order / 10) : order > 10 && order % 10 === 5 ? `${(order - 5) / 10}A` : '');
+
+// ---- Check-In steps before the Entry checklist (client, 5 Dec 2026, Part 2 §6.1: "Add Wellness Check-In before they begin
+// facility check-in"; the old Avenue screens' order and wording) -------------------------------------------------------------
+
+export const WELCOME_TITLE: string = 'Welcome to Your Compliance Checklist';
+export const WELCOME_TEXT: string = 'Before you unpack your food, please perform the Kitchen Safety Checklist before you start.';
+
+/** Wellness Check: three faces for each. Stored as the answer text (Info), so nothing is scored and nothing follows automatically. */
+export const WELLNESS_FACES: string[] = ['Mental Wellness', 'Emotional Wellness', 'Physical Wellness'];
+export const FACE_CHOICES: { value: string; face: string }[] = [{ value: 'Good', face: '😊' }, { value: 'Okay', face: '😐' }, { value: 'Not good', face: '☹️' }];
+
+export const REMINDERS: string[] = [
+  'Wash your hands before starting your shift.',
+  'Change gloves frequently in accordance with food safety protocols.',
+  'Rinse food and dishes only in the rinse sink, not in the 3-compartment sink.',
+  'Soap and sanitizer are located above the 3-compartment sink.'
+];
+export const REMINDERS_KEY: string = 'Reminders acknowledged';
+
+export const SIGN_TEXT: string = 'By completing this Kitchen Check-In, I acknowledge that I am aware and understand all requirements, rules, and regulations for accessing and working in the Flavors shared commercial kitchen.';
+export const SIGN_KEY: string = 'Kitchen Check-In signed by';
+
+/** Section 1B is asked in the Check-In Questions step, for each person (Part 2 §6.1), and no longer again in the Entry table. */
+export const CHECKIN_SECTION: string = '1B';

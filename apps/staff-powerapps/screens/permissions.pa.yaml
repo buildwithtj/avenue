@@ -8,7 +8,7 @@
       PaddingRight: =0
       PaddingBottom: =0
       PaddingLeft: =0
-      Fill: =RGBA(244,245,247,1)
+      Fill: =RGBA(245,246,248,1)
       LayoutAlignItems: =LayoutAlignItems.Stretch
       LayoutJustifyContent: =LayoutJustifyContent.Start
       DropShadow: =DropShadow.None
@@ -303,7 +303,7 @@
                 Control: Label
                 Properties:
                   Text: =""
-                  Size: =11
+                  Size: =10.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(31,31,31,1)
                   FontWeight: =FontWeight.Normal
@@ -313,7 +313,7 @@
                   PaddingRight: =0
                   VerticalAlign: =VerticalAlign.Middle
                   Wrap: =false
-                  Height: =21
+                  Height: =20
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -388,7 +388,7 @@
             PaddingRight: =If(App.Width < 600, 16, 24)
             PaddingBottom: =If(App.Width < 600, 16, 24)
             PaddingLeft: =If(App.Width < 600, 16, 24)
-            Fill: =RGBA(244,245,247,1)
+            Fill: =RGBA(245,246,248,1)
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutJustifyContent: =LayoutJustifyContent.Start
             DropShadow: =DropShadow.None
@@ -399,75 +399,229 @@
             LayoutMinHeight: =0
             AlignInContainer: =AlignInContainer.SetByContainer
           Children:
-            - zperR172:
+            - zperPh:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
-                  LayoutDirection: =If(true, LayoutDirection.Horizontal, LayoutDirection.Vertical)
-                  LayoutGap: =12
+                  LayoutDirection: =If(!(App.Width < 600), LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutGap: =16
                   PaddingTop: =0
                   PaddingRight: =0
                   PaddingBottom: =0
                   PaddingLeft: =0
                   Fill: =RGBA(0,0,0,0)
-                  LayoutAlignItems: =If(true, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
+                  LayoutAlignItems: =If(!(App.Width < 600), LayoutAlignItems.End, LayoutAlignItems.Stretch)
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =If(true, 0 + 0 + Max(If(perBack.Visible, perBack.Height, 0), If(perHead.Visible, perHead.Height, 0)), 0 + 0 + Max(0, If(perBack.Visible, perBack.Height + 12, 0) + If(perHead.Visible, perHead.Height + 12, 0) - 12))
+                  Height: =If(!(App.Width < 600), 0 + 0 + Max(If(zperPhT.Visible, zperPhT.Height, 0), If(zperPhA.Visible, zperPhA.Height, 0)), 0 + 0 + Max(0, If(zperPhT.Visible, zperPhT.Height + 16, 0) + If(zperPhA.Visible, zperPhA.Height + 16, 0) - 16))
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
                 Children:
-                  - perBack:
-                      Control: Classic/Button
+                  - zperPhT:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
                       Properties:
-                        Text: ="Back to More"
-                        OnSelect: =Navigate(Screen12)
-                        Size: =10.5
-                        Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Semibold
-                        DisabledFill: =RGBA(229,231,235,1)
-                        DisabledColor: =RGBA(91,99,112,1)
-                        DisabledBorderColor: =RGBA(229,231,235,1)
-                        HoverColor: =RGBA(31,31,31,1)
-                        RadiusTopLeft: =22
-                        RadiusTopRight: =22
-                        RadiusBottomLeft: =22
-                        RadiusBottomRight: =22
-                        PaddingLeft: =0
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4
+                        PaddingTop: =0
                         PaddingRight: =0
-                        Fill: =RGBA(201,162,77,1)
-                        Color: =RGBA(31,31,31,1)
-                        HoverFill: =RGBA(179,141,60,1)
-                        PressedFill: =RGBA(179,141,60,1)
-                        BorderThickness: =0
-                        FillPortions: =0
-                        Width: =Min(141, Parent.Width)
-                        Height: =If(App.Width < 600, 44, 40)
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutJustifyContent: =LayoutJustifyContent.Start
+                        DropShadow: =DropShadow.None
+                        FillPortions: =If(!(App.Width < 600), 1, 0)
+                        Height: =0 + 0 + Max(0, If(zperPhC.Visible, zperPhC.Height + 4, 0) + If(zperPhH.Visible, zperPhH.Height + 4, 0) + If(zperPhS.Visible, zperPhS.Height + 4, 0) - 4)
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
-                  - perHead:
-                      Control: Label
+                      Children:
+                        - zperPhC:
+                            Control: GroupContainer@1.3.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =4
+                              PaddingTop: =0
+                              PaddingRight: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              Fill: =RGBA(0,0,0,0)
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutJustifyContent: =LayoutJustifyContent.Start
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =0 + 0 + Max(If(zperPhG.Visible, zperPhG.Height, 0), If(zperPhN.Visible, zperPhN.Height, 0))
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                            Children:
+                              - zperPhG:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="More /"
+                                    Size: =9.75
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(91,99,112,1)
+                                    FontWeight: =FontWeight.Normal
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    Height: =19
+                                    FillPortions: =0
+                                    Width: =49
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                                    Visible: ="More" <> "Permissions"
+                              - zperPhN:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="Permissions"
+                                    Size: =9.75
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(31,31,31,1)
+                                    FontWeight: =FontWeight.Semibold
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    Height: =19
+                                    FillPortions: =0
+                                    Width: =94
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                        - zperPhH:
+                            Control: Label
+                            Properties:
+                              Text: ="Permissions"
+                              Size: =18
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(15,76,92,1)
+                              FontWeight: =FontWeight.Semibold
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                        - zperPhS:
+                            Control: Label
+                            Properties:
+                              Text: ="Which staff members may use which screens. Only the owner accounts can change them."
+                              Size: =10.5
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(91,99,112,1)
+                              FontWeight: =FontWeight.Normal
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                  - zperPhA:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
                       Properties:
-                        Text: ="Staff permissions"
-                        Size: =21
-                        Font: =Font.'Segoe UI'
-                        Color: =RGBA(15,76,92,1)
-                        FontWeight: =FontWeight.Semibold
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
                         PaddingTop: =0
+                        PaddingRight: =0
                         PaddingBottom: =0
                         PaddingLeft: =0
-                        PaddingRight: =0
-                        VerticalAlign: =VerticalAlign.Middle
-                        Wrap: =true
-                        AutoHeight: =true
-                        FillPortions: =1
-                        LayoutMinWidth: =160
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutJustifyContent: =LayoutJustifyContent.End
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Width: =141
+                        Height: =0 + 0 + Max(If(perBack.Visible, perBack.Height, 0))
+                        LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
-            - zperH173:
+                      Children:
+                        - perBack:
+                            Control: Classic/Button
+                            Properties:
+                              Text: ="Back to More"
+                              OnSelect: =Navigate(Screen12)
+                              Size: =10.5
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              DisabledFill: =RGBA(229,231,235,1)
+                              DisabledColor: =RGBA(91,99,112,1)
+                              DisabledBorderColor: =RGBA(229,231,235,1)
+                              HoverColor: =RGBA(15,76,92,1)
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Fill: =RGBA(255,255,255,1)
+                              Color: =RGBA(15,76,92,1)
+                              HoverFill: =RGBA(245,246,248,1)
+                              PressedFill: =RGBA(229,231,235,1)
+                              BorderColor: =RGBA(213,220,224,1)
+                              BorderThickness: =1
+                              FillPortions: =0
+                              Width: =141
+                              Height: =If(App.Width < 600, 44, 36)
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+            - zperPhL:
+                Control: Label
+                Properties:
+                  Text: =""
+                  Fill: =RGBA(230,235,238,1)
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  FillPortions: =0
+                  Height: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+            - perHead:
+                Control: Label
+                Properties:
+                  Text: ="Staff Permissions"
+                  Size: =21
+                  Font: =Font.'Segoe UI'
+                  Color: =RGBA(15,76,92,1)
+                  FontWeight: =FontWeight.Semibold
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  VerticalAlign: =VerticalAlign.Middle
+                  Wrap: =true
+                  AutoHeight: =true
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                  Visible: =false
+            - zperH169:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
@@ -491,7 +645,7 @@
                       Control: Label
                       Properties:
                         Text: ="Only the Flavors owner accounts (" & Concat(["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"], Value, ", ") & ") can change permissions. You are signed in as " & Lower(User().Email) & "."
-                        Size: =12
+                        Size: =11.5
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(31,31,31,1)
                         FontWeight: =FontWeight.Semibold
@@ -510,7 +664,7 @@
             - perNote:
                 Control: Label
                 Properties:
-                  Text: ="These switches hide buttons for each staff member; they do not stop a staff account from changing data directly in SharePoint. Real enforcement is a flow and list-permission task, and the list of capabilities is not decided (Q-15)."
+                  Text: ="These switches hide buttons for each staff member; they do not stop a staff account from changing data directly in SharePoint. Real enforcement is a flow and list-permission task, and the list of capabilities is not decided."
                   Size: =9.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(91,99,112,1)
@@ -519,35 +673,41 @@
                   PaddingBottom: =0
                   PaddingLeft: =0
                   PaddingRight: =0
-                  VerticalAlign: =VerticalAlign.Middle
+                  VerticalAlign: =VerticalAlign.Top
                   Wrap: =true
-                  AutoHeight: =true
                   FillPortions: =0
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
-            - zperS186:
+                  Height: =18 * Max(1, RoundUp(1851 / Max(1, Self.Width), 0))
+            - zperS182:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
                   LayoutDirection: =LayoutDirection.Vertical
                   LayoutGap: =12
-                  PaddingTop: =0
-                  PaddingRight: =0
-                  PaddingBottom: =0
-                  PaddingLeft: =0
-                  Fill: =RGBA(0,0,0,0)
+                  PaddingTop: =If(App.Width < 600, 16, 20)
+                  PaddingRight: =If(App.Width < 600, 16, 24)
+                  PaddingBottom: =If(App.Width < 600, 16, 20)
+                  PaddingLeft: =If(App.Width < 600, 16, 24)
+                  Fill: =RGBA(255,255,255,1)
                   LayoutAlignItems: =LayoutAlignItems.Stretch
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =0 + 0 + Max(0, If(zperCR185.Visible, zperCR185.Height + 12, 0) - 12)
+                  Height: =0 + 0 + Max(0, If(zperCR181.Visible, zperCR181.Height + 12, 0) - 12)
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
                   Visible: =Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"]
+                  BorderColor: =RGBA(230,235,238,1)
+                  BorderThickness: =1
+                  RadiusTopLeft: =12
+                  RadiusTopRight: =12
+                  RadiusBottomLeft: =12
+                  RadiusBottomRight: =12
                 Children:
-                  - zperCR185:
+                  - zperCR181:
                       Control: GroupContainer@1.3.0
                       Variant: AutoLayout
                       Properties:
@@ -562,12 +722,12 @@
                         LayoutJustifyContent: =LayoutJustifyContent.Start
                         DropShadow: =DropShadow.None
                         FillPortions: =0
-                        Height: =If(App.Width >= 900, 0 + 0 + Max(If(zperC183.Visible, zperC183.Height, 0), If(zperC184.Visible, zperC184.Height, 0)), 0 + 0 + Max(0, If(zperC183.Visible, zperC183.Height + 24, 0) + If(zperC184.Visible, zperC184.Height + 24, 0) - 24))
+                        Height: =If(App.Width >= 900, 0 + 0 + Max(If(zperC179.Visible, zperC179.Height, 0), If(zperC180.Visible, zperC180.Height, 0)), 0 + 0 + Max(0, If(zperC179.Visible, zperC179.Height + 24, 0) + If(zperC180.Visible, zperC180.Height + 24, 0) - 24))
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
                       Children:
-                        - zperC183:
+                        - zperC179:
                             Control: GroupContainer@1.3.0
                             Variant: AutoLayout
                             Properties:
@@ -582,7 +742,7 @@
                               LayoutJustifyContent: =LayoutJustifyContent.Start
                               DropShadow: =DropShadow.None
                               FillPortions: =If(App.Width >= 900, 1, 0)
-                              Height: =0 + 0 + Max(0, If(perGal.Visible, perGal.Height + 12, 0) + If(perGalEmpty.Visible, perGalEmpty.Height + 12, 0) + If(perEmpty.Visible, perEmpty.Height + 12, 0) + If(zperR174.Visible, zperR174.Height + 12, 0) + If(perAddHelp.Visible, perAddHelp.Height + 12, 0) - 12)
+                              Height: =0 + 0 + Max(0, If(perGal.Visible, perGal.Height + 12, 0) + If(perGalEmpty.Visible, perGalEmpty.Height + 12, 0) + If(perEmpty.Visible, perEmpty.Height + 12, 0) + If(zperR170.Visible, zperR170.Height + 12, 0) + If(perAddHelp.Visible, perAddHelp.Height + 12, 0) - 12)
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
                               AlignInContainer: =If(App.Width >= 900, AlignInContainer.Start, AlignInContainer.Stretch)
@@ -592,13 +752,13 @@
                                   Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
                                   Properties:
                                     Items: =SortByColumns(Filter(AvenueStaffCapabilities, FacilityId = "flavors-hyattsville"), "StaffEmail", SortOrder.Ascending)
-                                    TemplateSize: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 100, 74)
+                                    TemplateSize: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 98, 74)
                                     Fill: =RGBA(0,0,0,0)
                                     BorderThickness: =0
                                     TemplatePadding: =0
                                     ShowScrollbar: =false
-                                    TemplateFill: =If(ThisItem.IsSelected, RGBA(238,245,247,1), RGBA(0,0,0,0))
-                                    Height: =CountRows(Self.AllItems) * (If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 100, 74))
+                                    TemplateFill: =If(ThisItem.IsSelected, RGBA(240,246,248,1), RGBA(0,0,0,0))
+                                    Height: =CountRows(Self.AllItems) * (If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), 98, 74))
                                     FillPortions: =0
                                     LayoutMinWidth: =0
                                     LayoutMinHeight: =0
@@ -612,8 +772,8 @@
                                           X: =8
                                           Y: =4
                                           Width: =If((App.Width < 600 || (App.Width >= 900 && App.Width < 1024)), Parent.TemplateWidth - 20, Parent.TemplateWidth - 20)
-                                          Height: =21
-                                          Size: =11
+                                          Height: =20
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           Wrap: =true
@@ -694,7 +854,7 @@
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
                                     Visible: =CountRows(AvenueStaffCapabilities) = 0 && Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"]
-                              - zperR174:
+                              - zperR170:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -722,9 +882,9 @@
                                           PressedFill: =RGBA(255,255,255,1)
                                           Default: =""
                                           Mode: =TextMode.SingleLine
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
-                                          BorderColor: =RGBA(213,220,224,1)
+                                          BorderColor: =RGBA(213,220,225,1)
                                           BorderThickness: =1
                                           Color: =RGBA(31,31,31,1)
                                           Fill: =RGBA(255,255,255,1)
@@ -737,7 +897,7 @@
                                           RadiusBottomRight: =8
                                           PaddingLeft: =12
                                           FillPortions: =1
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =160
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
@@ -746,7 +906,7 @@
                                     - perAdd:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Add staff member"
+                                          Text: ="Add Staff Member"
                                           OnSelect: |-
                                             =IfError(Patch(AvenueStaffCapabilities, Defaults(AvenueStaffCapabilities), {Title: Lower(Trim(perNew.Text)), FacilityId: "flavors-hyattsville", StaffEmail: Lower(Trim(perNew.Text)), ApproveBookings: false, ManageDocuments: false, ViewPayments: false, ManageMembers: false, PostNotices: false, ManageEquipment: false, ViewEnvironment: false}); Reset(perNew); Notify("Added with every capability off. Switch on what they may do and Save.", NotificationType.Success), Notify("Could not add the row.", NotificationType.Error))
                                           Size: =10.5
@@ -756,10 +916,10 @@
                                           DisabledColor: =RGBA(91,99,112,1)
                                           DisabledBorderColor: =RGBA(229,231,235,1)
                                           HoverColor: =RGBA(31,31,31,1)
-                                          RadiusTopLeft: =22
-                                          RadiusTopRight: =22
-                                          RadiusBottomLeft: =22
-                                          RadiusBottomRight: =22
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
                                           PaddingLeft: =0
                                           PaddingRight: =0
                                           Fill: =RGBA(201,162,77,1)
@@ -769,7 +929,7 @@
                                           BorderThickness: =0
                                           FillPortions: =0
                                           Width: =Min(175, Parent.Width)
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
@@ -795,7 +955,7 @@
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
                                     Visible: =Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"]
-                        - zperC184:
+                        - zperC180:
                             Control: GroupContainer@1.3.0
                             Variant: AutoLayout
                             Properties:
@@ -810,7 +970,7 @@
                               LayoutJustifyContent: =LayoutJustifyContent.Start
                               DropShadow: =DropShadow.None
                               FillPortions: =If(App.Width >= 900, 1, 0)
-                              Height: =0 + 0 + Max(0, If(perSelHead.Visible, perSelHead.Height + 12, 0) + If(zperR175.Visible, zperR175.Height + 12, 0) + If(zperR176.Visible, zperR176.Height + 12, 0) + If(zperR177.Visible, zperR177.Height + 12, 0) + If(zperR178.Visible, zperR178.Height + 12, 0) + If(zperR179.Visible, zperR179.Height + 12, 0) + If(zperR180.Visible, zperR180.Height + 12, 0) + If(zperR181.Visible, zperR181.Height + 12, 0) + If(zperR182.Visible, zperR182.Height + 12, 0) + If(perHelp.Visible, perHelp.Height + 12, 0) - 12)
+                              Height: =0 + 0 + Max(0, If(perSelHead.Visible, perSelHead.Height + 12, 0) + If(zperR171.Visible, zperR171.Height + 12, 0) + If(zperR172.Visible, zperR172.Height + 12, 0) + If(zperR173.Visible, zperR173.Height + 12, 0) + If(zperR174.Visible, zperR174.Height + 12, 0) + If(zperR175.Visible, zperR175.Height + 12, 0) + If(zperR176.Visible, zperR176.Height + 12, 0) + If(zperR177.Visible, zperR177.Height + 12, 0) + If(zperR178.Visible, zperR178.Height + 12, 0) + If(perHelp.Visible, perHelp.Height + 12, 0) - 12)
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
                               AlignInContainer: =If(App.Width >= 900, AlignInContainer.Start, AlignInContainer.Stretch)
@@ -835,7 +995,7 @@
                                     LayoutMinHeight: =0
                                     AlignInContainer: =AlignInContainer.SetByContainer
                                     Visible: =Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"]
-                              - zperR175:
+                              - zperR171:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -858,8 +1018,8 @@
                                     - perCap0:
                                         Control: Label
                                         Properties:
-                                          Text: ="Approve reservations"
-                                          Size: =11
+                                          Text: ="Approve Reservations"
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Normal
@@ -892,7 +1052,7 @@
                                           Default: =If(IsBlank(perGal.Selected), false, perGal.Selected.ApproveBookings)
                                           TrueText: ="Allowed"
                                           FalseText: ="Blocked"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           DisplayMode: =DisplayMode.Edit
                                           FillPortions: =0
@@ -902,7 +1062,7 @@
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
                                           Visible: =Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"]
-                              - zperR176:
+                              - zperR172:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -925,8 +1085,8 @@
                                     - perCap1:
                                         Control: Label
                                         Properties:
-                                          Text: ="Review documents"
-                                          Size: =11
+                                          Text: ="Review Documents"
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Normal
@@ -959,7 +1119,7 @@
                                           Default: =If(IsBlank(perGal.Selected), false, perGal.Selected.ManageDocuments)
                                           TrueText: ="Allowed"
                                           FalseText: ="Blocked"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           DisplayMode: =DisplayMode.Edit
                                           FillPortions: =0
@@ -969,7 +1129,7 @@
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
                                           Visible: =Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"]
-                              - zperR177:
+                              - zperR173:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -992,8 +1152,8 @@
                                     - perCap2:
                                         Control: Label
                                         Properties:
-                                          Text: ="See payments"
-                                          Size: =11
+                                          Text: ="See Payments"
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Normal
@@ -1026,7 +1186,7 @@
                                           Default: =If(IsBlank(perGal.Selected), false, perGal.Selected.ViewPayments)
                                           TrueText: ="Allowed"
                                           FalseText: ="Blocked"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           DisplayMode: =DisplayMode.Edit
                                           FillPortions: =0
@@ -1036,7 +1196,7 @@
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
                                           Visible: =Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"]
-                              - zperR178:
+                              - zperR174:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -1059,8 +1219,8 @@
                                     - perCap3:
                                         Control: Label
                                         Properties:
-                                          Text: ="Manage members"
-                                          Size: =11
+                                          Text: ="Manage Members"
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Normal
@@ -1093,7 +1253,7 @@
                                           Default: =If(IsBlank(perGal.Selected), false, perGal.Selected.ManageMembers)
                                           TrueText: ="Allowed"
                                           FalseText: ="Blocked"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           DisplayMode: =DisplayMode.Edit
                                           FillPortions: =0
@@ -1103,7 +1263,7 @@
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
                                           Visible: =Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"]
-                              - zperR179:
+                              - zperR175:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -1126,8 +1286,8 @@
                                     - perCap4:
                                         Control: Label
                                         Properties:
-                                          Text: ="Post notices"
-                                          Size: =11
+                                          Text: ="Post Notices"
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Normal
@@ -1160,7 +1320,7 @@
                                           Default: =If(IsBlank(perGal.Selected), false, perGal.Selected.PostNotices)
                                           TrueText: ="Allowed"
                                           FalseText: ="Blocked"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           DisplayMode: =DisplayMode.Edit
                                           FillPortions: =0
@@ -1170,7 +1330,7 @@
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
                                           Visible: =Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"]
-                              - zperR180:
+                              - zperR176:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -1193,8 +1353,8 @@
                                     - perCap5:
                                         Control: Label
                                         Properties:
-                                          Text: ="Edit equipment"
-                                          Size: =11
+                                          Text: ="Edit Equipment"
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Normal
@@ -1227,7 +1387,7 @@
                                           Default: =If(IsBlank(perGal.Selected), false, perGal.Selected.ManageEquipment)
                                           TrueText: ="Allowed"
                                           FalseText: ="Blocked"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           DisplayMode: =DisplayMode.Edit
                                           FillPortions: =0
@@ -1237,7 +1397,7 @@
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
                                           Visible: =Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"]
-                              - zperR181:
+                              - zperR177:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -1260,8 +1420,8 @@
                                     - perCap6:
                                         Control: Label
                                         Properties:
-                                          Text: ="See sensors"
-                                          Size: =11
+                                          Text: ="See Sensors"
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           Color: =RGBA(31,31,31,1)
                                           FontWeight: =FontWeight.Normal
@@ -1294,7 +1454,7 @@
                                           Default: =If(IsBlank(perGal.Selected), false, perGal.Selected.ViewEnvironment)
                                           TrueText: ="Allowed"
                                           FalseText: ="Blocked"
-                                          Size: =11
+                                          Size: =10.5
                                           Font: =Font.'Segoe UI'
                                           DisplayMode: =DisplayMode.Edit
                                           FillPortions: =0
@@ -1304,7 +1464,7 @@
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
                                           Visible: =Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"]
-                              - zperR182:
+                              - zperR178:
                                   Control: GroupContainer@1.3.0
                                   Variant: AutoLayout
                                   Properties:
@@ -1337,10 +1497,10 @@
                                           DisabledColor: =RGBA(91,99,112,1)
                                           DisabledBorderColor: =RGBA(229,231,235,1)
                                           HoverColor: =RGBA(31,31,31,1)
-                                          RadiusTopLeft: =22
-                                          RadiusTopRight: =22
-                                          RadiusBottomLeft: =22
-                                          RadiusBottomRight: =22
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
                                           PaddingLeft: =0
                                           PaddingRight: =0
                                           Fill: =RGBA(201,162,77,1)
@@ -1350,7 +1510,7 @@
                                           BorderThickness: =0
                                           FillPortions: =0
                                           Width: =Min(74, Parent.Width)
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer
@@ -1359,7 +1519,7 @@
                                     - perOff:
                                         Control: Classic/Button
                                         Properties:
-                                          Text: ="Deactivate (all off)"
+                                          Text: ="Deactivate (All Off)"
                                           OnSelect: |-
                                             =IfError(Patch(AvenueStaffCapabilities, LookUp(AvenueStaffCapabilities, StaffEmail = perGal.Selected.StaffEmail), {ApproveBookings: false, ManageDocuments: false, ViewPayments: false, ManageMembers: false, PostNotices: false, ManageEquipment: false, ViewEnvironment: false, Note: "Deactivated by " & User().Email & " on " & Text(Today(), "d mmm yyyy")}); Notify("Deactivated: every capability is off. The row is kept.", NotificationType.Success), Notify("Could not save.", NotificationType.Error))
                                           Size: =10.5
@@ -1369,21 +1529,21 @@
                                           DisabledColor: =RGBA(91,99,112,1)
                                           DisabledBorderColor: =RGBA(229,231,235,1)
                                           HoverColor: =RGBA(15,76,92,1)
-                                          RadiusTopLeft: =22
-                                          RadiusTopRight: =22
-                                          RadiusBottomLeft: =22
-                                          RadiusBottomRight: =22
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
                                           PaddingLeft: =0
                                           PaddingRight: =0
                                           Fill: =RGBA(255,255,255,1)
                                           Color: =RGBA(15,76,92,1)
-                                          HoverFill: =RGBA(244,245,247,1)
+                                          HoverFill: =RGBA(245,246,248,1)
                                           PressedFill: =RGBA(229,231,235,1)
                                           BorderColor: =RGBA(213,220,224,1)
                                           BorderThickness: =1
                                           FillPortions: =0
                                           Width: =Min(208, Parent.Width)
-                                          Height: =If(App.Width < 600, 44, 40)
+                                          Height: =If(App.Width < 600, 44, 36)
                                           LayoutMinWidth: =0
                                           LayoutMinHeight: =0
                                           AlignInContainer: =AlignInContainer.SetByContainer

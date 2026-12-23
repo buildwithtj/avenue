@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { Count, Words } from './siteMotion';
 import r from './Ref.module.scss';
 import { Media } from './Media';
 import { brandMarkF, facilityLogo, facilityLogoWhite, homeImage } from '../assets';
@@ -31,6 +32,7 @@ const P: Record<string, string[]> = {
   'message-square': ['M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'],
   'id-card': ['M16 10h2', 'M16 14h2', 'M6.17 15a3 3 0 0 1 5.66 0', 'M9 9a2 2 0 1 0 0 4 2 2 0 0 0 0-4z', 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z'],
   sparkles: ['M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z'],
+  camera: ['M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z', 'M12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'],
   paperclip: ['m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48'],
   send: ['m22 2-7 20-4-9-9-4Z', 'M22 2 11 13'],
   check: ['M20 6 9 17l-5-5'],
@@ -90,8 +92,8 @@ export function PageHead(props: { eyebrow: string; title: string; lede?: string;
     <div className={r['greeting-row']}>
       <div className={r['head-copy']}>
         {props.back}
-        <h1 className={r.srOnly}>{props.title}</h1>
-        {/* Page subtitles removed on request (27 Nov 2026): the title alone heads each page. `lede` is kept in the props for callers. */}
+        {/* Developer, 7 Dec 2026: the title is visible again (the top bar that named the page is gone). Subtitles stay off (27 Nov 2026); `lede` is kept for callers. */}
+        <h1><Words text={props.title} /></h1>
       </div>
       {props.action}
     </div>
@@ -99,13 +101,17 @@ export function PageHead(props: { eyebrow: string; title: string; lede?: string;
 }
 
 
-/** Reference "module-view": white card with eyebrow + h2 heading (and an optional count / actions), then the body. */
-export function ModuleCard(props: { id?: string; icon?: string; focal?: boolean; eyebrow?: string; title?: string; count?: React.ReactNode; actions?: React.ReactNode; className?: string; ariaLabel?: string; children: React.ReactNode }): React.ReactElement {
+/** A titled section on the page surface (7 Dec 2026, all pages: not a card), with an optional count written as text and actions.
+ *  `icon` is kept for callers and no longer drawn (no decorative icon in a circle). */
+export function ModuleCard(props: { id?: string; icon?: string; focal?: boolean; eyebrow?: string; title?: string; count?: React.ReactNode; actions?: React.ReactNode; className?: string; ariaLabel?: string; children: React.ReactNode }): React.ReactElement | null {
+  // 7 Dec 2026 (developer, all pages): a section with nothing in it renders nothing (no empty block between two hairlines).
+  const empty = (n: React.ReactNode): boolean => n === null || n === undefined || n === false || n === '';
+  if (!props.title && empty(props.count) && empty(props.actions) && empty(props.children)) { return null; }
   return (
     <section id={props.id} data-focal={props.focal ? '1' : undefined} data-bare={props.children === null ? '1' : undefined} className={`${r['module-view']} ${props.className || ''}`} aria-label={props.title ? undefined : props.ariaLabel} aria-labelledby={props.id && props.title ? `${props.id}-h` : undefined}>
       {(props.title || props.count || props.actions) && (
         <div className={r['module-view-heading']}>
-          <div>{props.eyebrow && <span className={r.eyebrow}>{props.eyebrow}</span>}{props.title && <h2 id={props.id ? `${props.id}-h` : undefined}>{props.icon && <span className={r['mv-ico']} aria-hidden="true"><RefIcon name={props.icon} size={20} /></span>}<span className={r['mv-title-text']}>{props.title}</span></h2>}</div>
+          <div>{props.eyebrow && <span className={r.eyebrow}>{props.eyebrow}</span>}{props.title && <h2 id={props.id ? `${props.id}-h` : undefined}><span className={r['mv-title-text']}><Words text={props.title} /></span></h2>}</div>
           <div className={r['module-heading-side']}>{props.actions}{props.count !== undefined && props.count !== '' && <span className={r['module-count']}>{props.count}</span>}</div>
         </div>
       )}
@@ -114,11 +120,11 @@ export function ModuleCard(props: { id?: string; icon?: string; focal?: boolean;
   );
 }
 
-/** Reference list row: avatar tile, two-line copy, time, status chip, action. Every slot is optional. */
+/** List row: two-line copy (min-width 0), time, status (a word), action. `avatar` and `tone` are kept for callers and no longer
+ *  drawn (7 Dec 2026: no letter or icon in a tinted circle; the status carries the state in words). */
 export function ModuleRow(props: { avatar?: React.ReactNode; tone?: 'teal' | 'gold' | 'slate'; title: React.ReactNode; sub?: React.ReactNode; time?: React.ReactNode; status?: React.ReactNode; statusTone?: 'ok' | 'wait' | 'bad'; action?: React.ReactNode; onClick?: () => void; className?: string; extra?: React.ReactNode }): React.ReactElement {
   const body: React.ReactNode = (
     <>
-      {props.avatar !== undefined && <span className={`${r['tenant-avatar']} ${r[props.tone || 'teal']}`} aria-hidden="true">{props.avatar}</span>}
       <div className={r['module-row-copy']}><b>{props.title}</b>{props.sub && <span>{props.sub}</span>}{props.extra}</div>
       {props.time && <span className={r['module-row-time']}>{props.time}</span>}
       {props.status && <span className={`${r['module-status']} ${props.statusTone === 'wait' ? r['is-pending'] : props.statusTone === 'bad' ? r['is-bad'] : ''}`}>{props.status}</span>}
@@ -130,12 +136,40 @@ export function ModuleRow(props: { avatar?: React.ReactNode; tone?: 'teal' | 'go
     : <div className={`${r['module-row']} ${props.className || ''}`}>{body}</div>;
 }
 
-/** Reference stat card: icon tile, h3, caption, optional progress bar and teal footer line. */
+/**
+ * Client review, 8 Dec 2026: a photo upload offers Take Photo (the camera on a phone; a desktop browser ignores `capture` and opens
+ * its file chooser) beside Choose File (the caller's own accept). Both inputs call the same `onPick`, so validation and the
+ * submitted fields are unchanged. Take Photo is primary only where a photo is the expected input (`photoFirst`).
+ */
+export function PhotoPick(props: {
+  id?: string; label?: string; accept: string; multiple?: boolean; disabled?: boolean; invalid?: boolean; photoFirst?: boolean; title?: string;
+  inputRef?: React.Ref<HTMLInputElement>; fileName?: string; onPick: (files: FileList | null, input: HTMLInputElement) => void;
+}): React.ReactElement {
+  const pick = (e: React.ChangeEvent<HTMLInputElement>): void => props.onPick(e.target.files, e.target);
+  const btn = (primary: boolean): string => `${r[primary ? 'primary-button' : 'secondary-button']} ${r['file-pick-btn']}`;
+  const state = { 'aria-disabled': props.disabled || undefined, 'data-invalid': props.invalid ? '1' : undefined, title: props.title };
+  return (
+    <span className={r['file-pick']} data-file-pick="">
+      <label className={btn(!!props.photoFirst)} {...state}>
+        <input className={r.srOnly} type="file" accept="image/*" capture="environment" disabled={props.disabled} aria-invalid={props.invalid}
+          aria-label={props.label ? `${props.label}, Take Photo` : 'Take Photo'} data-capture="" onChange={pick} />
+        Take Photo
+      </label>
+      <label className={btn(false)} {...state}>
+        <input id={props.id} ref={props.inputRef} className={r.srOnly} type="file" accept={props.accept} multiple={props.multiple} disabled={props.disabled}
+          aria-invalid={props.invalid} aria-label={props.label} onChange={pick} />
+        Choose File
+      </label>
+      {props.fileName && <span className={r['file-pick-name']}>{props.fileName}</span>}
+    </span>
+  );
+}
+
+/** A figure with its caption (type only since 7 Dec 2026; `icon` is kept for callers), optional progress bar and footer line. */
 export function StatCard(props: { icon: string; title: React.ReactNode; sub?: React.ReactNode; pct?: number; foot?: React.ReactNode; action?: React.ReactNode }): React.ReactElement {
   return (
     <article className={r['module-stat-card']}>
-      <span className={r['kpi-icon']}><RefIcon name={props.icon} size={15} /></span>
-      <h3>{props.title}</h3>
+      <h3>{typeof props.title === 'string' ? <Count text={props.title} /> : props.title}</h3>
       {props.sub && <p>{props.sub}</p>}
       {props.pct !== undefined && <div className={r['module-progress']}><i style={{ width: `${Math.max(0, Math.min(100, props.pct))}%` }} /></div>}
       {props.foot && <b>{props.foot}</b>}
@@ -149,32 +183,86 @@ export function SettingRow(props: { title: React.ReactNode; sub?: React.ReactNod
   return <article className={r['module-setting-row']}><div><b>{props.title}</b>{props.sub && <p>{props.sub}</p>}</div>{props.side !== undefined && (typeof props.side === 'string' ? <span>{props.side}</span> : props.side)}</article>;
 }
 
-/** Reference tab strip (filter-tabs): underline on the active tab, optional count pill. */
-export function Tabs<T extends string>(props: { value: T; items: { key: T; label: string; count?: number }[]; onChange: (k: T) => void; label: string }): React.ReactElement {
+/**
+ * THE segmented control (developer, 7 Dec 2026): every two-to-four-way view switch. One white thumb travels to the chosen
+ * option and takes its width (measured: labels differ). Always one row: on a narrow screen it scrolls sideways (snap, faded
+ * trailing edge, no scrollbar) and the chosen option is scrolled into view; the thumb scrolls with the options.
+ * `radio` gives radiogroup semantics with arrow keys (Reservation type); otherwise a group of pressed buttons.
+ */
+export function Segmented<T extends string>(props: { value: T; items: { key: T; label: string; count?: number; disabled?: boolean }[]; onChange: (k: T) => void; label: string; radio?: boolean; className?: string; testId?: string }): React.ReactElement {
+  const box: React.RefObject<HTMLDivElement> = React.useRef<HTMLDivElement>(null);
+  const [thumb, setThumb] = React.useState<{ x: number; w: number } | undefined>();
+  const [more, setMore] = React.useState<boolean>(false); // more segments past the trailing edge: that edge fades
+  const placed: React.MutableRefObject<boolean> = React.useRef<boolean>(false);
+  const keys: string = props.items.map(i => i.key).join('|');
+  // Developer, 8 Dec 2026: a switch always has one chosen option from the first render. A value that names no (enabled) option shows the
+  // first option as chosen and reports it once, after render, so the caller's state is never empty.
+  const valid: boolean = props.items.some(i => i.key === props.value && !i.disabled);
+  const first: T | undefined = (props.items.filter(i => !i.disabled)[0] || props.items[0] || { key: undefined }).key;
+  const shown: T | undefined = valid ? props.value : first;
+  const onChange: (k: T) => void = props.onChange;
+  React.useEffect(() => { if (!valid && shown !== undefined) { onChange(shown); } }, [valid, shown]);
+  const edge = (): void => { const el: HTMLDivElement | null = box.current; if (el) { setMore(el.scrollLeft + el.clientWidth < el.scrollWidth - 2); } };
+  React.useLayoutEffect(() => {
+    let live: boolean = true;
+    const place = (): void => {
+      const el: HTMLDivElement | null = live ? box.current : null;
+      const on: HTMLElement | null = el ? el.querySelector('[data-on="1"]') : null;
+      if (!el || !on || on.offsetWidth === 0) { return; } // not laid out yet (hidden or entering page): the ResizeObserver places it
+      setThumb({ x: on.offsetLeft, w: on.offsetWidth });
+      // One row that scrolls sideways on a narrow screen: the chosen segment is brought into view (centred), the page never moves.
+      if (el.scrollWidth > el.clientWidth) {
+        const left: number = Math.max(0, on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2);
+        const smooth: boolean = placed.current && !(el.closest('[data-motion="reduce"]'));
+        if (typeof el.scrollTo === 'function') { el.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' }); } else { el.scrollLeft = left; }
+      }
+      placed.current = true;
+      edge();
+    };
+    place();
+    if (typeof document !== 'undefined' && document.fonts) { document.fonts.ready.then(place, () => undefined); } // Fraunces and Manrope arrive late
+    window.addEventListener('resize', place);
+    const ro: ResizeObserver | undefined = typeof ResizeObserver !== 'undefined' && box.current ? new ResizeObserver(place) : undefined;
+    if (ro && box.current) { ro.observe(box.current); }
+    return () => { live = false; window.removeEventListener('resize', place); if (ro) { ro.disconnect(); } };
+  }, [shown, keys]);
+  const n: number = props.items.length;
   return (
-    <div className={r['filter-tabs']} role="group" aria-label={props.label} style={{ ['--n' as string]: props.items.length, ['--i' as string]: Math.max(0, props.items.map(i => i.key).indexOf(props.value)) } as React.CSSProperties}>
-      {props.items.map(i => <button key={i.key} type="button" className={props.value === i.key ? r['filter-active'] : ''} aria-pressed={props.value === i.key} onClick={() => props.onChange(i.key)}>{i.label}{i.count !== undefined && <span>{i.count}</span>}</button>)}
+    <div ref={box} className={`${r.seg} ${props.className || ''}`} role={props.radio ? 'radiogroup' : 'group'} aria-label={props.label} data-more={more ? '1' : undefined} data-thumb={thumb ? '1' : undefined} data-testid={props.testId} onScroll={edge}>
+      {thumb && <span className={r.segThumb} aria-hidden="true" style={{ width: thumb.w, transform: `translateX(${thumb.x}px)` }} />}
+      {props.items.map((i, x) => {
+        const on: boolean = shown === i.key;
+        return (
+          <button key={i.key} type="button" className={r.segBtn} data-on={on ? '1' : undefined} disabled={i.disabled}
+            role={props.radio ? 'radio' : undefined} aria-checked={props.radio ? on : undefined} aria-pressed={props.radio ? undefined : on} tabIndex={props.radio && !on ? -1 : 0}
+            onClick={() => props.onChange(i.key)}
+            onKeyDown={props.radio ? e => {
+              const d: number = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+              if (!d) { return; }
+              e.preventDefault();
+              const k: number = (x + d + n) % n;
+              props.onChange(props.items[k].key);
+              const next: Element | undefined = e.currentTarget.parentElement ? e.currentTarget.parentElement.querySelectorAll('[role="radio"]')[k] : undefined;
+              if (next) { (next as HTMLElement).focus(); }
+            } : undefined}>
+            {i.label}{i.count !== undefined && <span className={r.segCount}>{` (${i.count})`}</span>}
+          </button>
+        );
+      })}
     </div>
   );
 }
 
-/** A small empty-state illustration: a pot with rising steam. The steam loops only while it is on screen (data-idle / data-playing), static under reduced motion. */
-export function EmptyArt(): React.ReactElement {
-  return (
-    <span className={r['empty-art']} data-idle aria-hidden="true">
-      <svg viewBox="0 0 64 64" width="64" height="64">
-        <path className={r['steam']} d="M24 22c-3-4 3-6 0-10" /><path className={r['steam']} d="M32 20c-3-4 3-6 0-10" /><path className={r['steam']} d="M40 22c-3-4 3-6 0-10" />
-        <rect x="12" y="30" width="40" height="22" rx="8" className={r['pot']} /><rect x="8" y="27" width="48" height="6" rx="3" className={r['lid']} />
-      </svg>
-    </span>
-  );
+/** Kept name for existing callers: the segmented control. */
+export function Tabs<T extends string>(props: { value: T; items: { key: T; label: string; count?: number }[]; onChange: (k: T) => void; label: string }): React.ReactElement {
+  return <Segmented value={props.value} items={props.items} onChange={props.onChange} label={props.label} />;
 }
 
-/** Reference empty state: soft icon tile, title, caption, optional action. */
+
+/** Empty state: a plain sentence (title, caption), optional action; no illustration (7 Dec 2026). `icon` is kept for callers. */
 export function EmptyState(props: { icon?: string; title: string; sub?: string; action?: React.ReactNode }): React.ReactElement {
   return (
     <div className={r['ref-empty']} role="status">
-      <EmptyArt />
       <b>{props.title}</b>{props.sub && <p>{props.sub}</p>}{props.action}
     </div>
   );
@@ -188,11 +276,10 @@ export function HomeHero(props: { facility: string; greeting?: string; title: st
   return (
     <section className={r.hero} aria-label={`Your workspace at ${props.facility}`}>
       <Media src={homeImage} size="fill" tone="dark" eager alt={`The dining room at ${props.facility}`} />
-      <div className={r['hero-blur']} aria-hidden="true" />
       <div className={r['hero-scrim']} aria-hidden="true" />
       <div className={r['hero-copy']}>
         {props.greeting && <p className={r['hero-greet']} data-testid="home-greeting">{props.greeting}</p>}
-        <h1>{props.title}</h1>
+        <h1><Words text={props.title} /></h1>
         {props.lede && <p>{props.lede}</p>}
         {props.children}
       </div>
@@ -216,12 +303,12 @@ export function QuickShortcuts(props: { items: { key: string; label: string; ico
 }
 
 /** Order-tracker style progress for a booking: Requested, Approved, In use, Done. A refused or cancelled booking shows one stopped step instead. */
-export function BookingProgress(props: { status?: string; live?: boolean; past?: boolean }): React.ReactElement {
+export function BookingProgress(props: { status?: string; live?: boolean; past?: boolean; checkedIn?: boolean; checkedOut?: boolean }): React.ReactElement {
   const st: string = props.status || 'Pending';
   if (st === 'Cancelled' || st === 'Declined') {
     return <ol className={`${r.track} ${r['track-stop']}`} aria-label={`Reservation ${st.toLowerCase()}`}><li data-s="stop"><i aria-hidden="true" /><span>{st}</span></li></ol>;
   }
-  const at: number = props.past ? 3 : props.live ? 2 : st === 'Approved' ? 1 : 0;
+  const at: number = props.past || props.checkedOut ? 3 : props.live || props.checkedIn ? 2 : st === 'Approved' ? 1 : 0; // In use once the Entry is sent, Done once the Exit is sent
   return (
     <ol className={r.track} aria-label={`Progress: ${['Requested', 'Approved', 'In use', 'Done'][at]}`}>
       {['Requested', 'Approved', 'In use', 'Done'].map((l, i) => <li key={l} data-s={i < at ? 'done' : i === at ? 'now' : 'todo'} aria-current={i === at ? 'step' : undefined}><i aria-hidden="true">{i < at && <RefIcon name="check" size={13} />}</i><span>{l}</span></li>)}

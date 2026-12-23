@@ -6,10 +6,11 @@
 // filter and the fail-closed row mapping below are scoping and defence in depth
 // against misconfigured or malformed rows. They are not authorization.
 
-import { type EventPackage, EVENT_PACKAGES, type IMyEventRequest, type IMyStorageRequest, type IMySupportMessage, type ITeamMember, type StorageItem, STORAGE_ITEMS, SUPPORT_CATEGORIES, BOOKING_STATUSES, type BookingStatus, type FlagReason, FLAG_REASONS, type IMyFlag, type CheckInKind, CHECKIN_KINDS, type EventChecklistKind, EVENT_CHECKLIST_KINDS, type IMyEventChecklist, type HostRequestKind, type IMyHostRequest, type IPlan, type PayMethod, DOC_TYPES, type DocType, type IBookingRequestInput, type ICalendarEntry, type IChecklistQuestion, type EquipmentCategory, EQUIPMENT_CATEGORIES, type IDiningTable, type IFacility,
-  type IIntakeWriter, type IMyCheckIn, type IMyDocumentSubmission, type IMyExtension, type IMyMembership, type IMyRequest, type INotice, type IResource, NOTICE_CATEGORIES, type NoticeCategory, SPACES, type Space } from './contracts';
+import { type EventPackage, EVENT_PACKAGES, type IMyEventRequest, type IMyStorageRequest, type IMySupportMessage, type ITeamMember, type StorageItem, STORAGE_ITEMS, SUPPORT_CATEGORIES, type FlagReason, FLAG_REASONS, type IMyFlag, type CheckInKind, CHECKIN_KINDS, type EventChecklistKind, EVENT_CHECKLIST_KINDS, type IMyEventChecklist, type HostRequestKind, type IMyHostRequest, type IPlan, type PayMethod, DOC_TYPES, type DocType, type IBookingRequestInput, type ICalendarEntry, type IChecklistQuestion, type EquipmentCategory, EQUIPMENT_CATEGORIES, type IDiningTable, type IFacility,
+  type IIntakeWriter, type IMyCheckIn, type IMyDocumentSubmission, type IMyExtension, type IMyMembership, type IMyRequest, type INotice, type IResource, NOTICE_CATEGORIES, RESERVATION_TYPE_CHOICES, docNumberLabel, type NoticeCategory, SPACES, type Space } from './contracts';
 import { toCancelItem, toExtendItem, toIntakeItem, validateExtension, validateRequest } from './booking';
-import { type ICheckInInput, toCheckInItem, validateCheckIn } from './checkin';
+import { setChecklistText } from './checklistText';
+import { type ICheckInInput, ISSUE_SLOT, MAX_PHOTOS_PER_SLOT, toCheckInItem, validateCheckIn, validatePhotos } from './checkin';
 import { type IDocumentInput, safeFileName, toDocumentItem, validateDocument } from './documents';
 import { type IFlagInput, toFlagItem, validateFlag } from './compliance';
 import { parseOutcome } from './outcome';
@@ -20,6 +21,7 @@ import { toTeamItem, validateTeamName } from './team';
 import { DEFAULT_MIN_PREP_TABLES } from './availability';
 import type { IInvoice, IInvoiceLine, InvoiceStatus } from './billing';
 import { planFromSheet, sheetPlans } from './join';
+import type { IRequiredDocRow, OnbSection } from './onboardingDocs';
 
 /** GETs a SharePoint REST URL and returns parsed JSON; rejects on non-2xx. Injected so tests and demo mode need no SPFx runtime. */
 export type FetchJson = (url: string) => Promise<unknown>;
@@ -142,6 +144,8 @@ export function toMembership(row: Row, plan: Row | undefined): IMyMembership {
     planName: plan ? text(plan, 'Title') : undefined,
     monthlyHours: count(plan, 'MonthlyHours', 0.01, 10000),
     extraHourRate: count(plan, 'ExtraHourRate', 0, 10000),
+    planPriceCents: count(plan, 'PriceCents', 1, 100000000),
+    planCardPriceCents: count(plan, 'CardPriceCents', 1, 100000000) ?? count(plan, 'PriceCents', 1, 100000000),
     collectionDay: day !== undefined && Math.floor(day) === day ? day : undefined,
     paymentStatus: text(row, 'PaymentStatus'),
     payMethod: payMethodOf(text(row, 'PayMethod'))
@@ -183,7 +187,10 @@ export function toInvoice(row: Row): IInvoice | undefined {
   };
 }
 
-/** Maps an AvenuePlans row; empty price fields fall back to the client sheet (planFromSheet). */
+/**
+ * Maps an AvenuePlans row. Prices, hours and rate come only from the row (staff set them); an empty price leaves the plan
+ * unpriced, so listPlans does not offer it. Only the group and "open to new" default from the plan's id or name when blank.
+ */
 export function toPlan(row: Row): IPlan | undefined {
   const planId: string | undefined = text(row, 'PlanId');
   if (!planId || !PLAN_ID.test(planId)) { return undefined; }
@@ -196,11 +203,33 @@ export function toPlan(row: Row): IPlan | undefined {
   const group = g === 'Emerging' || g === 'Mobile Kitchen' || g === 'Legacy' ? g : sheet.group;
   return {
     planId, name, group,
-    monthlyHours: count(row, 'MonthlyHours', 0.01, 10000) ?? sheet.monthlyHours,
-    extraHourRate: count(row, 'ExtraHourRate', 0, 10000) ?? sheet.extraHourRate,
-    priceCents: price ?? sheet.priceCents, cardPriceCents: card ?? price ?? sheet.cardPriceCents,
+    monthlyHours: count(row, 'MonthlyHours', 0.01, 10000),
+    extraHourRate: count(row, 'ExtraHourRate', 0, 10000),
+    priceCents: price, cardPriceCents: card ?? price,
     openToNew: group !== 'Legacy' && (open ?? sheet.openToNew)
   };
+}
+
+/** AvenueRequiredDocTypes rows to required documents: known types only, first row per type, SortOrder first (blank last). */
+export function toRequiredDocs(rows: Row[]): IRequiredDocRow[] {
+  const seen: string[] = [];
+  return rows.map((r, i) => ({ r, i, o: count(r, 'SortOrder', -1e9, 1e9) }))
+    .sort((a, b) => (a.o ?? Infinity) - (b.o ?? Infinity) || a.i - b.i)
+    .map(({ r }): IRequiredDocRow | undefined => {
+      const t: string | undefined = text(r, 'DocType');
+      if (!t || DOC_TYPES.indexOf(t as DocType) < 0 || seen.indexOf(t) >= 0) { return undefined; }
+      seen.push(t);
+      const applies: string | undefined = text(r, 'AppliesTo');
+      const sec: string | undefined = text(r, 'Section');
+      const section: OnbSection | undefined = applies === 'Mobile kitchen only' ? 'B' : applies === 'All members' ? 'A' : sec === 'A' || sec === 'B' ? sec : undefined;
+      const out: IRequiredDocRow = { type: t as DocType };
+      const label: string | undefined = text(r, 'Label');
+      const help: string | undefined = text(r, 'HelpText');
+      if (section) { out.section = section; }
+      if (label) { out.label = label; }
+      if (help) { out.help = help; }
+      return out;
+    }).filter(defined);
 }
 
 /** An unknown time zone name would make every date format throw, so a facility with one is treated as not configured. */
@@ -287,14 +316,16 @@ export function toCalendarEntry(row: Row, facilityId: string): ICalendarEntry | 
   const rawSpace: string | undefined = text(row, 'Space');
   const space: Space | undefined = SPACES.filter(s => s === rawSpace)[0];
   const resourceId: string = text(row, 'ResourceId') || '';
-  const memberName: string | undefined = text(row, 'MemberDisplayName');
+  // A reservation is never hidden for want of a company name (the publish flow writes "Member" when it has none; 20 Dec 2026 test: approved reservations missing from the Calendar).
+  const memberName: string = text(row, 'MemberDisplayName') || 'Member';
   const startUtc: string | undefined = instant(row, 'StartUtc');
   const endUtc: string | undefined = instant(row, 'EndUtc');
-  if (text(row, 'FacilityId') !== facilityId || !bookingId || (!resourceId && !space) || !memberName || !startUtc || !endUtc || endUtc <= startUtc) {
+  if (text(row, 'FacilityId') !== facilityId || !bookingId || (!resourceId && !space) || !startUtc || !endUtc || endUtc <= startUtc) {
     return undefined;
   }
   const equipmentIds: string[] = (text(row, 'EquipmentIds') || '').split(';').map(s => s.trim()).filter(Boolean);
-  return { bookingId, resourceId, space, equipmentIds, memberName, startUtc, endUtc };
+  const reservationType: string | undefined = text(row, 'ReservationType');
+  return { bookingId, resourceId, space, equipmentIds, memberName, startUtc, endUtc, ...(reservationType ? { reservationType } : {}) };
 }
 
 function defined<T>(value: T | undefined): value is T {
@@ -322,10 +353,12 @@ export function toMirrorBooking(row: Row, facilityId: string): IMyRequest | unde
   if (text(row, 'FacilityId') !== facilityId || !requestId || !REF_ID.test(requestId) || !space || SPACES.indexOf(space as Space) < 0 || !startUtc || !endUtc || endUtc <= startUtc) {
     return undefined;
   }
+  // Same reading as the echoed Outcome, so "Cancelled (hours kept)" is Cancelled with the hours kept (audit 8 Dec 2026), not "not answered yet".
+  const parsed = parseOutcome(status);
   return {
     requestId, space: space as Space, equipmentIds: (text(row, 'EquipmentIds') || '').split(';').map(x => x.trim()).filter(Boolean),
     startUtc, endUtc, cancelSent: false, cancelRequested: false,
-    status: BOOKING_STATUSES.indexOf(status as BookingStatus) >= 0 ? status as BookingStatus : undefined
+    status: parsed.status, ...(parsed.hoursKept ? { hoursKept: true } : {})
   };
 }
 
@@ -352,11 +385,40 @@ export function toMirrorDocument(row: Row): IMyDocumentSubmission | undefined {
   };
 }
 
-/** Records first; a submission that is the same document (type + expiry) as a record is dropped so it is not listed twice. */
+/** Records first; a submission that is the same document as a record is dropped so it is not listed twice. Same document: type + expiry, or type +
+ * issue date when Flavors corrected the expiry (22 Dec 2026: the old submission hid an expired record as "Waiting for verification"). */
 export function mergeDocuments(records: IMyDocumentSubmission[], submissions: IMyDocumentSubmission[]): IMyDocumentSubmission[] {
   const key = (d: IMyDocumentSubmission): string => `${d.docType}|${d.expiryDate}`;
-  const recorded: string[] = records.map(key);
-  return records.concat(submissions.filter(d => recorded.indexOf(key(d)) < 0));
+  const same = (r: IMyDocumentSubmission, d: IMyDocumentSubmission): boolean => key(r) === key(d) || (r.docType === d.docType && !!r.issueDate && r.issueDate === d.issueDate);
+  // The mirror has no DocNumber (B4): a record keeps the number the member gave with the same upload.
+  const withNumber: IMyDocumentSubmission[] = records.map(r => {
+    const n: string | undefined = r.docNumber || (submissions.filter(d => same(r, d) && d.docNumber)[0] || {}).docNumber;
+    return n ? { ...r, docNumber: n } : r;
+  });
+  return withNumber.concat(submissions.filter(d => !records.some(r => same(r, d))));
+}
+
+/**
+ * Adds `item` plus the Part 2 columns in `extra` (empty values left out). Until the schema run creates those columns SharePoint answers
+ * 400 and creates nothing, so the item is then added once more without them: the request is never lost and never doubled.
+ */
+export async function addWithNewFields(writer: IIntakeWriter, list: string, item: Record<string, unknown>, extra: Record<string, unknown>): Promise<number> {
+  const add: Record<string, unknown> = {};
+  Object.keys(extra).forEach(k => { if (extra[k] !== undefined && extra[k] !== '') { add[k] = extra[k]; } });
+  if (Object.keys(add).length === 0) { return writer.add(list, item); }
+  return writer.add(list, { ...item, ...add }).catch((e: Error) => {
+    if (/returned 400\b/.test(e.message)) { return writer.add(list, item); }
+    throw e;
+  });
+}
+
+/** The Answers text of a check-in item: [{ q, a, v? }]; anything else reads as no answers. */
+export function parseAnswers(raw: string | undefined): { q: string; a: string; v?: string }[] | undefined {
+  if (!raw) { return undefined; }
+  try {
+    const x: unknown = JSON.parse(raw);
+    return Array.isArray(x) ? x.filter((e): e is { q: string; a: string; v?: string } => !!e && typeof (e as { q?: unknown }).q === 'string').map(e => ({ q: e.q, a: String(e.a === undefined ? '' : e.a), ...(typeof e.v === 'string' ? { v: e.v } : {}) })) : undefined;
+  } catch { return undefined; }
 }
 
 export class AvenueReadSource {
@@ -419,7 +481,7 @@ export class AvenueReadSource {
    * Sends a booking request to the intake list. The request is only a request: management approves every booking
    * (client call 11 Nov). Validation here is for the member's benefit; the processing flow must validate again.
    */
-  public async submitRequest(input: IBookingRequestInput, requestId: string, catalog: { equipmentIds: string[]; totalSeats?: number }, nowMs: number): Promise<void> {
+  public async submitRequest(input: IBookingRequestInput, requestId: string, catalog: { equipmentIds: string[]; totalSeats?: number; timeZone?: string }, nowMs: number): Promise<void> {
     const writer: IIntakeWriter = this._requireWriter();
     if (input.facilityId !== this.facilityId) {
       throw new Error('Avenue: request is for a different facility.');
@@ -428,7 +490,8 @@ export class AvenueReadSource {
     if (errors.length > 0) {
       throw new Error(errors.join(' '));
     }
-    await writer.add(LISTS.requests, toIntakeItem(input, requestId));
+    const type: string | undefined = RESERVATION_TYPE_CHOICES.indexOf(input.reservationType || '') >= 0 ? input.reservationType : undefined;
+    await addWithNewFields(writer, LISTS.requests, toIntakeItem(input, requestId), { ReservationType: type });
   }
 
   /**
@@ -436,7 +499,9 @@ export class AvenueReadSource {
    * latest extra-time request. An approved extension moves the displayed end, as the booking itself was moved by the flow.
    */
   public async listMyRequests(): Promise<IMyRequest[]> {
-    const rows: Row[] = (await this._items(LISTS.requests, 'FacilityId,RequestId,Space,EquipmentIds,StartUtc,EndUtc,CancelBookingId,ExtendBookingId,Outcome', ''))
+    // ReservationType (Part 2 B2) may not exist yet: SharePoint answers 400 for an unknown $select column, so fall back to the old select.
+    const select: string = 'FacilityId,RequestId,Space,EquipmentIds,StartUtc,EndUtc,CancelBookingId,ExtendBookingId,Outcome';
+    const rows: Row[] = (await this._items(LISTS.requests, `${select},ReservationType`, '').catch(() => this._items(LISTS.requests, select, '')))
       .filter(r => text(r, 'FacilityId') === this.facilityId);
     const cancelled: string[] = rows.map(r => text(r, 'CancelBookingId')).filter(defined);
     const extensions: IMyExtension[] = [];
@@ -463,7 +528,8 @@ export class AvenueReadSource {
           requestId, space: space as Space, equipmentIds: (text(r, 'EquipmentIds') || '').split(';').map(x => x.trim()).filter(Boolean),
           startUtc: new Date(startUtc).toISOString(), endUtc: shownEnd,
           cancelSent: cancelled.indexOf(requestId) >= 0, status: outcome.status, note: outcome.note, cancelRequested: outcome.cancelRequested, hoursKept: outcome.hoursKept,
-          extension: mine[mine.length - 1]
+          extension: mine[mine.length - 1],
+          ...(text(r, 'ReservationType') ? { reservationType: text(r, 'ReservationType') } : {})
         });
       }
     }
@@ -503,7 +569,10 @@ export class AvenueReadSource {
     const planId: string | undefined = text(rows[0], 'PlanId');
     let plan: Row | undefined;
     if (planId && PLAN_ID.test(planId)) {
-      const plans: Row[] = await this._items(LISTS.plans, 'PlanId,Title,MonthlyHours,ExtraHourRate', ` and PlanId eq '${planId}' and Active eq 1`);
+      const one: string = ` and PlanId eq '${planId}' and Active eq 1`;
+      // The price columns let a legacy plan (never in listPlans) show its AvenuePlans price; the old select if they are missing.
+      const plans: Row[] = await this._items(LISTS.plans, 'PlanId,Title,MonthlyHours,ExtraHourRate,PriceCents,CardPriceCents', one)
+        .catch(() => this._items(LISTS.plans, 'PlanId,Title,MonthlyHours,ExtraHourRate', one));
       plan = plans.length === 1 ? plans[0] : undefined;
     }
     // Hours used per month from the hours ledger mirror (R5). Missing list or any error: the screens count bookings, as before.
@@ -513,12 +582,13 @@ export class AvenueReadSource {
   }
 
   /**
-   * Plans a new member may choose from (open, not legacy). If AvenuePlans has none with a price yet, the client sheet's
-   * current plans are used so the join screen never shows an empty choice; the host checks the plan again either way.
+   * Plans a new member may choose from (open, not legacy, priced), from AvenuePlans. FALLBACK: only when that read fails or
+   * returns no open priced plan, the client sheet's plans (sheetPlans, join.ts PLAN_PRICES) are shown so the join screen is
+   * never empty; the host checks the chosen plan against AvenuePlans again either way.
    */
   public async listPlans(): Promise<IPlan[]> {
     const rows: Row[] = await this._items(LISTS.plans, 'PlanId,Title,MonthlyHours,ExtraHourRate,PriceCents,CardPriceCents,PlanGroup,OpenToNew', ' and Active eq 1')
-      .catch(() => this._items(LISTS.plans, 'PlanId,Title,MonthlyHours,ExtraHourRate', ' and Active eq 1'));
+      .catch((): Row[] => []);
     const open: IPlan[] = rows.map(toPlan).filter(defined).filter(p => p.openToNew && p.priceCents !== undefined);
     return open.length > 0 ? open : sheetPlans();
   }
@@ -528,7 +598,10 @@ export class AvenueReadSource {
     const email: string = (memberEmail || '').trim().toLowerCase();
     if (!EMAIL.test(email)) { return []; }
     const rows: Row[] = await this._items(LISTS.invoices, 'InvoiceId,MemberId,Number,Kind,Status,AmountDueCents,AmountPaidCents,DueDate,PeriodStart,PeriodEnd,HostedUrl,PdfUrl,Lines,StripeCreated', memberIdFilter(memberEmail));
-    return rows.map(toInvoice).filter(defined);
+    // 20 Dec 2026 test (#7): one row per Stripe invoice. A mirror that wrote the same InvoiceId twice shows it once (the last row).
+    const byId: Record<string, IInvoice> = {};
+    rows.map(toInvoice).filter(defined).forEach(inv => { byId[inv.invoiceId] = inv; });
+    return Object.keys(byId).map(k => byId[k]);
   }
 
   /** Asks the Stripe host for something (a checkout or payment-method page). The flow adds who asked and whether they may. */
@@ -573,39 +646,66 @@ export class AvenueReadSource {
   /** Active checklist questions for this facility, in order. */
   public async listChecklistQuestions(): Promise<IChecklistQuestion[]> {
     const rows: Row[] = await this._items(LISTS.questions, 'Id,FacilityId,Kind,Question,SortOrder', ' and Active eq 1');
-    return rows.map(r => {
+    const out: IChecklistQuestion[] = rows.map(r => {
       const kind: string | undefined = text(r, 'Kind');
       const question: string | undefined = text(r, 'Question');
       return typeof r.Id === 'number' && CHECKIN_KINDS.indexOf(kind as CheckInKind) >= 0 && question
         ? { id: r.Id, kind: kind as CheckInKind, text: question, order: typeof r.SortOrder === 'number' ? r.SortOrder : 0 }
         : undefined;
     }).filter(defined).sort((a, b) => a.order - b.order || a.id - b.id);
+    setChecklistText(out);   // the checklist's document text (welcome, notes, protocol, attestation, faces) is rows of this list (checklistText.ts)
+    return out;
   }
 
   /** The member's own checklist submissions. */
   public async listMyCheckIns(): Promise<IMyCheckIn[]> {
-    const rows: Row[] = await this._items(LISTS.checkInSubmissions, 'FacilityId,SubmissionId,BookingId,Kind,Outcome,PersonName,Created', '')
+    const rows: Row[] = await this._items(LISTS.checkInSubmissions, 'FacilityId,SubmissionId,BookingId,Kind,Outcome,PersonName,Answers,Created', '')
+      .catch(() => this._items(LISTS.checkInSubmissions, 'FacilityId,SubmissionId,BookingId,Kind,Outcome,PersonName,Created', ''))
       .catch(() => this._items(LISTS.checkInSubmissions, 'FacilityId,SubmissionId,BookingId,Kind,Outcome,Created', ''));
     return rows.map(r => {
       const submissionId: string | undefined = text(r, 'SubmissionId');
       const bookingId: string | undefined = text(r, 'BookingId');
       const kind: string | undefined = text(r, 'Kind');
       return submissionId && bookingId && CHECKIN_KINDS.indexOf(kind as CheckInKind) >= 0
-        ? { submissionId, bookingId, kind: kind as CheckInKind, outcome: text(r, 'Outcome'), personName: text(r, 'PersonName'), createdUtc: instant(r, 'Created') }
+        ? { submissionId, bookingId, kind: kind as CheckInKind, outcome: text(r, 'Outcome'), personName: text(r, 'PersonName'), createdUtc: instant(r, 'Created'), answers: parseAnswers(text(r, 'Answers')) }
         : undefined;
     }).filter(defined);
   }
 
-  public async submitCheckIn(input: ICheckInInput, questions: IChecklistQuestion[], submissionId: string): Promise<void> {
+  /**
+   * Part 2 §6.3: `photos` per slot (Check-Out item number or "issue"). With photos: the Messages sequence (item marked "Uploading"
+   * → attach each photo → clear the mark), so the flow sees the item only with every photo on it. The photo counts recorded in
+   * the answers and PhotoCount come from the files attached here, never from the caller.
+   */
+  public async submitCheckIn(input: ICheckInInput, questions: IChecklistQuestion[], submissionId: string, photos: Record<string, Array<Blob & { name: string }>> = {}): Promise<void> {
     const writer: IIntakeWriter = this._requireWriter();
     if (input.facilityId !== this.facilityId) {
       throw new Error('Avenue: checklist is for a different facility.');
     }
-    const errors: string[] = validateCheckIn(input, questions);
+    const slots: string[] = Object.keys(photos).filter(k => photos[k].length > 0);
+    const counts: Record<string, number> = {};
+    slots.forEach(k => { counts[k] = photos[k].length; });
+    const full: ICheckInInput = { ...input, photos: counts };
+    const errors: string[] = validateCheckIn(full, questions)
+      .concat(slots.some(k => !/^(issue|\d{1,3}A?)$/.test(k) || photos[k].length > MAX_PHOTOS_PER_SLOT) ? ['Avenue: too many photos.'] : [])
+      .concat(validatePhotos(slots.reduce<Array<Blob & { name: string }>>((a, k) => a.concat(photos[k]), [])));
     if (errors.length > 0) {
       throw new Error(errors.join(' '));
     }
-    await writer.add(LISTS.checkInSubmissions, toCheckInItem(input, questions, submissionId));
+    if (slots.length === 0) {
+      await writer.add(LISTS.checkInSubmissions, toCheckInItem(full, questions, submissionId));
+      return;
+    }
+    const id: number = await writer.add(LISTS.checkInSubmissions, { ...toCheckInItem(full, questions, submissionId), Outcome: 'Uploading' });
+    for (const k of slots) {
+      // File names say what each photo is for: item-74-1.jpg, issue-2.png (unique by construction).
+      for (let n: number = 0; n < photos[k].length; n++) {
+        const f: Blob & { name: string } = photos[k][n];
+        const ext: string = ((/\.([A-Za-z0-9]{1,5})$/.exec(f.name) || ['', 'jpg'])[1]).toLowerCase();
+        await writer.attach(LISTS.checkInSubmissions, id, safeFileName(`${k === ISSUE_SLOT ? 'issue' : `item-${k}`}-${n + 1}.${ext}`), f);
+      }
+    }
+    await writer.update(LISTS.checkInSubmissions, id, { Outcome: null });
   }
 
   /** [PROPOSED] The member's own event arrival and departure checklists (same intake list; BookingId holds the event request id). */
@@ -633,14 +733,16 @@ export class AvenueReadSource {
 
   /** The member's own document submissions and what happened to each. */
   public async listMyDocuments(): Promise<IMyDocumentSubmission[]> {
-    const rows: Row[] = await this._items(LISTS.documentSubmissions, 'FacilityId,SubmissionId,DocType,IssueDate,ExpiryDate,Outcome', '');
+    // DocNumber (Part 2 B4) may not exist yet (400 on an unknown column): fall back to the old select.
+    const docSelect: string = 'FacilityId,SubmissionId,DocType,IssueDate,ExpiryDate,Outcome';
+    const rows: Row[] = await this._items(LISTS.documentSubmissions, `${docSelect},DocNumber`, '').catch(() => this._items(LISTS.documentSubmissions, docSelect, ''));
     const submissions: IMyDocumentSubmission[] = rows.map(r => {
       const submissionId: string | undefined = text(r, 'SubmissionId');
       const docType: string | undefined = text(r, 'DocType');
       const issueDate: string | undefined = ymd(text(r, 'IssueDate'));
       const expiryDate: string | undefined = ymd(text(r, 'ExpiryDate'));
       return submissionId && docType && DOC_TYPES.indexOf(docType as DocType) >= 0 && issueDate && expiryDate
-        ? { submissionId, docType: docType as DocType, issueDate, expiryDate, outcome: text(r, 'Outcome') }
+        ? { submissionId, docType: docType as DocType, issueDate, expiryDate, outcome: text(r, 'Outcome'), ...(text(r, 'DocNumber') ? { docNumber: text(r, 'DocNumber') } : {}) }
         : undefined;
     }).filter(defined);
     // [PROPOSED] AvenueMyDocuments: verified records incl. staff uploads. Missing list or any error = submissions only, as before.
@@ -656,26 +758,32 @@ export class AvenueReadSource {
    * Sends a document: creates the submission marked "Uploading" (the flow ignores it), attaches the file, then clears
    * the mark so the flow processes it with the file present.
    */
-  public async submitDocument(input: IDocumentInput, file: Blob & { name: string }, submissionId: string): Promise<void> {
+  /** `docNumber`: the Permit Number / Certificate Number for the types docNumberLabel names (Part 2 B4), sent as DocNumber. The Documents form
+   * requires it; it is not enforced here because the step-by-step compliance check (ComplianceWizard) does not ask for it yet. */
+  public async submitDocument(input: IDocumentInput, file: Blob & { name: string }, submissionId: string, docNumber?: string): Promise<void> {
     const writer: IIntakeWriter = this._requireWriter();
     if (input.facilityId !== this.facilityId) {
       throw new Error('Avenue: document is for a different facility.');
     }
+    const numberLabel: string | undefined = docNumberLabel(input.docType);
     const errors: string[] = validateDocument(input);
     if (errors.length > 0) {
       throw new Error(errors.join(' '));
     }
-    const id: number = await writer.add(LISTS.documentSubmissions, toDocumentItem(input, submissionId));
+    const id: number = await addWithNewFields(writer, LISTS.documentSubmissions, toDocumentItem(input, submissionId), { DocNumber: numberLabel ? (docNumber || '').trim().slice(0, 100) : undefined });
     await writer.attach(LISTS.documentSubmissions, id, safeFileName(file.name), file);
     await writer.update(LISTS.documentSubmissions, id, { Outcome: null });
   }
 
-  /** Document types Flavors requires of every member (active rows of AvenueRequiredDocTypes). Empty when none are configured. */
-  public async listRequiredDocTypes(): Promise<DocType[]> {
-    const rows: Row[] = await this._items(LISTS.requiredDocTypes, 'FacilityId,DocType,Active', ' and Active eq 1');
-    const out: DocType[] = [];
-    rows.forEach(r => { const t: string | undefined = text(r, 'DocType'); if (t && DOC_TYPES.indexOf(t as DocType) >= 0 && out.indexOf(t as DocType) < 0) { out.push(t as DocType); } });
-    return out;
+  /**
+   * Documents Flavors requires (active rows of AvenueRequiredDocTypes), in SortOrder, with the staff's Label, HelpText and
+   * AppliesTo (Section when AppliesTo is empty). Empty when none are configured; a failed read throws and the caller falls
+   * back to the bundled checklist (requiredDocs). A DocType the portal cannot send (not in DOC_TYPES) is left out.
+   */
+  public async listRequiredDocTypes(): Promise<IRequiredDocRow[]> {
+    const rows: Row[] = await this._items(LISTS.requiredDocTypes, 'FacilityId,DocType,Active,Section,AppliesTo,Label,HelpText,SortOrder', ' and Active eq 1')
+      .catch(() => this._items(LISTS.requiredDocTypes, 'FacilityId,DocType,Active', ' and Active eq 1'));
+    return toRequiredDocs(rows);
   }
 
   /** The member's own compliance flags, newest first, with staff's echoed outcome. */
@@ -795,21 +903,34 @@ export class AvenueReadSource {
 
   /** The member's own team roster, including people made inactive (so a name can be brought back). */
   public async listMyTeam(): Promise<ITeamMember[]> {
-    const rows: Row[] = await this._items(LISTS.teamMembers, 'Id,FacilityId,TeamMemberId,PersonName,Role,Active', '');
+    // IsFSM and CertNumber (Part 2 B4) may not exist yet (400 on an unknown column): fall back to the old select.
+    const teamSelect: string = 'Id,FacilityId,TeamMemberId,PersonName,Role,Active';
+    const rows: Row[] = await this._items(LISTS.teamMembers, `${teamSelect},IsFSM,CertNumber`, '').catch(() => this._items(LISTS.teamMembers, teamSelect, ''));
     return rows.map(r => {
-      const teamMemberId: string | undefined = text(r, 'TeamMemberId'), personName: string | undefined = text(r, 'PersonName');
+      const teamMemberId: string | undefined = text(r, 'TeamMemberId'), personName: string | undefined = text(r, 'PersonName'), certNumber: string | undefined = text(r, 'CertNumber');
       return typeof r.Id === 'number' && teamMemberId && personName
-        ? { id: r.Id, teamMemberId, personName, role: text(r, 'Role') === 'Lead' ? 'Lead' : 'Member', active: flag(r, 'Active') !== false } as ITeamMember
+        ? { id: r.Id, teamMemberId, personName, role: text(r, 'Role') === 'Lead' ? 'Lead' : 'Member', active: flag(r, 'Active') !== false,
+          ...(flag(r, 'IsFSM') === true ? { isFSM: true } : {}), ...(certNumber ? { certNumber } : {}) } as ITeamMember
         : undefined;
     }).filter(defined);
   }
 
-  public async addTeamMember(name: string, role: 'Lead' | 'Member', teamMemberId: string, existing: ITeamMember[]): Promise<void> {
+  /** `fsm` (Part 2 B4): the person holds the FSM certificate; its number is required then. Sent as IsFSM and CertNumber. */
+  public async addTeamMember(name: string, role: 'Lead' | 'Member', teamMemberId: string, existing: ITeamMember[], fsm?: { certNumber: string }): Promise<void> {
     const writer: IIntakeWriter = this._requireWriter();
     if (!REF_ID.test(teamMemberId)) { throw new Error('Avenue: invalid id.'); }
-    const errors: string[] = validateTeamName(name, existing);
+    const cert: string = fsm ? fsm.certNumber.trim().slice(0, 100) : '';
+    const errors: string[] = validateTeamName(name, existing).concat(fsm && !cert ? ['Enter the FSM Certificate Number.'] : []);
     if (errors.length > 0) { throw new Error(errors.join(' ')); }
-    await writer.add(LISTS.teamMembers, toTeamItem(this.facilityId, name, role, teamMemberId));
+    // Without the new columns the person is still added (no FSM details): the request is not lost.
+    await addWithNewFields(writer, LISTS.teamMembers, toTeamItem(this.facilityId, name, role, teamMemberId), fsm ? { IsFSM: true, CertNumber: cert } : {});
+  }
+
+  /** Part 2 B4: marks an existing person as the FSM holder with their certificate number, or clears it. */
+  public async setTeamMemberFsm(id: number, isFSM: boolean, certNumber: string): Promise<void> {
+    const cert: string = certNumber.trim().slice(0, 100);
+    if (isFSM && !cert) { throw new Error('Enter the FSM Certificate Number.'); }
+    await this._requireWriter().update(LISTS.teamMembers, id, { IsFSM: isFSM, CertNumber: isFSM ? cert : null });
   }
 
   /** "Removing" a person turns them off; the row stays so history is not lost. Only the member's own rows can be changed (item permissions). */
@@ -850,11 +971,10 @@ export class AvenueReadSource {
   public async listCalendar(fromUtc: string, toUtc: string): Promise<ICalendarEntry[]> {
     const from: string = new Date(fromUtc).toISOString();
     const to: string = new Date(toUtc).toISOString();
-    const rows: Row[] = await this._items(
-      LISTS.calendar,
-      'FacilityId,BookingId,ResourceId,Space,EquipmentIds,MemberDisplayName,StartUtc,EndUtc',
-      ` and StartUtc lt datetime'${to}' and EndUtc gt datetime'${from}'`
-    );
+    const select: string = 'FacilityId,BookingId,ResourceId,Space,EquipmentIds,MemberDisplayName,StartUtc,EndUtc';
+    const when: string = ` and StartUtc lt datetime'${to}' and EndUtc gt datetime'${from}'`;
+    // ReservationType (Part 2 B2) may not exist yet (400 on an unknown column): fall back to the old select.
+    const rows: Row[] = await this._items(LISTS.calendar, `${select},ReservationType`, when).catch(() => this._items(LISTS.calendar, select, when));
     return rows.map(r => toCalendarEntry(r, this.facilityId)).filter(defined);
   }
 

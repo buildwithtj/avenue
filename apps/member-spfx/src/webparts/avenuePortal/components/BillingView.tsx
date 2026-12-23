@@ -17,7 +17,7 @@ import {
 import { PAYMENTS_OFF_NOTE } from '../../../avenue/billing';
 import { dueInfo, paymentEstimate } from '../../../avenue/payments';
 import { hoursThisMonth } from '../../../avenue/booking';
-import { localDay } from '../../../avenue/calendar';
+import { localDay, RANGE_DASH } from '../../../avenue/calendar';
 import type { IMyMembership, IMyRequest, IPlan } from '../../../avenue/contracts';
 import { extraHourLines, memberPlan, usageState } from '../../../avenue/plans';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
@@ -27,7 +27,8 @@ import s from './Site.module.scss';
 import rx from './Ref.module.scss';
 import { ModuleRow } from './RefUi';
 import { Skeleton } from './Loaders';
-import { Empty, formatDate, LoadError, Section, useLoad } from './ui';
+import { hoursLabel } from '../../../avenue/ui-helpers';
+import { Empty, formatDate, formatMonthDay, LoadError, Section, useLoad } from './ui';
 
 export interface IBillingViewProps {
   isDemo: boolean;
@@ -59,14 +60,16 @@ function Balance(props: { cents: number; openCount: number }): React.ReactElemen
   }
   return (
     <div className={s.blBalance} role="status">
-      <div><span>Balance due</span><strong aria-label={formatCents(props.cents)}>{formatCents(Math.round(shown))}</strong><span>{props.openCount} open invoice{props.openCount === 1 ? '' : 's'}</span></div>
+      <div><span>Balance Due</span><strong aria-label={formatCents(props.cents)}>{formatCents(Math.round(shown))}</strong><span>{props.openCount} open invoice{props.openCount === 1 ? '' : 's'}</span></div>
     </div>
   );
 }
 
 const CHIP_CLASS: Record<InvoiceChip, string> = { 'Paid': s.biPaid, 'Open': s.biOpen, 'Past due': s.biLate, 'Void': s.biVoid };
 const Chip = (p: { chip: InvoiceChip }): React.ReactElement => <span className={`${s.biChip} ${CHIP_CLASS[p.chip]}`}>{p.chip}</span>;
-const period = (inv: IInvoice): string => (inv.periodStart ? `${formatDate(inv.periodStart)}${inv.periodEnd && inv.periodEnd !== inv.periodStart ? ` - ${formatDate(inv.periodEnd)}` : ''}` : 'Period not shown');
+const period = (inv: IInvoice): string => (inv.periodStart ? `${formatDate(inv.periodStart)}${inv.periodEnd && inv.periodEnd !== inv.periodStart ? `${RANGE_DASH}${formatDate(inv.periodEnd)}` : ''}` : 'Period not shown');
+/** 20 Dec 2026 test (#7): an additional-hours or event invoice for the same month is named, so it never reads as a second monthly invoice. */
+const rowSub = (inv: IInvoice): string => `${inv.kind === 'Overage' ? 'Additional Hours, ' : inv.kind === 'Event' ? 'Private event, ' : ''}${period(inv)}`;
 
 interface IHoursData { requests: IMyRequest[]; membership?: IMyMembership; plans: IPlan[] }
 
@@ -125,14 +128,14 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
   const receipt = (inv: IInvoice): string | undefined => (inv.status === 'paid' || inv.status === 'open' ? safeLink(inv.pdfUrl, STRIPE_HOSTS.receipt) : undefined);
 
   return (
-    <div className={styles.stack}>
+    <div className={`${styles.stack} ${s.blPage}`}>
       {!billingOn && <p className={s.mbNote} role="status">{PAYMENTS_OFF_NOTE}</p>}
-      {billingOn && PAYMENTS_TEST_MODE && !isDemo && <p className={s.testPill} role="note">{TEST_MODE_NOTE}</p>}
+      {billingOn && PAYMENTS_TEST_MODE && !isDemo && <p className={s.testLine} role="note">{TEST_MODE_NOTE}</p>}
       {billingOn && ms && isOverdue(ms.paymentStatus) && (
         <div className={s.blOverdue} role="alert"><strong>Payment overdue.</strong> Reservations are paused until the payment is made. Pay the open invoice below or update your payment method.</div>
       )}
 
-      {billingOn && <Section title="Next payment" description={isDemo ? 'Demo: nothing is charged.' : 'Collected automatically on your payment day.'}>
+      {billingOn && <Section title="Next Payment" description={isDemo ? 'Demo: nothing is charged.' : 'Collected automatically on your payment day.'}>
         <LoadError error={hoursData.error} what="your plan and hours" onRetry={hoursData.reload} />
         {!hoursData.data && !hoursData.error && <Skeleton label="Loading your plan" shape="stats" />}
         {hoursData.data && !estimate && <Empty>{due ? `Collected on ${formatDate(due.dueYmd)}. The amount appears once Flavors confirms your plan.` : 'Payment day not set yet.'}</Empty>}
@@ -143,33 +146,34 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
               <strong>{formatCents(estimate.totalCents)}</strong>
               <span>{due ? `Collected on ${formatDate(due.dueYmd)}${due.daysLeft === 0 ? ' (today)' : ` (in ${due.daysLeft} days)`}` : 'Payment day not set yet'}</span>
             </div>
-            <dl className={s.biBreak}>
-              <div><dt>{`${plan.name} monthly`}</dt><dd>{formatCents(estimate.planCents)}</dd></div>
-              {estimate.extraCents > 0 && usage && <div><dt>{`Extra hours (${usage.overHours} h × ${formatCents(Math.round((plan.extraHourRate || 0) * 100))})`}</dt><dd>{formatCents(estimate.extraCents)}</dd></div>}
-              {estimate.feeCents > 0 && <div><dt>Card fee (3%)</dt><dd>{formatCents(estimate.feeCents)}</dd></div>}
-              {estimate.discountCents > 0 && <div><dt>Discount (100%)</dt><dd>{`-${formatCents(estimate.discountCents)}`}</dd></div>}
-            </dl>
+            {/* 9 Dec 2026: the line items are listed once, under Charges This Month; here the total, the day and the note. */}
             <p className={s.mbNote}>
+              {estimate.discountCents > 0 ? 'Discount (100%) applied. ' : ''}
               {ms?.payMethod === 'Bank' ? 'Bank payment: no processing fee. '
                 : ms?.payMethod === 'Card' ? (estimate.feeIncluded ? 'Card fee already included in your plan price. ' : '')
-                : `Bank (ACH) price. By card 3% is added${plan.cardPriceCents !== undefined && plan.cardPriceCents !== plan.priceCents ? ` (${formatCents(plan.cardPriceCents)} a month)` : ''}. `}
+                : `Bank (ACH) price. By card 3% is added${plan.cardPriceCents !== undefined && plan.cardPriceCents !== plan.priceCents ? ` (${formatCents(estimate.discountCents > 0 ? 0 : plan.cardPriceCents)} a month)` : ''}. `}
               Estimate until the invoice is issued.{due ? ` A ${formatCents(due.lateFeeCents)} late fee applies after the due date.` : ''}
             </p>
           </div>
         )}
       </Section>}
 
-      <Section title="Charges this month" description="An estimate from your plan and approved reservations. The final amounts are on your invoice.">
+      <Section title="Charges This Month" description="An estimate from your plan and approved reservations. The final amounts are on your invoice.">
+        {/* 10 Dec 2026: loading and error states here too (with payments off this is the only section that reads the hours). */}
+        {!billingOn && <LoadError error={hoursData.error} what="your plan and hours" onRetry={hoursData.reload} />}
+        {!hoursData.data && !hoursData.error && <Skeleton label="Loading charges" shape="rows" />}
         {hoursData.data && !estimate && <Empty>Charges appear once Flavors confirms your plan.</Empty>}
         {plan && estimate && (
           <ul className={s.biLines}>
-            <li><span>{`${plan.name} · ${plan.monthlyHours ?? '-'} h included`}</span><span>{formatCents(estimate.planCents)}</span></li>
+            <li><span><b>{plan.name}</b><small>{plan.monthlyHours !== undefined ? `${hoursLabel(plan.monthlyHours)} included` : 'Not set yet'}</small></span><span>{formatCents(estimate.planCents)}</span></li>
             {extras.map(x => (
-              <li key={x.ymd}><span>{`Extra hours · ${formatDate(x.ymd)} · ${x.hours} h`}</span><span>{formatCents(x.cents)}</span></li>
+              <li key={x.ymd}><span><b>Additional Hours</b><small>{`${formatMonthDay(x.ymd)}, ${hoursLabel(x.hours)}`}</small></span><span>{formatCents(x.cents)}</span></li>
             ))}
-            {extras.length === 0 && <li className={s.biQuiet}><span>No extra hours so far this month</span><span>{formatCents(0)}</span></li>}
+            {extras.length === 0 && <li className={s.biQuiet}><span>No additional hours so far this month</span><span>{formatCents(0)}</span></li>}
+            {estimate.feeCents > 0 && <li><span><b>Card Fee (3%)</b></span><span>{formatCents(estimate.feeCents)}</span></li>}
+            {estimate.discountCents > 0 && <li><span><b>Discount (100%)</b></span><span>{`-${formatCents(estimate.discountCents)}`}</span></li>}
             {openInvoices.map(inv => (
-              <li key={inv.invoiceId}><span>{`Open invoice ${inv.number || toInvoiceRow(inv).title}`}</span><span>{formatCents(Math.max(0, inv.amountDueCents - inv.amountPaidCents))}</span></li>
+              <li key={inv.invoiceId}><span><b>Open Invoice</b><small>{inv.number || toInvoiceRow(inv).title}</small></span><span>{formatCents(Math.max(0, inv.amountDueCents - inv.amountPaidCents))}</span></li>
             ))}
           </ul>
         )}
@@ -179,7 +183,7 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
         {billing.error && (
           <div className={styles.notConnected}>
             <strong>Invoices are not available right now.</strong>
-            <button type="button" className={s.btn} onClick={billing.reload}>Try again</button>
+            <button type="button" className={s.btn} onClick={billing.reload}>Try Again</button>
           </div>
         )}
         {billing.loading && !billing.data && !billing.error && <Skeleton label="Loading billing" shape="rows" />}
@@ -194,7 +198,7 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
                   const ch: InvoiceChip = invoiceChip(inv, today);
                   return (
                     <li key={inv.invoiceId} className={rx['module-row-pair']}>
-                      <ModuleRow onClick={() => setDetail(inv)} title={`Invoice ${inv.number || inv.invoiceId}`} sub={period(inv)} time={formatCents(inv.amountDueCents)} status={ch} statusTone={ch === 'Paid' ? 'ok' : ch === 'Past due' ? 'bad' : 'wait'} />
+                      <ModuleRow onClick={() => setDetail(inv)} title={`Invoice ${inv.number || inv.invoiceId}`} sub={rowSub(inv)} time={formatCents(inv.amountDueCents)} status={ch} statusTone={ch === 'Paid' ? 'ok' : ch === 'Past due' ? 'bad' : 'wait'} />
                       {pay(inv) && <button type="button" className={rx['primary-button']} onClick={() => openUrl(pay(inv) as string)}>Pay</button>}
                     </li>
                   );
@@ -205,13 +209,15 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
         )}
       </Section>}
 
-      {billingOn && <Section title="Payment method" description="Pay by bank account (ACH, no fee) or card, Apple Pay or Google Pay (3% fee).">
-        <p className={s.mbNote}>{ms?.payMethod === 'Bank' ? 'Bank account (ACH).' : ms?.payMethod === 'Card' ? 'Card or other electronic payment (3% fee).' : 'Not set yet.'}</p>
+      {billingOn && <Section title="Payment Method" description="Pay by bank account (ACH, no fee) or card, Apple Pay or Google Pay (3% fee).">
+        {/* 10 Dec 2026: "Not set yet." only once the membership has loaded. */}
+        {!hoursData.data && !hoursData.error && <Skeleton label="Loading your payment method" height={24} />}
+        {hoursData.data && <p className={s.mbNote}>{ms?.payMethod === 'Bank' ? 'Bank account (ACH).' : ms?.payMethod === 'Card' ? 'Card or other electronic payment (3% fee).' : 'Not set yet.'}</p>}
         {!isDemo && (
           <div className={s.blActions}>
             {portalUrl
               ? <a className={`${s.btn} ${s.btnCitrus}`} href={portalUrl} target="_blank" rel="noopener noreferrer" onClick={() => setPortalUrl(undefined)}>Open payment page</a>
-              : <button type="button" className={s.btn} disabled={portalBusy} onClick={managePayment}>{portalBusy ? 'Preparing your payment page…' : 'Manage payment method'}</button>}
+              : <button type="button" className={s.btn} disabled={portalBusy} onClick={managePayment}>{portalBusy ? 'Preparing your payment page…' : 'Manage Payment Method'}</button>}
             {portalNote && <span className={styles.muted} role="status">{portalNote}</span>}
           </div>
         )}
@@ -231,7 +237,7 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
             </ul>
           ) : <p className={s.mbNote}>Line items are on the Stripe invoice.</p>}
           <div className={s.row}>
-            {pay(detail) && <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={() => openUrl(pay(detail) as string)}>Pay invoice</button>}
+            {pay(detail) && <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={() => openUrl(pay(detail) as string)}>Pay Invoice</button>}
             {receipt(detail) && <button type="button" className={s.btn} onClick={() => openUrl(receipt(detail) as string)}>{detail.status === 'paid' ? 'Receipt' : 'Invoice PDF'}</button>}
           </div>
         </Sheet>

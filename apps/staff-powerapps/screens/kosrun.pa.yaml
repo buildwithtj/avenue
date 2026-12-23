@@ -8,7 +8,7 @@
       PaddingRight: =0
       PaddingBottom: =0
       PaddingLeft: =0
-      Fill: =RGBA(244,245,247,1)
+      Fill: =RGBA(245,246,248,1)
       LayoutAlignItems: =LayoutAlignItems.Stretch
       LayoutJustifyContent: =LayoutJustifyContent.Start
       DropShadow: =DropShadow.None
@@ -102,7 +102,7 @@
             - zkosTitle:
                 Control: Label
                 Properties:
-                  Text: ="KOS daily operations"
+                  Text: ="KOS Daily Operations"
                   Size: =13
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(255,255,255,1)
@@ -303,7 +303,7 @@
                 Control: Label
                 Properties:
                   Text: =""
-                  Size: =11
+                  Size: =10.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(31,31,31,1)
                   FontWeight: =FontWeight.Normal
@@ -313,7 +313,7 @@
                   PaddingRight: =0
                   VerticalAlign: =VerticalAlign.Middle
                   Wrap: =false
-                  Height: =21
+                  Height: =20
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -446,7 +446,7 @@
                               PaddingRight: =0
                               Fill: =RGBA(0,0,0,0)
                               Color: =RGBA(15,76,92,1)
-                              HoverFill: =RGBA(244,245,247,1)
+                              HoverFill: =RGBA(245,246,248,1)
                               PressedFill: =RGBA(229,231,235,1)
                               BorderThickness: =0
                               FillPortions: =0
@@ -469,7 +469,7 @@
                 Control: Label
                 Properties:
                   Text: =""
-                  Size: =11
+                  Size: =10.5
                   Font: =Font.'Segoe UI'
                   Color: =RGBA(31,31,31,1)
                   FontWeight: =FontWeight.Normal
@@ -479,7 +479,7 @@
                   PaddingRight: =0
                   VerticalAlign: =VerticalAlign.Middle
                   Wrap: =false
-                  Height: =21
+                  Height: =20
                   FillPortions: =1
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -530,7 +530,7 @@
             PaddingRight: =If(App.Width < 600, 16, 24)
             PaddingBottom: =If(App.Width < 600, 16, 24)
             PaddingLeft: =If(App.Width < 600, 16, 24)
-            Fill: =RGBA(244,245,247,1)
+            Fill: =RGBA(245,246,248,1)
             LayoutAlignItems: =LayoutAlignItems.Stretch
             LayoutJustifyContent: =LayoutJustifyContent.Start
             DropShadow: =DropShadow.None
@@ -541,59 +541,232 @@
             LayoutMinHeight: =0
             AlignInContainer: =AlignInContainer.SetByContainer
           Children:
-            - zkosR220:
+            - zkosPh:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
-                  LayoutDirection: =If((App.Width >= 600 && App.Width < 900) || (App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutDirection: =If(!(App.Width < 600), LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutGap: =16
+                  PaddingTop: =0
+                  PaddingRight: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  Fill: =RGBA(0,0,0,0)
+                  LayoutAlignItems: =If(!(App.Width < 600), LayoutAlignItems.End, LayoutAlignItems.Stretch)
+                  LayoutJustifyContent: =LayoutJustifyContent.Start
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =If(!(App.Width < 600), 0 + 0 + Max(If(zkosPhT.Visible, zkosPhT.Height, 0), If(zkosPhA.Visible, zkosPhA.Height, 0)), 0 + 0 + Max(0, If(zkosPhT.Visible, zkosPhT.Height + 16, 0) + If(zkosPhA.Visible, zkosPhA.Height + 16, 0) - 16))
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                Children:
+                  - zkosPhT:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4
+                        PaddingTop: =0
+                        PaddingRight: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutJustifyContent: =LayoutJustifyContent.Start
+                        DropShadow: =DropShadow.None
+                        FillPortions: =If(!(App.Width < 600), 1, 0)
+                        Height: =0 + 0 + Max(0, If(zkosPhC.Visible, zkosPhC.Height + 4, 0) + If(zkosPhH.Visible, zkosPhH.Height + 4, 0) + If(zkosPhS.Visible, zkosPhS.Height + 4, 0) - 4)
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                      Children:
+                        - zkosPhC:
+                            Control: GroupContainer@1.3.0
+                            Variant: AutoLayout
+                            Properties:
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =4
+                              PaddingTop: =0
+                              PaddingRight: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              Fill: =RGBA(0,0,0,0)
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutJustifyContent: =LayoutJustifyContent.Start
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =0 + 0 + Max(If(zkosPhG.Visible, zkosPhG.Height, 0), If(zkosPhN.Visible, zkosPhN.Height, 0))
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                            Children:
+                              - zkosPhG:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="More /"
+                                    Size: =9.75
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(91,99,112,1)
+                                    FontWeight: =FontWeight.Normal
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    Height: =19
+                                    FillPortions: =0
+                                    Width: =49
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                                    Visible: ="More" <> "KOS Daily Operations"
+                              - zkosPhN:
+                                  Control: Label
+                                  Properties:
+                                    Text: ="KOS Daily Operations"
+                                    Size: =9.75
+                                    Font: =Font.'Segoe UI'
+                                    Color: =RGBA(31,31,31,1)
+                                    FontWeight: =FontWeight.Semibold
+                                    PaddingTop: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    VerticalAlign: =VerticalAlign.Middle
+                                    Wrap: =false
+                                    Height: =19
+                                    FillPortions: =0
+                                    Width: =164
+                                    LayoutMinWidth: =0
+                                    LayoutMinHeight: =0
+                                    AlignInContainer: =AlignInContainer.SetByContainer
+                        - zkosPhH:
+                            Control: Label
+                            Properties:
+                              Text: ="KOS Daily Operations"
+                              Size: =18
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(15,76,92,1)
+                              FontWeight: =FontWeight.Semibold
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                        - zkosPhS:
+                            Control: Label
+                            Properties:
+                              Text: ="Today's KOS operations checklist. Start the run, answer each item, save and sign off with your account."
+                              Size: =10.5
+                              Font: =Font.'Segoe UI'
+                              Color: =RGBA(91,99,112,1)
+                              FontWeight: =FontWeight.Normal
+                              PaddingTop: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              VerticalAlign: =VerticalAlign.Middle
+                              Wrap: =true
+                              AutoHeight: =true
+                              FillPortions: =0
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+                  - zkosPhA:
+                      Control: GroupContainer@1.3.0
+                      Variant: AutoLayout
+                      Properties:
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        PaddingTop: =0
+                        PaddingRight: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        Fill: =RGBA(0,0,0,0)
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutJustifyContent: =LayoutJustifyContent.End
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Width: =141
+                        Height: =0 + 0 + Max(If(kosBack.Visible, kosBack.Height, 0))
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                      Children:
+                        - kosBack:
+                            Control: Classic/Button
+                            Properties:
+                              Text: ="Back to More"
+                              OnSelect: =Navigate(Screen12)
+                              Size: =10.5
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              DisabledFill: =RGBA(229,231,235,1)
+                              DisabledColor: =RGBA(91,99,112,1)
+                              DisabledBorderColor: =RGBA(229,231,235,1)
+                              HoverColor: =RGBA(15,76,92,1)
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              Fill: =RGBA(255,255,255,1)
+                              Color: =RGBA(15,76,92,1)
+                              HoverFill: =RGBA(245,246,248,1)
+                              PressedFill: =RGBA(229,231,235,1)
+                              BorderColor: =RGBA(213,220,224,1)
+                              BorderThickness: =1
+                              FillPortions: =0
+                              Width: =141
+                              Height: =If(App.Width < 600, 44, 36)
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
+                              AlignInContainer: =AlignInContainer.SetByContainer
+            - zkosPhL:
+                Control: Label
+                Properties:
+                  Text: =""
+                  Fill: =RGBA(230,235,238,1)
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  FillPortions: =0
+                  Height: =1
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+            - zkosR217:
+                Control: GroupContainer@1.3.0
+                Variant: AutoLayout
+                Properties:
+                  LayoutDirection: =If(true, LayoutDirection.Horizontal, LayoutDirection.Vertical)
                   LayoutGap: =12
                   PaddingTop: =0
                   PaddingRight: =0
                   PaddingBottom: =0
                   PaddingLeft: =0
                   Fill: =RGBA(0,0,0,0)
-                  LayoutAlignItems: =If((App.Width >= 600 && App.Width < 900) || (App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
+                  LayoutAlignItems: =If(true, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =If((App.Width >= 600 && App.Width < 900) || (App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, 0 + 0 + Max(If(kosBack.Visible, kosBack.Height, 0), If(kosHead.Visible, kosHead.Height, 0), If(kosRefresh.Visible, kosRefresh.Height, 0)), 0 + 0 + Max(0, If(kosBack.Visible, kosBack.Height + 12, 0) + If(kosHead.Visible, kosHead.Height + 12, 0) + If(kosRefresh.Visible, kosRefresh.Height + 12, 0) - 12))
+                  Height: =If(true, 0 + 0 + Max(If(kosHead.Visible, kosHead.Height, 0), If(kosRefresh.Visible, kosRefresh.Height, 0)), 0 + 0 + Max(0, If(kosHead.Visible, kosHead.Height + 12, 0) + If(kosRefresh.Visible, kosRefresh.Height + 12, 0) - 12))
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
                 Children:
-                  - kosBack:
-                      Control: Classic/Button
-                      Properties:
-                        Text: ="Back to More"
-                        OnSelect: =Navigate(Screen12)
-                        Size: =10.5
-                        Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Semibold
-                        DisabledFill: =RGBA(229,231,235,1)
-                        DisabledColor: =RGBA(91,99,112,1)
-                        DisabledBorderColor: =RGBA(229,231,235,1)
-                        HoverColor: =RGBA(31,31,31,1)
-                        RadiusTopLeft: =22
-                        RadiusTopRight: =22
-                        RadiusBottomLeft: =22
-                        RadiusBottomRight: =22
-                        PaddingLeft: =0
-                        PaddingRight: =0
-                        Fill: =RGBA(201,162,77,1)
-                        Color: =RGBA(31,31,31,1)
-                        HoverFill: =RGBA(179,141,60,1)
-                        PressedFill: =RGBA(179,141,60,1)
-                        BorderThickness: =0
-                        FillPortions: =0
-                        Width: =Min(141, Parent.Width)
-                        Height: =If(App.Width < 600, 44, 40)
-                        LayoutMinWidth: =0
-                        LayoutMinHeight: =0
-                        AlignInContainer: =AlignInContainer.SetByContainer
                   - kosHead:
                       Control: Label
                       Properties:
-                        Text: ="KOS daily operations"
+                        Text: ="KOS Daily Operations"
                         Size: =21
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(15,76,92,1)
@@ -609,6 +782,7 @@
                         LayoutMinWidth: =160
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
+                        Visible: =false
                   - kosRefresh:
                       Control: Classic/Button
                       Properties:
@@ -621,21 +795,21 @@
                         DisabledColor: =RGBA(91,99,112,1)
                         DisabledBorderColor: =RGBA(229,231,235,1)
                         HoverColor: =RGBA(15,76,92,1)
-                        RadiusTopLeft: =22
-                        RadiusTopRight: =22
-                        RadiusBottomLeft: =22
-                        RadiusBottomRight: =22
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
                         PaddingLeft: =0
                         PaddingRight: =0
                         Fill: =RGBA(255,255,255,1)
                         Color: =RGBA(15,76,92,1)
-                        HoverFill: =RGBA(244,245,247,1)
+                        HoverFill: =RGBA(245,246,248,1)
                         PressedFill: =RGBA(229,231,235,1)
                         BorderColor: =RGBA(213,220,224,1)
                         BorderThickness: =1
                         FillPortions: =0
                         Width: =Min(99, Parent.Width)
-                        Height: =If(App.Width < 600, 44, 40)
+                        Height: =If(App.Width < 600, 44, 36)
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
@@ -658,26 +832,88 @@
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
-            - zkosR221:
+            - zkosR218:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
-                  LayoutDirection: =If(true, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                  LayoutDirection: =If((App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, LayoutDirection.Horizontal, LayoutDirection.Vertical)
                   LayoutGap: =12
                   PaddingTop: =0
                   PaddingRight: =0
                   PaddingBottom: =0
                   PaddingLeft: =0
                   Fill: =RGBA(0,0,0,0)
-                  LayoutAlignItems: =If(true, LayoutAlignItems.End, LayoutAlignItems.Stretch)
+                  LayoutAlignItems: =If((App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, LayoutAlignItems.End, LayoutAlignItems.Stretch)
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =If(true, 0 + 0 + Max(If(kosPriorW.Visible, kosPriorW.Height, 0), If(kosIncW.Visible, kosIncW.Height, 0)), 0 + 0 + Max(0, If(kosPriorW.Visible, kosPriorW.Height + 12, 0) + If(kosIncW.Visible, kosIncW.Height + 12, 0) - 12))
+                  Height: =If((App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, 0 + 0 + Max(If(kosFs.Visible, kosFs.Height, 0), If(kosOn.Visible, kosOn.Height, 0), If(kosPriorW.Visible, kosPriorW.Height, 0), If(kosIncW.Visible, kosIncW.Height, 0), If(kosStart.Visible, kosStart.Height, 0)), 0 + 0 + Max(0, If(kosFs.Visible, kosFs.Height + 12, 0) + If(kosOn.Visible, kosOn.Height + 12, 0) + If(kosPriorW.Visible, kosPriorW.Height + 12, 0) + If(kosIncW.Visible, kosIncW.Height + 12, 0) + If(kosStart.Visible, kosStart.Height + 12, 0) - 12))
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
                 Children:
+                  - kosFs:
+                      Control: Classic/DropDown
+                      Properties:
+                        Font: =Font.'Segoe UI'
+                        Size: =10.5
+                        BorderColor: =RGBA(213,220,224,1)
+                        BorderThickness: =1
+                        HoverBorderColor: =RGBA(15,76,92,1)
+                        PressedBorderColor: =RGBA(15,76,92,1)
+                        FocusedBorderColor: =RGBA(15,76,92,1)
+                        FocusedBorderThickness: =2
+                        Color: =RGBA(31,31,31,1)
+                        Fill: =RGBA(255,255,255,1)
+                        HoverColor: =RGBA(31,31,31,1)
+                        HoverFill: =RGBA(240,246,248,1)
+                        PressedColor: =RGBA(31,31,31,1)
+                        PressedFill: =RGBA(240,246,248,1)
+                        SelectionColor: =RGBA(15,76,92,1)
+                        SelectionFill: =RGBA(240,246,248,1)
+                        ChevronBackground: =RGBA(245,246,248,1)
+                        ChevronFill: =RGBA(15,76,92,1)
+                        ChevronHoverBackground: =RGBA(229,231,235,1)
+                        ChevronHoverFill: =RGBA(15,76,92,1)
+                        ChevronDisabledBackground: =RGBA(245,246,248,1)
+                        ChevronDisabledFill: =RGBA(138,145,156,1)
+                        PaddingLeft: =12
+                        PaddingRight: =If(App.Width < 600, 44, 36) + 8
+                        Items: =["Normal Operations", "Restricted", "Maintenance Mode"]
+                        FillPortions: =0
+                        Height: =If(App.Width < 600, 44, 36)
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                        Width: =200
+                  - kosOn:
+                      Control: Classic/TextInput
+                      Properties:
+                        HintText: ="Active members on site at shift start"
+                        HoverFill: =RGBA(255,255,255,1)
+                        PressedFill: =RGBA(255,255,255,1)
+                        Default: =""
+                        Mode: =TextMode.SingleLine
+                        Size: =10.5
+                        Font: =Font.'Segoe UI'
+                        BorderColor: =RGBA(213,220,225,1)
+                        BorderThickness: =1
+                        Color: =RGBA(31,31,31,1)
+                        Fill: =RGBA(255,255,255,1)
+                        HoverBorderColor: =RGBA(15,76,92,1)
+                        FocusedBorderColor: =RGBA(15,76,92,1)
+                        FocusedBorderThickness: =2
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        PaddingLeft: =12
+                        FillPortions: =1
+                        Height: =If(App.Width < 600, 44, 36)
+                        LayoutMinWidth: =160
+                        LayoutMinHeight: =0
+                        AlignInContainer: =AlignInContainer.SetByContainer
+                        Width: =0
                   - kosPriorW:
                       Control: GroupContainer@1.3.0
                       Variant: AutoLayout
@@ -735,7 +971,7 @@
                               Default: =false
                               TrueText: ="On"
                               FalseText: ="Off"
-                              Size: =11
+                              Size: =10.5
                               Font: =Font.'Segoe UI'
                               DisplayMode: =DisplayMode.Edit
                               FillPortions: =0
@@ -801,7 +1037,7 @@
                               Default: =false
                               TrueText: ="On"
                               FalseText: ="Off"
-                              Size: =11
+                              Size: =10.5
                               Font: =Font.'Segoe UI'
                               DisplayMode: =DisplayMode.Edit
                               FillPortions: =0
@@ -810,92 +1046,10 @@
                               LayoutMinWidth: =0
                               LayoutMinHeight: =0
                               AlignInContainer: =AlignInContainer.SetByContainer
-            - zkosR222:
-                Control: GroupContainer@1.3.0
-                Variant: AutoLayout
-                Properties:
-                  LayoutDirection: =If((App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, LayoutDirection.Horizontal, LayoutDirection.Vertical)
-                  LayoutGap: =12
-                  PaddingTop: =0
-                  PaddingRight: =0
-                  PaddingBottom: =0
-                  PaddingLeft: =0
-                  Fill: =RGBA(0,0,0,0)
-                  LayoutAlignItems: =If((App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, LayoutAlignItems.Center, LayoutAlignItems.Stretch)
-                  LayoutJustifyContent: =LayoutJustifyContent.Start
-                  DropShadow: =DropShadow.None
-                  FillPortions: =0
-                  Height: =If((App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, 0 + 0 + Max(If(kosFs.Visible, kosFs.Height, 0), If(kosOn.Visible, kosOn.Height, 0), If(kosStart.Visible, kosStart.Height, 0)), 0 + 0 + Max(0, If(kosFs.Visible, kosFs.Height + 12, 0) + If(kosOn.Visible, kosOn.Height + 12, 0) + If(kosStart.Visible, kosStart.Height + 12, 0) - 12))
-                  LayoutMinWidth: =0
-                  LayoutMinHeight: =0
-                  AlignInContainer: =AlignInContainer.SetByContainer
-                Children:
-                  - kosFs:
-                      Control: Classic/DropDown
-                      Properties:
-                        Font: =Font.'Segoe UI'
-                        Size: =11
-                        BorderColor: =RGBA(213,220,224,1)
-                        BorderThickness: =1
-                        HoverBorderColor: =RGBA(15,76,92,1)
-                        PressedBorderColor: =RGBA(15,76,92,1)
-                        FocusedBorderColor: =RGBA(15,76,92,1)
-                        FocusedBorderThickness: =2
-                        Color: =RGBA(31,31,31,1)
-                        Fill: =RGBA(255,255,255,1)
-                        HoverColor: =RGBA(31,31,31,1)
-                        HoverFill: =RGBA(238,245,247,1)
-                        PressedColor: =RGBA(31,31,31,1)
-                        PressedFill: =RGBA(238,245,247,1)
-                        SelectionColor: =RGBA(15,76,92,1)
-                        SelectionFill: =RGBA(238,245,247,1)
-                        ChevronBackground: =RGBA(244,245,247,1)
-                        ChevronFill: =RGBA(15,76,92,1)
-                        ChevronHoverBackground: =RGBA(229,231,235,1)
-                        ChevronHoverFill: =RGBA(15,76,92,1)
-                        ChevronDisabledBackground: =RGBA(244,245,247,1)
-                        ChevronDisabledFill: =RGBA(138,145,156,1)
-                        PaddingLeft: =12
-                        PaddingRight: =If(App.Width < 600, 44, 40) + 8
-                        Items: =["Normal Operations", "Restricted", "Maintenance Mode"]
-                        FillPortions: =0
-                        Height: =If(App.Width < 600, 44, 40)
-                        LayoutMinWidth: =0
-                        LayoutMinHeight: =0
-                        AlignInContainer: =AlignInContainer.SetByContainer
-                        Width: =200
-                  - kosOn:
-                      Control: Classic/TextInput
-                      Properties:
-                        HintText: ="Active members on site at shift start"
-                        HoverFill: =RGBA(255,255,255,1)
-                        PressedFill: =RGBA(255,255,255,1)
-                        Default: =""
-                        Mode: =TextMode.SingleLine
-                        Size: =11
-                        Font: =Font.'Segoe UI'
-                        BorderColor: =RGBA(213,220,224,1)
-                        BorderThickness: =1
-                        Color: =RGBA(31,31,31,1)
-                        Fill: =RGBA(255,255,255,1)
-                        HoverBorderColor: =RGBA(15,76,92,1)
-                        FocusedBorderColor: =RGBA(15,76,92,1)
-                        FocusedBorderThickness: =2
-                        RadiusTopLeft: =8
-                        RadiusTopRight: =8
-                        RadiusBottomLeft: =8
-                        RadiusBottomRight: =8
-                        PaddingLeft: =12
-                        FillPortions: =1
-                        Height: =If(App.Width < 600, 44, 40)
-                        LayoutMinWidth: =160
-                        LayoutMinHeight: =0
-                        AlignInContainer: =AlignInContainer.SetByContainer
-                        Width: =0
                   - kosStart:
                       Control: Classic/Button
                       Properties:
-                        Text: ="Start today's run"
+                        Text: ="Start Today's Run"
                         OnSelect: |-
                           =With({rid: "kos-" & Text(GUID())}, IfError(Set(varkosSel, Patch(AvenueStaffChecklistRuns, Defaults(AvenueStaffChecklistRuns), {Title: rid, FacilityId: "flavors-hyattsville", RunId: rid, ChecklistKey: {Value: "KOS"}, RunDay: With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "yyyy-mm-dd"))), StaffEmail: User().Email, Status: {Value: "Open"}, FacilityStatus: kosFs.Selected.Value, MembersOnSite: Trim(kosOn.Text), PriorOpenIssues: kosPrior.Value, IncidentLogReviewed: kosInc.Value})); Refresh(AvenueStaffChecklistRuns); Notify("Run started. Pick it in the list and answer by section.", NotificationType.Success), Notify("Could not start the run.", NotificationType.Error)))
                         Size: =10.5
@@ -905,10 +1059,10 @@
                         DisabledColor: =RGBA(91,99,112,1)
                         DisabledBorderColor: =RGBA(229,231,235,1)
                         HoverColor: =RGBA(31,31,31,1)
-                        RadiusTopLeft: =22
-                        RadiusTopRight: =22
-                        RadiusBottomLeft: =22
-                        RadiusBottomRight: =22
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
                         PaddingLeft: =0
                         PaddingRight: =0
                         Fill: =RGBA(201,162,77,1)
@@ -918,13 +1072,13 @@
                         BorderThickness: =0
                         FillPortions: =0
                         Width: =Min(183, Parent.Width)
-                        Height: =If(App.Width < 600, 44, 40)
+                        Height: =If(App.Width < 600, 44, 36)
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
                         DisplayMode: |-
                           =If(!!IsBlank(LookUp(AvenueStaffChecklistRuns, FacilityId = "flavors-hyattsville" && ChecklistKey.Value = "KOS" && RunDay = With({tLocal: Now()}, If(IsBlank(tLocal), "", Text(tLocal, "yyyy-mm-dd"))) && Status.Value = "Open")) && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
-            - zkosR223:
+            - zkosR219:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
@@ -947,7 +1101,7 @@
                   - kosHistHead:
                       Control: Label
                       Properties:
-                        Text: ="Runs (newest first)"
+                        Text: ="Runs (Newest First)"
                         Size: =15
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(31,31,31,1)
@@ -967,7 +1121,7 @@
                       Control: Label
                       Properties:
                         Text: =If(IsBlank(kosRuns.Selected), "Select a run", kosRuns.Selected.RunDay & " · " & kosRuns.Selected.StaffEmail & " · " & kosRuns.Selected.Status.Value & If(IsBlank(kosRuns.Selected.OperatorName), "", " · " & kosRuns.Selected.OperatorName))
-                        Size: =12
+                        Size: =11.5
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(31,31,31,1)
                         FontWeight: =FontWeight.Semibold
@@ -1007,13 +1161,13 @@
                 Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
                 Properties:
                   Items: =SortByColumns(Filter(AvenueStaffChecklistRuns, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "KOS"), "RunDay", SortOrder.Descending, "Created", SortOrder.Descending)
-                  TemplateSize: =If(App.Width < 600, 132, 90)
+                  TemplateSize: =If(App.Width < 600, 130, 90)
                   Fill: =RGBA(0,0,0,0)
                   BorderThickness: =0
                   TemplatePadding: =0
                   ShowScrollbar: =false
-                  TemplateFill: =If(ThisItem.IsSelected, RGBA(238,245,247,1), RGBA(0,0,0,0))
-                  Height: =CountRows(Self.AllItems) * (If(App.Width < 600, 132, 90))
+                  TemplateFill: =If(ThisItem.IsSelected, RGBA(240,246,248,1), RGBA(0,0,0,0))
+                  Height: =CountRows(Self.AllItems) * (If(App.Width < 600, 130, 90))
                   FillPortions: =0
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -1026,8 +1180,8 @@
                         X: =8
                         Y: =4
                         Width: =If(App.Width < 600, Parent.TemplateWidth - 20, Parent.TemplateWidth - 160)
-                        Height: =21
-                        Size: =11
+                        Height: =20
+                        Size: =10.5
                         Font: =Font.'Segoe UI'
                         Color: =RGBA(31,31,31,1)
                         Wrap: =true
@@ -1069,7 +1223,7 @@
                         DisabledColor: =Switch(ThisItem.Status.Value, "Open", RGBA(107,79,16,1), "Signed off", RGBA(15,76,92,1), RGBA(91,99,112,1))
                         Color: =Switch(ThisItem.Status.Value, "Open", RGBA(107,79,16,1), "Signed off", RGBA(15,76,92,1), RGBA(91,99,112,1))
                         BorderThickness: =0
-                        Size: =9
+                        Size: =9.5
                         FontWeight: =FontWeight.Semibold
                         RadiusTopLeft: =12
                         RadiusTopRight: =12
@@ -1078,7 +1232,7 @@
                         Font: =Font.'Segoe UI'
                         PaddingLeft: =0
                         PaddingRight: =0
-                        Width: =68
+                        Width: =70
                         Height: =24
                         X: =If(App.Width < 600, 12, Parent.TemplateWidth - 144)
                         Y: =If(App.Width < 600, Max(kosRunT.Y + kosRunT.Height, kosRunM.Y + kosRunM.Height) + 8, 4)
@@ -1111,7 +1265,27 @@
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
                   Visible: =CountRows(kosRuns.AllItems) = 0
-            - zkosR224:
+            - kosNoRuns:
+                Control: Label
+                Properties:
+                  Text: ="No runs yet. Start one above."
+                  Size: =9.5
+                  Font: =Font.'Segoe UI'
+                  Color: =RGBA(91,99,112,1)
+                  FontWeight: =FontWeight.Normal
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  VerticalAlign: =VerticalAlign.Middle
+                  Wrap: =true
+                  AutoHeight: =true
+                  FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
+                  AlignInContainer: =AlignInContainer.SetByContainer
+                  Visible: =CountRows(Filter(AvenueStaffChecklistRuns, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "KOS")) = 0
+            - zkosR220:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
@@ -1126,36 +1300,16 @@
                   LayoutJustifyContent: =LayoutJustifyContent.Start
                   DropShadow: =DropShadow.None
                   FillPortions: =0
-                  Height: =If((App.Width >= 600 && App.Width < 900) || (App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, 0 + 0 + Max(If(kosNoRuns.Visible, kosNoRuns.Height, 0), If(kosSec.Visible, kosSec.Height, 0), If(kosSecProg.Visible, kosSecProg.Height, 0)), 0 + 0 + Max(0, If(kosNoRuns.Visible, kosNoRuns.Height + 12, 0) + If(kosSec.Visible, kosSec.Height + 12, 0) + If(kosSecProg.Visible, kosSecProg.Height + 12, 0) - 12))
+                  Height: =If((App.Width >= 600 && App.Width < 900) || (App.Width >= 900 && App.Width < 1024) || App.Width >= 1024, 0 + 0 + Max(If(kosSec.Visible, kosSec.Height, 0), If(kosSecProg.Visible, kosSecProg.Height, 0)), 0 + 0 + Max(0, If(kosSec.Visible, kosSec.Height + 12, 0) + If(kosSecProg.Visible, kosSecProg.Height + 12, 0) - 12))
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
                 Children:
-                  - kosNoRuns:
-                      Control: Label
-                      Properties:
-                        Text: ="No runs yet. Start one above."
-                        Size: =9.5
-                        Font: =Font.'Segoe UI'
-                        Color: =RGBA(91,99,112,1)
-                        FontWeight: =FontWeight.Normal
-                        PaddingTop: =0
-                        PaddingBottom: =0
-                        PaddingLeft: =0
-                        PaddingRight: =0
-                        VerticalAlign: =VerticalAlign.Middle
-                        Wrap: =true
-                        AutoHeight: =true
-                        FillPortions: =1
-                        LayoutMinWidth: =160
-                        LayoutMinHeight: =0
-                        AlignInContainer: =AlignInContainer.SetByContainer
-                        Visible: =CountRows(Filter(AvenueStaffChecklistRuns, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "KOS")) = 0
                   - kosSec:
                       Control: Classic/DropDown
                       Properties:
                         Font: =Font.'Segoe UI'
-                        Size: =11
+                        Size: =10.5
                         BorderColor: =RGBA(213,220,224,1)
                         BorderThickness: =1
                         HoverBorderColor: =RGBA(15,76,92,1)
@@ -1165,22 +1319,22 @@
                         Color: =RGBA(31,31,31,1)
                         Fill: =RGBA(255,255,255,1)
                         HoverColor: =RGBA(31,31,31,1)
-                        HoverFill: =RGBA(238,245,247,1)
+                        HoverFill: =RGBA(240,246,248,1)
                         PressedColor: =RGBA(31,31,31,1)
-                        PressedFill: =RGBA(238,245,247,1)
+                        PressedFill: =RGBA(240,246,248,1)
                         SelectionColor: =RGBA(15,76,92,1)
-                        SelectionFill: =RGBA(238,245,247,1)
-                        ChevronBackground: =RGBA(244,245,247,1)
+                        SelectionFill: =RGBA(240,246,248,1)
+                        ChevronBackground: =RGBA(245,246,248,1)
                         ChevronFill: =RGBA(15,76,92,1)
                         ChevronHoverBackground: =RGBA(229,231,235,1)
                         ChevronHoverFill: =RGBA(15,76,92,1)
-                        ChevronDisabledBackground: =RGBA(244,245,247,1)
+                        ChevronDisabledBackground: =RGBA(245,246,248,1)
                         ChevronDisabledFill: =RGBA(138,145,156,1)
                         PaddingLeft: =12
-                        PaddingRight: =If(App.Width < 600, 44, 40) + 8
+                        PaddingRight: =If(App.Width < 600, 44, 36) + 8
                         Items: =Distinct(SortByColumns(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "KOS", Active = true), "SortOrder", SortOrder.Ascending), Section)
                         FillPortions: =1
-                        Height: =If(App.Width < 600, 44, 40)
+                        Height: =If(App.Width < 600, 44, 36)
                         LayoutMinWidth: =160
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.SetByContainer
@@ -1210,13 +1364,13 @@
                 Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
                 Properties:
                   Items: =If(IsBlank(kosRuns.Selected), Blank(), SortByColumns(Filter(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "KOS", Active = true), Section = kosSec.Selected.Value), "SortOrder", SortOrder.Ascending))
-                  TemplateSize: =If(App.Width < 600, 106, 114)
+                  TemplateSize: =If(App.Width < 600, 104, 114)
                   Fill: =RGBA(0,0,0,0)
                   BorderThickness: =0
                   TemplatePadding: =0
                   ShowScrollbar: =false
-                  TemplateFill: =If(ThisItem.IsSelected, RGBA(238,245,247,1), RGBA(0,0,0,0))
-                  Height: =CountRows(Self.AllItems) * (If(App.Width < 600, 106, 114))
+                  TemplateFill: =If(ThisItem.IsSelected, RGBA(240,246,248,1), RGBA(0,0,0,0))
+                  Height: =CountRows(Self.AllItems) * (If(App.Width < 600, 104, 114))
                   FillPortions: =0
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
@@ -1235,10 +1389,10 @@
                         DisabledColor: =RGBA(91,99,112,1)
                         DisabledBorderColor: =RGBA(229,231,235,1)
                         HoverColor: =RGBA(31,31,31,1)
-                        RadiusTopLeft: =22
-                        RadiusTopRight: =22
-                        RadiusBottomLeft: =22
-                        RadiusBottomRight: =22
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
                         PaddingLeft: =0
                         PaddingRight: =0
                         Fill: =If(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "") = Self.Text, RGBA(220,232,235,1), RGBA(255,255,255,1))
@@ -1247,7 +1401,7 @@
                         PressedFill: =If(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "") = Self.Text, RGBA(220,232,235,1), RGBA(255,255,255,1))
                         BorderColor: =RGBA(213,220,224,1)
                         BorderThickness: =1
-                        Width: =108
+                        Width: =78
                         Height: =36
                         Visible: =!IsBlank(Self.Text)
                         DisplayMode: =If((!IsBlank(kosRuns.Selected) && kosRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
@@ -1266,10 +1420,10 @@
                         DisabledColor: =RGBA(91,99,112,1)
                         DisabledBorderColor: =RGBA(229,231,235,1)
                         HoverColor: =RGBA(31,31,31,1)
-                        RadiusTopLeft: =22
-                        RadiusTopRight: =22
-                        RadiusBottomLeft: =22
-                        RadiusBottomRight: =22
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
                         PaddingLeft: =0
                         PaddingRight: =0
                         Fill: =If(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "") = Self.Text, RGBA(243,227,227,1), RGBA(255,255,255,1))
@@ -1278,7 +1432,7 @@
                         PressedFill: =If(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "") = Self.Text, RGBA(243,227,227,1), RGBA(255,255,255,1))
                         BorderColor: =RGBA(213,220,224,1)
                         BorderThickness: =1
-                        Width: =108
+                        Width: =78
                         Height: =36
                         Visible: =!IsBlank(Self.Text)
                         DisplayMode: =If((!IsBlank(kosRuns.Selected) && kosRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
@@ -1297,10 +1451,10 @@
                         DisabledColor: =RGBA(91,99,112,1)
                         DisabledBorderColor: =RGBA(229,231,235,1)
                         HoverColor: =RGBA(31,31,31,1)
-                        RadiusTopLeft: =22
-                        RadiusTopRight: =22
-                        RadiusBottomLeft: =22
-                        RadiusBottomRight: =22
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
                         PaddingLeft: =0
                         PaddingRight: =0
                         Fill: =If(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "") = Self.Text, RGBA(244,235,211,1), RGBA(255,255,255,1))
@@ -1328,10 +1482,10 @@
                         DisabledColor: =RGBA(91,99,112,1)
                         DisabledBorderColor: =RGBA(229,231,235,1)
                         HoverColor: =RGBA(31,31,31,1)
-                        RadiusTopLeft: =22
-                        RadiusTopRight: =22
-                        RadiusBottomLeft: =22
-                        RadiusBottomRight: =22
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
                         PaddingLeft: =0
                         PaddingRight: =0
                         Fill: =If(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "") = Self.Text, RGBA(229,231,235,1), RGBA(255,255,255,1))
@@ -1353,8 +1507,8 @@
                         X: =8
                         Y: =4
                         Width: =If(App.Width < 600, Parent.TemplateWidth - 20, Parent.TemplateWidth - 20)
-                        Height: =21
-                        Size: =11
+                        Height: =20
+                        Size: =10.5
                         Font: =Font.'Segoe UI'
                         Color: =If(ThisItem.Critical, RGBA(155,44,44,1), RGBA(31,31,31,1))
                         Wrap: =true
@@ -1374,9 +1528,9 @@
                         PressedFill: =RGBA(255,255,255,1)
                         Default: =Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Value, "")
                         Mode: =TextMode.SingleLine
-                        Size: =11
+                        Size: =10.5
                         Font: =Font.'Segoe UI'
-                        BorderColor: =RGBA(213,220,224,1)
+                        BorderColor: =RGBA(213,220,225,1)
                         BorderThickness: =1
                         Color: =RGBA(31,31,31,1)
                         Fill: =RGBA(255,255,255,1)
@@ -1406,10 +1560,10 @@
                         DisabledColor: =RGBA(91,99,112,1)
                         DisabledBorderColor: =RGBA(229,231,235,1)
                         HoverColor: =RGBA(31,31,31,1)
-                        RadiusTopLeft: =22
-                        RadiusTopRight: =22
-                        RadiusBottomLeft: =22
-                        RadiusBottomRight: =22
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
                         PaddingLeft: =0
                         PaddingRight: =0
                         Fill: =RGBA(201,162,77,1)
@@ -1420,7 +1574,7 @@
                         Width: =74
                         Height: =36
                         DisplayMode: =If((!IsBlank(kosRuns.Selected) && kosRuns.Selected.Status.Value = "Open") && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)) && (!IsBlank(Coalesce(LookUp(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId && ItemKey = ThisItem.ItemKey).Answer, "")) || ThisItem.Response.Value = "Text"), DisplayMode.Edit, DisplayMode.Disabled)
-                        X: =If(App.Width < 600, 180, Parent.TemplateWidth - 62)
+                        X: =If(App.Width < 600, 180, Parent.TemplateWidth - 78)
                         Y: =If(App.Width < 600, Max(kosIQ.Y + kosIQ.Height) + 8, 52)
                   - kosItemsSep:
                       Control: Label
@@ -1451,7 +1605,7 @@
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.SetByContainer
                   Visible: =CountRows(kosItems.AllItems) = 0
-            - zkosH225:
+            - zkosH221:
                 Control: GroupContainer@1.3.0
                 Variant: AutoLayout
                 Properties:
@@ -1474,10 +1628,10 @@
                   - kosProg:
                       Control: Label
                       Properties:
-                        Text: =If(IsBlank(kosRuns.Selected), "", Text(CountRows(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId))) & " of " & Text(CountRows(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "KOS", Active = true))) & " answered · " & Text(CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC"))) & " finding(s), " & Text(CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Critical = true, Answer = "NC" || Answer = "No" || Answer = "Fail"))) & " critical")
-                        Size: =12
+                        Text: =If(IsBlank(kosRuns.Selected), "", Text(CountRows(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId))) & " of " & Text(CountRows(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "KOS", Active = true))) & " answered · " & Text(CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC"))) & " finding(s), " & Text(Coalesce(Sum(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC"), If(Critical, 1, 0)), 0)) & " critical")
+                        Size: =11.5
                         Font: =Font.'Segoe UI'
-                        Color: =If(IsBlank(kosRuns.Selected), RGBA(31,31,31,1), If(CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Critical = true, Answer = "NC" || Answer = "No" || Answer = "Fail")) > 0, RGBA(155,44,44,1), RGBA(31,31,31,1)))
+                        Color: =If(IsBlank(kosRuns.Selected), RGBA(31,31,31,1), If(Coalesce(Sum(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC"), If(Critical, 1, 0)), 0) > 0, RGBA(155,44,44,1), RGBA(31,31,31,1)))
                         FontWeight: =FontWeight.Semibold
                         PaddingTop: =0
                         PaddingBottom: =0
@@ -1498,9 +1652,9 @@
                   PressedFill: =RGBA(255,255,255,1)
                   Default: =Coalesce(kosRuns.Selected.Notes, "")
                   Mode: =TextMode.MultiLine
-                  Size: =11
+                  Size: =10.5
                   Font: =Font.'Segoe UI'
-                  BorderColor: =RGBA(213,220,224,1)
+                  BorderColor: =RGBA(213,220,225,1)
                   BorderThickness: =1
                   Color: =RGBA(31,31,31,1)
                   Fill: =RGBA(255,255,255,1)
@@ -1521,9 +1675,9 @@
             - kosSign:
                 Control: Classic/Button
                 Properties:
-                  Text: ="Sign off with my account"
+                  Text: ="Sign Off With My Account"
                   OnSelect: |-
-                    =IfError(Patch(AvenueStaffChecklistRuns, LookUp(AvenueStaffChecklistRuns, RunId = kosRuns.Selected.RunId), {Status: {Value: "Signed off"}, Notes: Trim(kosNotes.Text), IssueCount: CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC")), CriticalCount: CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Critical = true, Answer = "NC" || Answer = "No" || Answer = "Fail")), SignedOffBy: User().Email, SignedOffAt: Now()}); Refresh(AvenueStaffChecklistRuns); Notify("Signed off as " & User().Email & ".", NotificationType.Success), Notify("Could not sign off.", NotificationType.Error))
+                    =IfError(Patch(AvenueStaffChecklistRuns, LookUp(AvenueStaffChecklistRuns, RunId = kosRuns.Selected.RunId), {Status: {Value: "Signed off"}, Notes: Trim(kosNotes.Text), IssueCount: CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC")), CriticalCount: Coalesce(Sum(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC"), If(Critical, 1, 0)), 0), SignedOffBy: User().Email, SignedOffAt: Now()}); Refresh(AvenueStaffChecklistRuns); Notify("Signed off as " & User().Email & ".", NotificationType.Success), Notify("Could not sign off.", NotificationType.Error))
                   Size: =10.5
                   Font: =Font.'Segoe UI'
                   FontWeight: =FontWeight.Semibold
@@ -1531,10 +1685,10 @@
                   DisabledColor: =RGBA(91,99,112,1)
                   DisabledBorderColor: =RGBA(229,231,235,1)
                   HoverColor: =RGBA(31,31,31,1)
-                  RadiusTopLeft: =22
-                  RadiusTopRight: =22
-                  RadiusBottomLeft: =22
-                  RadiusBottomRight: =22
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
                   PaddingLeft: =0
                   PaddingRight: =0
                   Fill: =RGBA(201,162,77,1)
@@ -1544,10 +1698,10 @@
                   BorderThickness: =0
                   FillPortions: =0
                   Width: =Min(242, Parent.Width)
-                  Height: =If(App.Width < 600, 44, 40)
+                  Height: =If(App.Width < 600, 44, 36)
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
-                  AlignInContainer: =AlignInContainer.SetByContainer
+                  AlignInContainer: =AlignInContainer.Start
                   DisplayMode: =If((!IsBlank(kosRuns.Selected) && kosRuns.Selected.Status.Value = "Open") && CountRows(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId)) = CountRows(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "KOS", Active = true)) && CountRows(Filter(AvenueStaffChecklistItems, FacilityId = "flavors-hyattsville", ChecklistKey.Value = "KOS", Active = true)) > 0 && (CountRows(Filter(Filter(AvenueStaffChecklistAnswers, RunId = kosRuns.Selected.RunId), Answer = "No" || Answer = "Fail" || Answer = "NC")) = 0 || !IsBlank(Trim(kosNotes.Text))) && true && (Lower(User().Email) in ["hyattsville@flavorsculinaryhub.com", "manage@appetitesbyrj.com"] || Coalesce(LookUp(AvenueStaffCapabilities, StaffEmail = Lower(User().Email)).ManageDocuments, true)), DisplayMode.Edit, DisplayMode.Disabled)
             - kosSigned:
                 Control: Label
