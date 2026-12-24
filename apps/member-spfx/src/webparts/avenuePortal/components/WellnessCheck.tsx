@@ -168,13 +168,22 @@ export default function WellnessCheck(props: IWellnessCheckProps): React.ReactEl
     setExtra(extra.concat(n)); if (props.employee) { setPerson(n); setSigned(n); } else { setNames(names.concat(n)); } setDraft(''); setAdding(false); setError(undefined);
   };
   const go = (p: Phase): void => { setError(undefined); setPhase(p); };
+  // A new step starts at its top: a long step (Critical Items) otherwise leaves the reader at the footer of the next, shorter one.
+  const headRef = React.useRef<HTMLSpanElement>(null);
+  const shown = React.useRef<Phase>(phase);
+  React.useEffect(() => {
+    if (shown.current === phase) { return; }
+    shown.current = phase;
+    const box: Element | null = headRef.current && headRef.current.closest('section');
+    if (box && box.scrollIntoView) { box.scrollIntoView({ behavior: 'auto', block: 'start' }); }
+  }, [phase]);
   const steps = STEPS.filter(x => (x.phase !== 'critical' || entryShown.length > 0) && !(props.employee && (x.phase === 'team' || x.phase === 'critical')));
   const stepAt: number = steps.map(x => x.phase).indexOf(phase);
   const next = (): void => go(steps[stepAt + 1].phase);
   const back = (): void => go(stepAt > 0 ? steps[stepAt - 1].phase : 'welcome');
   const head = (
     <>
-      <span className={t.count}>Step {stepAt + 1} of {steps.length}</span>
+      <span ref={headRef} className={t.count}>Step {stepAt + 1} of {steps.length}</span>
       <h4 className={t.part}>{steps[stepAt] ? steps[stepAt].title : ''}</h4>
     </>
   );

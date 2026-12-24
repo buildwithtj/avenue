@@ -867,6 +867,9 @@ export class AvenueReadSource {
     if (!REF_ID.test(messageId) || (threadId !== undefined && !REF_ID.test(threadId))) { throw new Error('Avenue: invalid message id.'); }
     const errors: string[] = validateSupport(input, categories).concat(validateAttachments(files));
     if (errors.length > 0) { throw new Error(errors.join(' ')); }
+    // Staff edit the topics (AvenueSupportCategories) and the flow refuses one that is not there: automatic messages name "Reservation", so use a live topic.
+    const topics: string[] = await this.listSupportCategories();
+    input = topics.indexOf(input.category) >= 0 ? input : { ...input, category: topics[0] };
     if (!SUPPORT_ATTACHMENTS_ENABLED || files.length === 0) {
       await writer.add(LISTS.supportMessages, toSupportItem(input, messageId, threadId));
       return;

@@ -61,6 +61,17 @@ const employeeToSign = async (host: HTMLElement, name: string, yes: boolean): Pr
   await click(button(host, /^Next$/));
 };
 
+it('each new step starts at its top (24 Dec 2026)', async () => {
+  const tops: string[] = [];
+  const proto = Element.prototype as unknown as { scrollIntoView?: () => void };
+  const before = proto.scrollIntoView;
+  proto.scrollIntoView = function (this: Element): void { tops.push(this.getAttribute('aria-label') || ''); };
+  const x = await mount(booking(-hour, hour), [lead, entrySent]);
+  await employeeToSign(x.host, 'Bo Kim', true);
+  expect(tops).toEqual(expect.arrayContaining(['Reminders', 'Check-In Questions', 'Wellness Check', 'Sign Here']));
+  x.stop(); proto.scrollIntoView = before;
+});
+
 describe('Employee Check-In', () => {
   it('late arrival: after the lead\'s Check-In, a team member adds their own; the list turns from No Response to View Response', async () => {
     const { host, m, stop } = await mount(booking(-hour, hour), [lead, entrySent]);
