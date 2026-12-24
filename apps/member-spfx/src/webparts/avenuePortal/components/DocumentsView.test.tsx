@@ -85,7 +85,7 @@ describe('DocumentsView status first (developer, 8 Dec 2026, option A)', () => {
   it('Getting Started is one line while a step is open and gone when none is; a cleared case is a history line in its row, open ones stay listed', async () => {
     const flags = [flag('f1', 'MD good standing', 'Cleared'), flag('f2', 'County food permit', '')];
     const { host, unmount } = await mount({ ...(source as object), getMyMembership: async () => ({ status: 'Onboarding' }), listMyFlags: async () => flags });
-    expect(host.querySelector('[data-testid="getting-started"]')!.textContent).toBe('3 steps left: Membership Active, Plan and Payment Day, Compliance Documents');
+    expect(host.querySelector('[data-testid="getting-started"]')!.textContent).toBe('Still to Do: Membership Active, Plan and Payment Due Date, Compliance Documents');
     expect(host.textContent).not.toMatch(/Done|To do|Each one is listed below/);
     const cases = host.querySelector('[aria-label="Your compliance cases"]') as HTMLElement;
     expect(cases.textContent).toContain('County food permit: Name or business differs');
@@ -94,7 +94,7 @@ describe('DocumentsView status first (developer, 8 Dec 2026, option A)', () => {
     expect(row.textContent).toContain('Name or business differs: Cleared');
     unmount();
     const done = await mount({ ...(source as object), getMyMembership: async () => ({ status: 'Active', planName: 'Emerging-10', collectionDay: 2 }), listMyDocuments: async () => [] , listRequiredDocTypes: async () => [] });
-    expect(done.host.querySelector('[data-testid="getting-started"]')!.textContent).toBe('1 step left: Compliance Documents');
+    expect(done.host.querySelector('[data-testid="getting-started"]')!.textContent).toBe('Still to Do: Compliance Documents');
     done.unmount();
     const all = await mount({ ...(source as object), getMyMembership: async () => ({ status: 'Active', planName: 'Emerging-10', collectionDay: 2 }), listRequiredDocTypes: async () => ['County food permit'] });
     expect(all.host.querySelector('[data-testid="getting-started"]')).toBeNull();

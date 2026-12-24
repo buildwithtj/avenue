@@ -21,6 +21,8 @@ export const dayLong = (ymd: string): string => ymdFmt(ymd, { weekday: 'long', m
 export const monthLong = (ymd: string): string => ymdFmt(ymd, { month: 'long', year: 'numeric' });
 /** Record dates: "Dec 8, 2026". A date-only column is read as its calendar day. */
 export const date = (v: string | null | undefined): string => (v ? ymdFmt(/T00:00:00Z?$/.test(v) || v.length === 10 ? v.slice(0, 10) : dayOf(v), { month: 'short', day: 'numeric', year: 'numeric' }) : '');
+/** A document sent without an expiry date is stored as expiring in 2099: that is no expiry. */
+export const expiry = (v: string | null | undefined): string => (v && v.slice(0, 4) < '2099' ? date(v) : '');
 export const dateTime = (iso: string | null | undefined): string => (iso ? `${date(dayOf(iso))}, ${time(iso)}` : '');
 export const when = (iso: string | null | undefined): string => (iso ? `${dayLabel(dayOf(iso))}, ${time(iso)}` : '');
 export const money = (cents: number | null | undefined): string => `$${((cents || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

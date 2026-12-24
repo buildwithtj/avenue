@@ -4,6 +4,7 @@ import { ALLOWED_EXTENSIONS, validateDocument } from '../../../avenue/documents'
 import { CATEGORIES, categoryProgress, flagState, itemState, wizardSteps } from '../../../avenue/compliance';
 import { FLAG_REASONS, type FlagReason, type IMyDocumentSubmission, type IMyFlag } from '../../../avenue/contracts';
 import { newestPerType } from '../../../avenue/home';
+import { NO_EXPIRY } from '../../../avenue/onboardingDocs';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
 import { formatDate } from './ui';
 import { WaveLoader } from './Loaders';
@@ -122,7 +123,7 @@ export default function ComplianceWizard(props: IComplianceWizardProps): React.R
               )}
               {!justSent && have && (
                 <p className={`${s.cwOn} ${state === 'current' ? '' : s.cwWarn}`}>
-                  {state === 'current' ? 'On file' : state === 'expiring' ? 'On file, expiring soon' : 'On file, expired'}: expires {formatDate(have.expiryDate)}
+                  {state === 'current' ? 'On file' : state === 'expiring' ? 'On file, expiring soon' : 'On file, expired'}{have.expiryDate.slice(0, 10) >= NO_EXPIRY ? '' : `: expires ${formatDate(have.expiryDate)}`}
                 </p>
               )}
 

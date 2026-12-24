@@ -5,7 +5,6 @@ import { motionAllowed } from './gsapMotion';
 import s from './Site.module.scss';
 import type { IFacility } from '../../../avenue/contracts';
 import { bookingPhase, endsInText } from '../../../avenue/windows';
-import { CLIENT_NAME } from '../../../avenue/copy';
 
 // In-kitchen countdown (option C "Liquid level") and Reservation Sent (option 3 "Exploded card" with the liquid), developer 8-9 Dec 2026.
 // Reference: docs/proposals/member-ui-next/v5/in-kitchen.html. One ticker loop per liquid surface writes transforms and opacity only;
@@ -228,10 +227,10 @@ export function KitchenCountdown(props: IKitchenCountdownProps): React.ReactElem
         </div>
         <div className={s.lqFoot}>
           {props.extend && phase !== 'run' && phase !== 'end' && (props.extend.waiting
-            ? <p className={s.lqMq} role="status">You asked for more time. {CLIENT_NAME} will reply in My Reservations.</p>
+            ? <p className={s.lqMq} role="status">Extension requested. Status Updates can be found in My Reservations.</p>
             : <div className={s.lqMore}>
-                <span className={s.lqMq}>Need more time?</span>
-                <button type="button" className={s.btn} aria-label="Extend. Ask Flavors Culinary Hub | Hyattsville to extend instead of leaving." title="Ask Flavors Culinary Hub | Hyattsville to extend instead of leaving." onClick={props.extend.onExtend}>Extend</button>
+                <span className={s.lqMq}>Need additional time?</span>
+                <button type="button" className={s.btn} aria-label="Extend: request an extension" onClick={props.extend.onExtend}>Extend</button>
               </div>)}
           <button type="button" className={`${s.btn} ${phase === 'end' ? s.btnCitrus : ''} ${s.lqCo}`} onClick={props.onCheckOut}>Check-Out</button>
         </div>

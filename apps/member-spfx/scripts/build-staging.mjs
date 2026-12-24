@@ -15,7 +15,7 @@ const STAGING = {
   featureId: '3536ace4-8cb5-41b7-b17b-a190ea119886',
   webPartId: 'b7cbec8a-2b76-4c3d-82ce-a8a3448b8e4f',
   staffWebPartId: '43235b02-a503-4acb-9357-2a1448d56b64',
-  version: '1.17.86.0'
+  version: '1.17.89.0'
 };
 
 if (spawnSync('pgrep', ['-f', 'heft start']).status === 0) { console.error('npm start (heft start) is running: it keeps writing live-id manifests and breaks builds. Stop it first.'); process.exit(1); }

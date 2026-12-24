@@ -85,7 +85,7 @@ describe('top bar and shell', () => {
     const labels: string[] = Array.from(side.querySelectorAll('button')).map(b => (b.textContent || '').trim());
     expect(labels.slice(0, 4)).toEqual(['Home', 'Reservations', 'My Reservations', 'Calendar']);
     expect(side.querySelector('[aria-current="page"]')?.textContent).toContain('Home');
-    expect(document.body.textContent).toContain('Need a hand?');
+    expect(document.body.textContent).toContain('Request Assistance');
   });
   it('moves the active state with navigation and shows initials (sidebar, wide layout)', async () => {
     await mountPortal(false);
@@ -130,7 +130,7 @@ describe('my bookings', () => {
     const sheet = document.querySelector('[role="dialog"]') as HTMLElement;
     expect(sheet.textContent).toContain('Entry');
     expect(sheet.textContent).toContain('Start');
-    expect(sheet.textContent).toContain('Clean-up until');
+    expect(sheet.textContent).toContain('Cleanup until');
     expect(sheet.textContent).toContain('See you then');
     expect(button(/^Extend$/, sheet)).toBeDefined();
     expect((document.querySelector('aside[aria-label="Your booking"]') || sheet).getBoundingClientRect).toBeDefined();
@@ -374,7 +374,7 @@ describe('home (client feedback, 3 Dec 2026)', () => {
     expect(document.querySelector('[data-testid="upcoming-empty"]')!.textContent).toBe('No upcoming reservations.');
     expect(document.querySelector('[data-testid="docs-line"]')!.textContent).toBe('No documents are required yet.');
     expect(document.querySelector('[data-testid="plan-empty"]')!.textContent).toBe('Your plan appears here once Flavors Culinary Hub | Hyattsville has set it up.');
-    expect(document.querySelector('[data-testid="home-community"]')!.textContent).toBe('No notices from Flavors Culinary Hub | Hyattsville yet.No upcoming eventsPrivate events and tastings you plan show here');
+    expect(document.querySelector('[data-testid="home-community"]')!.textContent).toBe('No notices from Flavors Culinary Hub | Hyattsville yet.No upcoming events');
     expect(document.body.textContent).not.toMatch(/undefined|NaN|null/);
   });
   it('Upcoming Reservations (developer, 8 Dec 2026 desktop review): one card; the time as the key figure, the day and length, Starts in a status word, Entry opens behind (i); rows for the next two; +N more opens My Reservations', async () => {
@@ -502,7 +502,7 @@ describe('home (client feedback, 3 Dec 2026)', () => {
     const plan = document.querySelector('[data-testid="home-plan"]') as HTMLElement;
     expect(plan.querySelector('p')!.textContent).toBeTruthy();
     const figs = Array.from(plan.querySelectorAll('[class*="planFigs"] > div')).map(f => `${f.querySelector('dt')!.textContent}: ${f.querySelector('dd')!.textContent}`);
-    expect(figs).toEqual(['Used This Month: 2 h', 'Hours Each Month: 10 h', 'Remaining Hours: 8 h']); // 8 Dec 2026: key figures, no bar
+    expect(figs).toEqual(['Used This Month: 2 h', 'Monthly Allotment: 10 h', 'Remaining Hours: 8 h']); // 8 Dec 2026: key figures, no bar
     expect(plan.querySelector('[role="progressbar"]')).toBeNull(); // 8 Dec 2026: the hours are words, no bar
     expect(plan.querySelector('[class*="planFacts"] dt')!.textContent).toBe('Renews');
     expect(plan.querySelector('[class*="planFacts"] dd')!.textContent).toMatch(/^[A-Z][a-z]{2} 5, \d{4}$/);
@@ -520,9 +520,9 @@ describe('home (client feedback, 3 Dec 2026)', () => {
     const month: string = localDay(new Date(), facility.timeZone).slice(0, 7);
     const figs = (): string[] => Array.from(document.querySelectorAll('[data-testid="home-plan"] [class*="planFigs"] > div')).map(f => `${f.querySelector('dt')!.textContent}: ${f.querySelector('dd')!.textContent}`);
     await mountAt(full({ getMyMembership: async () => ({ planId: 'p1', planName: 'Emerging', monthlyHours: 10, extraHourRate: 75, collectionDay: 5, hoursByPeriod: { [month]: 25.5 } }) }), 'wide');
-    expect(figs()).toEqual(['Used This Month: 25.5 h', 'Hours Each Month: 10 h', 'Over Your Plan: 15.5 h', 'Overage Cost: $1,162.50']);
+    expect(figs()).toEqual(['Used This Month: 25.5 h', 'Monthly Allotment: 10 h', 'Additional Hours: 15.5 h', 'Additional Hours Cost: $1,162.50']);
     await mountAt(full({ getMyMembership: async () => ({ planId: 'p1', planName: 'Emerging', monthlyHours: 10, extraHourRate: 75, collectionDay: 5, hoursByPeriod: { [month]: 4 } }) }), 'wide');
-    expect(figs()).toEqual(['Used This Month: 4 h', 'Hours Each Month: 10 h', 'Remaining Hours: 6 h']);
+    expect(figs()).toEqual(['Used This Month: 4 h', 'Monthly Allotment: 10 h', 'Remaining Hours: 6 h']);
   });
   it('Community: the two latest notices with their dates and your next approved event; empty and error lines; a notice opens in full; View All Notices (24 Dec 2026)', async () => {
     const today: string = localDay(new Date(), facility.timeZone);
@@ -544,7 +544,7 @@ describe('home (client feedback, 3 Dec 2026)', () => {
     await click(button(/^View All Notices$/));
     expect(went).toEqual(['notices']);
     await mountAt(full({ listNotices: () => Promise.reject(new Error('x')), listMyEventRequests: async () => [] }), 'wide');
-    expect(document.querySelector('[data-testid="home-community"]')!.textContent).toBe('We could not load the notices.No upcoming eventsPrivate events and tastings you plan show here');
+    expect(document.querySelector('[data-testid="home-community"]')!.textContent).toBe('We could not load the notices.No upcoming events');
   });
 });
 
@@ -725,7 +725,7 @@ describe('notices', () => {
     expect(titles()).toEqual(['Newest general', 'Urgent one']);
     await click(button(/Mark All as Read/));
     expect(document.querySelectorAll('[data-testid="unread-dot"]').length).toBe(0);
-    expect(document.body.textContent).toContain('You are all caught up.');
+    expect(document.body.textContent).toContain('No unread notices.');
   });
   it('shows an empty state', async () => {
     await act(async () => { root.render(<NoticesView source={{ listNotices: async () => [] } as never} facility={facility} />); });

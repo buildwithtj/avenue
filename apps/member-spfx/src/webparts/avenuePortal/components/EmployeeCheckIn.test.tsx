@@ -86,6 +86,15 @@ describe('Employee Check-In', () => {
     stop();
   });
 
+  it('leaving by Check-In instead of Done keeps the name as sent, so it is not asked again (24 Dec 2026)', async () => {
+    const { host, stop } = await mount(booking(-hour, hour), [lead, entrySent]);
+    await employeeToSign(host, 'Bo Kim', true);
+    await click(button(host, /^Complete Check-In$/));
+    await click(button(host, /^Check-Out$/)); await click(button(host, /^Check-In$/));
+    expect(teamList(host)).toEqual(['Ana CookView Response', 'Bo KimView Response']);
+    stop();
+  });
+
   it('before the lead: the list is Pending, the lead\'s own Check-In is still offered', async () => {
     const { host, stop } = await mount(booking(10 * 60000, 2 * hour), []);
     expect(button(host, /^Employee Check-In$/)).toBeTruthy();

@@ -224,7 +224,7 @@ export function validateSelection(input: ISelectionInput): ISelectionResult {
       }
       const fr: IResource[] = fridgeUnits(units);
       const freeFridge: IResource | undefined = fr.filter(u => unitStatus(u.resourceId, startUtc, endUtc, busy).free)[0];
-      if (fr.length > 0 && !freeFridge) { problems.push('No refrigerator is available then (one comes with every reservation). Choose another time.'); }
+      if (fr.length > 0 && !freeFridge) { problems.push('No Member Refrigerator is available then. Choose another time.'); }
       resolved = picked.concat(tables.ids, freeFridge ? [freeFridge.resourceId] : []);
     } else if (mode === 'whole-kitchen' || mode === 'private-event') {
       const all: IResource[] = cooking.concat(prep, fridgeUnits(units));
@@ -232,7 +232,7 @@ export function validateSelection(input: ISelectionInput): ISelectionResult {
       resolved = all.map(u => u.resourceId);
       if (mode === 'private-event') { taken(DINING_KEY, 'The dining room', 'Choose another time.'); }
     } else {
-      taken(WHOLE_FACILITY_KEY, 'The whole facility', 'Choose another time.');
+      taken(WHOLE_FACILITY_KEY, 'The entire facility', 'Choose another time.');
     }
   }
   return { ok: problems.length === 0, problems, unavailable, resolvedUnitIds: resolved };

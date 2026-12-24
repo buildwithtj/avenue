@@ -158,3 +158,8 @@ Developer, 9 Dec 2026: "the colors to be of as it was on 6th of december ... the
 - **Make a Reservation:** the zone is in the "Requested Time (EST)" heading. Summary order: hours, paid storage fee, Requested Equipment, Paid Add-Ons (Optional), Included. Every type passes the guidelines with I Agree. Private Event is the only way to reserve the entire facility.
 - **Edit Reservation:** management approves every change; shorter or moved times need 24 hours' notice.
 - **Check-In:** Reminders first; each employee can check in under their own name; the FSM is required, and "None on duty" messages management.
+
+## Notices and page width (developer, 24 Dec 2026)
+- Notices is one list; the date leads each row in its own column (above the title on a phone). Never two columns of notices, never a date that touches the next notice.
+- Inner pages use a 1340px width and fill it; no half-blank page on a desktop.
+- The Reservation Summary uses the client's hour labels: Monthly Allotment, Available for This Reservation, This Reservation, Remaining Hours for the Month.

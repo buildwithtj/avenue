@@ -99,7 +99,7 @@ describe('nothing is done twice, and one failure never hides the rest', () => {
     const a = await one('AvenueApplicants', 1); await expect(A.approveApplication(w, a, '', 'active')).rejects.toThrow(); expect(await A.approveApplication(w, a, '', 'created')).toBe('created'); await expect(A.approveApplication(w, a, '', 'created')).rejects.toThrow(); expect(site.data.AvenueMembers).toHaveLength(7); expect(last('AvenueMembers').Status).toBe('Onboarding');
   });
   it('asks for the invoices of an event once, and again only after a failure', async () => {
-    const c = await one('AvenueEventCases', 1); expect(await A.approveEvent(w, c, '900')).toBe('event-ev1'); expect(JSON.parse(String(asks()[0].Payload))).toMatchObject({ caseId: 'ev1' });
+    const c = await one('AvenueEventCases', 1); expect(await A.approveEvent(w, c, '900')).toBe('event-ev1'); expect(JSON.parse(String(asks()[0].Payload))).toMatchObject({ caseId: 'ev1', quoteCents: 90000 });
     await A.reopenCase(w, 'AvenueEventCases', await one('AvenueEventCases', 1), 'Date'); expect(await A.approveEvent(w, await one('AvenueEventCases', 1), '900')).toBe('event-ev1'); expect(asks()).toHaveLength(1);
     asks()[0].Outcome = 'Refused: billing is off.'; expect(await A.caseInvoices(w, await one('AvenueEventCases', 1))).toBe('event-ev1.2');
   });

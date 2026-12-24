@@ -14,6 +14,16 @@ g = dict(J=lambda *a: '', S=lambda x: '', C=lambda x: '', Q=lambda x: '', D=lamb
 for n in ast.parse((PA / 'gen_crud.py').read_text()).body:
     if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'CE_SPEC':
         exec(compile(ast.Module([n], []), 'ce', 'exec'), g)
+# Staff portal wording (24 Dec 2026): Samia's terms, no words about how Avenue works inside. The Power Apps tables keep their own.
+ns['OA_LABEL'].update({'EarlyEntryMinutes': 'Early Access (Minutes)', 'CleanupMinutes': 'Post-Reservation Cleanup (Minutes)', 'EntryGraceMinutes': 'Late Check-In After (Minutes)', 'ExitGraceMinutes': 'Late Check-Out After (Minutes)',
+    'CancelRequestedAt': 'Cancellation Requested', 'ExtensionRequestedAt': 'Additional Hours Requested', 'MonthlyHours': 'Monthly Allotment (Hours)', 'IsFSM': 'Food Service Manager (FSM)'})
+# Only help that says more than its label.
+ns['OA_HELP'] = {**{k: ns['OA_HELP'][k] for k in ('PaymentsRequired', 'DiscountCouponOn', 'Mobile', 'Critical') if k in ns['OA_HELP']}, 'Active': 'Turn off to hide it. You can turn it on again.', 'AutoApproveWhenFree': 'Off: staff approve every request.'}
+NAME = {'Hours Ledger': 'Hours History', 'Host Requests': 'Stripe Requests', 'Sensor Latest': 'Latest Readings', 'Sensor Hourly': 'Hourly Readings', 'Temperature Excursions': 'Out-of-Range Readings'}
+def impact(x):   # "It affects ...": what a person sees, not which flow reads it
+    x = re.sub(r' \([^)]*(flow|row)[^)]*\)', '', x); x = re.sub(r',? and the [\w -]*flow that .*$', '', x)
+    for a, b in (('the temperature excursion log', 'the out-of-range log'), ('the excursion log', 'the out-of-range log'), ('mirrored', 'copied'), ('this read marker', 'who has read the notice'), (' and the notice e-mail flow', ' and in notice e-mails'), ('hourly summary row', 'hourly reading'), ('host request', 'request'), ('overage', 'Additional Hours')): x = x.replace(a, b)
+    return x
 spec = {r[1]: (grp, r) for grp in g['CE_SPEC'].values() for r in grp[3]}
 def label(L, n):
     if (L, n) in ns['OA_LABEL_LIST']: return ns['OA_LABEL_LIST'][(L, n)]
@@ -43,10 +53,10 @@ for t in use:
     m = {'titleLabel': label(t, 'Title')}
     if t in spec:
         grp, r = spec[t]
-        m.update(label=r[0], group=grp[0], key=r[2], critical=r[5], impact=r[6], cap=r[7] or 'owner')
+        m.update(label=NAME.get(r[0], r[0]), group=grp[0], key=r[2], critical=r[5], impact=impact(r[6]), cap=r[7] or 'owner')
     if t in ns['OA_NAME']: m['name'] = ns['OA_NAME'][t]
     if t in ns['OA_FACTS']: m['facts'] = ns['OA_FACTS'][t]
-    if t in ns['OA_SECTIONS']: m['sections'] = [{'title': a, 'hint': b, 'fields': c} for a, b, c in ns['OA_SECTIONS'][t]]
+    if t in ns['OA_SECTIONS']: m['sections'] = [{'title': a, 'fields': c} for a, b, c in ns['OA_SECTIONS'][t]]
     o.append(f'  {t}: {{ ...{q(m)}, fields: [\n' + ',\n'.join(fs) + '\n    ] },')
 o.append('} as Record<ListName, IListMeta>;\n')
 (HERE / 'src/staff').mkdir(exist_ok=True); (HERE / 'src/staff/schema.generated.ts').write_text('\n'.join(o))

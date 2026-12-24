@@ -270,7 +270,7 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
       onCheckOut={() => { setKind('Exit'); setAnswers({}); setError(undefined); }} />
   ) : undefined;
   const showAll: boolean = showAllSent;
-  const sentRows: IMyCheckIn[] = data.data.history.slice().reverse();
+  const sentRows: IMyCheckIn[] = data.data.history.slice().reverse().sort((a, b) => (b.createdUtc || '').localeCompare(a.createdUtc || ''));
   const shownRows: IMyCheckIn[] = showAll ? sentRows : sentRows.slice(0, 3);
 
   return (
@@ -299,7 +299,7 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
           </fieldset>
 
           <div className={s.ciKind}>
-            <Segmented<CheckInKind> label="Check-In or Check-Out" value={activeKind} onChange={k => { setKind(k); setAnswers({}); setError(undefined); setEmployee(false); }}
+            <Segmented<CheckInKind> label="Check-In or Check-Out" value={activeKind} onChange={k => { setKind(k); setAnswers({}); setError(undefined); if (employee) { setEmployee(false); data.reload(); } }}
               items={[{ key: 'Entry', label: 'Check-In' }, { key: 'Exit', label: 'Check-Out' }]} />
             {activeKind === 'Entry' && !found.sent && !blocked && <span className={s.wlChip} role="status">Open until completed</span>}
           </div>
@@ -312,7 +312,8 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
               leadName={teamRows.length || data.data.roster.length ? undefined : props.userName} source={source} facilityId={facility.facilityId} timeZone={tz} bookingId={bookingId}
               questions={withFallback(data.data.questions, 'Wellness')} entryRows={withFallback(data.data.questions, 'Entry')}
               onCancel={() => setEmployee(false)}
-              onDone={names => { setTeamSent(prev => ({ ...prev, [bookingId]: (prev[bookingId] || []).concat(names) })); setEmployee(false); data.reload(); keepFocus(); }} />
+              onSent={names => setTeamSent(prev => ({ ...prev, [bookingId]: (prev[bookingId] || []).concat(names) }))}
+              onDone={() => { setEmployee(false); data.reload(); keepFocus(); }} />
           )}
           {/* Hidden, not removed, during an Employee Check-In: the lead's unsent answers stay. */}
           <div className={s.ciFlow} hidden={employee && canEmployee}>
@@ -336,9 +337,9 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
             <>
               {teamBlock}
               {canExtend && chosen && (extensionWaiting(chosen.extension)
-                ? <p className={rx['module-lede']} role="status">You asked for more time. {CLIENT_NAME} will reply in My Reservations.</p>
-                : <div className={s.row} aria-label="Need more time?">
-                    <span className={rx['module-lede']} style={{ flex: '1 1 200px', minWidth: 0, margin: 0 }}>Need more time? Ask {CLIENT_NAME} to extend instead of leaving.</span>
+                ? <p className={rx['module-lede']} role="status">Extension requested. Status Updates can be found in My Reservations.</p>
+                : <div className={s.row} aria-label="Request an Extension">
+                    <span className={rx['module-lede']} style={{ flex: '1 1 200px', minWidth: 0, margin: 0 }}>Need additional time?</span>
                     <button type="button" className={s.btn} onClick={() => props.onExtend!(chosen.requestId)}>Extend</button>
                   </div>)}
               {refusedNow && <p className={rx['module-lede']} role="status">{recordState(refusedNow).text.replace(/[.\s]*$/, '')}. Please send it again.</p>}

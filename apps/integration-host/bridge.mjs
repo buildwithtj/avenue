@@ -216,6 +216,9 @@ const KINDS = {
     const eventSec = eventMs && new Date(eventMs).toISOString().slice(0, 10) === p.eventDate ? eventMs / 1000 : NaN;   // 31 February is not a date
     const now = deps.nowSec();
     if (!EMAIL.test(email) || !pkg || !(eventSec > now)) return { outcome: 'Refused: need a valid e-mail, package (Simplicity, Opulence, Elevation, Platinum) and a future event date.' };
+    // The quote staff approved is what the member owes: package, additional hours, event items and cleaning. Without one (the manual form), the sheet price plus cleaning.
+    const quote = p.quoteCents ?? null;
+    if (quote !== null && !(Number.isSafeInteger(quote) && quote >= 100 && quote <= 10000000)) return { outcome: 'Refused: the event quote must be between $1 and $100,000.' };
     // What was already made is remembered, by the event when staff send its case id, else by the request: a second try goes on from there and never makes a second deposit.
     const key = `eventinvoice:${p.caseId ? `${String(p.caseId).slice(0, 80)}|${pkg.name}|${p.eventDate}` : r.requestId}`;
     return serial(key, async () => {
@@ -226,7 +229,7 @@ const KINDS = {
     await step('started', () => true);
     const customer = await step('customer', async () => (await deps.stripe.customersByEmail(deps.account, email))[0]?.id
       || (await deps.stripe.createCustomer(deps.account, { email }, `event-${rec.request}-customer`)).id);
-    const amount = (p.member === false ? pkg.guestCents : pkg.memberCents) + EVENT_CLEANING_CENTS;
+    const amount = await step('amount', () => quote ?? (p.member === false ? pkg.guestCents : pkg.memberCents) + EVENT_CLEANING_CENTS);   // kept, so a second try never changes a half-made invoice
     const make = async (part, cents, dueSec, description) => {
       const id = await step(part, async () => (await deps.stripe.createInvoice(deps.account, { customer, collection_method: 'send_invoice', due_date: dueSec, pending_invoice_items_behavior: 'exclude', metadata: { kind: 'Event', requestId: rec.request, part } }, `event-${rec.request}-${part}`)).id);
       await step(`${part}Item`, async () => { await deps.stripe.createInvoiceItem(deps.account, { customer, amountCents: cents, description, invoice: id }, `event-${rec.request}-${part}-item`); return true; });
@@ -235,7 +238,7 @@ const KINDS = {
     const depositDue = rec.start + DAY, balanceDue = Math.max(eventSec - 30 * DAY, rec.start + DAY);
     // Both drafts first, then both are opened: a failure half way leaves drafts nobody can pay, not a lone deposit.
     const depId = await make('deposit', DEPOSIT_CENTS, depositDue, `Refundable security deposit, ${pkg.name} event on ${p.eventDate}`);
-    const balId = await make('balance', amount, balanceDue, `${pkg.name} private event (${pkg.hours} h) with event cleaning (${usd(EVENT_CLEANING_CENTS)}) on ${p.eventDate}`);
+    const balId = await make('balance', amount, balanceDue, quote === null ? `${pkg.name} private event (${pkg.hours} h) with event cleaning (${usd(EVENT_CLEANING_CENTS)}) on ${p.eventDate}` : `${pkg.name} private event on ${p.eventDate}, as quoted, with event cleaning`);
     const link = await step('link', async () => (await deps.stripe.finalizeInvoice(deps.account, depId)).hosted_invoice_url || ' ');
     await step('opened', async () => { await deps.stripe.finalizeInvoice(deps.account, balId); return true; });
     const outcome = await step('outcome', () => `Event invoices created: deposit ${usd(DEPOSIT_CENTS)} due ${iso(depositDue).slice(0, 10)}, balance ${usd(amount)} due ${iso(balanceDue).slice(0, 10)}`);

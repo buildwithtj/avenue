@@ -114,10 +114,10 @@ describe('paid join', () => {
   it('review: the estimate follows the server rule ($126.09 on 30 Nov, day 5), and the coupon shows $0.00 due today', async () => {
     await act(async () => { root.render(<JoinView source={source(undefined, { n: 0 })} today="2026-11-30" paymentsRequired nowMs={NOW} pollMs={5} />); });
     await toReview();
-    expect(host.textContent).toContain('Due Today (Estimate)$126.09');
+    expect(host.textContent).toContain('Due Today$126.09');
     await act(async () => { root.render(<JoinView source={source(undefined, { n: 0 })} today="2026-11-30" paymentsRequired nowMs={NOW} pollMs={5} discountCouponOn />); });
     expect(host.textContent).toContain('Discount (100%)-$126.09');
-    expect(host.textContent).toContain('Due Today (Estimate)$0.00');
+    expect(host.textContent).toContain('Due Today$0.00');
   });
   it('"not set up" refusal: calm notice, stays on review, button disabled, no Retry', async () => {
     await act(async () => { root.render(<JoinView source={source('Refused: online payments are not set up yet. Flavors has been told.', { n: 0 })} today="2026-11-30" paymentsRequired nowMs={NOW} pollMs={5} />); });

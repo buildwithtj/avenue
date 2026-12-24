@@ -58,8 +58,8 @@ describe('join with PaymentsRequired OFF', () => {
     await type(inputs[0] as HTMLInputElement, 'Sweet Maple'); await type(inputs[1] as HTMLInputElement, 'Ana Ruiz'); await type(inputs[2] as HTMLInputElement, '301 555 0100');
     await click(/^Next$/);
     expect(host.textContent).toContain('Step 3 of 3');
-    expect(host.textContent).toContain('No payment is needed right now.');
-    expect(host.textContent).toContain('Annual Admin & Technology Fee $500, by a separate link from Flavors Culinary Hub | Hyattsville (not in this payment)');
+    expect(host.textContent).toContain('No payment due.');
+    expect(host.textContent).toContain('Annual Admin & Technology Fee$500.00, paid separately by a link from Flavors Culinary Hub | Hyattsville');
     expect(host.textContent).not.toMatch(/Stripe|payment day|Card, Apple/i);
     await click(/^Send My Request$/); await wait(60);
     expect(sent).toHaveLength(1);
@@ -128,7 +128,7 @@ describe('join with PaymentsRequired OFF', () => {
     await fill(); await click(/^Send My Request$/); await wait(60);
     expect(reread).toBe(1);
     expect(host.textContent).toContain('Step 3 of 4');
-    expect(host.textContent).toContain('Which Day of the Month Should We Collect?');
+    expect(host.textContent).toContain('Which Day Each Month Is Your Payment Due?');
   });
   it('payload keeps the payment fields when payment is required', () => {
     const p = toJoinPayload({ planId: 'x', businessName: 'B', contactName: 'C', phone: '1', teamSize: 1, collectionDay: 5, payMethod: 'Bank' });

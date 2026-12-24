@@ -115,7 +115,7 @@ describe('my membership (P4)', () => {
     const row = host.querySelector('[data-testid="plan-facts"]') as HTMLElement;
     expect(row.className).toContain('plan-facts');
     const items = Array.from(row.children) as HTMLElement[];
-    expect(items.map(i => i.querySelector('p')?.textContent)).toEqual(['Hours Each Month', 'Additional Hours', 'Next Collection']);
+    expect(items.map(i => i.querySelector('p')?.textContent)).toEqual(['Monthly Allotment', 'Additional Hours', 'Next Payment Due']);
     expect(items.map(i => i.querySelector('h3')?.textContent)[0]).toBe('10 h');
     items.forEach(i => { expect(i.querySelector('[class*="kpi-icon"]')).toBeNull(); }); // 7 Dec 2026: no icon in a tinted box
     expect(row.querySelectorAll('button').length).toBe(0);

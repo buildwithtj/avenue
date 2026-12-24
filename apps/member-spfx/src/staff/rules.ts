@@ -65,7 +65,7 @@ export function phase(b: Booking, ci: IAvenueCheckIns[], now: number): { word: s
   if (b.Status !== 'Approved') { return { word: b.Status || '', tone: 'mute' }; }
   if (sent(b, ci, 'Exit')) { return { word: 'Checked out', tone: 'mute' }; }
   if (now > ms(b.ActualEndUtc || b.EndUtc)) { return sent(b, ci, 'Entry') ? { word: 'Check-Out not sent', tone: 'bad' } : { word: 'Ended', tone: 'mute' }; }
-  if (sent(b, ci, 'Entry')) { return { word: 'In the kitchen', tone: 'ok' }; }
+  if (sent(b, ci, 'Entry')) { return { word: 'In Progress', tone: 'ok' }; }
   return now >= ms(b.StartUtc) ? { word: 'Check-In not sent', tone: 'warn' } : { word: 'Approved', tone: 'mute' };
 }
 export type Tone = 'ok' | 'warn' | 'bad' | 'mute';

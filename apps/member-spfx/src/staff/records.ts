@@ -32,7 +32,7 @@ export function problemsOf(l: ListName, form: RecordForm, rows: AnyRow[], id?: n
     if ((f.kind === 'date' && !/^\d{4}-\d\d-\d\d$/.test(v)) || (f.kind === 'datetime' && !/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(v))) { e[f.name] = 'Enter a date.'; }
   });
   const k: string = String(form[key] || '').trim().toLowerCase();
-  if (k && !e[key] && rows.some(r => r.Id !== id && String(r[key] || '').toLowerCase() === k) && key !== 'Title') { e[key] = 'A row with this ID already exists.'; }
+  if (k && !e[key] && rows.some(r => r.Id !== id && String(r[key] || '').toLowerCase() === k) && key !== 'Title') { e[key] = 'This ID is already in use.'; }
   return e;
 }
 /** The columns to write: all of them for a new row, only the changed ones for an old one. */
@@ -47,7 +47,7 @@ export function valuesOf(l: ListName, form: RecordForm, row?: AnyRow): Record<st
   return out;
 }
 export const keyOf = (l: ListName, r: AnyRow): string => String(r[SCHEMA[l].key || 'Title'] || r.Title || '');
-export const nameOf = (l: ListName, r: AnyRow): string => String((SCHEMA[l].name && r[SCHEMA[l].name as string]) || keyOf(l, r) || `Row ${r.Id}`);
+export const nameOf = (l: ListName, r: AnyRow): string => String((SCHEMA[l].name && r[SCHEMA[l].name as string]) || keyOf(l, r) || `Record ${r.Id}`);
 /** Test and sample rows: the only ones that can be deleted from a critical list. */
 export const isTest = (l: ListName, r: AnyRow): boolean => [keyOf(l, r), String(r.Title || '')].some(x => /^(gaptest-|demo-)/i.test(x));
 export const canDelete = (l: ListName, r: AnyRow): boolean => !SCHEMA[l].critical || isTest(l, r);

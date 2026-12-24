@@ -556,9 +556,10 @@ describe('Upcoming Reservations glass and later-row divider (developer, 8 Dec 20
     const ref: string = fs.readFileSync(dir + 'Ref.module.scss', 'utf8');
     expect(ref).toMatch(/\[data-size='phone'\] \.hero \{[^}]*margin: calc\(-24px - 53px\)/);
   });
-  it('9 Dec 2026: Storage and Events form fields are compact (720px form, 44px fields, 15/24 text)', () => {
+  it('9 Dec 2026: Storage and Events form fields are compact (44px fields, 15/24 text; 24 Dec: no 720px cap, one page width)', () => {
     const site: string = fs.readFileSync(dir + 'Site.module.scss', 'utf8');
-    expect(site).toMatch(/\.site \.nmForm \{ max-width: 720px; \}/);
+    expect(site).not.toMatch(/\.site \.nmForm \{ max-width/);
+    expect(site).toMatch(/main > \[data-section\]:not\(\[data-section='home'\]\) \{ width: 100%; max-width: 1340px;/);
     expect(site).toMatch(/\.site \.nmForm select \{ min-height: 44px; padding: 8px 48px 8px 12px; font-size: 15px; line-height: 24px; \}/);
     expect(site).toMatch(/\.site \.nmForm textarea \{ min-height: 72px;/);
   });

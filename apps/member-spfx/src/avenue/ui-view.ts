@@ -300,7 +300,7 @@ export function phaseView(b: IWindowBooking & { status?: string }, f: IFacility,
     case 'in-progress':
       return { tone: 'live', label: 'In Progress', headline: `In Progress, until ${t(w.endUtc)}`, detail: cap(endsInText(b, nowMs)) + '.', extend: false };
     case 'ending-soon':
-      return { tone: 'clean', label: 'Time to clean up', headline: `Time to clean up, ${endsInText(b, nowMs)}`, detail: 'Need longer? Extend.', extend: true };
+      return { tone: 'clean', label: 'Time to clean up', headline: `Time to clean up, ${endsInText(b, nowMs)}`, detail: 'Need additional time? Request an extension.', extend: true };
     case 'cleanup':
       return { tone: 'leave', label: 'Cleaning time', headline: `Cleaning time: leave by ${t(w.cleanupEndsUtc)}`, detail: cleaningLine(b, f), extend: false };
     default:

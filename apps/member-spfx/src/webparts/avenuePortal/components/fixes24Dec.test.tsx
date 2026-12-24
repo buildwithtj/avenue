@@ -59,7 +59,7 @@ describe('a failed read is never shown as an empty account', () => {
   it('the Reservation Summary shows no total when the hours are unknown', async () => {
     const no = (): void => undefined;
     await draw(<ReservationSummary kindTitle="Cook Station" resources={[]} dayText="d" timeText="t" hours={2} hoursUnknown onRetryHours={no} addOns={[]} addOnsOffered onEditReservation={no} onEditAddOns={no} onBack={no} onConfirm={no} sending={false} canConfirm />);
-    expect(host.textContent).toContain('We could not check your plan hours.'); expect(host.querySelector('[data-testid="order-total"]')).toBeNull(); expect(host.textContent).not.toContain('$0.00Try');
+    expect(host.textContent).toContain('We could not check your membership hours.'); expect(host.querySelector('[data-testid="order-total"]')).toBeNull(); expect(host.textContent).not.toContain('$0.00Try');
   });
 });
 

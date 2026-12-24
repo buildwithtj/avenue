@@ -188,6 +188,8 @@ export default function SectionChecklist(props: ISectionChecklistProps): React.R
       const open: number = firstOpen(sections, st);
       if (open < M) { go(open); return; }
       const badHead: ISessionField | undefined = cfg.head.filter(f => fieldErrors([f], st.session).length > 0 || (f.key === 'fsmName' && needFsm))[0];
+      // The header fields are drawn on the first section only.
+      if (badHead && step !== 0) { go(0); return; }
       const el: Element | null = !root.current ? null : badHead ? root.current.querySelector(`#sc-${badHead.key}`)?.closest('label') || null
         : noPhoto.length > 0 ? root.current.querySelector(`[data-photo-item="${noPhoto[0]}"]`)
         : cfg.storage && storageError(st.session[STORAGE_KEY]) ? root.current.querySelector('[data-storage]') : root.current.querySelector('[aria-label="Sign-off"]');
@@ -256,6 +258,7 @@ export default function SectionChecklist(props: ISectionChecklistProps): React.R
                           onChange={e => { const pick = fsms.filter(x => x.name === e.target.value)[0]; setSt(prev => ({ ...prev, session: { ...prev.session, fsmName: e.target.value, fsmCert: pick ? pick.certNo : '' } })); }}>
                           <option value="">Choose</option>{fsms.map(x => <option key={x.name} value={x.name}>{x.name}</option>)}<option value={NONE_ON_DUTY}>{NONE_ON_DUTY}</option>
                         </select>
+                        {shown && needFsm && <span className={m.err} role="alert">Choose the FSM on duty.</span>}
                         {fsms.length === 0 && <span className={m.fact}>No FSM on file.{props.fromData.teamOn ? ' Add one in My Team.' : ''}</span>}
                       </label>)
                     : f.key === 'fsmCert' ? (fsms.length > 0 ? <div key={f.key} className={m.cell}><span className={m.cellLabel}>{f.docLabel}:</span><span className={m.fact}>{st.session.fsmCert || '—'}</span></div> : null)

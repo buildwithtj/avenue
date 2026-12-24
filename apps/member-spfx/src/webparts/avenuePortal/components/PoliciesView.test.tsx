@@ -19,7 +19,7 @@ describe('Policies and help', () => {
     const text: string = host.textContent || '';
     expect(text).toMatch(/30 minutes before/);
     expect(text).toMatch(/3% is added/);
-    expect(text).toContain('Your plan is collected once a month on your collection day.');
+    expect(text).toContain('Your plan payment is due once a month, on your due date.');
     expect(text).toContain('Additional hours over your plan are charged at your plan’s additional-hour rate and appear on your monthly invoice.');
     await act(async () => { (Array.from(host.querySelectorAll('button')).find(b => /Message Flavors/.test(b.textContent || '')) as HTMLButtonElement).click(); });
     expect(went).toEqual(['support']);
