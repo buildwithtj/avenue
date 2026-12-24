@@ -120,19 +120,21 @@ function Switch(props: { label: string; on: boolean; onChange: () => void }): Re
 
 function DrawerBody(props: IProfileDrawerProps): React.ReactElement {
   const { source, isDemo, userEmail, onNavigate, onClose } = props;
-  const data = useLoad<{ membership?: IMyMembership; requests: IMyRequest[]; documents: IMyDocumentSubmission[]; flags: IMyFlag[]; required?: RequiredEntry[]; balance: number | 'not-connected'; replyWaiting: boolean; plans: IPlan[] } | undefined>(async () => {
+  const data = useLoad<{ membership?: IMyMembership; requests: IMyRequest[]; documents: IMyDocumentSubmission[]; flags: IMyFlag[]; required?: RequiredEntry[]; balance: number | 'not-connected'; replyWaiting: boolean; plans: IPlan[]; failed: string[] } | undefined>(async () => {
     if (!source || !props.timeZone) { return undefined; }
+    const failed: string[] = [];
+    const no = <T,>(what: string, empty: T) => (): T => { failed.push(what); return empty; };
     const [membership, requests, documents, flags, required, balance, replyWaiting, plans] = await Promise.all([
-      source.getMyMembership(userEmail).catch(() => undefined),
-      source.listMyRequests().catch((): IMyRequest[] => []),
-      source.listMyDocuments().catch((): IMyDocumentSubmission[] => []),
+      source.getMyMembership(userEmail).catch(no('membership', undefined)),
+      source.listMyRequests().catch(no('requests', [] as IMyRequest[])),
+      source.listMyDocuments().catch(no('documents', [] as IMyDocumentSubmission[])),
       source.listMyFlags().catch((): IMyFlag[] => []),
       source.listRequiredDocTypes().catch(() => undefined),
       source.listMyInvoices(userEmail).then((v): number | 'not-connected' => balanceDueCents(v)).catch((): 'not-connected' => 'not-connected'),
       tabOn('support', isDemo) && typeof source.listMySupportMessages === 'function' ? source.listMySupportMessages().then(anyReplyWaiting).catch(() => false) : Promise.resolve(false),
       typeof source.listPlans === 'function' ? source.listPlans().catch((): IPlan[] => []) : Promise.resolve([] as IPlan[])
     ]);
-    return { membership, requests, documents, flags, required, balance, replyWaiting, plans };
+    return { membership, requests, documents, flags, required, balance, replyWaiting, plans, failed };
   }, [source, userEmail, isDemo, props.timeZone]);
 
   const model: IProfileModel | undefined = React.useMemo(() => data.data && props.timeZone

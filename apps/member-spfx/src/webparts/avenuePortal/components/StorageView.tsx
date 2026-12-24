@@ -68,7 +68,7 @@ export default function StorageView(props: IStorageViewProps): React.ReactElemen
     <section className={s.nm} aria-label="Storage request">
       <ModuleCard ariaLabel="New storage request">
         <p className={rx['module-lede']}>{BUNDLE_NOTE} {STORAGE_RULES}</p>
-      <form className={s.nmForm} onSubmit={submit}>
+      <form className={s.nmForm} noValidate onChange={() => setError(undefined)} onSubmit={submit}>
         <label>Unit
           <select value={item} onChange={e => pickUnit(e.target.value as StorageUnit | '')}>
             <option value="">Choose</option>

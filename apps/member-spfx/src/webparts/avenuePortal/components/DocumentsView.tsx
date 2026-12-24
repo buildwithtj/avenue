@@ -112,7 +112,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
   // onboarding checklist), then the other choices, without the four generic types the named ones replace (kept only for old rows).
   const typeChoices: DocType[] = docDefs.map(d => d.type).concat(ONB_DOCS.map(d => d.type), DOC_TYPES.filter(t => GENERIC_TYPES.indexOf(t) < 0))
     .filter((t, i, all) => all.indexOf(t) === i);
-  const membership = useLoad<IMyMembership | undefined>(() => source.getMyMembership(userEmail).catch(() => undefined), [source, userEmail]);
+  const membership = useLoad<IMyMembership | undefined>(() => source.getMyMembership(userEmail), [source, userEmail]);
   const [forMember, setForMember] = React.useState<string>('');
   const [openRow, setOpenRow] = React.useState<string>('');
   const docs = useLoad<IMyDocumentSubmission[]>(() => source.listMyDocuments(), [source]);
@@ -205,6 +205,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
         </section>
       )}
       {!staffUpload && <LoadError error={docs.error} what="your documents" onRetry={docs.reload} />}
+      {!staffUpload && !docs.error && <LoadError error={membership.error} what="your membership" onRetry={membership.reload} />}
       {/* 10 Dec 2026: the skeleton stays until the documents, the required list and the membership (Section B) have all loaded. */}
       {!docsReady && !docs.error && <Skeleton label="Loading your documents" shape="rows" />}
       {!staffUpload && docsReady && docs.data && required.data && (() => {

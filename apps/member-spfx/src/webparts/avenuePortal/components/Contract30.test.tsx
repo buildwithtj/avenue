@@ -108,6 +108,12 @@ describe('join with PaymentsRequired OFF', () => {
     expect(ids[0]).not.toBe(ids[1]);
     expect(btn(/Continue to Onboarding/)).toBeTruthy();
   });
+  it('a server error is never shown as success', async () => {
+    const { src } = source(() => 'Error: could not complete the request. Please try again later.');
+    await act(async () => { root.render(<JoinView source={src} today="2026-11-21" paymentsRequired={false} pollMs={5} />); });
+    await fill(); await click(/^Send My Request$/); await wait(60);
+    expect(host.textContent).toContain('Please try again in a minute.'); expect(btn(/Continue to Onboarding/)).toBeUndefined();
+  });
   it('billing off while payment required: calm "paused" message and no retry', async () => {
     const { src } = source('Refused: payment is required but Stripe billing is switched off by Flavors staff. Nothing was created.');
     await act(async () => { root.render(<JoinView source={src} today="2026-11-21" paymentsRequired={false} pollMs={5} />); });

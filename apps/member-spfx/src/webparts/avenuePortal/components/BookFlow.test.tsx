@@ -512,7 +512,7 @@ describe('BookFlow (Part 2, 5 Dec 2026)', () => {
     const input = sent[0][0] as { pkg: string; guests: number; notes: string };
     expect(input).toMatchObject({ pkg: 'Opulence', guests: 40 });
     for (const line of [/^Start: 6:00\sPM E[SD]T$/m, /^Hours: 7 \(Opulence 6 \+ 1 additional\)$/m, /^Decor request: Gold and white$/m, /^Paid equipment: Chairs x 2$/m,
-      /^Paid services: Event Set-up$/m, /^Kitchen equipment: Stove 1$/m, /Event Cleaning \$250\.00 = \$1,550\.00\. Refundable deposit \$500\.00/, /^Reservation Guidelines accepted: /m]) {
+      /^Paid services: Event Set-up$/m, /^Kitchen equipment: Stove 1$/m, /Event Cleaning \$250\.00 = \$1,550\.00, before quoted items\. Refundable deposit \$500\.00/, /^Reservation Guidelines accepted: /m]) {
       expect(input.notes).toMatch(line);
     }
     const dialog = document.body.querySelector('[role="dialog"][aria-label="Reservation Sent"]') as HTMLElement;

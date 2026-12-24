@@ -18,6 +18,8 @@ export interface IPoliciesViewProps {
   source: AvenueReadSource;
   facility: IFacility;
   onNavigate: (t: TabKey) => void;
+  /** The screens this person can open (a newcomer has only the join screen and this page). */
+  on?: (t: TabKey) => boolean;
 }
 
 /** Section ids, so the footer can jump straight to one. */
@@ -95,7 +97,7 @@ export default function PoliciesView(props: IPoliciesViewProps): React.ReactElem
           <div className={s.polRows}>
             <p>{CLIENT_NAME} will publish its membership terms and privacy notice here. Until then, ask the team for a copy.</p>
           </div>
-          {tabOn('support') && <button type="button" className={rx['secondary-button']} style={{ height: 'auto', minHeight: 44, whiteSpace: 'normal' }} onClick={() => props.onNavigate('support')}>{MESSAGE_FLAVORS}</button>}
+          {tabOn('support') && (!props.on || props.on('support')) && <button type="button" className={rx['secondary-button']} style={{ height: 'auto', minHeight: 44, whiteSpace: 'normal' }} onClick={() => props.onNavigate('support')}>{MESSAGE_FLAVORS}</button>}
         </ModuleCard>
       </div>
     </div>

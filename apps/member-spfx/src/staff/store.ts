@@ -15,10 +15,12 @@ const PAGE: number = 500;
 const MAX_PAGES: number = 10;
 export const STALE_MS: number = 60000;
 
-interface IEntry { rows?: IRow[]; at: number; error?: string; loading?: Promise<void>; subs: (() => void)[]; list: ListName; filter?: string }
+interface IEntry { rows?: IRow[]; at: number; error?: string; cut?: boolean; loading?: Promise<void>; subs: (() => void)[]; list: ListName; filter?: string }
 
 export class StaffStore {
   private _c: Record<string, IEntry> = {};
+  /** Writes finished per list: a read that a write overtook is thrown away and done again, so it never puts old values back on the screen. */
+  private _w: Record<string, number> = {};
   public constructor(private _t: ITransport, public readonly facilityId: string) {}
 
   private _path(list: ListName): string {
@@ -43,15 +45,22 @@ export class StaffStore {
   public refresh(list: ListName, filter?: string): Promise<void> {
     const e: IEntry = this._e(list, filter);
     if (e.loading) { return e.loading; }
-    // A team row belongs to the member who wrote it, so its author is read too.
-    const who: string = list === 'AvenueTeamMembers' ? '$select=*,Author/EMail&$expand=Author&' : '';
-    const base: string = `${this._path(list)}/items?${who}$filter=${encodeURIComponent(`FacilityId eq '${this.facilityId.replace(/'/g, "''")}'${filter ? ` and (${filter})` : ''}`)}&$orderby=ID desc&$top=${PAGE}`;
+    // A team row belongs to the member who wrote it, and an override names who granted it, so the author is read too.
+    const who: string = list === 'AvenueTeamMembers' || list === 'AvenueComplianceOverrides' ? '$select=*,Author/EMail&$expand=Author&' : '';
+    // The narrow (indexed) filter goes first: SharePoint looks at the first condition when a list is long.
+    const url = (f: string): string => `${this._path(list)}/items?${who}${f ? `$filter=${encodeURIComponent(f)}&` : ''}$orderby=ID desc&$top=${PAGE}`;
+    const own: string = `FacilityId eq '${this.facilityId.replace(/'/g, "''")}'`;
+    let cut: boolean = false;
     const page = (path: string, n: number, got: IRow[]): Promise<IRow[]> => this._t.get(path).then(r => {
       const rows: IRow[] = got.concat((r.value || []) as IRow[]);
       const next: string | undefined = (r['@odata.nextLink'] || r['odata.nextLink']) as string | undefined;
+      if (next && n >= MAX_PAGES) { cut = true; }
       return next && n < MAX_PAGES ? page(next, n + 1, rows) : rows;
     });
-    e.loading = page(base, 1, []).then(rows => { e.rows = rows; e.error = undefined; }, (x: Error) => { e.error = x.message || 'Could not load this list.'; })
+    // Over 5,000 rows SharePoint can refuse the facility filter (a 500): read by ID alone and pick the facility's rows here.
+    const all = (): Promise<IRow[]> => page(url(filter ? `(${filter}) and ${own}` : own), 1, []).catch((x: Error) => { if (filter || (x.message || '').indexOf('500') < 0) { throw x; } cut = false; return page(url(''), 1, []).then(rows => rows.filter(r => (r as { FacilityId?: string }).FacilityId === this.facilityId)); });
+    const read = (again: number): Promise<IRow[]> => { const w: number = this._w[list] || 0; cut = false; return all().then(rows => ((this._w[list] || 0) !== w && again > 0 ? read(again - 1) : rows)); };
+    e.loading = read(3).then(rows => { e.rows = rows; e.error = undefined; e.cut = cut; }, (x: Error) => { e.error = x.message || 'Could not load this list.'; })
       .then(() => { e.at = Date.now(); e.loading = undefined; this._emit(e); });
     return e.loading;
   }
@@ -64,7 +73,16 @@ export class StaffStore {
   /** Everything on screen that is older than a minute (called by the app's timer while the tab is visible). */
   public refreshVisible(): void { Object.keys(this._c).forEach(k => { const e: IEntry = this._c[k]; if (e.subs.length) { this.ensure(e.list, e.filter); } }); }
 
+  /** Lists on screen whose last read failed while older rows are still shown. */
+  public stale(): boolean { return Object.keys(this._c).some(k => { const e: IEntry = this._c[k]; return !!e.subs.length && !!e.rows && !!e.error; }); }
+
+  public refreshStale(): void { Object.keys(this._c).forEach(k => { const e: IEntry = this._c[k]; if (e.subs.length && e.error) { this.refresh(e.list, e.filter).catch(() => undefined); } }); }
+
+  /** Lists on screen with more rows than are read: only the newest are shown. */
+  public cut(): ListName[] { return Object.keys(this._c).map(k => this._c[k]).filter(e => e.cut && !!e.subs.length).map(e => e.list); }
+
   private _each(list: ListName, f: (rows: IRow[]) => IRow[]): void {
+    this._w[list] = (this._w[list] || 0) + 1;
     Object.keys(this._c).forEach(k => { const e: IEntry = this._c[k]; if (e.list === list && e.rows) { e.rows = f(e.rows); this._emit(e); } });
   }
 

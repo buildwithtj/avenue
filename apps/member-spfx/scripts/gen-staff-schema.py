@@ -37,7 +37,7 @@ for t in use:
         k = {'Text': 'text', 'Note': 'note', 'Number': 'number', 'Boolean': 'bool', 'Choice': 'choice', 'DateTime': 'date' if f.get('dateOnly') else 'datetime'}[f['type']]
         d = {'name': f['name'], 'label': label(t, f['name']), 'kind': k}
         if f.get('choices'): d['choices'] = f['choices']
-        if f.get('unique') or f.get('required'): d['required'] = True
+        if f.get('unique') or f.get('required') or (t in spec and f['name'] == spec[t][1][2]): d['required'] = True
         if f['name'] in ns['OA_HELP']: d['help'] = ns['OA_HELP'][f['name']]
         fs.append('      ' + q(d))
     m = {'titleLabel': label(t, 'Title')}

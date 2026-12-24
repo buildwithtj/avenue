@@ -77,6 +77,11 @@ export function createStripeClient({ secretKey, fetch, allowLive = false, apiVer
       const { allow_promotion_codes, ...rest } = params;   // Stripe refuses discounts together with allow_promotion_codes
       return post('/checkout/sessions', await withCoupon(account, { ...rest, ...(rest.mode === 'subscription' ? { payment_method_collection: 'if_required' } : {}) }), account);   // $0 due: no card asked
     },
+    /** Closes an unpaid checkout page. -> false when it was already paid. */
+    expireCheckoutSession: async (account, id) => {
+      try { await post(`/checkout/sessions/${encodeURIComponent(id)}/expire`, {}, account); return true; }
+      catch { return (await get(`/checkout/sessions/${encodeURIComponent(id)}`, {}, account)).status !== 'complete'; }
+    },
     createPortalSession: (account, customer, returnUrl) => post('/billing_portal/sessions', { customer, return_url: returnUrl }, account),
     customersByEmail: async (account, email) => (await get('/customers', { email, limit: 10 }, account)).data || [],
     createCustomer: (account, params, key) => post('/customers', params, account, key),

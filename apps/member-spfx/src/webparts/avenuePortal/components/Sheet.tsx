@@ -12,6 +12,17 @@ const FOCUSABLE: string = 'a[href],button:not([disabled]),input:not([disabled]),
  * Drawer on desktop (right), slide-up sheet on phones, or a centred dialog. Rendered in document.body so no page transform
  * can break position:fixed. Escape and the scrim close it; focus moves in and returns to what opened it; Tab stays inside.
  */
+/** Keyboard users keep their place: when the button that had the focus is gone (sent, removed, disabled), the page heading gets it. */
+export function keepFocus(): void {
+  [0, 300, 900, 2000].forEach(ms => window.setTimeout(() => {
+    if (document.activeElement && document.activeElement !== document.body) { return; }
+    // An open sheet keeps the focus inside itself; else the page heading takes it.
+    const h: HTMLElement | undefined = Array.from(document.querySelectorAll<HTMLElement>(`.${root.avenuePortal} [role="dialog"][aria-modal="true"]`)).pop()
+      || Array.from(document.querySelectorAll<HTMLElement>(`.${root.avenuePortal} h1`)).filter(x => !x.closest('[hidden]'))[0];
+    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }, ms));
+}
+
 export function Sheet(props: { title: string; onClose: () => void; children: React.ReactNode; side?: SheetSide; footer?: React.ReactNode; motion?: 'css' | 'external'; /** Phone: a bottom sheet about 60% of the screen high, not full screen. */ peek?: boolean }): React.ReactElement {
   // 'external': the caller animates the sheet (GSAP, gsapMotion.ts), so no CSS entry/exit and closing is immediate.
   const userReduced: boolean = useReducedMotion();
@@ -52,7 +63,7 @@ export function Sheet(props: { title: string; onClose: () => void; children: Rea
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     };
     document.addEventListener('keydown', key);
-    return () => { document.removeEventListener('keydown', key); if (opener && (opener as HTMLElement).focus) { (opener as HTMLElement).focus(); } };
+    return () => { document.removeEventListener('keydown', key); if (opener && (opener as HTMLElement).focus) { (opener as HTMLElement).focus(); } keepFocus(); };
   }, [onClose]);
   const variant: string = props.side === 'center' ? s.sheetCenter : size === 'phone' ? `${s.sheetBottom} ${props.peek ? s.sheetPeek : ''}` : s.sheetRight;
   return ReactDOM.createPortal(

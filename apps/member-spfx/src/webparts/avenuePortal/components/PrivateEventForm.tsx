@@ -23,7 +23,7 @@ import { SentStack } from './Liquid';
 import { WaveLoader } from './Loaders';
 
 import { useSize } from './motion';
-import { toast, celebrate } from './feedback';
+import { buzz, celebrate, chime } from './feedback';
 import { formatDate, formatDay, formatWhen, useCalendarDay, useLoad } from './ui';
 
 export interface IPrivateEventFormProps {
@@ -65,7 +65,7 @@ export function PrivateEventForm(props: IPrivateEventFormProps): React.ReactElem
   const [pkg, setPkg] = React.useState<EventPackage | ''>('');
   const [extra, setExtra] = React.useState<number>(0);
   const [date, setDate] = React.useState<string>(props.day && props.day >= firstDay ? props.day : firstDay);
-  const [start, setStart] = React.useState<string>('');
+  const [picked, setStart] = React.useState<string>('');
   const [guests, setGuests] = React.useState<string>('');
   const [decor, setDecor] = React.useState<string>('');
   const [notes, setNotes] = React.useState<string>('');
@@ -74,7 +74,7 @@ export function PrivateEventForm(props: IPrivateEventFormProps): React.ReactElem
   const [agreeing, setAgreeing] = React.useState<boolean>(false);
   const [busy, setBusy] = React.useState<boolean>(false);
   const [error, setError] = React.useState<string | undefined>();
-  const [sent, setSent] = React.useState<{ resource: string; when: string; equipment: ISummaryRow[]; items: ISummaryRow[]; total: number } | undefined>();
+  const [sent, setSent] = React.useState<{ resource: string; when: string; equipment: ISummaryRow[]; items: ISummaryRow[]; total: number; quoted: boolean } | undefined>();
   const inFlight = React.useRef<boolean>(false);
   const mine = useLoad<IMyRequest[]>(() => (typeof source.listMyRequests === 'function' ? source.listMyRequests().catch((): IMyRequest[] => []) : Promise.resolve<IMyRequest[]>([])), [source]);
   /** The time was requested but the details were not: they are sent again as they were, never a second reservation. */
@@ -84,6 +84,9 @@ export function PrivateEventForm(props: IPrivateEventFormProps): React.ReactElem
 
   const zone: string = zoneLabel(`${date}T17:00:00Z`, timeZone);
   const clock = (hm: string): string => localTime(zonedToUtc(date, hm, timeZone), timeZone);
+  // The hour that does not exist on the spring clock change would show as a second 3:00 AM.
+  const starts: string[] = React.useMemo(() => { const at: string[] = STARTS.map(t => zonedToUtc(date, t, timeZone)); return STARTS.filter((_t, i) => at.lastIndexOf(at[i]) === i); }, [date, timeZone]);
+  const start: string = starts.indexOf(picked) >= 0 ? picked : '';   // a time the chosen day does not have is no time
   const quote = pkg && date >= firstDay ? eventQuote(pkg, date, today, Number(guests) || 0) : undefined;
   const total: number | undefined = pkg ? eventTotalCents(pkg, extra, picks, catalogue) : undefined;
   const chosen = eventPicks(picks, catalogue);
@@ -93,7 +96,7 @@ export function PrivateEventForm(props: IPrivateEventFormProps): React.ReactElem
 
   const input = (accepted: string): IEventInput => ({
     facilityId, pkg, eventDate: date, guests: Number(guests), extraHours: extra,
-    notes: pkg ? eventNotes({ pkg, extraHours: extra, start: `${clock(start)} ${zone}`, decor, picks, equipment: equipment.map(u => u.title), notes, accepted }, catalogue) : notes
+    notes: pkg ? eventNotes({ pkg, extraHours: extra, start: start ? `${clock(start)} ${zone}` : '', decor, picks, equipment: equipment.map(u => u.title), notes, accepted }, catalogue) : notes
   });
   const span = (): { startUtc: string; endUtc: string } | undefined => {
     if (!pkg || !start) { return undefined; }
@@ -114,7 +117,7 @@ export function PrivateEventForm(props: IPrivateEventFormProps): React.ReactElem
   const sendDetails = (d: NonNullable<typeof unsent>): Promise<void> => source.submitEventRequest(d.input, d.id, today).then(() => {
     setUnsent(undefined); setSent(d.done); mine.reload();
     setPkg(''); setExtra(0); setDate(firstDay); setStart(''); setGuests(''); setDecor(''); setNotes(''); setPicks([]); setUnits([]);
-    toast('Event request sent'); celebrate('Request sent');
+    buzz('success'); chime('ok'); celebrate('Request sent');
     if (props.onSent) { props.onSent(); }
   }, (err: Error) => { setUnsent(d); throw new Error(`Your time was requested, but the event details were not sent. ${err.message}`); });
   const review = (e: React.FormEvent): void => {
@@ -136,7 +139,7 @@ export function PrivateEventForm(props: IPrivateEventFormProps): React.ReactElem
     const details: NonNullable<typeof unsent> = {
       input: body, id: newSubmissionId('evt'),
       done: {
-        resource: `Private Event, ${pkg}`, when: `${formatWhen(at.startUtc, at.endUtc, timeZone)} ${zoneLabel(at.startUtc, timeZone)}`, total: eventTotalCents(pkg, extra, picks, catalogue),
+        resource: `Private Event, ${pkg}`, when: `${formatWhen(at.startUtc, at.endUtc, timeZone)} ${zoneLabel(at.startUtc, timeZone)}`, total: eventTotalCents(pkg, extra, picks, catalogue), quoted: chosen.some(x => x.item.feeCents === undefined),
         equipment: equipment.map(u => ({ id: u.resourceId, label: u.title, unit: u })),
         items: chosen.map(x => ({ id: x.item.id, label: `${x.item.title}${x.item.quantity ? ` x ${x.quantity}` : ''}`, hint: 'dining' }))
       }
@@ -169,7 +172,7 @@ export function PrivateEventForm(props: IPrivateEventFormProps): React.ReactElem
   const line = (label: string, value: string): React.ReactElement => <p className={rv.rowLine}><span>{label}</span><b>{value}</b></p>;
 
   return (
-    <form className={`${rv.step} ${rv.eventForm}`} onSubmit={review} data-testid="private-event">
+    <form className={`${rv.step} ${rv.eventForm}`} noValidate onChange={() => setError(undefined)} onSubmit={review} data-testid="private-event">
       <section className={rv.card}>
         <h2 className={rv.cat}>Private Event</h2>
         <p className={rv.lead}>Reserves the entire facility.</p>
@@ -192,7 +195,7 @@ export function PrivateEventForm(props: IPrivateEventFormProps): React.ReactElem
             <span className={s.cwHint}>{EVENT_NOTICE_TEXT}</span>
             {dayBooked > 0 && <span className={s.cwHint} role="status">{`That date already has ${dayBooked === 1 ? 'a reservation' : `${dayBooked} reservations`} in the kitchen. ${CLIENT_NAME} will confirm whether your event fits.`}</span>}
           </div>
-          <label>{`Start Time (${zone})`}<select value={start} onChange={e => setStart(e.target.value)}><option value="">Choose</option>{STARTS.map(t => <option key={t} value={t}>{clock(t)}</option>)}</select></label>
+          <label>{`Start Time (${zone})`}<select value={start} onChange={e => setStart(e.target.value)}><option value="">Choose</option>{starts.map(t => <option key={t} value={t}>{clock(t)}</option>)}</select></label>
           <label>{`Guests (up to ${MAX_GUESTS})`}<input type="number" inputMode="numeric" min={1} max={MAX_GUESTS} value={guests} onChange={e => setGuests(e.target.value)} /></label>
           <label className={s.cwWide}>Decor Request (optional)<textarea rows={2} value={decor} maxLength={500} onChange={e => setDecor(e.target.value)} /></label>
           <label className={s.cwWide}>Notes (optional)<textarea rows={2} value={notes} maxLength={500} onChange={e => setNotes(e.target.value)} /></label>
@@ -232,6 +235,7 @@ export function PrivateEventForm(props: IPrivateEventFormProps): React.ReactElem
 
       {props.blocked && <p className={rv.why} role="status">{props.blocked}</p>}
       {error && <p className={s.cwErr} role="alert">{error}</p>}
+      {unsent && !error && <p className={s.cwHint} role="status">Your time is requested. The event details are sent as you first confirmed them; write to {CLIENT_NAME} in Messages to change them.</p>}
       <div className={rv.actions}><button type="submit" className={`${s.btn} ${s.btnCitrus}`} disabled={busy || !!props.blocked}>{busy ? <><WaveLoader />Sending…</> : unsent ? 'Send Event Details Again' : 'Confirm Reservation'}</button></div>
 
       {agreeing && <GuidelinesSheet side={size === 'phone' ? 'auto' : 'center'} disabled={busy} onClose={() => setAgreeing(false)} onAgree={send} />}
@@ -246,7 +250,7 @@ export function PrivateEventForm(props: IPrivateEventFormProps): React.ReactElem
             </section>
             <SummaryRows head="Requested Equipment" rows={sent.equipment} />
             <SummaryRows head="Paid Add-Ons (Optional)" rows={sent.items} />
-            <p className={rv.total}><span>Total</span><b>{formatCents(sent.total)}</b></p>
+            <p className={rv.total}><span>{sent.quoted ? 'Total, before quoted items' : 'Total'}</span><b>{formatCents(sent.total)}</b></p>
           </div>
         </Sheet>
       )}

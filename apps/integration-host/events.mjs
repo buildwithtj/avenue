@@ -7,6 +7,7 @@ import { planById, CARD_FEE } from './plans.mjs';
 import { FACILITY, q } from './bridge.mjs';
 import { getSwitches } from './switches.mjs';
 import { resolveAccount, saveStatus } from './facility.mjs';
+import { serial } from './serial.mjs';
 
 const iso = (sec) => (sec ? new Date(sec * 1000).toISOString() : null);
 const sub = (inv) => inv.subscription || inv.parent?.subscription_details?.subscription || null;
@@ -27,13 +28,19 @@ export async function processEvent({ rawBody, headers }, deps) {
     const f = await resolveAccount(deps).catch(() => ({}));
     if (f.source !== 'store' || f.accountId !== event.account) return { status: 400, body: { error: 'rejected' } };
   }
+  const home = deps;   // the host's own view of the facility account, before this event's account is used
   deps = { ...deps, account: event.account };   // direct charges: any object this event leads to (overage item) is created on the account it came from
+  const obj = event.data?.object || {};
+  return serial(obj.customer || obj.id || event.id, () => once(event, deps, home));
+}
+
+async function once(event, deps, home) {
   const done = (r) => r && r.outcome !== 'pending';
   if (done(await deps.store.get(event.id))) return { status: 200, body: { status: 'duplicate' } };
   if (!(await deps.store.putIfAbsent({ id: event.id, type: event.type, account: event.account, outcome: 'pending' })) && done(await deps.store.get(event.id)))
     return { status: 200, body: { status: 'duplicate' } };
   try {
-    const status = await apply(event, deps);
+    const status = await apply(event, deps, home);
     await deps.store.put({ id: event.id, type: event.type, account: event.account, outcome: status });
     return { status: 200, body: { status } };
   } catch (e) {
@@ -42,10 +49,16 @@ export async function processEvent({ rawBody, headers }, deps) {
   }
 }
 
-async function apply(event, deps) {
+async function apply(event, deps, home) {
   const o = event.data?.object || {};
   const b = deps.bridge;
-  if (event.type === 'account.updated') { if (deps.state) deps.state.chargesEnabled = !!o.charges_enabled; await saveStatus(deps, { ...o, id: o.id || event.account }, event.created ?? deps.nowSec()); return 'processed'; }
+  if (event.type === 'account.updated') {   // only the facility's own account decides whether members can pay; another allowed account changes nothing
+    const id = o.id || event.account;
+    if ((await resolveAccount(home)).accountId !== id) return 'ignored';
+    if (!await saveStatus(home, { ...o, id }, event.created ?? deps.nowSec(), true) && deps.store) return 'stale';
+    if (deps.state) deps.state.chargesEnabled = !!o.charges_enabled;
+    return 'processed';
+  }
   // Staff switch StripeBillingOn: the event is verified and recorded (by the caller) but has no billing effect while OFF. An unreadable switch throws: the event stays
   // pending and Stripe retries (500), so nothing is lost and nothing is applied on a guess.
   const sw = await getSwitches(deps);
@@ -57,7 +70,10 @@ async function apply(event, deps) {
   }
   if (event.type === 'customer.subscription.updated' || event.type === 'customer.subscription.deleted') {
     const st = event.type.endsWith('deleted') ? 'Cancelled' : STATUS[o.status];
+    const key = `sub:${o.id}`, prev = o.id && await deps.store.get(key);
+    if (prev && (prev.created > event.created || (prev.ended && !event.type.endsWith('deleted')))) return 'stale';   // Stripe does not promise the order
     if (b && st) await setPaymentStatus(b, `StripeCustomerId eq ${q(o.customer)}`, st);
+    if (o.id) await deps.store.put({ id: key, created: event.created, ended: event.type.endsWith('deleted') });
     return 'processed';
   }
   if (event.type === 'invoice.upcoming') {
@@ -69,9 +85,11 @@ async function apply(event, deps) {
   // Ordering: older than the last applied event for this invoice, or anything after paid, changes nothing.
   const key = `inv:${o.id}`, prev = await deps.store.get(key);
   const status = event.type === 'invoice.paid' ? 'paid' : o.status;
-  if (prev && (prev.created > event.created || (prev.status === 'paid' && status !== 'paid'))) return 'stale';
+  if (prev && (prev.created > event.created || (prev.status === 'paid' && status !== 'paid') || (prev.created === event.created && prev.status !== 'draft' && status === 'draft'))) return 'stale';
   if (b) {
-    const email = String(o.customer_email || '').toLowerCase();
+    // The member is the one with this Stripe customer; the e-mail on the invoice can be changed in Stripe and is only the fallback.
+    const known = o.customer ? (await b.query('AvenueMembers', `StripeCustomerId eq ${q(o.customer)}`, ['MemberId'], 1))[0] : undefined;
+    const email = String(known?.MemberId || o.customer_email || '').toLowerCase();
     const lines = (o.lines?.data || []).map(l => ({ description: l.description || '', amountCents: l.amount }));
     await b.upsert('AvenueInvoices', 'InvoiceId', o.id, {
       FacilityId: FACILITY, InvoiceId: o.id, MemberId: email, Number: o.number || '', Kind: o.metadata?.kind || (sub(o) ? 'Membership' : 'Other'),
@@ -114,8 +132,8 @@ export async function billOverage(inv, deps) {
   const b = deps.bridge;
   if (!b || !inv.customer) return;
   const m = (await b.query('AvenueMembers', `StripeCustomerId eq ${q(inv.customer)}`, ['MemberId', 'PlanId', 'PayMethod'], 1))[0];
-  const plan = m && planById(m.PlanId);
-  if (!plan) return;
+  const plan = m && ((deps.plans && planById(m.PlanId, await deps.plans())) || planById(m.PlanId));   // staff edit plans in Setup; the built-in list is the fallback (a retired plan is not in the staff list)
+  if (!plan) { deps.log?.(`overage: ${m ? 'the member has no known plan' : 'no member for this customer'}, nothing billed`); return; }
   const rows = await b.query('AvenueHoursLedger', `MemberId eq ${q(m.MemberId)}`, ['EntryId', 'MemberId', 'Period', 'Hours', 'Reason'], 5000);
   const entries = rows.filter(r => r.Reason !== 'Overage' && /^\d{4}-\d{2}$/.test(r.Period || '')).map(r => ({ entryId: r.EntryId, memberId: m.MemberId, period: r.Period, hours: Number(r.Hours) || 0 }));
   const thisMonth = new Date(deps.nowSec() * 1000).toISOString().slice(0, 7);

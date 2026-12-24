@@ -31,6 +31,9 @@ export interface IReservationSummaryProps {
   dayText: string;
   timeText: string;
   hours: number;
+  /** The plan or the hours used could not be read: said so, with a retry, and no total. */
+  hoursUnknown?: boolean;
+  onRetryHours?: () => void;
   /** Absent until the membership is read. */
   allowance?: IAllowance;
   /** "this month", "in January". */
@@ -77,6 +80,7 @@ export interface IOrderSummaryProps {
   figures?: [string, number][];
   /** Add-Ons step: the card is the "Reservation Summary" with the facts above a "Charges" block that lists each add-on. */
   facts?: IFactsProps;
+  hoursUnknown?: boolean;
 }
 /** The right-hand card of the Summary step (Order Summary) and of the Add-Ons step (Reservation Summary with Charges). */
 export function OrderSummary(props: IOrderSummaryProps): React.ReactElement {
@@ -94,7 +98,9 @@ export function OrderSummary(props: IOrderSummaryProps): React.ReactElement {
           ? props.addOns.map(l => <p key={l.rate.id} className={rv.rowLine}><span>{`${l.label}, ${l.period}${l.quantity > 1 ? ` x ${l.quantity}` : ''}`}</span><b>{money(l.subtotalUsd)}</b></p>)
           : props.addOnsOffered && <p className={rv.rowLine}><span>Paid Add-Ons (Optional)</span><b>{money(addOnsUsd)}</b></p>}
       </div>
-      <p className={rv.total}><span>Total</span><b data-testid="order-total">{money(orderTotalUsd(props.kitchenUsd, props.addOns))}</b></p>
+      {props.hoursUnknown
+        ? <p className={rv.note} role="status">The total is not shown: we could not check your plan hours.</p>
+        : <p className={rv.total}><span>Total</span><b data-testid="order-total">{money(orderTotalUsd(props.kitchenUsd, props.addOns))}</b></p>}
       {(props.over || addOnsUsd > 0) && <p className={rv.note}>Charges appear on your monthly invoice.</p>}
       {props.figures && props.figures.length > 0 && (
         <div className={rv.hoursList}>
@@ -128,6 +134,7 @@ export function ReservationSummary(props: IReservationSummaryProps): React.React
         <div className={rv.mainCol}>
           <section className={rv.card} aria-label="Kitchen Reservation" data-testid="kitchen-reservation">
             <div className={rv.cardHead}><h3>Kitchen Reservation</h3><button type="button" className={s.linkBtn} onClick={props.onEditReservation}>Edit Reservation</button></div>
+            {props.hoursUnknown && <p className={rv.note} role="alert">We could not check your plan hours. {props.onRetryHours && <button type="button" className={s.linkBtn} onClick={props.onRetryHours}>Try Again</button>}</p>}
             {a && (
               <div className={rv.allow} data-testid="allowance">
                 <h4>Member Hours Allowance</h4>
@@ -164,7 +171,7 @@ export function ReservationSummary(props: IReservationSummaryProps): React.React
           {props.children}
         </div>
 
-        <OrderSummary kitchenUsd={kitchenUsd} over={over} addOns={props.addOns} addOnsOffered={props.addOnsOffered} />
+        <OrderSummary hoursUnknown={props.hoursUnknown} kitchenUsd={kitchenUsd} over={over} addOns={props.addOns} addOnsOffered={props.addOnsOffered} />
       </div>
       <div className={rv.stickyBar} data-testid="step-bar">
         {props.foot && <p className={rv.foot}>{props.foot}</p>}

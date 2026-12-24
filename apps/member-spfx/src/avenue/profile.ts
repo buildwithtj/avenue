@@ -38,6 +38,8 @@ export interface IProfileInput {
   replyWaiting?: boolean;
   /** AvenuePlans rows (listPlans), so Next payment is the same estimate as Billing. */
   plans?: IPlan[];
+  /** Reads that failed ('membership', 'requests', 'documents'): said so, never shown as empty. */
+  failed?: string[];
   /** Facility switch DiscountCouponOn (100% coupon: estimate $0, as on Billing). */
   discountOn?: boolean;
 }
@@ -52,7 +54,8 @@ function nextBookingText(requests: IMyRequest[], now: Date, timeZone: string): s
 }
 
 export function profileModel(i: IProfileInput): IProfileModel {
-  const attention: IProfileRow[] = actionItems(i.documents, i.requests, i.todayYmd, i.flags, requiredTypesFor(i.required, i.membership))
+  const lost = (...what: string[]): boolean => what.some(w => (i.failed || []).indexOf(w) >= 0);
+  const attention: IProfileRow[] = lost('membership', 'requests', 'documents') ? [] : actionItems(i.documents, i.requests, i.todayYmd, i.flags, requiredTypesFor(i.required, i.membership))
     .filter(a => a.target === 'documents' ? i.on('documents') : i.on('bookings'))
     .sort((a, b) => rank(a.kind) - rank(b.kind))
     .slice(0, MAX_ATTENTION)
@@ -67,7 +70,9 @@ export function profileModel(i: IProfileInput): IProfileModel {
   const used: number = hoursUsed(i.requests, i.timeZone, i.now, m && m.hoursByPeriod);
   const h = hoursSummary(used, m && m.monthlyHours);
   if (i.on('bookings') || i.on('billing')) {
-    glance.push(h.allowance === undefined
+    glance.push(lost('membership', 'requests')
+      ? { key: 'hours', label: 'Hours This Month', value: 'Not available', note: 'Your hours could not be loaded', tone: 'muted' }
+      : h.allowance === undefined
       ? { key: 'hours', label: 'Hours This Month', value: `${h.used} h`, note: 'Membership hours not set yet' }
       : { key: 'hours', label: h.over > 0 ? 'Hours This Month' : 'Remaining Hours', value: h.over > 0 ? `${h.over} h over` : `${h.left} h`, note: `${h.used} of ${h.allowance} h used`, tone: h.over > 0 ? 'bad' : 'ok' });
   }
@@ -78,7 +83,9 @@ export function profileModel(i: IProfileInput): IProfileModel {
     const d = m && m.collectionDay !== undefined ? dueInfo(m.collectionDay, i.todayYmd) : undefined;
     // Payment day always comes from the membership record (CollectionDay), with or without a known price.
     const dueText: string | undefined = d ? `Due ${new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(`${d.dueYmd}T12:00:00Z`))}` : undefined;
-    glance.push(c
+    glance.push(lost('membership', 'requests')
+      ? { key: 'payment', label: 'Next Payment', value: 'Not available', note: 'Your plan could not be loaded', tone: 'muted' }
+      : c
       ? { key: 'payment', label: 'Next Payment', value: formatCents(c.totalCents), note: dueText || 'Due date not set yet' }
       : { key: 'payment', label: 'Next Payment', value: dueText || 'Not set yet', note: dueText ? 'Amount shown once Flavors Culinary Hub | Hyattsville confirms your plan' : 'Due date not set yet', tone: 'muted' });
     glance.push(i.balance === 'not-connected'
@@ -95,8 +102,8 @@ export function profileModel(i: IProfileInput): IProfileModel {
   const account: IProfileRow[] = [];
   const add = (tab: TabKey, row: Omit<IProfileRow, 'target'>): void => { if (i.on(tab)) { account.push({ ...row, target: tab }); } };
   add('membership', { key: 'membership', label: 'Membership', detail: m && m.planName ? `${m.planName}${m.collectionDay !== undefined ? `, monthly payment due on the ${ord(m.collectionDay)}` : ''}` : undefined });
-  add('documents', { key: 'documents', label: 'Documents', detail: `${reqN.current} of ${reqRows.length} current`, tone: docsNeed ? 'warn' : undefined });
-  add('billing', { key: 'billing', label: 'Billing', detail: m && m.collectionDay !== undefined ? `Monthly payment due on the ${ord(m.collectionDay)}` : 'Due date not set yet' });
+  add('documents', { key: 'documents', label: 'Documents', detail: lost('documents', 'membership') ? 'Could not be loaded' : `${reqN.current} of ${reqRows.length} current`, tone: docsNeed && !lost('documents', 'membership') ? 'warn' : undefined });
+  add('billing', { key: 'billing', label: 'Billing', detail: m && m.collectionDay !== undefined ? `Monthly payment due on the ${ord(m.collectionDay)}` : lost('membership') ? 'Could not be loaded' : 'Due date not set yet' });
   add('bookings', { key: 'bookings', label: 'My Reservations', detail: next ? `Next: ${next}` : undefined });
   add('checkin', { key: 'checkin', label: 'Check-In/Check-Out' });
   add('events', { key: 'events', label: 'Events', detail: 'Reserve the entire facility for a private event' });

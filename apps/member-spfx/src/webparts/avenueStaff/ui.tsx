@@ -80,11 +80,11 @@ export function useForm<T extends object>(init: T): [T, <K extends keyof T>(k: K
 
 // ---- layout ----
 export interface ITab { id: string; label: string; n?: number }
-interface IPage { title: string; sub?: string; actions?: React.ReactNode; tabs?: ITab[]; tab?: string; base?: string; children: React.ReactNode; flow?: boolean }
+interface IPage { title: string; sub?: string; actions?: React.ReactNode; tabs?: ITab[]; tab?: string; base?: string; children: React.ReactNode; flow?: boolean; /** How many route parts are still this page's own list: more than that is an open record, which on a phone has no page header. */ deep?: number }
 /** `flow` pages scroll as one; the others fill the window and each panel scrolls on its own. */
-export function Page({ title, sub, actions, tabs, tab, base, children, flow }: IPage): JSX.Element {
+export function Page({ title, sub, actions, tabs, tab, base, children, flow, deep }: IPage): JSX.Element {
   const { phone } = useStaff(); const route: string[] = useRoute();
-  const inside: boolean = phone && route.length > (tabs ? 2 : 1);
+  const inside: boolean = phone && route.length > (deep || (tabs ? 2 : 1));
   const bar: React.MutableRefObject<HTMLElement | null> = React.useRef<HTMLElement | null>(null);
   React.useEffect(() => { const on: Element | null | undefined = bar.current?.querySelector('[aria-current]'); if (on && bar.current) { bar.current.scrollLeft = (on as HTMLElement).offsetLeft - 60; } }, [tab, inside]);
   return (
@@ -121,24 +121,26 @@ export function Split<T>({ state, rows, id, base, open, row, detail, empty, find
   const { phone } = useStaff();
   const step: number = phone ? 15 : 40;
   const [q, setQ] = React.useState<string>(''); const [n, setN] = React.useState<number>(step);
-  const last: React.MutableRefObject<number> = React.useRef<number>(0);
+  const last: React.MutableRefObject<number> = React.useRef<number>(0); const held: React.MutableRefObject<string> = React.useRef<string>('');
   const shown: T[] = q.trim() && find ? rows.filter(r => find(r).toLowerCase().indexOf(q.trim().toLowerCase()) >= 0) : rows;
-  const at: number = open ? shown.map(id).indexOf(open) : -1;
+  const states: IState[] = Array.isArray(state) ? state : [state]; const order: string[] = shown.map(id);
+  // Nothing chosen yet: the record on screen stays the same one when a new row arrives above it.
+  const at: number = open ? order.indexOf(open) : phone ? -1 : order.indexOf(held.current);
   if (at >= 0) { last.current = at; }
-  const busy: boolean = (Array.isArray(state) ? state : [state]).some(s => s.loading || !!s.error);
+  const busy: boolean = states.some(s => s.loading || !!s.error);
   const linked: T | undefined = at < 0 && open ? (all || rows).filter(r => id(r) === open)[0] : undefined;
   const adding: boolean = open === 'new' && !!create;
   // The open record left this list (decided, archived): a phone goes back to the list, a desktop opens the next one.
   const gone: boolean = !!open && !adding && at < 0 && !linked && !busy;
   React.useEffect(() => { if (gone && phone) { go(...base); } }, [gone, phone]);
   const cur: T | undefined = adding ? undefined : at >= 0 ? shown[at] : linked || (phone ? undefined : shown[Math.min(last.current, shown.length - 1)]);
-  const curId: string = cur ? id(cur) : '';
+  const curId: string = cur ? id(cur) : ''; held.current = curId;
   const list: JSX.Element = (
     <section className={cx(styles.pn, styles.list)} aria-label="List">
-      {(find || tools) && <div className={styles.tools}>
+      <div className={styles.tools}>
         {find && <label className={styles.find}><Icon n="find" /><input type="search" aria-label={findLabel || 'Search'} placeholder={findLabel || 'Search'} value={q} onChange={e => { setQ(e.target.value); setN(step); }} /></label>}
-        {tools}
-      </div>}
+        {tools}<IconBtn n="again" label="Refresh" onClick={() => { states.forEach(s => { s.refresh().catch(() => undefined); }); }} />
+      </div>
       <div className={styles.scroll}><Ready of={state}>{() => (shown.length ? <ul>{shown.slice(0, n).map(r => {
         const v: IRowView = row(r); const k: string = id(r);
         return <li key={k}><Go to={[...base, k]} className={cx(styles.row, k === curId && styles.on)} aria-current={k === curId ? 'true' : undefined}>

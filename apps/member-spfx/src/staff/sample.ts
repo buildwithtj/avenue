@@ -19,7 +19,9 @@ export function sampleSite(seed: { [K in ListName]?: Partial<ILists[K]>[] }): IS
       if (rest.indexOf('/AttachmentFiles') === 0) { return { value: [] }; }
       const f: string = decodeURIComponent((/\$filter=([^&]*)/.exec(rest) || ['', ''])[1]);
       const cuts: RegExpMatchArray | [] = f.match(/(\w+) (ge|lt|gt|le) datetime'[^']+'/g) || [];
-      return { value: rows.filter(r => (cuts as string[]).every(c => { const [col, op, at] = c.split(' '); const a: number = Date.parse(String(r[col])); const b: number = Date.parse(at.slice(9, -1)); return op === 'ge' ? a >= b : op === 'gt' ? a > b : op === 'lt' ? a < b : a <= b; })).sort((a, b) => Number(b.Id) - Number(a.Id)).map(r => ({ ...r })) };
+      // Text filters are obeyed only on the narrow reads (a run's answers); FacilityId is on every row.
+      const eq: [string, string][] = []; f.replace(/(\w+) eq '((?:[^']|'')*)'/g, (all: string, c: string, v: string) => { if (c !== 'FacilityId') { eq.push([c, v.replace(/''/g, "'")]); } return all; });
+      return { value: rows.filter(r => eq.every(([c, v]) => String(r[c]) === v) && (cuts as string[]).every(c => { const [col, op, at] = c.split(' '); const a: number = Date.parse(String(r[col])); const b: number = Date.parse(at.slice(9, -1)); return op === 'ge' ? a >= b : op === 'gt' ? a > b : op === 'lt' ? a < b : a <= b; })).sort((a, b) => Number(b.Id) - Number(a.Id)).map(r => ({ ...r })) };
     },
     post: async (path, body, headers) => {
       const { list, id, rest } = parse(path); const method: string = rest.indexOf('/recycle') === 0 ? 'recycle' : rest.indexOf('/AttachmentFiles') === 0 ? 'attach' : id ? 'update' : 'add';

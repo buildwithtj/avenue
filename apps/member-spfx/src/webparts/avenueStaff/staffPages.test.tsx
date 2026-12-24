@@ -68,3 +68,46 @@ describe('decisions', () => {
   it('adds a notice that hides after its hours', async () => { await open('notices/published/new'); await type(field('Heading'), 'Closed'); await type(field('Text'), 'We are closed.'); await press('Publish'); await press('Publish', true); const n = site.data.AvenueNotices[1]; expect(n).toMatchObject({ Title: 'Closed', Active: true }); expect(Math.round((Date.parse(n.ExpiresAt as string) - Date.now()) / 3600000)).toBe(24); });
   it('asks before an e-mail goes out', async () => { await open('notices/emails/new'); await type(field('Heading'), 'Hi'); await type(field('Message'), 'Text'); await press('Send'); expect(site.log).toHaveLength(0); expect(document.querySelector('[role=dialog]')!.textContent).toContain('Send to 5 members?'); });
 });
+
+describe('what people see while they work', () => {
+  const H: number = 3600000;
+  it('a failed background read keeps the page and says it may be old', async () => {
+    jest.useFakeTimers(); try {
+      await open('members/1'); await type(field('Business name'), 'Half typed'); site.fail = 'AvenueMembers';
+      await act(async () => { jest.advanceTimersByTime(61000); }); await wait(); await act(async () => { jest.advanceTimersByTime(61000); }); await wait();
+      expect((field('Business name') as HTMLInputElement).value).toBe('Half typed'); expect(text()).toContain('It may be out of date.'); site.fail = undefined; await press('Try Again'); await act(async () => { jest.advanceTimersByTime(16000); }); expect(text()).not.toContain('It may be out of date.');
+    } finally { jest.useRealTimers(); }
+  });
+  it('never shows a failed list as zero on the Dashboard', async () => { await open('', false, OWNER, s => { s.fail = 'AvenueInvoices'; }); expect(box.querySelector('[role=tab] [aria-label="Not available"]')).toBeTruthy(); });
+  it('the open record stays when a new request arrives above it', async () => {
+    await open('checkins/sessions'); const was: string = box.querySelector('[aria-label=Details] h2')!.textContent!; site.data.AvenueCheckIns.push({ Id: 77, FacilityId: SAMPLE_FACILITY, BookingId: 'b7', MemberId: 'tierra@example.com', Kind: 'Entry', Answers: '[]', AllPassed: true, SubmittedAt: new Date().toISOString() });
+    await press('Refresh'); expect(box.querySelectorAll('[aria-label=List] li')).toHaveLength(3); expect(box.querySelector('[aria-label=Details] h2')!.textContent).toBe(was);
+  });
+  it('reserves for a member: clears the form, waits for the answer, shows it', async () => {
+    const d: string = new Date(Date.now() + 72 * H).toISOString().slice(0, 10); await open(`reservations/reserve/${d}`); await type(field('Member'), 'tierra@example.com'); await type(field('Start'), '03:00'); await type(field('End'), '05:15'); await act(async () => { (field('Gas Stove #1') as HTMLInputElement).click(); });
+    await press('Reserve'); expect(site.data.AvenueBookingRequests).toHaveLength(1); expect((field('Member') as HTMLSelectElement).value).toBe(''); expect(text()).toContain('Checking. This takes up to a minute.'); expect(button('Reserve').title).toContain('Wait for the answer');
+    site.data.AvenueBookingRequests[0].Outcome = 'Approved'; await act(async () => { await new Promise(resolve => setTimeout(resolve, 5100)); }); await wait(); expect(text()).toContain('Approved'); expect(button('Reserve').title).toBe('Choose a member.');
+  }, 15000);
+  it('offers only active members a reservation', async () => { await open('reservations/reserve'); const o = Array.prototype.slice.call((field('Member') as HTMLSelectElement).options).map((x: HTMLOptionElement) => x.value); expect(o).toContain('bright@example.com'); expect(o).not.toContain('sunday@example.com'); });
+  it('keeps the calendar header on a phone after a day is tapped', async () => { await open('calendar/month/2026-12-24', true); expect(box.querySelector('h1')!.textContent).toBe('Calendar'); expect(button('Month')).toBeTruthy(); });
+  it('the entire facility fills every equipment lane', async () => { await open(''); const b = site.data.AvenueBookings.filter(x => x.BookingId === 'b5')[0]; await act(async () => { root.unmount(); }); box.remove(); await open(`calendar/equipment/${new Date(Date.parse(String(b.StartUtc)) - 5 * H).toISOString().slice(0, 10)}`, false, OWNER, s => { s.data.AvenueBookings = s.data.AvenueBookings.filter(x => x.BookingId === 'b5'); }); expect(box.querySelectorAll('[aria-label^="Noor Foods"]')).toHaveLength(7); });
+  it('a deactivated member shows what the server answers about the subscription', async () => {
+    await open('members/1', false, OWNER, s => { s.data.AvenueMembers[0].SubscriptionId = 'sub_9'; }); await press('Deactivate'); await type(document.querySelector('[role=dialog] textarea'), 'Moved away'); await press('Deactivate', true); await wait(); expect(site.data.AvenueMembers[0].Status).toBe('Inactive'); expect(text()).toContain('Subscription: Waiting for the server.');
+  });
+  it('payments show the totals of the month', async () => { await open('payments/invoices'); ['Paid This Month', 'Open This Month', 'Overdue Invoices'].forEach(t => expect(text()).toContain(t)); await act(async () => { window.location.hash = '#/payments/expected'; window.dispatchEvent(new HashChangeEvent('hashchange')); }); await wait(); ['Expected Monthly', 'Additional Hours So Far', 'Without a Known Price', 'Active Members'].forEach(t => expect(text()).toContain(t)); });
+  it('a withdrawn notice can be published again but not deleted', async () => { await open('notices/drafts/2'); expect(button('Publish Again')).toBeTruthy(); expect(() => button('Delete')).toThrow(); });
+  it('a draft is read-only without the right to post', async () => { await open('notices/drafts/1', false, { name: 'Helper', email: 'helper@example.com' }, s => { s.data.AvenueStaffCapabilities[0].PostNotices = false; }); expect(text()).toContain('We close at noon.'); expect(() => button('Publish')).toThrow(); });
+  it('a new plan is open to new members unless switched off', async () => { await open('setup/plans/new'); expect((field('Open to new members') as HTMLInputElement).checked).toBe(true); expect((field('Group') as HTMLSelectElement).value).toBe('Emerging'); });
+  it('only the owner can choose the payment override in the records', async () => { await open('setup/records/AvenueMembers/1'); expect(Array.prototype.slice.call((field('Payment Status') as HTMLSelectElement).options).map((o: HTMLOptionElement) => o.value)).toContain('OwnerOverride'); await act(async () => { root.unmount(); }); box.remove(); await open('setup/records/AvenueMembers/1', false, { name: 'Helper', email: 'helper@example.com' }, s => { s.data.AvenueStaffCapabilities[0].ManageMembers = true; }); expect(Array.prototype.slice.call((field('Payment Status') as HTMLSelectElement).options).map((o: HTMLOptionElement) => o.value)).not.toContain('OwnerOverride'); });
+  it('hides every button until the switches are read, and when they cannot be read', async () => { await open('members/1', false, { name: 'Helper', email: 'helper@example.com' }, s => { s.fail = 'AvenueStaffCapabilities'; }); expect(() => button('Deactivate')).toThrow(); expect(() => button('Save')).toThrow(); });
+});
+
+it('the Dashboard shows one list at a time beside the work, on both sizes', async () => {
+  for (const phone of [false, true]) {
+    await open('', phone); expect(text()).toContain('Reservations for the Day'); expect(text()).not.toContain('Recent Requests');
+    await press('Recent'); expect(text()).toContain('Recent Requests'); expect(text()).not.toContain('Reservations for the Day'); await press('Hours'); expect(text()).toMatch(/Hours in [A-Z]/);
+    if (phone) { await press('To Do'); expect(text()).toContain('Also Needs Attention'); await act(async () => { root.unmount(); }); box.remove(); }
+    else { expect(text()).toContain('Also Needs Attention'); await act(async () => { root.unmount(); }); box.remove(); }
+  }
+  await open('');
+});

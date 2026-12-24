@@ -59,11 +59,12 @@ export function statusNote(requirements = [], disabledReason) {
 }
 
 /** Stores the status of a Stripe account object (from GET /accounts/{id} or account.updated) if it is the facility's account. Returns the new record or undefined. */
-export async function saveStatus(deps, acct, nowSec = deps.nowSec()) {
+export async function saveStatus(deps, acct, nowSec = deps.nowSec(), ordered = false) {
   if (!deps.store || !acct?.id) return;
   const f = await resolveAccount(deps);
   if (acct.id !== f.accountId) return;
   const prev = await record(deps);
+  if (ordered && prev?.accountId === acct.id && Date.parse(prev.updatedAt) > nowSec * 1000) return;   // a late webhook never overwrites a newer status
   const rec = { ...(prev?.accountId === acct.id ? prev : {}), id: FACILITY_KEY, accountId: acct.id, origin: f.source === 'store' ? 'host' : 'env', live: !!deps.live,
     detailsSubmitted: !!acct.details_submitted, chargesEnabled: !!acct.charges_enabled, payoutsEnabled: !!acct.payouts_enabled,
     requirements: acct.requirements?.currently_due || [], disabledReason: acct.requirements?.disabled_reason || null, updatedAt: new Date(nowSec * 1000).toISOString() };
@@ -109,7 +110,7 @@ export async function accountLink(r, deps) {
     deps.log?.('connect: created the facility Stripe account');
   }
   const link = await deps.stripe.createAccountLink(accountId, deps.portalUrl, deps.portalUrl);
-  return { outcome: 'Stripe setup link ready', link: link.url, fields: fields(rec, accountId) };
+  return { outcome: 'Stripe setup link ready', link: link.url, fields: rec ? fields(rec, accountId) : { StripeAccountId: accountId } };   // no status read yet: say nothing about it, never "not ready"
 }
 
 /** Bridge kind ConnectStatus (staff only, read only): retrieves the account, stores the status, answers in words plus the row fields. */

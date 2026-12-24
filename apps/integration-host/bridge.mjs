@@ -5,6 +5,7 @@ import { randomUUID, timingSafeEqual, createHash } from 'node:crypto';
 import { PLANS, planById, lookupKey, EVENT_PACKAGES, DEPOSIT_CENTS, EVENT_CLEANING_CENTS } from './plans.mjs';
 import { getSwitches, createSwitchSource, requireBillingOn, RETRY, BILLING_OFF, couponRefusal, invoiceEmailsOk } from './switches.mjs';
 import { withFacilityAccount, chargeRefusal, accountLink, connectStatus } from './facility.mjs';
+import { serial } from './serial.mjs';
 
 export const FACILITY = 'flavors-hyattsville';
 const DAY = 86400;
@@ -111,7 +112,8 @@ export function validateJoin(p, plans = PLANS, payment = true) {
 export function nextAnchor(day, nowSec) {
   const d = new Date(nowSec * 1000);
   let t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), day, 12) / 1000;
-  if (t <= nowSec + 3600) t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, day, 12) / 1000;
+  if (t > nowSec && t <= nowSec + 3600) return nowSec + 3600;   // next month's noon would be more than one month away, which Stripe refuses
+  if (t <= nowSec) t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, day, 12) / 1000;
   return t;
 }
 
@@ -126,13 +128,18 @@ export async function startJoin({ email, input, source }, deps) {
   const v = validateJoin(input, plans, sw.paymentsRequired);
   if (v.errors) return { outcome: `Refused: ${v.errors.join(' ')}`, errors: v.errors };
   const j = v.value;
-  if ((await deps.bridge.query('AvenueMembers', `MemberId eq ${q(email)} and Status eq 'Active'`, ['MemberId'], 1)).length)
-    return { outcome: 'Refused: this e-mail already has an active membership.' };
+  const member = (await deps.bridge.query('AvenueMembers', `MemberId eq ${q(email)}`, ['MemberId', 'Status', 'PaymentStatus'], 1))[0];
+  if (member?.Status === 'Active') return { outcome: 'Refused: this e-mail already has an active membership.' };
+  // Fail closed (Q-R4 is open): joining again never undoes a deactivation, and the public page, where nobody signs in, never changes a member who exists.
+  if (member?.Status === 'Inactive' || (member && source !== 'Portal' && !sw.paymentsRequired)) return { outcome: 'Refused: this e-mail already has a member record. Please contact Flavors.' };
   const open = await deps.bridge.query('AvenueApplicants', `Email eq ${q(email)} and (${OPEN_STAGES.map(s => `Stage eq '${s}'`).join(' or ')})`, ['ApplicantId', 'Stage'], 5);
   const pending = open.find(a => a.Stage === 'PaymentPending');
   if (open.length && !pending) return { outcome: 'Refused: an application for this e-mail is already being processed.' };
   const applicantId = pending?.ApplicantId || `app-${randomUUID()}`;
   const now = deps.nowSec();
+  // One payable page per application: the earlier one is closed first, so nobody can pay twice.
+  const sessKey = `joinsession:${applicantId}`, old = pending && await deps.store?.get(sessKey);
+  if (old?.sessionId && deps.stripe?.expireCheckoutSession && !await deps.stripe.expireCheckoutSession(old.account, old.sessionId)) return { outcome: 'Refused: an application for this e-mail is already being processed.' };
   if (!sw.paymentsRequired) {   // PaymentsRequired OFF (staff switch; test AND live; env PAYMENTS_REQUIRED=0 only as a test-key fallback): nothing is created in Stripe, applicant goes straight to Onboarding.
     const portal = source === 'Portal';
     await deps.bridge.upsert('AvenueApplicants', 'ApplicantId', applicantId, {
@@ -141,7 +148,7 @@ export async function startJoin({ email, input, source }, deps) {
       Note: 'Payment not required'
     });
     await deps.bridge.upsert('AvenueMembers', 'MemberId', email, {
-      FacilityId: FACILITY, MemberId: email, BusinessName: j.businessName, PlanId: j.planId, CollectionDay: j.collectionDay, Status: 'Onboarding', PayMethod: j.payMethod, PaymentStatus: 'Current'
+      FacilityId: FACILITY, MemberId: email, BusinessName: j.businessName, PlanId: j.planId, CollectionDay: j.collectionDay, Status: 'Onboarding', PayMethod: j.payMethod, PaymentStatus: member?.PaymentStatus || 'Current'
     });
     return { outcome: 'Payment not required: nothing was charged. Refresh this page to open your account.', ...(portal ? {} : { link: `${deps.publicBaseUrl}/join/done` }) };
   }
@@ -167,6 +174,7 @@ export async function startJoin({ email, input, source }, deps) {
     cancel_url: portal ? `${deps.portalUrl}#join` : `${deps.publicBaseUrl}/join`,
     ...(j.payMethod === 'Card' ? { custom_text: { submit: { message: 'Card payments include a 3% card processing fee. Choose bank account (ACH) on the previous page to avoid it.' } } } : {})
   });
+  await deps.store?.put({ id: sessKey, sessionId: session.id, account: deps.account });
   return { outcome: 'Payment link ready', link: session.url };
 }
 
@@ -204,21 +212,35 @@ const KINDS = {
     const p = parse(r.payload);
     const email = String(p.memberEmail || '').trim().toLowerCase();
     const pkg = EVENT_PACKAGES.find(x => x.name === p.packageName);
-    const eventSec = /^\d{4}-\d{2}-\d{2}$/.test(p.eventDate || '') ? Date.parse(`${p.eventDate}T12:00:00Z`) / 1000 : NaN;
+    const eventMs = /^\d{4}-\d{2}-\d{2}$/.test(p.eventDate || '') ? Date.parse(`${p.eventDate}T12:00:00Z`) : NaN;
+    const eventSec = eventMs && new Date(eventMs).toISOString().slice(0, 10) === p.eventDate ? eventMs / 1000 : NaN;   // 31 February is not a date
     const now = deps.nowSec();
     if (!EMAIL.test(email) || !pkg || !(eventSec > now)) return { outcome: 'Refused: need a valid e-mail, package (Simplicity, Opulence, Elevation, Platinum) and a future event date.' };
-    const customer = (await deps.stripe.customersByEmail(deps.account, email))[0]?.id
-      || (await deps.stripe.createCustomer(deps.account, { email }, `event-${r.requestId}-customer`)).id;
+    // What was already made is remembered, by the event when staff send its case id, else by the request: a second try goes on from there and never makes a second deposit.
+    const key = `eventinvoice:${p.caseId ? `${String(p.caseId).slice(0, 80)}|${pkg.name}|${p.eventDate}` : r.requestId}`;
+    return serial(key, async () => {
+    let rec = await deps.store?.get(key) || { id: key, start: now, request: r.requestId };
+    if (rec.outcome) return { outcome: `Already done. ${rec.outcome}`, link: rec.link };
+    if (!rec.deposit && !rec.balance && now - rec.start > DAY / 2) rec = { ...rec, start: now, request: r.requestId };   // nothing exists yet and the old due date is near: start again
+    const step = async (name, work) => { if (!rec[name]) { rec = { ...rec, [name]: await work() }; delete rec.version; await deps.store?.put(rec); } return rec[name]; };
+    await step('started', () => true);
+    const customer = await step('customer', async () => (await deps.stripe.customersByEmail(deps.account, email))[0]?.id
+      || (await deps.stripe.createCustomer(deps.account, { email }, `event-${rec.request}-customer`)).id);
     const amount = (p.member === false ? pkg.guestCents : pkg.memberCents) + EVENT_CLEANING_CENTS;
     const make = async (part, cents, dueSec, description) => {
-      const inv = await deps.stripe.createInvoice(deps.account, { customer, collection_method: 'send_invoice', due_date: dueSec, pending_invoice_items_behavior: 'exclude', metadata: { kind: 'Event', requestId: r.requestId, part } }, `event-${r.requestId}-${part}`);
-      await deps.stripe.createInvoiceItem(deps.account, { customer, amountCents: cents, description, invoice: inv.id }, `event-${r.requestId}-${part}-item`);
-      return deps.stripe.finalizeInvoice(deps.account, inv.id);
+      const id = await step(part, async () => (await deps.stripe.createInvoice(deps.account, { customer, collection_method: 'send_invoice', due_date: dueSec, pending_invoice_items_behavior: 'exclude', metadata: { kind: 'Event', requestId: rec.request, part } }, `event-${rec.request}-${part}`)).id);
+      await step(`${part}Item`, async () => { await deps.stripe.createInvoiceItem(deps.account, { customer, amountCents: cents, description, invoice: id }, `event-${rec.request}-${part}-item`); return true; });
+      return id;
     };
-    const depositDue = now + DAY, balanceDue = Math.max(eventSec - 30 * DAY, now + DAY);
-    const dep = await make('deposit', DEPOSIT_CENTS, depositDue, `Refundable security deposit, ${pkg.name} event on ${p.eventDate}`);
-    await make('balance', amount, balanceDue, `${pkg.name} private event (${pkg.hours} h) with event cleaning (${usd(EVENT_CLEANING_CENTS)}) on ${p.eventDate}`);
-    return { outcome: `Event invoices created: deposit ${usd(DEPOSIT_CENTS)} due ${iso(depositDue).slice(0, 10)}, balance ${usd(amount)} due ${iso(balanceDue).slice(0, 10)}`, link: dep.hosted_invoice_url };
+    const depositDue = rec.start + DAY, balanceDue = Math.max(eventSec - 30 * DAY, rec.start + DAY);
+    // Both drafts first, then both are opened: a failure half way leaves drafts nobody can pay, not a lone deposit.
+    const depId = await make('deposit', DEPOSIT_CENTS, depositDue, `Refundable security deposit, ${pkg.name} event on ${p.eventDate}`);
+    const balId = await make('balance', amount, balanceDue, `${pkg.name} private event (${pkg.hours} h) with event cleaning (${usd(EVENT_CLEANING_CENTS)}) on ${p.eventDate}`);
+    const link = await step('link', async () => (await deps.stripe.finalizeInvoice(deps.account, depId)).hosted_invoice_url || ' ');
+    await step('opened', async () => { await deps.stripe.finalizeInvoice(deps.account, balId); return true; });
+    const outcome = await step('outcome', () => `Event invoices created: deposit ${usd(DEPOSIT_CENTS)} due ${iso(depositDue).slice(0, 10)}, balance ${usd(amount)} due ${iso(balanceDue).slice(0, 10)}`);
+    return { outcome, link: link.trim() || undefined };
+    });
   },
 
   async CancelSubscription(r, deps) {
@@ -254,13 +276,17 @@ KINDS.ResetMemberStripe = resetMemberStripe;
 const STAFF_ONLY = new Set(['AccountLink', 'ConnectStatus', 'EventInvoice', 'CancelSubscription', 'ResetMemberStripe']);
 const STRIPE_KINDS = new Set(['PaymentPortal', 'AccountLink', 'EventInvoice', 'CancelSubscription']);   // StripeBillingOn gates these (Join gates itself; the reset only deletes test data; ConnectStatus only reads)
 
+const FIELDS = new Set(['requestId', 'kind', 'author', 'isStaff', 'payload']);
+const isObject = (p) => { if (p === undefined || p === null || p === '') return true; try { const o = typeof p === 'string' ? JSON.parse(p) : p; return !!o && typeof o === 'object' && !Array.isArray(o); } catch { return false; } };
 const sameKey = (a, b) => { const h = s => createHash('sha256').update(String(s ?? '')).digest(); return !!b && timingSafeEqual(h(a), h(b)); };
 
 /** POST /api/bridge/request. {status, body}. Refusals are 200 so the flow echoes them to the member. */
 export async function bridgeRequest({ headers, rawBody }, deps) {
   if (!deps.bridgeKey || !sameKey(headers?.['x-avenue-bridge-key'], deps.bridgeKey)) return { status: 401, body: { error: 'unauthorised' } };
   let r; try { r = JSON.parse(rawBody); } catch { return { status: 400, body: { error: 'bad json' } }; }
-  const fn = KINDS[r?.kind];
+  const fn = r && typeof r === 'object' && Object.hasOwn(KINDS, r.kind) ? KINDS[r.kind] : undefined;
+  // The flow builds this request as text from what a member typed. Anything but the five plain fields, a plain id and a JSON object payload was not made by the portal.
+  if (fn && (!/^[\w.:-]{1,120}$/.test(String(r.requestId || '')) || Object.keys(r).some(k => !FIELDS.has(k)) || !isObject(r.payload))) return { status: 200, body: { outcome: 'Refused: this request is not valid.' } };
   if (!fn || !r.requestId) return { status: 200, body: { outcome: 'Refused: unknown request.' } };
   if (!EMAIL.test(String(r.author || ''))) return { status: 200, body: { outcome: 'Refused: unknown requester.' } };
   r.author = String(r.author).trim().toLowerCase();

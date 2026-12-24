@@ -58,6 +58,9 @@ export function eventNotes(d: IEventDetails, catalogue: IEventAddOn[] = EVENT_AD
   const items = (g: EventAddOnGroup): string => eventPicks(d.picks, catalogue).filter(x => x.item.group === g)
     .map(x => `${x.item.title}${x.item.quantity ? ` x ${x.quantity}` : ''}${x.item.feeCents === undefined ? '' : ` (${formatCents(x.item.feeCents * x.quantity)})`}`).join(', ');
   const extra: string = d.extraHours > 0 ? ` + Additional Hours ${d.extraHours} x ${formatCents(EXTRA_HOUR_CENTS)}` : '';
+  // The paid items are in the sum, so the line adds up; a quoted item is named as left out.
+  const paid: number = eventPicks(d.picks, catalogue).reduce((a, x) => a + (x.item.feeCents || 0) * x.quantity, 0);
+  const quoted: boolean = eventPicks(d.picks, catalogue).some(x => x.item.feeCents === undefined);
   return [
     'Reserves the entire facility.',
     `Start: ${d.start}`,
@@ -67,7 +70,7 @@ export function eventNotes(d: IEventDetails, catalogue: IEventAddOn[] = EVENT_AD
     items('Services') ? `Paid services: ${items('Services')}` : '',
     d.equipment.length > 0 ? `Kitchen equipment: ${d.equipment.join(', ')}` : '',
     d.notes.trim() ? `Member notes: ${d.notes.trim()}` : '',
-    `Total: ${d.pkg} ${formatCents(p.priceCents)}${extra} + Event Cleaning ${formatCents(EVENT_CLEANING_CENTS)} = ${formatCents(eventTotalCents(d.pkg, d.extraHours, d.picks, catalogue))}. Refundable deposit ${formatCents(DEPOSIT_CENTS)} (separate).`,
+    `Total: ${d.pkg} ${formatCents(p.priceCents)}${extra} + Event Cleaning ${formatCents(EVENT_CLEANING_CENTS)}${paid > 0 ? ` + Paid Add-Ons ${formatCents(paid)}` : ''} = ${formatCents(eventTotalCents(d.pkg, d.extraHours, d.picks, catalogue))}${quoted ? ', before quoted items' : ''}. Refundable deposit ${formatCents(DEPOSIT_CENTS)} (separate).`,
     d.accepted
   ].filter(Boolean).join('\n');
 }

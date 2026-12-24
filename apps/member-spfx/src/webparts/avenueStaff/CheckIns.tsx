@@ -1,20 +1,20 @@
 import * as React from 'react';
 import styles from './Staff.module.scss';
 import { useAction, useEquipmentNames, useList, useMemberName, useNow, useRoute, useStaff } from './context';
-import { Btn, Detail, Facts, Form, Page, Rows, Sec, Select, Seg, Split, Switch, Text, Word, cx, useForm } from './ui';
+import { Btn, Detail, Facts, Form, Page, Ready, Rows, Sec, Select, Seg, Split, Switch, Text, Word, cx, useForm } from './ui';
 import { dayRange } from './Reservations';
 import * as A from '../../staff/actions';
-import type { IAvenueCheckIns, IAvenueEventChecklists, IAvenueStaffChecklistItems, IAvenueStaffChecklistRuns } from '../../staff/schema.generated';
+import type { IAvenueCheckIns, IAvenueEventChecklists, IAvenueStaffChecklistAnswers, IAvenueStaffChecklistItems, IAvenueStaffChecklistRuns } from '../../staff/schema.generated';
 import { type Booking, failedToReview, missedEntries, overdueExits } from '../../staff/rules';
 import { date, dateTime, dayLabel, plural, today, when } from '../../staff/format';
 
-interface IAns { q: string; a: string; n: string; t: string; crit: boolean; bad: boolean }
+interface IAns { q: string; a: string; n: string; t: string; v: string; crit: boolean; bad: boolean }
 /** A sent checklist: critical problems first, then other problems, then the rest. */
 export function answersOf(json: string | null | undefined): IAns[] | undefined {
   try {
     const raw: unknown = JSON.parse(json || '[]'); if (!Array.isArray(raw)) { return undefined; }
     const s = (v: unknown): string => (v === undefined || v === null ? '' : String(v));
-    const xs: IAns[] = raw.map((r: Record<string, unknown>) => ({ q: s(r.q), a: s(r.a), n: s(r.n), t: s(r.t), crit: s(r.c) === 'true' || s(r.q).indexOf('CRITICAL') >= 0, bad: ['no', 'fail', 'nc', 'false', ''].indexOf(s(r.a).trim().toLowerCase()) >= 0 }));
+    const xs: IAns[] = raw.map((r: Record<string, unknown>) => ({ q: s(r.q), a: s(r.a), n: s(r.n), t: s(r.t), v: s(r.v), crit: ['true', '1'].indexOf(s(r.c)) >= 0 || s(r.q).indexOf('CRITICAL') >= 0, bad: ['no', 'fail', 'nc', 'false', ''].indexOf(s(r.a).trim().toLowerCase()) >= 0 }));
     const rank = (x: IAns): number => (x.bad && x.crit ? 0 : x.bad ? 1 : 2);
     return xs.map((x, i) => ({ x, i })).sort((a, b) => rank(a.x) - rank(b.x) || a.i - b.i).map(v => v.x);
   } catch { return undefined; }
@@ -23,7 +23,7 @@ export function Answers({ json }: { json: string | null | undefined }): JSX.Elem
   const xs: IAns[] | undefined = answersOf(json);
   if (!xs) { return <Sec title="Answers"><p className={styles.pre}>{json}</p></Sec>; }
   const bad: IAns[] = xs.filter(x => x.bad); const ok: IAns[] = xs.filter(x => !x.bad);
-  const row = (x: IAns, i: number): { key: number; title: React.ReactNode; sub?: React.ReactNode; side: React.ReactNode } => ({ key: i, title: x.q, sub: [x.crit && x.bad && x.q.indexOf('CRITICAL') < 0 ? 'Critical' : '', x.n, x.t].filter(v => v).join(', '), side: <Word t={x.bad ? 'bad' : 'ok'}>{x.a || 'No answer'}</Word> });
+  const row = (x: IAns, i: number): { key: number; title: React.ReactNode; sub?: React.ReactNode; side: React.ReactNode } => ({ key: i, title: x.q, sub: [x.crit && x.bad && x.q.indexOf('CRITICAL') < 0 ? 'Critical' : '', x.v, x.n, x.t].filter(v => v).join(', '), side: <Word t={x.bad ? 'bad' : 'ok'}>{x.a || 'No answer'}</Word> });
   return <>{!!bad.length && <Sec title={`Needs Follow-Up (${bad.length})`}><Rows of={bad.map(row)} empty="" /></Sec>}<Sec title={`Passed (${ok.length})`}><Rows of={ok.map(row)} empty="Nothing passed." /></Sec></>;
 }
 
@@ -38,7 +38,7 @@ function Session({ c }: { c: IAvenueCheckIns }): JSX.Element {
   return <Detail name={name(c.MemberId || (b && b.MemberId))} title={name(c.MemberId || (b && b.MemberId))} sub={`${KIND[c.Kind || ''] || c.Kind}, ${when(c.SubmittedAt)}`} word={<Word t={failed && !c.ResolvedAt ? 'bad' : 'ok'}>{!failed ? 'Passed' : c.ResolvedAt ? 'Followed up' : 'Needs follow-up'}</Word>}
     alert={c.ResolvedAt && <><p><b>{c.ResolutionNote}</b></p><p>{c.ResolvedBy}, {dateTime(c.ResolvedAt)}</p></>} tone="ok"
     acts={failed && !c.ResolvedAt && s.can('ManageDocuments') && <Btn kind="ink" busy={busy === 'r'} onClick={() => log('r', 'Log the follow-up', n => A.resolveCheckIn(s, c.Id, n))}>Log Follow-Up and Resolve</Btn>}>
-    {b && <Facts of={[['Reservation', dayRange(b)], ['Equipment', names(b)]]} />}
+    <Facts of={[['Reservation', b ? dayRange(b) : 'Not found'], ['Equipment', b && names(b)], ['Sent by', c.PersonName], ['Photos', c.PhotoCount || ''], ['Reservation ID', c.BookingId]]} />
     <Answers json={c.Answers} />
   </Detail>;
 }
@@ -66,24 +66,29 @@ function EventCheck({ e }: { e: IAvenueEventChecklists }): JSX.Element {
 const CHOICES: Record<string, string[]> = { CNC: ['C', 'NC', 'COS', 'NA'], PassFail: ['Pass', 'Fail', 'N/A'], Temp: ['Pass', 'Fail', 'N/A'], YesNo: ['Yes', 'No', 'N/A'], Text: [] };
 const LONG: Record<string, string> = { C: 'Compliant', NC: 'Not Compliant', COS: 'Corrected', NA: 'N/A' };
 function Item({ run, it, ans, off }: { run: IAvenueStaffChecklistRuns; it: IAvenueStaffChecklistItems; ans?: { Id: number; Answer?: string | null; Value?: string | null }; off: boolean }): JSX.Element {
-  const s = useStaff(); const a = useAction(); const [v, setV] = React.useState<string>((ans && ans.Value) || ''); const opts: string[] = CHOICES[it.Response || ''] || CHOICES.YesNo;
-  const save = (x: string): void => { a.run('i', () => A.answerItem(s, run, it, ans && ans.Id, x, v)).catch(() => undefined); };
-  const cur: string = (ans && ans.Answer) || ''; const text: boolean = it.Response === 'Text'; const dirty: boolean = v.trim() !== ((ans && ans.Value) || '');
+  const s = useStaff(); const a = useAction(); const stored: string = (ans && ans.Value) || ''; const [v, setV] = React.useState<string>(stored); const opts: string[] = CHOICES[it.Response || ''] || CHOICES.YesNo;
+  const save = (x: string): void => { a.run('i', () => A.answerItem(s, run, it, x, v)).catch(() => undefined); };
+  const cur: string = (ans && ans.Answer) || ''; const text: boolean = it.Response === 'Text'; const dirty: boolean = v.trim() !== stored;
+  // A colleague's value appears here, unless something is being typed over it.
+  const was: React.MutableRefObject<string> = React.useRef<string>(stored); React.useEffect(() => { const before: string = was.current; was.current = stored; setV(x => (x.trim() === before.trim() ? stored : x)); }, [stored]);
   return <li className={styles.q}><span className={styles.tx}><b>{it.ItemNo ? `${it.ItemNo}. ` : ''}{it.Prompt}</b><span>{it.Critical && <Word t={A.badAnswer(cur) ? 'bad' : 'mute'}>Critical</Word>}{ans ? <Word t={A.badAnswer(cur) ? 'bad' : 'ok'}> {LONG[cur] || cur}</Word> : ''}</span></span>
     {!off && !text && <Seg label={it.Prompt || ''} value={cur} options={opts.map(o => [o, LONG[o] || o])} onChange={save} />}
     <span className={cx(styles.wide, styles.vrow)}>{off ? ans && ans.Value && <span className={styles.mute}>{ans.Value}</span> : <><input aria-label={`${it.Prompt}: ${it.Response === 'Temp' ? 'temperature' : 'note'}`} inputMode={it.Response === 'Temp' ? 'decimal' : undefined} placeholder={it.Response === 'Temp' ? 'Temperature °F' : text ? 'Write here' : 'Note'} value={v} maxLength={255} onChange={e => setV(e.target.value)} />
       {(text || (dirty && !!ans)) && <Btn busy={a.busy === 'i'} off={text && !v.trim()} why="Write something first." onClick={() => save(text ? 'Done' : cur)}>Save</Btn>}</>}</span></li>;
 }
 function Run({ r }: { r: IAvenueStaffChecklistRuns }): JSX.Element {
+  const items = useList('AvenueStaffChecklistItems'); const answers = useList('AvenueStaffChecklistAnswers', A.runAnswers(r.RunId));
+  return <Ready of={[items, answers]}>{() => <RunBody r={r} items={A.runItems(r, items.rows)} answers={answers.rows.filter(x => x.RunId === r.RunId)} />}</Ready>;
+}
+function RunBody({ r, items, answers }: { r: IAvenueStaffChecklistRuns; items: IAvenueStaffChecklistItems[]; answers: IAvenueStaffChecklistAnswers[] }): JSX.Element {
   const s = useStaff(); const a = useAction(); const kos: boolean = r.ChecklistKey === 'KOS'; const open: boolean = r.Status === 'Open' && s.can('ManageDocuments');
-  const items = useList('AvenueStaffChecklistItems').rows.filter(i => i.ChecklistKey === r.ChecklistKey && i.Active).sort((x, y) => (x.SortOrder || 0) - (y.SortOrder || 0));
-  const ans = useList('AvenueStaffChecklistAnswers').rows.filter(x => x.RunId === r.RunId);
+  const ans: IAvenueStaffChecklistAnswers[] = A.liveAnswers(items, answers);
   const secs: string[] = items.reduce<string[]>((x, i) => (x.indexOf(i.Section || '') < 0 ? x.concat(i.Section || '') : x), []); const [sec, setSec] = React.useState<string>('');
   const [f, set] = useForm({ result: r.Result || '', notes: r.Notes || '' });
   const left = (n: string): number => items.filter(i => i.Section === n && !ans.some(x => x.ItemKey === i.ItemKey)).length;
   const cur: string = sec || secs.filter(n => left(n) > 0)[0] || secs[0] || ''; const at: number = secs.indexOf(cur); const done: number = items.filter(i => ans.some(x => x.ItemKey === i.ItemKey)).length;
   const why: string = A.signOffProblem(items.length, ans, f.result, f.notes, !kos); const bad = ans.filter(x => A.badAnswer(x.Answer));
-  const sign = (): void => { s.ask({ title: 'Sign off this run?', text: `${plural(bad.length, 'finding')}. A signed run cannot be changed here.`, yes: 'Sign Off' }).then(n => (n === undefined ? false : a.run('s', () => A.signOff(s, r, ans, f.result, f.notes), 'Signed off.'))).catch(() => undefined); };
+  const sign = (): void => { s.ask({ title: 'Sign off this run?', text: `${plural(bad.length, 'finding')}. A signed run cannot be changed here.`, yes: 'Sign Off' }).then(n => (n === undefined ? false : a.run('s', () => A.signOff(s, r, f.result, f.notes), 'Signed off.'))).catch(() => undefined); };
   return <Detail title={kos ? 'KOS Daily Run' : r.OperatorName || 'Member Operator'} sub={`${dayLabel(r.RunDay || today())}, by ${r.StaffEmail || ''}`} word={<Word t={r.Status === 'Open' ? 'warn' : 'ok'}>{r.Status === 'Open' ? `${done} of ${items.length} answered` : 'Signed off'}</Word>}
     acts={open && <><Btn off={at <= 0} why="This is the first section." onClick={() => setSec(secs[at - 1])}>Back</Btn><Btn off={at >= secs.length - 1} why="This is the last section." onClick={() => setSec(secs[at + 1])}>Next Section</Btn><Btn kind="ink" off={!!why} why={why} busy={a.busy === 's'} onClick={sign}>Sign Off</Btn></>}>
     <Facts of={[['Facility', r.FacilityStatus], ['Members on site', r.MembersOnSite], ['Open issues from before', kos ? (r.PriorOpenIssues ? 'Yes' : 'No') : ''], ['Incident log reviewed', kos ? (r.IncidentLogReviewed ? 'Yes' : 'No') : ''], ['Result', r.Status === 'Open' ? '' : r.Result], ['Signed off', r.SignedOffAt ? `${r.SignedOffBy}, ${dateTime(r.SignedOffAt)}` : ''], ['Findings', r.Status === 'Open' ? '' : `${r.IssueCount || 0}, ${r.CriticalCount || 0} critical`], ['Notes', r.Status === 'Open' ? '' : r.Notes]]} />

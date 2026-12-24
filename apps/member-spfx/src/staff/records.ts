@@ -15,9 +15,10 @@ export function fieldsOf(l: ListName): IFieldMeta[] {
   return f.some(x => x.name === 'Title') ? f : [{ name: 'Title', label: m.titleLabel === 'Title' ? 'Title' : m.titleLabel, kind: 'text' as const, required: m.key === 'Title' }].concat(f as never[]);
 }
 const hm = (iso: string): string => new Date(iso).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour12: false, hour: '2-digit', minute: '2-digit' }).replace(/^24/, '00');
-const asText = (f: IFieldMeta, v: unknown): string | boolean => (f.kind === 'bool' ? !!v : v === null || v === undefined ? '' : f.kind === 'date' ? (/T00:00:00Z?$/.test(String(v)) ? String(v).slice(0, 10) : dayOf(String(v))) : f.kind === 'datetime' ? `${dayOf(String(v))}T${hm(String(v))}` : String(v));
+/** An empty BookableByMembers means yes: the portal offers the unit, so the switch must not say no. */
+const asText = (f: IFieldMeta, v: unknown): string | boolean => (f.kind === 'bool' ? (f.name === 'BookableByMembers' ? v !== false : !!v) : v === null || v === undefined ? '' : f.kind === 'date' ? (/T00:00:00Z?$/.test(String(v)) ? String(v).slice(0, 10) : dayOf(String(v))) : f.kind === 'datetime' ? `${dayOf(String(v))}T${hm(String(v))}` : String(v));
 export function formOf(l: ListName, row?: AnyRow): RecordForm {
-  const r: RecordForm = {}; fieldsOf(l).forEach(f => { r[f.name] = row ? asText(f, row[f.name]) : f.name === 'Active' ? true : f.kind === 'bool' ? false : ''; }); return r;
+  const r: RecordForm = {}; fieldsOf(l).forEach(f => { r[f.name] = row ? asText(f, row[f.name]) : f.name === 'Active' || f.name === 'BookableByMembers' ? true : f.kind === 'bool' ? false : ''; }); return r;
 }
 /** What is wrong, by column. A new or changed key has to be the only one. */
 export function problemsOf(l: ListName, form: RecordForm, rows: AnyRow[], id?: number): Record<string, string> {

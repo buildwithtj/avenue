@@ -17,5 +17,5 @@ export function docState(d: IAvenueMemberDocuments | undefined): { word: string;
 export interface INeed { type: IAvenueRequiredDocTypes; doc?: IAvenueMemberDocuments; word: string; tone: Tone }
 export const needs = (memberId: string | null | undefined, planId: string | null | undefined, plans: IAvenuePlans[], types: IAvenueRequiredDocTypes[], docs: IAvenueMemberDocuments[]): INeed[] =>
   requiredFor(planId, plans, types).map(type => { const doc = docFor(memberId, type.DocType, docs); return { type, doc, ...docState(doc) }; });
-/** Sent and not expired. */
-export const have = (n: INeed[]): number => n.filter(x => x.doc && x.doc.DocStatus !== 'Expired').length;
+/** Sent, not expired and not rejected. */
+export const have = (n: INeed[]): number => n.filter(x => x.doc && x.word !== 'Expired' && x.word !== 'Rejected').length;

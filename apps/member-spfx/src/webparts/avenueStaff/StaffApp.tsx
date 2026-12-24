@@ -1,6 +1,7 @@
 import * as React from 'react';
 import styles from './Staff.module.scss';
 import { type IAsk, type IStaff, OWNERS, StaffContext, useFacility, useList, useNow, useRoute } from './context';
+import { SCHEMA } from '../../staff/schema.generated';
 import type { StaffStore } from '../../staff/store';
 import type { Capability } from '../../staff/types';
 import type { Tone } from '../../staff/rules';
@@ -107,20 +108,29 @@ function Shell(): JSX.Element {
   const Here: React.ComponentType = on === 'more' && phone ? More : (ALL.filter(p => p.id === on)[0] || ALL[0]).el;
   return <>
     {!phone && <Side on={on} />}
-    <main className={styles.main} ref={main} onScroll={e => { if (e.target === main.current) { seen.current[path] = main.current!.scrollTop; } }}><Guard key={on}><Here /></Guard></main>
+    <main className={styles.main} ref={main} onScroll={e => { if (e.target === main.current) { seen.current[path] = main.current!.scrollTop; } }}><Behind /><Guard key={on}><Here /></Guard></main>
     {phone && <TabBar on={on} />}
   </>;
 }
 
+/** One line above the page while something on it could not be read again: what is shown may be old. */
+function Behind(): JSX.Element | null {
+  const { store } = React.useContext(StaffContext); useNow(15000);
+  const cut: string[] = store.cut().map(l => SCHEMA[l].label || l);
+  if (store.stale()) { return <div className={styles.behind} role="alert"><span>Some of this page could not be updated. It may be out of date.</span><Btn onClick={() => store.refreshStale()}>Try Again</Btn></div>; }
+  return cut.length ? <div className={styles.behind} role="status"><span>Only the newest 5,000 rows are shown: {cut.join(', ')}.</span></div> : null;
+}
 /** Reads the facility and the switches once, so every screen can rely on them. */
 function Capabilities({ base, children }: { base: IStaff; children: React.ReactNode }): JSX.Element {
-  const { rows } = useList('AvenueStaffCapabilities'); useFacility();
+  const { rows, loading, error } = useList('AvenueStaffCapabilities'); useFacility();
   const mail: string = base.me.email.toLowerCase();
+  // Until the switches are read, and when they cannot be read, the buttons stay hidden.
+  const known: boolean = !loading && !error;
   const v: IStaff = React.useMemo(() => {
     const row = rows.filter(r => (r.StaffEmail || '').toLowerCase() === mail)[0];
     const owner: boolean = OWNERS.indexOf(mail) >= 0;
-    return { ...base, owner, can: (c: Capability): boolean => owner || (c !== 'owner' && (!row || row[c] !== false)) };
-  }, [rows, base, mail]);
+    return { ...base, owner, can: (c: Capability): boolean => owner || (known && c !== 'owner' && (!row || row[c] !== false)) };
+  }, [rows, base, mail, known]);
   return <StaffContext.Provider value={v}>{children}</StaffContext.Provider>;
 }
 

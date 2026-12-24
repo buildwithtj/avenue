@@ -1,20 +1,23 @@
 // Opening a stored file, and the verify and reject questions: the same on Members, Onboarding and Compliance.
 import * as React from 'react';
 import { useAction, useStaff } from './context';
-import { Btn } from './ui';
+import styles from './Staff.module.scss';
+import { Btn, cx } from './ui';
 import * as A from '../../staff/actions';
 import type { ILists, ListName, IAvenueMemberDocuments } from '../../staff/schema.generated';
 
 const openUrl = (url: string): void => { window.open(url, '_blank', 'noopener,noreferrer'); };
 export const openWeb = (url: string | null | undefined): void => { if (url && /^https:\/\//i.test(url)) { openUrl(url); } };
-/** A file in one of the libraries. The library is read when the button is pressed, so no screen waits for it. */
+/** The stored files of a row or a submission (up to five). The library is read when the button is pressed, so no screen waits for it; the button then becomes the links, because some browsers refuse a tab opened after a wait. */
 export function OpenFile<K extends ListName>({ list, match, label }: { list: K; match(r: ILists[K]): boolean; label?: string }): JSX.Element {
-  const { store } = useStaff(); const { busy, run } = useAction();
+  const { store } = useStaff(); const { busy, run } = useAction(); const [got, setGot] = React.useState<string[]>([]);
   const open = async (): Promise<void> => {
-    const row = (await store.fresh(list)).filter(match)[0]; const f = row && await store.file(list, row.Id);
-    if (!f) { throw new Error('No file is stored for this.'); }
-    openUrl(`${window.location.origin}${encodeURI(f.url).replace(/#/g, '%23')}`);
+    const files = await Promise.all((await store.fresh(list)).filter(match).slice(0, A.MAX_FILES).map(r => store.file(list, r.Id)));
+    const urls: string[] = files.filter(f => !!f).map(f => `${window.location.origin}${encodeURI(f!.url).replace(/#/g, '%23')}`);
+    if (!urls.length) { throw new Error('No file is stored for this.'); }
+    setGot(urls); if (urls.length === 1) { openUrl(urls[0]); }
   };
+  if (got.length) { return <>{got.map((u, i) => <a key={u} className={cx(styles.btn, styles.line)} href={u} target="_blank" rel="noopener noreferrer" data-interception="off">{label || 'Open File'}{got.length > 1 ? ` ${i + 1}` : ''}</a>)}</>; }
   return <Btn busy={busy === 'o'} onClick={() => { run('o', open).catch(() => undefined); }}>{label || 'Open File'}</Btn>;
 }
 export function DocActs({ d, undo, reject }: { d: IAvenueMemberDocuments; undo?: boolean; reject?: boolean }): JSX.Element {

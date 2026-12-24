@@ -11,7 +11,7 @@ const now = (): string => new Date().toISOString();
 const low = (s: string | null | undefined): string => (s || '').trim().toLowerCase();
 export const stamp = (me: { email: string }): string => ` (${me.email}, ${dateTime(now())})`;
 const addLine = (old: string | null | undefined, line: string): string => `${old || ''}\n${line}`.trim();
-export const isEmail = (s: string): boolean => /^[^\s@'"]+@[^\s@'"]+\.[^\s@'"]+$/.test(s.trim());
+export const isEmail = (s: string): boolean => /^[^\s@"]+@[^\s@'"]+\.[^\s@'"]+$/.test(s.trim());
 /** Whole number in a range, or empty. */
 export const whole = (s: string, min: number, max: number): boolean => !s.trim() || (/^\d+$/.test(s.trim()) && Number(s) >= min && Number(s) <= max);
 export const numOrNull = (s: string): number | null => (s.trim() ? Number(s) : null);
@@ -68,7 +68,7 @@ export async function adjustDeparture(w: IWho, b: Booking, endUtc: string, why: 
   if (!why.trim()) { throw new Error('Write the reason for the change.'); }
   if (!(Date.parse(endUtc) > Date.parse(b.StartUtc || ''))) { throw new Error('The departure must be after the start.'); }
   const row: Booking = await current(w, 'AvenueBookings', b.Id, approved);
-  await w.store.update('AvenueBookings', b.Id, { ActualEndUtc: endUtc, OverlapNote: `${row.OverlapNote || ''} Departure corrected to ${time(endUtc)} by ${w.me.email}: ${why.trim()}`.trim() });
+  await w.store.update('AvenueBookings', b.Id, { ActualEndUtc: endUtc, OverlapNote: addLine(row.OverlapNote, `Departure corrected to ${time(endUtc)} by ${w.me.email}: ${why.trim()}`) });
 }
 /** Approved reservations in the added time (any equipment). */
 export const extensionOverlaps = (b: Booking, endUtc: string, all: Booking[]): Booking[] => all.filter(o => o.Status === 'Approved' && o.BookingId !== b.BookingId && overlaps(b.EndUtc || '', endUtc, o));
@@ -109,9 +109,12 @@ export function reserveProblem(r: IReserve, all: Booking[], docs: IAvenueMemberD
   }
   return '';
 }
-/** Goes through the same checks as a member's own request; returns the request id to follow. */
-export async function reserveForMember(w: IWho, r: IReserve): Promise<string> {
-  const RequestId: string = `staff-${uid()}`;
+type Problem = (all: Booking[], docs: IAvenueMemberDocuments[], overrides: ILists['AvenueComplianceOverrides'][]) => string;
+/** Goes through the same checks as a member's own request; returns the request id to follow. `RequestId` belongs to one filled form: pressing again after a lost answer sends nothing twice. */
+export async function reserveForMember(w: IWho, r: IReserve, problem: Problem, RequestId: string = `staff-${uid()}`): Promise<string> {
+  const [all, docs, ov, sent] = await Promise.all([w.store.fresh('AvenueBookings'), w.store.fresh('AvenueMemberDocuments'), w.store.fresh('AvenueComplianceOverrides'), w.store.fresh('AvenueBookingRequests')]);
+  if (sent.some(x => x.RequestId === RequestId)) { return RequestId; }
+  const why: string = problem(all, docs, ov); if (why) { throw new Error(why); }
   await w.store.add('AvenueBookingRequests', {
     Title: 'Staff reservation', RequestId, Space: r.space, EquipmentIds: r.space === 'Kitchen' ? r.equipment.join(';') : '',
     PeopleCount: r.space === 'Dining' ? Number(r.people) : null, StartUtc: r.startUtc, EndUtc: r.endUtc, OnBehalfOf: low(r.memberId), StaffNote: r.note.trim()
@@ -138,9 +141,14 @@ export async function startRun(w: IWho, key: 'KOS' | 'FoodCompliance', s: IRunSt
       : { OperatorMemberId: low(s.member?.MemberId), OperatorName: s.member?.BusinessName })
   });
 }
-export async function answerItem(w: IWho, run: IAvenueStaffChecklistRuns, item: IAvenueStaffChecklistItems, existingId: number | undefined, answer: string, value: string): Promise<void> {
+/** Only this run's answers are read: the whole list grows by a hundred rows a day. */
+export const runAnswers = (runId: string | null | undefined): string => `RunId eq '${(runId || '').replace(/'/g, "''")}'`;
+export async function answerItem(w: IWho, run: IAvenueStaffChecklistRuns, item: IAvenueStaffChecklistItems, answer: string, value: string): Promise<void> {
+  await current(w, 'AvenueStaffChecklistRuns', run.Id, r => r.Status === 'Open');
+  // Somebody else may have answered it since this screen was read: one row per item.
+  const old = (await w.store.fresh('AvenueStaffChecklistAnswers', runAnswers(run.RunId))).filter(a => a.RunId === run.RunId && a.ItemKey === item.ItemKey)[0];
   const f: Partial<ILists['AvenueStaffChecklistAnswers']> = { Title: `${run.RunId}|${item.ItemKey}`, RunId: run.RunId, ItemKey: item.ItemKey, Section: item.Section, Critical: !!item.Critical, Answer: answer, Value: value.trim(), AnsweredBy: w.me.email, AnsweredAt: now() };
-  if (existingId) { await w.store.update('AvenueStaffChecklistAnswers', existingId, f); } else { await w.store.add('AvenueStaffChecklistAnswers', f); }
+  if (old) { await w.store.update('AvenueStaffChecklistAnswers', old.Id, f); } else { await w.store.add('AvenueStaffChecklistAnswers', f); }
 }
 export const badAnswer = (a: string | null | undefined): boolean => a === 'No' || a === 'Fail' || a === 'NC';
 export const CLEARED: string = 'Cleared to operate';
@@ -150,9 +158,19 @@ export function signOffProblem(items: number, answers: { Answer?: string | null;
   return !items || answers.length < items ? `Answer every item first: ${answers.length} of ${items} done.` : needResult && !result ? 'Choose the result.'
     : bad.some(a => a.Critical) && result === CLEARED ? 'A critical finding cannot be Cleared to operate.' : bad.length && !notes.trim() ? 'Write notes about the findings.' : '';
 }
-export const signOff = (w: IWho, run: IAvenueStaffChecklistRuns, answers: { Answer?: string | null; Critical?: boolean | null }[], result: string, notes: string): Promise<void> => w.store.update('AvenueStaffChecklistRuns', run.Id, {
-  Status: 'Signed off', ...(result ? { Result: result } : {}), Notes: notes.trim(), IssueCount: answers.filter(a => badAnswer(a.Answer)).length, CriticalCount: answers.filter(a => badAnswer(a.Answer) && a.Critical).length, SignedOffBy: w.me.email, SignedOffAt: now()
-});
+type RunAnswer = ILists['AvenueStaffChecklistAnswers'];
+/** One answer per item of the checklist as it is now: a doubled row or a retired item never counts. */
+export const liveAnswers = (items: IAvenueStaffChecklistItems[], answers: RunAnswer[]): RunAnswer[] => items.map(i => answers.filter(a => a.ItemKey === i.ItemKey)[0]).filter(a => !!a);
+export const runItems = (r: IAvenueStaffChecklistRuns, all: IAvenueStaffChecklistItems[]): IAvenueStaffChecklistItems[] => all.filter(i => i.ChecklistKey === r.ChecklistKey && i.Active).sort((x, y) => (x.SortOrder || 0) - (y.SortOrder || 0));
+export async function signOff(w: IWho, run: IAvenueStaffChecklistRuns, result: string, notes: string): Promise<void> {
+  await current(w, 'AvenueStaffChecklistRuns', run.Id, r => r.Status === 'Open');
+  const items = runItems(run, await w.store.fresh('AvenueStaffChecklistItems'));
+  const answers = liveAnswers(items, (await w.store.fresh('AvenueStaffChecklistAnswers', runAnswers(run.RunId))).filter(a => a.RunId === run.RunId));
+  const why: string = signOffProblem(items.length, answers, result, notes, run.ChecklistKey !== 'KOS'); if (why) { throw new Error(why); }
+  await w.store.update('AvenueStaffChecklistRuns', run.Id, {
+    Status: 'Signed off', ...(result ? { Result: result } : {}), Notes: notes.trim(), IssueCount: answers.filter(a => badAnswer(a.Answer)).length, CriticalCount: answers.filter(a => badAnswer(a.Answer) && a.Critical).length, SignedOffBy: w.me.email, SignedOffAt: now()
+  });
+}
 
 // ---- members ----
 export interface IMemberEdit { business: string; plan: string; day: string; status: string; reason: string }
@@ -160,33 +178,56 @@ export async function saveMember(w: IWho, m: IAvenueMembers, e: IMemberEdit): Pr
   if (!e.business.trim()) { throw new Error('Enter the business name.'); }
   if (!whole(e.day, 1, 15)) { throw new Error('Collection day must be a whole number from 1 to 15.'); }
   if (e.status !== m.Status && !e.reason.trim()) { throw new Error('Write the reason for the status change.'); }
+  // Only what was changed here is written: a status a flow changed meanwhile (paid, deactivated) is never put back.
+  const day: number | null = numOrNull(e.day);
   await w.store.update('AvenueMembers', m.Id, {
-    Title: e.business.trim().slice(0, 255), BusinessName: e.business.trim(), PlanId: e.plan || m.PlanId, CollectionDay: numOrNull(e.day), Status: e.status,
+    ...(e.business.trim() !== (m.BusinessName || '') ? { Title: e.business.trim().slice(0, 255), BusinessName: e.business.trim() } : {}),
+    ...(e.plan && e.plan !== m.PlanId ? { PlanId: e.plan } : {}), ...(day !== (m.CollectionDay ?? null) ? { CollectionDay: day } : {}), ...(e.status !== m.Status ? { Status: e.status } : {}),
     ...(e.reason.trim() ? { ChangeReason: e.reason.trim() + stamp(w.me) } : {})
   });
 }
-export async function addMember(w: IWho, business: string, email: string): Promise<number> {
+export async function addMember(w: IWho, business: string, email: string, plan: string = '', day: string = ''): Promise<number> {
+  if (!whole(day, 1, 15)) { throw new Error('Collection day must be a whole number from 1 to 15.'); }
   if (!business.trim() || !isEmail(email)) { throw new Error('Enter a business name and a valid e-mail.'); }
   if ((await w.store.fresh('AvenueMembers')).some(m => low(m.MemberId) === low(email))) { throw new Error('This e-mail is already a member.'); }
-  return w.store.add('AvenueMembers', { Title: business.trim().slice(0, 255), MemberId: low(email), BusinessName: business.trim(), Status: 'Onboarding', ChangeReason: `Added by staff${stamp(w.me)}` });
+  return w.store.add('AvenueMembers', { Title: business.trim().slice(0, 255), MemberId: low(email), BusinessName: business.trim(), ...(plan ? { PlanId: plan } : {}), ...(day.trim() ? { CollectionDay: Number(day) } : {}), Status: 'Onboarding', ChangeReason: `Added by staff${stamp(w.me)}` });
 }
 const hostRequest = (w: IWho, Kind: string, id: string, payload: Record<string, unknown>): Promise<number> => w.store.add('AvenueHostRequests', { Title: Kind, RequestId: id, Kind, Payload: JSON.stringify(payload) });
-/** Sets the member Inactive, cancels future reservations (hours return), ends the Stripe subscription at the end of the paid period. */
-export async function deactivateMember(w: IWho, m: IAvenueMembers, reason: string): Promise<number> {
-  if (!reason.trim()) { throw new Error('Write the reason first.'); }
+const FAILED: RegExp = /^(Error|Refused|Try again)/i;
+/** Asks the server once for one thing. An earlier request that is waiting or done is followed instead of sent again; only a failed one is followed by a new one. Returns the id to follow. */
+async function askOnce(w: IWho, Kind: string, id: string, payload: Record<string, unknown>): Promise<string> {
+  const old = (await w.store.fresh('AvenueHostRequests')).filter(r => r.RequestId === id || (r.RequestId || '').indexOf(`${id}.`) === 0);
+  const good = old.filter(r => !FAILED.test(r.Outcome || ''))[0]; if (good) { return good.RequestId || id; }
+  const rid: string = old.length ? `${id}.${old.length + 1}` : id;
+  await hostRequest(w, Kind, rid, payload);
+  return rid;
+}
+/** What is still ahead for a member: cancelled when they are deactivated. */
+export const futureOf = (all: Booking[], memberId: string | null | undefined, nowMs: number = Date.now()): Booking[] => all.filter(b => low(b.MemberId) === low(memberId) && Date.parse(b.StartUtc || '') > nowMs && (b.Status === 'Approved' || b.Status === 'Pending'));
+export interface IDeactivated { cancelled: number; left: number; request: string; problem: string }
+/** Sets the member Inactive, cancels future reservations (hours return), ends the Stripe subscription at the end of the paid period. One failed step never stops the others; pressing again finishes what is left. */
+export async function deactivateMember(w: IWho, m: IAvenueMembers, reason: string): Promise<IDeactivated> {
+  if (!reason.trim() && m.Status !== 'Inactive') { throw new Error('Write the reason first.'); }
   const all: Booking[] = await w.store.fresh('AvenueBookings');
-  await w.store.update('AvenueMembers', m.Id, { Status: 'Inactive', ChangeReason: reason.trim() + stamp(w.me) });
-  const future: Booking[] = all.filter(b => low(b.MemberId) === low(m.MemberId) && Date.parse(b.StartUtc || '') > Date.now() && (b.Status === 'Approved' || b.Status === 'Pending'));
-  for (const b of future) { await w.store.update('AvenueBookings', b.Id, { Status: 'Cancelled', OverlapNote: 'Cancelled because the membership was deactivated.' }); }
-  if (m.SubscriptionId) { await hostRequest(w, 'CancelSubscription', `cancel-${uid()}`, { memberEmail: m.MemberId }); }
-  return future.length;
+  if (m.Status !== 'Inactive') { await w.store.update('AvenueMembers', m.Id, { Status: 'Inactive', ChangeReason: reason.trim() + stamp(w.me) }); }
+  const future: Booking[] = futureOf(all, m.MemberId); const r: IDeactivated = { cancelled: 0, left: 0, request: '', problem: '' };
+  for (const b of future) {
+    try { await w.store.update('AvenueBookings', b.Id, { Status: 'Cancelled', ...decided(w), OverlapNote: 'Cancelled because the membership was deactivated.' }); r.cancelled++; }
+    catch (x) { r.left++; r.problem = (x as Error).message; }
+  }
+  if (m.SubscriptionId) { try { r.request = await askOnce(w, 'CancelSubscription', `cancel-${m.SubscriptionId}`, { memberEmail: m.MemberId }); } catch (x) { r.problem = `The subscription was not cancelled: ${(x as Error).message}`; } }
+  return r;
 }
 export const liftOverdue = (w: IWho, m: IAvenueMembers): Promise<void> => w.store.update('AvenueMembers', m.Id, { PaymentStatus: 'OwnerOverride', ChangeReason: `Overdue reservation block lifted by ${w.me.email}, ${dateTime(now())}` });
-const ledger = (w: IWho, memberId: string, period: string, hours: number, note: string): Promise<number> => {
-  const id: string = `adj-${uid()}`;
+const ledger = (w: IWho, memberId: string, period: string, hours: number, note: string, id: string = `adj-${uid()}`): Promise<number> => {
   return w.store.add('AvenueHoursLedger', { Title: 'Adjustment', EntryId: id, ChargeKey: id, MemberId: low(memberId), BookingId: '', Period: period, Hours: hours, Reason: 'Adjustment', Note: `${note} (by ${w.me.email})` });
 };
-export const reverseHours = (w: IWho, r: IAvenueHoursLedger, why: string): Promise<number> => ledger(w, r.MemberId || '', r.Period || '', -(r.Hours || 0), `Reverses ${r.EntryId}: ${why.trim()}`);
+/** Already given back: by its own counter-entry, or by an older one that names it in its note. */
+export const reversed = (r: IAvenueHoursLedger, all: IAvenueHoursLedger[]): boolean => all.some(x => x.EntryId === `rev-${r.EntryId}` || (x.Note || '').indexOf(`Reverses ${r.EntryId}:`) === 0);
+export async function reverseHours(w: IWho, r: IAvenueHoursLedger, why: string): Promise<number> {
+  if (reversed(r, await w.store.fresh('AvenueHoursLedger'))) { throw new Error('This entry was already reversed.'); }
+  return ledger(w, r.MemberId || '', r.Period || '', -(r.Hours || 0), `Reverses ${r.EntryId}: ${why.trim()}`, `rev-${r.EntryId}`);
+}
 export const adjustHours = (w: IWho, memberId: string, hours: number, why: string): Promise<number> => ledger(w, memberId, today().slice(0, 7), hours, why.trim());
 export const requestReset = (w: IWho, memberId: string): Promise<number> => w.store.add('AvenueResetRequests', { Title: `reset-${uid()}`, MemberId: low(memberId) });
 
@@ -198,13 +239,16 @@ export const MAX_FILES: number = 5; export const MAX_MB: number = 10;
 export const fileProblem = (files: File[]): string => (!files.length ? 'Choose the file.' : files.length > MAX_FILES ? `At most ${MAX_FILES} files.`
   : files.some(f => f.size > MAX_MB * 1048576) ? `Each file must be ${MAX_MB} MB or smaller.` : files.some(f => !/\.(pdf|jpe?g|png|heic|webp)$/i.test(f.name)) ? 'Use a PDF or a photo.' : '');
 /** The flow files it for the member once Outcome is cleared, so the files are attached first. A failed upload is marked and ignored by the flow. */
-export async function uploadDocument(w: IWho, memberId: string, type: string, issue: string, expiry: string, files: File[]): Promise<void> {
-  const problem: string = !type ? 'Choose the document.' : !expiry ? 'Choose the expiry date.' : issue && expiry <= issue ? 'The expiry must be after the issue date.' : fileProblem(files);
+export const uploadProblem = (type: string, issue: string, expiry: string, files: File[]): string => (!type ? 'Choose the document.' : !issue ? 'Choose the issue date.' : !expiry ? 'Choose the expiry date.' : expiry <= issue ? 'The expiry must be after the issue date.' : fileProblem(files));
+/** Returns the submission id, to follow the flow's answer. */
+export async function uploadDocument(w: IWho, memberId: string, type: string, issue: string, expiry: string, files: File[]): Promise<string> {
+  const problem: string = uploadProblem(type, issue, expiry, files);
   if (problem) { throw new Error(problem); }
   const sid: string = `staff-doc-${uid()}`;
-  const id: number = await w.store.add('AvenueDocumentSubmissions', { Title: sid, SubmissionId: sid, DocType: type, IssueDate: issue ? `${issue}T12:00:00Z` : null, ExpiryDate: `${expiry}T12:00:00Z`, OnBehalfOf: low(memberId), Outcome: 'Uploading' });
+  const id: number = await w.store.add('AvenueDocumentSubmissions', { Title: sid, SubmissionId: sid, DocType: type, IssueDate: `${issue}T12:00:00Z`, ExpiryDate: `${expiry}T12:00:00Z`, OnBehalfOf: low(memberId), Outcome: 'Uploading' });
   try { for (const f of files) { await w.store.attach('AvenueDocumentSubmissions', id, f); } await w.store.update('AvenueDocumentSubmissions', id, { Outcome: '' }); }
   catch (x) { await w.store.update('AvenueDocumentSubmissions', id, { Outcome: 'Cancelled by staff' }).catch(() => undefined); throw x; }
+  return sid;
 }
 export type CaseMove = 'Cleared' | 'More information' | 'Hold' | 'Released';
 export async function moveCase(w: IWho, c: IAvenueComplianceCases, to: CaseMove, message: string): Promise<void> {
@@ -236,10 +280,11 @@ export async function createApplication(w: IWho, a: IApplication): Promise<numbe
   });
 }
 const stageChange = (w: IWho, a: IAvenueApplicants, Stage: string, note: string): Promise<void> => w.store.update('AvenueApplicants', a.Id, { Stage, DecidedBy: w.me.email, DecidedAt: now(), Note: note.trim() || a.Note });
-/** First press with no member record creates one as Onboarding; the next makes the member Active. Returns which happened. */
-export async function approveApplication(w: IWho, a: IAvenueApplicants, note: string): Promise<'created' | 'active'> {
+/** First press with no member record creates one as Onboarding; the next makes the member Active. `expect` is what the person was asked: something else is never done instead. */
+export async function approveApplication(w: IWho, a: IAvenueApplicants, note: string, expect: 'created' | 'active'): Promise<'created' | 'active'> {
   await current(w, 'AvenueApplicants', a.Id, r => ['Onboarding', 'Paid'].indexOf(stageOf(r)) >= 0);
   const m: IAvenueMembers | undefined = (await w.store.fresh('AvenueMembers')).filter(x => low(x.MemberId) === low(a.Email))[0];
+  if ((expect === 'active') !== !!m) { throw new Error(m ? 'The member record was just created. Check it, then approve again to make them Active.' : 'The member record is no longer there. Approve again to create it.'); }
   if (!m) {
     await w.store.add('AvenueMembers', {
       Title: (a.BusinessName || a.Email || '').slice(0, 255), MemberId: low(a.Email), BusinessName: a.BusinessName, PlanId: a.PlanId, CollectionDay: a.CollectionDay, Status: 'Onboarding',
@@ -281,10 +326,12 @@ export const setCase = (w: IWho, c: IAvenueSupportCases, status: string, topic?:
 export interface INotice { title: string; body: string; category: string; pinned: boolean; hours: string }
 export const noticeProblem = (n: INotice): string => (!n.title.trim() || !n.body.trim() ? 'Enter a heading and the notice text.' : n.hours.trim() && !(Number(n.hours) > 0) ? 'Hide after must be empty or a number of hours above 0.' : '');
 const noticeFields = (n: INotice): Partial<IAvenueNotices> => ({ Title: n.title.trim().slice(0, 255), Body: n.body, Category: n.category, Pinned: n.pinned, ExpiresAt: n.hours.trim() ? new Date(Date.now() + Number(n.hours) * 3600000).toISOString() : null });
-export async function publishNotice(w: IWho, n: INotice, draftId?: number): Promise<void> {
+/** Returns what went wrong after the notice was already out, '' when nothing did. */
+export async function publishNotice(w: IWho, n: INotice, draftId?: number): Promise<string> {
   const p: string = noticeProblem(n); if (p) { throw new Error(p); }
   await w.store.add('AvenueNotices', { ...noticeFields(n), PublishedAt: now(), Active: true });
-  if (draftId) { await w.store.recycle('AvenueNoticeDrafts', draftId); }
+  if (draftId) { try { await w.store.recycle('AvenueNoticeDrafts', draftId); } catch { return 'Published, but the draft could not be removed. Delete it, do not publish it again.'; } }
+  return '';
 }
 export async function saveNoticeDraft(w: IWho, n: INotice, draftId?: number): Promise<void> {
   const p: string = noticeProblem(n); if (p) { throw new Error(p); }
@@ -294,16 +341,29 @@ export async function saveNoticeDraft(w: IWho, n: INotice, draftId?: number): Pr
 const copyOf = (n: IAvenueNotices): Partial<IAvenueNoticeDrafts> => ({ Title: n.Title, Body: n.Body, Category: n.Category, Pinned: n.Pinned, ExpiresAt: n.ExpiresAt });
 /** Keeps the notice as a Withdrawn record, then takes it away from members. `edit` also opens a new draft and returns its id. */
 export async function withdrawNotice(w: IWho, n: IAvenueNotices, edit?: boolean): Promise<number | undefined> {
-  await w.store.add('AvenueNoticeDrafts', { ...copyOf(n), State: 'Withdrawn', PublishedAt: n.PublishedAt, WithdrawnAt: now(), WithdrawnBy: w.me.email });
-  const id: number | undefined = edit ? await w.store.add('AvenueNoticeDrafts', { ...copyOf(n), State: 'Draft' }) : undefined;
-  await w.store.recycle('AvenueNotices', n.Id);
-  return id;
+  const made: number[] = [await w.store.add('AvenueNoticeDrafts', { ...copyOf(n), State: 'Withdrawn', PublishedAt: n.PublishedAt, WithdrawnAt: now(), WithdrawnBy: w.me.email })];
+  try {
+    if (edit) { made.push(await w.store.add('AvenueNoticeDrafts', { ...copyOf(n), State: 'Draft' })); }
+    await w.store.recycle('AvenueNotices', n.Id);
+  } catch (x) {   // members still see it: the copies would say it was withdrawn
+    for (const id of made) { await w.store.recycle('AvenueNoticeDrafts', id).catch(() => undefined); }
+    throw x;
+  }
+  return made[1];
+}
+/** Publishes a withdrawn notice again, for the time it had left when it was withdrawn. */
+export async function republish(w: IWho, d: IAvenueNoticeDrafts): Promise<string> {
+  const left: number | undefined = d.ExpiresAt ? Date.parse(d.ExpiresAt) - Date.parse(d.Modified || d.Created || now()) : undefined;
+  if (left !== undefined && !(left > 0)) { throw new Error('Its time had already passed when it was withdrawn. Write it as a new notice.'); }
+  await w.store.add('AvenueNotices', { Title: d.Title, Body: d.Body, Category: d.Category, Pinned: d.Pinned, ExpiresAt: left === undefined ? null : new Date(Date.now() + left).toISOString(), PublishedAt: now(), Active: true });
+  try { await w.store.recycle('AvenueNoticeDrafts', d.Id); } catch { return 'Published, but the withdrawn copy could not be removed.'; }
+  return '';
 }
 /** The hide-after time still left on a saved draft, in hours ('' = keep until withdrawn). Its time had passed when it was saved: a day again. */
 export function draftHours(d: IAvenueNoticeDrafts): string {
   if (!d.ExpiresAt) { return ''; }
-  const h: number = Math.round((Date.parse(d.ExpiresAt) - Date.parse(d.Modified || d.Created || now())) / 3600000);
-  return h > 0 ? String(h) : '24';
+  const h: number = (Date.parse(d.ExpiresAt) - Date.parse(d.Modified || d.Created || now())) / 3600000;
+  return h > 0 ? String(Math.max(1, Math.round(h))) : '24';
 }
 
 export interface IMail { audience: string; business: string; memberId: string; heading: string; message: string }
@@ -318,14 +378,15 @@ export async function saveMail(w: IWho, m: IMail, send: boolean, id?: number): P
 }
 
 // ---- events and storage ----
+export const caseRequest = (c: IAvenueEventCases): string => `event-${c.CaseId || c.Id}`;
+/** The two invoices of an event, once per event: approving it a second time, or asking again, follows the first request unless that one failed. */
+export const caseInvoices = (w: IWho, c: IAvenueEventCases): Promise<string> => askOnce(w, 'EventInvoice', caseRequest(c), { memberEmail: low(c.MemberId), packageName: c.Package, eventDate: dayOf(c.EventDate || ''), member: true, caseId: c.CaseId || String(c.Id) });
 export async function approveEvent(w: IWho, c: IAvenueEventCases, quote: string): Promise<string> {
   if (!quote.trim() || !(Number(quote) >= 0)) { throw new Error('Enter the quote in dollars.'); }
   if (!(Date.parse(c.EventDate || '') > Date.now())) { throw new Error('This event date has passed, so invoices cannot be requested.'); }
   await current(w, 'AvenueEventCases', c.Id, r => r.Status === 'Requested');
-  const rid: string = `event-${uid()}`;
   await w.store.update('AvenueEventCases', c.Id, { Status: 'Approved', QuoteCents: cents(quote), DecidedBy: w.me.email, DecidedAt: now() });
-  await hostRequest(w, 'EventInvoice', rid, { memberEmail: low(c.MemberId), packageName: c.Package, eventDate: dayOf(c.EventDate || ''), member: true });
-  return rid;
+  return caseInvoices(w, c);
 }
 export async function eventInvoice(w: IWho, memberId: string, pkg: string, day: string, member: boolean): Promise<string> {
   if (!memberId || !day || day <= today()) { throw new Error('Choose the member and a future event date.'); }

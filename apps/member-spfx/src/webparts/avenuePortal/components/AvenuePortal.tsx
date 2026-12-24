@@ -229,6 +229,9 @@ export default function AvenuePortal(props: IAvenuePortalProps): React.ReactElem
 function useBrandFont(): void {
 }
 
+/** What a signed-in newcomer can open before joining: the join screen (Home) and the policies. */
+const JOIN_TABS: TabKey[] = ['home', 'policies'];
+
 function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   useBrandFont();
   const { source, isDemo, userDisplayName, userEmail, staffUpload } = props;
@@ -286,8 +289,8 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   // Booking details -> Check in for that booking (the checklist page pre-picks it).
   const [checkInFor, setCheckInFor] = React.useState<string | undefined>(startTab === 'checkin' && link ? link.bookingId : undefined);
   const [checkInKind, setCheckInKind] = React.useState<CheckInKind | undefined>(startTab === 'checkin' ? linkKind : undefined);
-  const inactiveRef: React.MutableRefObject<boolean> = React.useRef<boolean>(false); // read by setTab, which is defined before the gate
-  const setTab = (t: TabKey): void => { if (t !== 'checkin') { setCheckInFor(undefined); setCheckInKind(undefined); } if (tabOn(t, isDemo) && (!inactiveRef.current || INACTIVE_TABS.indexOf(t) >= 0)) { go(t); setMenu(false); setViaMore(false); if (t !== 'bookings') { setDeep(undefined); } } };
+  const onlyRef: React.MutableRefObject<TabKey[] | undefined> = React.useRef<TabKey[] | undefined>(undefined); // read by setTab, which is defined before the gate
+  const setTab = (t: TabKey): void => { if (t !== 'checkin') { setCheckInFor(undefined); setCheckInKind(undefined); } if (tabOn(t, isDemo) && (!onlyRef.current || onlyRef.current.indexOf(t) >= 0)) { go(t); setMenu(false); setViaMore(false); if (t !== 'bookings') { setDeep(undefined); } } };
   const goFromMore = (t: TabKey): void => { setTab(t); setViaMore(true); };
   const [prefs, setPrefs] = React.useState<IFeedbackPrefs>(readPrefs);
   const setPref = (k: keyof IFeedbackPrefs, v: boolean): void => { const n: IFeedbackPrefs = { ...prefs, [k]: v }; setPrefs(n); writePrefs(n); if (v && k === 'sound') { chime('info'); } if (v && k === 'haptics') { buzz('success'); } };
@@ -304,7 +307,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
     const [facility, resources, tables] = await Promise.all([source.getFacility(), source.listResources(), source.listDiningTables()]);
     return { facility, resources, tables };
   }, [source]);
-  const notices = useLoad<INotice[]>(() => (source && tabOn('notices') ? source.listNotices().catch((): INotice[] => []) : Promise.resolve<INotice[]>([])), [source]);
+  const notices = useLoad<INotice[]>(() => (source && tabOn('notices') ? source.listNotices() : Promise.resolve<INotice[]>([])), [source]);
   // A notice staff publish (or withdraw) while the portal is open reaches the bell within a minute, or on returning to the tab.
   React.useEffect(() => {
     const again = (): void => notices.reload();
@@ -356,7 +359,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   React.useEffect(() => { const id: number = window.setInterval(() => setClock(Date.now()), 30000); return () => window.clearInterval(id); }, []);
   const resAlerts: IReservationAlert[] = React.useMemo(() => {
     if (!portal.data || !myReqs) { return []; }
-    const ok = (x: AlertAction): boolean => (x === 'view' || x === 'extend' ? tabOn('bookings') : x === 'storage' ? tabOn('storage') : tabOn('checkin') && !inactiveRef.current);
+    const ok = (x: AlertAction): boolean => (x === 'view' || x === 'extend' ? tabOn('bookings') : x === 'storage' ? tabOn('storage') : tabOn('checkin') && !onlyRef.current);
     return reservationAlerts(myReqs, myCheckIns, portal.data.facility, displayTimeZone(portal.data.facility), clock)
       .map(a => ({ ...a, actions: a.actions.filter(x => ok(x.action)) }));
   }, [portal.data, myReqs, myCheckIns, clock]);
@@ -386,8 +389,9 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   // inactive screen (plan F2), because deactivation deletes the row and Join would invite them to sign up again.
   const gate = useLoad<'member' | 'join' | 'inactive'>(async () => {
     if (!source || isDemo || staffUpload || (await source.getMyMembership(email)) !== undefined) { return 'member'; }
-    const past = await source.listMyRequests().catch(() => []);
-    return joinGate(false, past.length);
+    // Requests that cannot be read are not "no requests": never invite a former member to join and pay again.
+    const past = await source.listMyRequests().catch(() => undefined);
+    return past ? joinGate(false, past.length) : 'member';
   }, [source, email, isDemo, staffUpload]);
   // Payments are mocked for the pilot preview (STR-06): finishing the join screens lets a newcomer into the portal, remembered
   // per browser. ponytail: UI only, like the gate itself; the flows still refuse bookings until staff add the member (Members screen).
@@ -404,9 +408,11 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   };
   const inactive: boolean = !joined && !mockIn && gate.data === 'inactive';
   const showJoin: boolean = joined || (gate.data === 'join' && !mockIn);
-  // A former member keeps the normal shell, but only the screens the flows still accept (INACTIVE_TABS); Home shows the inactive screen. UI only.
-  inactiveRef.current = inactive;
-  const allow = (t: string): boolean => !inactive || INACTIVE_TABS.indexOf(t as TabKey) >= 0;
+  // A former member keeps the normal shell, but only the screens the flows still accept (INACTIVE_TABS); Home shows the inactive screen. A newcomer has the join
+  // screen and the policies: every other button would open nothing. UI only.
+  const only: TabKey[] | undefined = showJoin ? JOIN_TABS : inactive ? INACTIVE_TABS : undefined;
+  onlyRef.current = only;
+  const allow = (t: string): boolean => !only || only.indexOf(t as TabKey) >= 0;
   const navOn = (t: TabKey): boolean => tabOn(t) && allow(t);
   const leaveWelcome = (): void => {
     setJoined(false);
@@ -601,7 +607,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
             {t === 'storage' && <StorageView source={source} facilityId={d.facility.facilityId} timeZone={displayTimeZone(d.facility)} />}
             {t === 'team' && <TeamView source={source} onChanged={() => setTeamVer(n => n + 1)} />}
             {t === 'join' && isDemo && <JoinView source={source} today={localDay(new Date(), d.facility.timeZone)} onMockPay={MOCK_PAYMENTS ? () => setTab('home') : undefined} />}
-            {t === 'policies' && <PoliciesView source={source} facility={d.facility} onNavigate={setTab} />}
+            {t === 'policies' && <PoliciesView source={source} facility={d.facility} onNavigate={setTab} on={navOn} />}
           </div>
         </div>
         </>
@@ -609,7 +615,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
       }
     }
   };
-  const announceEl: React.ReactNode = pinned && tabOn('notices') && portal.data ? (
+  const announceEl: React.ReactNode = pinned && navOn('notices') && portal.data ? (
             <div className={`${s.announce} ${pinned.category === 'Urgent' ? s.announceUrgent : ''}`}>
               <span>{pinned.category === 'Urgent' ? 'Urgent' : 'New'}: <strong>{pinned.title}</strong></span>
               <button type="button" className={s.linkBtnOnDark} onClick={() => { markRead([pinned.id]); setTab('notices'); }}>Read</button>
@@ -688,7 +694,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
             </nav>}
             {size === 'mid' && !wide && <button type="button" className={s.linkMore} data-testid="mid-more" aria-haspopup="dialog" aria-expanded={more} aria-current={midMoreOn ? 'page' : undefined} onClick={() => { setMore(!more); setMenu(false); setBell(false); }}>More</button>}
             <div className={wide ? r['top-actions'] : s.actions}>
-            {(tabOn('notices') || tabOn('bookings')) && portal.data && (
+            {(navOn('notices') || navOn('bookings')) && portal.data && (
               <div className={`${s.bellWrap} ${wide ? r['notification-wrap'] : ''}`}>
                 <button type="button" ref={bellBtn} className={wide ? r['icon-button'] : s.bell} aria-label={`Notifications, ${unread} unread`} aria-haspopup="menu" aria-expanded={bell} onClick={() => { setBell(!bell); setMenu(false); }}>
                   <RefIcon name="bell" size={wide ? 17 : 20} />
@@ -736,16 +742,17 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
         </header>
 
         {!source && <div className={s.container}><MessageBar>This page is not set up yet. Edit the web part and enter the facility ID.</MessageBar></div>}
-        {source && portal.error && <div className={s.container}><MessageBar messageBarType={MessageBarType.error}>Avenue could not load the facility. {portal.error}</MessageBar></div>}
+        {source && portal.error && <div className={s.container}><MessageBar messageBarType={MessageBarType.error}>Avenue could not load the facility. {portal.error}</MessageBar><button type="button" className={s.btn} style={{ marginTop: 16 }} onClick={portal.reload}>Try Again</button></div>}
         {source && !portal.error && !portal.data && <div className={s.splash} role="status" aria-label="Loading Avenue"><img src={brandLogoOnDark} alt="Avenue" /><i aria-hidden="true" /></div>}
 
         {source && portal.data && showJoin && (
           <main className={`${s.main} ${r.content}`}>
-            <div className={s.container}>
+            <div className={s.container} hidden={tab === 'policies'}>
               {joined
                 ? <WelcomeView source={source} userEmail={email} onContinue={leaveWelcome} />
                 : <JoinView source={source} today={localDay(new Date(), portal.data.facility.timeZone)} onMockPay={MOCK_PAYMENTS ? mockPay : undefined} paymentsRequired={portal.data.facility.paymentsRequired === true} discountCouponOn={portal.data.facility.discountCouponOn === true} onJoined={leaveWelcome} onStaleSwitch={portal.reload} />}
             </div>
+            {tab === 'policies' && <div className={s.page}>{renderTab('policies')}</div>}
           </main>
         )}
         {source && portal.data && !showJoin && (
@@ -759,12 +766,12 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
         )}
 
         {source && portal.data && (
-          <SiteFooter title={portal.data.facility.title} timeZone={portal.data.facility.timeZone} isDemo={isDemo} allow={allow} onGo={(k, anchor) => { setTab(k); if (anchor) { window.setTimeout(() => { const el: HTMLElement | null = document.getElementById(anchor); if (el) { scrollMainTo(el, false); } }, 60); } }} />
+          <SiteFooter title={portal.data.facility.title} timeZone={portal.data.facility.timeZone} isDemo={isDemo} allow={allow} onGo={(k, anchor) => { setTab(k); if (anchor) { window.setTimeout(() => { const el: HTMLElement | null = document.getElementById(anchor); if (el) { scrollMainTo(el, false); } }, 150); } }} />
         )}
         </div>
 
-        <ProfileDrawer only={inactive ? INACTIVE_TABS : undefined} discountCouponOn={portal.data ? portal.data.facility.discountCouponOn === true : false} open={menu} onClose={() => setMenu(false)} source={source} isDemo={isDemo} userName={userDisplayName} userEmail={email} timeZone={portal.data ? portal.data.facility.timeZone : undefined} prefs={prefs} setPref={setPref} full={full} setFull={setFull} onNavigate={setTab} profileOnly={size === 'phone'} />
-        <MoreSheet only={inactive ? INACTIVE_TABS : undefined} open={more} onClose={() => setMore(false)} onNavigate={goFromMore} isDemo={isDemo} badges={{ notices: unreadList.length, bookings: alerts.length }} />
+        <ProfileDrawer only={only} discountCouponOn={portal.data ? portal.data.facility.discountCouponOn === true : false} open={menu} onClose={() => setMenu(false)} source={source} isDemo={isDemo} userName={userDisplayName} userEmail={email} timeZone={portal.data ? portal.data.facility.timeZone : undefined} prefs={prefs} setPref={setPref} full={full} setFull={setFull} onNavigate={setTab} profileOnly={size === 'phone'} />
+        <MoreSheet only={only} open={more} onClose={() => setMore(false)} onNavigate={goFromMore} isDemo={isDemo} badges={{ notices: unreadList.length, bookings: alerts.length }} />
         <Toaster />
         <Celebration />
         <nav className={s.tabCap} aria-label="Avenue sections (phone)">

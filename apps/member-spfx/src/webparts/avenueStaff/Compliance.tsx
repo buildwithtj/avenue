@@ -22,8 +22,8 @@ function Case({ c }: { c: IAvenueComplianceCases }): JSX.Element {
   const act = (to: A.CaseMove, title: string, yes: string, required?: boolean): void => { s.ask({ title, text: 'The member is told within a minute.', yes, bad: to === 'Hold', note: 'Message to the member', required }).then(n => (n === undefined ? false : run(to, () => A.moveCase(s, c, to, n), 'Saved. The member is told within a minute.'))).catch(() => undefined); };
   return <Detail name={name(c.MemberId)} title={name(c.MemberId)} sub={c.MemberId} word={<Word t={c.Status === 'Open' || c.Status === 'Hold' ? 'bad' : c.Status === 'More information' ? 'warn' : 'ok'}>{c.Status}</Word>} tone="bad" alert={c.Active && <p><b>A hold is active. This member cannot reserve.</b></p>}
     acts={s.can('ManageDocuments') && <><Btn kind="ink" busy={busy === 'Cleared'} onClick={() => act('Cleared', 'Clear this case?', 'Clear: No Issue')}>Clear: No Issue</Btn>{c.Active && <Btn busy={busy === 'Released'} onClick={() => act('Released', 'Release the hold?', 'Release Hold')}>Release Hold</Btn>}
-      <Btn busy={busy === 'More information'} onClick={() => act('More information', 'Ask for more information?', 'Ask Member', true)}>Ask for More Information</Btn>{!c.Active && <Btn kind="bad" busy={busy === 'Hold'} onClick={() => act('Hold', 'Hold reservations for this member?', 'Place Hold', true)}>Reservation Hold</Btn>}</>}>
-    <Facts of={[['Document', c.DocType], ['Reason', c.Reason], ['Opened', dateTime(c.Created)], ['Member wrote', flag && flag.Note], ['Last message to the member', c.StaffMessage]]} />
+      <Btn busy={busy === 'More information'} onClick={() => act('More information', 'Ask for more information?', 'Ask Member', true)}>Ask for More Information</Btn>{c.Active ? <Btn busy={busy === 'Hold'} onClick={() => act('Hold', 'Change the message for this hold?', 'Update Message', true)}>Update Hold Message</Btn> : <Btn kind="bad" busy={busy === 'Hold'} onClick={() => act('Hold', 'Hold reservations for this member?', 'Place Hold', true)}>Reservation Hold</Btn>}</>}>
+    <Facts of={[['Document', c.DocType], ['Reason', c.Reason], ['Opened', dateTime(c.Created)], ['Member wrote', flag ? flag.Note : c.FlagSubmissionId ? 'Your account cannot read it' : ''], ['Last message to the member', c.StaffMessage]]} />
   </Detail>;
 }
 /** One form for the two records staff start themselves: a hold and an override. */
@@ -33,9 +33,10 @@ function Start({ hold }: { hold: boolean }): JSX.Element {
   return <Detail title={hold ? 'Place a Reservation Hold' : 'Grant an Override'} sub={hold ? 'The member cannot reserve until you release it. They see your reason.' : 'Lets a member with an expired document reserve.'} acts={<Btn kind="ink" off={!!why} why={why} busy={busy === 's'} onClick={save}>{hold ? 'Place Hold' : 'Grant Override'}</Btn>}><Form onSubmit={save}><Select label="Member" value={f.m} onChange={set('m')} options={members} /><Text label="Reason" area={3} value={f.why} onChange={set('why')} max={1000} /></Form></Detail>;
 }
 function Override({ o }: { o: IAvenueComplianceOverrides }): JSX.Element {
+  const by: string = ((o as { Author?: { EMail?: string } }).Author || {}).EMail || '';
   const s = useStaff(); const { busy, run } = useAction(); const name = useMemberName();
   const stop = (): void => { s.ask({ title: 'Revoke this override?', text: 'The member cannot reserve again until the document is renewed.', yes: 'Revoke', bad: true }).then(n => (n === undefined ? false : run('r', () => s.store.update('AvenueComplianceOverrides', o.Id, { Active: false }), 'Override revoked.'))).catch(() => undefined); };
-  return <Detail name={name(o.MemberId)} title={name(o.MemberId)} sub={o.MemberId} word={<Word t="warn">Active</Word>} acts={<Btn kind="bad" off={!s.owner} why="Only the owner can revoke." busy={busy === 'r'} onClick={stop}>Revoke</Btn>}><Facts of={[['Reason', o.Reason], ['Granted', dateTime(o.Created)]]} /></Detail>;
+  return <Detail name={name(o.MemberId)} title={name(o.MemberId)} sub={o.MemberId} word={<Word t="warn">Active</Word>} acts={<Btn kind="bad" off={!s.owner} why="Only the owner can revoke." busy={busy === 'r'} onClick={stop}>Revoke</Btn>}><Facts of={[['Reason', o.Reason], ['Granted', dateTime(o.Created)], ['Granted by', by]]} /></Detail>;
 }
 function Haccp({ h }: { h: IAvenueHaccpAnswers }): JSX.Element {
   const s = useStaff(); const { busy, run } = useAction(); const name = useMemberName(); const st: string = h.ReviewStatus || 'Submitted';

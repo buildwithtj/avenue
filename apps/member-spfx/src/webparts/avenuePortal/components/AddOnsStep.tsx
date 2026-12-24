@@ -21,6 +21,7 @@ export interface IAddOnsStepProps {
   /** Kitchen charge of this reservation (0 when inside the allowance). */
   kitchenUsd?: number;
   over?: boolean;
+  hoursUnknown?: boolean;
 }
 
 /** Short ⓘ text for a storage unit: what it is and how many the facility has. */
@@ -86,7 +87,7 @@ export function AddOnsStep(props: IAddOnsStepProps): React.ReactElement {
           {notice.lines.map((l, i) => <p key={i}>{l}</p>)}
         </section>
       </div>
-      {props.facts && <OrderSummary facts={props.facts} kitchenUsd={props.kitchenUsd || 0} over={!!props.over} addOns={lines} addOnsOffered />}
+      {props.facts && <OrderSummary facts={props.facts} hoursUnknown={props.hoursUnknown} kitchenUsd={props.hoursUnknown ? undefined : props.kitchenUsd || 0} over={!!props.over} addOns={lines} addOnsOffered />}
       </div>
       <div className={rv.stickyBar} data-testid="step-bar">
         <div className={rv.actions}>

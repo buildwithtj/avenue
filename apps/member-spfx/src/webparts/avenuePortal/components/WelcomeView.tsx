@@ -53,7 +53,7 @@ export default function WelcomeView(props: IWelcomeViewProps): React.ReactElemen
     <section className={`${s.cw} ${s.jn}`} aria-label="Welcome">
       <header className={s.cwHead}>
         <div>
-          <h2>Welcome to {CLIENT_NAME}</h2>
+          <h1>Welcome to {CLIENT_NAME}</h1>
           <p aria-live="polite">{done === steps.length ? 'You are all set.' : m ? 'Payment confirmed. A few steps to go.' : tries >= POLL_TRIES ? 'We have not heard from Stripe yet. We will e-mail you when your access is ready.' : 'Confirming your payment…'}</p>
         </div>
         <div className={s.cwBar} aria-hidden="true"><span style={{ width: `${Math.round((done / steps.length) * 100)}%` }} /></div>

@@ -37,7 +37,7 @@ export interface IEditPlan {
 
 export const CHANGE_SUBJECT: string = 'Change request';
 const hhmm = (iso: string, tz: string): string => new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso)).replace(/^24/, '00');
-const dayText = (iso: string, tz: string): string => new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(iso));
+const dayText = (iso: string, tz: string): string => new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(iso));
 const timeText = (iso: string, tz: string): string => `${localTime(iso, tz)} ${zoneLabel(iso, tz)}`;
 
 /** Equipment can be changed on a cook-station reservation, and on a tasting that reserved kitchen equipment. */

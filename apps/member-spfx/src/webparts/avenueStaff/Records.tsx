@@ -11,10 +11,10 @@ import { dateTime } from '../../staff/format';
 
 /** The inputs of some columns of a list, for the record editor and the short set-up forms. */
 export function Fields({ list, names, form, set, errors, off }: { list: ListName; names?: string[]; form: RecordForm; set(k: string, v: string | boolean): void; errors?: Record<string, string>; off?: boolean }): JSX.Element {
-  const all: IFieldMeta[] = fieldsOf(list); const of: IFieldMeta[] = names ? names.map(n => all.filter(f => f.name === n)[0]).filter(f => f) : all;
+  const s = useStaff(); const all: IFieldMeta[] = fieldsOf(list); const of: IFieldMeta[] = names ? names.map(n => all.filter(f => f.name === n)[0]).filter(f => f) : all;
   return <>{of.map(f => { const v = form[f.name]; const label: string = f.required ? `${f.label} *` : f.label; const p = { label, error: errors && errors[f.name], hint: f.kind === 'datetime' ? 'Eastern Time' : f.kind === 'bool' ? undefined : f.help, off };
     return f.kind === 'bool' ? <div key={f.name} className={styles.wide}><Switch label={f.label} hint={f.help} value={!!v} off={off} onChange={x => set(f.name, x)} /></div>
-      : f.kind === 'choice' ? <Select key={f.name} {...p} value={String(v)} onChange={x => set(f.name, x)} empty="Not set" options={(f.choices || []).concat(v && (f.choices || []).indexOf(String(v)) < 0 ? [String(v)] : [])} />
+      : f.kind === 'choice' ? <Select key={f.name} {...p} value={String(v)} onChange={x => set(f.name, x)} empty="Not set" options={(f.choices || []).filter(c => c !== 'OwnerOverride' || s.owner || v === c).concat(v && (f.choices || []).indexOf(String(v)) < 0 ? [String(v)] : [])} />
         : <Text key={f.name} {...p} value={String(v)} onChange={x => set(f.name, x)} area={f.kind === 'note' ? 4 : undefined} type={f.kind === 'date' ? 'date' : f.kind === 'datetime' ? 'datetime-local' : undefined} />; })}</>;
 }
 export function useRecord(list: ListName, row: AnyRow | undefined, rows: AnyRow[], start?: RecordForm): { form: RecordForm; set(k: string, v: string | boolean): void; errors: Record<string, string>; dirty: boolean; save(extra?: Record<string, unknown>): Promise<number> } {
@@ -28,7 +28,7 @@ export function RowActs({ list, row, back }: { list: ListName; row: AnyRow; back
   const act = async (del: boolean): Promise<void> => {
     const verb: string = del ? 'Delete' : 'Deactivate';
     if (await s.ask({ title: `${verb} this row?`, text: `${nameOf(list, row)}${m.critical ? '\nThis is critical data: you will be asked once more.' : ''}`, yes: m.critical ? 'Continue' : verb, bad: true }) === undefined) { return; }
-    if (m.critical && await s.ask({ title: 'Are you sure?', text: `It affects ${m.impact || 'this record'}.`, yes: verb, bad: true, type: key }) === undefined) { return; }
+    if (m.critical && await s.ask({ title: 'Are you sure?', text: `It affects ${m.impact || 'this record'}.`, yes: verb, bad: true, type: key || verb.toUpperCase() }) === undefined) { return; }
     if (await run('x', async () => { if (del && !canDelete(list, row)) { throw new Error('Only gaptest- or demo- rows can be deleted from this list.'); } await (del ? s.store.recycle(list, row.Id) : s.store.update(list, row.Id, { Active: false } as never)); }, del ? 'Deleted. It is in the site recycle bin.' : 'Deactivated. You can restore it.') && del) { go(...back); }
   };
   return <>{has && (row.Active ? <Btn kind="bad" busy={busy === 'x'} onClick={() => { act(false).catch(() => undefined); }}>Deactivate</Btn> : <Btn busy={busy === 'x'} onClick={() => { run('x', () => s.store.update(list, row.Id, { Active: true } as never), 'Restored.').catch(() => undefined); }}>Restore</Btn>)}

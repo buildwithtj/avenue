@@ -1,5 +1,10 @@
 # Status
 
+## 24 Dec 2026 (late): full test and repair round DONE on sample data; nothing deployed
+- Staff portal, member portal and payment server tested button by button in Chromium with sample data and repaired; list of faults in [CHANGELOG](CHANGELOG.md) (24 Dec, late). `npm run build`: 1211 tests, 0 failed. Staging package 1.17.86.0 builds. integration-host 181, billing-core 36, sensors-core 11, domain-core 48, schema invariants 12: all pass.
+- **NOT checked:** the real site and its permissions with an ordinary staff account, live flows, real Stripe pages, the deployed payment server, Safari, a real phone, a screen reader, the look (no screenshots, developer's word).
+- Next, each on the developer's word: deploy staging 1.17.86.0; redeploy the payment server (its fixes are not live); the `J(RequestId)` flow change in `flows/expressions.md`; then the real-site test, then the client. Open questions: SP-01 to SP-06.
+
 ## 24 Dec 2026 (night): React staff portal BUILT, not deployed; ready for the developer's local review
 - `apps/member-spfx/src/webparts/avenueStaff` and `src/staff`: a second web part, "Avenue staff portal", in the member portal's package. It replaces every Power Apps staff screen except Reports and Insights (developer: reports stay in Power BI). It reads and writes the same lists; SharePoint permissions decide, the staff switches only hide buttons.
 - **Look at it without SharePoint:** `cd apps/member-spfx && npm ci && npm run preview:staff`, then http://localhost:4400 (made-up data, nothing is saved or sent; `?as=helper` shows an account with some switches off). **On the real site:** `npm start`, open a test page with the `debugManifestsFile` address in CLAUDE.md, edit the page and add "Avenue staff portal". That one reads and writes REAL records: use `gaptest-` ids.

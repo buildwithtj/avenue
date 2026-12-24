@@ -26,7 +26,7 @@ Not here (needs access or decisions): the real SDK clients and tenant key fetch 
 - Deploy or update: `KEY=/path/key.pem HOST=13.207.228.174 apps/integration-host/deploy/deploy.sh` (re-runnable, sends no secrets).
 - Secrets live only in `/etc/avenue/host.env` (root, mode 600): `STRIPE_WEBHOOK_SECRET` (the sandbox destination's signing secret; set on the server by the developer), `ALLOWED_ACCOUNTS` (the two sandbox connected-account ids, not secret).
 - Routes: `GET /api/health`, `POST /api/stripe/webhook`, `POST /api/bridge/request`, `GET|POST /join`, `GET /join/done`. `GET /api/billing/my-invoices` answers 501 until the host has a real domain plus Entra token checks (a SharePoint page cannot call an HTTP or unsigned-token API). Not scheduled here yet: sensor sync and the daily reconcile (the Azure timers have no equivalent on this host).
-- Stripe sandbox destination `avenue-host-aws-test` (B Street Headquarters, LLC sandbox): events from connected accounts, snapshot payload, `invoice.paid` and `invoice.payment_failed`.
+- Stripe sandbox destination `avenue-host-aws-test` (B Street Headquarters, LLC sandbox): events from connected accounts, snapshot payload. **It must send every type `events.mjs` handles** (24 Dec 2026: the destination was recorded with only the first two): `invoice.paid`, `invoice.payment_failed`, `invoice.finalized`, `invoice.voided`, `invoice.marked_uncollectible`, `invoice.upcoming`, `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `account.updated`. Not checked on the live sandbox.
 - Tests: `cd apps/integration-host && node --test` (40).
 
 ## Sensors (environment module, built 23 Nov 2026, NOT deployed) [PROPOSED]
@@ -51,3 +51,10 @@ Contract: [docs/SWITCHES_CONTRACT.md](../../docs/SWITCHES_CONTRACT.md). `switche
 ## Live readiness (29 Nov 2026)
 - `mode.mjs`: key prefix = mode. Live key without `STRIPE_LIVE_APPROVED=1` and a full live config (webhook secret, live account, https real-domain `PUBLIC_BASE_URL`/`PORTAL_URL`, `BRIDGE_KEY`) = exit 78. `SEND_EMAILS` (default 0) and `STRIPE_EMAIL_SETTINGS_VERIFIED` govern the Stripe `send_invoice` paths; `OVERAGE_BILLING=1` turns overage billing on in live; `STRIPE_API_VERSION` pins the API version; `LEGACY_PRICES_CSV` adds fixed-amount legacy prices to `catalog.mjs`. The host contains no e-mail sender.
 - `import-members.mjs` accepts the member sheet's plan labels and an optional `amount` column. `backup.mjs`: daily snapshot (`deploy/avenue-backup.timer`).
+
+## Hardening, 24 Dec 2026 (built and tested here, NOT deployed)
+- `serial.mjs`: events of one customer are handled one after another, so two that arrive together cannot overwrite each other. Older events never replace newer states (draft after paid, subscription created or ended out of order, an old `account.updated`).
+- `server.mjs`: a malformed address answers 400 and a body over the limit 413; neither stops the process.
+- `bridge.mjs`: only the five known fields, a plain request id and a JSON object as payload are accepted; anything else is "Refused: this request is not valid." One open checkout page per application. An Inactive member cannot join again. `EventInvoice` takes `caseId`, makes both drafts before it finalises either, carries on after a break and answers "Already done." when asked twice.
+- Public `/join/done` no longer says whether a payment happened.
+- Tests: `node --test` (181). Overage for a member whose collection day is the 1st is still open (Q-06): keep `OverageBillingOn` off.

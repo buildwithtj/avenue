@@ -24,5 +24,5 @@ export const date = (v: string | null | undefined): string => (v ? ymdFmt(/T00:0
 export const dateTime = (iso: string | null | undefined): string => (iso ? `${date(dayOf(iso))}, ${time(iso)}` : '');
 export const when = (iso: string | null | undefined): string => (iso ? `${dayLabel(dayOf(iso))}, ${time(iso)}` : '');
 export const money = (cents: number | null | undefined): string => `$${((cents || 0) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-export const hours = (n: number | null | undefined): string => `${Math.round((n || 0) * 10) / 10} h`;
+export const hours = (n: number | null | undefined): string => `${Math.round((n || 0) * 100) / 100} h`;
 export const plural = (n: number, one: string, many?: string): string => `${n} ${n === 1 ? one : many || `${one}s`}`;

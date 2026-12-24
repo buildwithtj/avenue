@@ -2,7 +2,7 @@
 import * as A from './actions';
 import { SCHEMA } from './schema.generated';
 import { EDITABLE, canDelete, formOf, problemsOf, valuesOf, type AnyRow } from './records';
-import { docState, needs, requiredFor } from './required';
+import { docState, have, needs, requiredFor } from './required';
 import { type ISample, SAMPLE_FACILITY, sampleData, sampleSite } from './sample';
 import { StaffStore } from './store';
 
@@ -53,4 +53,66 @@ describe('the record editor', () => {
   it('refuses a second row with the same ID', () => { expect(problemsOf('AvenuePlans', { ...formOf('AvenuePlans'), Title: 'x', PlanId: 'COOK-30' }, [{ Id: 1, PlanId: 'cook-30' } as AnyRow])).toHaveProperty('PlanId'); });
   it('deletes only test rows from critical lists', () => { expect(canDelete('AvenueMembers', { Id: 1, MemberId: 'real@example.com' })).toBe(false); expect(canDelete('AvenueMembers', { Id: 1, MemberId: 'demo-a@example.com' })).toBe(true); });
   it('rejects a list it does not know', () => { expect(() => w.store.refresh("X') or ('" as never)).toThrow('unknown list'); });
+});
+describe('nothing is done twice, and one failure never hides the rest', () => {
+  const one = async (l: string, id: number): Promise<never> => (await w.store.fresh(l as never)).filter((x: { Id: number }) => x.Id === id)[0] as never;
+  const breakOn = (test: (path: string, method?: string) => boolean): void => { const post = site.post; site.post = async (p, b, h) => { if (test(p, h && h['X-HTTP-Method'])) { throw new Error('SharePoint returned 503.'); } return post(p, b, h); }; };
+  const asks = (): Record<string, unknown>[] => site.data.AvenueHostRequests || [];
+
+  it('a read that a write overtook never puts the old value back', async () => {
+    const get = site.get; let release: () => void = () => undefined; let first: boolean = true; await w.store.fresh('AvenueMembers');
+    site.get = async p => { const r = await get(p); if (first) { first = false; await new Promise<void>(resolve => { release = resolve; }); } return r; };
+    const slow = w.store.refresh('AvenueMembers'); await Promise.resolve(); await Promise.resolve(); await w.store.update('AvenueMembers', 1, { BusinessName: 'New Name' }); release(); await slow;
+    expect(w.store.peek('AvenueMembers').rows!.filter(r => r.Id === 1)[0].BusinessName).toBe('New Name');
+  });
+  it('still reads a list too long for the facility filter, and only this facility', async () => {
+    const get = site.get; site.data.AvenueMembers[0].FacilityId = 'another'; site.get = async p => { if (p.indexOf('$filter') >= 0) { throw new Error('SharePoint returned 500.'); } return get(p); };
+    expect(await w.store.fresh('AvenueMembers')).toHaveLength(5); expect(w.store.stale()).toBe(false);
+  });
+  it('puts the narrow filter before the facility', async () => { const paths: string[] = []; const get = site.get; site.get = p => { paths.push(decodeURIComponent(p)); return get(p); }; await w.store.fresh('AvenueStaffChecklistAnswers', A.runAnswers("r'1")); expect(paths[0]).toContain("$filter=(RunId eq 'r''1') and FacilityId eq"); });
+  it('one answer per checklist item, also when a colleague answered first', async () => {
+    const run = await one('AvenueStaffChecklistRuns', 1); const item = await one('AvenueStaffChecklistItems', 4); await A.answerItem(w, run, item, 'Yes', '');
+    await A.answerItem({ ...w, store: new StaffStore(site, SAMPLE_FACILITY) }, run, item, 'No', 'Off'); expect(site.data.AvenueStaffChecklistAnswers).toHaveLength(1); expect(row('AvenueStaffChecklistAnswers', Number(last('AvenueStaffChecklistAnswers').Id))).toMatchObject({ Answer: 'No', Value: 'Off' });
+  });
+  it('does not sign off a run with an item still open, whatever the screen thought', async () => {
+    const run = await one('AvenueStaffChecklistRuns', 1); const item = await one('AvenueStaffChecklistItems', 4); await A.answerItem(w, run, item, 'Yes', ''); await expect(A.signOff(w, run, A.CLEARED, '')).rejects.toThrow(); expect(row('AvenueStaffChecklistRuns', 1).Status).toBe('Open');
+    await A.answerItem(w, run, await one('AvenueStaffChecklistItems', 5), 'Pass', '38'); await A.answerItem(w, run, await one('AvenueStaffChecklistItems', 6), 'Pass', ''); await A.signOff(w, run, A.CLEARED, ''); expect(row('AvenueStaffChecklistRuns', 1)).toMatchObject({ Status: 'Signed off', IssueCount: 0 });
+    await expect(A.answerItem(w, run, item, 'No', '')).rejects.toThrow();
+  });
+  it('sends one reservation for one form, and none when the time was just taken', async () => {
+    const r: A.IReserve = { memberId: 'bright@example.com', space: 'Kitchen', startUtc: '2030-01-05T15:00:00.000Z', endUtc: '2030-01-05T18:00:00.000Z', equipment: ['gas-stove-#1'], people: '', note: '' };
+    const check: Parameters<typeof A.reserveForMember>[2] = (all, docs, ov) => A.reserveProblem(r, all, docs, ov, () => 'Gas Stove #1', () => 'Tierra', Date.now());
+    await A.reserveForMember(w, r, check, 'staff-1'); await A.reserveForMember(w, r, check, 'staff-1'); expect(site.data.AvenueBookingRequests).toHaveLength(1);
+    site.data.AvenueBookings.push({ Id: 99, FacilityId: SAMPLE_FACILITY, BookingId: 'b99', MemberId: 'tierra@example.com', Space: 'Kitchen', EquipmentIds: 'gas-stove-#1', StartUtc: r.startUtc, EndUtc: r.endUtc, Status: 'Approved' });
+    await expect(A.reserveForMember(w, r, check, 'staff-2')).rejects.toThrow('is reserved by Tierra'); expect(site.data.AvenueBookingRequests).toHaveLength(1);
+  });
+  it('deactivates to the end when one reservation fails, and finishes on the second press', async () => {
+    row('AvenueMembers', 1).SubscriptionId = 'sub_1'; site.data.AvenueBookings.push({ ...row('AvenueBookings', 1), Id: 50, BookingId: 'b50' }); let down: boolean = true; breakOn(p => down && p.indexOf("'AvenueBookings')/items(50)") >= 0);
+    const r = await A.deactivateMember(w, await one('AvenueMembers', 1), 'Left'); expect(r).toMatchObject({ cancelled: 1, left: 1, request: 'cancel-sub_1' }); expect(row('AvenueMembers', 1).Status).toBe('Inactive'); expect(asks()).toHaveLength(1);
+    down = false; const r2 = await A.deactivateMember(w, await one('AvenueMembers', 1), ''); expect(r2).toMatchObject({ cancelled: 1, left: 0, request: 'cancel-sub_1', problem: '' }); expect(asks()).toHaveLength(1);
+    asks()[0].Outcome = 'Error: Stripe did not answer.'; expect((await A.deactivateMember(w, await one('AvenueMembers', 1), '')).request).toBe('cancel-sub_1.2'); expect(asks()).toHaveLength(2);
+  });
+  it('writes only the member columns that were changed', async () => {
+    const m = await one('AvenueMembers', 2); site.log.length = 0; await A.saveMember(w, m, { business: 'La Mesa Catering', plan: 'cook-60', day: '9', status: 'Active', reason: '' }); expect(site.log.map(x => x.body)).toEqual([{ CollectionDay: 9 }]);
+  });
+  it('approves an application one step at a time, and only the step that was asked', async () => {
+    const a = await one('AvenueApplicants', 1); await expect(A.approveApplication(w, a, '', 'active')).rejects.toThrow(); expect(await A.approveApplication(w, a, '', 'created')).toBe('created'); await expect(A.approveApplication(w, a, '', 'created')).rejects.toThrow(); expect(site.data.AvenueMembers).toHaveLength(7); expect(last('AvenueMembers').Status).toBe('Onboarding');
+  });
+  it('asks for the invoices of an event once, and again only after a failure', async () => {
+    const c = await one('AvenueEventCases', 1); expect(await A.approveEvent(w, c, '900')).toBe('event-ev1'); expect(JSON.parse(String(asks()[0].Payload))).toMatchObject({ caseId: 'ev1' });
+    await A.reopenCase(w, 'AvenueEventCases', await one('AvenueEventCases', 1), 'Date'); expect(await A.approveEvent(w, await one('AvenueEventCases', 1), '900')).toBe('event-ev1'); expect(asks()).toHaveLength(1);
+    asks()[0].Outcome = 'Refused: billing is off.'; expect(await A.caseInvoices(w, await one('AvenueEventCases', 1))).toBe('event-ev1.2');
+  });
+  it('leaves no false "Withdrawn" copy when the notice could not be taken down', async () => {
+    const n = await one('AvenueNotices', 1); const before: number = site.data.AvenueNoticeDrafts.length; breakOn(p => p.indexOf("'AvenueNotices')") >= 0); await expect(A.withdrawNotice(w, n, true)).rejects.toThrow('503'); expect(site.data.AvenueNoticeDrafts).toHaveLength(before);
+  });
+  it('says the notice is out when only the draft could not be removed', async () => { breakOn(p => p.indexOf('recycle') >= 0); expect(await A.publishNotice(w, { title: 'A', body: 'b', category: 'General', pinned: false, hours: '' }, 1)).toContain('do not publish it again'); expect(site.data.AvenueNotices).toHaveLength(2); });
+  it('publishes a withdrawn notice for the time it had left, and never an old one', async () => {
+    const h: number = 3600000; const d = { Id: 2, Title: 'Old news', Body: 'x', State: 'Withdrawn', Modified: new Date(Date.now() - 48 * h).toISOString(), ExpiresAt: new Date(Date.now() - 43 * h).toISOString() }; await A.republish(w, d); expect(Math.round((Date.parse(String(last('AvenueNotices').ExpiresAt)) - Date.now()) / h)).toBe(5);
+    await expect(A.republish(w, { ...d, ExpiresAt: new Date(Date.now() - 49 * h).toISOString() })).rejects.toThrow('already passed');
+  });
+  it('reverses a ledger entry once', async () => { const r = await one('AvenueHoursLedger', 1); await A.reverseHours(w, r, 'Wrong member'); expect(last('AvenueHoursLedger')).toMatchObject({ EntryId: 'rev-l0', Hours: -6 }); await expect(A.reverseHours(w, r, 'Again')).rejects.toThrow('already reversed'); });
+  it('needs an issue date on an upload', () => { expect(A.uploadProblem('Permit', '', '2030-01-01', [])).toBe('Choose the issue date.'); });
+  it('counts a rejected document as missing', () => { const n = needs('x@example.com', 'cook-30', sampleData().AvenuePlans as never, sampleData().AvenueRequiredDocTypes as never, [{ Id: 1, MemberId: 'x@example.com', DocType: 'County food permit', DocStatus: 'Current', RejectedAt: '2026-12-01T00:00:00Z' }]); expect(have(n)).toBe(0); });
+  it('an empty "bookable" means yes, and turning it off is a change', () => { const u = { Id: 1, Title: 'A', EquipmentId: 'a' } as AnyRow; expect(formOf('AvenueEquipment', u).BookableByMembers).toBe(true); expect(valuesOf('AvenueEquipment', { ...formOf('AvenueEquipment', u), BookableByMembers: false }, u)).toEqual({ BookableByMembers: false }); });
 });

@@ -46,7 +46,7 @@ describe('My Reservations: skeleton until the first load (10 Dec 2026)', () => {
     const d = later<never[]>();
     await draw(<MyBookings source={{ listMyRequests: () => d.promise } as never} facility={facility} onBook={() => undefined} />);
     await settle(() => d.reject(new Error('Offline.')));
-    expect(host.querySelector('[role="alert"]')!.textContent).toBe('Could not load your reservations. Offline.');
+    expect(host.querySelector('[role="alert"]')!.textContent).toBe('Could not load your reservations. Offline.Try Again');
     expect(busy()).toEqual([]);
     expect(host.textContent).not.toMatch(/Nothing reserved|No upcoming reservations/);
     expect(host.querySelector('dl')).toBeNull();
