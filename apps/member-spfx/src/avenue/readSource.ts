@@ -893,7 +893,7 @@ export class AvenueReadSource {
     return rows.map(r => {
       const requestId: string | undefined = text(r, 'RequestId'), pkg: string | undefined = text(r, 'Package'), eventDate: string | undefined = ymd(text(r, 'EventDate'));
       return typeof r.Id === 'number' && requestId && eventDate && EVENT_PACKAGES.indexOf(pkg as EventPackage) >= 0
-        ? { id: r.Id, requestId, pkg: pkg as EventPackage, eventDate, guests: typeof r.Guests === 'number' ? r.Guests : 0, notes: text(r, 'Notes'), outcome: outcomeOf(r), reply: text(r, 'Reply') }
+        ? { id: r.Id, requestId, pkg: pkg as EventPackage, eventDate, guests: typeof r.Guests === 'number' ? r.Guests : 0, notes: text(r, 'Notes'), outcome: outcomeOf(r), reply: withClientName(text(r, 'Reply') || '') || undefined }
         : undefined;
     }).filter(defined).sort((a, b) => b.id - a.id);
   }
@@ -909,11 +909,11 @@ export class AvenueReadSource {
 
   /** The member's own storage requests, newest first. */
   public async listMyStorageRequests(): Promise<IMyStorageRequest[]> {
-    const rows: Row[] = await this._items(LISTS.storageRequests, 'Id,FacilityId,RequestId,Item,Quantity,Notes,Outcome,Reply', '');
+    const rows: Row[] = await this._items(LISTS.storageRequests, 'Id,FacilityId,RequestId,Item,Quantity,Portion,RentalPeriod,Notes,Outcome,Reply', '');
     return rows.map(r => {
       const requestId: string | undefined = text(r, 'RequestId'), item: string | undefined = text(r, 'Item');
       return typeof r.Id === 'number' && requestId && STORAGE_ITEMS.indexOf(item as StorageItem) >= 0
-        ? { id: r.Id, requestId, item: item as StorageItem, quantity: typeof r.Quantity === 'number' ? r.Quantity : 1, notes: text(r, 'Notes'), outcome: outcomeOf(r), reply: text(r, 'Reply') }
+        ? { id: r.Id, requestId, item: item as StorageItem, quantity: typeof r.Quantity === 'number' ? r.Quantity : 1, portion: text(r, 'Portion'), rentalPeriod: text(r, 'RentalPeriod'), notes: text(r, 'Notes'), outcome: outcomeOf(r), reply: withClientName(text(r, 'Reply') || '') || undefined }
         : undefined;
     }).filter(defined).sort((a, b) => b.id - a.id);
   }

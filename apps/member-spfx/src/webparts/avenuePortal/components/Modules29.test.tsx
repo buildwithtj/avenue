@@ -74,7 +74,10 @@ describe('check-in from the client document (bundled fallback)', () => {
     // The FSM on Duty answer is required (client 24 Dec): "None on duty" is an answer.
     const fsm = host.querySelector('[data-item]') && host.querySelector('#sc-fsmName');
     expect(fsm).toBeNull();   // the header is on section 1 only
-    await click(btn(host, /^Back$/));
+    await walk(host);
+    await click(btn(host, /^Send Check-In$/));                                    // from Review, a missing FSM opens section 1, where the field is
+    expect(sent.length).toBe(0);
+    expect(text()).toContain('Section 1 of 11'); expect(text()).toContain('Choose the FSM on duty.');
     const sel = host.querySelector('#sc-fsmName') as HTMLSelectElement;
     await act(async () => { sel.value = 'None on duty'; sel.dispatchEvent(new Event('change', { bubbles: true })); });
     await click(btn(host, /^Next$/));

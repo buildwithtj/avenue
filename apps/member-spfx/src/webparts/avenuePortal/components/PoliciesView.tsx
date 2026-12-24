@@ -52,7 +52,7 @@ export default function PoliciesView(props: IPoliciesViewProps): React.ReactElem
         <ModuleCard id="policy-reservations" title="Reservations">
           <div className={s.polRows}>
             <p>The kitchen is open 24 hours. Members have their own door code.</p>
-            <p>Reserve equipment by the hour, in whole or half hours, for at least one hour. Every request waits for {CLIENT_NAME} to confirm it.</p>
+            <p>Reserve equipment by the hour, in whole or half hours, for at least one hour.</p>
             <p>You may come in {early} minutes before your reservation to set up and stay {clean} minutes after to clean. That time is free and not taken from your hours.</p>
             <p>Every equipment reservation includes at least {prep} prep {prep === 1 ? 'table' : 'tables'}.</p>
             <p>Membership hours reset each month and do not roll over. Additional hours appear on your monthly invoice.</p>
@@ -66,7 +66,7 @@ export default function PoliciesView(props: IPoliciesViewProps): React.ReactElem
         </ModuleCard>
         <ModuleCard id="policy-payments" title="Plans and Payments">
           <div className={s.polRows}>
-            <p>Your plan is collected once a month on your collection day.</p>
+            <p>Your plan payment is due once a month, on your due date.</p>
             <p>3% is added to payments made electronically by card.</p>
             <p>Additional hours over your plan are charged at your plan’s additional-hour rate and appear on your monthly invoice.</p>
           </div>

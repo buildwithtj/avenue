@@ -34,8 +34,8 @@ export interface IJoinViewProps {
 }
 
 /** Client document 3 Dec 2026: paid before onboarding begins, by a link Flavors sends; not part of this payment (Q-D4). */
-const ADMIN_FEE_LINE: string = 'Annual Admin & Technology Fee $500, by a separate link from Flavors Culinary Hub | Hyattsville (not in this payment)';
-const STEPS: string[] = ['Plan', 'Business', 'Payment day', 'Review and pay'];
+const ADMIN_FEE_LINE: string = '$500.00, paid separately by a link from Flavors Culinary Hub | Hyattsville';
+const STEPS: string[] = ['Plan', 'Business', 'Due date', 'Review and pay'];
 const STEPS_FREE: string[] = ['Plan', 'Business', 'Review'];
 const GROUPS: PlanGroup[] = ['Emerging', 'Mobile Kitchen'];
 // About 165 seconds at 1.5 s: the pick-up flow polls once a minute, so an answer took 86 s on staging (1 Dec); keep asking past 150 s.
@@ -128,7 +128,7 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
           if (!ALREADY.test(r.outcome)) { setBusy(false); }
           if (/^Refused: Payment day/i.test(r.outcome)) {
             // Stale switch: payment is required after all. Show the payment steps and re-read the settings.
-            setForced(true); setStep(2); setOutcome('Payment is required now. Please choose your payment day and method.');
+            setForced(true); setStep(2); setOutcome('Payment is required now. Please choose your payment due date and method.');
             if (props.onStaleSwitch) { props.onStaleSwitch(); }
           } else if (/^Refused: payment is required but Stripe billing is switched off/i.test(r.outcome)) { setPaused(true); setOutcome('Joining is paused. Please contact Flavors Culinary Hub | Hyattsville.'); }
           else if (NOT_SET_UP.test(r.outcome)) { setPaused(true); setOutcome(NOT_SET_UP_NOTE); }
@@ -153,7 +153,7 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
           // No checkout link and no refusal: the server finished the join without a payment page (test mode, or payment switched off).
           if (ALREADY.test(o)) { finish('Your earlier request is already being set up. Opening your account…'); }
           else if (NOT_SET_UP.test(o)) { setBusy(false); setPaused(true); setOutcome(NOT_SET_UP_NOTE); }
-          else if (o && !r.link && !/^(Refused|Try again|Error)/i.test(o)) { finish(/^Test mode/i.test(o) ? 'Test mode: nothing was charged. Opening your account…' : 'You are in. Opening your account…'); }
+          else if (o && !r.link && !/^(Refused|Try again|Error)/i.test(o)) { finish(/^Test mode/i.test(o) ? 'Test mode: nothing was charged. Opening your account…' : 'Your membership is set up. Opening your account…'); }
           else { setBusy(false); setOutcome(/^(Try again|Error)/i.test(o) ? 'Please try again in a minute.' : o || 'The payment page could not be opened. Please try again.'); }
           return;
         }
@@ -231,19 +231,19 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
                 <label>Phone<input value={input.phone} maxLength={24} type="tel" autoComplete="tel" onChange={e => set('phone', e.target.value)} /></label>
                 <label>People on your team<input value={String(input.teamSize)} type="number" min={1} max={50} onChange={e => set('teamSize', Number(e.target.value))} /></label>
               </div>
-              <p className={s.cwHelp}>We use your sign-in e-mail.</p>
+              <p className={s.cwHelp}>Your account uses the e-mail you signed in with.</p>
             </>
           )}
           {required && step === 2 && (
             <>
-              <span className={s.cwEyebrow}>Monthly payment day</span>
-              <h3 ref={heading} tabIndex={-1}>Which Day of the Month Should We Collect?</h3>
-              <div className={s.jnDays} role="radiogroup" aria-label="Payment day">
+              <span className={s.cwEyebrow}>Monthly payment due date</span>
+              <h3 ref={heading} tabIndex={-1}>Which Day Each Month Is Your Payment Due?</h3>
+              <div className={s.jnDays} role="radiogroup" aria-label="Payment due date">
                 {Array.from({ length: 15 }, (_x, k) => k + 1).map(d => (
                   <button key={d} type="button" role="radio" aria-checked={input.collectionDay === d} aria-label={`${ordinal(d)} of the month`} className={`${s.jnDay} ${input.collectionDay === d ? s.jnDayOn : ''}`} onClick={() => set('collectionDay', d)}>{d}</button>
                 ))}
               </div>
-              {preview && <p className={s.jnDates}>Next charges: {preview.charges.map(formatDate).join(', ')}</p>}
+              {preview && <p className={s.jnDates}>Next payments due: {preview.charges.map(formatDate).join(', ')}</p>}
             </>
           )}
           {!required && step === last && (
@@ -254,7 +254,7 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
                 <dl className={s.jnSum}>
                   <div><dt>Plan</dt><dd>{plan.name}{plan.monthlyHours !== undefined ? `, ${plan.monthlyHours} h a month` : ''}</dd></div>
                   <div><dt>Business</dt><dd>{input.businessName.trim()}</dd></div>
-                  <div><dt>Also to {CLIENT_NAME}</dt><dd>{ADMIN_FEE_LINE}</dd></div>
+                  <div><dt>Annual Admin &amp; Technology Fee</dt><dd>{ADMIN_FEE_LINE}</dd></div>
                 </dl>
               )}
               <p className={s.jnNote} role="status">{NO_PAYMENT_NOTE} Send your request and {CLIENT_NAME} takes you to onboarding.</p>
@@ -281,17 +281,17 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
                 <dl className={s.jnSum}>
                   <div><dt>Plan</dt><dd>{plan.name}{plan.monthlyHours !== undefined ? `, ${plan.monthlyHours} h a month` : ''}</dd></div>
                   <div><dt>Business</dt><dd>{input.businessName.trim()}</dd></div>
-                  <div><dt>Payment Day</dt><dd>{ordinal(input.collectionDay)} of each month</dd></div>
-                  <div><dt>Also to {CLIENT_NAME}</dt><dd>{ADMIN_FEE_LINE}</dd></div>
+                  <div><dt>Monthly Payment Due</dt><dd>{ordinal(input.collectionDay)} of each month</dd></div>
+                  <div><dt>Annual Admin &amp; Technology Fee</dt><dd>{ADMIN_FEE_LINE}</dd></div>
                   {input.payMethod === 'Card' && price !== undefined && plan.priceCents !== undefined && price > plan.priceCents && <div><dt>Card Fee (3%)</dt><dd>{formatCents(price - plan.priceCents)} a month</dd></div>}
                   {preview && input.payMethod && discount && <div><dt>Discount (100%)</dt><dd>{`-${formatCents(preview.prorationCents)}`}</dd></div>}
-                  {preview && input.payMethod && <div className={s.jnTotal}><dt>Due Today (Estimate)</dt><dd>{formatCents(discount ? 0 : preview.prorationCents)}</dd></div>}
+                  {preview && input.payMethod && <div className={s.jnTotal}><dt>Due Today</dt><dd>{formatCents(discount ? 0 : preview.prorationCents)}</dd></div>}
                   {preview && input.payMethod && price !== undefined && <div><dt>Then</dt><dd>{formatCents(price)} on {formatDate(preview.anchorYmd)} and the {ordinal(input.collectionDay)} of every month</dd></div>}
                 </dl>
               )}
               {props.onMockPay
                 ? <p className={s.jnNote} role="status">{TEST_MODE_NOTE}. The button below takes you straight into Avenue.</p>
-                : <>{PAYMENTS_TEST_MODE && <p className={s.testLine} role="note">{TEST_MODE_NOTE}</p>}<p className={s.cwHelp}>Today you pay for the days up to your first payment day; Stripe shows the exact amount before you confirm. {input.payMethod === 'Card' ? 'The 3% card fee is shown on Stripe\'s page before you pay.' : ''} Payment opens on Stripe&apos;s secure page; Avenue never sees your card or bank details.</p></>}
+                : <>{PAYMENTS_TEST_MODE && <p className={s.testLine} role="note">{TEST_MODE_NOTE}</p>}<p className={s.cwHelp}>Today you pay for the days up to your first payment due date; Stripe shows the exact amount before you confirm. {input.payMethod === 'Card' ? 'The 3% card fee is shown on Stripe\'s page before you pay.' : ''} Payment opens on Stripe&apos;s secure page; Avenue never sees your card or bank details.</p></>}
             </>
           )}
 

@@ -127,7 +127,7 @@ export function onboarding(membership: { status?: string; planName?: string; col
   const planned: boolean = !!membership && !!membership.planName && membership.collectionDay !== undefined;
   const steps: IOnboardingStep[] = [
     { key: 'membership', label: 'Membership Active', done: active, detail: active ? 'Your membership is active.' : 'Flavors Culinary Hub | Hyattsville activates your membership once you are set up.' },
-    { key: 'plan', label: 'Plan and Payment Day', done: planned, detail: planned ? `${membership && membership.planName}, monthly payment due on the ${ordinalDay(membership && membership.collectionDay)}.` : 'Flavors Culinary Hub | Hyattsville sets your plan and payment day (1st to 15th).' },
+    { key: 'plan', label: 'Plan and Payment Due Date', done: planned, detail: planned ? `${membership && membership.planName}, monthly payment due on the ${ordinalDay(membership && membership.collectionDay)}.` : 'Flavors Culinary Hub | Hyattsville sets your plan and payment due date (1st to 15th).' },
     { key: 'documents', label: 'Compliance Documents', done: required.length > 0 && missing.length === 0, detail: required.length === 0 ? 'Flavors Culinary Hub | Hyattsville has not set the required documents yet.' : missing.length === 0 ? 'Everything required is on file.' : `${sent} of ${required.length} sent. Each one is listed below with its status.` }
   ];
   return { steps, complete: steps.every(x => x.done), missing, sent, required: required.length };

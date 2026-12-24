@@ -362,7 +362,7 @@ describe('CheckInView journey', () => {
     it('a started approved booking shows Extend next to the exit checklist and opens it for that booking', async () => {
       const asked: string[] = [];
       const { host, stop } = await render(started, id => asked.push(id));
-      expect(host.textContent).toContain('Need more time?');
+      expect(host.textContent).toContain('Need additional time?');
       expect(host.textContent).toContain('Secure & Label All Food Items');   // the checklist stays: Extend is an alternative, not a skip
       await act(async () => { extendBtn(host)!.click(); });
       expect(asked).toEqual(['r3']);
@@ -372,7 +372,7 @@ describe('CheckInView journey', () => {
     it('a waiting extension says so instead of offering a second one', async () => {
       const { host, stop } = await render({ ...started, extension: { requestId: 'e1', bookingId: 'r3', endUtc: started.endUtc } }, () => undefined);
       expect(extendBtn(host)).toBeUndefined();
-      expect(host.textContent).toContain('You asked for more time');
+      expect(host.textContent).toContain('Extension requested');
       stop();
     });
 
@@ -417,7 +417,7 @@ describe('In the kitchen: the liquid countdown on the Check-In sent state', () =
     expect(c.textContent).toContain('Ends in');
     expect(c.textContent).toMatch(/Check-In sent at \d+:\d\d [AP]M/);
     expect(c.textContent).toContain('Recorded');
-    expect(c.textContent).not.toContain('Need more time?');               // Extend only in the clean-up window
+    expect(c.textContent).not.toContain('Need additional time?');               // Extend only in the clean-up window
     expect(host.textContent).toContain('Checked-In Team');
     const co = Array.from(c.querySelectorAll('button')).find(x => x.textContent === 'Check-Out') as HTMLButtonElement;
     await act(async () => { co.click(); }); await flush();
@@ -430,7 +430,7 @@ describe('In the kitchen: the liquid countdown on the Check-In sent state', () =
     const a = await run(20 * 60000, 30);
     expect(card(a.host).getAttribute('data-phase')).toBe('clean');
     expect(count(card(a.host).textContent || '', 'Time to clean up')).toBe(1);
-    expect(card(a.host).textContent).toContain('Need more time?');
+    expect(card(a.host).textContent).toContain('Need additional time?');
     a.stop();
     const b = await run(20 * 60000, 15);
     expect(card(b.host).getAttribute('data-phase')).toBe('run');

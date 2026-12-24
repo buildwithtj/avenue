@@ -106,7 +106,7 @@ export default function NoticesView(props: INoticesViewProps): React.ReactElemen
           </div>
         )}
         {groups.length === 0 ? (
-          <EmptyState icon="bell" title={on === 'All' ? (shown === 'Recent' ? 'No notices in the last 7 days.' : 'No notices right now.') : on === 'Unread' ? 'You are all caught up.' : `No ${on.toLowerCase()} notices.`} sub={shown === 'Recent' ? 'Older notices are under All.' : 'Flavors Culinary Hub | Hyattsville posts news and schedule changes here.'} />
+          <EmptyState icon="bell" title={on === 'All' ? (shown === 'Recent' ? 'No notices in the last 7 days.' : 'No notices right now.') : on === 'Unread' ? 'No unread notices.' : `No ${on.toLowerCase()} notices.`} sub={shown === 'Recent' ? 'Older notices are under All.' : undefined} />
         ) : groups.map(({ g, items }) => (
           <div key={`${shown}-${g}`} className={`${s.ntGroup} ${s.pane}`} data-dir={shown === 'All' ? 'fwd' : 'back'}>
             <h3 className={r['module-sub']}>{g}</h3>

@@ -90,8 +90,8 @@ describe('member plans (P4)', () => {
     const msg = planChangeMessage('f1', from, to, '  more evenings ');
     expect(msg.category).toBe('Billing');
     expect(msg.subject).toBe('Plan change request: Emerging-10 → Emerging-20');
-    expect(msg.body).toContain('Current: Emerging-10 ($800.00/month, 10 h, $75.00 per extra hour)');
-    expect(msg.body).toContain('Requested: Emerging-20 ($1,400.00/month, 20 h, $65.00 per extra hour)');
+    expect(msg.body).toContain('Current: Emerging-10 ($800.00/month, 10 h, $75.00 per additional hour)');
+    expect(msg.body).toContain('Requested: Emerging-20 ($1,400.00/month, 20 h, $65.00 per additional hour)');
     expect(msg.body).toContain('Note: more evenings');
   });
   it('9 Dec 2026: plan-change text never has a mid-dot; older messages built with " · " read with commas', () => {

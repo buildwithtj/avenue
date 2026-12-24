@@ -11,7 +11,7 @@ import { formatCents, formatPrice, PAYMENTS_OFF_NOTE } from '../../../avenue/bil
 import { dueInfo } from '../../../avenue/payments';
 import { firstOfNextMonth, memberPlan, offerGroup, openPlanChange, planChangeMessage, planChoices, recommendPlan, usageState } from '../../../avenue/plans';
 import { Sheet } from './Sheet';
-import { Empty, formatDate, formatMonthDay, LoadError, useLoad } from './ui';
+import { Empty, formatDate, formatMonthDay, LoadError, useFresh, useLoad } from './ui';
 import { Skeleton, WaveLoader } from './Loaders';
 import OnboardingInfo from './OnboardingInfo';
 import { CUSTOM_RULE, isCustomPlan } from '../../../avenue/onboardingFees';
@@ -50,6 +50,7 @@ export default function MembershipView(props: IMembershipViewProps): React.React
     ]);
     return { membership, facility, requests, plans, messages };
   }, [source, userEmail]);
+  useFresh('membership', data.reload);
   const [target, setTarget] = React.useState<IPlan | undefined>();
   const [note, setNote] = React.useState<string>('');
   const [busy, setBusy] = React.useState<boolean>(false);
@@ -95,7 +96,7 @@ export default function MembershipView(props: IMembershipViewProps): React.React
   };
 
   return (
-    <div className={styles.stack}>
+    <div className={`${styles.stack} ${s.mbPage}`}>
       <ModuleCard title={m.businessName || 'Not Set Yet'} ariaLabel="My membership" count={m.status || 'Not set yet'}>{null}</ModuleCard>
 
       {sent && (
@@ -109,7 +110,7 @@ export default function MembershipView(props: IMembershipViewProps): React.React
       {data.data && data.data.facility.stripeBillingOn !== true && <p className={s.mbNote} role="status">{PAYMENTS_OFF_NOTE}</p>}
 
       {plan && (
-        <ModuleCard eyebrow="Current Plan" title={plan.name} ariaLabel="Current plan" className={rx['plan-card']}>
+        <ModuleCard eyebrow="Current Plan" title={plan.name} ariaLabel="Current plan" className={`${rx['plan-card']} ${s.mbHalf}`}>
           {plan.priceCents !== undefined && (
             <p className={s.planPrice}>
               <span data-testid="plan-price">{`${formatPrice(plan.priceCents)}/month`}</span>
@@ -117,9 +118,9 @@ export default function MembershipView(props: IMembershipViewProps): React.React
             </p>
           )}
           <div className={`${rx['module-stat-grid']} ${rx['plan-facts']}`} data-testid="plan-facts">
-            <StatCard icon="clock-3" title={allowance !== undefined ? `${allowance} h` : 'Not set yet'} sub="Hours Each Month" />
+            <StatCard icon="clock-3" title={allowance !== undefined ? `${allowance} h` : 'Not set yet'} sub="Monthly Allotment" />
             <StatCard icon="credit-card" title={rateText(plan)} sub="Additional Hours" />
-            <StatCard icon="calendar-days" title={due ? formatDate(due.dueYmd) : 'Not set yet'} sub="Next Collection" />
+            <StatCard icon="calendar-days" title={due ? formatDate(due.dueYmd) : 'Not set yet'} sub="Next Payment Due" />
           </div>
           {plan.priceCents !== undefined && plan.cardPriceCents !== undefined && (
             <p className={s.mbNote} style={{ marginTop: 16 }}>{plan.cardPriceCents === plan.priceCents
@@ -129,7 +130,7 @@ export default function MembershipView(props: IMembershipViewProps): React.React
         </ModuleCard>
       )}
 
-      <ModuleCard eyebrow="This Month" title="Membership Hours" ariaLabel="Hours this month" count={usage.level === 'over' ? <span className={s.mbOverWord} data-testid="hours-over">{`${usage.overHours} h over`}</span> : undefined}>
+      <ModuleCard className={s.mbHalf} eyebrow="This Month" title="Membership Hours" ariaLabel="Hours this month" count={usage.level === 'over' ? <span className={s.mbOverWord} data-testid="hours-over">{`${usage.overHours} h over`}</span> : undefined}>
         <div className={`${s.mbUsage} ${usage.level === 'over' ? s.mbOver : usage.level === 'high' ? s.mbHigh : ''}`}>
           {allowance !== undefined ? (
             <>

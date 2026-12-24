@@ -36,7 +36,7 @@ import { joinGate, MOCK_JOIN_KEY, mockJoined } from '../../../avenue/join';
 import { tabOn } from '../../../avenue/release';
 import type { ReservationKind } from '../../../avenue/bookingFlow';
 import { reservationAlerts, type AlertAction, type IReservationAlert } from '../../../avenue/reservationAlerts';
-import { ErrorBoundary, useAlerts, useLoad, useReadIds } from './ui';
+import { ErrorBoundary, SECTION_SHOWN, useAlerts, useLoad, useReadIds } from './ui';
 import { SizeContext, anim, useContainerLayout, useReducedMotion, type PortalSize } from './motion';
 import { useSiteMotion } from './siteMotion';
 import { initials } from '../../../avenue/ui-view';
@@ -356,6 +356,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
   const { alerts, markSeen, requests: myReqs, checkIns: myCheckIns } = useAlerts(source, portal.data ? displayTimeZone(portal.data.facility) : undefined, tabOn('bookings') && !isDemo);
   // P2-172: the reservation alerts that apply now, from the member's own reservations; the clock moves them in and out of their windows.
   const [clock, setClock] = React.useState<number>(() => Date.now());
+  React.useEffect(() => { window.dispatchEvent(new CustomEvent(SECTION_SHOWN, { detail: tab })); }, [tab]);
   React.useEffect(() => { const id: number = window.setInterval(() => setClock(Date.now()), 30000); return () => window.clearInterval(id); }, []);
   const resAlerts: IReservationAlert[] = React.useMemo(() => {
     if (!portal.data || !myReqs) { return []; }
@@ -659,7 +660,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
               {navOn('support') && (
                 <div className={r['help-card']}>
                   <div className={r['help-icon']}><RefIcon name="circle-question-mark" size={17} /></div>
-                  <b>Need a hand?</b>
+                  <b>Request Assistance</b>
                   <button type="button" onClick={() => setTab('support')}>{MESSAGE_FLAVORS} <RefIcon name="arrow-up-right" size={13} /></button>
                 </div>
               )}
@@ -706,7 +707,7 @@ function PortalInner(props: IAvenuePortalProps): React.ReactElement {
                     <span className={s.bellNotch} data-state={bell ? 'open' : 'closing'} aria-hidden="true" style={size === 'phone' && bellBox ? { position: 'fixed', top: bellBox.top + 3, left: bellBox.mid - 5, right: 'auto' } : undefined} />
                     <div ref={bellRef} className={s.bellMenu} data-state={bell ? 'open' : 'closing'} style={size === 'phone' && bellBox ? { top: bellBox.top + 8 } : undefined} role="menu" aria-label="Notifications" aria-hidden={!bell}>
                       <div className={s.bellHead}><strong>Notifications</strong>{unread > 0 && <button type="button" className={s.linkBtn} onClick={() => { markRead(unreadList.map(n => n.id)); markSeen(alerts.map(a => a.key)); }}>Mark All as Read</button>}</div>
-                      {unread === 0 && <p className={s.bellEmpty}><span aria-hidden="true">✓</span>You are all caught up.</p>}
+                      {unread === 0 && <p className={s.bellEmpty}><span aria-hidden="true">✓</span>No new notifications.</p>}
                       {(unread > 0 || bellEarlier.length > 0) && (
                         <ul>
                           {resAlerts.map(a => (

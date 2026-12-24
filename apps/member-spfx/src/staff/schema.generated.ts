@@ -104,71 +104,71 @@ export interface ILists {
 export type ListName = keyof ILists;
 
 export const SCHEMA: Record<ListName, IListMeta> = {
-  AvenueFacilities: { ...{"titleLabel": "Title", "label": "Facility Settings", "group": "Configuration", "key": "FacilityId", "critical": true, "impact": "every reservation rule, switch, alert and payment setting (the whole app reads this row)", "cap": "owner", "sections": [{"title": "Reservation Rules", "hint": "Limits and time windows every reservation follows.", "fields": ["MinBookingMinutes", "MaxBookingMinutes", "BookingStepMinutes", "EarlyEntryMinutes", "CleanupMinutes", "CheckoutAlertMinutes", "EntryGraceMinutes", "ExitGraceMinutes", "MaxCompaniesInKitchen", "MinPrepTables", "TimeZone"]}]}, fields: [
+  AvenueFacilities: { ...{"titleLabel": "Title", "label": "Facility Settings", "group": "Configuration", "key": "FacilityId", "critical": true, "impact": "every reservation rule, switch, alert and payment setting", "cap": "owner", "sections": [{"title": "Reservation Rules", "fields": ["MinBookingMinutes", "MaxBookingMinutes", "BookingStepMinutes", "EarlyEntryMinutes", "CleanupMinutes", "CheckoutAlertMinutes", "EntryGraceMinutes", "ExitGraceMinutes", "MaxCompaniesInKitchen", "MinPrepTables", "TimeZone"]}]}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text", "required": true},
       {"name": "TimeZone", "label": "Time Zone", "kind": "text"},
-      {"name": "EntryGraceMinutes", "label": "Check-In Grace (Minutes)", "kind": "number"},
-      {"name": "ExitGraceMinutes", "label": "Check-Out Grace (Minutes)", "kind": "number"},
+      {"name": "EntryGraceMinutes", "label": "Late Check-In After (Minutes)", "kind": "number"},
+      {"name": "ExitGraceMinutes", "label": "Late Check-Out After (Minutes)", "kind": "number"},
       {"name": "StaffAlertEmail", "label": "Staff Alert E-mail", "kind": "text"},
-      {"name": "EarlyEntryMinutes", "label": "Early Entry (Minutes)", "kind": "number"},
-      {"name": "CleanupMinutes", "label": "Clean-up (Minutes)", "kind": "number"},
+      {"name": "EarlyEntryMinutes", "label": "Early Access (Minutes)", "kind": "number"},
+      {"name": "CleanupMinutes", "label": "Post-Reservation Cleanup (Minutes)", "kind": "number"},
       {"name": "MinBookingMinutes", "label": "Shortest Reservation (Minutes)", "kind": "number"},
       {"name": "MaxBookingMinutes", "label": "Longest Reservation (Minutes)", "kind": "number"},
       {"name": "BookingStepMinutes", "label": "Reservation Step (Minutes)", "kind": "number"},
       {"name": "MaxCompaniesInKitchen", "label": "Most Companies in the Kitchen", "kind": "number"},
       {"name": "CheckoutAlertMinutes", "label": "Check-Out Alert (Minutes)", "kind": "number"},
       {"name": "MinPrepTables", "label": "Fewest Prep Tables", "kind": "number"},
-      {"name": "AutoApproveWhenFree", "label": "Approve Automatically When Free", "kind": "bool", "help": "Requests are approved at once when everything is free. Needs client confirmation."},
+      {"name": "AutoApproveWhenFree", "label": "Approve Automatically When Free", "kind": "bool", "help": "Off: staff approve every request."},
       {"name": "PaymentsRequired", "label": "Payments Required", "kind": "bool", "help": "Members must pay before they can reserve."},
-      {"name": "StripeBillingOn", "label": "Stripe Billing", "kind": "bool", "help": "Invoices and card payments go through Stripe (test mode)."},
-      {"name": "TestToolsOn", "label": "Test Tools", "kind": "bool", "help": "Shows the test tools, such as resetting a test member."},
-      {"name": "MemberEmailsOn", "label": "Member E-mails", "kind": "bool", "help": "Avenue e-mails members about their reservations and documents."},
-      {"name": "RenewalRemindersOn", "label": "Renewal Reminders", "kind": "bool", "help": "Members get reminders before a document expires."},
-      {"name": "ReservationAlertsOn", "label": "Reservation Alerts", "kind": "bool", "help": "Staff get alerts about reservations."},
-      {"name": "StripeEmailsOn", "label": "Stripe E-mails", "kind": "bool", "help": "Stripe sends its own receipts and invoice e-mails."},
+      {"name": "StripeBillingOn", "label": "Stripe Billing", "kind": "bool"},
+      {"name": "TestToolsOn", "label": "Test Tools", "kind": "bool"},
+      {"name": "MemberEmailsOn", "label": "Member E-mails", "kind": "bool"},
+      {"name": "RenewalRemindersOn", "label": "Renewal Reminders", "kind": "bool"},
+      {"name": "ReservationAlertsOn", "label": "Reservation Alerts", "kind": "bool"},
+      {"name": "StripeEmailsOn", "label": "Stripe E-mails", "kind": "bool"},
       {"name": "DiscountCouponOn", "label": "Discount Coupon", "kind": "bool", "help": "The 100% discount coupon applies to plan prices."},
-      {"name": "OverageBillingOn", "label": "Bill Additional Hours", "kind": "bool", "help": "Hours over the plan are billed."},
-      {"name": "SensorsOn", "label": "Sensors", "kind": "bool", "help": "Sensor readings are shown and alerts run."},
+      {"name": "OverageBillingOn", "label": "Bill Additional Hours", "kind": "bool"},
+      {"name": "SensorsOn", "label": "Sensors", "kind": "bool"},
       {"name": "StripeAccountId", "label": "Stripe Account ID", "kind": "text"},
-      {"name": "StripeDetailsSubmitted", "label": "Stripe Details Submitted", "kind": "bool", "help": "The account details were sent to Stripe."},
-      {"name": "StripeChargesEnabled", "label": "Stripe Charges Enabled", "kind": "bool", "help": "Stripe reports the account can take payments."},
-      {"name": "StripePayoutsEnabled", "label": "Stripe Payouts Enabled", "kind": "bool", "help": "Stripe reports the account can receive payouts."},
+      {"name": "StripeDetailsSubmitted", "label": "Stripe Details Submitted", "kind": "bool"},
+      {"name": "StripeChargesEnabled", "label": "Stripe Charges Enabled", "kind": "bool"},
+      {"name": "StripePayoutsEnabled", "label": "Stripe Payouts Enabled", "kind": "bool"},
       {"name": "StripeStatusAt", "label": "Stripe Last Checked", "kind": "datetime"},
       {"name": "StripeStatusNote", "label": "Stripe Status Note", "kind": "note"},
       {"name": "ReplyToEmail", "label": "Reply-to E-mail", "kind": "text"},
       {"name": "FromName", "label": "Sender Name", "kind": "text"}
     ] },
-  AvenueEquipment: { ...{"titleLabel": "Name", "label": "Equipment", "group": "Configuration", "key": "EquipmentId", "critical": true, "impact": "its reservations, the schedule and member availability", "cap": "ManageEquipment", "name": "Title", "facts": ["Category", "Location", "Active", "BookableByMembers"], "sections": [{"title": "Unit", "hint": "What it is and where it is.", "fields": ["Title", "EquipmentId", "Kind", "Category", "Location", "GroupId", "SortOrder"]}, {"title": "What Members See", "hint": "The photo and description in the portal.", "fields": ["PhotoUrl", "Description"]}, {"title": "Availability", "hint": "Whether members can reserve it.", "fields": ["Active", "BookableByMembers"]}]}, fields: [
+  AvenueEquipment: { ...{"titleLabel": "Name", "label": "Equipment", "group": "Configuration", "key": "EquipmentId", "critical": true, "impact": "its reservations, the schedule and member availability", "cap": "ManageEquipment", "name": "Title", "facts": ["Category", "Location", "Active", "BookableByMembers"], "sections": [{"title": "Unit", "fields": ["Title", "EquipmentId", "Kind", "Category", "Location", "GroupId", "SortOrder"]}, {"title": "What Members See", "fields": ["PhotoUrl", "Description"]}, {"title": "Availability", "fields": ["Active", "BookableByMembers"]}]}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "EquipmentId", "label": "Equipment ID", "kind": "text", "required": true},
       {"name": "Kind", "label": "Kind", "kind": "choice", "choices": ["Equipment", "Prep table"]},
-      {"name": "Active", "label": "Active", "kind": "bool", "help": "Off hides it from new use; the row is kept and can be turned on again."},
+      {"name": "Active", "label": "Active", "kind": "bool", "help": "Turn off to hide it. You can turn it on again."},
       {"name": "Category", "label": "Category", "kind": "choice", "choices": ["Stove", "Grill", "Oven", "Warmer", "Pizza oven", "Fridge", "Mixer", "Prep table", "Other"]},
       {"name": "Description", "label": "Description", "kind": "note"},
       {"name": "Location", "label": "Location", "kind": "text"},
       {"name": "PhotoUrl", "label": "Photo Link", "kind": "text"},
       {"name": "SortOrder", "label": "Order", "kind": "number"},
-      {"name": "BookableByMembers", "label": "Members Can Reserve", "kind": "bool", "help": "Members can reserve this unit in the portal."},
+      {"name": "BookableByMembers", "label": "Members Can Reserve", "kind": "bool"},
       {"name": "GroupId", "label": "Group", "kind": "text"}
     ] },
   AvenueDiningTables: { ...{"titleLabel": "Title", "label": "Dining Tables", "group": "Configuration", "key": "TableId", "critical": true, "impact": "dining availability and the seat count members see", "cap": "ManageEquipment", "name": "Title"}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "TableId", "label": "Table ID", "kind": "text", "required": true},
       {"name": "Seats", "label": "Seats", "kind": "number"},
-      {"name": "Active", "label": "Active", "kind": "bool", "help": "Off hides it from new use; the row is kept and can be turned on again."}
+      {"name": "Active", "label": "Active", "kind": "bool", "help": "Turn off to hide it. You can turn it on again."}
     ] },
-  AvenuePlans: { ...{"titleLabel": "Title", "label": "Plans", "group": "Configuration", "key": "PlanId", "critical": true, "impact": "members on this plan, billing, the hours allowance and what new members can join", "cap": "ManageMembers", "facts": ["MonthlyHours", "PriceCents", "PlanGroup", "Active"], "sections": [{"title": "Plan", "hint": "Its name, group and who can join it.", "fields": ["PlanId", "Title", "PlanGroup", "OpenToNew", "Active"]}, {"title": "Hours and Price", "hint": "What the plan includes and costs.", "fields": ["MonthlyHours", "ExtraHourRate", "PriceCents", "CardPriceCents"]}]}, fields: [
+  AvenuePlans: { ...{"titleLabel": "Title", "label": "Plans", "group": "Configuration", "key": "PlanId", "critical": true, "impact": "members on this plan, billing, the hours allowance and what new members can join", "cap": "ManageMembers", "facts": ["MonthlyHours", "PriceCents", "PlanGroup", "Active"], "sections": [{"title": "Plan", "fields": ["PlanId", "Title", "PlanGroup", "OpenToNew", "Active"]}, {"title": "Hours and Price", "fields": ["MonthlyHours", "ExtraHourRate", "PriceCents", "CardPriceCents"]}]}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "PlanId", "label": "Plan ID", "kind": "text", "required": true},
-      {"name": "MonthlyHours", "label": "Hours Each Month", "kind": "number"},
+      {"name": "MonthlyHours", "label": "Monthly Allotment (Hours)", "kind": "number"},
       {"name": "ExtraHourRate", "label": "Additional Hour Rate", "kind": "number"},
-      {"name": "Active", "label": "Active", "kind": "bool", "help": "Off hides it from new use; the row is kept and can be turned on again."},
+      {"name": "Active", "label": "Active", "kind": "bool", "help": "Turn off to hide it. You can turn it on again."},
       {"name": "PriceCents", "label": "Price (Cents)", "kind": "number"},
       {"name": "CardPriceCents", "label": "Card Price (Cents)", "kind": "number"},
       {"name": "PlanGroup", "label": "Plan Group", "kind": "choice", "choices": ["Emerging", "Mobile Kitchen", "Legacy"]},
-      {"name": "OpenToNew", "label": "Open to New Members", "kind": "bool", "help": "New members can choose this plan."}
+      {"name": "OpenToNew", "label": "Open to New Members", "kind": "bool"}
     ] },
-  AvenueCalendar: { ...{"titleLabel": "Title", "label": "Calendar", "group": "Operations And Logs", "key": "BookingId", "critical": true, "impact": "what every member sees on the shared calendar (the publish flow writes it)", "cap": "ApproveBookings"}, fields: [
+  AvenueCalendar: { ...{"titleLabel": "Title", "label": "Calendar", "group": "Operations And Logs", "key": "BookingId", "critical": true, "impact": "what every member sees on the shared calendar", "cap": "ApproveBookings"}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "BookingId", "label": "Reservation ID", "kind": "text", "required": true},
       {"name": "ResourceId", "label": "Resource", "kind": "text"},
@@ -179,7 +179,7 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "EndUtc", "label": "End", "kind": "datetime"},
       {"name": "ReservationType", "label": "Reservation Type", "kind": "choice", "choices": ["Cook Station", "Private Event", "Client Tasting", "Annual Food Safety Inspection", "Storage"]}
     ] },
-  AvenueMembers: { ...{"titleLabel": "Title", "label": "Members", "group": "People And Money", "key": "MemberId", "critical": true, "impact": "their reservations, documents, hours, invoices and portal access (members are deactivated, never deleted)", "cap": "ManageMembers", "name": "BusinessName", "facts": ["Status", "PlanId", "PayMethod", "CollectionDay"], "sections": [{"title": "Business", "hint": "The member business and its plan.", "fields": ["BusinessName", "MemberId", "CompanyType", "PlanId", "Mobile"]}, {"title": "Status", "hint": "Whether the member can use the portal, and why it changed.", "fields": ["Status", "ChangeReason"]}, {"title": "Billing", "hint": "How the member pays.", "fields": ["PayMethod", "PaymentStatus", "CollectionDay", "StripeCustomerId", "SubscriptionId"]}]}, fields: [
+  AvenueMembers: { ...{"titleLabel": "Title", "label": "Members", "group": "People And Money", "key": "MemberId", "critical": true, "impact": "their reservations, documents, hours, invoices and portal access (members are deactivated, never deleted)", "cap": "ManageMembers", "name": "BusinessName", "facts": ["Status", "PlanId", "PayMethod", "CollectionDay"], "sections": [{"title": "Business", "fields": ["BusinessName", "MemberId", "CompanyType", "PlanId", "Mobile"]}, {"title": "Status", "fields": ["Status", "ChangeReason"]}, {"title": "Billing", "fields": ["PayMethod", "PaymentStatus", "CollectionDay", "StripeCustomerId", "SubscriptionId"]}]}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "MemberId", "label": "Sign-in E-mail", "kind": "text", "required": true},
       {"name": "BusinessName", "label": "Business Name", "kind": "text"},
@@ -194,7 +194,7 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "Mobile", "label": "Mobile Kitchen", "kind": "bool", "help": "A mobile kitchen: the vehicle documents apply."},
       {"name": "CompanyType", "label": "Company Type", "kind": "text"}
     ] },
-  AvenueBookings: { ...{"titleLabel": "Title", "label": "Reservations", "group": "Operations And Logs", "key": "BookingId", "critical": true, "impact": "the member's hours, the calendar entry, alerts and e-mails (cancel or decline on Requests or Approved so these stay right)", "cap": "ApproveBookings", "facts": ["StartUtc", "EndUtc", "Space", "Status"], "sections": [{"title": "Reservation", "hint": "Who reserved what, and when.", "fields": ["MemberId", "Space", "EquipmentIds", "PeopleCount", "ReservationType", "StartUtc", "EndUtc", "ActualEndUtc"]}, {"title": "Decision", "hint": "Its status and how it was decided.", "fields": ["Status", "RequestedAt", "DecidedBy", "DecidedAt", "CancelRequestedAt", "OverlapNote", "BookedBy"]}, {"title": "Additional Hours", "hint": "A request for more time and its decision.", "fields": ["ExtensionTo", "ExtensionRequestedAt", "ExtensionRequestId", "ExtensionConflict", "ExtensionDecision", "ExtendedBy", "ExtendedAt"]}]}, fields: [
+  AvenueBookings: { ...{"titleLabel": "Title", "label": "Reservations", "group": "Operations And Logs", "key": "BookingId", "critical": true, "impact": "the member's hours, the calendar entry, alerts and e-mails (cancel or decline on Requests or Approved so these stay right)", "cap": "ApproveBookings", "facts": ["StartUtc", "EndUtc", "Space", "Status"], "sections": [{"title": "Reservation", "fields": ["MemberId", "Space", "EquipmentIds", "PeopleCount", "ReservationType", "StartUtc", "EndUtc", "ActualEndUtc"]}, {"title": "Decision", "fields": ["Status", "RequestedAt", "DecidedBy", "DecidedAt", "CancelRequestedAt", "OverlapNote", "BookedBy"]}, {"title": "Additional Hours", "fields": ["ExtensionTo", "ExtensionRequestedAt", "ExtensionRequestId", "ExtensionConflict", "ExtensionDecision", "ExtendedBy", "ExtendedAt"]}]}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "BookingId", "label": "Reservation ID", "kind": "text", "required": true},
       {"name": "MemberId", "label": "Member", "kind": "text"},
@@ -208,7 +208,7 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "RequestedAt", "label": "Requested", "kind": "datetime"},
       {"name": "DecidedBy", "label": "Decided By", "kind": "text"},
       {"name": "DecidedAt", "label": "Decided", "kind": "datetime"},
-      {"name": "CancelRequestedAt", "label": "Cancel Asked", "kind": "datetime"},
+      {"name": "CancelRequestedAt", "label": "Cancellation Requested", "kind": "datetime"},
       {"name": "RemindersSent", "label": "Reminders Sent", "kind": "text"},
       {"name": "MissedCheckInAt", "label": "Missed Check-In Flagged", "kind": "datetime"},
       {"name": "OutreachAt", "label": "Check-In Outreach", "kind": "datetime"},
@@ -221,7 +221,7 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "ExitOutreachNote", "label": "Check-Out Outreach Note", "kind": "note"},
       {"name": "BookedBy", "label": "Reserved By", "kind": "text"},
       {"name": "ExtensionTo", "label": "Additional Hours Until", "kind": "datetime"},
-      {"name": "ExtensionRequestedAt", "label": "Additional Hours Asked", "kind": "datetime"},
+      {"name": "ExtensionRequestedAt", "label": "Additional Hours Requested", "kind": "datetime"},
       {"name": "ExtensionRequestId", "label": "Additional Hours Request ID", "kind": "text"},
       {"name": "ExtensionConflict", "label": "Additional Hours Overlap", "kind": "text"},
       {"name": "ExtensionDecision", "label": "Additional Hours Decision", "kind": "text"},
@@ -234,7 +234,7 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "CheckInRemindedAt", "label": "Check-In Reminder Sent", "kind": "datetime"},
       {"name": "CheckInReminderCount", "label": "Check-In Reminders", "kind": "number"}
     ] },
-  AvenueBookingRequests: { ...{"titleLabel": "Title", "label": "Reservation Requests", "group": "Operations And Logs", "key": "RequestId", "critical": true, "impact": "the member's request and the reservation flow that reads it", "cap": "ApproveBookings"}, fields: [
+  AvenueBookingRequests: { ...{"titleLabel": "Title", "label": "Reservation Requests", "group": "Operations And Logs", "key": "RequestId", "critical": true, "impact": "the member's request", "cap": "ApproveBookings"}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "RequestId", "label": "Request ID", "kind": "text", "required": true},
       {"name": "Space", "label": "Space", "kind": "choice", "choices": ["Kitchen", "Dining", "Whole facility"]},
@@ -250,7 +250,7 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "Message", "label": "Message", "kind": "note"},
       {"name": "ReservationType", "label": "Reservation Type", "kind": "choice", "choices": ["Cook Station", "Private Event", "Client Tasting", "Annual Food Safety Inspection", "Storage"]}
     ] },
-  AvenueHoursLedger: { ...{"titleLabel": "Title", "label": "Hours Ledger", "group": "People And Money", "key": "EntryId", "critical": true, "impact": "the member's used hours, overage and the monthly invoice", "cap": "ManageMembers"}, fields: [
+  AvenueHoursLedger: { ...{"titleLabel": "Title", "label": "Hours History", "group": "People And Money", "key": "EntryId", "critical": true, "impact": "the member's used hours, Additional Hours and the monthly invoice", "cap": "ManageMembers"}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "EntryId", "label": "Entry ID", "kind": "text", "required": true},
       {"name": "MemberId", "label": "Member", "kind": "text"},
@@ -261,7 +261,7 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "ChargeKey", "label": "Charge Key", "kind": "text", "required": true},
       {"name": "Note", "label": "Note", "kind": "note"}
     ] },
-  AvenueMemberDocuments: { ...{"titleLabel": "Title", "label": "Member Documents", "group": "People And Money", "key": "Title", "critical": true, "impact": "the member's compliance status and whether they can reserve", "cap": "ManageDocuments", "facts": ["DocType", "ExpiryDate", "DocStatus", "Verified"], "sections": [{"title": "Document", "hint": "Whose document it is and its dates.", "fields": ["MemberId", "DocType", "DocNumber", "IssueDate", "ExpiryDate"]}, {"title": "Review", "hint": "Whether staff accepted it.", "fields": ["DocStatus", "Verified", "VerifiedBy", "VerifiedAt", "RejectedAt", "RejectedBy", "RejectedReason"]}]}, fields: [
+  AvenueMemberDocuments: { ...{"titleLabel": "Title", "label": "Member Documents", "group": "People And Money", "key": "Title", "critical": true, "impact": "the member's compliance status and whether they can reserve", "cap": "ManageDocuments", "facts": ["DocType", "ExpiryDate", "DocStatus", "Verified"], "sections": [{"title": "Document", "fields": ["MemberId", "DocType", "DocNumber", "IssueDate", "ExpiryDate"]}, {"title": "Review", "fields": ["DocStatus", "Verified", "VerifiedBy", "VerifiedAt", "RejectedAt", "RejectedBy", "RejectedReason"]}]}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "MemberId", "label": "Member", "kind": "text"},
       {"name": "DocType", "label": "Document Type", "kind": "choice", "choices": ["Permit", "Licence", "Insurance", "Certification", "County food permit", "MD good standing", "Liability insurance", "Workers comp or waiver", "Food safety manager", "Food manager card", "Food handler card", "Government ID front", "Government ID back", "HACCP questionnaire", "Business logo", "Menu", "Vehicle registration", "License plate number", "Floor plan"]},
@@ -269,7 +269,7 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "ExpiryDate", "label": "Expiry Date", "kind": "date"},
       {"name": "DocStatus", "label": "Document Status", "kind": "choice", "choices": ["Current", "Expiring", "Expired"]},
       {"name": "SourceSubmissionId", "label": "From Submission", "kind": "text"},
-      {"name": "Verified", "label": "Verified", "kind": "bool", "help": "Staff checked this document."},
+      {"name": "Verified", "label": "Verified", "kind": "bool"},
       {"name": "SupersededBy", "label": "Replaced By", "kind": "text"},
       {"name": "UploadedBy", "label": "Uploaded By", "kind": "text"},
       {"name": "RenewalReminderAt", "label": "Renewal Reminder Sent", "kind": "datetime"},
@@ -285,9 +285,9 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "MemberId", "label": "Member", "kind": "text"},
       {"name": "Reason", "label": "Reason", "kind": "note"},
-      {"name": "Active", "label": "Active", "kind": "bool", "help": "Off hides it from new use; the row is kept and can be turned on again."}
+      {"name": "Active", "label": "Active", "kind": "bool", "help": "Turn off to hide it. You can turn it on again."}
     ] },
-  AvenueDocumentSubmissions: { ...{"titleLabel": "Title", "label": "Document Submissions", "group": "People And Money", "key": "SubmissionId", "critical": true, "impact": "the member's upload and the document flow that reads it", "cap": "ManageDocuments"}, fields: [
+  AvenueDocumentSubmissions: { ...{"titleLabel": "Title", "label": "Document Submissions", "group": "People And Money", "key": "SubmissionId", "critical": true, "impact": "the member's upload", "cap": "ManageDocuments"}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "SubmissionId", "label": "Submission ID", "kind": "text", "required": true},
       {"name": "DocType", "label": "Document Type", "kind": "choice", "choices": ["Permit", "Licence", "Insurance", "Certification", "County food permit", "MD good standing", "Liability insurance", "Workers comp or waiver", "Food safety manager", "Food manager card", "Food handler card", "Government ID front", "Government ID back", "HACCP questionnaire", "Business logo", "Menu", "Vehicle registration", "License plate number", "Floor plan"]},
@@ -297,13 +297,13 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "OnBehalfOf", "label": "On Behalf Of", "kind": "text"},
       {"name": "DocNumber", "label": "Document Number", "kind": "text"}
     ] },
-  AvenueCheckInSubmissions: { ...{"titleLabel": "Title", "label": "Check-In Submissions", "group": "Operations And Logs", "key": "SubmissionId", "critical": true, "impact": "the member's checklist submission and the flow that records it", "cap": "ManageMembers"}, fields: [
+  AvenueCheckInSubmissions: { ...{"titleLabel": "Title", "label": "Check-In Submissions", "group": "Operations And Logs", "key": "SubmissionId", "critical": true, "impact": "the member's checklist submission", "cap": "ManageMembers"}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "SubmissionId", "label": "Submission ID", "kind": "text", "required": true},
       {"name": "BookingId", "label": "Reservation ID", "kind": "text"},
       {"name": "Kind", "label": "Kind", "kind": "choice", "choices": ["Entry", "Exit", "Wellness", "EventArrival", "EventDeparture"]},
       {"name": "Answers", "label": "Answers", "kind": "note"},
-      {"name": "AllPassed", "label": "All Passed", "kind": "bool", "help": "Every answer passed."},
+      {"name": "AllPassed", "label": "All Passed", "kind": "bool"},
       {"name": "Outcome", "label": "Outcome", "kind": "text"},
       {"name": "PersonName", "label": "Person Name", "kind": "text"},
       {"name": "PhotoCount", "label": "Photo Count", "kind": "number"}
@@ -314,8 +314,8 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "MemberId", "label": "Member", "kind": "text"},
       {"name": "Kind", "label": "Kind", "kind": "choice", "choices": ["Entry", "Exit", "Wellness"]},
       {"name": "Answers", "label": "Answers", "kind": "note"},
-      {"name": "AllPassed", "label": "All Passed", "kind": "bool", "help": "Every answer passed."},
-      {"name": "CriticalFail", "label": "Critical Failure", "kind": "bool", "help": "A critical item failed."},
+      {"name": "AllPassed", "label": "All Passed", "kind": "bool"},
+      {"name": "CriticalFail", "label": "Critical Failure", "kind": "bool"},
       {"name": "SubmittedAt", "label": "Submitted At", "kind": "datetime"},
       {"name": "SubmissionId", "label": "Submission ID", "kind": "text", "required": true},
       {"name": "AlertSentAt", "label": "Alert Sent At", "kind": "datetime"},
@@ -330,7 +330,7 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "Kind", "label": "Kind", "kind": "choice", "choices": ["Entry", "Exit", "Wellness", "Arrival", "Departure", "Preop", "Shift"]},
       {"name": "Question", "label": "Question", "kind": "note"},
       {"name": "SortOrder", "label": "Order", "kind": "number"},
-      {"name": "Active", "label": "Active", "kind": "bool", "help": "Off hides it from new use; the row is kept and can be turned on again."},
+      {"name": "Active", "label": "Active", "kind": "bool", "help": "Turn off to hide it. You can turn it on again."},
       {"name": "QuestionKey", "label": "Question Key", "kind": "text", "required": true},
       {"name": "ChecklistId", "label": "Checklist", "kind": "choice", "choices": ["member-session", "event", "food-compliance", "kos-daily"]},
       {"name": "Audience", "label": "Audience", "kind": "choice", "choices": ["Member", "Staff", "Both"]},
@@ -343,14 +343,14 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "Extra", "label": "Extra", "kind": "note"},
       {"name": "AppliesWhen", "label": "Applies When", "kind": "text"}
     ] },
-  AvenueNotices: { ...{"titleLabel": "Heading", "label": "Notices", "group": "Configuration", "key": "Title", "critical": true, "impact": "what members read on the portal and the notice e-mail flow", "cap": "PostNotices", "name": "Title", "sections": [{"title": "Notice", "hint": "What members read.", "fields": ["Title", "Body", "Category", "Pinned"]}, {"title": "Publishing", "hint": "When it shows and who sees it.", "fields": ["PublishAt", "PublishedAt", "ExpiresAt", "Audience", "AudienceValue", "Active"]}]}, fields: [
+  AvenueNotices: { ...{"titleLabel": "Heading", "label": "Notices", "group": "Configuration", "key": "Title", "critical": true, "impact": "what members read on the portal and in notice e-mails", "cap": "PostNotices", "name": "Title", "sections": [{"title": "Notice", "fields": ["Title", "Body", "Category", "Pinned"]}, {"title": "Publishing", "fields": ["PublishAt", "PublishedAt", "ExpiresAt", "Audience", "AudienceValue", "Active"]}]}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "Body", "label": "Body", "kind": "note"},
       {"name": "PublishedAt", "label": "Published At", "kind": "datetime"},
-      {"name": "Active", "label": "Active", "kind": "bool", "help": "Off hides it from new use; the row is kept and can be turned on again."},
+      {"name": "Active", "label": "Active", "kind": "bool", "help": "Turn off to hide it. You can turn it on again."},
       {"name": "NotifiedAt", "label": "Notified At", "kind": "datetime"},
       {"name": "Category", "label": "Category", "kind": "choice", "choices": ["General", "Maintenance", "Schedule", "Urgent"]},
-      {"name": "Pinned", "label": "Pinned", "kind": "bool", "help": "Shown at the top of the notices list."},
+      {"name": "Pinned", "label": "Pinned", "kind": "bool"},
       {"name": "ExpiresAt", "label": "Expires At", "kind": "datetime"},
       {"name": "Audience", "label": "Audience", "kind": "text"},
       {"name": "AudienceValue", "label": "Audience Detail", "kind": "text"},
@@ -370,7 +370,7 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "WithdrawnAt", "label": "Withdrawn At", "kind": "datetime"},
       {"name": "WithdrawnBy", "label": "Withdrawn By", "kind": "text"},
       {"name": "Category", "label": "Category", "kind": "choice", "choices": ["General", "Maintenance", "Schedule", "Urgent"]},
-      {"name": "Pinned", "label": "Pinned", "kind": "bool", "help": "Shown at the top of the notices list."},
+      {"name": "Pinned", "label": "Pinned", "kind": "bool"},
       {"name": "ExpiresAt", "label": "Expires At", "kind": "datetime"},
       {"name": "Audience", "label": "Audience", "kind": "text"},
       {"name": "AudienceValue", "label": "Audience Detail", "kind": "text"},
@@ -395,7 +395,7 @@ export const SCHEMA: Record<ListName, IListMeta> = {
   AvenueRequiredDocTypes: { ...{"titleLabel": "Title", "label": "Required Documents", "group": "Configuration", "key": "Title", "critical": true, "impact": "which documents members must upload, compliance status and onboarding", "cap": "ManageDocuments"}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "DocType", "label": "Document Type", "kind": "choice", "choices": ["Permit", "Licence", "Insurance", "Certification", "County food permit", "MD good standing", "Liability insurance", "Workers comp or waiver", "Food safety manager", "Food manager card", "Food handler card", "Government ID front", "Government ID back", "HACCP questionnaire", "Business logo", "Menu", "Vehicle registration", "License plate number", "Floor plan"]},
-      {"name": "Active", "label": "Active", "kind": "bool", "help": "Off hides it from new use; the row is kept and can be turned on again."},
+      {"name": "Active", "label": "Active", "kind": "bool", "help": "Turn off to hide it. You can turn it on again."},
       {"name": "Section", "label": "Section", "kind": "choice", "choices": ["A", "B"]},
       {"name": "AppliesTo", "label": "Applies To", "kind": "choice", "choices": ["All members", "Mobile kitchen only"]},
       {"name": "Label", "label": "Label", "kind": "text"},
@@ -403,7 +403,7 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "InputKind", "label": "Answer Kind", "kind": "choice", "choices": ["File", "Text"]},
       {"name": "SortOrder", "label": "Order", "kind": "number"}
     ] },
-  AvenueComplianceFlags: { ...{"titleLabel": "Title", "label": "Compliance Flags", "group": "People And Money", "key": "SubmissionId", "critical": true, "impact": "the member's flag on a document and the case flow that reads it", "cap": "ManageDocuments"}, fields: [
+  AvenueComplianceFlags: { ...{"titleLabel": "Title", "label": "Compliance Flags", "group": "People And Money", "key": "SubmissionId", "critical": true, "impact": "the member's flag on a document", "cap": "ManageDocuments"}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "SubmissionId", "label": "Submission ID", "kind": "text", "required": true},
       {"name": "DocType", "label": "Document Type", "kind": "choice", "choices": ["Permit", "Licence", "Insurance", "Certification", "County food permit", "MD good standing", "Liability insurance", "Workers comp or waiver", "Food safety manager", "Food manager card", "Food handler card", "Government ID front", "Government ID back", "HACCP questionnaire", "Business logo", "Menu", "Vehicle registration", "License plate number", "Floor plan"]},
@@ -416,12 +416,12 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "MemberId", "label": "Member", "kind": "text"},
       {"name": "DocType", "label": "Document Type", "kind": "choice", "choices": ["Permit", "Licence", "Insurance", "Certification", "County food permit", "MD good standing", "Liability insurance", "Workers comp or waiver", "Food safety manager", "Food manager card", "Food handler card", "Government ID front", "Government ID back", "HACCP questionnaire", "Business logo", "Menu", "Vehicle registration", "License plate number", "Floor plan"]},
       {"name": "FlagSubmissionId", "label": "Flag Submission", "kind": "text"},
-      {"name": "Active", "label": "Active", "kind": "bool", "help": "Off hides it from new use; the row is kept and can be turned on again."},
+      {"name": "Active", "label": "Active", "kind": "bool", "help": "Turn off to hide it. You can turn it on again."},
       {"name": "Reason", "label": "Reason", "kind": "note"},
       {"name": "Status", "label": "Status", "kind": "choice", "choices": ["Open", "More information", "Hold", "Cleared", "Released"]},
       {"name": "StaffMessage", "label": "Staff Message", "kind": "note"}
     ] },
-  AvenueApplicants: { ...{"titleLabel": "Title", "label": "Applicants", "group": "People And Money", "key": "ApplicantId", "critical": true, "impact": "the application, its payment and invite progress", "cap": "ManageMembers", "name": "BusinessName", "facts": ["PlanId", "PayMethod", "CollectionDay", "TeamSize"], "sections": [{"title": "Business and Contact", "hint": "Who applied and how to reach them.", "fields": ["BusinessName", "ContactName", "Email", "Phone", "TeamSize"]}, {"title": "Plan and Billing", "hint": "What the member will pay and when.", "fields": ["PlanId", "PayMethod", "CollectionDay"]}, {"title": "Onboarding", "hint": "Where the application stands. Turn each step on when it is done.", "fields": ["Stage", "Source", "InviteSent", "InviteAccepted", "GroupAdded"]}, {"title": "Note", "hint": "Anything staff should know about this application.", "fields": ["Note"]}]}, fields: [
+  AvenueApplicants: { ...{"titleLabel": "Title", "label": "Applicants", "group": "People And Money", "key": "ApplicantId", "critical": true, "impact": "the application, its payment and invite progress", "cap": "ManageMembers", "name": "BusinessName", "facts": ["PlanId", "PayMethod", "CollectionDay", "TeamSize"], "sections": [{"title": "Business and Contact", "fields": ["BusinessName", "ContactName", "Email", "Phone", "TeamSize"]}, {"title": "Plan and Billing", "fields": ["PlanId", "PayMethod", "CollectionDay"]}, {"title": "Onboarding", "fields": ["Stage", "Source", "InviteSent", "InviteAccepted", "GroupAdded"]}, {"title": "Note", "fields": ["Note"]}]}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "ApplicantId", "label": "Applicant ID", "kind": "text", "required": true},
       {"name": "Email", "label": "Sign-in E-mail", "kind": "text"},
@@ -441,11 +441,11 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "DecidedBy", "label": "Decided By", "kind": "text"},
       {"name": "DecidedAt", "label": "Decided", "kind": "datetime"},
       {"name": "Note", "label": "Note", "kind": "note"},
-      {"name": "InviteSent", "label": "Invite Sent", "kind": "bool", "help": "The site invitation e-mail has been sent."},
-      {"name": "InviteAccepted", "label": "Invite Accepted", "kind": "bool", "help": "The member accepted the invitation."},
-      {"name": "GroupAdded", "label": "Added to Members Group", "kind": "bool", "help": "The member is in the members group and can open the portal."}
+      {"name": "InviteSent", "label": "Invite Sent", "kind": "bool"},
+      {"name": "InviteAccepted", "label": "Invite Accepted", "kind": "bool"},
+      {"name": "GroupAdded", "label": "Added to Members Group", "kind": "bool"}
     ] },
-  AvenueHostRequests: { ...{"titleLabel": "Title", "label": "Host Requests", "group": "People And Money", "key": "RequestId", "critical": true, "impact": "the Stripe host request and the flow that answers it", "cap": "ViewPayments"}, fields: [
+  AvenueHostRequests: { ...{"titleLabel": "Title", "label": "Stripe Requests", "group": "People And Money", "key": "RequestId", "critical": true, "impact": "the Stripe request", "cap": "ViewPayments"}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "RequestId", "label": "Request ID", "kind": "text", "required": true},
       {"name": "Kind", "label": "Kind", "kind": "choice", "choices": ["Join", "PaymentPortal", "AccountLink", "EventInvoice", "CancelSubscription", "ConnectStatus", "ResetMemberStripe"]},
@@ -453,7 +453,7 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "Outcome", "label": "Outcome", "kind": "text"},
       {"name": "Link", "label": "Link", "kind": "note"}
     ] },
-  AvenueInvoices: { ...{"titleLabel": "Title", "label": "Invoices", "group": "People And Money", "key": "InvoiceId", "critical": true, "impact": "the money record mirrored from Stripe (void or refund in Stripe, not here)", "cap": "ViewPayments"}, fields: [
+  AvenueInvoices: { ...{"titleLabel": "Title", "label": "Invoices", "group": "People And Money", "key": "InvoiceId", "critical": true, "impact": "the money record copied from Stripe (void or refund in Stripe, not here)", "cap": "ViewPayments"}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "InvoiceId", "label": "Invoice ID", "kind": "text", "required": true},
       {"name": "MemberId", "label": "Member", "kind": "text"},
@@ -471,7 +471,7 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "Lines", "label": "Lines", "kind": "note"},
       {"name": "StripeCreated", "label": "Stripe Created", "kind": "number"}
     ] },
-  AvenueSensors: { ...{"titleLabel": "Title", "label": "Sensors", "group": "Configuration", "key": "SensorId", "critical": true, "impact": "temperature monitoring, alerts and the excursion log for this unit", "cap": "ViewEnvironment", "name": "UnitName", "sections": [{"title": "Unit", "hint": "Which unit the sensor watches.", "fields": ["UnitName", "UnitType", "Room", "EquipmentId", "Model"]}, {"title": "Safe Range", "hint": "Readings outside it are excursions.", "fields": ["MinF", "MaxF"]}]}, fields: [
+  AvenueSensors: { ...{"titleLabel": "Title", "label": "Sensors", "group": "Configuration", "key": "SensorId", "critical": true, "impact": "temperature monitoring, alerts and the out-of-range log for this unit", "cap": "ViewEnvironment", "name": "UnitName", "sections": [{"title": "Unit", "fields": ["UnitName", "UnitType", "Room", "EquipmentId", "Model"]}, {"title": "Safe Range", "fields": ["MinF", "MaxF"]}]}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "SensorId", "label": "Sensor ID", "kind": "text", "required": true},
       {"name": "Model", "label": "Model", "kind": "text"},
@@ -481,9 +481,9 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "MinF", "label": "Lowest Safe (°F)", "kind": "number"},
       {"name": "MaxF", "label": "Highest Safe (°F)", "kind": "number"},
       {"name": "EquipmentId", "label": "Equipment ID", "kind": "text"},
-      {"name": "Active", "label": "Active", "kind": "bool", "help": "Off hides it from new use; the row is kept and can be turned on again."}
+      {"name": "Active", "label": "Active", "kind": "bool", "help": "Turn off to hide it. You can turn it on again."}
     ] },
-  AvenueSensorLatest: { ...{"titleLabel": "Title", "label": "Sensor Latest", "group": "Operations And Logs", "key": "SensorId", "critical": false, "impact": "only this latest reading (the sensor flow rewrites it)", "cap": "ViewEnvironment"}, fields: [
+  AvenueSensorLatest: { ...{"titleLabel": "Title", "label": "Latest Readings", "group": "Operations And Logs", "key": "SensorId", "critical": false, "impact": "only this latest reading", "cap": "ViewEnvironment"}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "SensorId", "label": "Sensor ID", "kind": "text", "required": true},
       {"name": "ReadAt", "label": "Read At", "kind": "datetime"},
@@ -493,7 +493,7 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "Signal", "label": "Signal", "kind": "number"},
       {"name": "UpdatedAt", "label": "Updated At", "kind": "datetime"}
     ] },
-  AvenueSensorHourly: { ...{"titleLabel": "Title", "label": "Sensor Hourly", "group": "Operations And Logs", "key": "HourKey", "critical": false, "impact": "only this hourly summary row", "cap": "ViewEnvironment"}, fields: [
+  AvenueSensorHourly: { ...{"titleLabel": "Title", "label": "Hourly Readings", "group": "Operations And Logs", "key": "HourKey", "critical": false, "impact": "only this hourly reading", "cap": "ViewEnvironment"}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "HourKey", "label": "Hour Key", "kind": "text", "required": true},
       {"name": "SensorId", "label": "Sensor ID", "kind": "text"},
@@ -504,7 +504,7 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "Count", "label": "Count", "kind": "number"},
       {"name": "OutOfRangeCount", "label": "Out Of Range Count", "kind": "number"}
     ] },
-  AvenueTempExcursions: { ...{"titleLabel": "Title", "label": "Temperature Excursions", "group": "Operations And Logs", "key": "ExcursionId", "critical": true, "impact": "the temperature excursion log kept for food safety", "cap": "ViewEnvironment"}, fields: [
+  AvenueTempExcursions: { ...{"titleLabel": "Title", "label": "Out-of-Range Readings", "group": "Operations And Logs", "key": "ExcursionId", "critical": true, "impact": "the out-of-range log kept for food safety", "cap": "ViewEnvironment"}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "ExcursionId", "label": "Excursion ID", "kind": "text", "required": true},
       {"name": "SensorId", "label": "Sensor ID", "kind": "text"},
@@ -517,7 +517,7 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "AcknowledgedAt", "label": "Acknowledged At", "kind": "datetime"},
       {"name": "CorrectiveAction", "label": "Corrective Action", "kind": "note"}
     ] },
-  AvenueSupportMessages: { ...{"titleLabel": "Title", "label": "Support Messages", "group": "Operations And Logs", "key": "MessageId", "critical": true, "impact": "the member's message and the support flow that reads it", "cap": "ManageMembers"}, fields: [
+  AvenueSupportMessages: { ...{"titleLabel": "Title", "label": "Support Messages", "group": "Operations And Logs", "key": "MessageId", "critical": true, "impact": "the member's message", "cap": "ManageMembers"}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "MessageId", "label": "Message ID", "kind": "text", "required": true},
       {"name": "ThreadId", "label": "Thread ID", "kind": "text"},
@@ -533,10 +533,10 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "ItemGroup", "label": "Item Group", "kind": "text"},
       {"name": "FeeCents", "label": "Fee (Cents)", "kind": "number"},
       {"name": "AllowQuantity", "label": "Allow Quantity", "kind": "bool"},
-      {"name": "Active", "label": "Active", "kind": "bool", "help": "Off hides it from new use; the row is kept and can be turned on again."},
+      {"name": "Active", "label": "Active", "kind": "bool", "help": "Turn off to hide it. You can turn it on again."},
       {"name": "SortOrder", "label": "Order", "kind": "number"}
     ] },
-  AvenueEventRequests: { ...{"titleLabel": "Title", "label": "Event Requests", "group": "People And Money", "key": "RequestId", "critical": true, "impact": "the member's event request and the flow that copies it to a case", "cap": "ManageMembers"}, fields: [
+  AvenueEventRequests: { ...{"titleLabel": "Title", "label": "Event Requests", "group": "People And Money", "key": "RequestId", "critical": true, "impact": "the member's event request", "cap": "ManageMembers"}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "RequestId", "label": "Request ID", "kind": "text", "required": true},
       {"name": "Package", "label": "Package", "kind": "choice", "choices": ["Simplicity", "Opulence", "Elevation", "Platinum"]},
@@ -547,7 +547,7 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "Outcome", "label": "Outcome", "kind": "text"},
       {"name": "Reply", "label": "Reply", "kind": "note"}
     ] },
-  AvenueStorageRequests: { ...{"titleLabel": "Title", "label": "Storage Requests", "group": "People And Money", "key": "RequestId", "critical": true, "impact": "the member's storage request and the flow that copies it to a case", "cap": "ManageMembers"}, fields: [
+  AvenueStorageRequests: { ...{"titleLabel": "Title", "label": "Storage Requests", "group": "People And Money", "key": "RequestId", "critical": true, "impact": "the member's storage request", "cap": "ManageMembers"}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "RequestId", "label": "Request ID", "kind": "text", "required": true},
       {"name": "Item", "label": "Item", "kind": "choice", "choices": ["Half-door fridge", "Half-door freezer", "Full-door fridge", "Full-door freezer", "Dry shelf single", "Dry shelf double", "Daily dry shelf", "Daily cold shelf", "Full Refrigerator", "Full Freezer", "Half Door Refrigerator", "Half Door Freezer", "Single Dry Storage Cage", "Double Dry Storage Cage"]},
@@ -564,11 +564,11 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "TeamMemberId", "label": "Team Member ID", "kind": "text", "required": true},
       {"name": "PersonName", "label": "Person Name", "kind": "text"},
       {"name": "Role", "label": "Role", "kind": "choice", "choices": ["Lead", "Member"]},
-      {"name": "Active", "label": "Active", "kind": "bool", "help": "Off hides it from new use; the row is kept and can be turned on again."},
+      {"name": "Active", "label": "Active", "kind": "bool", "help": "Turn off to hide it. You can turn it on again."},
       {"name": "CertNumber", "label": "Certificate Number", "kind": "text"},
-      {"name": "IsFSM", "label": "Food Safety Manager", "kind": "bool", "help": "This person holds a food safety manager certificate."}
+      {"name": "IsFSM", "label": "Food Service Manager (FSM)", "kind": "bool"}
     ] },
-  AvenueNoticeReads: { ...{"titleLabel": "Title", "label": "Notice Reads", "group": "Operations And Logs", "key": "Title", "critical": false, "impact": "only this read marker", "cap": "PostNotices"}, fields: [
+  AvenueNoticeReads: { ...{"titleLabel": "Title", "label": "Notice Reads", "group": "Operations And Logs", "key": "Title", "critical": false, "impact": "only who has read the notice", "cap": "PostNotices"}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "NoticeId", "label": "Notice", "kind": "number"}
     ] },
@@ -619,22 +619,22 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "Portion", "label": "Portion", "kind": "choice", "choices": ["Full Unit", "1 Door", "1 Shelf"]},
       {"name": "ReservationRequestId", "label": "Reservation Request ID", "kind": "text"}
     ] },
-  AvenueStaffCapabilities: { ...{"titleLabel": "Title", "label": "Staff Access", "group": "Configuration", "key": "StaffEmail", "critical": true, "impact": "what this person can do in the staff app (no row means everything is allowed)", "cap": "owner", "name": "StaffEmail", "sections": [{"title": "Person", "hint": "Who this row is for.", "fields": ["StaffEmail", "Title", "Note"]}, {"title": "What They Can Do", "hint": "Each switch shows or hides buttons for this person.", "fields": ["ApproveBookings", "ManageDocuments", "ManageEquipment", "ManageMembers", "PostNotices", "ViewPayments", "ViewEnvironment"]}]}, fields: [
+  AvenueStaffCapabilities: { ...{"titleLabel": "Title", "label": "Staff Access", "group": "Configuration", "key": "StaffEmail", "critical": true, "impact": "what this person can do in the staff app", "cap": "owner", "name": "StaffEmail", "sections": [{"title": "Person", "fields": ["StaffEmail", "Title", "Note"]}, {"title": "What They Can Do", "fields": ["ApproveBookings", "ManageDocuments", "ManageEquipment", "ManageMembers", "PostNotices", "ViewPayments", "ViewEnvironment"]}]}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "StaffEmail", "label": "Staff E-mail", "kind": "text", "required": true},
-      {"name": "ApproveBookings", "label": "Approve Reservations", "kind": "bool", "help": "Shows the buttons to approve and decline reservations."},
-      {"name": "ManageDocuments", "label": "Manage Documents", "kind": "bool", "help": "Shows the buttons to verify documents and edit checklists."},
-      {"name": "ViewPayments", "label": "View Payments", "kind": "bool", "help": "Shows the payment screens."},
-      {"name": "ManageMembers", "label": "Manage Members", "kind": "bool", "help": "Shows the buttons to edit members, plans and switches."},
-      {"name": "PostNotices", "label": "Post Notices", "kind": "bool", "help": "Shows the buttons to write and publish notices."},
-      {"name": "ManageEquipment", "label": "Manage Equipment", "kind": "bool", "help": "Shows the buttons to edit equipment and dining tables."},
-      {"name": "ViewEnvironment", "label": "View Sensors", "kind": "bool", "help": "Shows the sensor screens."},
+      {"name": "ApproveBookings", "label": "Approve Reservations", "kind": "bool"},
+      {"name": "ManageDocuments", "label": "Manage Documents", "kind": "bool"},
+      {"name": "ViewPayments", "label": "View Payments", "kind": "bool"},
+      {"name": "ManageMembers", "label": "Manage Members", "kind": "bool"},
+      {"name": "PostNotices", "label": "Post Notices", "kind": "bool"},
+      {"name": "ManageEquipment", "label": "Manage Equipment", "kind": "bool"},
+      {"name": "ViewEnvironment", "label": "View Sensors", "kind": "bool"},
       {"name": "Note", "label": "Note", "kind": "text"}
     ] },
-  AvenueSupportCategories: { ...{"titleLabel": "Title", "label": "Support Topics", "group": "Configuration", "key": "Title", "critical": true, "impact": "the topics members can choose, and the support flow that accepts only these", "cap": "ManageMembers"}, fields: [
+  AvenueSupportCategories: { ...{"titleLabel": "Title", "label": "Support Topics", "group": "Configuration", "key": "Title", "critical": true, "impact": "the topics members can choose", "cap": "ManageMembers"}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
       {"name": "SortOrder", "label": "Order", "kind": "number"},
-      {"name": "Active", "label": "Active", "kind": "bool", "help": "Off hides it from new use; the row is kept and can be turned on again."}
+      {"name": "Active", "label": "Active", "kind": "bool", "help": "Turn off to hide it. You can turn it on again."}
     ] },
   AvenueSupportFiles: { ...{"titleLabel": "Title", "label": "Support Files", "group": "Operations And Logs", "key": "CaseId", "critical": false, "impact": "only this stored file record", "cap": "ManageMembers"}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
@@ -652,7 +652,7 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "Critical", "label": "Critical", "kind": "bool", "help": "A No or Fail must be explained."},
       {"name": "Response", "label": "Response", "kind": "choice", "choices": ["YesNo", "PassFail", "Temp", "CNC", "Text"]},
       {"name": "SortOrder", "label": "Order", "kind": "number"},
-      {"name": "Active", "label": "Active", "kind": "bool", "help": "Off hides it from new use; the row is kept and can be turned on again."}
+      {"name": "Active", "label": "Active", "kind": "bool", "help": "Turn off to hide it. You can turn it on again."}
     ] },
   AvenueStaffChecklistRuns: { ...{"titleLabel": "Title", "label": "Staff Checklist Runs", "group": "Operations And Logs", "key": "RunId", "critical": true, "impact": "the signed-off KOS or Food Compliance record", "cap": "ManageDocuments"}, fields: [
       {"name": "FacilityId", "label": "Facility", "kind": "text"},
@@ -665,8 +665,8 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "OperatorName", "label": "Operator Name", "kind": "text"},
       {"name": "FacilityStatus", "label": "Facility Status", "kind": "text"},
       {"name": "MembersOnSite", "label": "Members on Site", "kind": "text"},
-      {"name": "PriorOpenIssues", "label": "Open Issues From Prior Shift", "kind": "bool", "help": "Issues were still open from the shift before."},
-      {"name": "IncidentLogReviewed", "label": "Incident Log Reviewed", "kind": "bool", "help": "The incident log was reviewed on this run."},
+      {"name": "PriorOpenIssues", "label": "Open Issues From Prior Shift", "kind": "bool"},
+      {"name": "IncidentLogReviewed", "label": "Incident Log Reviewed", "kind": "bool"},
       {"name": "Result", "label": "Result", "kind": "choice", "choices": ["Cleared to operate", "Cleared with conditions", "Not cleared - do not operate"]},
       {"name": "Notes", "label": "Notes", "kind": "note"},
       {"name": "IssueCount", "label": "Issue Count", "kind": "number"},
@@ -692,8 +692,8 @@ export const SCHEMA: Record<ListName, IListMeta> = {
       {"name": "MemberId", "label": "Member", "kind": "text"},
       {"name": "Phase", "label": "Phase", "kind": "choice", "choices": ["Arrival", "Departure"]},
       {"name": "Answers", "label": "Answers", "kind": "note"},
-      {"name": "AllPassed", "label": "All Passed", "kind": "bool", "help": "Every answer passed."},
-      {"name": "CriticalFail", "label": "Critical Failure", "kind": "bool", "help": "A critical item failed."},
+      {"name": "AllPassed", "label": "All Passed", "kind": "bool"},
+      {"name": "CriticalFail", "label": "Critical Failure", "kind": "bool"},
       {"name": "SubmittedAt", "label": "Submitted At", "kind": "datetime"},
       {"name": "PersonName", "label": "Person Name", "kind": "text"},
       {"name": "ReviewedAt", "label": "Reviewed At", "kind": "datetime"},

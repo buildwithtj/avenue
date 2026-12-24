@@ -175,3 +175,10 @@ test('event invoices: a failed second half is finished by the next request, neve
   assert.match((await bridgeRequest(EV('event-x', { eventDate: '2027-02-31' }), d)).body.outcome, /^Refused/);
 });
 
+
+test('an event with a quote is invoiced at the quote; a bad quote is refused', async () => {
+  const cents = d => d.stripe.calls ? JSON.stringify(d.stripe.calls) : '';
+  const d = mkDeps(); const r = await bridgeRequest(EV('q1', { quoteCents: 187500, caseId: 'q1' }), d);
+  assert.match(r.body.outcome, /balance \$1875\.00/); if (cents(d)) assert.match(cents(d), /187500/);
+  for (const quoteCents of [0, -5, 1.5, '187500', 1e9]) assert.match((await bridgeRequest(EV('q2', { quoteCents, caseId: 'q2' }), mkDeps())).body.outcome, /^Refused: the event quote/);
+});

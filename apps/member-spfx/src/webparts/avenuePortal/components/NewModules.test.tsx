@@ -5,7 +5,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { act } from 'react-dom/test-utils';
 import SupportView from './SupportView';
 import EventsView from './EventsView';
-import StorageView from './StorageView';
+import StorageView, { storageReply } from './StorageView';
+import { SECTION_SHOWN, useFresh } from './ui';
 import TeamView from './TeamView';
 import WellnessCheck, { CheckedInTeam, teamStatus } from './WellnessCheck';
 import ProfileDrawer from './ProfileDrawer';
@@ -178,6 +179,9 @@ describe('StorageView', () => {
     await draw(<StorageView source={src(sent, [{ id: 1, requestId: 's1', item: 'Full Refrigerator', quantity: 3, outcome: 'Received.', reply: 'Shelf A' }])} facilityId="f" timeZone="America/New_York" />);
     expect(host.querySelector('[aria-label="Your Requests"], section')!.textContent).toContain('Full Refrigerator × 3'); expect(host.textContent).toContain('Shelf A');
     await set(field(/^Unit/), 'Half Door Freezer'); await set(field(/Rental Period/), 'Daily'); await set(field(/Notes/), 'Near the door'); await click(btn(/Send Request/));
+    const sheet = document.querySelector('[role="dialog"]')!;                      // client, 24 Dec 2026: nothing is sent before I Agree
+    expect(sent.length).toBe(0); expect(sheet.querySelector('h3')!.textContent).toBe('Unauthorized Storage'); expect(sheet.textContent).toContain('Advance & Extended Storage');
+    await click(Array.from(sheet.querySelectorAll('button')).filter(b => b.textContent === 'I Agree')[0]);
     expect(sent[0][0]).toEqual({ facilityId: 'f', item: 'Half Door Freezer', portion: '1 Door', rentalPeriod: 'Daily', quantity: 1, notes: 'Near the door' });
     expect(String(sent[0][1])).toMatch(/^sto/);
   });
@@ -347,4 +351,22 @@ describe('OnboardingInfo (New Member Onboarding, 3 Dec 2026)', () => {
     expect(host.textContent).toContain('High-Priority Food Service Facility: typically a healthcare facility');
     expect(host.textContent).not.toContain('Half Door Refrigerator');
   });
+});
+
+it('a storage reply names the period that was asked for, not always a month (24 Dec 2026)', () => {
+  expect(storageReply({ reply: 'Approved at $100 a month. Billed directly.', rentalPeriod: 'Weekly' })).toBe('Approved at $100 a week. Billed directly.');
+  expect(storageReply({ reply: 'Approved at $75.50 a month.', rentalPeriod: 'Daily' })).toBe('Approved at $75.50 a day.');
+  expect(storageReply({ reply: 'Approved at $385 a month.', rentalPeriod: 'Monthly' })).toBe('Approved at $385 a month.');
+  expect(storageReply({})).toBe('');
+});
+
+it('a section reads again when the member comes back to it, not while another one is open (24 Dec 2026)', async () => {
+  const at: jest.SpyInstance = jest.spyOn(Date, 'now'); let now: number = 1e12; at.mockImplementation(() => now);
+  const read: jest.Mock = jest.fn(); const Probe = (): null => { useFresh('support', read); return null; };
+  const show = (k: string): void => { now += 10000; window.dispatchEvent(new CustomEvent(SECTION_SHOWN, { detail: k })); };
+  await draw(<Probe />);
+  show('storage'); window.dispatchEvent(new Event('focus')); expect(read).toHaveBeenCalledTimes(0);
+  show('support'); expect(read).toHaveBeenCalledTimes(1);
+  now += 10000; window.dispatchEvent(new Event('focus')); expect(read).toHaveBeenCalledTimes(2);
+  at.mockRestore();
 });

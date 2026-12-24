@@ -173,6 +173,8 @@ export function PrivateEventForm(props: IPrivateEventFormProps): React.ReactElem
 
   return (
     <form className={`${rv.step} ${rv.eventForm}`} noValidate onChange={() => setError(undefined)} onSubmit={review} data-testid="private-event">
+      <div className={s.evWrap}><div className={s.evCols}>
+      <div className={s.evMain}>
       <section className={rv.card}>
         <h2 className={rv.cat}>Private Event</h2>
         <p className={rv.lead}>Reserves the entire facility.</p>
@@ -192,7 +194,7 @@ export function PrivateEventForm(props: IPrivateEventFormProps): React.ReactElem
             {props.wheel && size === 'phone'
               ? <div className={s.bkDateCard}><DateArc days={days} value={date} onChange={setDate} renderDay={cell} label="Event date" today={today} disabled={d => d < firstDay} /></div>
               : <DateStrip days={days} value={date} onChange={setDate} label="Event date" today={today} disabled={d => d < firstDay} renderDay={cell} />}
-            <span className={s.cwHint}>{EVENT_NOTICE_TEXT}</span>
+            <span className={s.cwHelp}>{EVENT_NOTICE_TEXT}</span>
             {dayBooked > 0 && <span className={s.cwHint} role="status">{`That date already has ${dayBooked === 1 ? 'a reservation' : `${dayBooked} reservations`} in the kitchen. ${CLIENT_NAME} will confirm whether your event fits.`}</span>}
           </div>
           <label>{`Start Time (${zone})`}<select value={start} onChange={e => setStart(e.target.value)}><option value="">Choose</option>{starts.map(t => <option key={t} value={t}>{clock(t)}</option>)}</select></label>
@@ -221,8 +223,15 @@ export function PrivateEventForm(props: IPrivateEventFormProps): React.ReactElem
         {items('Services')}
       </section>}
 
+      </div>
+
+      <div className={s.evSum}>
       <section className={rv.card} aria-label="Event Total" aria-live="polite">
         <h2 className={rv.cat}>Event Total</h2>
+        {line('Event Date', formatDay(date))}
+        {line('Start Time', start ? `${clock(start)} ${zone}` : 'Choose')}
+        {pkg && line('Hours', String(PACKAGES[pkg].hours + extra))}
+        {line('Guests', guests || '0')}
         {pkg ? line(`${pkg}, ${PACKAGES[pkg].hours} hours`, formatCents(PACKAGES[pkg].priceCents)) : <p className={rv.note}>Choose a package to see the total.</p>}
         {extra > 0 && line(`Additional Hours, ${extra} × ${formatPrice(EXTRA_HOUR_CENTS)}`, formatCents(extra * EXTRA_HOUR_CENTS))}
         {line('Event Cleaning', formatCents(EVENT_CLEANING_CENTS))}
@@ -237,6 +246,8 @@ export function PrivateEventForm(props: IPrivateEventFormProps): React.ReactElem
       {error && <p className={s.cwErr} role="alert">{error}</p>}
       {unsent && !error && <p className={s.cwHint} role="status">Your time is requested. The event details are sent as you first confirmed them; write to {CLIENT_NAME} in Messages to change them.</p>}
       <div className={rv.actions}><button type="submit" className={`${s.btn} ${s.btnCitrus}`} disabled={busy || !!props.blocked}>{busy ? <><WaveLoader />Sending…</> : unsent ? 'Send Event Details Again' : 'Confirm Reservation'}</button></div>
+      </div>
+      </div></div>
 
       {agreeing && <GuidelinesSheet side={size === 'phone' ? 'auto' : 'center'} disabled={busy} onClose={() => setAgreeing(false)} onAgree={send} />}
       {sent && (

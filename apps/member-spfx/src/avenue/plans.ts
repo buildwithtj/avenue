@@ -100,7 +100,7 @@ export function firstOfNextMonth(todayYmd: string): string {
 export function planLine(p: IPlan): string {
   const price: string = p.priceCents !== undefined ? `${formatCents(p.priceCents)}/month` : 'price not set';
   const hours: string = p.monthlyHours !== undefined ? `${p.monthlyHours} h` : 'hours not set';
-  const rate: string = p.extraHourRate !== undefined ? `${formatCents(Math.round(p.extraHourRate * 100))} per extra hour` : 'extra-hour rate not set';
+  const rate: string = p.extraHourRate !== undefined ? `${formatCents(Math.round(p.extraHourRate * 100))} per additional hour` : 'additional hour rate not set';
   return `${price}, ${hours}, ${rate}`;
 }
 

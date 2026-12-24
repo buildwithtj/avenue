@@ -11,6 +11,6 @@ export interface IListMeta {
   titleLabel: string;
   /** Set only for lists staff may edit row by row (the old Data Editor). */
   label?: string; group?: string; key?: string; critical?: boolean; impact?: string; cap?: Capability;
-  name?: string; facts?: string[]; sections?: { title: string; hint: string; fields: string[] }[];
+  name?: string; facts?: string[]; sections?: { title: string; fields: string[] }[];
   fields: IFieldMeta[];
 }

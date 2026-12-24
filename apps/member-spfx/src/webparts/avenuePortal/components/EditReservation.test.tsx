@@ -48,14 +48,14 @@ describe('Edit Reservation', () => {
     await type('end', '12:00');
     await type('rate', 'full-refrigerator:1-door');
     await click(button(/^Send for Approval$/));
-    expect(document.querySelector('[role="dialog"]')!.textContent).toContain('Sent: more time until 12:00 PM EST. Not sent: storage (');
+    expect(document.querySelector('[role="dialog"]')!.textContent).toContain('Sent: extension until 12:00 PM EST. Not sent: storage (');
     expect(calls.map(c => c.kind)).toEqual(['extend', 'storage']);
     fail = false;
     await click(button(/^Try Again$/));
     expect(calls.map(c => c.kind)).toEqual(['extend', 'storage', 'storage']);
     expect(calls[2].id).toBe(calls[1].id);
     expect(document.querySelector('[role="dialog"]')).toBeNull();
-    expect(host.textContent).toContain('for approval: more time until');
+    expect(host.textContent).toContain('for approval: extension until');
   });
 
   it('a waiting change request and staff\'s reply show on the reservation; invalid input sends nothing', async () => {

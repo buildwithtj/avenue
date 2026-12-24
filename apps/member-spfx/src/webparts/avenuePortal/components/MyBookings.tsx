@@ -210,7 +210,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
     inFlight.current = true;
     setBusy(true);
     source.submitExtension(extend, endUtc, newSubmissionId('ext'), Date.now())
-      .then(() => { toast('Extension request sent'); setDone('Request for more time sent. Flavors Culinary Hub | Hyattsville will reply here.'); setExtend(undefined); keepFocus(); requests.reload(); window.dispatchEvent(new Event(REQUESTS_CHANGED)); })
+      .then(() => { toast('Extension request sent'); setDone('Extension request sent. Flavors Culinary Hub | Hyattsville will reply here.'); setExtend(undefined); keepFocus(); requests.reload(); window.dispatchEvent(new Event(REQUESTS_CHANGED)); })
       .catch((e: Error) => { setExtendError(e.message); toast('Could not send', 'bad'); })
       .then(release, release);
   };
@@ -284,7 +284,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
                 {early > 0 && <div><dt><i className={s.mbdEarly} />Entry</dt><dd>{at(Date.parse(r.startUtc) - early)}</dd></div>}
                 <div><dt><i className={s.mbdBooked} />Start</dt><dd>{localTime(r.startUtc, tz)}</dd></div>
                 <div><dt><i className={s.mbdBooked} />End</dt><dd>{localTime(r.endUtc, tz)}</dd></div>
-                {clean > 0 && <div><dt><i className={s.mbdClean} />Clean-up until</dt><dd>{at(Date.parse(r.endUtc) + clean)}</dd></div>}
+                {clean > 0 && <div><dt><i className={s.mbdClean} />Cleanup until</dt><dd>{at(Date.parse(r.endUtc) + clean)}</dd></div>}
               </dl>
               <p className={s.mbdFoot}>{hoursNote(facility)}</p>
             </div>
@@ -401,7 +401,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
 
         {!requests.data && !requests.error && <Skeleton label="Loading your reservations" shape="rows" />}
         {requests.data && groups.length === 0 && (
-          <div className={s.mbEmpty}><EquipmentArt hint="Stove" size="md" /><div><strong>{view === 'upcoming' ? 'No upcoming reservations' : 'No past reservations yet'}</strong><p>{view === 'upcoming' ? 'Pick a day and your hours.' : 'Finished reservations appear here.'}</p></div>{view === 'upcoming' && !props.readOnly && <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={onBook}>Make a Reservation</button>}</div>
+          <div className={s.mbEmpty}><EquipmentArt hint="Stove" size="md" /><div><strong>{view === 'upcoming' ? 'No upcoming reservations' : 'No past reservations yet'}</strong></div>{view === 'upcoming' && !props.readOnly && <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={onBook}>Make a Reservation</button>}</div>
         )}
         {/* 1.17.15: one card per date (device clock); inside it each booking is a block under its time, split by hairlines. */}
         <div className={`${s.mbList} ${s.mbDays}`}>
@@ -460,7 +460,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
       {confirm && (
         <Sheet title={isPending(confirm) ? 'Withdraw This Request?' : canSelfCancel(confirm.startUtc, now) ? 'Cancel This Reservation?' : 'Ask Flavors Culinary Hub | Hyattsville to Cancel?'} side="center" onClose={() => !busy && setConfirm(undefined)}
           footer={<div className={s.mbAsk}><button type="button" className={`${s.btn} ${s.btnInk}`} onClick={sendCancel} disabled={busy}>{busy ? <><WaveLoader />Sending…</> : isPending(confirm) ? 'Yes, Withdraw This Request' : 'Yes, Cancel this Reservation'}</button><button type="button" className={s.btn} onClick={() => setConfirm(undefined)} disabled={busy}>{isPending(confirm) ? 'No, Keep My Request' : 'No, Keep My Reservation'}</button></div>}>
-          <p>{`${confirm.space}, ${formatWhen(confirm.startUtc, confirm.endUtc, tz)}. `}{isPending(confirm)
+          <p>{`${confirm.reservationType || confirm.space}, ${formatWhen(confirm.startUtc, confirm.endUtc, tz)}. `}{isPending(confirm)
             ? (canSelfCancel(confirm.startUtc, now) ? 'Flavors Culinary Hub | Hyattsville has not approved it yet. It will be withdrawn.' : 'Flavors Culinary Hub | Hyattsville has not approved it yet. It starts in less than 24 hours, so Flavors Culinary Hub | Hyattsville staff confirm the withdrawal.')
             : canSelfCancel(confirm.startUtc, now) ? 'It is 24 hours or more away, so it will be cancelled and your hours returned.' : 'It is less than 24 hours away, so Flavors Culinary Hub | Hyattsville staff review it. They decide whether to cancel it and whether your hours are returned.'}</p>
           {!isPending(confirm) && !canSelfCancel(confirm.startUtc, now) && (

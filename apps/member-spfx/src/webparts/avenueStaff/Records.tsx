@@ -27,34 +27,34 @@ export function RowActs({ list, row, back }: { list: ListName; row: AnyRow; back
   const s = useStaff(); const { busy, run } = useAction(); const m: IListMeta = metaOf(list); const key: string = keyOf(list, row); const has: boolean = m.fields.some(f => f.name === 'Active');
   const act = async (del: boolean): Promise<void> => {
     const verb: string = del ? 'Delete' : 'Deactivate';
-    if (await s.ask({ title: `${verb} this row?`, text: `${nameOf(list, row)}${m.critical ? '\nThis is critical data: you will be asked once more.' : ''}`, yes: m.critical ? 'Continue' : verb, bad: true }) === undefined) { return; }
+    if (await s.ask({ title: `${verb} this record?`, text: `${nameOf(list, row)}${m.critical ? '\nYou will be asked once more.' : ''}`, yes: m.critical ? 'Continue' : verb, bad: true }) === undefined) { return; }
     if (m.critical && await s.ask({ title: 'Are you sure?', text: `It affects ${m.impact || 'this record'}.`, yes: verb, bad: true, type: key || verb.toUpperCase() }) === undefined) { return; }
-    if (await run('x', async () => { if (del && !canDelete(list, row)) { throw new Error('Only gaptest- or demo- rows can be deleted from this list.'); } await (del ? s.store.recycle(list, row.Id) : s.store.update(list, row.Id, { Active: false } as never)); }, del ? 'Deleted. It is in the site recycle bin.' : 'Deactivated. You can restore it.') && del) { go(...back); }
+    if (await run('x', async () => { if (del && !canDelete(list, row)) { throw new Error('Only test records can be deleted here.'); } await (del ? s.store.recycle(list, row.Id) : s.store.update(list, row.Id, { Active: false } as never)); }, del ? 'Deleted. It is in the site recycle bin.' : 'Deactivated. You can restore it.') && del) { go(...back); }
   };
   return <>{has && (row.Active ? <Btn kind="bad" busy={busy === 'x'} onClick={() => { act(false).catch(() => undefined); }}>Deactivate</Btn> : <Btn busy={busy === 'x'} onClick={() => { run('x', () => s.store.update(list, row.Id, { Active: true } as never), 'Restored.').catch(() => undefined); }}>Restore</Btn>)}
-    {canDelete(list, row) && <Btn kind="bad" busy={busy === 'x'} onClick={() => { act(true).catch(() => undefined); }}>{m.critical ? 'Delete Test Row' : 'Delete'}</Btn>}</>;
+    {canDelete(list, row) && <Btn kind="bad" busy={busy === 'x'} onClick={() => { act(true).catch(() => undefined); }}>{m.critical ? 'Delete Test Record' : 'Delete'}</Btn>}</>;
 }
 function Editor({ list, row, rows, base }: { list: ListName; row?: AnyRow; rows: AnyRow[]; base: string[] }): JSX.Element {
   const s = useStaff(); const { busy, run } = useAction(); const m: IListMeta = metaOf(list); const ok: boolean = s.can(m.cap || 'owner'); const r = useRecord(list, row, rows); const [tried, setTried] = React.useState<boolean>(false);
   const used: string[] = (m.sections || []).reduce<string[]>((a, x) => a.concat(x.fields), []); const rest: string[] = fieldsOf(list).map(f => f.name).filter(n => used.indexOf(n) < 0); const bad: number = Object.keys(r.errors).length;
-  const save = (): void => { setTried(true); if (bad) { s.toast('Fix the fields marked in red.', 'warn'); return; } run('s', () => r.save().then(id => { setTried(false); if (!row) { go(...base, id); } }), 'Saved.').catch(() => undefined); };
+  const save = (): void => { setTried(true); if (bad) { s.toast('Check the fields in red.', 'warn'); return; } run('s', () => r.save().then(id => { setTried(false); if (!row) { go(...base, id); } }), 'Saved.').catch(() => undefined); };
   const part = (names: string[]): JSX.Element => <Form onSubmit={save}><Fields list={list} names={names} form={r.form} set={r.set} errors={tried ? r.errors : undefined} off={!ok} /></Form>;
-  return <Detail title={row ? nameOf(list, row) : `New: ${m.label}`} sub={row && <>{keyOf(list, row) !== nameOf(list, row) && <>{keyOf(list, row)}<br /></>}{`Changed ${dateTime(row.Modified || row.Created)}`}</>} word={row && isTest(list, row) ? <Word>Test row</Word> : undefined}
+  return <Detail title={row ? nameOf(list, row) : `New: ${m.label}`} sub={row && <>{keyOf(list, row) !== nameOf(list, row) && <>{keyOf(list, row)}<br /></>}{`Changed ${dateTime(row.Modified || row.Created)}`}</>} word={row && isTest(list, row) ? <Word>Test</Word> : undefined}
     acts={<>{ok && <Btn kind="ink" off={!r.dirty} why="Nothing has changed." busy={busy === 's'} onClick={save}>Save Changes</Btn>}{row && LIBRARIES.indexOf(list) >= 0 && <OpenFile list={list} match={x => x.Id === row.Id} />}{row && ok && <RowActs list={list} row={row} back={base} />}</>}>
-    {!ok && <p className={styles.mute}>You can read this. Your account cannot change it.</p>}
-    {(m.sections || []).map(x => <Sec key={x.title} title={x.title}><p className={styles.mute}>{x.hint}</p><br />{part(x.fields)}</Sec>)}
+    {!ok && <p className={styles.mute}>Your account cannot change this.</p>}
+    {(m.sections || []).map(x => <Sec key={x.title} title={x.title}>{part(x.fields)}</Sec>)}
     {!!rest.length && (used.length ? <Sec title="Other Details">{part(rest)}</Sec> : part(rest))}
   </Detail>;
 }
 export function Records({ list, open }: { list: ListName; open?: string }): JSX.Element {
   const s = useStaff(); const st = useList(list); const rows = st.rows as unknown as AnyRow[]; const m: IListMeta = metaOf(list); const base: string[] = ['setup', 'records', list];
   const add: boolean = s.can(m.cap || 'owner') && LIBRARIES.indexOf(list) < 0 && list !== 'AvenueFacilities';
-  return <Split state={st} rows={rows} id={r => String(r.Id)} base={base} open={open} back={m.label || ''} find={r => `${nameOf(list, r)} ${keyOf(list, r)} ${String(r.Title || '')} ${String(r.MemberId || '')}`} findLabel={`Search ${(m.label || '').toLowerCase()}`} empty="No rows yet."
+  return <Split state={st} rows={rows} id={r => String(r.Id)} base={base} open={open} back={m.label || ''} find={r => `${nameOf(list, r)} ${keyOf(list, r)} ${String(r.Title || '')} ${String(r.MemberId || '')}`} findLabel={`Search ${(m.label || '').toLowerCase()}`} empty="Nothing here yet."
     tools={add && <Go to={[...base, 'new']} className={`${styles.btn} ${styles.line}`}>New</Go>} create={add && <Editor list={list} rows={rows} base={base} />}
     row={r => ({ title: nameOf(list, r), sub: keyOf(list, r) !== nameOf(list, r) ? keyOf(list, r) : String(r.MemberId || r.Status || ''), side: m.fields.some(f => f.name === 'Active') ? <Word t={r.Active ? 'ok' : 'mute'}>{r.Active ? 'Active' : 'Inactive'}</Word> : r.Status ? <Word>{String(r.Status)}</Word> : undefined })}
     detail={r => <Editor list={list} row={r} rows={rows} base={base} />} />;
 }
 export function RecordLists(): JSX.Element {
   const groups: string[] = EDITABLE.map(l => metaOf(l).group || '').filter((g, i, a) => a.indexOf(g) === i);
-  return <>{groups.map(g => <Sec key={g} title={g}><ul className={styles.links}>{EDITABLE.filter(l => metaOf(l).group === g).map(l => <li key={l}><Go to={['setup', 'records', l]}>{metaOf(l).label}</Go></li>)}</ul></Sec>)}</>;
+  return <>{groups.map(g => <Sec key={g} title={g.replace(' And ', ' and ')}><ul className={styles.links}>{EDITABLE.filter(l => metaOf(l).group === g).map(l => <li key={l}><Go to={['setup', 'records', l]}>{metaOf(l).label}</Go></li>)}</ul></Sec>)}</>;
 }

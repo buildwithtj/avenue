@@ -424,7 +424,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
       <h2>Reservation Summary</h2>
       {hoursBlock}
       <p className={s.bk7When}>{whenText ? <><strong>{whenText}</strong><span>{lengthLabel(lengthMin)}</span></> : <span>{rt.title}</span>}</p>
-      <h3 className={rv.subHead}>Requested Equipment</h3>
+      {requested.length > 0 && <h3 className={rv.subHead}>Requested Equipment</h3>}
       <ul ref={cartRef} className={s.bk7Items}>{requested.map(cartRow)}</ul>
       {lines.length > 0 && (
         <>

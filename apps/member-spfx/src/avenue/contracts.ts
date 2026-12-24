@@ -347,6 +347,9 @@ export interface IMyStorageRequest {
   requestId: string;
   item: StorageItem;
   quantity: number;
+  /** The size and rental period asked for ("1 Shelf", "Weekly"). */
+  portion?: string;
+  rentalPeriod?: string;
   notes?: string;
   outcome?: string;
   reply?: string;

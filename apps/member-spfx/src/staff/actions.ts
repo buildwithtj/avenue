@@ -176,7 +176,7 @@ export async function signOff(w: IWho, run: IAvenueStaffChecklistRuns, result: s
 export interface IMemberEdit { business: string; plan: string; day: string; status: string; reason: string }
 export async function saveMember(w: IWho, m: IAvenueMembers, e: IMemberEdit): Promise<void> {
   if (!e.business.trim()) { throw new Error('Enter the business name.'); }
-  if (!whole(e.day, 1, 15)) { throw new Error('Collection day must be a whole number from 1 to 15.'); }
+  if (!whole(e.day, 1, 15)) { throw new Error('Payment due day must be a whole number from 1 to 15.'); }
   if (e.status !== m.Status && !e.reason.trim()) { throw new Error('Write the reason for the status change.'); }
   // Only what was changed here is written: a status a flow changed meanwhile (paid, deactivated) is never put back.
   const day: number | null = numOrNull(e.day);
@@ -187,7 +187,7 @@ export async function saveMember(w: IWho, m: IAvenueMembers, e: IMemberEdit): Pr
   });
 }
 export async function addMember(w: IWho, business: string, email: string, plan: string = '', day: string = ''): Promise<number> {
-  if (!whole(day, 1, 15)) { throw new Error('Collection day must be a whole number from 1 to 15.'); }
+  if (!whole(day, 1, 15)) { throw new Error('Payment due day must be a whole number from 1 to 15.'); }
   if (!business.trim() || !isEmail(email)) { throw new Error('Enter a business name and a valid e-mail.'); }
   if ((await w.store.fresh('AvenueMembers')).some(m => low(m.MemberId) === low(email))) { throw new Error('This e-mail is already a member.'); }
   return w.store.add('AvenueMembers', { Title: business.trim().slice(0, 255), MemberId: low(email), BusinessName: business.trim(), ...(plan ? { PlanId: plan } : {}), ...(day.trim() ? { CollectionDay: Number(day) } : {}), Status: 'Onboarding', ChangeReason: `Added by staff${stamp(w.me)}` });
@@ -269,7 +269,7 @@ export type Stage = 'PaymentPending' | 'Paid' | 'InviteNeeded' | 'Onboarding' | 
 export const stageOf = (a: IAvenueApplicants, nowMs: number = Date.now()): Stage => (a.Stage === 'PaymentPending' && a.ExpiresAt && Date.parse(a.ExpiresAt) < nowMs ? 'Expired' : a.Stage as Stage);
 export interface IApplication { business: string; contact: string; email: string; phone: string; plan: string; day: string; team: string }
 export const applicationProblem = (a: IApplication): string => (!a.business.trim() || !a.contact.trim() ? 'Enter the business and the contact name.' : !isEmail(a.email) ? 'Enter a valid e-mail.' : !a.plan ? 'Choose a plan.'
-  : !whole(a.day, 1, 15) || !whole(a.team, 1, 50) ? 'Collection day must be 1 to 15 and team size 1 to 50.' : '');
+  : !whole(a.day, 1, 15) || !whole(a.team, 1, 50) ? 'Payment due day must be 1 to 15 and team size 1 to 50.' : '');
 export async function createApplication(w: IWho, a: IApplication): Promise<number> {
   const p: string = applicationProblem(a); if (p) { throw new Error(p); }
   if ((await w.store.fresh('AvenueMembers')).some(m => low(m.MemberId) === low(a.email))) { throw new Error('This e-mail already has a member record. Edit it in Members.'); }
@@ -297,7 +297,7 @@ export async function approveApplication(w: IWho, a: IAvenueApplicants, note: st
   await stageChange(w, a, 'Active', note);
   return 'active';
 }
-export const applicationInvited = (w: IWho, a: IAvenueApplicants, note: string): Promise<void> => stageChange(w, a, 'Onboarding', note);
+export const applicationInvited = (w: IWho, a: IAvenueApplicants, note: string): Promise<void> => w.store.update('AvenueApplicants', a.Id, { Stage: 'Onboarding', InviteSent: true, DecidedBy: w.me.email, DecidedAt: now(), Note: note.trim() || a.Note });
 export async function rejectApplication(w: IWho, a: IAvenueApplicants, note: string): Promise<void> {
   if (!note.trim()) { throw new Error('Write why in the note first.'); }
   await stageChange(w, a, 'Rejected', note);
@@ -308,7 +308,7 @@ export async function reopenApplication(w: IWho, a: IAvenueApplicants, note: str
   await w.store.update('AvenueApplicants', a.Id, { Stage: paid ? 'InviteNeeded' : 'PaymentPending', ExpiresAt: paid ? a.ExpiresAt : new Date(Date.now() + 14 * 86400000).toISOString(), Note: addLine(a.Note, `Re-opened: ${note.trim()}${stamp(w.me)}`) });
 }
 export async function editApplication(w: IWho, a: IAvenueApplicants, e: { contact: string; phone: string; plan: string; day: string; team: string }, note: string): Promise<void> {
-  if (!whole(e.day, 1, 15) || !whole(e.team, 1, 50)) { throw new Error('Collection day must be 1 to 15 and team size 1 to 50.'); }
+  if (!whole(e.day, 1, 15) || !whole(e.team, 1, 50)) { throw new Error('Payment due day must be 1 to 15 and team size 1 to 50.'); }
   await w.store.update('AvenueApplicants', a.Id, { ContactName: e.contact.trim(), Phone: e.phone.trim(), PlanId: e.plan || a.PlanId, CollectionDay: numOrNull(e.day), TeamSize: numOrNull(e.team), Note: addLine(a.Note, `Edited${stamp(w.me)}${note.trim() ? `: ${note.trim()}` : ''}`) });
 }
 export const saveInvite = (w: IWho, a: IAvenueApplicants, sent: boolean, accepted: boolean, group: boolean): Promise<void> => {
@@ -380,13 +380,13 @@ export async function saveMail(w: IWho, m: IMail, send: boolean, id?: number): P
 // ---- events and storage ----
 export const caseRequest = (c: IAvenueEventCases): string => `event-${c.CaseId || c.Id}`;
 /** The two invoices of an event, once per event: approving it a second time, or asking again, follows the first request unless that one failed. */
-export const caseInvoices = (w: IWho, c: IAvenueEventCases): Promise<string> => askOnce(w, 'EventInvoice', caseRequest(c), { memberEmail: low(c.MemberId), packageName: c.Package, eventDate: dayOf(c.EventDate || ''), member: true, caseId: c.CaseId || String(c.Id) });
+export const caseInvoices = (w: IWho, c: IAvenueEventCases): Promise<string> => askOnce(w, 'EventInvoice', caseRequest(c), { memberEmail: low(c.MemberId), packageName: c.Package, eventDate: dayOf(c.EventDate || ''), member: true, caseId: c.CaseId || String(c.Id), ...(typeof c.QuoteCents === 'number' ? { quoteCents: c.QuoteCents } : {}) });
 export async function approveEvent(w: IWho, c: IAvenueEventCases, quote: string): Promise<string> {
-  if (!quote.trim() || !(Number(quote) >= 0)) { throw new Error('Enter the quote in dollars.'); }
+  if (!(Number(quote) >= 1)) { throw new Error('Enter the quote in dollars.'); }
   if (!(Date.parse(c.EventDate || '') > Date.now())) { throw new Error('This event date has passed, so invoices cannot be requested.'); }
   await current(w, 'AvenueEventCases', c.Id, r => r.Status === 'Requested');
   await w.store.update('AvenueEventCases', c.Id, { Status: 'Approved', QuoteCents: cents(quote), DecidedBy: w.me.email, DecidedAt: now() });
-  return caseInvoices(w, c);
+  return caseInvoices(w, { ...c, QuoteCents: cents(quote) });
 }
 export async function eventInvoice(w: IWho, memberId: string, pkg: string, day: string, member: boolean): Promise<string> {
   if (!memberId || !day || day <= today()) { throw new Error('Choose the member and a future event date.'); }
@@ -451,9 +451,15 @@ export async function saveQuestion(w: IWho, q: IQuestion, row?: IAvenueChecklist
   };
   if (row) { await w.store.update('AvenueChecklistQuestions', row.Id, f); } else { await w.store.add('AvenueChecklistQuestions', { ...f, Active: true, QuestionKey: `ce-${uid().replace(/-/g, '').slice(0, 10)}` }); }
 }
-/** Swaps a question with its neighbour inside its section. */
-export async function moveQuestion(w: IWho, a: IAvenueChecklistQuestions, b: IAvenueChecklistQuestions, up: boolean): Promise<void> {
-  if (a.SortOrder === b.SortOrder) { await w.store.update('AvenueChecklistQuestions', a.Id, { SortOrder: (a.SortOrder || 0) + (up ? -1 : 1) }); return; }
-  await w.store.update('AvenueChecklistQuestions', a.Id, { SortOrder: b.SortOrder });
-  await w.store.update('AvenueChecklistQuestions', b.Id, { SortOrder: a.SortOrder });
+/** An order between two rows that never lands on a numbered document item (a multiple of 5), or 0 when there is no room. */
+export function slotBetween(after: number, before: number): number { for (let n: number = after + 1; n < before; n++) { if (n % 5) { return n; } } return 0; }
+/** Moves a row past its neighbour. Only the moved row changes when there is room, so document item numbers stay; otherwise the two trade places. */
+export async function moveRow(w: IWho, list: 'AvenueChecklistQuestions' | 'AvenueStaffChecklistItems', all: { Id: number; SortOrder?: number | null }[], id: number, past: number, up: boolean): Promise<void> {
+  const of = (r: { SortOrder?: number | null } | undefined, none: number): number => (r ? r.SortOrder || 0 : none);
+  const at: number = all.findIndex(r => r.Id === past); const a = all.filter(r => r.Id === id)[0]; const b = all[at]; if (!a || !b) { return; }
+  const n: number = up ? slotBetween(Math.max(0, of(all[at - 1], of(b, 0) - 20)), of(b, 0)) : slotBetween(of(b, 0), of(all[at + 1], of(b, 0) + 20));
+  if (n > 0) { await w.store.update(list, id, { SortOrder: n }); return; }
+  if (of(a, 0) === of(b, 0)) { await w.store.update(list, id, { SortOrder: of(a, 0) + (up ? -1 : 1) }); return; }
+  await w.store.update(list, id, { SortOrder: of(b, 0) }); await w.store.update(list, past, { SortOrder: of(a, 0) });
 }
+export const addStaffItem = (w: IWho, f: Partial<IAvenueStaffChecklistItems>): Promise<number> => { const k: string = `ce-${uid().replace(/-/g, '').slice(0, 10)}`; return w.store.add('AvenueStaffChecklistItems', { ...f, Title: k, ItemKey: k, Active: true }); };

@@ -17,7 +17,7 @@ describe('window copy', () => {
     expect(earlyEntryLine(B, F)).toBe('Entry from 2:30 PM.');
     expect(bookedTimeLine(B, F)).toBe('Reserved 3:00 PM to 5:00 PM (2 h).');
     expect(cleaningRule(F)).toContain('30 minutes to clean');
-    expect(cleaningLine(B, F)).toBe('Clean-up until 5:30 PM, free.');
+    expect(cleaningLine(B, F)).toBe('Cleanup until 5:30 PM, free.');
     expect(timeLines(B, F).early).toBe('Entry from 2:30 PM.');
     expect(hoursNote(F)).toBe('Only reserved time uses hours.');
   });
@@ -46,8 +46,8 @@ describe('long wording', () => {
 describe('end reminder copy', () => {
   it('matches the client wording', () => {
     expect(endReminderSubject(B, F)).toBe('Your Flavors Culinary Hub | Hyattsville reservation ends at 5:00 PM');
-    expect(endReminderMessage(B, F)).toBe('Your reservation ends at 5:00 PM. Please start cleaning now. You can stay until 5:30 PM for cleaning (not charged). Need more time? Extend.');
-    expect(endReminderMessage(B, NONE)).toBe('Your reservation ends at 5:00 PM. Please start cleaning now. Need more time? Extend.');
+    expect(endReminderMessage(B, F)).toBe('Your reservation ends at 5:00 PM. Please start cleaning now. You can stay until 5:30 PM for cleaning (not charged). Need additional time? Request an extension.');
+    expect(endReminderMessage(B, NONE)).toBe('Your reservation ends at 5:00 PM. Please start cleaning now. Need additional time? Request an extension.');
   });
   it('banner', () => {
     expect(endBannerText(B, F, min(B.endUtc, -28))).toBe('Time to clean up. Ends in 28 min. Extend.');

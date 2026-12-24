@@ -44,6 +44,8 @@ export interface IWellnessCheckProps {
   responded?: string[];
   /** Employee Check-In: leave without sending. */
   onCancel?: () => void;
+  /** Employee Check-In: the names, as soon as they are sent (the page may be left without pressing Done). */
+  onSent?: (sent: string[]) => void;
   /** Called after Complete Check-In with the names sent. */
   onDone: (sent: string[]) => void;
 }
@@ -386,7 +388,7 @@ export default function WellnessCheck(props: IWellnessCheckProps): React.ReactEl
     const todo: number[] = people.map((_n, k) => k).filter(k => sent.indexOf(people[k]) < 0);
     const done: string[] = sent.slice();
     const finish = (): void => {
-      if (!props.entry || !draftEntry) { setSent(done); setBusy(false); setPhase('done'); return; }
+      if (!props.entry || !draftEntry) { setSent(done); setBusy(false); setPhase('done'); if (props.onSent) { props.onSent(done); } return; }
       // Reminders 1 and 2 stand in for critical items 32 and 36: acknowledged = answered Yes in the submitted answers.
       const covered: Record<number, Answer> = {};
       set.covered.forEach(r => { if (acks[r.reminder]) { covered[r.id] = 'Yes'; } });

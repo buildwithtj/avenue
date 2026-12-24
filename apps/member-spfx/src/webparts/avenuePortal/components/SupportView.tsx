@@ -9,7 +9,7 @@ import { toast } from './feedback';
 import { useSize } from './motion';
 import { RefIcon } from './RefUi';
 import { Media } from './Media';
-import { formatMonthDay, useLoad, LoadError } from './ui';
+import { formatMonthDay, useFresh, useLoad, LoadError } from './ui';
 import { addDays, localDay, localTime } from '../../../avenue/calendar';
 import { Skeleton } from './Loaders';
 import { CLIENT_NAME } from '../../../avenue/copy';
@@ -59,6 +59,7 @@ export default function SupportView(props: ISupportViewProps): React.ReactElemen
   const size = useSize();
   const phone: boolean = size === 'phone';
   const data = useLoad<IMySupportMessage[]>(() => source.listMySupportMessages(), [source]);
+  useFresh('support', data.reload);
   const cats = useLoad<string[]>(() => (typeof source.listSupportCategories === 'function' ? source.listSupportCategories() : Promise.resolve(SUPPORT_CATEGORIES.slice())), [source]);
   const categories: string[] = (cats.data || SUPPORT_CATEGORIES).map(supportTopic).filter((c, i, a) => a.indexOf(c) === i);
   const [screen, setScreen] = React.useState<Screen>('list');
@@ -258,7 +259,7 @@ function Chat(props: { timeZone: string; thread?: IThread; draftSubject?: string
       <header className={s.msgChatHead}>
         <button type="button" className={s.msgBack} aria-label="Back to messages" onClick={props.onBack}><RefIcon name="chevron-left" size={20} /></button>
         <Ico name={topicIcon(props.topic)} size="lg" />
-        <div className={s.msgChatTitle}><h2>{title}</h2><span><em className={s.msgChip}>{topicLabel(props.topic)}</em>{st && <em className={`${s.msgChip} ${st === 'Answered' ? s.msgChipOk : st === 'Open' ? s.msgChipWait : ''}`}>{STATUS_LABEL[st]}</em>}</span></div>
+        <div className={s.msgChatTitle}><h2>{title}</h2><span><em className={s.msgChip}>{topicLabel(props.topic)}{st && ','}</em>{st && <em className={`${s.msgChip} ${st === 'Answered' ? s.msgChipOk : st === 'Open' ? s.msgChipWait : ''}`}>{STATUS_LABEL[st]}</em>}</span></div>
       </header>
       <ol ref={log} className={s.msgLog} aria-live="polite">
         {(!t || t.messages.length === 0) && props.pending.length === 0 && <li className={s.msgInfo}><RefIcon name="message-square" size={16} /><span>Write your first message below.</span></li>}

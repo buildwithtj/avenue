@@ -25,8 +25,8 @@ export const CHECKIN_QUESTION_BASE: number = 9000;
 /** Fallback covers: reminder index -> item numbers it answers (washed hands 32, gloves changed 36). */
 const FALLBACK_COVERS: string[] = ['@32', '@36', '', ''];
 const row = (id: number, order: number, section: string, type: string, text: string): IChecklistQuestion => ({ id, kind: 'Entry', order, text: `PART 1|${section}|${type}|-|${text}` });
-const FALLBACK_QUESTIONS: IChecklistQuestion[] = CHECKIN_QUESTION_TEXTS.map((t, i) => row(-(CHECKIN_QUESTION_BASE + i + 1), 9110 + i * 10, SEC_QUESTIONS, 'yn', t));
-const FALLBACK_REMINDERS: IChecklistQuestion[] = REMINDERS.map((t, i) => row(-(CHECKIN_QUESTION_BASE + 100 + i + 1), 9210 + i * 10, SEC_REMINDERS, 'ack' + FALLBACK_COVERS[i], t));
+export const FALLBACK_QUESTIONS: IChecklistQuestion[] = CHECKIN_QUESTION_TEXTS.map((t, i) => row(-(CHECKIN_QUESTION_BASE + i + 1), 9110 + i * 10, SEC_QUESTIONS, 'yn', t));
+export const FALLBACK_REMINDERS: IChecklistQuestion[] = REMINDERS.map((t, i) => row(-(CHECKIN_QUESTION_BASE + 100 + i + 1), 9210 + i * 10, SEC_REMINDERS, 'ack' + FALLBACK_COVERS[i], t));
 
 /** Document items 1-70 sit at SortOrder 10..700 (n x 10). A NON-critical row on one of those slots is a document item that Check-In does not ask. */
 const isDocSlot = (order: number): boolean => order >= 10 && order <= 700 && order % 10 === 0;

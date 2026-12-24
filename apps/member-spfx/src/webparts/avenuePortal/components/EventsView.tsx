@@ -10,16 +10,21 @@ import { celebrate } from './feedback';
 import rx from './Ref.module.scss';
 import { ModuleCard } from './RefUi';
 import { Skeleton } from './Loaders';
-import { Empty, RequestStatus, formatDate, useLoad, LoadError } from './ui';
+import { Empty, RequestStatus, formatDate, useFresh, useLoad, LoadError } from './ui';
 import { PrivateEventForm } from './PrivateEventForm';
 
 export interface IEventsViewProps { source: AvenueReadSource; facilityId: string; timeZone: string }
+
+/** The request's note lines as label and value; the internal reservation id is not for the member. */
+const noteRows = (notes: string): string[][] => notes.split('\n').map(l => l.trim()).filter(l => l && l.indexOf('Reservation ID:') !== 0)
+  .map(l => { const m: RegExpExecArray | null = /^([^:]{1,40}):\s+(.*)$/.exec(l); return m ? [m[1], m[2]] : ['', l]; });
 
 // Private event request for the entire facility (member rates). Sending this charges nothing: Flavors approves, then invoices the
 // deposit and the package. Refund rules are still open with the client (Q8/Q9), so none are shown.
 export default function EventsView(props: IEventsViewProps): React.ReactElement {
   const { source, facilityId, timeZone } = props;
   const mine = useLoad<IMyEventRequest[]>(() => source.listMyEventRequests(), [source]);
+  useFresh('events', mine.reload);
   // [PROPOSED] arrival and departure checklists for an approved event (client document, 29 Nov 2026).
   const checklists = useLoad<IMyEventChecklist[]>(() => (typeof source.listMyEventChecklists === 'function' ? source.listMyEventChecklists().catch((): IMyEventChecklist[] => []) : Promise.resolve<IMyEventChecklist[]>([])), [source]);
   const [cl, setCl] = React.useState<{ req: IMyEventRequest; kind: EventChecklistKind } | undefined>();
@@ -40,12 +45,12 @@ export default function EventsView(props: IEventsViewProps): React.ReactElement 
       <LoadError error={mine.error} what="your event requests" onRetry={mine.reload} />
       {!mine.data && !mine.error && <Skeleton label="Loading your event requests" shape="rows" />}
       {mine.data && mine.data.length === 0 && <Empty>No event requests yet.</Empty>}
-      <ul className={s.nmList}>
+      <ul className={s.evList}>
         {(mine.data || []).map(r => (
-          <li key={r.id} className={s.nmItem}>
-            <strong>{r.pkg}, {formatDate(r.eventDate)}</strong><small>{r.guests} guests</small>
-            {r.notes && <details><summary>Details</summary><small style={{ whiteSpace: 'pre-line' }}>{r.notes}</small></details>}
-            <RequestStatus outcome={r.outcome} reply={r.reply} />
+          <li key={r.id} className={s.evRow}>
+            <div className={s.evWho}><strong>{r.pkg}, {formatDate(r.eventDate)}</strong><small>{r.guests} guests</small></div>
+            <div className={s.evState}><RequestStatus outcome={r.outcome} reply={r.reply} /></div>
+            {r.notes && <details><summary>Details</summary><dl>{noteRows(r.notes).map(([k, v], i) => <div key={i}>{k && <dt>{k}</dt>}<dd>{v}</dd></div>)}</dl></details>}
             {eventChecklistsOpen(r.outcome) && (
               <div className={s.cwActions} style={{ justifyContent: 'flex-start', gap: 8, flexWrap: 'wrap' }}>
                 {(['EventArrival', 'EventDeparture'] as EventChecklistKind[]).map(k => {

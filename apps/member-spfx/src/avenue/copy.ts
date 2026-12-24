@@ -42,7 +42,7 @@ export function cleaningRule(f: IFacility): string {
 
 export function cleaningLine(b: IWindowBooking, f: IFacility): string {
   const w = bookingWindows(b, f);
-  return set(f.cleanupMinutes) ? `Clean-up until ${t(w.cleanupEndsUtc, f)}, free.` : `Out by ${t(w.endUtc, f)}.`;
+  return set(f.cleanupMinutes) ? `Cleanup until ${t(w.cleanupEndsUtc, f)}, free.` : `Out by ${t(w.endUtc, f)}.`;
 }
 
 /** The three lines for a review sheet or detail view, in order. */
@@ -62,7 +62,7 @@ export function detailLines(f: IFacility): string[] {
   return [
     set(f.earlyEntryMinutes) ? `You can come in ${minutesText(f.earlyEntryMinutes)} before your start time. It is free and not counted as reserved time.` : 'Your reserved time starts when you arrive.',
     set(f.cleanupMinutes) ? `You have ${minutesText(f.cleanupMinutes)} after your end time to clean. It is free and not counted as reserved time.` : 'Please finish cleaning by your end time.',
-    'Only your reserved time uses hours. Need longer than your reserved time? Ask for more time.',
+    'Only your reserved time uses hours. If additional time is needed, request an extension.',
     'Flavors Culinary Hub | Hyattsville reviews every request and confirms it by e-mail. Nothing is charged when you send a request.',
     `You can cancel free up to ${CANCEL_NOTICE_HOURS} hours before the start. Closer than that, message ${CLIENT_NAME} and they will help.`
   ];
@@ -80,7 +80,7 @@ export function endReminderSubject(b: IWindowBooking, f: IFacility): string {
 export function endReminderMessage(b: IWindowBooking, f: IFacility): string {
   const w = bookingWindows(b, f);
   const stay: string = set(f.cleanupMinutes) ? ` You can stay until ${t(w.cleanupEndsUtc, f)} for cleaning (not charged).` : '';
-  return `Your reservation ends at ${t(b.endUtc, f)}. Please start cleaning now.${stay} Need more time? Extend.`;
+  return `Your reservation ends at ${t(b.endUtc, f)}. Please start cleaning now.${stay} Need additional time? Request an extension.`;
 }
 
 /** In-page banner while inside the reminder window: "Time to clean up. Ends in 28 min. Extend." */

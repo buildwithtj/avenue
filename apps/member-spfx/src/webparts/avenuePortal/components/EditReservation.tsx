@@ -55,7 +55,7 @@ export function EditReservation(props: IEditReservationProps): React.ReactElemen
     const out: IPart[] = [];
     if (plan.extendTo) {
       const to: string = plan.extendTo, id: string = newSubmissionId('ext');
-      out.push({ label: `more time until ${localTime(to, tz)} ${zoneLabel(to, tz)}`, done: false, send: () => source.submitExtension(r, to, id, Date.now()) });
+      out.push({ label: `extension until ${localTime(to, tz)} ${zoneLabel(to, tz)}`, done: false, send: () => source.submitExtension(r, to, id, Date.now()) });
     }
     if (plan.change) {
       const m = plan.change, id: string = newSubmissionId('msg');
@@ -104,7 +104,7 @@ export function EditReservation(props: IEditReservationProps): React.ReactElemen
         <button type="button" className={s.btn} onClick={onClose} disabled={busy}>Close</button>
       </div>}>
       <div className={s.editForm}>
-        <p>{`${r.space}, ${formatWhen(r.startUtc, r.endUtc, tz)} ${zoneLabel(r.startUtc, tz)}.`}</p>
+        <p>{`${r.reservationType || r.space}, ${formatWhen(r.startUtc, r.endUtc, tz)} ${zoneLabel(r.startUtc, tz)}.`}</p>
         <p className={s.muted}>Management approves every change. Shorter or moved times need 24 hours&rsquo; notice.</p>
         <fieldset disabled={locked}>
           <label className={s.inline}><span>Date</span><input type="date" name="day" value={form.day} min={localDay(new Date(), tz)} disabled={started} onChange={e => set({ day: e.target.value })} /></label>

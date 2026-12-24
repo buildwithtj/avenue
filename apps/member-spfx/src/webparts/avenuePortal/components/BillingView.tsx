@@ -28,7 +28,7 @@ import rx from './Ref.module.scss';
 import { ModuleRow } from './RefUi';
 import { Skeleton } from './Loaders';
 import { hoursLabel } from '../../../avenue/ui-helpers';
-import { Empty, formatDate, formatMonthDay, LoadError, Section, useLoad } from './ui';
+import { Empty, formatDate, formatMonthDay, LoadError, Section, useFresh, useLoad } from './ui';
 import { CLIENT_NAME } from '../../../avenue/copy';
 
 export interface IBillingViewProps {
@@ -55,7 +55,7 @@ function Balance(props: { cents: number; openCount: number }): React.ReactElemen
     return (
       <div className={`${s.blBalance} ${s.blPaid}`} role="status">
         <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="18" /><path d="M12 21l6 6 11-13" /></svg>
-        <div><strong>All paid</strong><span>Nothing is owed right now.</span></div>
+        <div><strong>All paid</strong></div>
       </div>
     );
   }
@@ -81,6 +81,7 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
   const [detail, setDetail] = React.useState<IInvoice | undefined>();
 
   const billing = useLoad<IInvoice[]>(() => source.listMyInvoices(userEmail), [source, userEmail]);
+  useFresh('billing', billing.reload);
   const [portalBusy, setPortalBusy] = React.useState<boolean>(false);
   const [portalNote, setPortalNote] = React.useState<string | undefined>();
   // The Stripe page is ready seconds after the click; a window opened then is blocked by the browser, so the member clicks this link.
@@ -145,7 +146,7 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
             <div className={s.biTotal}>
               <span>Estimate</span>
               <strong>{formatCents(estimate.totalCents)}</strong>
-              <span>{due ? `Collected on ${formatDate(due.dueYmd)}${due.daysLeft === 0 ? ' (today)' : ` (in ${due.daysLeft} days)`}` : 'Due date not set yet'}</span>
+              <span>{due ? `Collected on ${formatDate(due.dueYmd)}${due.daysLeft === 0 ? ' (today)' : due.daysLeft === 1 ? ' (tomorrow)' : ` (in ${due.daysLeft} days)`}` : 'Due date not set yet'}</span>
             </div>
             {/* 9 Dec 2026: the line items are listed once, under Charges This Month; here the total, the day and the note. */}
             <p className={s.mbNote}>

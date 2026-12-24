@@ -6,7 +6,8 @@
 |---|---|
 | Done | 36 |
 | Done, one test left | 1 |
-| Partly done | 4 |
+| Done, not on staging yet | 1 |
+| Partly done | 3 |
 | Staff app | 4 |
 | No change needed | 2 |
 
@@ -42,9 +43,9 @@
 | 14 | Add-Ons | "Paid Add-Ons (Optional)" should match the summary | The same title in both places | Done |
 | 15 | Add-Ons: Equipment | We have no paid equipment add-on | No paid equipment for kitchen reservations | Done |
 | 16 | Add-Ons: Services | Private event items: décor, staff, set-up, breakdown | Tables, Chairs, Table Settings, Chafing Dishes, Event Staff, Event Set-up, Event Breakdown. No fees were given, so each says "Quoted by Flavors Culinary Hub \| Hyattsville" | Done |
-| 16 | Add-Ons: Services | Client admin can add items with the fee | The items are in a list staff can edit in SharePoint. There is no staff screen for it yet | Partly done |
+| 16 | Add-Ons: Services | Client admin can add items with the fee | The items are in a list staff can edit in SharePoint. The staff portal has a screen for it (Setup, Private Event Items); built, not on staging yet | Partly done |
 | 16 | Add-Ons: Services | Every private event includes $250 cleaning | In the member's total and the quote staff receive. The payment server's invoice change is built, not deployed | Partly done |
-| 17 | Add-Ons: Services | Unauthorized Storage must stand out, with I Agree | A pop-up before the reservation is sent, Unauthorized Storage on top; I Agree is needed to continue. The separate Storage page does not have it | Partly done |
+| 17 | Add-Ons: Services | Unauthorized Storage must stand out, with I Agree | A pop-up before the reservation is sent, Unauthorized Storage on top; I Agree is needed to continue. The separate Storage page has it too; built, not on staging yet | Done, not on staging yet |
 | 18 | Reservation Summary | "This is perfect" (hours block) | Kept | No change needed |
 | 19 | Reservation Summary | Paid storage should move up | Right after the hours | Done |
 | 20 | Reservation Sent | What does this mean? ("The status updates here") | Line removed | Done |
@@ -57,7 +58,7 @@
 | 27 | Client Tasting | This is now a permanent Fryer | "Fryer" replaces "Open Equipment Table Under Hood for Fryer" | Done |
 | 28 | Client Tasting | Mixer missing from Other Equipment | Listed under Other Equipment | Done |
 | 29 | My Reservations | Should the guidelines pop up? Icon before each header | In the same I Agree pop-up, with an icon on each header. They also stay in Reservation Details | Done |
-| 30 | My Reservations | Alerts that check in with members during reservations | All four e-mails now use the client's text: 24 hours before, 30 minutes before the end, clean-up, access ending. No new e-mail has gone out yet to check. The trash room code line appears once Flavors staff enter the code | Partly done |
+| 30 | My Reservations | Alerts that check in with members during reservations | All four e-mails now use the client's text: 24 hours before, 30 minutes before the end, clean-up, access ending. No new e-mail has gone out yet to check. The trash room code line appears once Flavors staff enter the code (staff portal: Setup, Trash Room Code; built, not on staging yet) | Partly done |
 | 31 | Reservation Details | Likes the design; needs the other categories | Added type, hours, storage, paid add-ons and charges | Done |
 | 32, 33 | Cancel | "Yes, Cancel this Reservation" and "No, Keep My Reservation" | Exact words, seen on staging 24 Dec | Done |
 | 34 | Calendar | Show company, equipment and time for other members | The clean lines stay; company, equipment and time are shown. Seen 24 Dec with a second company's reservation | Done |
@@ -74,6 +75,8 @@
 | 45 | Membership | Review continues from here on 12/24 | Nothing to build. No further comments have been added so far | No change needed |
 | 46 | Staff dashboard | New requests, onboarding, pending, today, conflicts, payments, expired documents, messages, quick post | Part of the new React staff app | Staff app |
 | 47 | Staff home | Member portal is beautiful; make the staff portal the same | Part of the new React staff app | Staff app |
+
+Update, 24 Dec (night): 35, 43, 46 and 47 are built in the React staff portal. Every comment has a DKD reply and before and after pictures on https://avenue-screens-review.vercel.app.
 
 ## Questions for Samia
 

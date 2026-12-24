@@ -46,7 +46,7 @@ export function validateRequest(input: IBookingRequestInput, ctx: IRequestContex
     errors.push('Choose the equipment you need. Reservations are made by equipment.');
   }
   if (input.space === 'Whole facility' && input.equipmentIds.length > 0) {
-    errors.push('A private event reserves the whole facility, so no equipment is chosen.');
+    errors.push('A Private Event reserves the entire facility, so no equipment is chosen.');
   }
   if (input.space === 'Dining') {
     const people: number | undefined = input.peopleCount;
@@ -183,7 +183,7 @@ export function validateExtension(booking: IMyRequest, newEndUtc: string, nowMs:
     problems.push('The new end must be later than the current end.');
   }
   if (extensionWaiting(booking.extension)) {
-    problems.push('A request for more time is already waiting for Flavors Culinary Hub | Hyattsville.');
+    problems.push('An extension request is already waiting for Flavors Culinary Hub | Hyattsville.');
   }
   return problems;
 }

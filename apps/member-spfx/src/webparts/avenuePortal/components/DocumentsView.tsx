@@ -19,7 +19,7 @@ import type { IMyMembership } from '../../../avenue/contracts';
 import type { IMyFlag } from '../../../avenue/contracts';
 import rx from './Ref.module.scss';
 import { EmptyState, ModuleCard, ModuleRow, PhotoPick } from './RefUi';
-import { ErrorBar, formatDate, LoadError, useLoad } from './ui';
+import { ErrorBar, formatDate, LoadError, useFresh, useLoad } from './ui';
 import { Skeleton, WaveLoader } from './Loaders';
 import { CLIENT_NAME } from '../../../avenue/copy';
 
@@ -116,6 +116,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
   const [forMember, setForMember] = React.useState<string>('');
   const [openRow, setOpenRow] = React.useState<string>('');
   const docs = useLoad<IMyDocumentSubmission[]>(() => source.listMyDocuments(), [source]);
+  useFresh('documents', () => { docs.reload(); flags.reload(); });
   const [docType, setDocType] = React.useState<DocType | undefined>();
   const [issueDate, setIssueDate] = React.useState<string>('');
   const [expiryDate, setExpiryDate] = React.useState<string>('');
@@ -190,7 +191,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
       {!staffUpload && docs.data && required.data && membership.data !== undefined && (() => {
         const left = onboarding(membership.data, docs.data, requiredTypesFor(required.data.listed, membership.data), today).steps.filter(x => !x.done);
         return left.length === 0 ? null : (
-          <section aria-label="Getting Started"><p className={s.dcSteps} data-testid="getting-started"><b>{`${left.length} step${left.length === 1 ? '' : 's'} left:`}</b> {left.map(x => x.label).join(', ')}</p></section>
+          <section aria-label="Getting Started"><p className={s.dcSteps} data-testid="getting-started"><b>Still to Do:</b> {left.map(x => x.label).join(', ')}</p></section>
         );
       })()}
       {!staffUpload && flags.data && hasHold(flags.data) && <div className={s.cwBanner} role="alert"><strong>New reservations are paused.</strong> {CLIENT_NAME} is reviewing a compliance issue on your account. Follow the instructions below or contact management.</div>}
@@ -297,7 +298,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
       )}
       <ModuleCard title="My Documents" actions={<button type="button" className={rx['secondary-button']} onClick={docs.reload}>Refresh</button>}>
         {staffUpload && <LoadError error={docs.error} what="your documents" onRetry={docs.reload} />}
-        {docs.data && docs.data.length === 0 && <EmptyState icon="file-text" title="No Documents Sent Yet" sub="Use the form above to send your first one." />}
+        {docs.data && docs.data.length === 0 && <EmptyState icon="file-text" title="No Documents Sent Yet" />}
         {docs.data && docs.data.length > 0 && (() => {
           const { current, history } = documentCards(docs.data, today);
           return (
@@ -312,7 +313,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
                       : c.review === 'received' ? 'Uploaded. Waiting for Flavors Culinary Hub | Hyattsville to verify it.'
                       : c.review === 'not-accepted' ? (c.reviewNote || 'Not accepted. Please send it again.')
                       : 'Being processed.'}
-                    time={`${c.dateState === 'expired' ? 'Expired' : 'Expires'} ${formatDate(c.submission.expiryDate)}`}
+                    time={c.submission.expiryDate.slice(0, 10) >= NO_EXPIRY ? undefined : `${c.dateState === 'expired' ? 'Expired' : 'Expires'} ${formatDate(c.submission.expiryDate)}`}
                     status={c.dateState === 'current' ? (c.submission.verified ? 'Current' : 'Waiting') : c.dateState === 'expiring' ? 'Expiring soon' : 'Expired'} statusTone={c.dateState === 'current' ? (c.submission.verified ? 'ok' : 'wait') : c.dateState === 'expiring' ? 'wait' : 'bad'}
                     extra={c.dateState === 'expired' || c.submission.docNumber ? <>
                       {c.submission.docNumber && <span>{`${docNumberLabel(c.submission.docType) || 'Number'}: ${c.submission.docNumber}`}</span>}
@@ -324,7 +325,7 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
                 <details className={styles.history} style={{ marginTop: 16 }}>
                   <summary>Earlier Uploads ({history.length})</summary>
                   <div className={rx['module-booking-list']} style={{ marginTop: 8 }}>
-                    {history.map(d => <ModuleRow key={d.submissionId} avatar={d.docType.charAt(0)} tone="slate" title={docLabel(d.docType)} sub={`Issued ${formatDate(d.issueDate)}, expired or replaced ${formatDate(d.expiryDate)}`} />)}
+                    {history.map(d => <ModuleRow key={d.submissionId} avatar={d.docType.charAt(0)} tone="slate" title={docLabel(d.docType)} sub={d.expiryDate.slice(0, 10) >= NO_EXPIRY ? `Issued ${formatDate(d.issueDate)}, replaced` : `Issued ${formatDate(d.issueDate)}, expired or replaced ${formatDate(d.expiryDate)}`} />)}
                   </div>
                 </details>
               )}

@@ -17,6 +17,8 @@ export interface IStaff {
   /** Asks before a decision, with an optional note. The note ('' when none was asked), or undefined when cancelled. */
   ask(q: IAsk): Promise<string | undefined>;
   phone: boolean;
+  /** Where the panel with an open record is drawn: above the page, inside the app. */
+  layer: HTMLElement | null;
 }
 export interface IAsk {
   title: string; text?: string; yes: string; bad?: boolean;

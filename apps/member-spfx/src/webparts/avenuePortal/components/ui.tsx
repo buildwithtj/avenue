@@ -116,6 +116,25 @@ export function useLoad<T>(load: () => Promise<T>, deps: React.DependencyList): 
   return { ...state, reload: () => setTick(t => t + 1) };
 }
 
+/** Said by the portal each time a section comes on screen (detail: its tab key). */
+export const SECTION_SHOWN: string = 'avenue-section-shown';
+/**
+ * Sections stay mounted, so a staff answer would only show after a page reload: read again when the member comes back to the
+ * section or the window, and once a minute while it is on screen. useLoad keeps the shown data meanwhile.
+ */
+export function useFresh(section: string, reload: () => void): void {
+  const latest: React.MutableRefObject<() => void> = React.useRef<() => void>(reload);
+  latest.current = reload;
+  React.useEffect(() => {
+    let on: boolean = true, last: number = Date.now();
+    const again = (): void => { if (on && !document.hidden && Date.now() - last > 3000) { last = Date.now(); latest.current(); } };
+    const shown = (e: Event): void => { on = (e as CustomEvent<string>).detail === section; again(); };
+    const id: number = window.setInterval(again, 60000);
+    window.addEventListener('focus', again); window.addEventListener(SECTION_SHOWN, shown);
+    return () => { window.clearInterval(id); window.removeEventListener('focus', again); window.removeEventListener(SECTION_SHOWN, shown); };
+  }, [section]);
+}
+
 /**
  * Approved calendar entries around one facility-local day (the day plus one day either side, so bookings that cross
  * midnight are seen). Reloads when the day changes and never throws: a failed read sets `failed` and leaves no entries.

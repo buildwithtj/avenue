@@ -437,11 +437,11 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
                         <p className={s.planName}>{plan.name}</p>
                         <dl className={s.planFigs}>
                           <div><dt>Used This Month</dt><dd><Count text={`${fmtUsed(used)} h`} /></dd></div>
-                          {allowance !== undefined && allowance > 0 && <div><dt>Hours Each Month</dt><dd>{`${allowance} h`}</dd></div>}
+                          {allowance !== undefined && allowance > 0 && <div><dt>Monthly Allotment</dt><dd>{`${allowance} h`}</dd></div>}
                           {allowance !== undefined && allowance > 0 && (used > allowance
-                            ? <div><dt>Over Your Plan</dt><dd data-state="warn">{`${fmtUsed(used - allowance)} h`}</dd></div>
+                            ? <div><dt>Additional Hours</dt><dd data-state="warn">{`${fmtUsed(used - allowance)} h`}</dd></div>
                             : <div><dt>Remaining Hours</dt><dd data-state="ok">{`${fmtUsed(allowance - used)} h`}</dd></div>)}
-                          {overH > 0 && overCents > 0 && <div><dt>Overage Cost</dt><dd data-state="warn"><Count text={formatCents(overCents)} /></dd></div>}
+                          {overH > 0 && overCents > 0 && <div><dt>Additional Hours Cost</dt><dd data-state="warn"><Count text={formatCents(overCents)} /></dd></div>}
                         </dl>
                         <dl className={s.planFacts}><dt>Renews</dt><dd>{renews ? formatDate(renews) : 'Not set yet'}</dd></dl>
                       </div>
@@ -476,7 +476,7 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
                     : d.notices.length === 0 ? <li><span className={s.homeRowText}><b>No notices from {CLIENT_NAME} yet.</b></span></li>
                       : d.notices.slice(0, 2).map(n => <li key={n.id}><DateLeaf ymd={localDay(n.publishedUtc, tz)} /><button type="button" className={`${s.homeRowText} ${s.homeNotice}`} aria-haspopup="dialog" onClick={() => { setNotice(n); markRead([n.id]); }}><b>{n.title}</b><small>{`Notice, ${noticeDay(n)}`}</small><span className={s.noticeRead}>Read</span></button></li>))}
                   {tabOn('events') && (d.events === undefined ? <li><span className={s.homeRowText} role="alert"><b>We could not load your events.</b></span></li>
-                    : <li>{nextEvent && <DateLeaf ymd={nextEvent.eventDate} />}<span className={s.homeRowText}><b>{nextEvent ? `${nextEvent.pkg} event` : 'No upcoming events'}</b><small>{nextEvent ? `Your event, ${formatDate(nextEvent.eventDate)}` : 'Private events and tastings you plan show here'}</small></span></li>)}
+                    : <li>{nextEvent && <DateLeaf ymd={nextEvent.eventDate} />}<span className={s.homeRowText}><b>{nextEvent ? `${nextEvent.pkg} event` : 'No upcoming events'}</b>{nextEvent && <small>{`Your event, ${formatDate(nextEvent.eventDate)}`}</small>}</span></li>)}
                 </ul>
                 {tabOn('notices') && <button type="button" className={`${s.btn} ${s.homeAct}`} onClick={() => onNavigate('notices')}>View All Notices</button>}
                 {notice && <Sheet title={notice.title} onClose={() => setNotice(undefined)}><NoticeDetail notice={notice} facility={data.facility} /></Sheet>}

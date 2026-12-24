@@ -4,7 +4,7 @@ import rv from './Reservation.module.scss';
 import { WaveLoader } from './Loaders';
 import { RefIcon } from './RefUi';
 import {
-  type IAddOnLine, type IAllowance, additionalHoursText, addOnsTotalUsd, allowanceBarText, allowanceFill, hoursText, kitchenChargeUsd, orderTotalUsd
+  type IAddOnLine, type IAllowance, additionalHoursText, addOnsTotalUsd, allowanceBarText, allowanceFill, hoursText, kitchenChargeUsd, orderTotalUsd, hoursFigures
 } from '../../../avenue/bookingFlow';
 import { money } from '../../../avenue/storageRates';
 import type { IResource } from '../../../avenue/contracts';
@@ -99,7 +99,7 @@ export function OrderSummary(props: IOrderSummaryProps): React.ReactElement {
           : props.addOnsOffered && <p className={rv.rowLine}><span>Paid Add-Ons (Optional)</span><b>{money(addOnsUsd)}</b></p>}
       </div>
       {props.hoursUnknown
-        ? <p className={rv.note} role="status">The total is not shown: we could not check your plan hours.</p>
+        ? <p className={rv.note} role="status">The total is not shown: we could not check your membership hours.</p>
         : <p className={rv.total}><span>Total</span><b data-testid="order-total">{money(orderTotalUsd(props.kitchenUsd, props.addOns))}</b></p>}
       {(props.over || addOnsUsd > 0) && <p className={rv.note}>Charges appear on your monthly invoice.</p>}
       {props.figures && props.figures.length > 0 && (
@@ -124,7 +124,7 @@ export function ReservationSummary(props: IReservationSummaryProps): React.React
   const addOnsUsd: number = addOnsTotalUsd(props.addOns);
   // Order (client, 24 Dec 2026): hours, the paid storage fee, Requested Equipment, Paid Add-Ons, Included.
   const card = (head: string, rows: ISummaryRow[]): React.ReactNode => rows.length > 0 && <section className={rv.card}><SummaryRows head={head} rows={rows} /></section>;
-  const figures: [string, number][] = a ? [['Total Monthly Allowance', a.allowance], ['Hours Used', a.used], ['This Reservation', a.thisReservation], ['Hours Remaining', a.remaining]] : [];
+  const figures: [string, number][] = a ? hoursFigures(a) : [];
   return (
     <section aria-label="Reservation Summary" data-testid="reservation-summary" className={rv.step}>
       <div>
@@ -134,7 +134,7 @@ export function ReservationSummary(props: IReservationSummaryProps): React.React
         <div className={rv.mainCol}>
           <section className={rv.card} aria-label="Kitchen Reservation" data-testid="kitchen-reservation">
             <div className={rv.cardHead}><h3>Kitchen Reservation</h3><button type="button" className={s.linkBtn} onClick={props.onEditReservation}>Edit Reservation</button></div>
-            {props.hoursUnknown && <p className={rv.note} role="alert">We could not check your plan hours. {props.onRetryHours && <button type="button" className={s.linkBtn} onClick={props.onRetryHours}>Try Again</button>}</p>}
+            {props.hoursUnknown && <p className={rv.note} role="alert">We could not check your membership hours. {props.onRetryHours && <button type="button" className={s.linkBtn} onClick={props.onRetryHours}>Try Again</button>}</p>}
             {a && (
               <div className={rv.allow} data-testid="allowance">
                 <h4>Member Hours Allowance</h4>

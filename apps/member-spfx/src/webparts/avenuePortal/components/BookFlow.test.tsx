@@ -266,7 +266,7 @@ describe('BookFlow (Part 2, 5 Dec 2026)', () => {
     expect(Array.from(summary().querySelectorAll('.mainCol > section h3')).map(h => h.textContent)).toEqual(['Kitchen Reservation', 'Requested Equipment', 'Paid Add-Ons (Optional)', 'Included']);
     expect(summary().querySelector('ul[aria-label="Requested Equipment"]')!.textContent).toBe('Stove 1');
     expect(summary().querySelector('ul[aria-label="Requested Equipment"] img, ul[aria-label="Requested Equipment"] svg')).not.toBeNull();
-    expect(Array.from(k.querySelectorAll('[data-testid="allowance"] dl dd')).map(d => d.textContent)).toEqual(['10 h', '0 h', '2 h', '8 h']);
+    expect(Array.from(k.querySelectorAll('[data-testid="allowance"] dl dd')).map(d => d.textContent)).toEqual(['10 h', '10 h', '2 h', '8 h']);
     expect(k.querySelector('[data-testid="allowance-bar"]')!.textContent).toBe('0 of 10 h used');
     expect(k.querySelector('[data-testid="kitchen-charge"]')!.textContent).toBe('Kitchen Charge$0.00');
     // 5 Dec 2026 (P2-008, 073): a visible resources heading; the allowance line in the client's words with an info icon for the month.
@@ -643,7 +643,7 @@ describe('Make a Reservation, simplified (8 Dec 2026)', () => {
     const s3 = summary();
     expect(words(s3)).not.toContain('Review your reservation details');
     expect(words(s3)).not.toContain('Member Hours Summary');
-    expect(words(s3).split('Total Monthly Allowance').length).toBe(2);
+    expect(words(s3).split('Monthly Allotment').length).toBe(2);
     expect(words(s3).split('monthly invoice').length).toBe(2);
     const bar = s3.querySelector('[data-testid="step-bar"]') as HTMLElement;
     expect(bar.textContent).toContain('Reservations may be cancelled without penalty at least 24 hours before the scheduled start time.');
