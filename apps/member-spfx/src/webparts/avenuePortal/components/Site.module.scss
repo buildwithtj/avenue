@@ -84,7 +84,7 @@ $serif: var(--av-heading-font);
 .bar { height: var(--bar-h); max-width: 1240px; margin: 0 auto; padding: 0 32px; display: flex; align-items: center; gap: 24px; box-sizing: border-box; }
 [data-size='phone'] .bar { padding: 0 12px 0 16px; justify-content: space-between; }
 [data-size='phone'] .announce { padding: 8px 12px; font-size: 13px; }
-.brand { background: none; border: 0; color: inherit; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 0; }
+.brand { min-height: 44px; background: none; border: 0; color: inherit; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 0; }
 .brandLogo { height: 28px; width: auto; display: block; align-self: center; }
 
 
@@ -1162,7 +1162,7 @@ $rv-ease: cubic-bezier(.16, 1, .3, 1);
 @keyframes cwFwd { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: none; } }
 @keyframes cwBack { from { opacity: 0; transform: translateX(-48px); } to { opacity: 1; transform: none; } }
 .cw { margin-bottom: 24px; padding: 24px; border-radius: 4px; background: #fff; border: 1px solid $line; box-shadow: 0 8px 28px rgba(15, 76, 92, .08); }
-.cwHead { display: grid; gap: 8px; margin-bottom: 12px; h2 { margin: 0; font-size: 20px; font-family: $serif; } p { margin: 0px 0 0; color: $subtle; font-size: 15px; } }
+.cwHead { display: grid; gap: 8px; margin-bottom: 12px; h1 { margin: 0; font-family: var(--av-heading-font); font-size: 32px; line-height: 40px; font-weight: 600; } h2 { margin: 0; font-size: 20px; font-family: $serif; } p { margin: 0px 0 0; color: $subtle; font-size: 15px; } }
 .cwBar { height: 6px; border-radius: 4px; background: #E8EAED; overflow: hidden; span { display: block; height: 100%; background: $citrus; transition: width 320ms var(--av-ease, cubic-bezier(.2, 0, 0, 1)); } }
 .cwCats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
 .cwCat { text-align: left; padding: 12px 12px; border-radius: 4px; border: 1px solid $line; background: #F7F8FA; cursor: pointer; display: grid; gap: 0px; font: inherit; color: $text; transition: transform 180ms, box-shadow 180ms, background 180ms;
@@ -1241,6 +1241,7 @@ $rv-ease: cubic-bezier(.16, 1, .3, 1);
 .pdRowMain { min-width: 0; flex: 1; }
 
 // Join wizard (.jn*), welcome timeline, billing (.bl*) and team wellness (.wl*): docs/MODULES_PLAN.md §3.5, §4, §5.
+[data-size='phone'] .cwHead h1 { font-size: 24px; line-height: 32px; }
 .jn { max-width: 860px; margin: 24px auto 24px; .cwInFwd, .cwInBack { animation-duration: 240ms; } }
 .jnFade { animation: jnFadeIn 240ms linear both; }
 @keyframes jnFadeIn { from { opacity: 0; } to { opacity: 1; } }

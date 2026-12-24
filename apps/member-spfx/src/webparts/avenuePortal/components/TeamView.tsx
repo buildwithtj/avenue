@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { keepFocus } from './Sheet';
 import s from './Site.module.scss';
 import type { ITeamMember } from '../../../avenue/contracts';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
@@ -26,7 +27,7 @@ export default function TeamView(props: ITeamViewProps): React.ReactElement {
 
   const run = (p: Promise<void>, done: string): void => {
     setBusy(true); setError(undefined);
-    p.then(() => { toast(done); setBusy(false); data.reload(); if (props.onChanged) { props.onChanged(); } }).catch((e: Error) => { setError(e.message); setBusy(false); });
+    p.then(() => { toast(done); setBusy(false); data.reload(); keepFocus(); if (props.onChanged) { props.onChanged(); } }).catch((e: Error) => { setError(e.message); setBusy(false); });
   };
   const add = (e: React.FormEvent): void => {
     e.preventDefault();

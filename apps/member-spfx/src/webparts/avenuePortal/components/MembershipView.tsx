@@ -42,10 +42,10 @@ export default function MembershipView(props: IMembershipViewProps): React.React
   const { source, userEmail } = props;
   const data = useLoad<IMembershipData>(async () => {
     const [membership, facility, requests, plans, messages] = await Promise.all([
-      source.getMyMembership(userEmail).catch(() => undefined),
+      source.getMyMembership(userEmail),
       source.getFacility(),
       source.listMyRequests(),
-      source.listPlans().catch((): IPlan[] => []),
+      source.listPlans(),
       typeof source.listMySupportMessages === 'function' ? source.listMySupportMessages().catch(() => undefined) : Promise.resolve(undefined)
     ]);
     return { membership, facility, requests, plans, messages };

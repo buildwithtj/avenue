@@ -15,9 +15,9 @@ import { CLIENT_NAME } from '../../../avenue/copy';
 /** Window event sent after the member changes a reservation (cancel, withdraw, extend), so Home reads again (9 Dec 2026). */
 export const REQUESTS_CHANGED: string = 'avenue-requests-changed';
 
-/** "Wed, Nov 18, 9:00 AM – 1:00 PM" in the facility's time zone. */
-export function formatWhen(startUtc: string, endUtc: string, timeZone: string): string {
-  const day: string = new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(startUtc));
+/** "Wed, Nov 18, 9:00 AM – 1:00 PM" in the facility's time zone; messages to staff carry the year. */
+export function formatWhen(startUtc: string, endUtc: string, timeZone: string, withYear: boolean = false): string {
+  const day: string = new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' as const } : {}) }).format(new Date(startUtc));
   const time = (iso: string): string => new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
   return `${day}, ${time(startUtc)}${RANGE_DASH}${time(endUtc)}`;
 }

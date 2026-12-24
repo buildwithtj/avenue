@@ -134,7 +134,7 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
           else if (NOT_SET_UP.test(r.outcome)) { setPaused(true); setOutcome(NOT_SET_UP_NOTE); }
           else if (ALREADY.test(r.outcome)) { finish('Your earlier request is already being set up. Opening your account…'); }
           else if (r.outcome.indexOf('Refused') === 0) { setOutcome(r.outcome); }
-          else if (r.outcome.indexOf('Try again') === 0) { setOutcome('Please try again in a minute.'); }
+          else if (/^(Try again|Error)/i.test(r.outcome)) { setOutcome('Please try again in a minute.'); }
           else { finish(NO_PAYMENT_NOTE); }
           return;
         }
@@ -153,8 +153,8 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
           // No checkout link and no refusal: the server finished the join without a payment page (test mode, or payment switched off).
           if (ALREADY.test(o)) { finish('Your earlier request is already being set up. Opening your account…'); }
           else if (NOT_SET_UP.test(o)) { setBusy(false); setPaused(true); setOutcome(NOT_SET_UP_NOTE); }
-          else if (o && !r.link && o.indexOf('Refused') !== 0 && o.indexOf('Try again') !== 0) { finish(/^Test mode/i.test(o) ? 'Test mode: nothing was charged. Opening your account…' : 'You are in. Opening your account…'); }
-          else { setBusy(false); setOutcome(o.indexOf('Try again') === 0 ? 'Please try again in a minute.' : o || 'The payment page could not be opened. Please try again.'); }
+          else if (o && !r.link && !/^(Refused|Try again|Error)/i.test(o)) { finish(/^Test mode/i.test(o) ? 'Test mode: nothing was charged. Opening your account…' : 'You are in. Opening your account…'); }
+          else { setBusy(false); setOutcome(/^(Try again|Error)/i.test(o) ? 'Please try again in a minute.' : o || 'The payment page could not be opened. Please try again.'); }
           return;
         }
         if (tries < POLL_TRIES) { window.setTimeout(poll, pollMs); } else { setBusy(false); setOutcome('Your payment page is still being prepared. Press "Continue to secure payment" again in a minute.'); }
@@ -176,7 +176,7 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
     <section className={`${s.cw} ${s.jn}`} aria-label="Join Flavors Culinary Hub | Hyattsville">
       <header className={s.cwHead}>
         <div>
-          <h2>Become a Member</h2>
+          <h1>Become a Member</h1>
           <p>Step {step + 1} of {steps.length}: {steps[step]}</p>
         </div>
         <ol className={s.jnRail} aria-hidden="true">

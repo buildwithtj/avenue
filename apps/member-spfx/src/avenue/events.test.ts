@@ -46,6 +46,6 @@ describe('private event total and notes (client, 24 Dec 2026)', () => {
   it('writes readable lines and leaves out empty ones', () => {
     const t = eventNotes({ pkg: 'Simplicity', extraHours: 0, start: '10:00 AM EST', decor: ' ', picks: [{ id: 'event-staff', quantity: 2 }], equipment: [], notes: '', accepted: 'Reservation Guidelines accepted: x' });
     expect(t.split('\n')).toEqual(['Reserves the entire facility.', 'Start: 10:00 AM EST', 'Hours: 4 (Simplicity 4)', 'Paid services: Event Staff x 2',
-      'Total: Simplicity $950.00 + Event Cleaning $250.00 = $1,200.00. Refundable deposit $500.00 (separate).', 'Reservation Guidelines accepted: x']);
+      'Total: Simplicity $950.00 + Event Cleaning $250.00 = $1,200.00, before quoted items. Refundable deposit $500.00 (separate).', 'Reservation Guidelines accepted: x']);
   });
 });

@@ -60,7 +60,7 @@ export default function NoticesView(props: INoticesViewProps): React.ReactElemen
   const nowMs: number = Date.now();
 
   if (notices.error) {
-    return <div className={s.container}><div className={s.errorPanel} role="alert"><strong>We could not load notices.</strong><span>Check your connection and try again.</span><button type="button" className={s.btn} onClick={notices.reload}>Try Again</button></div></div>;
+    return <div className={s.container}><PageHead eyebrow={props.facility.title} title="Notices" /><div className={s.errorPanel} role="alert"><strong>We could not load notices.</strong><span>Check your connection and try again.</span><button type="button" className={s.btn} onClick={notices.reload}>Try Again</button></div></div>;
   }
   if (!notices.data) { return <div className={s.container}><Skeleton label="Loading notices" shape="rows" /></div>; }
   const recent: INotice[] = sortNotices(notices.data).filter(n => isRecentNotice(n, nowMs));

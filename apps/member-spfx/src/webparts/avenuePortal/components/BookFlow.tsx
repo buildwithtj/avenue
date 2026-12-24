@@ -24,7 +24,7 @@ import { EquipmentArt } from './EquipmentArt';
 import { EquipmentList } from './EquipmentList';
 import { formatWhen, useCalendarDay, useLoad } from './ui';
 import { Skeleton } from './Loaders';
-import { buzz, celebrate, toast } from './feedback';
+import { buzz, celebrate, chime, toast } from './feedback';
 import { TimeRangeBar } from './TimeRangeBar';
 import { DateArc } from './DateArc';
 import { Sheet } from './Sheet';
@@ -124,12 +124,13 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   const cal = useCalendarDay(source, day, 3);
   const busy = React.useMemo(() => buildBusyMap(cal.entries, undefined, (facility.earlyEntryMinutes || 0) + (facility.cleanupMinutes || 0)), [cal.entries, facility.earlyEntryMinutes, facility.cleanupMinutes]);
   const timeline = React.useMemo(() => dayTimeline(resources.concat({ resourceId: DINING_KEY, title: 'Dining Room', kind: 'Space', sortOrder: 100000 }), busy, day, tz), [resources, busy, day, tz]);
-  const me = useLoad<{ membership?: IMyMembership; requests: IMyRequest[] }>(async () => {
+  const me = useLoad<{ membership?: IMyMembership; requests: IMyRequest[]; failed: boolean }>(async () => {
+    let failed: boolean = false;
     const [membership, requests] = await Promise.all([
-      userEmail ? source.getMyMembership(userEmail).catch(() => undefined) : Promise.resolve(undefined),
-      source.listMyRequests().catch((): IMyRequest[] => [])
+      userEmail ? source.getMyMembership(userEmail).catch(() => { failed = true; return undefined; }) : Promise.resolve(undefined),
+      source.listMyRequests().catch((): IMyRequest[] => { failed = true; return []; })
     ]);
-    return { membership, requests };
+    return { membership, requests, failed };
   }, [source, userEmail]);
   // 9 Dec 2026: coming back to the section reads the member's requests and the day again, so a reservation sent since is not offered.
   const meReload = me.reload; const calReload = cal.reload;
@@ -170,7 +171,8 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
     const st: string | undefined = sentRequest && sentRequest.status;
     if (!sentId || !st || finalSeen.current === `${sentId}|${st}`) { return; }
     finalSeen.current = `${sentId}|${st}`;
-    if (st === 'Approved') { toast('Approved. Your reservation is confirmed.'); } else if (st === 'Declined') { toast('Flavors Culinary Hub | Hyattsville did not accept this request.', 'bad'); } else if (st === 'Pending') { toast('Sent to Flavors Culinary Hub | Hyattsville for a decision.', 'info'); }
+    // The open Reservation Sent sheet says the answer; a toast on top of it covered its buttons.
+    if (st === 'Declined') { buzz('warn'); chime('bad'); } else { buzz('success'); chime(st === 'Approved' ? 'ok' : 'info'); }
   }, [sentId, sentRequest]);
   const title = (id: string): string => (resources.filter(r => r.resourceId === id)[0] || { title: id }).title;
   const peopleNum: number = people === '' ? NaN : Number(people);
@@ -214,11 +216,12 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   // month (a December reservation is not "this month"), this reservation, what remains, and Additional Hours only when it goes over.
   let allowance: IAllowance | undefined;
   let month: string = '';
-  if (planHours !== undefined && startUtc && endUtc && me.data) {
+  if (planHours !== undefined && startUtc && endUtc && me.data && !me.data.failed) {
     const used: number = hoursUsed(mine, facility.timeZone, new Date(startUtc), me.data.membership ? me.data.membership.hoursByPeriod : undefined);
     month = monthPhrase(startUtc, Date.now(), facility.timeZone);
     allowance = memberAllowance(planHours, used, (Date.parse(endUtc) - Date.parse(startUtc)) / 3600000);
   }
+  const hoursUnknown: boolean = !!me.data && me.data.failed; // the plan or the hours used could not be read: no charge or total is shown
   const fridge: string | undefined = result ? result.resolvedUnitIds.filter(id => resources.some(r => r.resourceId === id && r.category === 'Fridge'))[0] : undefined;
   const prepShown: number = result && result.resolvedUnitIds.length > 0 ? result.resolvedUnitIds.filter(id => prep.some(p => p.resourceId === id)).length : prepCount;
   const groupOf = (id: string): string => (categoryGroups(resources).filter(g => g.units.some(u => u.resourceId === id))[0] || { title: 'Equipment' }).title;
@@ -239,7 +242,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   const notActive: boolean = !!mStatus && mStatus !== 'Active';
   const settingUp: boolean = mStatus === 'Onboarding' || mStatus === 'Invited' || mStatus === 'Paid';
   const addOnsOn: boolean = hasAddOns(kind);
-  const missing: string | undefined = notActive ? 'Reservations open once Flavors Culinary Hub | Hyattsville approves your account'
+  const missing: string | undefined = notActive ? (settingUp ? 'Reservations open once Flavors Culinary Hub | Hyattsville approves your account' : 'Reservations are closed for this account')
     : day > LAST_RESERVABLE_DAY ? LAST_DAY_TEXT
     : !timed ? 'Choose a time'
     : own ? ownOverlapText(own, formatWhen(own.startUtc, own.endUtc, tz))
@@ -286,6 +289,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
     body.message = [rt.dining ? tastingLine(Number(tables_), Number(chairs)) : '', acceptedLine(Date.now(), tz)].filter(Boolean).join('\n');
     const id: string = newSubmissionId('req');
     const when: string = formatWhen(startUtc, endUtc, tz);
+    const whenYear: string = formatWhen(startUtc, endUtc, tz, true); // messages to staff carry the year
     inFlight.current = true;
     setSending(true);
     const note = (m: { subject: string; body: string }): Promise<void> =>
@@ -293,14 +297,14 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
     // Request assistance: the reservation goes as usual (Flavors decides every request) and a message asks staff to check with the holder.
     const help = (): Promise<void> => {
       if (!(assist && clash.length > 0)) { return Promise.resolve(); }
-      const m = assistanceMessage({ requestId: id, type: rt.title, when, equipment: clash.map(c => c.title) });
+      const m = assistanceMessage({ requestId: id, type: rt.title, when: whenYear, equipment: clash.map(c => c.title) });
       return note(m)
         .catch(() => { toast('Reservation sent, but the note to Flavors Culinary Hub | Hyattsville was not. Please message the team.', 'bad'); });
     };
     // Client Tasting: staff see messages, not the request's Message column, so the tables and chairs go to them as one.
     const tasting = (): Promise<void> => {
       if (!rt.dining) { return Promise.resolve(); }
-      const m = tastingMessage({ requestId: id, when, tables: Number(tables_), chairs: Number(chairs) });
+      const m = tastingMessage({ requestId: id, when: whenYear, tables: Number(tables_), chairs: Number(chairs) });
       // The reservation is already sent: a failed note must never read as a failed send.
       return Promise.resolve().then(() => note(m))
         .catch(() => { toast('Reservation sent, but the tables and chairs note was not. Please message the team.', 'bad'); });
@@ -327,7 +331,7 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
         // Read the member's requests and the day again, so the next reservation does not offer (or allow) the same time (9 Dec 2026).
         me.reload(); cal.reload();
         setSentSummary(`${rt.title}, ${when}`); setSentParts({ resource: rt.title, when: `${when} ${zoneLabel(startUtc, tz)}` });
-        setSentRows({ requested: rows.filter(x => !x.included).map(withArt), addOns: lines.map(l => ({ id: l.rate.id, label: `${l.label}, ${l.period}${l.quantity > 1 ? ` x ${l.quantity}` : ''}`, hint: 'fridge' })), included: rows.filter(x => x.included).map(withArt) }); setSentId(id); toast('Request sent to Flavors Culinary Hub | Hyattsville'); celebrate('Request sent');
+        setSentRows({ requested: rows.filter(x => !x.included).map(withArt), addOns: lines.map(l => ({ id: l.rate.id, label: `${l.label}, ${l.period}${l.quantity > 1 ? ` x ${l.quantity}` : ''}`, hint: 'fridge' })), included: rows.filter(x => x.included).map(withArt) }); setSentId(id); buzz('success'); chime('ok'); celebrate('Request sent');
       })
       .catch((err: Error) => { setErrors([`${err.message} Your choices are kept; you can send again.`]); toast('Could not send. Your choices are kept.', 'bad'); })
       .then(() => { inFlight.current = false; setSending(false); }, () => { inFlight.current = false; setSending(false); });
@@ -505,13 +509,13 @@ export default function BookFlow(props: IBookFlowProps): React.ReactElement {
   if (phase === 'addons') {
     page = <AddOnsStep picks={picks} onChange={setPicks} onBack={() => go('form')} onContinue={() => go('summary')}
       facts={startUtc && endUtc ? { kindTitle: rt.title, hours: (Date.parse(endUtc) - Date.parse(startUtc)) / 3600000, dayText: new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(startUtc)), timeText: `${timeRange(startUtc, endUtc, tz)} ${zoneLabel(startUtc, tz)}` } : undefined}
-      kitchenUsd={allowance ? kitchenChargeUsd(allowance, rate) : 0} over={!!allowance && allowance.additional > 0} />;
+      hoursUnknown={hoursUnknown} kitchenUsd={allowance ? kitchenChargeUsd(allowance, rate) : 0} over={!!allowance && allowance.additional > 0} />;
   } else if (phase === 'summary' && startUtc && endUtc && !eventForm) {
     page = (
       <ReservationSummary kindTitle={rt.title} resources={rows.map(withArt)} hours={(Date.parse(endUtc) - Date.parse(startUtc)) / 3600000}
         dayText={new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(startUtc))}
         timeText={`${timeRange(startUtc, endUtc, tz)} ${zoneLabel(startUtc, tz)}`}
-        allowance={allowance} monthText={month} monthLabel={startUtc ? new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'long', year: 'numeric' }).format(new Date(startUtc)) : undefined} extraHourRate={rate} addOns={lines} addOnsOffered={addOnsOn}
+        hoursUnknown={hoursUnknown} onRetryHours={me.reload} allowance={allowance} monthText={month} monthLabel={startUtc ? new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'long', year: 'numeric' }).format(new Date(startUtc)) : undefined} extraHourRate={rate} addOns={lines} addOnsOffered={addOnsOn}
         onEditReservation={() => go('form')} onEditAddOns={() => go(wantsStorage(storageAnswer) ? 'addons' : 'form')}
         onBack={() => go(addOnsOn && wantsStorage(storageAnswer) ? 'addons' : 'form')} onConfirm={() => setAgreeing(true)} sending={sending} canConfirm={ready} why={missing}
         foot={`Reservations may be cancelled without penalty at least ${CANCEL_NOTICE_HOURS} hours before the scheduled start time.`}>

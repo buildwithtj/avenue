@@ -24,7 +24,7 @@ const html = (res, status, s) => { res.writeHead(status, { 'content-type': 'text
 function readBody(req) {
   return new Promise((resolve, reject) => {
     const parts = []; let n = 0;
-    req.on('data', c => { n += c.length; if (n > MAX_BODY) { reject(Object.assign(new Error('too large'), { status: 413 })); req.destroy(); } else parts.push(c); });
+    req.on('data', c => { n += c.length; if (n > MAX_BODY) { parts.length = 0; reject(Object.assign(new Error('too large'), { status: 413 })); } else parts.push(c); });
     req.on('end', () => resolve(Buffer.concat(parts).toString('utf8')));
     req.on('error', reject);
   });
@@ -43,7 +43,7 @@ export function createApp(deps, log = () => {}) {
   let lastWebhookAt = null, webhookErrors = 0;
   const d = { ...deps, log, state: deps.state || {}, allow: deps.allow || rateLimiter(), lastWebhookAt: () => lastWebhookAt, live: !!deps.live };
   return async (req, res) => {
-    const path = new URL(req.url, 'http://x').pathname;
+    let path; try { path = new URL(req.url, 'http://x').pathname; } catch { log('bad request path 400'); return send(res, 400, { error: 'bad request' }); }   // "//" is not a URL: outside this try it stopped the whole host
     let status = 500;
     const only = (m) => { if (req.method === m) return true; status = 405; send(res, 405, { error: 'method' }); return false; };
     try {
@@ -81,6 +81,7 @@ export function createApp(deps, log = () => {}) {
       else { status = 404; send(res, 404, { error: 'not found' }); }
     } catch (e) {
       status = e.status === 413 ? 413 : 500; log(`error ${path}: ${e.message}`);
+      if (status === 413) res.setHeader('connection', 'close');   // the rest of the body is dropped, the caller still gets the answer
       if (!res.headersSent) send(res, status, { error: status === 413 ? 'too large' : 'server error' });
     }
     log(`${req.method} ${path} ${status}`);

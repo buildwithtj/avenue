@@ -109,8 +109,8 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
   const hoursData = useLoad<IHoursData>(async () => {
     const [requests, membership, plans] = await Promise.all([
       source.listMyRequests(),
-      source.getMyMembership(userEmail).catch(() => undefined),
-      source.listPlans().catch((): IPlan[] => [])
+      source.getMyMembership(userEmail),
+      source.listPlans()
     ]);
     return { requests, membership, plans };
   }, [source, userEmail]);
@@ -162,6 +162,7 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
       <Section title="Charges This Month" description="An estimate from your plan and approved reservations. The final amounts are on your invoice.">
         {/* 10 Dec 2026: loading and error states here too (with payments off this is the only section that reads the hours). */}
         {!billingOn && <LoadError error={hoursData.error} what="your plan and hours" onRetry={hoursData.reload} />}
+        {billingOn && hoursData.error && <Empty>Your charges could not be loaded. Use Try Again above.</Empty>}
         {!hoursData.data && !hoursData.error && <Skeleton label="Loading charges" shape="rows" />}
         {hoursData.data && !estimate && <Empty>Charges appear once {CLIENT_NAME} confirms your plan.</Empty>}
         {plan && estimate && (

@@ -40,6 +40,13 @@ describe('support reads and writes', () => {
     expect(added[0][1]).not.toHaveProperty('ThreadId');
     expect(added[1][1]).toMatchObject({ MessageId: 'msg-2', ThreadId: 'msg-1' });
   });
+  it('an automatic message uses a topic staff keep, because the flow refuses any other (24 Dec 2026)', async () => {
+    const added: Array<[string, Record<string, unknown>]> = [];
+    const topics = [{ Title: 'Kitchen', SortOrder: 1, Active: true }, { Title: 'Billing', SortOrder: 2, Active: true }];
+    const send = (category: string): Promise<void> => src(topics, [], writer(added)).submitSupportMessage({ facilityId: 'f1', category, subject: 'Subject', body: 'Message' }, 'msg-1', undefined, [], [category]);
+    await send('Reservation'); await send('Billing');
+    expect(added.map(x => x[1].Category)).toEqual(['Kitchen', 'Billing']);
+  });
   it('refuses a bad facility, id or content, and a page that cannot write', async () => {
     const ok = { facilityId: 'f1', category: 'Billing' as const, subject: 'Invoice', body: 'Please check' };
     await expect(src([], [], writer()).submitSupportMessage({ ...ok, facilityId: 'other' }, 'm1')).rejects.toThrow(/different facility/);

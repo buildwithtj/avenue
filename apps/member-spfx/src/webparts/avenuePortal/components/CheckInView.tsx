@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { keepFocus } from './Sheet';
 import { celebrate } from './feedback';
 import styles from './AvenuePortal.module.scss';
 import { type Answer, infoValue, leadCheckIn, reviewAlerts, TEAM_KEY, type IReviewAlert } from '../../../avenue/checkin';
@@ -250,12 +251,12 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
   };
 
   // The Check-In flow sends its Entry (critical items) after the Wellness items, with the same intake, optimistic echo and validation as send().
-  const sendEntry = (st: IStructuredState, photos: Record<string, Photo[]>, qs: IChecklistQuestion[]): Promise<void> => {
+  const sendEntry = (st: IStructuredState, photos: Record<string, Photo[]>, qs: IChecklistQuestion[], names: string[]): Promise<void> => {
     const again: boolean = !!entryIds.current[bookingId];
     const id: string = entryIds.current[bookingId] || (entryIds.current[bookingId] = newSubmissionId('chk'));
     return Promise.resolve(again ? source.listMyCheckIns().then(all => all.some(h => h.submissionId === id), () => false) : false)
       .then(landed => (landed ? undefined : source.submitCheckIn({ facilityId: facility.facilityId, bookingId, kind: 'Entry', answers: st.answers, notes: st.notes, values: st.values, session: st.session }, qs, id, photos)))
-      .then(() => { setSentId(id); setJustSent(prev => prev.concat({ submissionId: id, bookingId, kind: 'Entry', createdUtc: new Date().toISOString() })); celebrate('Checklist sent'); window.dispatchEvent(new Event('avenue-checkins-changed')); });
+      .then(() => { setSentId(id); setJustSent(prev => prev.concat({ submissionId: id, bookingId, kind: 'Entry', createdUtc: new Date().toISOString() })); setTeamSent(prev => ({ ...prev, [bookingId]: (prev[bookingId] || []).concat(names) })); setLeadSent(prev => ({ ...prev, [bookingId]: true })); leadOpen.current = ''; data.reload(); celebrate('Checklist sent'); window.dispatchEvent(new Event('avenue-checkins-changed')); });
   };
   // Developer, 8 Dec 2026 (option C): once Check-In is sent and the reservation has started, the sent state is the liquid countdown
   // until Check-Out is sent. Its Check-Out button switches to the Check-Out tab; Extend keeps CHK-06's rule (approved, before the end).
@@ -298,7 +299,7 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
           </fieldset>
 
           <div className={s.ciKind}>
-            <Segmented<CheckInKind> label="Check-In or Check-Out" value={activeKind} onChange={k => { setKind(k); setAnswers({}); setError(undefined); }}
+            <Segmented<CheckInKind> label="Check-In or Check-Out" value={activeKind} onChange={k => { setKind(k); setAnswers({}); setError(undefined); setEmployee(false); }}
               items={[{ key: 'Entry', label: 'Check-In' }, { key: 'Exit', label: 'Check-Out' }]} />
             {activeKind === 'Entry' && !found.sent && !blocked && <span className={s.wlChip} role="status">Open until completed</span>}
           </div>
@@ -311,7 +312,7 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
               leadName={teamRows.length || data.data.roster.length ? undefined : props.userName} source={source} facilityId={facility.facilityId} timeZone={tz} bookingId={bookingId}
               questions={withFallback(data.data.questions, 'Wellness')} entryRows={withFallback(data.data.questions, 'Entry')}
               onCancel={() => setEmployee(false)}
-              onDone={names => { setTeamSent(prev => ({ ...prev, [bookingId]: (prev[bookingId] || []).concat(names) })); setEmployee(false); data.reload(); }} />
+              onDone={names => { setTeamSent(prev => ({ ...prev, [bookingId]: (prev[bookingId] || []).concat(names) })); setEmployee(false); data.reload(); keepFocus(); }} />
           )}
           {/* Hidden, not removed, during an Employee Check-In: the lead's unsent answers stay. */}
           <div className={s.ciFlow} hidden={employee && canEmployee}>
@@ -328,7 +329,7 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
               questions={withFallback(data.data.questions, 'Wellness')} entryRows={fullEntry}
               entry={{ facts, fromData: { permitNo: props.permitNo, fsms: props.fsms, fsmError: props.fsmError, teamOn: props.rosterOn }, send: sendEntry }}
               responded={responded}
-              onDone={names => { setTeamSent(prev => ({ ...prev, [bookingId]: names })); setLeadSent(prev => ({ ...prev, [bookingId]: true })); leadOpen.current = ''; data.reload(); window.dispatchEvent(new Event('avenue-checkins-changed')); }} />
+              onDone={names => { setTeamSent(prev => ({ ...prev, [bookingId]: names })); setLeadSent(prev => ({ ...prev, [bookingId]: true })); leadOpen.current = ''; data.reload(); window.dispatchEvent(new Event('avenue-checkins-changed')); keepFocus(); }} />
           ) : questions.length === 0 ? (
             <Empty>{CLIENT_NAME} has not set up the {activeKind === 'Entry' ? 'Check-In' : 'Check-Out'} checklist yet.</Empty>
           ) : (

@@ -47,7 +47,7 @@ ${errors.length ? `<div class="err" role="alert"><strong>Please check:</strong><
 <button type="submit">Continue to secure payment</button></form>`);
 }
 
-export const donePage = () => page('Payment received · Flavors', `<h1>Thank you</h1><p>Your payment is being confirmed by Stripe. Flavors will e-mail your Avenue sign-in invitation; after signing in you upload your compliance documents and Flavors approves your membership.</p><p class="muted">Bank payments can take a few business days to confirm.</p>`);
+export const donePage = () => page('Request received · Flavors', `<h1>Thank you</h1><p>Your request was received. If you paid, Stripe is confirming the payment. Flavors will e-mail your Avenue sign-in invitation; after signing in you upload your compliance documents and Flavors approves your membership.</p><p class="muted">Bank payments can take a few business days to confirm.</p>`);
 
 /** Rate limit: `max` posts per IP per `windowSec`. */
 export function rateLimiter(max = 5, windowSec = 600) {

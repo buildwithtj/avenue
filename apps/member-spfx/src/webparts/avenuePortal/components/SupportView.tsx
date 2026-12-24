@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { keepFocus } from './Sheet';
 import { createPortal } from 'react-dom';
 import s from './Site.module.scss';
 import { SUPPORT_CATEGORIES, type IMySupportMessage } from '../../../avenue/contracts';
@@ -74,7 +75,7 @@ export default function SupportView(props: ISupportViewProps): React.ReactElemen
   const [root, setRoot] = React.useState<HTMLElement | undefined>();
   React.useLayoutEffect(() => { const r: Element | null = host.current ? host.current.closest('[data-size]') : null; setRoot(r ? (r as HTMLElement) : undefined); }, []);
 
-  const go = (to: Screen, d: 'fwd' | 'back'): void => { setDir(d); setScreen(to); setError(undefined); };
+  const go = (to: Screen, d: 'fwd' | 'back'): void => { setDir(d); setScreen(to); setError(undefined); keepFocus(); };
   // A sent message re-reads the list; when it arrives the optimistic bubble is replaced, and a brand-new conversation opens on its real thread.
   React.useEffect(() => {
     if (!waiting.current) { return; }
@@ -83,7 +84,7 @@ export default function SupportView(props: ISupportViewProps): React.ReactElemen
     if (draft) { const t: IThread | undefined = groupThreads(data.data || [])[0]; if (t) { setOpenId(t.threadId); setDraft(undefined); } }
   }, [data.data]);
 
-  const send = (body: string, files: Picked[]): boolean => {
+  const send = (body: string, files: Picked[], putBack: () => void): boolean => {
     const base = current ? { category: current.category, subject: `Re: ${current.subject}`.slice(0, 120) } : draft;
     if (!base) { return false; }
     const input: ISupportInput = { facilityId, category: supportStored(base.category), subject: base.subject, body };
@@ -94,7 +95,7 @@ export default function SupportView(props: ISupportViewProps): React.ReactElemen
     setPending(p => p.concat({ key: newSubmissionId('p'), body, names: files.map(f => f.name) }));
     source.submitSupportMessage(input, newSubmissionId('msg'), current ? current.threadId : undefined, files, allowed)
       .then(() => { toast('Message sent to Flavors Culinary Hub | Hyattsville.'); setBusy(false); waiting.current = true; data.reload(); })
-      .catch((e: Error) => { setPending([]); setBusy(false); setError(files.length ? `${e.message} Your message was not sent with its files. Try again.` : e.message); });
+      .catch((e: Error) => { setPending([]); setBusy(false); putBack(); setError(files.length ? `${e.message} Your message was not sent with its files. Try again.` : e.message); });
     return true;
   };
 
@@ -208,7 +209,7 @@ function Ticks(props: { state: 'sending' | 'sent' | 'answered' | 'failed' }): Re
 }
 
 /** One conversation as a chat: member bubbles on the right, Flavors on the left (a reply is shown once, after the first message that carries it). */
-function Chat(props: { timeZone: string; thread?: IThread; draftSubject?: string; topic: string; pending: { key: string; body: string; names: string[] }[]; busy: boolean; error?: string; dir: 'fwd' | 'back'; phone: boolean; onBack: () => void; onSend: (body: string, files: Picked[]) => boolean }): React.ReactElement {
+function Chat(props: { timeZone: string; thread?: IThread; draftSubject?: string; topic: string; pending: { key: string; body: string; names: string[] }[]; busy: boolean; error?: string; dir: 'fwd' | 'back'; phone: boolean; onBack: () => void; onSend: (body: string, files: Picked[], putBack: () => void) => boolean }): React.ReactElement {
   const { timeZone } = props;
   const t: IThread | undefined = props.thread;
   const st: ThreadStatus | undefined = t ? threadStatus(t) : undefined;
@@ -246,7 +247,8 @@ function Chat(props: { timeZone: string; thread?: IThread; draftSubject?: string
   const submit = (e: React.FormEvent): void => {
     e.preventDefault();
     setLocal(undefined);
-    if (props.onSend(body, files)) { setBody(''); setFiles([]); }
+    // Not sent: the text and the files come back, so nothing has to be written twice.
+    if (props.onSend(body, files, () => { setBody(now => now || body); setFiles(now => (now.length ? now : files)); })) { setBody(''); setFiles([]); }
   };
   let shown: string = '';
   let lastDay: string = '';

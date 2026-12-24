@@ -1,5 +1,6 @@
 import * as React from 'react';
 import s from './Site.module.scss';
+import { keepFocus } from './Sheet';
 import { type Answer, EMPLOYEE_KEY, PERSON_KEY, TEAM_KEY } from '../../../avenue/checkin';
 import type { IChecklistQuestion, IMyCheckIn } from '../../../avenue/contracts';
 import { type AvenueReadSource, newSubmissionId } from '../../../avenue/readSource';
@@ -27,7 +28,7 @@ export interface IWellnessCheckProps {
   entry?: {
     facts: { label: string; value: string }[];
     fromData?: { permitNo?: string; fsms?: { name: string; certNo: string }[]; fsmError?: boolean; teamOn?: boolean };
-    send: (st: IStructuredState, photos: Record<string, Photo[]>, questions: IChecklistQuestion[]) => Promise<void>;
+    send: (st: IStructuredState, photos: Record<string, Photo[]>, questions: IChecklistQuestion[], names: string[]) => Promise<void>;
   };
   /** Names from the member's team roster (My Team, entered at onboarding): the choices for today, all ticked to start. */
   roster?: string[];
@@ -125,6 +126,7 @@ export default function WellnessCheck(props: IWellnessCheckProps): React.ReactEl
   const entryShown: IChecklistQuestion[] = props.entry && props.entryRows ? set.shown : [];
   const REMINDER_LIST: string[] = set.reminders.map(r => r.text);
   const [phase, setPhase] = React.useState<Phase>('welcome');
+  React.useEffect(() => { if (phase !== 'welcome') { keepFocus(); } }, [phase]);   // the pressed button may not be on the next step
   const [names, setNames] = React.useState<string[]>(props.employee ? [] : props.roster && props.roster.length ? props.roster : props.leadName ? [props.leadName] : []);
   const [leadPick, setLeadPick] = React.useState<string | undefined>();
   const [person, setPerson] = React.useState<string>('');
@@ -145,6 +147,14 @@ export default function WellnessCheck(props: IWellnessCheckProps): React.ReactEl
   const [faces, setFaces] = React.useState<Record<string, string>[]>([]);
   const [acks, setAcks] = React.useState<boolean[]>(REMINDER_LIST.map(() => false));
   const [ri, setRi] = React.useState<number>(0);
+  // Health answers belong to one person: another name on this screen starts with nothing ticked (and an employee reads the reminders themselves).
+  const answering: React.MutableRefObject<string> = React.useRef<string>(people[0]);
+  React.useEffect(() => {
+    if (answering.current === people[0]) { return; }
+    answering.current = people[0];
+    setAnswers([]); setFaces([]);
+    if (props.employee) { setAcks(REMINDER_LIST.map(() => false)); setRi(0); }
+  }, [people[0]]);
   const [draftEntry, setDraftEntry] = React.useState<{ st: IStructuredState; photos: Record<string, Photo[]> } | undefined>();
   const [signed, setSigned] = React.useState<string>(props.leadName || '');
   const [sent, setSent] = React.useState<string[]>([]);
@@ -168,13 +178,22 @@ export default function WellnessCheck(props: IWellnessCheckProps): React.ReactEl
     setExtra(extra.concat(n)); if (props.employee) { setPerson(n); setSigned(n); } else { setNames(names.concat(n)); } setDraft(''); setAdding(false); setError(undefined);
   };
   const go = (p: Phase): void => { setError(undefined); setPhase(p); };
+  // A new step starts at its top: a long step (Critical Items) otherwise leaves the reader at the footer of the next, shorter one.
+  const headRef = React.useRef<HTMLSpanElement>(null);
+  const shown = React.useRef<Phase>(phase);
+  React.useEffect(() => {
+    if (shown.current === phase) { return; }
+    shown.current = phase;
+    const box: Element | null = headRef.current && headRef.current.closest('section');
+    if (box && box.scrollIntoView) { box.scrollIntoView({ behavior: 'auto', block: 'start' }); }
+  }, [phase]);
   const steps = STEPS.filter(x => (x.phase !== 'critical' || entryShown.length > 0) && !(props.employee && (x.phase === 'team' || x.phase === 'critical')));
   const stepAt: number = steps.map(x => x.phase).indexOf(phase);
   const next = (): void => go(steps[stepAt + 1].phase);
   const back = (): void => go(stepAt > 0 ? steps[stepAt - 1].phase : 'welcome');
   const head = (
     <>
-      <span className={t.count}>Step {stepAt + 1} of {steps.length}</span>
+      <span ref={headRef} className={t.count}>Step {stepAt + 1} of {steps.length}</span>
       <h4 className={t.part}>{steps[stepAt] ? steps[stepAt].title : ''}</h4>
     </>
   );
@@ -371,7 +390,7 @@ export default function WellnessCheck(props: IWellnessCheckProps): React.ReactEl
       // Reminders 1 and 2 stand in for critical items 32 and 36: acknowledged = answered Yes in the submitted answers.
       const covered: Record<number, Answer> = {};
       set.covered.forEach(r => { if (acks[r.reminder]) { covered[r.id] = 'Yes'; } });
-      props.entry.send({ ...draftEntry.st, answers: { ...draftEntry.st.answers, ...covered } }, draftEntry.photos, entryAll)
+      props.entry.send({ ...draftEntry.st, answers: { ...draftEntry.st.answers, ...covered } }, draftEntry.photos, entryAll, done)
         .then(() => { setSent(done); setBusy(false); setPhase('done'); })
         .catch((e: Error) => { setSent(done.slice()); setBusy(false); setError(`${e.message} Your answers are kept; press Complete Check-In again.`); });
     };

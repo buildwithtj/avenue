@@ -190,6 +190,7 @@ describe('CheckInView journey', () => {
     expect(entry.answers['-32']).toBe('Yes'); expect(entry.answers['-36']).toBe('Yes');   // the acknowledged reminders answer items 32 and 36
     expect(ids).not.toContain(-4);                                                        // a non-critical item is never sent
     expect(host.textContent).toContain('Check-In sent');                                  // the flow ends on the sent line at once (the Entry is on the list)
+    expect(host.textContent).toContain('View Response'); expect(host.textContent).not.toContain('No Response');   // the lead's own row, before any re-read (24 Dec 2026)
     expect(host.querySelector('[data-team-pick]')).toBeNull();
     stop();
   });

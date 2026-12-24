@@ -1,12 +1,25 @@
 # Status
 
+## 24 Dec 2026 (late): full test and repair round DONE on sample data; nothing deployed
+- Staff portal, member portal and payment server tested button by button in Chromium with sample data and repaired; list of faults in [CHANGELOG](CHANGELOG.md) (24 Dec, late). `npm run build`: 1211 tests, 0 failed. Staging package 1.17.86.0 builds. integration-host 181, billing-core 36, sensors-core 11, domain-core 48, schema invariants 12: all pass.
+- **NOT checked:** the real site and its permissions with an ordinary staff account, live flows, real Stripe pages, the deployed payment server, Safari, a real phone, a screen reader, the look (no screenshots, developer's word).
+- Next, each on the developer's word: deploy staging 1.17.86.0; redeploy the payment server (its fixes are not live); the `J(RequestId)` flow change in `flows/expressions.md`; then the real-site test, then the client. Open questions: SP-01 to SP-06.
+
+## 24 Dec 2026 (night): React staff portal BUILT, not deployed; ready for the developer's local review
+- `apps/member-spfx/src/webparts/avenueStaff` and `src/staff`: a second web part, "Avenue staff portal", in the member portal's package. It replaces every Power Apps staff screen except Reports and Insights (developer: reports stay in Power BI). It reads and writes the same lists; SharePoint permissions decide, the staff switches only hide buttons.
+- **Look at it without SharePoint:** `cd apps/member-spfx && npm ci && npm run preview:staff`, then http://localhost:4400 (made-up data, nothing is saved or sent; `?as=helper` shows an account with some switches off). **On the real site:** `npm start`, open a test page with the `debugManifestsFile` address in CLAUDE.md, edit the page and add "Avenue staff portal". That one reads and writes REAL records: use `gaptest-` ids.
+- Checked here: `npm run build` (1166 tests, 0 failed), the staging package build (1.17.86.0), and every page at five sizes (1440, 1180, 820, 390, 340) in Chromium with the sample data: no sideways scroll, nothing cut off, no script error. **NOT checked:** the real site or any real list, a real staff account, Stripe, Safari, a real phone, and how it looks (no screenshots, developer's word).
+- Next: developer reviews locally; staging 1.17.86.0 on the developer's word (it also holds the member portal fixes of 1.17.85.0); then the client reviews. The Power Apps staff app stays live until then. Open: RPT-01.
+
 ## 24 Dec 2026: staging 1.17.84.0 deployed for the developer's inspection; live portal stays 2.44.0.0
 - Samia's member portal comments are built, and the live lists and six flows they need are changed (shared by staging and live; see CHANGELOG 24 Dec). Private Event, Edit Reservation, Cook Station and Employee Check-In were sent end to end as TDDAdmin; test rows removed. Committed to `staging` on GitHub 24 Dec (developer's word).
-- Not tested with a real send: an employee "No" answer, the lead Check-In with "None on duty", the four new alert e-mails, the calendar with a second member.
+- Tested on staging 24 Dec as TDDAdmin (test rows recycled by id): storage through Edit Reservation, the cancel wording, the calendar with a second company, "None on duty" and a conflicting employee answer (both reach staff Messages). Not tested with a real send: the four new alert e-mails.
+- Portal 1.17.85.0 is BUILT, NOT DEPLOYED (993 tests, 0 failed; now part of 1.17.86.0): automatic messages (Request Assistance, Edit Reservation changes) use a live topic, because the flow refused "Reservation"; each Check-In step opens at its top.
+- LIVE setting changed for testing: `AvenueFacilities` item 1 `MemberEmailsOn` = false (was true). Members get no reservation e-mails until it is turned back on; waits for the developer's word. The flow "Avenue - Failed checklist alert" was off during the test and is on again.
 - Known gaps: the payment server's event invoice with the $250 cleaning is built, not deployed, and does not yet add extra hours or quoted items; the portal's Storage page has no I Agree step; the failed-checklist e-mail (9e35967f) ignores the member e-mail switch.
 - Flavors must give: the trash room code (typed by staff in `AvenueFacilityPrivate`), a staff alert address (`StaffAlertEmail` and `ReplyToEmail` are empty, so staff alerts reach nobody), a mixer photo.
 - Questions for Samia: Q-A mixer and fryer counts; Q-B check-in link by e-mail or paid text; Q-C whether a private event uses monthly hours.
-- Next: developer inspects staging; then before/after pictures beside each comment; then the staff app in React (client approved, per the developer).
+- Next: developer inspects staging; then before/after pictures beside each comment; then the staff portal (above).
 
 ## 22 Dec 2026 (evening): live 2.44.0.0, staging 1.17.82.0, live staff app Version 54
 - Full flow test on the real site, in flow order; client canvas `docs/evidence/handover-22dec/Avenue-screens-canvas.html` (one row per job, member and staff screens together; replaces the PDF beside it, some of whose captions are one step off). Member TDDAdmin (live page), staff automations@ (staff staging copy). Stripe test mode. Committed 23 Dec 2026 (screenshots and canvas stay on this Mac: 55 MB, public repository).

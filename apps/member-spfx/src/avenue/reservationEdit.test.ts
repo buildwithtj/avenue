@@ -39,7 +39,7 @@ describe('Edit Reservation: one route per kind of change', () => {
     const p = planEdit(ctx(), form({ start: '10:00', end: '12:00', picks: ['oven-1'], tables: 2 }));
     expect(p.problems).toEqual([]);
     expect(p.extendTo).toBeUndefined();
-    expect(p.change!.subject).toMatch(/^Change request: \w{3}, \w{3} \d+, 9:00/);
+    expect(p.change!.subject).toMatch(/^Change request: \w{3}, \w{3} \d+, \d{4}, 9:00/);
     expect(p.change!.body).toContain('Reservation ID: req-1\n');
     expect(p.change!.body).toContain('Start: old 9:00 AM EST, new 10:00 AM EST');
     expect(p.change!.body).toContain('End: old 11:00 AM EST, new 12:00 PM EST');

@@ -153,7 +153,7 @@ test('staff kinds: account link, event invoices (deposit + balance due 30 days b
 test('anchor: strictly future, at most one month ahead', () => {
   const t = Date.UTC(2026, 10, 15, 12) / 1000;
   assert.equal(new Date(nextAnchor(15, t) * 1000).toISOString(), '2026-12-15T12:00:00.000Z');
-  assert.equal(new Date(nextAnchor(15, t - 1800) * 1000).toISOString(), '2026-12-15T12:00:00.000Z');   // within the 1 h margin
+  assert.equal(new Date(nextAnchor(15, t - 1800) * 1000).toISOString(), '2026-11-15T12:30:00.000Z');   // under an hour left: an hour from now, never more than a month away (Stripe refuses that)
   assert.equal(new Date(nextAnchor(15, Date.UTC(2026, 10, 1) / 1000) * 1000).toISOString(), '2026-11-15T12:00:00.000Z');
   assert.equal(new Date(nextAnchor(3, Date.UTC(2026, 11, 20) / 1000) * 1000).toISOString(), '2027-01-03T12:00:00.000Z');
 });

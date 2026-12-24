@@ -24,7 +24,7 @@ import { checkAction, checkedState, type CheckAction } from '../../../avenue/che
 import { agendaDayHeader, agendaGroups, blockTimeHeader, buildIcs, icsFileName, monthStrip, phaseView } from '../../../avenue/ui-view';
 import { EquipmentArt } from './EquipmentArt';
 import { BookingProgress, RefIcon, Segmented } from './RefUi';
-import { Sheet } from './Sheet';
+import { keepFocus, Sheet } from './Sheet';
 import { RESERVATION_GUIDELINES } from '../../../avenue/guidelines';
 import { formatWhen, REQUESTS_CHANGED, useLoad } from './ui';
 import { Skeleton, WaveLoader } from './Loaders';
@@ -210,7 +210,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
     inFlight.current = true;
     setBusy(true);
     source.submitExtension(extend, endUtc, newSubmissionId('ext'), Date.now())
-      .then(() => { toast('Extension request sent'); setDone('Request for more time sent. Flavors Culinary Hub | Hyattsville will reply here.'); setExtend(undefined); requests.reload(); window.dispatchEvent(new Event(REQUESTS_CHANGED)); })
+      .then(() => { toast('Extension request sent'); setDone('Request for more time sent. Flavors Culinary Hub | Hyattsville will reply here.'); setExtend(undefined); keepFocus(); requests.reload(); window.dispatchEvent(new Event(REQUESTS_CHANGED)); })
       .catch((e: Error) => { setExtendError(e.message); toast('Could not send', 'bad'); })
       .then(release, release);
   };
@@ -370,7 +370,7 @@ export default function MyBookings(props: IMyBookingsProps): React.ReactElement 
       <div className={s.container}>
         {done && <div className={s.okBar} role="status">{done}<button type="button" className={s.linkBtn} onClick={() => setDone(undefined)}>Dismiss</button></div>}
         {error && <div className={s.errorPanel} role="alert">{error}</div>}
-        {requests.error && <div className={s.errorPanel} role="alert">{`Could not load your reservations. ${requests.error}`}</div>}
+        {requests.error && <div className={s.errorPanel} role="alert"><span>{`Could not load your reservations. ${requests.error}`}</span><button type="button" className={s.btn} onClick={requests.reload}>Try Again</button></div>}
 
         <div key={view} className={s.pane} data-dir={pdir}>
         {(() => {
