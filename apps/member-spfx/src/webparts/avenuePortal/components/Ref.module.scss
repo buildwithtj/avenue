@@ -214,7 +214,7 @@
 .nav-item[aria-current='page'] { background: none; color: var(--teal); font-weight: 700; } /* 7 Dec 2026: the sliding .nav-marker is the selected fill */
 .profile { width: 100%; background: none; border: 0; border-top: 1px solid #e9ebed; font: inherit; text-align: left; cursor: pointer; }
 
-.help-card button { cursor: pointer; }
+.help-card button { cursor: pointer; text-align: left; }
 .content { max-width: none; }
 
 .module-view { min-height: 0; }

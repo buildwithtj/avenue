@@ -28,6 +28,21 @@ type Filter = NoticeCategory | 'All' | 'Unread';
 const CAT: Record<NoticeCategory, string> = { General: s.ntGeneral, Maintenance: s.ntMaintenance, Schedule: s.ntSchedule, Urgent: s.ntUrgent };
 const preview = (body: string): string => noticeParagraphs(body).join(' ');
 
+/** One notice in full (inside the shared Sheet, whose title is the notice's): category, date and body as plain text. Home uses it too. */
+export function NoticeDetail({ notice, facility }: { notice: INotice; facility: IFacility }): React.ReactElement {
+  const longDate: string = new Intl.DateTimeFormat('en-US', { timeZone: displayTimeZone(facility), weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(new Date(notice.publishedUtc));
+  return (
+    <>
+      <div className={s.ntMeta}>
+        <span className={`${s.ntTag} ${CAT[notice.category]}`}><i aria-hidden="true" />{notice.category}</span>
+        {notice.pinned && <span className={s.ntTag}>Pinned</span>}
+        <time dateTime={notice.publishedUtc}>{longDate}</time>
+      </div>
+      <div className={s.ntBody}>{noticeParagraphs(notice.body).map((p, i) => <p key={i}>{p}</p>)}</div>
+    </>
+  );
+}
+
 // Notices from Flavors as a notification list (plan phase 2): dense rows grouped Pinned / Today / This week / Earlier,
 // unread dot, category icon, one-line preview, short time; the full notice opens in the drawer and is marked read.
 // Tabs: Recent (published in the last 7 days) and All; read notices stay listed, dimmed. Bodies are plain text: React renders
@@ -43,7 +58,6 @@ export default function NoticesView(props: INoticesViewProps): React.ReactElemen
   const [openId, setOpenId] = React.useState<number | undefined>(undefined);
   const close = React.useCallback(() => setOpenId(undefined), []);
   const nowMs: number = Date.now();
-  const longDate = (iso: string): string => new Intl.DateTimeFormat('en-US', { timeZone: displayTimeZone(facility), weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
 
   if (notices.error) {
     return <div className={s.container}><div className={s.errorPanel} role="alert"><strong>We could not load notices.</strong><span>Check your connection and try again.</span><button type="button" className={s.btn} onClick={notices.reload}>Try Again</button></div></div>;
@@ -92,7 +106,7 @@ export default function NoticesView(props: INoticesViewProps): React.ReactElemen
           </div>
         )}
         {groups.length === 0 ? (
-          <EmptyState icon="bell" title={on === 'All' ? (shown === 'Recent' ? 'No notices in the last 7 days.' : 'No notices right now.') : on === 'Unread' ? 'You are all caught up.' : `No ${on.toLowerCase()} notices.`} sub={shown === 'Recent' ? 'Older notices are under All.' : 'Flavors posts news and schedule changes here.'} />
+          <EmptyState icon="bell" title={on === 'All' ? (shown === 'Recent' ? 'No notices in the last 7 days.' : 'No notices right now.') : on === 'Unread' ? 'You are all caught up.' : `No ${on.toLowerCase()} notices.`} sub={shown === 'Recent' ? 'Older notices are under All.' : 'Flavors Culinary Hub | Hyattsville posts news and schedule changes here.'} />
         ) : groups.map(({ g, items }) => (
           <div key={`${shown}-${g}`} className={`${s.ntGroup} ${s.pane}`} data-dir={shown === 'All' ? 'fwd' : 'back'}>
             <h3 className={r['module-sub']}>{g}</h3>
@@ -116,12 +130,7 @@ export default function NoticesView(props: INoticesViewProps): React.ReactElemen
       </ModuleCard>
       {opened && (
         <Sheet title={opened.title} onClose={close}>
-          <div className={s.ntMeta}>
-            <span className={`${s.ntTag} ${CAT[opened.category]}`}><i aria-hidden="true" />{opened.category}</span>
-            {opened.pinned && <span className={s.ntTag}>Pinned</span>}
-            <time dateTime={opened.publishedUtc}>{longDate(opened.publishedUtc)}</time>
-          </div>
-          <div className={s.ntBody}>{noticeParagraphs(opened.body).map((p, i) => <p key={i}>{p}</p>)}</div>
+          <NoticeDetail notice={opened} facility={facility} />
         </Sheet>
       )}
     </section>

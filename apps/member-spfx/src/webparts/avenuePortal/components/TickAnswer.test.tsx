@@ -39,7 +39,7 @@ describe('checklist answers: YES and NO tick boxes (developer, 8 Dec 2026, optio
     expect(groups[0].getAttribute('data-pop')).toBe('1');
     await click(radios(groups[0])[1]);                                                       // critical NO: the other box clears, the consequence shows
     expect(radios(groups[0]).map(r => r.getAttribute('aria-checked'))).toEqual(['false', 'true']);
-    expect(host.textContent).toContain('Tell Flavors staff now. If a critical item cannot be corrected, do not proceed.');
+    expect(host.textContent).toContain('Tell Flavors Culinary Hub | Hyattsville staff now. If a critical item cannot be corrected, do not proceed.');
     expect(items[0].querySelector('input[aria-label^="Notes"]')!.getAttribute('aria-invalid')).toBe('true');
     await click(radios(groups[0])[1]);                                                       // tapping the chosen box again keeps the answer
     expect(radios(groups[0])[1].getAttribute('aria-checked')).toBe('true');

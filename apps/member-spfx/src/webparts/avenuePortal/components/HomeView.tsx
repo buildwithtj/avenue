@@ -1,7 +1,7 @@
 import * as React from 'react';
 import s from './Site.module.scss';
 import type { DocType, ICalendarEntry, IMyCheckIn, IMyDocumentSubmission, IMyEventRequest, IMyFlag, IMyMembership, IMyRequest, INotice, IPlan, Space } from '../../../avenue/contracts';
-import { addDays, displayTimeZone, localDay, queryWindow } from '../../../avenue/calendar';
+import { displayTimeZone, groupByDay, localDay, queryWindow, zoneLabel } from '../../../avenue/calendar';
 import type { AvenueReadSource } from '../../../avenue/readSource';
 import { checkedState } from '../../../avenue/checklist';
 import { actionItems, facilityDayLabel, isBookingBlocked, newestPerType, pickNextBooking } from '../../../avenue/home';
@@ -29,6 +29,9 @@ import { useSheetCover } from './mobileFx';
 import { Sheet } from './Sheet';
 import { useReducedMotion, useSize } from './motion';
 import { Count, Words } from './siteMotion';
+import { useReadIds } from './ui';
+import { NoticeDetail } from './NoticesView';
+import { CLIENT_NAME } from '../../../avenue/copy';
 
 export interface IHomeViewProps {
   source: AvenueReadSource;
@@ -90,12 +93,15 @@ function useNow(ms: number): number {
   return now;
 }
 
-/** Option A header rail (developer, 8 Dec 2026): the section title, a hairline to the card edge, then a coloured status word when something needs attention. */
-function SecHead(props: { id: string; title: string; word?: string; tone?: 'warn' | 'bad'; extra?: React.ReactNode }): React.ReactElement {
+/**
+ * A Home section header (client, 24 Dec 2026: the headers "should stand out more" and show "if something needs my attention"): the larger
+ * heading over a 2px ink rule, and, only when real data needs attention, a filled label in words that opens the place to deal with it.
+ */
+function SecHead(props: { id: string; title: string; attn?: { word: string; tone?: 'bad'; go: () => void }; extra?: React.ReactNode }): React.ReactElement {
   return (
     <div className={s.secHead}>
       <h2 id={props.id} className={s.homeSecHead}><Words text={props.title} /></h2>
-      {props.word && <span className={s.attWord} data-tone={props.tone} data-testid={`${props.id}-attn`}>{props.word}</span>}
+      {props.attn && <button type="button" className={s.homeAttn} data-tone={props.attn.tone} data-testid={`${props.id}-attn`} onClick={props.attn.go}>{props.attn.word}</button>}
       {props.extra}
     </div>
   );
@@ -103,9 +109,9 @@ function SecHead(props: { id: string; title: string; word?: string; tone?: 'warn
 
 /**
  * This Week, Option A (developer, 9 Dec 2026): seven flat days; pressing a day slides the underline to it and cross-fades the line under
- * the strip that states that day's availability in words; Open in Calendar opens the chosen day. Phone: the 80px swipe row (9 Dec rule).
+ * the strip that states that day's reservation count and busy times in words; Open Calendar opens the chosen day. Phone: the 80px swipe row (9 Dec rule).
  */
-function WeekStrip(props: { days: IOpenDay[]; todayYmd: string; dayName: (ymd: string) => string; onOpen: (ymd: string) => void }): React.ReactElement {
+function WeekStrip(props: { days: (IOpenDay & { count: number })[]; todayYmd: string; dayName: (ymd: string) => string; onOpen: (ymd: string) => void }): React.ReactElement {
   const { days, todayYmd } = props;
   const [pick, setPick] = React.useState<number>(0);
   const [shown, setShown] = React.useState<number>(0);
@@ -128,23 +134,25 @@ function WeekStrip(props: { days: IOpenDay[]; todayYmd: string; dayName: (ymd: s
     const id: number = window.setTimeout(() => { setShown(pick); setSwap(false); }, 160);
     return () => window.clearTimeout(id);
   }, [pick, shown, reduced]);
-  const d: IOpenDay = days[Math.min(shown, days.length - 1)];
+  // A day with reservations leads with their count, then the busy stretches still ahead; a day with none reads as before.
+  const line = (x: IOpenDay & { count: number }): string => x.count === 0 ? x.text : [dayWord(x.count), x.state === 'free' ? '' : x.text].filter(Boolean).join(', ');
+  const d: IOpenDay & { count: number } = days[Math.min(shown, days.length - 1)];
   return (
     <div className={s.wkA}>
       <ul className={s.weekTiles} data-testid="this-week" ref={ul} onScroll={place}>
         {days.map((x, i) => (
           <li key={x.ymd}>
-            <button type="button" className={s.weekTile} data-state={x.state} aria-pressed={i === pick} onClick={() => setPick(i)} title={x.text}
-              aria-label={`${facilityDayLabel(x.ymd, todayYmd)}: ${x.text}`}>
-              <small>{props.dayName(x.ymd)}</small><b>{Number(x.ymd.slice(8))}</b><span>{dayWord(x)}</span>
+            <button type="button" className={s.weekTile} data-state={x.state === 'busy' ? 'busy' : x.count > 0 ? 'part' : 'free'} aria-pressed={i === pick} onClick={() => setPick(i)} title={line(x)}
+              aria-label={`${facilityDayLabel(x.ymd, todayYmd)}: ${line(x)}`}>
+              <small>{props.dayName(x.ymd)}</small><b>{Number(x.ymd.slice(8))}</b><span>{dayWord(x.count)}</span>
             </button>
           </li>
         ))}
       </ul>
       {ind && <span className={s.wkInd} aria-hidden="true" style={{ width: ind.w, top: ind.y, transform: `translateX(${ind.x}px)` }} />}
       <div className={s.wkOut}>
-        <p aria-live="polite" data-swap={swap ? '' : undefined} data-testid="week-line">{`${facilityDayLabel(d.ymd, todayYmd)}: ${d.text}`}</p>
-        <button type="button" className={s.btn} onClick={() => props.onOpen(days[pick].ymd)}>Open in Calendar</button>
+        <p aria-live="polite" data-swap={swap ? '' : undefined} data-testid="week-line">{`${facilityDayLabel(d.ymd, todayYmd)}: ${line(d)}`}</p>
+        <button type="button" className={s.btn} onClick={() => props.onOpen(days[pick].ymd)}>Open Calendar</button>
       </div>
     </div>
   );
@@ -173,10 +181,13 @@ function NextReservation(props: { next: INextBooking; later: IMyRequest[]; more:
           </button>
           {entryOpen && <Sheet title={label} peek onClose={() => setEntryOpen(false)}><p className={s.nextResEntry} data-testid="entry-opens">{l.entry}</p></Sheet>}
           <div className={s.nextResText}>
-            <p className={s.nextResTime} data-testid="next-res-time">{l.time}</p>
+            <div className={s.nextResClock}>
+              <p className={s.nextResTime} data-testid="next-res-time">{l.time}</p>
+              <span className={s.zoneTag} data-testid="next-res-zone">{zoneLabel(rq.startUtc, tz)}</span>
+            </div>
             <p className={s.nextResDay}>{`${l.day}, ${l.length}`}</p>
             <p className={s.nextResSoon} data-state={/^Ends/.test(l.countdown) ? 'ok' : undefined}>{l.countdown}</p>
-            {props.next.phase === 'waiting' && <p className={s.nextResWait}>Waiting for Flavors to confirm</p>}
+            {props.next.phase === 'waiting' && <p className={s.nextResWait}>Waiting for {CLIENT_NAME} to confirm</p>}
           </div>
           <div className={s.nextResSide}>
             <button type="button" className={`${s.btn} ${s.btnCitrus}`} onClick={() => props.onOpen(rq.requestId)}>View Reservation</button>
@@ -194,7 +205,7 @@ function NextReservation(props: { next: INextBooking; later: IMyRequest[]; more:
                   <h3 className={s.upRowTime}>{x.time}</h3>
                   <p className={s.upRowMeta}>{`${q.reservationType || SPACE_WORD[q.space] || q.space}, ${x.day}`}</p>
                   {gear.join() !== q.space && <p className={s.upRowMeta} data-testid="later-equipment">{equipmentSummary(gear)}</p>}
-                  {q.status !== 'Approved' && <p className={s.nextResWait}>Waiting for Flavors to confirm</p>}
+                  {q.status !== 'Approved' && <p className={s.nextResWait}>Waiting for {CLIENT_NAME} to confirm</p>}
                 </div>
                 <button type="button" className={s.pillarLink} aria-label={`View reservation, ${x.when}`} onClick={() => props.onOpen(q.requestId)}>View</button>
               </article>
@@ -317,6 +328,8 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
   }, [source]);
 
   useSheetCover(homeRef, markRef, phoneSize, !!home.data);
+  const [readIds, markRead] = useReadIds(source);
+  const [notice, setNotice] = React.useState<INotice | undefined>(undefined);
   if (home.error) {
     return <div className={s.container}><div className={s.errorPanel} role="alert"><strong>We could not load your overview.</strong><span>{home.error}</span><button type="button" className={s.btn} onClick={home.reload}>Try Again</button></div></div>;
   }
@@ -336,20 +349,27 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
   const rest: IMyRequest[] = next ? open_.filter(q => q.requestId !== next.request.requestId && q.status !== 'Cancelled' && q.status !== 'Declined' && Date.parse(q.endUtc) > now).sort((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc)) : [];
   const later: IMyRequest[] = rest.slice(0, 2);
   const busy = buildBusyMap(d.week, undefined, (data.facility.earlyEntryMinutes || 0) + (data.facility.cleanupMinutes || 0)); // the Calendar's and Reservations' gap
-  const days: IOpenDay[] = Array.from({ length: OPEN_DAYS }, (_, i) => openDayText(data.resources, busy, addDays(todayYmd, i), tz, now));
+  const perDay = groupByDay(d.week, tz, todayYmd, OPEN_DAYS); // the month Calendar's grouping; one reservation counts once
+  const days = perDay.map(x => ({ ...openDayText(data.resources, busy, x.day, tz, now), count: new Set(x.entries.map(e => e.bookingId)).size }));
   const first: string = (props.userName || '').split(' ')[0];
   const hr: number = Number(new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', hour12: false }).format(new Date(now))) % 24;
   const greet: string = `${hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening'}${first ? `, ${first}` : ''}.`;
   const goCal = (day?: string): void => { if (props.onOpenCalendar) { props.onOpenCalendar(day); } else { onNavigate('calendar'); } };
   const goBook = (day?: string): void => { if (props.onBook) { props.onBook(undefined, day); } else { onNavigate('book'); } };
+  const goKind = (kind: ReservationKind): void => { if (props.onBook) { props.onBook(kind); } else { onNavigate('book'); } };
   // The setup alert while documents are missing is a client requirement (client e-mail, 4 Dec 2026); the 9 Dec removal was reverted.
   const attention: IActionItem[] = items.filter(i => tabOn(i.target));
   const reqRows = requiredRows(requiredTypes, d.documents, todayYmd);
   const dayName = (ymd: string): string => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short' }).format(new Date(`${ymd}T12:00:00Z`));
   // 1.17.27 (developer, 4 Dec: "Home is still too short"): the client's four themes, filled in below the columns.
   const spaces: { key: string; title: string; text: string; tag: string; photo?: string; go: () => void }[] = [
-    ...(tabOn('book') ? [{ key: 'cook', title: 'Cook Station', text: 'Stoves, ovens, fryers and prep tables', tag: 'Kitchen', photo: artPhoto('stove'), go: () => goBook() }] : []),
-    ...(tabOn('book') && props.onBook ? [{ key: 'dining', title: 'Dining Room', text: 'Private events and client tastings', tag: 'Events', photo: diningRoomImage, go: () => props.onBook && props.onBook('private-event') }] : []),
+    // Client, 24 Dec 2026: every reservation type has its tile, each opening Make a Reservation with that type chosen.
+    ...(tabOn('book') ? [{ key: 'cook', title: 'Cook Station', text: 'Stoves, ovens, fryers and prep tables', tag: 'Kitchen', photo: artPhoto('stove'), go: () => goKind('cook-station') }] : []),
+    ...(tabOn('book') && props.onBook ? [
+      { key: 'private', title: 'Private Event', text: 'Reserve the entire facility', tag: 'Events', photo: diningRoomImage, go: () => goKind('private-event') },
+      { key: 'tasting', title: 'Client Tasting', text: 'Tables in the dining room', tag: 'Tasting', photo: artPhoto('warmer'), go: () => goKind('client-tasting') },
+      { key: 'inspection', title: 'Annual Food Safety Inspection', text: 'Kitchen time and equipment', tag: 'Inspection', photo: artPhoto('prep'), go: () => goKind('inspection') }
+    ] : []),
     ...(tabOn('storage') ? [{ key: 'storage', title: 'Storage', text: 'Dry shelves, fridges and freezers', tag: 'Dry and cold', photo: artPhoto('fridge'), go: () => onNavigate('storage') }] : [])
   ];
   const docsDue: IRequiredRow[] = reqRows.filter(x => x.state !== 'current').sort((a, b) => REQ_RANK[a.state] - REQ_RANK[b.state] || (a.daysLeft ?? 0) - (b.daysLeft ?? 0)).slice(0, 3);
@@ -365,8 +385,8 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
   const overH: number = plan && allowance !== undefined && allowance > 0 && used > allowance ? used - allowance : 0;
   // 8 Dec 2026 (visual sweep): the same count and verb as Documents ("N to send": missing or expired).
   const toSendN: number = reqRows.filter(x => x.state === 'missing' || x.state === 'expired').length;
-  const docsMore: number = reqRows.filter(x => x.state !== 'current').length - docsDue.length;
   const nextEvent: IMyEventRequest | undefined = (d.events || []).filter(e => eventChecklistsOpen(e.outcome) && e.eventDate >= facToday).sort((a, b) => a.eventDate.localeCompare(b.eventDate))[0];
+  const unreadN: number = tabOn('notices') ? (d.notices || []).filter(n => readIds.indexOf(n.id) < 0).length : 0;
   const noticeDay = (n: INotice): string => formatDate(localDay(n.publishedUtc, tz));
 
   // Plan | Compliance | Community: equal flat columns of whatever is on (3, 2 or 1).
@@ -393,7 +413,7 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
         <div className={s.homeA} data-testid="home-bento">
           {tabOn('bookings') && (
             <section className={s.homeSec} aria-labelledby="home-upcoming" data-attn={waitingN > 0 ? 'warn' : undefined}>
-              <SecHead id="home-upcoming" title="Upcoming Reservations" word={waitingN > 0 ? `${waitingN} waiting` : undefined} />
+              <SecHead id="home-upcoming" title="Upcoming Reservations" attn={waitingN > 0 ? { word: `${waitingN} waiting`, go: () => onNavigate('bookings') } : undefined} />
               {next ? <NextReservation next={next} later={later} more={rest.length - later.length} data={data} now={now} onOpen={open} onAll={() => onNavigate('bookings')} />
                 : <p className={s.homeEmpty} data-testid="upcoming-empty">No upcoming reservations.</p>}
             </section>
@@ -409,9 +429,9 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
             <div className={s.threeA} data-n={thirds}>
           {tabOn('membership') && (
             <section className={s.homeSec} aria-labelledby="home-plan" data-attn={overH > 0 ? 'bad' : undefined}>
-              <SecHead id="home-plan" title="Your Plan This Month" word={overH > 0 ? `${fmtUsed(overH)} h over` : undefined} tone="bad" />
+              <SecHead id="home-plan" title="Your Plan This Month" attn={overH > 0 ? { word: `${fmtUsed(overH)} h over`, tone: 'bad', go: () => onNavigate('membership') } : undefined} />
                 {d.membershipFailed ? <p className={s.homeEmpty} role="alert">We could not load your plan. Open Membership to try again.</p>
-                  : !plan ? <p className={s.homeEmpty} data-testid="plan-empty">Your plan appears here once Flavors has set it up.</p>
+                  : !plan ? <p className={s.homeEmpty} data-testid="plan-empty">Your plan appears here once {CLIENT_NAME} has set it up.</p>
                     : (
                       <div className={s.planBlock} data-testid="home-plan">
                         <p className={s.planName}>{plan.name}</p>
@@ -420,17 +440,18 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
                           {allowance !== undefined && allowance > 0 && <div><dt>Hours Each Month</dt><dd>{`${allowance} h`}</dd></div>}
                           {allowance !== undefined && allowance > 0 && (used > allowance
                             ? <div><dt>Over Your Plan</dt><dd data-state="warn">{`${fmtUsed(used - allowance)} h`}</dd></div>
-                            : <div><dt>Hours Left</dt><dd data-state="ok">{`${fmtUsed(allowance - used)} h`}</dd></div>)}
+                            : <div><dt>Remaining Hours</dt><dd data-state="ok">{`${fmtUsed(allowance - used)} h`}</dd></div>)}
                           {overH > 0 && overCents > 0 && <div><dt>Overage Cost</dt><dd data-state="warn"><Count text={formatCents(overCents)} /></dd></div>}
                         </dl>
                         <dl className={s.planFacts}><dt>Renews</dt><dd>{renews ? formatDate(renews) : 'Not set yet'}</dd></dl>
                       </div>
                     )}
+                <button type="button" className={`${s.btn} ${s.homeAct}`} onClick={() => onNavigate('membership')}>Change Plan</button>
             </section>
           )}
           {tabOn('documents') && (
             <section className={s.homeSec} aria-labelledby="home-docs" data-attn={toSendN > 0 ? 'warn' : undefined}>
-              <SecHead id="home-docs" title="Your Compliance" word={toSendN > 0 ? `${toSendN} to send` : undefined} />
+              <SecHead id="home-docs" title="Your Compliance" attn={toSendN > 0 ? { word: `${toSendN} to send`, go: () => onNavigate('documents') } : undefined} />
                 {reqRows.length === 0 ? <p className={s.homeEmpty} data-testid="docs-line">No documents are required yet.</p>
                   : docsDue.length === 0 ? <p className={s.homeEmpty} data-state="ok" data-testid="docs-line">All documents current</p>
                     : (
@@ -444,19 +465,21 @@ export default function HomeView(props: IHomeViewProps): React.ReactElement {
                         ))}
                       </ul>
                     )}
-                {docsDue.length > 0 && docsMore > 0 && <button type="button" className={`${s.pillarLink} ${s.moreA}`} onClick={() => onNavigate('documents')}>{`+${docsMore} More in Documents`}</button>}
+                <button type="button" className={`${s.btn} ${s.homeAct}`} onClick={() => onNavigate('documents')}>View Documents</button>
             </section>
           )}
           {(tabOn('notices') || tabOn('events')) && (
-            <section className={s.homeSec} aria-labelledby="home-community">
-              <SecHead id="home-community" title="Community" />
+            <section className={s.homeSec} aria-labelledby="home-community" data-attn={unreadN > 0 ? 'warn' : undefined}>
+              <SecHead id="home-community" title="Community" attn={unreadN > 0 ? { word: `${unreadN} unread`, go: () => onNavigate('notices') } : undefined} />
                 <ul className={`${s.homeRows} ${s.homeRowsDate}`} data-testid="home-community">
                   {tabOn('notices') && (d.notices === undefined ? <li><span className={s.homeRowText} role="alert"><b>We could not load the notices.</b></span></li>
-                    : d.notices.length === 0 ? <li><span className={s.homeRowText}><b>No notices from Flavors yet.</b></span></li>
-                      : d.notices.slice(0, 2).map(n => <li key={n.id}><DateLeaf ymd={localDay(n.publishedUtc, tz)} /><span className={s.homeRowText}><b>{n.title}</b><small>{`Notice, ${noticeDay(n)}`}</small></span></li>))}
+                    : d.notices.length === 0 ? <li><span className={s.homeRowText}><b>No notices from {CLIENT_NAME} yet.</b></span></li>
+                      : d.notices.slice(0, 2).map(n => <li key={n.id}><DateLeaf ymd={localDay(n.publishedUtc, tz)} /><button type="button" className={`${s.homeRowText} ${s.homeNotice}`} aria-haspopup="dialog" onClick={() => { setNotice(n); markRead([n.id]); }}><b>{n.title}</b><small>{`Notice, ${noticeDay(n)}`}</small><span className={s.noticeRead}>Read</span></button></li>))}
                   {tabOn('events') && (d.events === undefined ? <li><span className={s.homeRowText} role="alert"><b>We could not load your events.</b></span></li>
                     : <li>{nextEvent && <DateLeaf ymd={nextEvent.eventDate} />}<span className={s.homeRowText}><b>{nextEvent ? `${nextEvent.pkg} event` : 'No upcoming events'}</b><small>{nextEvent ? `Your event, ${formatDate(nextEvent.eventDate)}` : 'Private events and tastings you plan show here'}</small></span></li>)}
                 </ul>
+                {tabOn('notices') && <button type="button" className={`${s.btn} ${s.homeAct}`} onClick={() => onNavigate('notices')}>View All Notices</button>}
+                {notice && <Sheet title={notice.title} onClose={() => setNotice(undefined)}><NoticeDetail notice={notice} facility={data.facility} /></Sheet>}
             </section>
           )}
             </div>

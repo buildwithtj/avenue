@@ -31,7 +31,7 @@ describe('inactive member', () => {
     await mount();
     const section = document.querySelector('#inactive-title')!.closest('section') as HTMLElement;
     const acts: string[] = Array.from(section.querySelectorAll('button')).map(b => (b.textContent || '').trim());
-    expect(acts[0]).toBe('Message the Flavors Team');
+    expect(acts[0]).toBe('Message the Flavors Culinary Hub | Hyattsville Team');
     expect(acts).toEqual(expect.arrayContaining(['View My Reservation History', 'Billing', 'Notices']));
     expect(/\bbook(ing|ings|ed|s)?\b/i.test(section.textContent || '')).toBe(false);
     const side: string[] = labels('nav[aria-label="Avenue menu"]');
@@ -42,7 +42,7 @@ describe('inactive member', () => {
     await mount();
     const section = document.querySelector('#inactive-title')!.closest('section') as HTMLElement;
     const find = (re: RegExp): HTMLButtonElement => Array.from(section.querySelectorAll('button')).find(b => re.test(b.textContent || ''))!;
-    await act(async () => { find(/Message the Flavors/).click(); }); await flush();
+    await act(async () => { find(/Message the Flavors Culinary Hub \| Hyattsville/).click(); }); await flush();
     expect(document.querySelector('[data-section="support"]:not([hidden])')).not.toBeNull();
     const nav = document.querySelector('nav[aria-label="Avenue menu"]') as HTMLElement;
     await act(async () => { (Array.from(nav.querySelectorAll('button')).find(b => /My Reservations/.test(b.textContent || '')) as HTMLElement).click(); }); await flush();

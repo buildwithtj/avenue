@@ -133,7 +133,7 @@ describe('AvenueReadSource', () => {
     const f = { FacilityId: 'f1', Title: 'F', TimeZone: TZ };
     await expect(new AvenueReadSource('https://x', 'f1', () => Promise.resolve({ value: [] })).getFacility()).rejects.toThrow();
     await expect(new AvenueReadSource('https://x', 'f1', () => Promise.resolve({ value: [f, f] })).getFacility()).rejects.toThrow();
-    await expect(new AvenueReadSource('https://x', 'f1', () => Promise.resolve({ value: [f] })).getFacility()).resolves.toMatchObject({ facilityId: 'f1', title: 'F', timeZone: TZ, minPrepTables: 2, maxBookingMinutes: undefined });
+    await expect(new AvenueReadSource('https://x', 'f1', () => Promise.resolve({ value: [f] })).getFacility()).resolves.toMatchObject({ facilityId: 'f1', title: 'F', timeZone: TZ, minPrepTables: 1, maxBookingMinutes: undefined });
   });
 
   it('demo mock: foreign-facility row never reaches the calendar', async () => {

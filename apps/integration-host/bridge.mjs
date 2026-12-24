@@ -2,7 +2,7 @@
 // secret): SP_BRIDGE_APPLICANTS / _MEMBERS / _INVOICES / _LEDGER (read only), optional SP_BRIDGE_PLANS (read only, [PROPOSED]) and SP_BRIDGE_GRANT. SharePoint -> host arrives at
 // POST /api/bridge/request from the flow "Avenue - Host requests" with header x-avenue-bridge-key. Identity is the item author the flow passes.
 import { randomUUID, timingSafeEqual, createHash } from 'node:crypto';
-import { PLANS, planById, lookupKey, EVENT_PACKAGES, DEPOSIT_CENTS } from './plans.mjs';
+import { PLANS, planById, lookupKey, EVENT_PACKAGES, DEPOSIT_CENTS, EVENT_CLEANING_CENTS } from './plans.mjs';
 import { getSwitches, createSwitchSource, requireBillingOn, RETRY, BILLING_OFF, couponRefusal, invoiceEmailsOk } from './switches.mjs';
 import { withFacilityAccount, chargeRefusal, accountLink, connectStatus } from './facility.mjs';
 
@@ -209,7 +209,7 @@ const KINDS = {
     if (!EMAIL.test(email) || !pkg || !(eventSec > now)) return { outcome: 'Refused: need a valid e-mail, package (Simplicity, Opulence, Elevation, Platinum) and a future event date.' };
     const customer = (await deps.stripe.customersByEmail(deps.account, email))[0]?.id
       || (await deps.stripe.createCustomer(deps.account, { email }, `event-${r.requestId}-customer`)).id;
-    const amount = p.member === false ? pkg.guestCents : pkg.memberCents;
+    const amount = (p.member === false ? pkg.guestCents : pkg.memberCents) + EVENT_CLEANING_CENTS;
     const make = async (part, cents, dueSec, description) => {
       const inv = await deps.stripe.createInvoice(deps.account, { customer, collection_method: 'send_invoice', due_date: dueSec, pending_invoice_items_behavior: 'exclude', metadata: { kind: 'Event', requestId: r.requestId, part } }, `event-${r.requestId}-${part}`);
       await deps.stripe.createInvoiceItem(deps.account, { customer, amountCents: cents, description, invoice: inv.id }, `event-${r.requestId}-${part}-item`);
@@ -217,7 +217,7 @@ const KINDS = {
     };
     const depositDue = now + DAY, balanceDue = Math.max(eventSec - 30 * DAY, now + DAY);
     const dep = await make('deposit', DEPOSIT_CENTS, depositDue, `Refundable security deposit, ${pkg.name} event on ${p.eventDate}`);
-    await make('balance', amount, balanceDue, `${pkg.name} private event (${pkg.hours} h) on ${p.eventDate}`);
+    await make('balance', amount, balanceDue, `${pkg.name} private event (${pkg.hours} h) with event cleaning (${usd(EVENT_CLEANING_CENTS)}) on ${p.eventDate}`);
     return { outcome: `Event invoices created: deposit ${usd(DEPOSIT_CENTS)} due ${iso(depositDue).slice(0, 10)}, balance ${usd(amount)} due ${iso(balanceDue).slice(0, 10)}`, link: dep.hosted_invoice_url };
   },
 

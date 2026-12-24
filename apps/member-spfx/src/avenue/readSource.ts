@@ -15,9 +15,10 @@ import { type IDocumentInput, safeFileName, toDocumentItem, validateDocument } f
 import { type IFlagInput, toFlagItem, validateFlag } from './compliance';
 import { parseOutcome } from './outcome';
 import { SUPPORT_ATTACHMENTS_ENABLED, type ISupportInput, toSupportItem, validateAttachments, validateSupport } from './support';
-import { type IEventInput, toEventItem, validateEvent } from './events';
+import { EVENT_ADD_ONS, type IEventAddOn, type IEventInput, toEventItem, validateEvent } from './events';
 import { type IStorageInput, toStorageItem, validateStorage } from './storage';
 import { toTeamItem, validateTeamName } from './team';
+import { withClientName } from './checklistText';
 import { DEFAULT_MIN_PREP_TABLES } from './availability';
 import type { IInvoice, IInvoiceLine, InvoiceStatus } from './billing';
 import { planFromSheet, sheetPlans } from './join';
@@ -55,7 +56,9 @@ export const LISTS = {
   /** Member-visible monthly sum of the hours ledger (flow R5): HoursKey = lower-cased e-mail + "|" + Period (yyyy-MM). */
   myHours: 'AvenueMyHours',
   /** [PROPOSED] Staff-managed "About" choices for Messages with Flavors (R16). */
-  supportCategories: 'AvenueSupportCategories'
+  supportCategories: 'AvenueSupportCategories',
+  /** Paid items for private events; staff add items and fees (client, 24 Dec 2026). */
+  eventItems: 'AvenueEventItems'
 } as const;
 
 /** Intake lists where each member reads only the items they wrote. */
@@ -328,6 +331,9 @@ export function toCalendarEntry(row: Row, facilityId: string): ICalendarEntry | 
   return { bookingId, resourceId, space, equipmentIds, memberName, startUtc, endUtc, ...(reservationType ? { reservationType } : {}) };
 }
 
+/** What a flow answered, with the full client name (client, 24 Dec 2026): the flows still write the short one. */
+const outcomeOf = (r: Row): string | undefined => { const o: string | undefined = text(r, 'Outcome'); return o ? withClientName(o) : o; };
+
 function defined<T>(value: T | undefined): value is T {
   return value !== undefined;
 }
@@ -380,7 +386,7 @@ export function toMirrorDocument(row: Row): IMyDocumentSubmission | undefined {
   const rejected: boolean = /^(rejected|not accepted)/i.test(status || '');
   return {
     submissionId: `record-${row.Id}`, docType: docType as DocType, issueDate: ymd(text(row, 'IssueDate')) || '', expiryDate,
-    outcome: rejected ? 'Not accepted by Flavors. Please send it again.' : 'Received. Flavors will verify it.',
+    outcome: rejected ? 'Not accepted by Flavors Culinary Hub | Hyattsville. Please send it again.' : 'Received. Flavors Culinary Hub | Hyattsville will verify it.',
     fromRecord: true, verified: verified && !rejected, recordStatus: status
   };
 }
@@ -510,7 +516,7 @@ export class AvenueReadSource {
       const bookingId: string | undefined = text(r, 'ExtendBookingId');
       const endUtc: string | undefined = text(r, 'EndUtc');
       if (requestId && bookingId && endUtc && !isNaN(Date.parse(endUtc))) {
-        extensions.push({ requestId, bookingId, endUtc: new Date(endUtc).toISOString(), outcome: text(r, 'Outcome') });
+        extensions.push({ requestId, bookingId, endUtc: new Date(endUtc).toISOString(), outcome: outcomeOf(r) });
       }
     }
     const result: IMyRequest[] = [];
@@ -520,7 +526,7 @@ export class AvenueReadSource {
       const startUtc: string | undefined = instant(r, 'StartUtc');
       const endUtc: string | undefined = instant(r, 'EndUtc');
       if (!text(r, 'CancelBookingId') && !text(r, 'ExtendBookingId') && requestId && space && SPACES.indexOf(space as Space) >= 0 && startUtc && endUtc && endUtc > startUtc) {
-        const outcome = parseOutcome(text(r, 'Outcome'));
+        const outcome = parseOutcome(outcomeOf(r));
         const mine: IMyExtension[] = extensions.filter(e => e.bookingId === requestId);
         const approved: IMyExtension[] = mine.filter(e => (e.outcome || '').indexOf('Extension approved') === 0);
         const shownEnd: string = approved.reduce((end, e) => (e.endUtc > end ? e.endUtc : end), new Date(endUtc).toISOString());
@@ -617,7 +623,7 @@ export class AvenueReadSource {
     return rows.map(r => {
       const requestId: string | undefined = text(r, 'RequestId');
       const kind: string | undefined = text(r, 'Kind');
-      return requestId && kind ? { id: typeof r.Id === 'number' ? r.Id : 0, requestId, kind, outcome: text(r, 'Outcome'), link: text(r, 'Link'), createdUtc: instant(r, 'Created') } : undefined;
+      return requestId && kind ? { id: typeof r.Id === 'number' ? r.Id : 0, requestId, kind, outcome: outcomeOf(r), link: text(r, 'Link'), createdUtc: instant(r, 'Created') } : undefined;
     }).filter(defined).sort((a, b) => b.id - a.id).map(({ id: _id, ...x }) => x);
   }
 
@@ -667,7 +673,7 @@ export class AvenueReadSource {
       const bookingId: string | undefined = text(r, 'BookingId');
       const kind: string | undefined = text(r, 'Kind');
       return submissionId && bookingId && CHECKIN_KINDS.indexOf(kind as CheckInKind) >= 0
-        ? { submissionId, bookingId, kind: kind as CheckInKind, outcome: text(r, 'Outcome'), personName: text(r, 'PersonName'), createdUtc: instant(r, 'Created'), answers: parseAnswers(text(r, 'Answers')) }
+        ? { submissionId, bookingId, kind: kind as CheckInKind, outcome: outcomeOf(r), personName: text(r, 'PersonName'), createdUtc: instant(r, 'Created'), answers: parseAnswers(text(r, 'Answers')) }
         : undefined;
     }).filter(defined);
   }
@@ -716,7 +722,7 @@ export class AvenueReadSource {
       const eventRequestId: string | undefined = text(r, 'BookingId');
       const kind: string | undefined = text(r, 'Kind');
       return submissionId && eventRequestId && EVENT_CHECKLIST_KINDS.indexOf(kind as EventChecklistKind) >= 0
-        ? { submissionId, eventRequestId, kind: kind as EventChecklistKind, outcome: text(r, 'Outcome'), createdUtc: instant(r, 'Created') }
+        ? { submissionId, eventRequestId, kind: kind as EventChecklistKind, outcome: outcomeOf(r), createdUtc: instant(r, 'Created') }
         : undefined;
     }).filter(defined);
   }
@@ -742,7 +748,7 @@ export class AvenueReadSource {
       const issueDate: string | undefined = ymd(text(r, 'IssueDate'));
       const expiryDate: string | undefined = ymd(text(r, 'ExpiryDate'));
       return submissionId && docType && DOC_TYPES.indexOf(docType as DocType) >= 0 && issueDate && expiryDate
-        ? { submissionId, docType: docType as DocType, issueDate, expiryDate, outcome: text(r, 'Outcome'), ...(text(r, 'DocNumber') ? { docNumber: text(r, 'DocNumber') } : {}) }
+        ? { submissionId, docType: docType as DocType, issueDate, expiryDate, outcome: outcomeOf(r), ...(text(r, 'DocNumber') ? { docNumber: text(r, 'DocNumber') } : {}) }
         : undefined;
     }).filter(defined);
     // [PROPOSED] AvenueMyDocuments: verified records incl. staff uploads. Missing list or any error = submissions only, as before.
@@ -794,7 +800,7 @@ export class AvenueReadSource {
       const docType: string | undefined = text(r, 'DocType');
       const reason: string | undefined = text(r, 'Reason');
       return submissionId && docType && DOC_TYPES.indexOf(docType as DocType) >= 0 && reason && FLAG_REASONS.indexOf(reason as FlagReason) >= 0
-        ? { id: typeof r.Id === 'number' ? r.Id : 0, submissionId, docType: docType as DocType, reason: reason as FlagReason, note: text(r, 'Note'), outcome: text(r, 'Outcome') }
+        ? { id: typeof r.Id === 'number' ? r.Id : 0, submissionId, docType: docType as DocType, reason: reason as FlagReason, note: text(r, 'Note'), outcome: outcomeOf(r) }
         : undefined;
     }).filter(defined).sort((a, b) => b.id - a.id).map(({ id: _id, ...f }) => f);
   }
@@ -819,8 +825,25 @@ export class AvenueReadSource {
       const attachments: { name: string; url: string }[] = attachmentFiles(r);
       // Any non-empty category is kept: categories are staff-managed, and a retired one must not hide a conversation.
       return typeof r.Id === 'number' && messageId && threadId && subject && category
-        ? { id: r.Id, messageId, threadId, category, subject, body: text(r, 'Body') || '', outcome: text(r, 'Outcome'), reply: text(r, 'Reply'), ...(text(r, 'Created') ? { created: text(r, 'Created') as string } : {}), ...(attachments.length ? { attachments } : {}) }
+        ? { id: r.Id, messageId, threadId, category, subject, body: text(r, 'Body') || '', outcome: outcomeOf(r), reply: text(r, 'Reply'), ...(text(r, 'Created') ? { created: text(r, 'Created') as string } : {}), ...(attachments.length ? { attachments } : {}) }
         : undefined;
+    }).filter(defined);
+  }
+
+  /** Active paid items for private events in SortOrder; the built-in items when the list is missing or unreadable. No fee = quoted. */
+  public async listEventItems(): Promise<IEventAddOn[]> {
+    const rows: Row[] | undefined = await this._items(LISTS.eventItems, 'FacilityId,Title,ItemId,ItemGroup,FeeCents,AllowQuantity,SortOrder', ' and Active eq 1').catch((): undefined => undefined);
+    if (!rows) { return EVENT_ADD_ONS.slice(); }
+    const seen: string[] = [];
+    return rows.slice().sort((a, b) => (count(a, 'SortOrder', -1e6, 1e6) ?? 1e6) - (count(b, 'SortOrder', -1e6, 1e6) ?? 1e6)).map((r): IEventAddOn | undefined => {
+      const id: string | undefined = text(r, 'ItemId');
+      const title: string | undefined = text(r, 'Title');
+      const group: string | undefined = text(r, 'ItemGroup');
+      if (text(r, 'FacilityId') !== this.facilityId || !id || seen.indexOf(id) >= 0 || !title || (group !== 'Equipment' && group !== 'Services')) { return undefined; }
+      seen.push(id);
+      // A fee that is not a whole number of cents is shown as quoted, never as a wrong price.
+      const blank: boolean = r.FeeCents === null || r.FeeCents === undefined;
+      return { id, group, title, quantity: r.AllowQuantity === true, feeCents: blank ? undefined : count(r, 'FeeCents', 0, 1e8) };
     }).filter(defined);
   }
 
@@ -867,7 +890,7 @@ export class AvenueReadSource {
     return rows.map(r => {
       const requestId: string | undefined = text(r, 'RequestId'), pkg: string | undefined = text(r, 'Package'), eventDate: string | undefined = ymd(text(r, 'EventDate'));
       return typeof r.Id === 'number' && requestId && eventDate && EVENT_PACKAGES.indexOf(pkg as EventPackage) >= 0
-        ? { id: r.Id, requestId, pkg: pkg as EventPackage, eventDate, guests: typeof r.Guests === 'number' ? r.Guests : 0, notes: text(r, 'Notes'), outcome: text(r, 'Outcome'), reply: text(r, 'Reply') }
+        ? { id: r.Id, requestId, pkg: pkg as EventPackage, eventDate, guests: typeof r.Guests === 'number' ? r.Guests : 0, notes: text(r, 'Notes'), outcome: outcomeOf(r), reply: text(r, 'Reply') }
         : undefined;
     }).filter(defined).sort((a, b) => b.id - a.id);
   }
@@ -878,7 +901,7 @@ export class AvenueReadSource {
     if (!REF_ID.test(requestId)) { throw new Error('Avenue: invalid request id.'); }
     const errors: string[] = validateEvent(input, todayYmd);
     if (errors.length > 0) { throw new Error(errors.join(' ')); }
-    await writer.add(LISTS.eventRequests, toEventItem(input, requestId));
+    await addWithNewFields(writer, LISTS.eventRequests, toEventItem(input, requestId), { ExtraHours: input.extraHours || undefined });
   }
 
   /** The member's own storage requests, newest first. */
@@ -887,7 +910,7 @@ export class AvenueReadSource {
     return rows.map(r => {
       const requestId: string | undefined = text(r, 'RequestId'), item: string | undefined = text(r, 'Item');
       return typeof r.Id === 'number' && requestId && STORAGE_ITEMS.indexOf(item as StorageItem) >= 0
-        ? { id: r.Id, requestId, item: item as StorageItem, quantity: typeof r.Quantity === 'number' ? r.Quantity : 1, notes: text(r, 'Notes'), outcome: text(r, 'Outcome'), reply: text(r, 'Reply') }
+        ? { id: r.Id, requestId, item: item as StorageItem, quantity: typeof r.Quantity === 'number' ? r.Quantity : 1, notes: text(r, 'Notes'), outcome: outcomeOf(r), reply: text(r, 'Reply') }
         : undefined;
     }).filter(defined).sort((a, b) => b.id - a.id);
   }

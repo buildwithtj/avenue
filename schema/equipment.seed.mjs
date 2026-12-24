@@ -11,7 +11,8 @@ const UNITS = [
   ['stove-2', 'Gas Stove w/Under Oven #2', 'Stove', 'Gas stove with an under oven'],
   ['grill-1', 'Flat Top Gas Grill #1', 'Grill', 'Flat top gas grill'],
   ['grill-2', 'Flat Top Gas Grill #2', 'Grill', 'Flat top gas grill'],
-  ['fryer-table', 'Open Equipment Table Under Hood for Fryer', 'Other', 'Open table under the hood; members bring their own fryer'],
+  ['fryer-table', 'Fryer', 'Other', 'Fryer under the hood'],   // permanent (client, 24 Dec 2026); was the open table for a member's own fryer
+  ['mixer-1', 'Mixer', 'Other', 'Mixer'],   // client, 24 Dec 2026; count to confirm
   ['pizza-oven-1-upper', 'Electric Pizza Oven 1 (Upper)', 'Pizza oven', 'Kept, unavailable for now', undefined, false],
   ['pizza-oven-2-middle', 'Electric Pizza Oven 2 (Middle)', 'Pizza oven', 'Kept, unavailable for now', undefined, false],
   ['pizza-oven-3-lower', 'Electric Pizza Oven 3 (Lower)', 'Pizza oven', 'Kept, unavailable for now', undefined, false],

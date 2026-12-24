@@ -1,5 +1,5 @@
-// Pure date helpers for the shared calendar. Bookings are UTC instants; days and times on screen are in the member's
-// device zone (displayTimeZone, 1 Dec 2026); plan months stay facility-local (docs/DATA_AND_PERMISSIONS.md). No timezone-offset arithmetic:
+// Pure date helpers for the shared calendar. Bookings are UTC instants; days and times on screen are on the facility's
+// clock (displayTimeZone, 24 Dec 2026); plan months are facility-local too (docs/DATA_AND_PERMISSIONS.md). No timezone-offset arithmetic:
 // we over-fetch by a day each side and bucket with Intl, which is DST-correct.
 
 import type { ICalendarEntry } from './contracts';
@@ -43,17 +43,17 @@ export function zonedToUtc(ymd: string, hhmm: string, timeZone: string): string 
 }
 
 /**
- * THE zone every booking time is shown and entered in: the member's device zone (developer instruction 1 Dec 2026: "take the
- * time zone of device it's booking from"). A picked 1:30 PM means 1:30 PM on the member's clock; storage stays UTC.
- * Falls back to the facility's zone if the browser reports none. Plan months, collection days and invoice dates do NOT use this:
- * they stay on `facility.timeZone` (money periods are the facility's).
+ * THE zone every reservation time is shown and entered in: the facility's (client, 24 Dec 2026: "Should be EST time"), never the
+ * device's. A picked 1:30 PM means 1:30 PM on the kitchen clock; storage stays UTC. Supersedes the device zone of 1 Dec 2026.
  */
 export function displayTimeZone(facility: { timeZone: string }): string {
-  try {
-    const z: string | undefined = new Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (z) { return new Intl.DateTimeFormat('en-US', { timeZone: z }).resolvedOptions().timeZone; }
-  } catch { /* an engine without zone data: the facility clock */ }
   return facility.timeZone;
+}
+
+/** The short zone name in force at an instant: "EST" or "EDT" for America/New_York. */
+export function zoneLabel(utcIso: string, tz: string): string {
+  // "12/24/2026, EST" (the lib target has no formatToParts).
+  return new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'short' }).format(new Date(utcIso)).replace(/^.*,\s*/, '');
 }
 
 /** The zone's offset at an instant, DST-correct: "GMT+5:30", "GMT-5"; "GMT" at UTC+0. */

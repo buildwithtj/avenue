@@ -10,8 +10,9 @@ import { ModuleCard } from './RefUi';
 import { Skeleton, WaveLoader } from './Loaders';
 import StorageRates from './StorageRates';
 import { Empty, formatWhen, useLoad, LoadError } from './ui';
+import { CLIENT_NAME } from '../../../avenue/copy';
 
-export interface IStorageViewProps { source: AvenueReadSource; facilityId: string; /** Display zone; the device's when left out. */ timeZone?: string }
+export interface IStorageViewProps { source: AvenueReadSource; facilityId: string; /** The facility's zone (client, 24 Dec 2026: Eastern time). */ timeZone: string }
 
 /**
  * What a request's Notes say to the member (developer, 9 Dec 2026): never a request id. A paid add-on's notes start
@@ -29,7 +30,7 @@ export function storageNoteLines(notes: string | undefined, reservations: IMyReq
 /** The flow's Outcome is "Word · explanation": the row keeps the word; the explanation is said once above the list. */
 export function storageOutcome(outcome: string | undefined): { word: string; tone: 'ok' | 'wait' | 'bad'; detail?: string } {
   const parts: string[] = (outcome || '').split(' · ').map(x => x.trim()).filter(Boolean);
-  const word: string = parts.length ? parts[0].replace(/[.\s]+$/, '') : 'Waiting for Flavors';
+  const word: string = parts.length ? parts[0].replace(/[.\s]+$/, '') : 'Waiting for Flavors Culinary Hub | Hyattsville';
   const tone = /^(Approved|Confirmed|Booked|Ready)/i.test(word) ? 'ok' as const : /^(Declined|Not |Refused|Cancel)/i.test(word) ? 'bad' as const : 'wait' as const;
   return { word, tone, detail: parts.length > 1 ? parts.slice(1).join(', ').replace(/[.\s]*$/, '.') : undefined };
 }
@@ -40,7 +41,7 @@ export default function StorageView(props: IStorageViewProps): React.ReactElemen
   const mine = useLoad<IMyStorageRequest[]>(() => source.listMyStorageRequests(), [source]);
   // Only to name the reservation an add-on belongs to; a failed read says "For a reservation".
   const reservations = useLoad<IMyRequest[]>(() => typeof source.listMyRequests === 'function' ? source.listMyRequests().catch((): IMyRequest[] => []) : Promise.resolve([]), [source]);
-  const tz: string = props.timeZone || new Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const tz: string = props.timeZone;
   const [item, setItem] = React.useState<StorageUnit | ''>('');
   const [portion, setPortion] = React.useState<StoragePortion | ''>('');
   const [period, setPeriod] = React.useState<RentalPeriod | ''>('');
@@ -114,7 +115,7 @@ export default function StorageView(props: IStorageViewProps): React.ReactElemen
                   <div className={s.stoText}>
                     <strong>{itemLabel(r.item)} × {r.quantity}</strong>
                     {storageNoteLines(r.notes, reservations.data || [], tz).map(l => <span key={l}>{l}</span>)}
-                    {r.reply && r.reply.trim() && <blockquote className={s.nmReply}><strong>Reply from Flavors</strong><span>{r.reply}</span></blockquote>}
+                    {r.reply && r.reply.trim() && <blockquote className={s.nmReply}><strong>Reply from {CLIENT_NAME}</strong><span>{r.reply}</span></blockquote>}
                   </div>
                   <span className={s.stoWord} data-tone={o.tone}>{o.word}</span>
                 </li>

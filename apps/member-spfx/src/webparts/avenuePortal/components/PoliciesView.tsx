@@ -1,15 +1,18 @@
 import * as React from 'react';
+import { MESSAGE_FLAVORS } from './SiteFooter';
 import { scrollMainTo } from './smoothScroll';
 import s from './Site.module.scss';
 import type { IFacility } from '../../../avenue/contracts';
 import type { AvenueReadSource } from '../../../avenue/readSource';
 import { formatPrice } from '../../../avenue/billing';
-import { DEPOSIT_CENTS, EXTRA_HOUR_CENTS, PACKAGES } from '../../../avenue/events';
+import { DEPOSIT_CENTS, EVENT_CLEANING_CENTS, EXTRA_HOUR_CENTS, PACKAGES } from '../../../avenue/events';
 import StorageRates from './StorageRates';
 import { tabOn } from '../../../avenue/release';
 import type { TabKey } from './AvenuePortal';
 import rx from './Ref.module.scss';
+import { DEFAULT_MIN_PREP_TABLES } from '../../../avenue/availability';
 import { ModuleCard } from './RefUi';
+import { CLIENT_NAME } from '../../../avenue/copy';
 
 export interface IPoliciesViewProps {
   source: AvenueReadSource;
@@ -36,7 +39,7 @@ export default function PoliciesView(props: IPoliciesViewProps): React.ReactElem
   const f: IFacility = props.facility;
   const early: number = f.earlyEntryMinutes === undefined ? 30 : f.earlyEntryMinutes;
   const clean: number = f.cleanupMinutes === undefined ? 30 : f.cleanupMinutes;
-  const prep: number = f.minPrepTables === undefined ? 2 : f.minPrepTables;
+  const prep: number = f.minPrepTables === undefined ? DEFAULT_MIN_PREP_TABLES : f.minPrepTables;
   const jump = (id: string): void => { const el: HTMLElement | null = document.getElementById(`policy-${id}`); if (el) { scrollMainTo(el); } };
   return (
     <div className={s.pol}>
@@ -47,16 +50,16 @@ export default function PoliciesView(props: IPoliciesViewProps): React.ReactElem
         <ModuleCard id="policy-reservations" title="Reservations">
           <div className={s.polRows}>
             <p>The kitchen is open 24 hours. Members have their own door code.</p>
-            <p>Reserve equipment by the hour, in whole or half hours, for at least one hour. Every request waits for Flavors to confirm it.</p>
+            <p>Reserve equipment by the hour, in whole or half hours, for at least one hour. Every request waits for {CLIENT_NAME} to confirm it.</p>
             <p>You may come in {early} minutes before your reservation to set up and stay {clean} minutes after to clean. That time is free and not taken from your hours.</p>
-            <p>Every equipment reservation includes at least {prep} prep tables.</p>
+            <p>Every equipment reservation includes at least {prep} prep {prep === 1 ? 'table' : 'tables'}.</p>
             <p>Membership hours reset each month and do not roll over. Additional hours appear on your monthly invoice.</p>
           </div>
         </ModuleCard>
         <ModuleCard id="policy-cancelling" title="Cancelling">
           <div className={s.polRows}>
             <p>Cancel 24 hours or more before the start and your hours come back.</p>
-            <p>Closer than 24 hours, ask Flavors from My Reservations. Flavors decides.</p>
+            <p>Closer than 24 hours, ask {CLIENT_NAME} from My Reservations. They decide.</p>
           </div>
         </ModuleCard>
         <ModuleCard id="policy-payments" title="Plans and Payments">
@@ -77,9 +80,10 @@ export default function PoliciesView(props: IPoliciesViewProps): React.ReactElem
         </ModuleCard>
         <ModuleCard id="policy-events" title="Events and Storage">
           <div className={s.polRows}>
-            <p>Private events use the dining room. Member packages:</p>
+            <p>Private events reserve the entire facility. Member packages:</p>
             {Object.keys(PACKAGES).map(k => <p key={k}>{`${k}: ${PACKAGES[k as keyof typeof PACKAGES].hours} h, ${formatPrice(PACKAGES[k as keyof typeof PACKAGES].priceCents)}`}</p>)}
             <p>Additional hours {formatPrice(EXTRA_HOUR_CENTS)} each. A refundable deposit of {formatPrice(DEPOSIT_CENTS)} applies to every event; the balance is due 30 days before the event.</p>
+            <p>A {formatPrice(EVENT_CLEANING_CENTS)} Event Cleaning fee applies to every event.</p>
             <p>Storage rates:</p>
           </div>
           <StorageRates />
@@ -89,9 +93,9 @@ export default function PoliciesView(props: IPoliciesViewProps): React.ReactElem
         </ModuleCard>
         <ModuleCard id="policy-terms" title="Terms and Privacy">
           <div className={s.polRows}>
-            <p>Flavors will publish its membership terms and privacy notice here. Until then, ask Flavors for a copy.</p>
+            <p>{CLIENT_NAME} will publish its membership terms and privacy notice here. Until then, ask the team for a copy.</p>
           </div>
-          {tabOn('support') && <button type="button" className={rx['secondary-button']} onClick={() => props.onNavigate('support')}>Message Flavors</button>}
+          {tabOn('support') && <button type="button" className={rx['secondary-button']} style={{ height: 'auto', minHeight: 44, whiteSpace: 'normal' }} onClick={() => props.onNavigate('support')}>{MESSAGE_FLAVORS}</button>}
         </ModuleCard>
       </div>
     </div>

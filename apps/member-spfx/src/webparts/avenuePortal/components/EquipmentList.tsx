@@ -41,7 +41,7 @@ export function EquipmentList(props: IEquipmentListProps): React.ReactElement {
   const groups = categoryGroups(props.resources).map(g => {
     const rows = g.units.map(u => {
       const at = !props.unknown && timed && startUtc && endUtc ? unitAtTime(u.resourceId, startUtc, endUtc, busy, tz) : undefined;
-      const allDay: string = props.unknown ? 'Availability not checked: Flavors checks it' : unitDayText(u.resourceId, busy, timeline.dayStartUtc, timeline.dayEndUtc, tz);
+      const allDay: string = props.unknown ? 'Availability not checked: Flavors Culinary Hub | Hyattsville checks it' : unitDayText(u.resourceId, busy, timeline.dayStartUtc, timeline.dayEndUtc, tz);
       return { u, at, allDay, free: freeIds ? freeIds.indexOf(u.resourceId) >= 0 : allDay === 'Available all day' };
     });
     // Free first at the picked time (stable within each half); before a time is picked, the catalogue order.

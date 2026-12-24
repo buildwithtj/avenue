@@ -302,16 +302,16 @@ export function QuickShortcuts(props: { items: { key: string; label: string; ico
   );
 }
 
-/** Order-tracker style progress for a booking: Requested, Approved, In use, Done. A refused or cancelled booking shows one stopped step instead. */
+/** Order-tracker style progress for a booking: Requested, Approved, In Progress, Done. A refused or cancelled booking shows one stopped step instead. */
 export function BookingProgress(props: { status?: string; live?: boolean; past?: boolean; checkedIn?: boolean; checkedOut?: boolean }): React.ReactElement {
   const st: string = props.status || 'Pending';
   if (st === 'Cancelled' || st === 'Declined') {
     return <ol className={`${r.track} ${r['track-stop']}`} aria-label={`Reservation ${st.toLowerCase()}`}><li data-s="stop"><i aria-hidden="true" /><span>{st}</span></li></ol>;
   }
-  const at: number = props.past || props.checkedOut ? 3 : props.live || props.checkedIn ? 2 : st === 'Approved' ? 1 : 0; // In use once the Entry is sent, Done once the Exit is sent
+  const at: number = props.past || props.checkedOut ? 3 : props.live || props.checkedIn ? 2 : st === 'Approved' ? 1 : 0; // In Progress once the Entry is sent, Done once the Exit is sent
   return (
-    <ol className={r.track} aria-label={`Progress: ${['Requested', 'Approved', 'In use', 'Done'][at]}`}>
-      {['Requested', 'Approved', 'In use', 'Done'].map((l, i) => <li key={l} data-s={i < at ? 'done' : i === at ? 'now' : 'todo'} aria-current={i === at ? 'step' : undefined}><i aria-hidden="true">{i < at && <RefIcon name="check" size={13} />}</i><span>{l}</span></li>)}
+    <ol className={r.track} aria-label={`Progress: ${['Requested', 'Approved', 'In Progress', 'Done'][at]}`}>
+      {['Requested', 'Approved', 'In Progress', 'Done'].map((l, i) => <li key={l} data-s={i < at ? 'done' : i === at ? 'now' : 'todo'} aria-current={i === at ? 'step' : undefined}><i aria-hidden="true">{i < at && <RefIcon name="check" size={13} />}</i><span style={{ textAlign: 'center' }}>{l}</span></li>)}
     </ol>
   );
 }

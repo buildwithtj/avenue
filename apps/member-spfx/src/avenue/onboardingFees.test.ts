@@ -3,8 +3,8 @@ import { CUSTOM_RULE, FEES, feesFor, isCustomPlan, STEPS } from './onboardingFee
 describe('New Member Onboarding (client document, 3 Dec 2026)', () => {
   it('lists every fee with its amount, payee and timing exactly as the document states', () => {
     expect(FEES.map(f => [f.label, f.cents, f.payee])).toEqual([
-      ['Annual Membership Admin & Technology Fee', 50000, 'Flavors'],
-      ['HACCP Development Fee', 50000, 'Flavors'],
+      ['Annual Membership Admin & Technology Fee', 50000, 'Flavors Culinary Hub | Hyattsville'],
+      ['HACCP Development Fee', 50000, 'Flavors Culinary Hub | Hyattsville'],
       ['Prince George\'s County Annual Permit Fee (Food Service Facility Mobile Unit)', 50820, 'Prince George\'s County'],
       ['Prince George\'s County Annual Permit Fee (High-Priority Food Service Facility)', 100300, 'Prince George\'s County'],
       ['Food Service Manager\'s Card', 15300, 'Prince George\'s County'],

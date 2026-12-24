@@ -10,7 +10,7 @@ const units: IResource[] = [U('s1', 'Stove #1', 'Stove', 1), U('s2', 'Stove #2',
 
 describe('kits', () => {
   it('hot line pre-selects the first stove and grill plus the minimum prep tables', () => {
-    expect(kitSelection('hot-line', units, f)).toEqual({ mode: 'equipment', unitIds: ['s1', 'g1'], prepTableCount: 2 });
+    expect(kitSelection('hot-line', units, f)).toEqual({ mode: 'equipment', unitIds: ['s1', 'g1'], prepTableCount: 1 });
     expect(kitSelection('prep', units, { ...f, minPrepTables: 3 })).toEqual({ mode: 'equipment', unitIds: [], prepTableCount: 3 });
     expect(kitSelection('private-event', units, f).mode).toBe('private-event');
     expect(KITS.map(k => k.title)).toEqual(['Hot line', 'Bakery and ovens', 'Prep only', 'Whole kitchen', 'Dining room', 'Private event']);
@@ -69,7 +69,7 @@ describe('live phase', () => {
   const at = (iso: string): number => Date.parse(iso);
   it('words each phase from the facility settings', () => {
     expect(phaseView(b, f, at('2026-11-18T17:00:00Z')).headline).toBe('Entry opens 1:30 PM');
-    expect(phaseView(b, f, at('2026-11-18T20:00:00Z')).headline).toBe('In the kitchen until 5:00 PM');
+    expect(phaseView(b, f, at('2026-11-18T20:00:00Z')).headline).toBe('In Progress, until 5:00 PM');
     const clean = phaseView(b, f, at('2026-11-18T21:32:00Z'));
     expect(clean.headline).toBe('Time to clean up, ends in 28 min');
     expect(clean.extend).toBe(true);
@@ -215,7 +215,7 @@ describe('Home helpers (client feedback, 3 Dec 2026)', () => {
     expect(nextReservationLines(later, fac, TZ, Date.parse(at('12:59'))).day).toBe('Thu, Mar 9, 2028');
     expect(nextReservationLines({ startUtc: '2026-12-24T15:00:00Z', endUtc: '2026-12-24T17:00:00Z' }, fac, TZ, Date.parse('2026-12-09T15:00:00Z')).day).toBe('Thu, Dec 24');
   });
-  it('dayWord: one word per day state, the same on Home and the Calendar', () => {
-    expect([dayWord({ ymd: 'x', text: '', state: 'free' }), dayWord({ ymd: 'x', text: '', state: 'part' }), dayWord({ ymd: 'x', text: '', state: 'busy' })]).toEqual(['Available', 'Some busy', 'Busy']);
+  it('dayWord: the number of reservations that day, or Available', () => {
+    expect([dayWord(0), dayWord(1), dayWord(3)]).toEqual(['Available', '1 Reservation', '3 Reservations']);
   });
 });

@@ -1,10 +1,10 @@
 import * as React from 'react';
 import s from './Site.module.scss';
-import { addDays, displayTimeZone, groupByDay, localDay, timeRange } from '../../../avenue/calendar';
+import { addDays, displayTimeZone, groupByDay, localDay, timeRange, zoneLabel } from '../../../avenue/calendar';
 import type { IFacility, IResource } from '../../../avenue/contracts';
 import { facilityDayLabel } from '../../../avenue/home';
 import type { AvenueReadSource } from '../../../avenue/readSource';
-import { equipmentChips, equipmentSummary } from '../../../avenue/ui-helpers';
+import { equipmentChips } from '../../../avenue/ui-helpers';
 import { useCalendarDay } from './ui';
 import { calendarWho } from '../../../avenue/calendarPrivacy';
 import { Skeleton } from './Loaders';
@@ -16,12 +16,14 @@ export interface IMonthCalendarProps { source: AvenueReadSource; facility: IFaci
   /** The member's own request ids: their entries read "Your reservation" (calendarPrivacy.ts). Undefined while they load. */
   ownIds?: string[] }
 
+/** A day with more reservations than this shows the lines only (client, 24 Dec 2026: the name on the day where it fits). */
+const NAMES_FIT: number = 3;
 const WEEK: string[] = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const dow = (ymd: string): number => new Date(`${ymd}T12:00:00Z`).getUTCDay();
 const fmt = (ymd: string, o: Intl.DateTimeFormatOptions): string => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...o }).format(new Date(`${ymd}T12:00:00Z`));
 
 /**
- * The shared facility calendar as a month grid: one line per reservation in each day (client, 5 Dec 2026; no Free / Busy wording). Other members' entries read their company name (client, 14 Dec 2026), the member's own "Your reservation" (calendarPrivacy.ts). Pick a day to read it in full.
+ * The shared facility calendar as a month grid: one line per reservation in each day (client, 5 Dec 2026; no Free / Busy wording), with the company name under its line on a wide screen. Other members' entries read their company name (client, 14 Dec 2026), the member's own "Your reservation" (calendarPrivacy.ts). Pick a day to read it in full.
  */
 export default function MonthCalendar(props: IMonthCalendarProps): React.ReactElement {
   const { source, facility, resources } = props;
@@ -51,12 +53,13 @@ export default function MonthCalendar(props: IMonthCalendarProps): React.ReactEl
     : cal.failed ? <></>
     : (<>
       {(!picked || picked.entries.length === 0) && <p className={s.muted}>No reservations.</p>}
+      {picked && picked.entries.length > 0 && <p className={s.muted}>{`Times in ${zoneLabel(picked.entries[0].startUtc, tz)}`}</p>}
       {picked && picked.entries.length > 0 && <ul className={s.mcList}>
         {picked.entries.map(e => (
           <li key={e.bookingId}>
             <b>{timeRange(e.startUtc, e.endUtc, tz)}</b>
             <strong>{calendarWho(e, ownIds)}</strong>
-            <span>{[e.reservationType, equipmentSummary(equipmentChips(e.space || '', e.equipmentIds, resources))].filter(Boolean).join(', ') || 'Reservation'}</span>
+            <span>{[e.reservationType, equipmentChips(e.space || '', e.equipmentIds, resources).join(', ')].filter(Boolean).join(', ') || 'Reservation'}</span>
           </li>
         ))}
       </ul>}
@@ -83,7 +86,7 @@ export default function MonthCalendar(props: IMonthCalendarProps): React.ReactEl
               <button key={d.day} type="button" role="gridcell" aria-selected={sel === d.day} aria-label={`${fmt(d.day, { weekday: 'long', month: 'long', day: 'numeric' })}, ${d.entries.length} ${d.entries.length === 1 ? 'reservation' : 'reservations'}`}
                 className={`${s.mcCell} ${inMonth ? '' : s.mcOut} ${d.day === today ? s.mcToday : ''} ${sel === d.day ? s.mcSel : ''}`} onClick={() => { setSel(d.day); if (stacked) { setSheet(true); } }}>
                 <b>{Number(d.day.slice(8))}</b>
-                {d.entries.length > 0 && <span className={s.mcBars} aria-hidden="true">{d.entries.slice(0, 4).map(e => <i key={e.bookingId} />)}{d.entries.length > 4 && <em>+{d.entries.length - 4}</em>}</span>}
+                {d.entries.length > 0 && <span className={s.mcBars} aria-hidden="true">{d.entries.slice(0, 4).map(e => <React.Fragment key={e.bookingId}><i />{!stacked && ownIds && d.entries.length <= NAMES_FIT && <span>{calendarWho(e, ownIds)}</span>}</React.Fragment>)}{d.entries.length > 4 && <em>+{d.entries.length - 4}</em>}</span>}
               </button>
             );
           })}

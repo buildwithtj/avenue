@@ -1,5 +1,6 @@
 jest.mock('./support', () => ({ ...jest.requireActual('./support'), SUPPORT_ATTACHMENTS_ENABLED: true }));
 
+import { EVENT_ADD_ONS } from './events';
 import { parseAnswers } from './readSource';
 import { AvenueReadSource, LISTS, mergeDocuments, mergeMirrorBookings, memberIdFilter, toHoursByPeriod, toMirrorDocument } from './readSource';
 import { requiredDocs, requiredTypesFor, ONB_DOCS } from './onboardingDocs';
@@ -127,6 +128,18 @@ describe('check-in labels (A1)', () => {
 });
 
 describe('support categories', () => {
+  it('private event items come from the staff list, with the fee; the built-in items only when it cannot be read', async () => {
+    const row = (o: object): object => ({ FacilityId: 'f1', AllowQuantity: true, FeeCents: null, ...o });
+    expect(await src({ [LISTS.eventItems]: [
+      row({ ItemId: 'linens', Title: 'Linens', ItemGroup: 'Equipment', FeeCents: 1500, SortOrder: 2 }), row({ ItemId: 'staff', Title: 'Event Staff', ItemGroup: 'Services', SortOrder: 1 }),
+      row({ ItemId: 'x', Title: 'No group', ItemGroup: 'Other' }), row({ ItemId: 'linens', Title: 'Twice', ItemGroup: 'Equipment' }), row({ ItemId: 'far', Title: 'Elsewhere', ItemGroup: 'Equipment', FacilityId: 'f2' })
+    ] }).listEventItems()).toEqual([
+      { id: 'staff', group: 'Services', title: 'Event Staff', quantity: true, feeCents: undefined }, { id: 'linens', group: 'Equipment', title: 'Linens', quantity: true, feeCents: 1500 }
+    ]);
+    expect(await src({ [LISTS.eventItems]: [] }).listEventItems()).toEqual([]);
+    expect(await src({ [LISTS.eventItems]: new Error('404') }).listEventItems()).toEqual(EVENT_ADD_ONS);
+  });
+
   it('reads active categories in SortOrder and falls back to the built-in list when missing or empty', async () => {
     expect(await src({ [LISTS.supportCategories]: [{ Title: 'Plan change', SortOrder: 2 }, { Title: 'Kitchen', SortOrder: 1 }, { Title: 'Kitchen', SortOrder: 3 }] }).listSupportCategories()).toEqual(['Kitchen', 'Plan change']);
     expect(await src({ [LISTS.supportCategories]: [] }).listSupportCategories()).toEqual(SUPPORT_CATEGORIES);

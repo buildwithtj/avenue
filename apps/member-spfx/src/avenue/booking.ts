@@ -103,6 +103,8 @@ export function toIntakeItem(input: IBookingRequestInput, requestId: string): Re
   if (input.space === 'Dining' && input.peopleCount !== undefined) {
     item.PeopleCount = input.peopleCount;
   }
+  // Display only, no flow reads it: the guidelines acceptance and tasting tables / chairs.
+  if (input.message) { item.Message = input.message.slice(0, 500); }
   return item;
 }
 
@@ -181,7 +183,7 @@ export function validateExtension(booking: IMyRequest, newEndUtc: string, nowMs:
     problems.push('The new end must be later than the current end.');
   }
   if (extensionWaiting(booking.extension)) {
-    problems.push('A request for more time is already waiting for Flavors.');
+    problems.push('A request for more time is already waiting for Flavors Culinary Hub | Hyattsville.');
   }
   return problems;
 }

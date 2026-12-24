@@ -124,7 +124,7 @@ describe('paid join', () => {
     await toReview();
     await click(/^Continue to Secure Payment$/); await wait(60);
     const note = Array.prototype.slice.call(host.querySelectorAll('[role="status"]')).filter((e: HTMLElement) => /not set up yet/.test(e.textContent || ''))[0] as HTMLElement;
-    expect(note.textContent).toBe('Online payments are not set up yet. Flavors has been told.');
+    expect(note.textContent).toBe('Online payments are not set up yet. Flavors Culinary Hub | Hyattsville has been told.');
     expect(note.className).not.toMatch(/cwErr/);
     expect(host.textContent).toContain('Review and pay');
     expect(btn(/^Continue to Secure Payment$/).disabled).toBe(true);

@@ -1,5 +1,5 @@
 import {
-  LAST_RESERVABLE_DAY, STORAGE_ANSWERS, addOnLines, addOnStorageInput, addOnsMessage, addOnsTotalUsd, additionalHoursText, allowanceBarText, allowanceFill, reservationAddsText, NO_ANSWER_YET,
+  LAST_RESERVABLE_DAY, STORAGE_ANSWERS, addOnLines, addOnStorageInput, addOnsMessage, addOnsTotalUsd, additionalHoursText, allowanceBarText, allowanceFill, hoursFigures, NO_ANSWER_YET, SENT_LINES,
   equipmentAvailability, hasAddOns, hoursText, kitchenChargeUsd, memberAllowance, monthStart, orderTotalUsd, reservableDay,
   ownOverlap, ownOverlapText, sentOutcome, stepProblems, stepsFor, wantsStorage
 } from './bookingFlow';
@@ -143,7 +143,6 @@ describe('Part 2: Member Hours Allowance', () => {
     const a = memberAllowance(20, 12, 3);
     expect(a).toEqual({ allowance: 20, used: 12, thisReservation: 3, allocated: 15, remaining: 5, additional: 0 });
     expect(allowanceBarText(a)).toBe('12 of 20 h used');
-    expect(reservationAddsText(a)).toBe('This reservation adds 3 h');
     expect(allowanceFill(a)).toBe(0.75);
     expect(kitchenChargeUsd(a, 25)).toBe(0);
     expect(orderTotalUsd(kitchenChargeUsd(a, 25), addOnLines([{ rateId: 'full-refrigerator:1-shelf', period: 'Monthly', quantity: 1 }]))).toBe(200);
@@ -186,14 +185,15 @@ describe('ownOverlap ([PROPOSED], developer 8 Dec 2026)', () => {
 });
 
 describe('9 Dec 2026 fixes', () => {
-  it('the used figure is Home\'s (one decimal, "19.5 of 10 h used"); the request is stated on its own line', () => {
+  it('the used figure is Home\'s (one decimal, "19.5 of 10 h used"); over the allowance nothing reads below 0', () => {
     const a = memberAllowance(10, 19.5, 2);
     expect(allowanceBarText(a)).toBe('19.5 of 10 h used');
-    expect(reservationAddsText(a)).toBe('This reservation adds 2 h');
+    expect(hoursFigures(a).map(f => f[1])).toEqual([10, 0, 2, 0]);
     expect(allowanceBarText(a)).not.toMatch(/allocated|21\.5/);
   });
-  it('copy: My Reservations in Title Case; the give-up line names it too', () => {
-    expect(sentOutcome({ requestId: 'r', space: 'Kitchen', startUtc: '', endUtc: '', status: 'Pending' } as never).detail).toContain('My Reservations.');
-    expect(NO_ANSWER_YET).toBe('Flavors has not answered yet. The result will appear in My Reservations.');
+  it('24 Dec 2026: Pending carries no filler detail; the client\'s four lines; the give-up line does not repeat them', () => {
+    expect(sentOutcome({ requestId: 'r', space: 'Kitchen', startUtc: '', endUtc: '', status: 'Pending' } as never).detail).toBe('');
+    expect(SENT_LINES).toContain('Status Updates can be found in My Reservations');
+    expect(NO_ANSWER_YET).toBe('Flavors Culinary Hub | Hyattsville has not answered yet.');
   });
 });

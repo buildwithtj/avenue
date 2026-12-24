@@ -15,14 +15,14 @@ const ARRIVAL: Sec[] = [
     'yn - All guests and vendors assisting with setup have been noted by the Kitchen Event Attendant.'
   ]],
   ['Arrival', 'B Event rules: member acknowledgment', [
-    'yn - I acknowledge all décor and trash must be placed in Flavors-provided trash bags before departure.',
-    'yn - I acknowledge that Flavors\' assigned cleaning company handles all facility cleaning and trash removal. I am responsible for bagging only.',
+    'yn - I acknowledge all décor and trash must be placed in trash bags provided by Flavors Culinary Hub | Hyattsville before departure.',
+    'yn - I acknowledge that the cleaning company assigned by Flavors Culinary Hub | Hyattsville handles all facility cleaning and trash removal. I am responsible for bagging only.',
     'yn - I acknowledge that all member-owned furniture and equipment must be broken down and fully removed from the facility before check-out.',
-    'yn - I acknowledge that Flavors-owned furniture and equipment must remain in the facility and must not be removed, altered, or damaged.',
+    'yn - I acknowledge that furniture and equipment owned by Flavors Culinary Hub | Hyattsville must remain in the facility and must not be removed, altered, or damaged.',
     'yn - I acknowledge that check-out must be completed via the Avenue app with the correct exit time. Failure to do so may affect deposit return.',
     'yn - I acknowledge the deposit policy: full return requires passing the departure inspection AND the correct exit time logged in Avenue.',
-    'yn - I acknowledge that cannabis and cannabis-related events are strictly prohibited at Flavors. Any event found to include cannabis activities will be terminated immediately with no refund.',
-    'yn - I acknowledge that alcohol is NOT permitted unless a valid ATCC alcohol permit, a Flavors-approved licensed bartender, AND Flavors-approved DRAM insurance were all pre-approved by Flavors before this event.'
+    'yn - I acknowledge that cannabis and cannabis-related events are strictly prohibited at Flavors Culinary Hub | Hyattsville. Any event found to include cannabis activities will be terminated immediately with no refund.',
+    'yn - I acknowledge that alcohol is NOT permitted unless a valid ATCC alcohol permit, a licensed bartender approved by Flavors Culinary Hub | Hyattsville, AND DRAM insurance approved by them were all pre-approved by them before this event.'
   ]],
   ['Arrival', 'C Pre-event space inspection (with the Kitchen Event Attendant)', [
     'pf - Dining room floors are clean, clear, and undamaged.',
@@ -35,7 +35,7 @@ const ARRIVAL: Sec[] = [
     'pf - Kitchen access area (if applicable) is clean and organized.',
     'pf - AV and sound equipment (if applicable) is present and functional.',
     'pf - Entry and exit doors are operational and undamaged.',
-    'pf - Trash bags (Flavors-provided) are supplied and available to the member.',
+    'pf - Trash bags (provided by Flavors Culinary Hub | Hyattsville) are supplied and available to the member.',
     'pf - Any additional items noted by the Attendant or Member (add the details in the note).'
   ]]
 ];
@@ -43,11 +43,11 @@ const ARRIVAL: Sec[] = [
 const DEPARTURE: Sec[] = [
   ['Departure', 'E Member pre-departure tasks', [
     'yn - All décor items have been removed from tables, walls, and the venue space.',
-    'yn - All décor waste and trash has been placed into Flavors-provided trash bags and tied or sealed.',
+    'yn - All décor waste and trash has been placed into trash bags provided by Flavors Culinary Hub | Hyattsville and tied or sealed.',
     'yn - Trash bags are consolidated and placed in the designated area as directed by the Kitchen Event Attendant.',
     'yn - All member-owned furniture has been broken down and removed from the facility.',
     'yn - All member-owned equipment has been broken down and removed from the facility.',
-    'yn - Flavors-owned furniture and equipment is accounted for, in place, and undamaged.',
+    'yn - Furniture and equipment owned by Flavors Culinary Hub | Hyattsville is accounted for, in place, and undamaged.',
     'yn - Kitchen area (if used) has been cleared of all member items and returned to its pre-event condition.',
     'yn - Member has collected all personal belongings, decorations, and leftover food and beverage items.'
   ]],

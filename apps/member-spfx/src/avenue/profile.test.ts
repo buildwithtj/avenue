@@ -21,7 +21,7 @@ describe('profile model', () => {
   it('at a glance: hours left, next payment (bank price when the method is unknown, as Billing), balance not available', () => {
     const g = profileModel(base()).glance;
     expect(g.map(x => x.key)).toEqual(['hours', 'payment', 'balance']);
-    expect(g[0].value).toBe('10 h left');
+    expect(g[0].value).toBe('10 h');
     expect(g[1].value).toBe('$800.00');
     expect(g[1].note).toBe('Due Dec 5');
     expect(g[2].value).toBe('Not available');

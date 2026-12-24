@@ -13,7 +13,7 @@ const STAGING = {
   solutionId: 'd5270044-328c-4f85-a99d-5e985562c6a9',
   featureId: '3536ace4-8cb5-41b7-b17b-a190ea119886',
   webPartId: 'b7cbec8a-2b76-4c3d-82ce-a8a3448b8e4f',
-  version: '1.17.82.0'
+  version: '1.17.84.0'
 };
 
 if (spawnSync('pgrep', ['-f', 'heft start']).status === 0) { console.error('npm start (heft start) is running: it keeps writing live-id manifests and breaks builds. Stop it first.'); process.exit(1); }

@@ -289,7 +289,7 @@ const cap = (s: string): string => (s ? s[0].toUpperCase() + s.slice(1) : s);
 export function phaseView(b: IWindowBooking & { status?: string }, f: IFacility, nowMs: number): IPhaseView {
   const t = (iso: string): string => localTime(iso, displayTimeZone(f));
   if (b.status !== 'Approved') {
-    return { tone: 'pending', label: 'Waiting for Flavors', headline: 'Waiting for approval', detail: approvalNote(), extend: false };
+    return { tone: 'pending', label: 'Waiting for Flavors Culinary Hub | Hyattsville', headline: 'Waiting for approval', detail: approvalNote(), extend: false };
   }
   const w = bookingWindows(b, f);
   switch (bookingPhase(b, f, nowMs)) {
@@ -298,7 +298,7 @@ export function phaseView(b: IWindowBooking & { status?: string }, f: IFacility,
     case 'entry-open':
       return { tone: 'entry', label: 'Entry is open', headline: `You can come in now`, detail: phaseLine(b, f, nowMs), extend: false };
     case 'in-progress':
-      return { tone: 'live', label: 'In the kitchen', headline: `In the kitchen until ${t(w.endUtc)}`, detail: cap(endsInText(b, nowMs)) + '.', extend: false };
+      return { tone: 'live', label: 'In Progress', headline: `In Progress, until ${t(w.endUtc)}`, detail: cap(endsInText(b, nowMs)) + '.', extend: false };
     case 'ending-soon':
       return { tone: 'clean', label: 'Time to clean up', headline: `Time to clean up, ${endsInText(b, nowMs)}`, detail: 'Need longer? Extend.', extend: true };
     case 'cleanup':
@@ -361,7 +361,7 @@ export function icsFileName(startUtc: string): string {
 }
 
 // ---- Book: equipment availability in words (1.17.17) ----
-// What the member needs to decide: "can I have this unit at my time, and if not, when is it free?" All times on the device clock
+// What the member needs to decide: "can I have this unit at my time, and if not, when is it free?" All times on the facility's clock
 // (`tz` = displayTimeZone), from the same busy map the Book page uses.
 
 /** "2:00 – 4:00 PM" (one AM/PM when both ends share it), "11:00 AM – 1:00 PM". */
@@ -411,7 +411,7 @@ export function categoryFreeText(free: number, total: number, timed: boolean): s
   return `${free} of ${total} available${timed ? '' : ' all day'}`;
 }
 /** Home "Upcoming Reservations" card (client wording, 3 Dec 2026): "Starts in 2 h 1 min", "Entry opens 2:30 PM", "Today, 3:00 PM – 6:00 PM".
- *  While the reservation runs the first line is "Ends in …". `when` uses the device clock (tz); entry is the facility's early-entry time. */
+ *  While the reservation runs the first line is "Ends in …". `when` uses the facility's clock (tz); entry is the facility's early-entry time. */
 export function nextReservationLines(b: IWindowBooking, f: IFacility, tz: string, nowMs: number): { countdown: string; entry: string; when: string; day: string; time: string; length: string } {
   const st: number = Date.parse(b.startUtc);
   const s: string = startsInText(b, nowMs);
@@ -432,8 +432,8 @@ export function nextReservationLines(b: IWindowBooking, f: IFacility, tz: string
 }
 
 export interface IOpenDay { ymd: string; text: string; state: 'free' | 'part' | 'busy'; }
-/** A day's state in one word, the same on Home's This Week and the Calendar (4 Dec audit: a partly busy day is not called Busy). */
-export function dayWord(x: IOpenDay): string { return x.state === 'free' ? 'Available' : x.state === 'part' ? 'Some busy' : 'Busy'; }
+/** The words under a day on Home's This Week: how many reservations it has (client, 24 Dec 2026). */
+export function dayWord(count: number): string { return count === 0 ? 'Available' : `${count} Reservation${count === 1 ? '' : 's'}`; }
 
 /** One stretch of a day on the Open calendar. `part` can be reserved (some cooking equipment is still free); `event` is a private event. */
 export interface IOpenWindow { startMs: number; endMs: number; state: 'past' | 'free' | 'part' | 'busy' | 'event'; text: string; detail?: string }

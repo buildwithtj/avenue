@@ -32,13 +32,13 @@ describe('structured checklists', () => {
     expect(sectionsOf(FALLBACK_ENTRY)[1].title).toBe('1C PRE-SESSION WALK-THROUGH — FACILITY SURFACES & CLEANLINESS');
     expect(FALLBACK_ENTRY.concat(FALLBACK_EXIT).map(parseQuestion).filter(p => p.critical).length).toBe(44 - 4);   // 3, 103, 104, 105 were critical
     expect(new Set(FALLBACK_ENTRY.concat(FALLBACK_EXIT, EVENT_ARRIVAL, EVENT_DEPARTURE).map(q => q.id)).size).toBe(67 + 32 + EVENT_ARRIVAL.length + EVENT_DEPARTURE.length);
-    expect(JSON.stringify([FALLBACK_ENTRY, FALLBACK_EXIT])).not.toContain('3124');
+    expect(JSON.stringify([FALLBACK_ENTRY, FALLBACK_EXIT])).not.toMatch(/access code\D{0,40}\d{3,}/i);
   });
   it('client 5 Dec (Part 2 §6.1, §6.4): items 4, 74 and 92 in the new words, LIGHTS last in 3G, on the bundled copy and on list rows', () => {
     const text = (qs: IChecklistQuestion[], n: number): string => parseQuestion(qs.filter(q => q.order === n * 10)[0]).text;
     expect(text(FALLBACK_ENTRY, 4)).toBe('You and all team members are wearing clean clothes and non-slip, closed-toe shoes (no open-toed shoes or Crocs).');
     expect(text(FALLBACK_EXIT, 74)).toBe('Fryer Oil: cooled oil is placed in the large oil pans. Fryer is clean, empty, and unplugged.');
-    expect(text(FALLBACK_EXIT, 92)).toBe('All trash bags are tied closed and removed from cans. Taken to the dumpster next to Carolina Kitchen — use keypad code (ask Flavors staff)');
+    expect(text(FALLBACK_EXIT, 92)).toBe('All trash bags are tied closed and removed from cans. Taken to the dumpster next to Carolina Kitchen — use keypad code (ask Flavors Culinary Hub | Hyattsville staff)');
     expect(JSON.stringify(FALLBACK_EXIT)).not.toMatch(/keypad code \d|Wok oil/);
     const lights = FALLBACK_EXIT[FALLBACK_EXIT.length - 1];
     expect(parseQuestion(lights)).toMatchObject({ text: LIGHTS_TEXT, section: '3G IF YOU ARE THE LAST PERSON ON-SITE', type: 'yn', critical: false });

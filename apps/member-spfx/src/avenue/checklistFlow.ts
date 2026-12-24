@@ -93,7 +93,7 @@ export function readingState(p: IParsedQuestion, value: string): ReadingState {
 // ---- Sections ---------------------------------------------------------------------------------------------------------------------
 
 /** Existing wording of the critical alert (SectionChecklist, 29 Nov): shown at once under a critical No / Fail. */
-export const CRITICAL_CONSEQUENCE: string = 'Tell Flavors staff now. If a critical item cannot be corrected, do not proceed.';
+export const CRITICAL_CONSEQUENCE: string = 'Tell Flavors Culinary Hub | Hyattsville staff now. If a critical item cannot be corrected, do not proceed.';
 
 export interface IGate { ok: boolean; why: string }
 /** Next is enabled only when the section is fully answered; otherwise `why` says what is left. */

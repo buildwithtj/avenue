@@ -1,4 +1,4 @@
-# 21 Message from Flavors  (approved wording, developer 8 Dec 2026)
+# 21 Message from Flavors Culinary Hub | Hyattsville  (approved wording, developer 8 Dec 2026)
 Target flow:    Avenue - Staff message e-mail (NEW, [PROPOSED build spec]: flows/expressions.md)
 Send action:    Send_batch (inside Each_batch)
 To:             automations@poweredbyavenue.com

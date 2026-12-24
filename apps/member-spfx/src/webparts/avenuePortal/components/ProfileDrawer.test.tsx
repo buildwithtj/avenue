@@ -38,6 +38,10 @@ describe('profile drawer', () => {
     await draw(true);
     const t = text();
     expect(t).toContain('Maple');
+    expect(t).toContain('Remaining Hours10 h');
+    expect(t).toContain('Emerging-10, monthly payment due on the 5th');
+    expect(t).toContain('Monthly payment due on the 5th');
+    expect(t).not.toMatch(/h left|payment day: the/i);
     expect(t.indexOf('At a Glance')).toBeLessThan(t.indexOf('Your Account'));
     expect(t.indexOf('Your Account')).toBeLessThan(t.indexOf('Preferences'));
     expect(t.indexOf('Preferences')).toBeLessThan(t.indexOf('Help'));

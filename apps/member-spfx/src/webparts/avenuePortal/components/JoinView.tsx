@@ -10,6 +10,7 @@ import { useReducedMotion } from './motion';
 import OnboardingInfo from './OnboardingInfo';
 import { Segmented } from './RefUi';
 import o from './OnboardingInfo.module.scss';
+import { CLIENT_NAME } from '../../../avenue/copy';
 
 export interface IJoinViewProps {
   source: AvenueReadSource;
@@ -33,7 +34,7 @@ export interface IJoinViewProps {
 }
 
 /** Client document 3 Dec 2026: paid before onboarding begins, by a link Flavors sends; not part of this payment (Q-D4). */
-const ADMIN_FEE_LINE: string = 'Annual Admin & Technology Fee $500, by a separate link from Flavors (not in this payment)';
+const ADMIN_FEE_LINE: string = 'Annual Admin & Technology Fee $500, by a separate link from Flavors Culinary Hub | Hyattsville (not in this payment)';
 const STEPS: string[] = ['Plan', 'Business', 'Payment day', 'Review and pay'];
 const STEPS_FREE: string[] = ['Plan', 'Business', 'Review'];
 const GROUPS: PlanGroup[] = ['Emerging', 'Mobile Kitchen'];
@@ -42,12 +43,12 @@ const POLL_TRIES: number = 110;
 const ALREADY: RegExp = /already being processed/i;
 /** What the member reads while the request is on its way; the wait is real, so say what is happening. */
 export function waitText(seconds: number): string {
-  return seconds < 6 ? 'Sending your details…' : seconds < 25 ? 'Flavors is setting up your account…' : 'This step can take up to two minutes.';
+  return seconds < 6 ? 'Sending your details…' : seconds < 25 ? 'Flavors Culinary Hub | Hyattsville is setting up your account…' : 'This step can take up to two minutes.';
 }
 const DAY_MS: number = 24 * 60 * 60 * 1000;
 /** The server refuses a paid join while the facility's Stripe account cannot take charges (contract "Self-service setup"). Calm notice, no retry. */
 const NOT_SET_UP: RegExp = /^Refused: online payments are not set up yet/i;
-export const NOT_SET_UP_NOTE: string = 'Online payments are not set up yet. Flavors has been told.';
+export const NOT_SET_UP_NOTE: string = 'Online payments are not set up yet. Flavors Culinary Hub | Hyattsville has been told.';
 
 /** A payment link the member already asked for in the last 24 hours and has not been refused. */
 function pendingLink(list: IMyHostRequest[], nowMs: number): string | undefined {
@@ -129,7 +130,7 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
             // Stale switch: payment is required after all. Show the payment steps and re-read the settings.
             setForced(true); setStep(2); setOutcome('Payment is required now. Please choose your payment day and method.');
             if (props.onStaleSwitch) { props.onStaleSwitch(); }
-          } else if (/^Refused: payment is required but Stripe billing is switched off/i.test(r.outcome)) { setPaused(true); setOutcome('Joining is paused. Please contact Flavors.'); }
+          } else if (/^Refused: payment is required but Stripe billing is switched off/i.test(r.outcome)) { setPaused(true); setOutcome('Joining is paused. Please contact Flavors Culinary Hub | Hyattsville.'); }
           else if (NOT_SET_UP.test(r.outcome)) { setPaused(true); setOutcome(NOT_SET_UP_NOTE); }
           else if (ALREADY.test(r.outcome)) { finish('Your earlier request is already being set up. Opening your account…'); }
           else if (r.outcome.indexOf('Refused') === 0) { setOutcome(r.outcome); }
@@ -172,7 +173,7 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
   const animCls: string = reduced ? s.jnFade : dir === 1 ? s.cwInFwd : s.cwInBack;
 
   return (
-    <section className={`${s.cw} ${s.jn}`} aria-label="Join Flavors">
+    <section className={`${s.cw} ${s.jn}`} aria-label="Join Flavors Culinary Hub | Hyattsville">
       <header className={s.cwHead}>
         <div>
           <h2>Become a Member</h2>
@@ -207,7 +208,7 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
                       {on && <i className={s.jnCheck} aria-hidden="true">✓</i>}
                       <strong>{p.name}</strong>
                       <b>{p.priceCents !== undefined ? formatPrice(p.priceCents) : 'Price on request'}<small>/month</small></b>
-                      <span>{p.monthlyHours !== undefined ? `${p.monthlyHours} hours a month` : 'Hours set by Flavors'}</span>
+                      <span>{p.monthlyHours !== undefined ? `${p.monthlyHours} hours a month` : 'Hours set by Flavors Culinary Hub | Hyattsville'}</span>
                       {p.extraHourRate !== undefined && <span>Additional Hours ${p.extraHourRate}/h</span>}
                     </button>
                   );
@@ -253,10 +254,10 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
                 <dl className={s.jnSum}>
                   <div><dt>Plan</dt><dd>{plan.name}{plan.monthlyHours !== undefined ? `, ${plan.monthlyHours} h a month` : ''}</dd></div>
                   <div><dt>Business</dt><dd>{input.businessName.trim()}</dd></div>
-                  <div><dt>Also to Flavors</dt><dd>{ADMIN_FEE_LINE}</dd></div>
+                  <div><dt>Also to {CLIENT_NAME}</dt><dd>{ADMIN_FEE_LINE}</dd></div>
                 </dl>
               )}
-              <p className={s.jnNote} role="status">{NO_PAYMENT_NOTE} Send your request and Flavors takes you to onboarding.</p>
+              <p className={s.jnNote} role="status">{NO_PAYMENT_NOTE} Send your request and {CLIENT_NAME} takes you to onboarding.</p>
             </>
           )}
           {required && step === 3 && (
@@ -281,7 +282,7 @@ export default function JoinView(props: IJoinViewProps): React.ReactElement {
                   <div><dt>Plan</dt><dd>{plan.name}{plan.monthlyHours !== undefined ? `, ${plan.monthlyHours} h a month` : ''}</dd></div>
                   <div><dt>Business</dt><dd>{input.businessName.trim()}</dd></div>
                   <div><dt>Payment Day</dt><dd>{ordinal(input.collectionDay)} of each month</dd></div>
-                  <div><dt>Also to Flavors</dt><dd>{ADMIN_FEE_LINE}</dd></div>
+                  <div><dt>Also to {CLIENT_NAME}</dt><dd>{ADMIN_FEE_LINE}</dd></div>
                   {input.payMethod === 'Card' && price !== undefined && plan.priceCents !== undefined && price > plan.priceCents && <div><dt>Card Fee (3%)</dt><dd>{formatCents(price - plan.priceCents)} a month</dd></div>}
                   {preview && input.payMethod && discount && <div><dt>Discount (100%)</dt><dd>{`-${formatCents(preview.prorationCents)}`}</dd></div>}
                   {preview && input.payMethod && <div className={s.jnTotal}><dt>Due Today (Estimate)</dt><dd>{formatCents(discount ? 0 : preview.prorationCents)}</dd></div>}

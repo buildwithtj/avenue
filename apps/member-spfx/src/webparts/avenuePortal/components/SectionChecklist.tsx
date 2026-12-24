@@ -6,7 +6,8 @@ import {
   type IParsedQuestion, type ISessionField, type IStructuredState, type ISection, type StructuredKind
 } from '../../../avenue/checklistModel';
 import { answerHeading, itemNumber, splitSection, titleCase } from '../../../avenue/checklistDoc';
-import { checklistText } from '../../../avenue/checklistText';
+import { checklistText, withClientName as full } from '../../../avenue/checklistText';
+import { NONE_ON_DUTY } from '../../../avenue/checkin';
 import { WaveLoader } from './Loaders';
 import { CRITICAL_CONSEQUENCE, firstOpen, gate, readingState, reviewFlags, summaryLine, totals } from '../../../avenue/checklistFlow';
 import { RefIcon } from './RefUi';
@@ -14,6 +15,7 @@ import TickAnswer from './TickAnswer';
 import { useReducedMotion } from './motion';
 import CheckInPhotos, { StorageDeclaration, type Photo } from './CheckInPhotos';
 import m from './ChecklistTable.module.scss';
+import { CLIENT_NAME } from '../../../avenue/copy';
 
 export interface ISectionChecklistProps {
   kind: StructuredKind;
@@ -81,7 +83,7 @@ const Row = React.memo(function Row(props: IRowProps): React.ReactElement {
     <li className={`${m.item} ${fail ? m.isFail : ''} ${props.shown && !done ? m.isMissing : ''}`} data-item={p.id}>
       <div className={m.itemText}>
         <span className={m.itemNo}>{props.no}</span>
-        <span className={m.itemQ} id={qid}>{p.critical && <span className={m.crit}><RefIcon name="triangle-alert" size={16} /><span className={m.sr}>Critical. </span></span>}{p.text}</span>
+        <span className={m.itemQ} id={qid}>{p.critical && <span className={m.crit}><RefIcon name="triangle-alert" size={16} /><span className={m.sr}>Critical. </span></span>}{full(p.text)}</span>
       </div>
       <TickAnswer label={`Answer for item ${props.no || p.id}`} value={answer} onChange={a => props.onAnswer(p.id, a)} choices={choices(p.type)} />
       {p.unit && (
@@ -153,12 +155,14 @@ export default function SectionChecklist(props: ISectionChecklistProps): React.R
   const onValue = React.useCallback((id: number, v: string) => setSt(prev => ({ ...prev, values: { ...prev.values, [id]: v } })), []);
   const setSession = (key: string, v: string): void => setSt(prev => ({ ...prev, session: { ...prev.session, [key]: v } }));
 
+  // Client 24 Dec 2026: the FSM on Duty answer is required; "None on duty" is an answer, is never blocked and is sent to management.
+  const needFsm: boolean = !!props.fromData && !props.fromData.fsmError && cfg.head.some(f => f.key === 'fsmName') && !(st.session.fsmName || '').trim();
   const M: number = sections.length;
   const review: boolean = step >= M;
   const tot = totals(sections, st);
   const sendState: IStructuredState = st;
   const problems: string[] = validateStructured(props.kind, props.questions, sendState)
-    .concat(fsms.length > 0 && !(st.session.fsmName || '').trim() ? ['Choose the FSM on duty.'] : [])
+    .concat(needFsm ? ['Choose the FSM on duty.'] : [])
     .concat(noPhoto.length > 0 ? [photoError(noPhoto)] : []);
   const flags = reviewFlags(sections, st, id => numberOf.get(id) || '');
   const criticalFails: number = flags.filter(f => f.critical && f.why !== 'Out of range').length;
@@ -183,7 +187,7 @@ export default function SectionChecklist(props: ISectionChecklistProps): React.R
       // Take the member to the first thing missing: a section not complete, else a header field, else the sign-off.
       const open: number = firstOpen(sections, st);
       if (open < M) { go(open); return; }
-      const badHead: ISessionField | undefined = cfg.head.filter(f => fieldErrors([f], st.session).length > 0 || (f.key === 'fsmName' && fsms.length > 0 && !(st.session.fsmName || '').trim()))[0];
+      const badHead: ISessionField | undefined = cfg.head.filter(f => fieldErrors([f], st.session).length > 0 || (f.key === 'fsmName' && needFsm))[0];
       const el: Element | null = !root.current ? null : badHead ? root.current.querySelector(`#sc-${badHead.key}`)?.closest('label') || null
         : noPhoto.length > 0 ? root.current.querySelector(`[data-photo-item="${noPhoto[0]}"]`)
         : cfg.storage && storageError(st.session[STORAGE_KEY]) ? root.current.querySelector('[data-storage]') : root.current.querySelector('[aria-label="Sign-off"]');
@@ -243,20 +247,17 @@ export default function SectionChecklist(props: ISectionChecklistProps): React.R
                   {cfg.head.map(f => !f.fromData
                     ? <Field key={f.key} f={f} value={st.session[f.key] || ''} invalid={shown && fieldErrors([f], st.session).length > 0} onChange={v => setSession(f.key, v)} />
                     : f.key === 'permitNo' ? (permitNo ? <div key={f.key} className={m.cell}><span className={m.cellLabel}>{f.docLabel}:</span><span className={m.fact}>{permitNo}</span></div> : null)
-                    : f.key === 'fsmName' && fsms.length === 0 ? (
-                      <div key={f.key} className={m.cell}><span className={m.cellLabel}>{f.docLabel}:</span>
-                        {props.fromData && props.fromData.fsmError ? <span className={m.err} role="alert">We could not load your team.</span>
-                          : <span className={m.fact}>No FSM on file.{props.fromData && props.fromData.teamOn ? ' Add one in My Team.' : ''}</span>}
-                      </div>)
-                    : f.key === 'fsmName' && onlyFsm ? <div key={f.key} className={m.cell}><span className={m.cellLabel}>{f.docLabel}:</span><span className={m.fact}>{onlyFsm.name}</span></div>
-                    : f.key === 'fsmName' ? (fsms.length > 0 ? (
+                    : f.key === 'fsmName' && props.fromData && props.fromData.fsmError ? (
+                      <div key={f.key} className={m.cell}><span className={m.cellLabel}>{f.docLabel}:</span><span className={m.err} role="alert">We could not load your team.</span></div>)
+                    : f.key === 'fsmName' && props.fromData ? (
                       <label key={f.key} className={m.cell} htmlFor={`sc-${f.key}`}>
                         <span className={m.cellLabel}>{f.docLabel}:</span>
-                        <select id={`sc-${f.key}`} value={st.session.fsmName || ''} aria-invalid={shown && !(st.session.fsmName || '').trim()}
-                          onChange={e => { const pick = fsms.filter(x => x.name === e.target.value)[0]; setSt(prev => ({ ...prev, session: { ...prev.session, fsmName: pick ? pick.name : '', fsmCert: pick ? pick.certNo : '' } })); }}>
-                          <option value="">Choose</option>{fsms.map(x => <option key={x.name} value={x.name}>{x.name}</option>)}
+                        <select id={`sc-${f.key}`} value={st.session.fsmName || ''} aria-invalid={shown && needFsm}
+                          onChange={e => { const pick = fsms.filter(x => x.name === e.target.value)[0]; setSt(prev => ({ ...prev, session: { ...prev.session, fsmName: e.target.value, fsmCert: pick ? pick.certNo : '' } })); }}>
+                          <option value="">Choose</option>{fsms.map(x => <option key={x.name} value={x.name}>{x.name}</option>)}<option value={NONE_ON_DUTY}>{NONE_ON_DUTY}</option>
                         </select>
-                      </label>) : null)
+                        {fsms.length === 0 && <span className={m.fact}>No FSM on file.{props.fromData.teamOn ? ' Add one in My Team.' : ''}</span>}
+                      </label>)
                     : f.key === 'fsmCert' ? (fsms.length > 0 ? <div key={f.key} className={m.cell}><span className={m.cellLabel}>{f.docLabel}:</span><span className={m.fact}>{st.session.fsmCert || '—'}</span></div> : null)
                     : null)}
                 </div>
@@ -264,15 +265,15 @@ export default function SectionChecklist(props: ISectionChecklistProps): React.R
             )}
             {firstOfPart && sec.part && (
               <div className={m.partBlock}>
-                <h4 className={m.part}>{titleCase(pd && pd.title ? pd.title : sec.part)}</h4>
-                {pd && pd.note && <p className={m.note}>{pd.note}</p>}
-                {pd && pd.warn && <p className={m.warn}>⚠ {pd.warn}</p>}
+                <h4 className={m.part}>{full(titleCase(pd && pd.title ? pd.title : sec.part))}</h4>
+                {pd && pd.note && <p className={m.note}>{full(pd.note)}</p>}
+                {pd && pd.warn && <p className={m.warn}>⚠ {full(pd.warn)}</p>}
               </div>
             )}
             <section className={m.block} id={secId(step)} aria-labelledby={`${secId(step)}-h`}>
               <h5 className={m.secHead} id={`${secId(step)}-h`}>{code && <span className={m.code}>{code}</span>}<span className={m.secName}>{titleCase(name)}</span></h5>
-              {sd.note && <p className={m.note}>{sd.note}</p>}
-              {sd.warn && <p className={m.warn}>⚠ {sd.warn}</p>}
+              {sd.note && <p className={m.note}>{full(sd.note)}</p>}
+              {sd.warn && <p className={m.warn}>⚠ {full(sd.warn)}</p>}
               {sd.lastPerson && (
                 <label className={m.toggle}>
                   <input type="checkbox" checked={st.session.lastPerson === 'yes'} onChange={e => setSession('lastPerson', e.target.checked ? 'yes' : '')} />
@@ -293,9 +294,9 @@ export default function SectionChecklist(props: ISectionChecklistProps): React.R
               )}
             </section>
             {protocolHere && (
-              <aside className={m.protocol} aria-label="Flavors 3-Step Cleaning Protocol">
-                <strong>{tx.protocol.title}</strong>
-                <ul>{tx.protocol.lines.map(l => <li key={l}>{l}</li>)}</ul>
+              <aside className={m.protocol} aria-label="Flavors Culinary Hub | Hyattsville 3-Step Cleaning Protocol">
+                <strong>{full(tx.protocol.title)}</strong>
+                <ul>{tx.protocol.lines.map(l => <li key={l}>{full(l)}</li>)}</ul>
               </aside>
             )}
             <div className={m.nav}>
@@ -312,10 +313,10 @@ export default function SectionChecklist(props: ISectionChecklistProps): React.R
               <h4 className={m.part}>Review</h4>
               {flags.length === 0 ? <p className={m.note}>Nothing flagged.</p> : (
                 <div className={criticalFails ? m.alert : m.note} role={criticalFails ? 'alert' : undefined}>
-                  <strong>{flags.length} item{flags.length === 1 ? '' : 's'} flagged{criticalFails ? `, ${criticalFails} critical: tell Flavors staff now. If a critical item cannot be corrected, do not proceed.` : '. Flavors staff can see every answer.'}</strong>
+                  <strong>{flags.length} item{flags.length === 1 ? '' : 's'} flagged{criticalFails ? `, ${criticalFails} critical: tell ${CLIENT_NAME} staff now. If a critical item cannot be corrected, do not proceed.` : '. Flavors Culinary Hub | Hyattsville staff can see every answer.'}</strong>
                   <ul className={m.flagList}>{flags.map(f => (
                     <li key={f.id}>
-                      <span className={m.flagText}>{f.critical && <RefIcon name="triangle-alert" size={16} />}{f.no ? `${f.no}. ` : ''}{f.text}</span>
+                      <span className={m.flagText}>{f.critical && <RefIcon name="triangle-alert" size={16} />}{f.no ? `${f.no}. ` : ''}{full(f.text)}</span>
                       <span className={m.flagWhy}>{f.why}</span>
                       <button type="button" className={m.link} onClick={() => go(f.section)} aria-label={`Change item ${f.no || f.id}`}>Change</button>
                     </li>))}
@@ -332,11 +333,11 @@ export default function SectionChecklist(props: ISectionChecklistProps): React.R
 
             {(cfg.attest || cfg.foot.length > 0) && (
               <section className={m.block} aria-label="Sign-off">
-                <h4 className={m.part}>{titleCase(cfg.attest ? tx.attestTitle : 'Sign-Off')}</h4>
+                <h4 className={m.part}>{full(titleCase(cfg.attest ? tx.attestTitle : 'Sign-Off'))}</h4>
                 {cfg.attest && (
                   <>
-                    <p className={m.note}>{tx.attestLead}</p>
-                    <ul className={m.attest}>{tx.attest.map(x => <li key={x}>{x}</li>)}</ul>
+                    <p className={m.note}>{full(tx.attestLead)}</p>
+                    <ul className={m.attest}>{tx.attest.map(x => <li key={x}>{full(x)}</li>)}</ul>
                     <label className={m.toggle}>
                       <input type="checkbox" checked={st.session.attested === 'yes'} aria-invalid={shown && st.session.attested !== 'yes'} onChange={e => setSession('attested', e.target.checked ? 'yes' : '')} />
                       <span>I attest to all of the statements above.</span>
@@ -347,7 +348,7 @@ export default function SectionChecklist(props: ISectionChecklistProps): React.R
                   {(cfg.attest ? props.facts || [] : []).map(f => <div key={f.label} className={m.cell}><span className={m.cellLabel}>{f.label}:</span><span className={m.fact}>{f.value}</span></div>)}
                   {cfg.foot.map(f => <Field key={f.key} f={f} value={st.session[f.key] || ''} invalid={shown && fieldErrors([f], st.session).length > 0} onChange={v => setSession(f.key, v)} />)}
                 </div>
-                {cfg.attest && <p className={m.note}>{tx.recordNote}</p>}
+                {cfg.attest && <p className={m.note}>{full(tx.recordNote)}</p>}
               </section>
             )}
 

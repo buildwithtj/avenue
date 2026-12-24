@@ -11,6 +11,9 @@ import { type IWindowBooking, bookingWindows, durationText, endsInText, bookingP
 /** Cancellation notice agreed 11 Nov 2026 (BKG-09): free up to 24 hours before the start. */
 export const CANCEL_NOTICE_HOURS: number = 24;
 
+/** The client's full name, always used in member text (client, 24 Dec 2026). */
+export const CLIENT_NAME: string = 'Flavors Culinary Hub | Hyattsville';
+
 const set = (n: number | undefined): n is number => n !== undefined && n > 0;
 export function minutesText(n: number): string {
   return n === 60 ? '1 hour' : n === 1 ? '1 minute' : `${n} minutes`;
@@ -50,7 +53,7 @@ export function timeLines(b: IWindowBooking, f: IFacility): { early: string; boo
 /** One line about hours: cleaning and early entry never use hours. */
 export function hoursNote(_f?: IFacility): string { return 'Only reserved time uses hours.'; }
 
-export function approvalNote(): string { return 'Flavors confirms by e-mail.'; }
+export function approvalNote(): string { return 'Flavors Culinary Hub | Hyattsville confirms by e-mail.'; }
 export function noPaymentNote(): string { return 'Nothing is charged now.'; }
 export function cancellationNote(): string { return `Free cancel up to ${CANCEL_NOTICE_HOURS} h before.`; }
 
@@ -60,8 +63,8 @@ export function detailLines(f: IFacility): string[] {
     set(f.earlyEntryMinutes) ? `You can come in ${minutesText(f.earlyEntryMinutes)} before your start time. It is free and not counted as reserved time.` : 'Your reserved time starts when you arrive.',
     set(f.cleanupMinutes) ? `You have ${minutesText(f.cleanupMinutes)} after your end time to clean. It is free and not counted as reserved time.` : 'Please finish cleaning by your end time.',
     'Only your reserved time uses hours. Need longer than your reserved time? Ask for more time.',
-    'Flavors reviews every request and confirms it by e-mail. Nothing is charged when you send a request.',
-    `You can cancel free up to ${CANCEL_NOTICE_HOURS} hours before the start. Closer than that, message Flavors and they will help.`
+    'Flavors Culinary Hub | Hyattsville reviews every request and confirms it by e-mail. Nothing is charged when you send a request.',
+    `You can cancel free up to ${CANCEL_NOTICE_HOURS} hours before the start. Closer than that, message ${CLIENT_NAME} and they will help.`
   ];
 }
 
@@ -70,7 +73,7 @@ export function waitingText(): string { return 'Waiting for approval'; }
 
 // --- End-of-booking reminder (portal banner and e-mail) ---
 export function endReminderSubject(b: IWindowBooking, f: IFacility): string {
-  return `Your Flavors reservation ends at ${t(b.endUtc, f)}`;
+  return `Your ${CLIENT_NAME} reservation ends at ${t(b.endUtc, f)}`;
 }
 
 /** E-mail body text (portal link added by the flow). Mirrors the flow spec exactly. */
@@ -92,7 +95,7 @@ export function phaseLine(b: IWindowBooking, f: IFacility, nowMs: number): strin
   switch (bookingPhase(b, f, nowMs)) {
     case 'upcoming': return up(startsInText(b, nowMs));
     case 'entry-open': return `You can come in now. Reserved time starts at ${t(b.startUtc, f)}.`;
-    case 'in-progress': return `In the kitchen until ${t(b.endUtc, f)}.`;
+    case 'in-progress': return `In Progress, until ${t(b.endUtc, f)}.`;
     case 'ending-soon': return `${up(endsInText(b, nowMs))}. Time to clean up.`;
     case 'cleanup': return `Cleaning time. ${leaveByText(b, f)}.`;
     default: return 'Finished.';
@@ -160,7 +163,7 @@ export const STORAGE_NOTICE: INoticeBlock[] = [
     ],
     after: [
       'Members may utilize both Member Refrigerators provided there are no other company reservations or existing storage allocations requiring their use during the requested period. Members are responsible for reviewing the reservation calendar before utilizing both refrigerators.',
-      'All complimentary overnight storage must be declared during checkout through Avenue, including the refrigerator(s) utilized, so the Flavors Team can properly coordinate storage availability and upcoming reservations.'
+      'All complimentary overnight storage must be declared during checkout through Avenue, including the refrigerator(s) utilized, so the Flavors Culinary Hub | Hyattsville Team can properly coordinate storage availability and upcoming reservations.'
     ]
   },
   {

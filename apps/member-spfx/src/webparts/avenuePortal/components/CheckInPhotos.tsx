@@ -4,6 +4,7 @@ import { FRIDGES, NO_STORAGE, STORAGE_LABEL, storageFridges, storageValue } from
 import { Media } from './Media';
 import { PhotoPick } from './RefUi';
 import m from './ChecklistTable.module.scss';
+import { CLIENT_NAME } from '../../../avenue/copy';
 
 /** A photo the member picked (a File in the browser). */
 export type Photo = Blob & { name: string; size: number };
@@ -83,7 +84,7 @@ export default function CheckInPhotos(props: ICheckInPhotosProps): React.ReactEl
           </ul>
         </>
       )}
-      <p className={m.note}>{exit ? 'Take a photo and report any issue/repair required found during check-out (optional).' : 'Upload a picture of any issue or concern for Flavors management.'}</p>
+      <p className={m.note}>{exit ? 'Take a photo and report any issue/repair required found during check-out (optional).' : 'Upload a picture of any issue or concern for Flavors Culinary Hub | Hyattsville management.'}</p>
       <Slot id="ph-issue" label={exit ? 'Photo of an issue or repair required' : 'Photo of an issue or concern'} files={issue} missing={false} onChange={f => props.onChange(ISSUE_SLOT, f)} />
       <label className={m.cell} htmlFor="sc-issueNote">
         <span className={m.cellLabel}>{exit ? 'Issue or Repair Required (optional):' : 'Issue or Concern (optional):'}</span>
@@ -104,7 +105,7 @@ export function StorageDeclaration(props: { value: string; onChange: (v: string)
   return (
     <section className={m.block} aria-label={STORAGE_LABEL} data-storage="">
       <h4 className={m.part}>{STORAGE_LABEL}</h4>
-      <p className={m.note}>All complimentary overnight storage must be declared during checkout through Avenue, including the refrigerator(s) utilized, so the Flavors Team can properly coordinate storage availability and upcoming reservations.</p>
+      <p className={m.note}>All complimentary overnight storage must be declared during checkout through Avenue, including the refrigerator(s) utilized, so the {CLIENT_NAME} Team can properly coordinate storage availability and upcoming reservations.</p>
       <span className={m.opts} role="radiogroup" aria-label={STORAGE_LABEL} aria-invalid={props.invalid}>
         <label className={`${m.opt} ${m.optYes}`}>
           <input type="radio" name="sc-storage" checked={v === NO_STORAGE} onChange={() => props.onChange(NO_STORAGE)} /><span>No Overnight Storage</span>

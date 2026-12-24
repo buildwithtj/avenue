@@ -9,6 +9,7 @@
 
 import type { IChecklistQuestion } from './contracts';
 import { parseQuestion } from './checklistModel';
+import { CLIENT_NAME } from './copy';
 import {
   ATTEST, ATTEST_LEAD, ATTEST_TITLE, FACE_CHOICES, PARTS, PROTOCOL, RECORD_NOTE, SECTIONS, WELCOME_TEXT, WELCOME_TITLE, WELLNESS_FACES,
   type IPartDoc, type ISectionDoc
@@ -67,3 +68,11 @@ let current: IChecklistText = buildText([]);
 /** Called by the reader with every active question row; the text of the screens follows the list. */
 export const setChecklistText = (rows: IChecklistQuestion[]): void => { current = buildText(rows); };
 export const checklistText = (): IChecklistText => current;
+
+/**
+ * Display only (client 24 Dec 2026: "always use the full client name"): list rows still hold the old short name. Never use it on a
+ * stored answer, a key or a comparison.
+ */
+export const withClientName = (t: string): string => t
+  .replace(/the Flavor[s] shared commercial kitchen/g, CLIENT_NAME)
+  .replace(/(^|[^A-Za-z_])Flavor[s](?![A-Za-z_]| Culinary Hub|, LLC)/g, `$1${CLIENT_NAME}`);

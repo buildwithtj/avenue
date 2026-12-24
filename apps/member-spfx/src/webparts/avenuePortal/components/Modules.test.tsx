@@ -132,14 +132,17 @@ describe('billing', () => {
   });
 });
 
-describe('team wellness (Check-In, client 5 Dec: team, questions, wellness, reminders, sign)', () => {
-  it('sends one Wellness submission per person with that person\'s answers, faces, reminders and signature', async () => {
+describe('team wellness (Check-In, client 5 Dec: reminders, team, questions, wellness, sign)', () => {
+  it('the lead selects the working team and sends only their own Wellness submission (client 24 Dec: each member does their own)', async () => {
     const calls: Array<Record<string, unknown>> = [];
     const src = { submitCheckIn: async (input: Record<string, unknown>) => { calls.push(input); } } as never;
     const qs = [{ id: 7, kind: 'Wellness' as const, text: 'Feeling well today?', order: 1 }];
     const done: string[][] = [];
     await act(async () => { root.render(<WellnessCheck source={src} facilityId="f" timeZone="America/New_York" bookingId="b1" questions={qs} onDone={n => { done.push(n); }} />); });
     await click(/^Check-In$/);
+    // Reminders first (client, 24 Dec 2026): one per step, each acknowledged with its own button.
+    expect(host.textContent).toContain('Wash your hands before starting your shift.');
+    for (let i = 0; i < 4; i++) { await click(/^Acknowledge$/); }
     // No roster and no lead: Add New Employee (the secondary path) opens a name field; each name joins the ticked choices.
     await click(/^Add New Employee$/); await type(host.querySelector('#wl-name') as HTMLInputElement, 'Ana'); await click(/^Add$/);
     await click(/^Add New Employee$/); await type(host.querySelector('#wl-name') as HTMLInputElement, 'Ben'); await click(/^Add$/);
@@ -147,12 +150,12 @@ describe('team wellness (Check-In, client 5 Dec: team, questions, wellness, remi
     // Check-In Questions (the client's five, 7 Dec): a YES / NO control per person; Next waits for every answer.
     expect(host.querySelector('h4')?.textContent).toBe('Check-In Questions');
     expect(btn(/^Next$/).disabled).toBe(true);
-    for (const r of Array.from(host.querySelectorAll('tbody tr'))) { for (const k of [0, 1]) { await act(async () => { (r.querySelectorAll('td[data-person]')[k].querySelectorAll('[role="radio"]')[0] as HTMLElement).click(); }); } }
+    for (const r of Array.from(host.querySelectorAll('tbody tr'))) { await act(async () => { (r.querySelector('td[data-person] [role="radio"]') as HTMLElement).click(); }); }
     await click(/^Next$/);
-    // Wellness Check: list questions and the three faces, a column per person, answered with emoji only (4 Dec meeting).
+    // Wellness Check: list questions and the three faces, the lead's column, answered with emoji only (4 Dec meeting).
     expect(host.querySelector('h4')?.textContent).toBe('Wellness Check');
     expect(host.textContent).toContain('Feeling well today?');
-    expect(Array.from(host.querySelectorAll('table')[0].querySelectorAll('th')).map(t => t.textContent)).toEqual(['#', 'Question', 'Ana', 'Ben']);
+    expect(Array.from(host.querySelectorAll('table')[0].querySelectorAll('th')).map(t => t.textContent)).toEqual(['#', 'Question', 'Ana']);
     const faces = Array.from(host.querySelectorAll('button[aria-pressed]')) as HTMLElement[];
     expect(faces.length).toBeGreaterThan(0);
     faces.forEach(o => expect(o.querySelector('[aria-hidden="true"]')?.textContent).toMatch(/^(😊|😐|☹️|👍|👎)$/));
@@ -160,32 +163,30 @@ describe('team wellness (Check-In, client 5 Dec: team, questions, wellness, remi
     expect(btn(/^Next$/).disabled).toBe(true);
     const face = (person: string, row: string, at: number): HTMLElement => host.querySelectorAll(`[aria-label="${person}: ${row}"] button`)[at] as HTMLElement;
     await act(async () => { face('Ana', 'Feeling well today?', 0).click(); });
-    await act(async () => { face('Ben', 'Feeling well today?', 1).click(); });
     expect(face('Ana', 'Feeling well today?', 0).getAttribute('aria-pressed')).toBe('true');
     expect(face('Ana', 'Feeling well today?', 1).getAttribute('aria-pressed')).toBe('false');
     expect(face('Ana', 'Feeling well today?', 0).closest('[data-chosen]')).not.toBeNull();   // the group knows a face is chosen: the others settle, the ring travels
-    for (const k of [0, 1]) { const p: string = ['Ana', 'Ben'][k]; for (const f of ['Mental Wellness', 'Emotional Wellness', 'Physical Wellness']) { await act(async () => { face(p, f, k).click(); }); } }
+    for (const f of ['Mental Wellness', 'Emotional Wellness', 'Physical Wellness']) { await act(async () => { face('Ana', f, 0).click(); }); }
     await click(/^Next$/);
-    // Reminders: one per step, each acknowledged with its own button.
-    expect(host.textContent).toContain('Wash your hands before starting your shift.');
-    for (let i = 0; i < 4; i++) { await click(/^Acknowledge$/); }
     expect(host.textContent).toContain('By completing this Kitchen Check-In');
     expect(btn(/^Complete Check-In$/).disabled).toBe(true);                     // no signature yet
     await type(host.querySelector('#wl-sign') as HTMLInputElement, 'Ana Diaz');
     await click(/^Complete Check-In$/);
     await wait();
-    expect(calls.map(c => [c.personName, c.kind, (c.answers as Record<number, string>)[7], (c.session as Record<string, string>)['Mental Wellness']])).toEqual([['Ana', 'Wellness', 'Yes', 'Good'], ['Ben', 'Wellness', 'No', 'Okay']]);
+    expect(calls.map(c => [c.personName, c.kind, (c.answers as Record<number, string>)[7], (c.session as Record<string, string>)['Mental Wellness']])).toEqual([['Ana', 'Wellness', 'Yes', 'Good']]);
+    expect((calls[0].session as Record<string, string>)['Working Team']).toBe('Ana; Ben');
     expect((calls[0].session as Record<string, string>)['Kitchen Check-In signed by']).toBe('Ana Diaz');
-    expect(host.textContent).toContain('Wellness Check-In Sent for 2 People');
+    expect(host.textContent).toContain('Wellness Check-In Sent for 1 Person');
     await click(/^Complete Check-In$/);
-    expect(done).toEqual([['Ana', 'Ben']]);
+    expect(done).toEqual([['Ana']]);
   });
   it('without list questions the Check-In Questions and the faces are still asked (the client\'s five are fixed)', async () => {
     await act(async () => { root.render(<WellnessCheck source={{} as never} facilityId="f" timeZone="UTC" bookingId="b1" questions={[]} leadName="Ana" onDone={() => undefined} />); });
     await click(/^Check-In$/);
+    for (let i = 0; i < 4; i++) { await click(/^Acknowledge$/); }
     await click(/Start Check-In Process/);
     expect(host.querySelector('h4')?.textContent).toBe('Check-In Questions');
-    expect(host.textContent).toContain('Step 2 of 5');
+    expect(host.textContent).toContain('Step 3 of 5');
     expect(host.querySelector('[role="alert"]')).toBeNull();
   });
 });

@@ -99,7 +99,7 @@ describe('7 Dec 2026 (all pages)', () => {
   it('every two-to-four-way switch is the shared Segmented control (Tabs wraps it)', () => {
     const use: Record<string, RegExp> = {
       'BookFlow.tsx': /<Segmented<ReservationKind> radio label="Reservation type"/, 'MyBookings.tsx': /<Segmented<'upcoming' \| 'past'>/,
-      'CalendarView.tsx': /<Segmented<'month' \| 'week'>/, 'AddOnsStep.tsx': /<Segmented<Tab>/, 'CheckInView.tsx': /<Segmented<CheckInKind>/,
+      'CalendarView.tsx': /<Segmented<'month' \| 'week'>/, 'CheckInView.tsx': /<Segmented<CheckInKind>/,
       'JoinView.tsx': /<Segmented<PlanGroup>/, 'NoticesView.tsx': /<Tabs</
     };
     Object.keys(use).forEach(f => { expect([f, use[f].test(read(dir + f))]).toEqual([f, true]); });

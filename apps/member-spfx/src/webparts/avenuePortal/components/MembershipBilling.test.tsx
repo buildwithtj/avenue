@@ -52,7 +52,7 @@ describe('my membership (P4)', () => {
     await wait();
     const card = host.querySelector('[aria-label="Emerging-40"]') as HTMLElement;
     await act(async () => { (card.querySelector('button') as HTMLButtonElement).click(); });
-    expect(document.body.textContent).toContain('Flavors confirms plan changes and when they start.');
+    expect(document.body.textContent).toContain('Flavors Culinary Hub | Hyattsville confirms plan changes and when they start.');
     await click(/^Send Request$/);
     await wait(250);
     expect(sent).toHaveLength(1);
@@ -73,14 +73,14 @@ describe('my membership (P4)', () => {
     const changes = (): HTMLButtonElement[] => Array.prototype.slice.call(host.querySelectorAll('button')).filter((b: HTMLElement) => b.textContent === 'Change Plan');
     expect(changes().length).toBeGreaterThan(0);
     changes().forEach(b => expect(b.disabled).toBe(true));
-    expect(host.textContent).toMatch(/You asked to change your plan on \w{3} \d+\. Flavors will reply in Messages\./);
+    expect(host.textContent).toMatch(/You asked to change your plan on \w{3} \d+\. Flavors Culinary Hub \| Hyattsville will reply in Messages\./);
 
     const msg = (id: number, subject: string, extra: Record<string, unknown> = {}): unknown => ({ id, messageId: `m${id}`, threadId: `m${id}`, category: 'Billing', subject, body: 'Please change my plan.', created: '2026-12-08T15:00:00Z', ...extra });
     const withMessages = (messages: unknown[]): never => ({ ...(source([], []) as object), listMySupportMessages: async () => messages }) as never;
     await act(async () => { root.render(<MembershipView key="open" source={withMessages([msg(1, 'Plan change request: Emerging-10 → Emerging-20')])} userEmail="a@b.co" />); });
     await wait();
     changes().forEach(b => expect(b.disabled).toBe(true));
-    expect(host.textContent).toContain('You asked to change your plan on Dec 8. Flavors will reply in Messages.');
+    expect(host.textContent).toContain('You asked to change your plan on Dec 8. Flavors Culinary Hub | Hyattsville will reply in Messages.');
 
     // Answered by Flavors, or another subject: the member may ask again.
     await act(async () => { root.render(<MembershipView key="answered" source={withMessages([msg(1, 'Plan change request: Emerging-10 → Emerging-20', { reply: 'Done from Jan 1.' }), msg(2, 'Fridge question')])} userEmail="a@b.co" />); });
@@ -100,7 +100,7 @@ describe('my membership (P4)', () => {
     await click(/^Send Request$/);
     await wait(250);
     expect(sent).toHaveLength(0);
-    expect(host.textContent).toContain('You asked to change your plan on Dec 8. Flavors will reply in Messages.');
+    expect(host.textContent).toContain('You asked to change your plan on Dec 8. Flavors Culinary Hub | Hyattsville will reply in Messages.');
   });
 
   it('9 Dec 2026: over the plan, the meter is red and the header says how far over', async () => {

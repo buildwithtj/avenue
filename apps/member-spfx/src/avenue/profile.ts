@@ -44,11 +44,11 @@ export interface IProfileInput {
 
 const MAX_ATTENTION = 3;
 
-function nextBookingText(requests: IMyRequest[], now: Date): string | undefined {
+function nextBookingText(requests: IMyRequest[], now: Date, timeZone: string): string | undefined {
   const next: IMyRequest | undefined = requests
     .filter(r => r.status === 'Approved' && Date.parse(r.startUtc) > now.getTime())
     .sort((a, b) => Date.parse(a.startUtc) - Date.parse(b.startUtc))[0];
-  return next ? new Intl.DateTimeFormat('en-US', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(next.startUtc)) : undefined;
+  return next ? new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(next.startUtc)) : undefined;
 }
 
 export function profileModel(i: IProfileInput): IProfileModel {
@@ -69,7 +69,7 @@ export function profileModel(i: IProfileInput): IProfileModel {
   if (i.on('bookings') || i.on('billing')) {
     glance.push(h.allowance === undefined
       ? { key: 'hours', label: 'Hours This Month', value: `${h.used} h`, note: 'Membership hours not set yet' }
-      : { key: 'hours', label: 'Hours This Month', value: h.over > 0 ? `${h.over} h over` : `${h.left} h left`, note: `${h.used} of ${h.allowance} h used`, tone: h.over > 0 ? 'bad' : 'ok' });
+      : { key: 'hours', label: h.over > 0 ? 'Hours This Month' : 'Remaining Hours', value: h.over > 0 ? `${h.over} h over` : `${h.left} h`, note: `${h.used} of ${h.allowance} h used`, tone: h.over > 0 ? 'bad' : 'ok' });
   }
   if (i.on('billing')) {
     // Same estimate as Billing's Next payment: plan + extra hours x rate (+ card fee), minus the discount when it is on.
@@ -79,8 +79,8 @@ export function profileModel(i: IProfileInput): IProfileModel {
     // Payment day always comes from the membership record (CollectionDay), with or without a known price.
     const dueText: string | undefined = d ? `Due ${new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(`${d.dueYmd}T12:00:00Z`))}` : undefined;
     glance.push(c
-      ? { key: 'payment', label: 'Next Payment', value: formatCents(c.totalCents), note: dueText || 'Payment day not set yet' }
-      : { key: 'payment', label: 'Next Payment', value: dueText || 'Not set yet', note: dueText ? 'Amount shown once Flavors confirms your plan' : 'Payment day not set yet', tone: 'muted' });
+      ? { key: 'payment', label: 'Next Payment', value: formatCents(c.totalCents), note: dueText || 'Due date not set yet' }
+      : { key: 'payment', label: 'Next Payment', value: dueText || 'Not set yet', note: dueText ? 'Amount shown once Flavors Culinary Hub | Hyattsville confirms your plan' : 'Due date not set yet', tone: 'muted' });
     glance.push(i.balance === 'not-connected'
       ? { key: 'balance', label: 'Balance Due', value: 'Not available', note: 'Invoices could not be loaded', tone: 'muted' }
       : { key: 'balance', label: 'Balance Due', value: formatCents(i.balance), tone: i.balance > 0 ? 'warn' : 'ok' });
@@ -91,15 +91,15 @@ export function profileModel(i: IProfileInput): IProfileModel {
   const reqRows = requiredRows(required, i.documents, i.todayYmd);
   const reqN = requiredSummary(reqRows);
   const docsNeed: boolean = reqN.missing + reqN.expired > 0;
-  const next: string | undefined = nextBookingText(i.requests, i.now);
+  const next: string | undefined = nextBookingText(i.requests, i.now, i.timeZone);
   const account: IProfileRow[] = [];
   const add = (tab: TabKey, row: Omit<IProfileRow, 'target'>): void => { if (i.on(tab)) { account.push({ ...row, target: tab }); } };
-  add('membership', { key: 'membership', label: 'Membership', detail: m && m.planName ? `${m.planName}${m.collectionDay !== undefined ? `, payment day: the ${ord(m.collectionDay)}` : ''}` : undefined });
+  add('membership', { key: 'membership', label: 'Membership', detail: m && m.planName ? `${m.planName}${m.collectionDay !== undefined ? `, monthly payment due on the ${ord(m.collectionDay)}` : ''}` : undefined });
   add('documents', { key: 'documents', label: 'Documents', detail: `${reqN.current} of ${reqRows.length} current`, tone: docsNeed ? 'warn' : undefined });
-  add('billing', { key: 'billing', label: 'Billing', detail: m && m.collectionDay !== undefined ? `Payment day: the ${ord(m.collectionDay)}` : 'Payment day not set yet' });
+  add('billing', { key: 'billing', label: 'Billing', detail: m && m.collectionDay !== undefined ? `Monthly payment due on the ${ord(m.collectionDay)}` : 'Due date not set yet' });
   add('bookings', { key: 'bookings', label: 'My Reservations', detail: next ? `Next: ${next}` : undefined });
   add('checkin', { key: 'checkin', label: 'Check-In/Check-Out' });
-  add('events', { key: 'events', label: 'Events', detail: 'Reserve the dining room for a private event' });
+  add('events', { key: 'events', label: 'Events', detail: 'Reserve the entire facility for a private event' });
   add('storage', { key: 'storage', label: 'Storage', detail: 'Fridge, freezer and dry storage on request' });
   add('team', { key: 'team', label: 'My Team', detail: 'Names for the wellness check' });
   const help: IProfileRow[] = [];

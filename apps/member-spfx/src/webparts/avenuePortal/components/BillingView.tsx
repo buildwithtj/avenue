@@ -29,6 +29,7 @@ import { ModuleRow } from './RefUi';
 import { Skeleton } from './Loaders';
 import { hoursLabel } from '../../../avenue/ui-helpers';
 import { Empty, formatDate, formatMonthDay, LoadError, Section, useLoad } from './ui';
+import { CLIENT_NAME } from '../../../avenue/copy';
 
 export interface IBillingViewProps {
   isDemo: boolean;
@@ -135,16 +136,16 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
         <div className={s.blOverdue} role="alert"><strong>Payment overdue.</strong> Reservations are paused until the payment is made. Pay the open invoice below or update your payment method.</div>
       )}
 
-      {billingOn && <Section title="Next Payment" description={isDemo ? 'Demo: nothing is charged.' : 'Collected automatically on your payment day.'}>
+      {billingOn && <Section title="Next Payment" description={isDemo ? 'Demo: nothing is charged.' : 'Collected automatically on your monthly due date.'}>
         <LoadError error={hoursData.error} what="your plan and hours" onRetry={hoursData.reload} />
         {!hoursData.data && !hoursData.error && <Skeleton label="Loading your plan" shape="stats" />}
-        {hoursData.data && !estimate && <Empty>{due ? `Collected on ${formatDate(due.dueYmd)}. The amount appears once Flavors confirms your plan.` : 'Payment day not set yet.'}</Empty>}
+        {hoursData.data && !estimate && <Empty>{due ? `Collected on ${formatDate(due.dueYmd)}. The amount appears once ${CLIENT_NAME} confirms your plan.` : 'Due date not set yet.'}</Empty>}
         {estimate && plan && (
           <div className={s.biNext}>
             <div className={s.biTotal}>
               <span>Estimate</span>
               <strong>{formatCents(estimate.totalCents)}</strong>
-              <span>{due ? `Collected on ${formatDate(due.dueYmd)}${due.daysLeft === 0 ? ' (today)' : ` (in ${due.daysLeft} days)`}` : 'Payment day not set yet'}</span>
+              <span>{due ? `Collected on ${formatDate(due.dueYmd)}${due.daysLeft === 0 ? ' (today)' : ` (in ${due.daysLeft} days)`}` : 'Due date not set yet'}</span>
             </div>
             {/* 9 Dec 2026: the line items are listed once, under Charges This Month; here the total, the day and the note. */}
             <p className={s.mbNote}>
@@ -162,7 +163,7 @@ export default function BillingView(props: IBillingViewProps): React.ReactElemen
         {/* 10 Dec 2026: loading and error states here too (with payments off this is the only section that reads the hours). */}
         {!billingOn && <LoadError error={hoursData.error} what="your plan and hours" onRetry={hoursData.reload} />}
         {!hoursData.data && !hoursData.error && <Skeleton label="Loading charges" shape="rows" />}
-        {hoursData.data && !estimate && <Empty>Charges appear once Flavors confirms your plan.</Empty>}
+        {hoursData.data && !estimate && <Empty>Charges appear once {CLIENT_NAME} confirms your plan.</Empty>}
         {plan && estimate && (
           <ul className={s.biLines}>
             <li><span><b>{plan.name}</b><small>{plan.monthlyHours !== undefined ? `${hoursLabel(plan.monthlyHours)} included` : 'Not set yet'}</small></span><span>{formatCents(estimate.planCents)}</span></li>

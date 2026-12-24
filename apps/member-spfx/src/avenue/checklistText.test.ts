@@ -81,7 +81,8 @@ describe('the seed files hold the exact current texts', () => {
     expect(a.questions.map(q => parseQuestion(q).text)).toEqual(CHECKIN_QUESTION_TEXTS);
     expect(a.reminders).toEqual(b.reminders);
     expect(a.reminders.map(r => r.text)).toEqual(REMINDERS);
-    expect(a.signText).toBe(SIGN_TEXT);
+    // The seed row (and the live list) still holds the 3 Dec wording; the bundled text has the client's full name (24 Dec 2026).
+    expect(a.signText).toBe(SIGN_TEXT.replace('Flavors Culinary Hub | Hyattsville.', 'the Flavors shared commercial kitchen.'));
     expect(a.sent.map(q => q.id)).toEqual(b.sent.map(q => q.id));
   });
 });

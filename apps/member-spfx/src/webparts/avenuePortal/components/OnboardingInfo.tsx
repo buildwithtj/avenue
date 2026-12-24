@@ -4,6 +4,7 @@ import { BUNDLE_NOTE, STORAGE_CHARGE_NOTE, STORAGE_RULES } from '../../../avenue
 import { formatPrice } from '../../../avenue/billing';
 import StorageRates from './StorageRates';
 import o from './OnboardingInfo.module.scss';
+import { CLIENT_NAME } from '../../../avenue/copy';
 
 export interface IOnboardingInfoProps {
   /** Plan kind chosen on Join or held on Membership; undefined shows both permit fees. */
@@ -33,7 +34,7 @@ export default function OnboardingInfo(props: IOnboardingInfoProps): React.React
           ))}
         </tbody>
       </table>
-      <p className={o.small}>Avenue&apos;s payment covers your membership only. Fees paid to the county or WSSC are paid to them, not to Flavors.</p>
+      <p className={o.small}>Avenue&apos;s payment covers your membership only. Fees paid to the county or WSSC are paid to them, not to {CLIENT_NAME}.</p>
       {props.group !== 'Mobile Kitchen' && <p className={o.small}>{HIGH_PRIORITY_NOTE}</p>}
       <p className={o.small}>{FSM_COURSES}</p>
       <p className={o.small}><strong>{RATE_INCREASE}</strong></p>

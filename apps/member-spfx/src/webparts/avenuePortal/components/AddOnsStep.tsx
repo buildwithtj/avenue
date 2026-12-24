@@ -1,15 +1,13 @@
 import * as React from 'react';
 import s from './Site.module.scss';
 import rv from './Reservation.module.scss';
-import { RefIcon, Segmented } from './RefUi';
+import { RefIcon } from './RefUi';
 import { Sheet } from './Sheet';
 import { OrderSummary, type IFactsProps } from './ReservationSummary';
 import { type IAddOnPick, addOnLines } from '../../../avenue/bookingFlow';
 import { ADD_ONS_STORAGE_NOTICE } from '../../../avenue/copy';
 import { type IStorageRate, type RentalPeriod, RENTAL_PERIODS, STORAGE_RATES, money, rateLabel } from '../../../avenue/storageRates';
 
-type Tab = 'Storage' | 'Equipment' | 'Services';
-const TABS: Tab[] = ['Storage', 'Equipment', 'Services'];
 const GROUPS: IStorageRate['group'][] = ['Refrigerator', 'Freezer', 'Dry Storage'];
 const MAX_QTY: number = 20; // the storage request list accepts 1 to 20 (validateStorage)
 
@@ -29,13 +27,12 @@ export interface IAddOnsStepProps {
 export const rateTip = (x: IStorageRate): string => `${x.portion} of a ${x.unit}. The facility has ${x.count}. Monthly ${money(x.usd.Monthly)}, Weekly ${money(x.usd.Weekly)}, Daily ${money(x.usd.Daily)}.`;
 
 /**
- * Step 3 "Add Paid Add-Ons (Optional)" (client mock-up, 5 Dec 2026, Part 2 sec. 2.6): tabs Storage / Equipment / Services; each storage
+ * Step 3 "Paid Add-Ons (Optional)" (client mock-up, 5 Dec 2026, Part 2 sec. 2.6): storage only (no paid equipment or services exist yet); each
  * unit with a checkbox, an ⓘ, a Rental Period select showing the price, and a quantity; "View All Add-Ons & Rates" opens the rates.
  * Picking a period ticks the unit; ticking a unit with no period takes Monthly. Nothing is charged here: staff bill by hand.
  */
 export function AddOnsStep(props: IAddOnsStepProps): React.ReactElement {
   const { picks, onChange } = props;
-  const [tab, setTab] = React.useState<Tab>('Storage');
   const [rates, setRates] = React.useState<boolean>(false);
   const pickOf = (id: string): IAddOnPick | undefined => picks.filter(p => p.rateId === id)[0];
   const put = (id: string, p: IAddOnPick | undefined): void => onChange(picks.filter(x => x.rateId !== id).concat(p ? [p] : []));
@@ -76,17 +73,16 @@ export function AddOnsStep(props: IAddOnsStepProps): React.ReactElement {
     <section className={rv.step} aria-label="Add-Ons" data-testid="add-ons">
       <div className={rv.summary}>
       <div className={rv.card}>
-        <div className={rv.cardHead}><h2>Add Paid Add-Ons <em>(Optional)</em></h2></div>
-        <Segmented<Tab> className={rv.tabs} label="Add-On type" value={tab} onChange={setTab} items={TABS.map(t => ({ key: t, label: t }))} />
-        {tab === 'Storage' ? GROUPS.map(g => (
+        <div className={rv.cardHead}><h2>Paid Add-Ons <em>(Optional)</em></h2></div>
+        {GROUPS.map(g => (
           <div key={g}>
             <p className={rv.group}>{g}</p>
             <ul className={rv.items}>{STORAGE_RATES.filter(x => x.group === g).map(row)}</ul>
           </div>
-        )) : <p className={rv.empty}>{tab === 'Equipment' ? 'No paid equipment add-ons are offered yet.' : 'No paid services are offered yet.'}</p>}
+        ))}
         <div className={rv.rateLink}><button type="button" className={s.linkBtn} onClick={() => setRates(true)}>View All Add-Ons & Rates</button></div>
-        <section className={rv.notice} aria-label={notice.heading}>
-          <h4>{notice.heading}</h4>
+        <section className={rv.unauth} style={{ margin: '24px 0 0' }} aria-label={notice.heading}>
+          <h3><RefIcon name="triangle-alert" size={20} />{notice.heading}</h3>
           {notice.lines.map((l, i) => <p key={i}>{l}</p>)}
         </section>
       </div>

@@ -36,7 +36,7 @@ export const demoWriter: IIntakeWriter = {
   add: (list: string, item: Row) => {
     const id: number = nextId++;
     // The Stripe host is not reachable in demo mode: the "flow" answers at once and never returns a payment link.
-    const echo: Row = list === LISTS.supportMessages ? { Outcome: 'Received. Flavors will reply here.' } : list === LISTS.eventRequests ? { Outcome: 'Received. Flavors will confirm the date and send the invoice.' } : list === LISTS.storageRequests ? { Outcome: 'Received. Flavors will confirm availability and the price.' } : list === LISTS.hostRequests ? { Outcome: 'Demo mode: no payment page opens and nothing is charged. In the live portal Stripe\'s secure page opens here.' } : {};
+    const echo: Row = list === LISTS.supportMessages ? { Outcome: 'Received. Flavors Culinary Hub | Hyattsville will reply here.' } : list === LISTS.eventRequests ? { Outcome: 'Received. Flavors Culinary Hub | Hyattsville will confirm the date and send the invoice.' } : list === LISTS.storageRequests ? { Outcome: 'Received. Flavors Culinary Hub | Hyattsville will confirm availability and the price.' } : list === LISTS.hostRequests ? { Outcome: 'Demo mode: no payment page opens and nothing is charged. In the live portal Stripe\'s secure page opens here.' } : {};
     (demoStore[list] = demoStore[list] || []).push({ ...item, ...echo, Id: id, Attachments: false, Created: new Date().toISOString() });
     return Promise.resolve(id);
   },
@@ -48,10 +48,10 @@ export const demoWriter: IIntakeWriter = {
     Object.keys(fields).forEach(k => { row[k] = fields[k]; });
     // Mimic the processing flows so the demo shows realistic outcomes.
     if (list === LISTS.documentSubmissions && row.Outcome === null) {
-      row.Outcome = 'Received. Flavors will verify it.';
+      row.Outcome = 'Received. Flavors Culinary Hub | Hyattsville will verify it.';
     }
     if (list === LISTS.supportMessages && row.Outcome === null) {
-      row.Outcome = 'Received. Flavors will reply here.';
+      row.Outcome = 'Received. Flavors Culinary Hub | Hyattsville will reply here.';
     }
     return Promise.resolve();
   },
@@ -120,24 +120,24 @@ function rows(list: string): Row[] {
         Lines: JSON.stringify(i.lines)
       }));
     case LISTS.plans:
-      return [{ FacilityId: f, PlanId: 'demo-plan', Title: 'Sample plan (Flavors will supply tiers)', MonthlyHours: 10, Active: true }];
+      return [{ FacilityId: f, PlanId: 'demo-plan', Title: 'Sample plan (Flavors Culinary Hub | Hyattsville will supply tiers)', MonthlyHours: 10, Active: true }];
     case LISTS.questions:
       return [
-        { Id: 1, FacilityId: f, Kind: 'Entry', Question: 'Sample entry question 1 (Flavors will supply the real checklist)', SortOrder: 1 },
+        { Id: 1, FacilityId: f, Kind: 'Entry', Question: 'Sample entry question 1 (Flavors Culinary Hub | Hyattsville will supply the real checklist)', SortOrder: 1 },
         { Id: 2, FacilityId: f, Kind: 'Entry', Question: 'Sample entry question 2', SortOrder: 2 },
         { Id: 3, FacilityId: f, Kind: 'Exit', Question: 'Sample exit question 1', SortOrder: 1 },
-        { Id: 4, FacilityId: f, Kind: 'Wellness', Question: 'Sample wellness question 1 (Flavors will supply the real questions)', SortOrder: 1 },
+        { Id: 4, FacilityId: f, Kind: 'Wellness', Question: 'Sample wellness question 1 (Flavors Culinary Hub | Hyattsville will supply the real questions)', SortOrder: 1 },
         { Id: 5, FacilityId: f, Kind: 'Wellness', Question: 'Sample wellness question 2', SortOrder: 2 }
       ];
     case LISTS.notices:
       return [
-        { Id: 1, FacilityId: f, Title: 'Sample notice', Body: 'Notices from Flavors appear here.', PublishedAt: at(-1, 15), Category: 'General', Pinned: false },
+        { Id: 1, FacilityId: f, Title: 'Sample notice', Body: 'Notices from Flavors Culinary Hub | Hyattsville appear here.', PublishedAt: at(-1, 15), Category: 'General', Pinned: false },
         { Id: 2, FacilityId: f, Title: 'Sample pinned maintenance notice', Body: 'Stove #2 is being serviced.', PublishedAt: at(-3, 15), Category: 'Maintenance', Pinned: true },
         { Id: 3, FacilityId: f, Title: 'Sample expired notice', Body: 'Must not appear.', PublishedAt: at(-9, 15), ExpiresAt: at(-2, 0) }
       ];
     case LISTS.supportMessages:
       return [
-        { Id: 9001, FacilityId: f, MessageId: 'demo-sm1', ThreadId: 'demo-sm1', Category: 'Billing', Subject: 'Sample question about my invoice', Body: 'Sample message from the demo member.', Outcome: 'Received. Flavors will reply here.', Reply: 'Sample reply from Flavors: this is how an answer appears.' },
+        { Id: 9001, FacilityId: f, MessageId: 'demo-sm1', ThreadId: 'demo-sm1', Category: 'Billing', Subject: 'Sample question about my invoice', Body: 'Sample message from the demo member.', Outcome: 'Received. Flavors Culinary Hub | Hyattsville will reply here.', Reply: 'Sample reply from Flavors Culinary Hub | Hyattsville: this is how an answer appears.' },
         ...(demoStore[list] || [])
       ];
     default:

@@ -918,6 +918,8 @@ $rv-ease: cubic-bezier(.16, 1, .3, 1);
 
 .mbNote { font-style: normal; font-size: 15px; color: $subtle; }
 .mbNow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: $ink; i { width: 8px; height: 8px; border-radius: 50%; background: $citrus; animation: none; } }
+// Cancel dialog (client, 24 Dec 2026): long button labels on one line; they wrap to full width when they do not fit side by side.
+.mbAsk { display: flex; flex-wrap: wrap; gap: 8px; > button { flex: 1 1 232px; white-space: nowrap; } }
 .mbStamp { justify-self: end; padding: 4px 12px; border: 2px solid currentColor; border-radius: 4px; font-size: 13px; font-weight: 800;   transform: rotate(-4deg); white-space: nowrap; }
 .mbOk { color: $ink; } .mbWait { color: #A8853A; } .mbBad { color: #9B2C2C; } .mbOff { color: #8A949E; }
 .mbLive .mbTicket { box-shadow: inset 4px 0 0 $citrus, 0 1px 0 #D9DFE3, 0 10px 22px rgba(15, 76, 92, .1); }
@@ -1010,7 +1012,7 @@ $rv-ease: cubic-bezier(.16, 1, .3, 1);
 .mcOut { background: #FAFAFB; color: #A3ACB5; }
 .mcToday b { background: $citrus; color: #1F1F1F; }
 .mcSel { box-shadow: inset 0 0 0 2px $ink; background: #F1F6F7; }
-.mcBars { display: flex; flex-direction: column; gap: 4px; i { display: block; height: 5px; border-radius: 4px; background: $ink; opacity: .85; } i:nth-child(2) { opacity: .65; } i:nth-child(3) { opacity: .5; } i:nth-child(4) { opacity: .38; }
+.mcBars { display: flex; flex-direction: column; gap: 4px; i { display: block; height: 5px; border-radius: 4px; background: $ink; opacity: .85; } i:nth-of-type(2) { opacity: .65; } i:nth-of-type(3) { opacity: .5; } i:nth-of-type(4) { opacity: .38; } span { font-size: 13px; line-height: 20px; overflow-wrap: anywhere; }
   em { font-style: normal; font-size: 13px; font-weight: 700; color: $ink; } }
 .mcSide { position: sticky; top: calc(var(--bar-h) + 16px); padding-top: 4px; border-top: 2px solid $ink;
   .eyebrow { margin-top: 8px; color: $subtle; line-height: 20px; } h3 { font-size: 28px; line-height: 36px; font-weight: 800; margin: 0px 0 12px !important; } }
@@ -1321,7 +1323,7 @@ $rv-ease: cubic-bezier(.16, 1, .3, 1);
 .stoText { min-width: 0; display: grid; gap: 4px; overflow-wrap: anywhere;
   strong { font-size: 15px; line-height: 22px; font-weight: 600; color: #14262e; }
   > span { font-size: 13px; line-height: 20px; color: #5b6370; } }
-.stoWord { font-size: 13px; line-height: 20px; font-weight: 600; white-space: nowrap; color: #8a5a00;
+.stoWord { font-size: 13px; line-height: 20px; font-weight: 600; white-space: normal; min-width: 0; color: #8a5a00;
   &[data-tone='ok'] { color: #1b6b45; } &[data-tone='bad'] { color: #b3261e; } }
 .nmForm { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; label { display: grid; gap: 4px; font-size: 13px; color: $subtle; } input, select, textarea { font: inherit; padding: 12px 12px; border: 1px solid $line; border-radius: 12px; color: $text; background: #fff; min-height: 44px; box-sizing: border-box; } .cwWide, .cwActions, .cwErr, fieldset { grid-column: 1 / -1; } }
 .nmPkgs { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; legend { font-size: 13px; color: $subtle; margin-bottom: 4px; padding: 0; } }
@@ -1578,8 +1580,8 @@ $rv-ease: cubic-bezier(.16, 1, .3, 1);
   li span { min-width: 0; overflow-wrap: anywhere; } }
 .bk7Remove { flex: none; width: 32px; height: 32px; border: 1px solid $line; border-radius: 999px; background: #fff; color: $ink; font: inherit; font-size: 20px; line-height: 20px; cursor: pointer; }
 @media (hover: hover) { .bk7Remove:hover { border-color: $ink; } }
-.bk7Usage { display: grid; gap: 4px; p { margin: 0; display: grid; gap: 0px; font-size: 15px; } span { font-size: 15px; color: $subtle; } }
 .bk7Extra { font-size: 15px; color: #8A5A00; }
+.bk7Hours { display: grid; gap: 8px; margin: 0; div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; } dt { min-width: 0; font-size: 15px; line-height: 22px; } dd { margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; } }
 .bk7Missing { margin: 0; font-size: 15px; font-weight: 600; color: $subtle; }
 .bk7Go { width: 100%; min-height: 46px; }
 // Phone and mid: the bar is always in view, above the tab bar (whose height already includes the safe area).
@@ -1589,6 +1591,7 @@ $rv-ease: cubic-bezier(.16, 1, .3, 1);
 // Review & send: a real bottom sheet on phone (the default bottom variant fills the screen).
 .sheetBottom:has(.bk7Review) { top: auto; max-height: 92vh; border-radius: var(--r-outer) var(--r-outer) 0 0; }
 .bk7Review { display: grid; gap: 12px; }
+.bk7Cats { width: 100%; display: grid; gap: 8px; text-align: left; margin-top: 8px; }
 
 
 .bk7Sent { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 8px 0; h3 { margin: 0; font-size: 20px; } p { margin: 0; } }
@@ -3202,6 +3205,7 @@ dl.pdDetails { padding: 0; }
 // ---- Check-In / Check-Out landing (developer, 7 Dec 2026): flat blocks on one 24px rhythm, no outlined or tinted boxes. ----
 // Root cause of the touching control: the flow was a plain block, so the control sat on the reservation box with no gap. Now one flex column with a gap.
 .ciFlow { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.ciFlow[hidden] { display: none; }
 .ciRes { display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; border: 0; }
 .ciLabel { padding: 0; margin: 0 0 8px; font-size: 13px; line-height: 20px; font-weight: 600; color: #5b6370; }
 .ciResRow { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 0; border: 0; border-top: 1px solid #e6ebee; background: none; cursor: pointer; overflow-wrap: anywhere; }
@@ -3252,14 +3256,12 @@ dl.pdDetails { padding: 0; }
 .site .upInk .nextResInfo { color: #0f4c5c; }
 .site .upInk .nextResInfo:focus-visible, .site .upInk .btn:focus-visible { outline: 2px solid #0f4c5c; outline-offset: 2px; }
 .site .upInk .btn.btnCitrus { background: #fff !important; border-color: #0f4c5c !important; color: #0f4c5c !important; } // the 6 Dec View Reservation colours (white, ink edge and text)
-.homeSecHead { margin: 0 0 16px; font-family: var(--av-heading-font); font-size: 18px; line-height: 24px; font-weight: 600; color: #14262e; }
+.homeSecHead { margin: 0 0 16px; font-family: var(--av-heading-font); font-size: 24px; line-height: 32px; font-weight: 600; color: #14262e; }
 // Option A header rail and attention (developer, 8 Dec 2026; client brief: section headers stand out, what needs attention is obvious).
 // The title, a hairline to the card edge, then a coloured status word built from real data ("2 waiting", "1.5 h over",
 // "3 not uploaded", "4 to send"); no word when nothing needs attention. Narrow (4-column) heads and phones wrap without the rail.
 .secHead { @include kf.rail; margin: 0 0 16px; }
 .secHead > .homeSecHead, .secHead > h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-.attWord { order: 2; flex: none; font-size: 13px; line-height: 20px; font-weight: 600; color: #8a5a00; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.attWord[data-tone='bad'] { color: #b3261e; }
 // Developer, 9 Dec 2026: no attention top edge on any card (the coloured status word in the header stays).
 .nextResRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid #e6ebee; }
 .nextResRow:first-child { padding-top: 0; border-top: 0; }
@@ -3288,10 +3290,10 @@ dl.pdDetails { padding: 0; }
 .weekTile[data-state='free'] span { color: #1b6b45; }
 .weekTile[data-state='part'] span { color: #8a5a00; }
 .weekTile[data-state='busy'] span { color: #b3261e; }
-.site[data-size='phone'] .weekTiles { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 80px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; } /* phone (developer, 9 Dec 2026): seven 80px days in a swipe row so "Available" never overlaps its neighbour */
+.site[data-size='phone'] .weekTiles { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 104px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; } /* phone (developer, 9 Dec 2026): seven 104px days (80px until 24 Dec 2026: "2 Reservations" stays on one line) in a swipe row so "Available" never overlaps its neighbour */
 .site[data-size='phone'] .weekTiles::-webkit-scrollbar { display: none; }
 .site[data-size='phone'] .weekTiles > li { scroll-snap-align: start; }
-.site[data-size='phone'] .weekTile span { white-space: nowrap; }
+.site[data-size='phone'] .weekTile { padding-left: 0; padding-right: 0; } /* "2 Reservations" wraps at the space, the word needs the whole 80px */
 @media (hover: hover) { .site .weekTile:hover { background: #F4F7F8; } }
 .site[data-size='phone'] .weekTile b { font-size: 16px; line-height: 24px; }
 .homeRows { list-style: none; margin: 0; padding: 0; }
@@ -3312,9 +3314,7 @@ dl.pdDetails { padding: 0; }
 // Type one step down (title 24/32 in Ref .hero, section 18/24, body 15/22, key figure 22/28, labels 13/20); 40px between sections;
 // the next reservation's time is the key figure, the day under it, Starts in a 13/20 label, Entry opens behind a 44px (i) in the Sheet;
 // Facility Resources a sideways row of 280 x 200 photo tiles (faded trailing edge, no scrollbar). The phone glass is deeper ($deep, _glass.scss).
-.site[data-size='phone'] .h4 .homeSecHead { margin-bottom: 0; font-size: 18px !important; line-height: 24px !important; }
-.site[data-size='phone'] .h4 .secHead { margin-bottom: 12px; padding-bottom: 0; border-bottom: 0; flex-wrap: nowrap; align-items: center; } // 9 Dec 2026: the same hairline rail as desktop, not the 2px underline
-.site[data-size='phone'] .h4 .secHead::after { display: block; }
+.site[data-size='phone'] .h4 .homeSecHead { margin-bottom: 0; font-size: 20px !important; line-height: 28px !important; }
 .site[data-size='phone'] .h4 .nextResText p, .site[data-size='phone'] .h4 .homeRowText b, .site[data-size='phone'] .h4 .homeSec .homeEmpty { font-size: 15px; line-height: 22px; }
 .site[data-size='phone'] .h4 .planName, .site[data-size='phone'] .h4 .planFigs dd, .site[data-size='phone'] .h4 .dateLeaf span:first-child { font-size: 20px; line-height: 28px; }
 .site[data-size='phone'] .h4 .nextResText .nextResTime { font-family: var(--av-heading-font); font-size: 20px; line-height: 28px; }
@@ -3549,7 +3549,18 @@ dl.pdDetails { padding: 0; }
 .homeA { margin-top: 32px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
 .homeA > * { margin: 0; min-width: 0; }
 .homeA > * + * { border-top: 1px solid #e6ebee; padding-top: 32px; }
+// Client, 24 Dec 2026: every Home section header stands out. A larger heading over a 2px ink rule that spans the section; the attention
+// label is filled, in words, and opens the place to deal with it. Supersedes the hairline rail and the coloured word on Home.
+.site .h4 .homeA .secHead { flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 16px; padding: 0 0 8px; border-bottom: 2px solid #14262e; }
 .site .h4 .homeA .secHead::after { display: none; }
+.site .h4 .homeA .homeSecHead { flex: 1 1 auto; font-size: 24px !important; line-height: 32px !important; }
+.site .homeAttn { position: relative; order: 2; flex: none; min-height: 32px; padding: 4px 16px; border: 0; border-radius: 999px; background: #8a5a00; color: #fff; font: inherit; font-size: 15px; line-height: 22px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; cursor: pointer; }
+.site .homeAttn[data-tone='bad'] { background: #b3261e; }
+.site .homeAttn::after { content: ''; position: absolute; inset: -6px 0; } // a 44px target
+.site .homeAttn:focus-visible { outline: 2px solid #14262e; outline-offset: 2px; }
+.zoneTag { display: block; font-size: 13px; line-height: 20px; color: #5b6370; }
+.nextResClock { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.noticeRead { display: block; color: #0f4c5c; font-size: 15px; line-height: 22px; font-weight: 600; }
 .site[data-size='phone'] .homeA { margin-top: 24px; gap: 24px; }
 .site[data-size='phone'] .homeA > * + * { padding-top: 24px; }
 .rowA { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
@@ -3558,6 +3569,8 @@ dl.pdDetails { padding: 0; }
 .laterA > .nextResRow { padding: 12px 0; border-top: 1px solid #e6ebee; }
 .laterA > .nextResRow:first-child { padding-top: 0; border-top: 0; }
 .site .moreA { align-self: flex-start; margin-top: 4px; }
+.site .homeSec .homeAct { margin-top: 16px; }
+.site .homeNotice { width: 100%; min-height: 44px; align-content: center; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .wkA { position: relative; }
 .weekTile[aria-pressed='true'] b { color: #0f4c5c; }
 .wkInd { position: absolute; left: 0; top: 0; height: 2px; border-radius: 4px; background: #0f4c5c; pointer-events: none; transition: transform 240ms cubic-bezier(.2, 0, 0, 1), width 240ms cubic-bezier(.2, 0, 0, 1); }
@@ -3632,3 +3645,9 @@ dl.pdDetails { padding: 0; }
 .site[data-size='phone'] .tmItem { grid-template-columns: auto minmax(0, 1fr); strong, small { grid-column: 1 / -1; } button { grid-row: auto; } }
 // The account panel's name sits on teal; the global heading colour made it dark.
 .site .pdHead h2, .pdHead h2 { color: #fff !important; }
+
+/* Edit Reservation (client, 24 Dec 2026): one form, one column. */
+.editForm { display: grid; gap: 16px; fieldset { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; min-width: 0; } legend { padding: 0; margin-bottom: 8px; font-weight: 600; } p { margin: 0; } select { font: inherit; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--av-border-strong); border-radius: 12px; background: #fff; color: $text; } }
+.editPick { display: flex; gap: 12px; align-items: center; min-height: 44px; cursor: pointer; input { width: 20px; height: 20px; flex: 0 0 auto; } span { min-width: 0; overflow-wrap: anywhere; } em { display: block; font-style: normal; font-size: 13px; line-height: 20px; color: #5b6370; } }
+.mbEdit { display: grid; gap: 8px; justify-items: start; padding: 12px 0; p { margin: 0; overflow-wrap: anywhere; } button { min-height: 44px; } }
+

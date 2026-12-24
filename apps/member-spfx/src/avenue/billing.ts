@@ -35,7 +35,7 @@ export const MOCK_PAYMENTS: boolean = false;
 export const PAYMENTS_TEST_MODE: boolean = true;
 export const TEST_MODE_NOTE: string = 'Test mode: no money is charged';
 /** Facility switch StripeBillingOn is OFF (30 Nov contract): the one line shown instead of any payment action. */
-export const PAYMENTS_OFF_NOTE: string = 'Online payments are switched off. Flavors will bill you directly.';
+export const PAYMENTS_OFF_NOTE: string = 'Online payments are switched off. Flavors Culinary Hub | Hyattsville will bill you directly.';
 /** Facility switch PaymentsRequired is OFF: shown on the Join flow. */
 export const NO_PAYMENT_NOTE: string = 'No payment is needed right now.';
 

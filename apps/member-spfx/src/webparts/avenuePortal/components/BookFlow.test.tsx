@@ -6,6 +6,8 @@ import BookFlow from './BookFlow';
 import { SizeContext, type PortalSize } from './motion';
 import { motionAllowed } from './gsapMotion';
 import type { IFacility, IResource } from '../../../avenue/contracts';
+import { STORAGE_NOTICE } from '../../../avenue/copy';
+import { RESERVATION_GUIDELINES } from '../../../avenue/guidelines';
 import { addDays, localDay, zonedToUtc } from '../../../avenue/calendar';
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -46,7 +48,15 @@ const setValue = async (el: HTMLInputElement | HTMLSelectElement, v: string, ev:
   const proto = el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
   await act(async () => { (Object.getOwnPropertyDescriptor(proto, 'value') as PropertyDescriptor).set!.call(el, v); el.dispatchEvent(new Event(ev, { bubbles: true })); }); await flush();
 };
+/** Client Tasting: dining room tables and chairs. */
+const tables = async (t: string, c: string): Promise<void> => {
+  const n = Array.from(host.querySelectorAll('[aria-label="Guests"] input')) as HTMLInputElement[];
+  await setValue(n[1], t, 'input'); await setValue(n[2], c, 'input');
+};
 const summary = (): HTMLElement => host.querySelector('[data-testid="reservation-summary"]') as HTMLElement;
+const guidelines = (): HTMLElement => document.body.querySelector('[role="dialog"][aria-label="Reservation Guidelines"]') as HTMLElement;
+/** Confirm Reservation, then I Agree in the Reservation Guidelines dialog. */
+const confirm = async (): Promise<void> => { await click(btn(/^Confirm Reservation$/, summary())); await click(btn(/^I Agree$/, guidelines())); };
 
 describe('BookFlow (Part 2, 5 Dec 2026)', () => {
   it('3 Dec 2026: a picked piece that is reserved at the picked time stays, with a warning and three choices', async () => {
@@ -73,13 +83,13 @@ describe('BookFlow (Part 2, 5 Dec 2026)', () => {
     await answer('No additional storage required.');
     expect(next().disabled).toBe(false);
     await click(next());
-    expect((summary().querySelector('[data-testid="review-assist"]') as HTMLElement).textContent).toContain('Flavors will ask the member who has it about sharing');
-    await click(btn(/^Confirm Reservation$/, summary()));
+    expect((summary().querySelector('[data-testid="review-assist"]') as HTMLElement).textContent).toContain('Flavors Culinary Hub | Hyattsville will ask the member who has it about sharing');
+    await confirm();
     expect(sent.length).toBe(1);
     expect((sent[0][0] as { equipmentIds: string[] }).equipmentIds).toContain('s1');
     expect(msgs.length).toBe(1);
     const [m] = msgs[0] as [{ category: string; subject: string; body: string }];
-    expect([m.category, m.subject]).toEqual(['Booking', 'Request assistance: shared equipment']);
+    expect([m.category, m.subject]).toEqual(['Reservation', 'Request assistance: shared equipment']);
     expect(m.body).toContain(sent[0][1] as string);
     expect(m.body).not.toContain('Other');
   });
@@ -109,9 +119,10 @@ describe('BookFlow (Part 2, 5 Dec 2026)', () => {
     await click(host.querySelector('button[data-unit="s1"]') as Element);
     expect(cart().textContent).toContain('Enter how many people are coming.');
     await setValue(host.querySelector('input[type="number"]') as HTMLInputElement, '6', 'input');
+    await tables('2', '6');
     await answer('No additional storage required.');
     await click(next());
-    await click(btn(/^Confirm Reservation$/, summary()));
+    await confirm();
     expect(sent[0][0]).toMatchObject({ space: 'Dining', peopleCount: 6, reservationType: 'Client Tasting' });
     expect((sent[0][0] as { equipmentIds: string[] }).equipmentIds).toContain('s1');
   });
@@ -123,9 +134,10 @@ describe('BookFlow (Part 2, 5 Dec 2026)', () => {
     await pickHours();
     await click(host.querySelector('button[data-unit="s1"]') as Element);
     await setValue(host.querySelector('input[type="number"]') as HTMLInputElement, '6', 'input');
+    await tables('2', '6');
     await answer('No additional storage required.');
     await click(next());
-    await click(btn(/^Confirm Reservation$/, summary()));
+    await confirm();
     const dialog = (): Element | null => document.body.querySelector('[role="dialog"][aria-label="Reservation Sent"]');
     expect(dialog()).not.toBeNull();
     await click(btn(/^View My Reservations$/, dialog() as HTMLElement));
@@ -138,7 +150,7 @@ describe('BookFlow (Part 2, 5 Dec 2026)', () => {
     await draw(<BookFlow source={src} facility={facility()} resources={resources} tables={[]} onSent={() => undefined} userEmail="m@x" />);
     expect(host.querySelector('[data-testid="book-hold"]')!.textContent).toContain('Your membership is being set up.');
     expect(next().disabled).toBe(true);
-    expect(host.textContent).toContain('Reservations open once Flavors approves your account');
+    expect(host.textContent).toContain('Reservations open once Flavors Culinary Hub | Hyattsville approves your account');
   });
   it('an Active member sees no hold notice', async () => {
     const src = { ...(source() as unknown as Record<string, unknown>), getMyMembership: async () => ({ monthlyHours: 10, extraHourRate: 25, status: 'Active' }) } as never;
@@ -149,13 +161,13 @@ describe('BookFlow (Part 2, 5 Dec 2026)', () => {
   it('Requested Time: the time bar sits in the page (developer, 15 Dec 2026), no Start/End buttons or sheet; handles move independently', async () => {
     await draw(<BookFlow source={source()} facility={facility()} resources={resources} tables={[]} onSent={() => undefined} userEmail="m@x" />);
     await pickHours();
-    expect(host.querySelector('.bkHours h2')!.textContent).toBe('Requested Time');
+    expect(host.querySelector('.bkHours h2')!.textContent).toMatch(/^Requested Time \(E[SD]T\)$/);
     expect(host.querySelector('button[aria-haspopup="dialog"]')).toBeNull();
     expect(document.body.querySelector('[role="dialog"]')).toBeNull();
     const [st, en] = Array.from(host.querySelectorAll('.bkHours [role="slider"]')) as HTMLElement[];
     expect([st.getAttribute('aria-label'), st.getAttribute('aria-valuetext'), en.getAttribute('aria-label'), en.getAttribute('aria-valuetext')]).toEqual(['Start time', '12:00 AM', 'End time', '2:00 AM']);
     expect(host.querySelector('[data-testid="trb-total"]')!.textContent).toBe('Total: 2 h');
-    expect(host.querySelector('.bkSum')!.textContent).toMatch(/^2 h, 12:00 AM – 2:00 AM \(your time, GMT[-+][\d:]+\)$/);
+    expect(host.querySelector('.bkSum')).toBeNull();   // 24 Dec 2026: the bar already says the start, the end and the total
     await act(async () => { en.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); }); await flush();
     const [st2, en2] = Array.from(host.querySelectorAll('.bkHours [role="slider"]')) as HTMLElement[];
     expect([st2.getAttribute('aria-valuetext'), en2.getAttribute('aria-valuetext')]).toEqual(['12:00 AM', '2:30 AM']);
@@ -204,23 +216,31 @@ describe('BookFlow (Part 2, 5 Dec 2026)', () => {
     expect(host.textContent).not.toMatch(/\bFREE\b|Your equipment|Pick your time/);
   });
 
-  it('cart shows the Membership Hours, and Additional Hours only over the allowance', async () => {
+  const figs = (): string[] => Array.from(cart().querySelectorAll('[data-testid="cart-hours"] dl > div')).map(d => `${d.querySelector('dt')!.textContent}: ${d.querySelector('dd')!.textContent}`);
+  it('24 Dec 2026: the cart leads with the four hours figures, then Requested Equipment, then Included; no Additional Hours inside the allowance', async () => {
     await draw(<BookFlow source={source()} facility={facility()} resources={resources} tables={[]} onSent={() => undefined} userEmail="m@x" />);
     await pickHours();
-    // 9 Dec 2026: the used figure as Home shows it, then this reservation on its own line.
-    expect(cart().querySelector('[data-testid="cart-hours"]')!.textContent).toMatch(/^Membership Hours0 of 10 h used (this month|in [A-Z][a-z]+)This reservation adds 2 h$/);
+    await click(host.querySelector('button[data-unit="s1"]') as Element);
+    expect(figs()).toEqual(['Monthly Allotment: 10 hours', 'Available for This Reservation: 10 hours', 'This Reservation: 2 hours', 'Remaining Hours for the Month: 8 hours']);
+    expect(cart().children[1].getAttribute('data-testid')).toBe('cart-hours');
+    expect(Array.from(cart().querySelectorAll('h3')).map(h => h.textContent)).toEqual(['Requested Equipment', 'Included']);
+    const [req, inc] = Array.from(cart().querySelectorAll('ul')).map(u => u.textContent || '');
+    expect(req).toContain('Stove 1');
+    expect(req).not.toContain('Prep');
+    expect(inc).toContain('1 Prep Table');
     expect(cart().textContent).not.toContain('Additional Hours');
   });
-  it('over the allowance: Additional Hours with the estimate, on the monthly invoice', async () => {
+  it('over the allowance: Remaining is 0 and Additional Hours carries the estimate, on the monthly invoice', async () => {
     await draw(<BookFlow source={source([], 1)} facility={facility()} resources={resources} tables={[]} onSent={() => undefined} userEmail="m@x" />);
     await pickHours();
+    expect(figs()).toEqual(['Monthly Allotment: 1 hour', 'Available for This Reservation: 1 hour', 'This Reservation: 2 hours', 'Remaining Hours for the Month: 0 hours']);
     expect(cart().textContent).toContain('Additional Hours: 1 hour × $25.00 = $25.00 (estimate)');
     await answer('No additional storage required.');
     await click(next());
     expect(summary().querySelector('[data-testid="kitchen-charge"]')).toBeNull();
     expect(summary().querySelector('[data-testid="additional-hours"]')!.textContent).toContain('1 hour × $25.00 = $25.00 (estimate)');
     expect(summary().querySelector('[data-testid="order-total"]')!.textContent).toBe('$25.00');
-    expect(summary().textContent).not.toMatch(/Nothing to pay now|next payment|Flavors confirms/);
+    expect(summary().textContent).not.toMatch(/Nothing to pay now|next payment|Flavors Culinary Hub \| Hyattsville confirms/);
   });
 
   it('asks for an item when nothing is in the cart', async () => {
@@ -239,22 +259,26 @@ describe('BookFlow (Part 2, 5 Dec 2026)', () => {
     expect(next().textContent).toBe('Continue to Summary');
     await click(next());
     const k = summary().querySelector('[data-testid="kitchen-reservation"]') as HTMLElement;
-    expect(Array.from(k.querySelectorAll('dt')).slice(0, 4).map(d => d.textContent)).toEqual(['Resource', 'Date', 'Time', 'Hours']);
-    expect(k.querySelector('dd')!.textContent).toBe('Cook Station');
-    expect(Array.from(k.querySelectorAll('ul li em')).map(e => e.textContent)).toEqual(['Included']);
+    expect(Array.from(k.querySelectorAll('dt')).slice(4, 8).map(d => d.textContent)).toEqual(['Resource', 'Date', 'Time', 'Hours']);
+    expect(k.querySelectorAll('dd')[4].textContent).toBe('Cook Station');
+    expect(k.querySelector('.cardHead + *')!.getAttribute('data-testid')).toBe('allowance');
+    // Order (24 Dec 2026): hours, Requested Equipment, Paid Add-Ons, Included; each item with its photo.
+    expect(Array.from(summary().querySelectorAll('.mainCol > section h3')).map(h => h.textContent)).toEqual(['Kitchen Reservation', 'Requested Equipment', 'Paid Add-Ons (Optional)', 'Included']);
+    expect(summary().querySelector('ul[aria-label="Requested Equipment"]')!.textContent).toBe('Stove 1');
+    expect(summary().querySelector('ul[aria-label="Requested Equipment"] img, ul[aria-label="Requested Equipment"] svg')).not.toBeNull();
     expect(Array.from(k.querySelectorAll('[data-testid="allowance"] dl dd')).map(d => d.textContent)).toEqual(['10 h', '0 h', '2 h', '8 h']);
     expect(k.querySelector('[data-testid="allowance-bar"]')!.textContent).toBe('0 of 10 h used');
     expect(k.querySelector('[data-testid="kitchen-charge"]')!.textContent).toBe('Kitchen Charge$0.00');
-    // 5 Dec 2026 (P2-008, 073): a visible Reserved Resources heading; the allowance line in the client's words with an info icon for the month.
-    expect(Array.from(k.querySelectorAll('h4')).map(h => h.textContent)).toContain('Reserved Resources');
+    // 5 Dec 2026 (P2-008, 073): a visible resources heading; the allowance line in the client's words with an info icon for the month.
     expect(k.querySelector('[data-testid="allowance"] p')!.textContent).toBe('Your monthly kitchen use allowance for this membership.');
     expect(k.querySelector('[data-testid="allowance"] [role="img"]')!.getAttribute('aria-label')).toMatch(/^[A-Z][a-z]+ \d{4}$/);
     expect(summary().querySelector('[data-testid="summary-add-ons"]')!.textContent).toContain('No paid storage add-ons selected.');
     expect(summary().querySelector('[data-testid="order-total"]')!.textContent).toBe('$0.00');
-    await click(btn(/^Confirm Reservation$/, summary()));
+    await confirm();
     expect(sent.length).toBe(1);
     const [body, id, catalog] = sent[0] as [Record<string, unknown>, string, unknown];
-    expect(Object.keys(body).sort()).toEqual(['endUtc', 'equipmentIds', 'facilityId', 'reservationType', 'space', 'startUtc']);
+    expect(Object.keys(body).sort()).toEqual(['endUtc', 'equipmentIds', 'facilityId', 'message', 'reservationType', 'space', 'startUtc']);
+    expect(body.message).toMatch(/^Reservation Guidelines accepted: \w{3} \d+, \d{4}, \d+:\d\d\s[AP]M E[SD]T$/);
     expect(body).toMatchObject({ facilityId: 'fac1', space: 'Kitchen' });
     expect((body.equipmentIds as string[]).slice().sort()).toEqual(['p1', 's1']);
     expect(Date.parse(body.endUtc as string) - Date.parse(body.startUtc as string)).toBe(2 * 3600000);
@@ -270,7 +294,13 @@ describe('BookFlow (Part 2, 5 Dec 2026)', () => {
     expect(stack.textContent).toContain('Resource');
     expect(stack.textContent).toContain('Date & Time');
     expect(stack.querySelector('[data-tone="run"]')).not.toBeNull();
-    expect(dialog.textContent).toContain('Checking with Flavors');
+    expect(dialog.textContent).not.toContain('Checking with');
+    expect(Array.from(dialog.querySelectorAll('ul')).map(u => u.getAttribute('aria-label'))).toEqual(['Requested Equipment', 'Included']);
+    expect(Array.from(dialog.querySelectorAll('p')).map(p => p.textContent)).toEqual(expect.arrayContaining([
+      'Submitted to Flavors Culinary Hub | Hyattsville Team', 'Status: Pending Review',
+      'Reservations may take up to 48-hours for approval from your submission date', 'Status Updates can be found in My Reservations'
+    ]));
+    expect(dialog.textContent).not.toMatch(/status updates here|You can close this/);
     expect(Array.from(dialog.querySelectorAll('button')).map(b => b.textContent)).toEqual(expect.arrayContaining(['View My Reservations', 'New Reservation']));
   });
 
@@ -283,7 +313,7 @@ describe('BookFlow (Part 2, 5 Dec 2026)', () => {
     expect(next().textContent).toBe('Continue to Add-Ons');
     await click(next());
     const step = host.querySelector('[data-testid="add-ons"]') as HTMLElement;
-    expect(step.querySelector('h2')!.textContent).toBe('Add Paid Add-Ons (Optional)');
+    expect(step.querySelector('h2')!.textContent).toBe('Paid Add-Ons (Optional)');
     // 5 Dec 2026 (P2-057, 058): the right-hand Reservation Summary card with Charges, live as add-ons are ticked; no footer total.
     const card = (): HTMLElement => step.querySelector('[data-testid="addons-summary"]') as HTMLElement;
     expect(card().querySelector('h3')!.textContent).toBe('Reservation Summary');
@@ -292,7 +322,8 @@ describe('BookFlow (Part 2, 5 Dec 2026)', () => {
     expect(card().querySelector('h4')!.textContent).toBe('Charges');
     expect(card().textContent).toContain('Kitchen Reservation$0.00');
     expect(card().querySelector('[data-testid="order-total"]')!.textContent).toBe('$0.00');
-    expect(Array.from(step.querySelectorAll('[aria-label="Add-On type"] button')).map(b => b.textContent)).toEqual(['Storage', 'Equipment', 'Services']);
+    expect(step.querySelector('[aria-label="Add-On type"]')).toBeNull();
+    expect(step.textContent).not.toMatch(/No paid (equipment|services)/);
     expect(step.textContent).toContain('Items may not be delivered, dropped off or stored outside authorized reservation or storage periods without an active paid storage allocation.');
     expect(step.querySelectorAll('[data-rate]').length).toBe(12);
     await click(step.querySelector('[data-rate="full-refrigerator:1-shelf"] input[type="checkbox"]') as Element);
@@ -304,14 +335,12 @@ describe('BookFlow (Part 2, 5 Dec 2026)', () => {
     await click(btn(/^View All Add-Ons & Rates$/, step));
     expect(document.body.querySelectorAll('[data-testid="rates"] tbody tr').length).toBe(12);
     await act(async () => { (document.body.querySelector('[role="dialog"]') as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); }); await flush();
-    await click(btn(/^Equipment$/, step));
-    expect(step.textContent).toContain('No paid equipment add-ons are offered yet.');
     await click(btn(/^Continue to Summary$/, step));
     const rows = Array.from(summary().querySelectorAll('[data-testid="summary-add-ons"] tbody tr')).map(r => Array.from(r.querySelectorAll('td')).map(td => td.textContent));
     expect(rows).toEqual([['Full Refrigerator: 1 Shelf', 'Monthly', '1', '$200.00', '$200.00'], ['Single Dry Storage Cage: 1 Shelf', 'Monthly', '1', '$135.00', '$135.00']]);
     expect(summary().querySelector('[data-testid="order-total"]')!.textContent).toBe('$335.00');
     expect(summary().querySelector('[data-testid="order-summary"]')!.textContent).toContain('Charges appear on your monthly invoice.');
-    await click(btn(/^Confirm Reservation$/, summary()));
+    await confirm();
     expect(sent.length).toBe(1);
     expect(stored.length).toBe(2);
     const [input, sid] = stored[0] as [Record<string, unknown>, string];
@@ -328,7 +357,7 @@ describe('BookFlow (Part 2, 5 Dec 2026)', () => {
     await click(next());
     await click(host.querySelector('[data-rate="full-freezer:full-unit"] input[type="checkbox"]') as Element);
     await click(btn(/^Continue to Summary$/));
-    await click(btn(/^Confirm Reservation$/, summary()));
+    await confirm();
     expect(msgs.length).toBe(1);
     expect((msgs[0][0] as { subject: string; body: string }).subject).toBe('Paid Storage Add-Ons');
     expect((msgs[0][0] as { body: string }).body).toContain('Full Freezer: Full Unit, Monthly, 1 × $700.00 = $700.00');
@@ -372,12 +401,140 @@ describe('BookFlow (Part 2, 5 Dec 2026)', () => {
     expect(host.querySelector('.bfBar')).toBeNull();
   });
 
+  const toConfirm = async (src: never, kindLabel?: string): Promise<void> => {
+    await draw(<BookFlow source={src} facility={facility()} resources={resources} tables={[]} onSent={() => undefined} userEmail="m@x" />);
+    if (kindLabel) { await click(btn(/^Annual Food Safety Inspection$/)); }
+    await pickHours();
+    await click(host.querySelector('button[data-unit="s1"]') as Element);
+    if (!kindLabel) { await answer('No additional storage required.'); }
+    await click(next());
+    await click(btn(/^Confirm Reservation$/, summary()));
+  };
+  it('24 Dec 2026: Confirm opens Reservation Guidelines with the storage notice first; nothing is sent before I Agree; Go Back keeps the choices', async () => {
+    const sent: unknown[][] = [];
+    await toConfirm(source(sent));
+    const d = guidelines();
+    const notice = d.querySelector('[data-testid="unauthorized-storage"]') as HTMLElement;
+    expect(notice.textContent).toBe('Unauthorized Storage' + STORAGE_NOTICE[2].lines.join(''));
+    expect(Array.from(d.querySelectorAll('h4')).map(h => h.textContent)).toEqual(RESERVATION_GUIDELINES.map(g => g.heading));
+    expect(d.querySelectorAll('h4 svg').length).toBe(RESERVATION_GUIDELINES.length);
+    expect(sent.length).toBe(0);
+    await click(btn(/^Go Back$/, d));
+    expect(guidelines()).toBeNull();
+    expect(sent.length).toBe(0);
+    expect(summary().textContent).toContain('Stove 1');
+    await click(btn(/^Confirm Reservation$/, summary()));
+    expect(sent.length).toBe(0);
+  });
+  it('24 Dec 2026: I Agree sends once, even on a double tap, and is asked again for the next reservation', async () => {
+    const sent: unknown[][] = [];
+    await toConfirm(source(sent));
+    const agree = btn(/^I Agree$/, guidelines());
+    await act(async () => { agree.click(); agree.click(); }); await flush();
+    expect(sent.length).toBe(1);
+    await click(btn(/^New Reservation$/));
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 400)); });
+    await pickHours();
+    await click(host.querySelector('button[data-unit="s1"]') as Element);
+    await answer('No additional storage required.');
+    await click(next());
+    await click(btn(/^Confirm Reservation$/, summary()));
+    expect(guidelines()).not.toBeNull();
+    expect(sent.length).toBe(1);
+  });
+  it('24 Dec 2026: the storage notice and I Agree come before every reservation type', async () => {
+    await toConfirm(source(), 'Annual Food Safety Inspection');
+    expect(guidelines().querySelector('[data-testid="unauthorized-storage"]')).not.toBeNull();
+  });
+  it('24 Dec 2026: Client Tasting has no Whole Room button, and points to Private Event', async () => {
+    await draw(<BookFlow source={source()} facility={facility()} resources={resources} tables={[{ tableId: 't', seats: 20 }]} onSent={() => undefined} userEmail="m@x" />);
+    await click(btn(/^Client Tasting$/));
+    expect(host.textContent).not.toContain('Whole Room');
+    expect(host.textContent).toContain('To reserve the entire facility, choose Private Event.');
+  });
+
+  it('24 Dec 2026: a tasting needs dining room tables and chairs, sends them with the request and as a message to staff', async () => {
+    const sent: unknown[][] = []; const msgs: unknown[][] = [];
+    const src = { ...(source(sent) as unknown as Record<string, unknown>), submitSupportMessage: async (...a: unknown[]) => { msgs.push(a); } } as never;
+    await draw(<BookFlow source={src} facility={facility()} resources={resources} tables={[{ tableId: 't', seats: 20 }]} onSent={() => undefined} userEmail="m@x" />);
+    await click(btn(/^Client Tasting$/));
+    await pickHours();
+    await click(host.querySelector('button[data-unit="s1"]') as Element);
+    await answer('No additional storage required.');
+    const nums = (): HTMLInputElement[] => Array.from(host.querySelectorAll('[aria-label="Guests"] input')) as HTMLInputElement[];
+    await setValue(nums()[0], '8', 'input');
+    expect(next().disabled).toBe(true);
+    await setValue(nums()[1], '11', 'input'); await setValue(nums()[2], '12', 'input');
+    expect(next().disabled).toBe(true);
+    await setValue(nums()[1], '3', 'input');
+    await click(next());
+    await confirm();
+    expect((sent[0][0] as { message: string }).message).toMatch(/^Dining room tables: 3\. Chairs: 12\.\nReservation Guidelines accepted: /);
+    expect(msgs.length).toBe(1);
+    expect((msgs[0][0] as { body: string }).body).toContain('Dining room tables: 3. Chairs: 12.');
+    expect([(msgs[0][0] as { category: string }).category, msgs[0][4]]).toEqual(['Reservation', ['Reservation']]);
+  });
+
+  it('24 Dec 2026: Private Event holds the facility and sends one event request with hours, guests, decor, paid items, kitchen equipment and a total', async () => {
+    const sent: unknown[][] = []; const booked: unknown[][] = []; let tries: number = 0;
+    const src = { ...(source(booked) as unknown as Record<string, unknown>), submitEventRequest: async (...a: unknown[]) => { tries++; if (tries === 1) { throw new Error('offline'); } sent.push(a); } } as never;
+    await draw(<BookFlow source={src} facility={facility()} resources={resources} tables={[]} onSent={() => undefined} userEmail="m@x" />);
+    await click(btn(/^Private Event$/));
+    const form = (): HTMLElement => host.querySelector('[data-testid="private-event"]') as HTMLElement;
+    const field = (label: RegExp): HTMLInputElement => Array.from(form().querySelectorAll('label')).find(l => label.test(l.textContent || ''))!.querySelector('input,select,textarea') as HTMLInputElement;
+    await click(form().querySelector('input[value="Opulence"]') as Element);
+    await click(form().querySelector('[aria-label="More Additional Hours"]') as Element);
+    await setValue(field(/^Start Time/) as unknown as HTMLSelectElement, '18:00', 'change');
+    await setValue(field(/^Guests/), '40', 'input');
+    const decor = field(/^Decor/) as unknown as HTMLTextAreaElement;
+    await act(async () => { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(decor, 'Gold and white'); decor.dispatchEvent(new Event('input', { bubbles: true })); });
+    await click(form().querySelector('#ev-chairs') as Element);
+    await click(form().querySelector('[aria-label="More Chairs"]') as Element);
+    await click(form().querySelector('#ev-set-up') as Element);
+    await click(form().querySelector('#ev-u-s1') as Element);
+    // $1,200 + $100 + $250; the $500 deposit is apart.
+    expect(form().querySelector('[data-testid="event-total"]')!.textContent).toBe('$1,550.00');
+    expect(form().textContent).toContain('Event Cleaning$250.00');
+    expect(form().textContent).toContain('Refundable Deposit, separate$500.00');
+    expect(form().textContent).toContain('Quoted by Flavors Culinary Hub | Hyattsville');
+    await click(btn(/^Confirm Reservation$/, form()));
+    expect(sent.length).toBe(0);
+    await click(btn(/^I Agree$/, guidelines()));
+    // The time is held by one Whole facility reservation; details that failed are sent again without a second reservation.
+    expect(form().querySelector('[role="alert"]')!.textContent).toContain('Your time was requested, but the event details were not sent.');
+    await click(btn(/^Send Event Details Again$/, form()));
+    expect(sent.length).toBe(1);
+    expect(booked.length).toBe(1);
+    const held = booked[0][0] as { space: string; startUtc: string; endUtc: string; reservationType: string };
+    expect(held).toMatchObject({ space: 'Whole facility', reservationType: 'Private Event', equipmentIds: [] });
+    expect(Date.parse(held.endUtc) - Date.parse(held.startUtc)).toBe(7 * 3600000);
+    expect((sent[0][0] as { notes: string }).notes).toContain(`Reservation ID: ${booked[0][1]}`);
+    const input = sent[0][0] as { pkg: string; guests: number; notes: string };
+    expect(input).toMatchObject({ pkg: 'Opulence', guests: 40 });
+    for (const line of [/^Start: 6:00\sPM E[SD]T$/m, /^Hours: 7 \(Opulence 6 \+ 1 additional\)$/m, /^Decor request: Gold and white$/m, /^Paid equipment: Chairs x 2$/m,
+      /^Paid services: Event Set-up$/m, /^Kitchen equipment: Stove 1$/m, /Event Cleaning \$250\.00 = \$1,550\.00\. Refundable deposit \$500\.00/, /^Reservation Guidelines accepted: /m]) {
+      expect(input.notes).toMatch(line);
+    }
+    const dialog = document.body.querySelector('[role="dialog"][aria-label="Reservation Sent"]') as HTMLElement;
+    expect(dialog.textContent).toContain('Submitted to Flavors Culinary Hub | Hyattsville Team');
+    expect(dialog.querySelector('ul[aria-label="Requested Equipment"]')!.textContent).toBe('Stove 1');
+  });
+
+  it('24 Dec 2026: a Mixer and a Fryer row show in the equipment list, each with a picture', async () => {
+    const more: IResource[] = resources.concat(
+      { resourceId: 'mixer-1', title: 'Stand Mixer', kind: 'Equipment', category: 'Mixer', sortOrder: 3 },
+      { resourceId: 'fryer-1', title: 'Fryer', kind: 'Equipment', category: 'Other', sortOrder: 4 });
+    await draw(<BookFlow source={source()} facility={facility()} resources={more} tables={[]} onSent={() => undefined} userEmail="m@x" />);
+    for (const id of ['mixer-1', 'fryer-1']) { expect(host.querySelector(`[data-unit-row="${id}"] img, [data-unit-row="${id}"] svg`)).not.toBeNull(); }
+    expect(Array.from(host.querySelectorAll('[data-testid="equipment-list"] h3')).map(h => h.textContent)).toEqual(expect.arrayContaining(['Mixers', 'Other Equipment']));
+  });
+
   const sendOne = async (): Promise<HTMLElement> => {
     await draw(<BookFlow source={source()} facility={facility()} resources={resources} tables={[]} onSent={() => undefined} userEmail="m@x" />);
     await pickHours();
     await answer('No additional storage required.');
     await click(next());
-    await click(btn(/^Confirm Reservation$/, summary()));
+    await confirm();
     return document.body.querySelector('[role="dialog"]') as HTMLElement;
   };
   it('reduced motion: no GSAP, the sent sheet is fully visible and New Reservation closes it at once', async () => {
@@ -407,39 +564,19 @@ describe('BookFlow (Part 2, 5 Dec 2026)', () => {
 
 // 1.17.14: times are on the device's clock. The test process is a device in America/New_York (config/jest.globalSetup.js);
 // India is simulated by mocking the zone the browser reports.
-describe('BookFlow time zone lines', () => {
-  const asDevice = (zone: string): void => {
-    const real = Intl.DateTimeFormat.prototype.resolvedOptions;
-    jest.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockImplementation(function (this: Intl.DateTimeFormat) { return { ...real.call(this), timeZone: zone }; });
-  };
+describe('BookFlow time zone lines (client, 24 Dec 2026: kitchen time, EST)', () => {
   afterEach(() => { jest.restoreAllMocks(); });
-  const review = async (): Promise<HTMLElement> => {
+  it('a device in India sees kitchen times labelled EST or EDT, with no device-zone or kitchen-clock notes', async () => {
+    const real = Intl.DateTimeFormat.prototype.resolvedOptions;
+    jest.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockImplementation(function (this: Intl.DateTimeFormat) { return { ...real.call(this), timeZone: 'Asia/Kolkata' }; });
     await draw(<BookFlow source={source()} facility={facility()} resources={resources} tables={[]} onSent={() => undefined} userEmail="m@x" />);
     await pickHours();
-    expect(host.querySelector('[data-testid="zone-line"]')!.textContent).toMatch(/^\(your time, GMT[-+][\d:]+\)$/);
+    expect(host.querySelector('[data-testid="zone-line"]')!.textContent).toMatch(/^Requested Time \(E[SD]T\)$/);
+    expect(host.querySelector('[data-testid="kitchen-time"]')).toBeNull();
     await answer('No additional storage required.');
     await click(next());
-    return summary();
-  };
-  it('India: the time panel and Review say GMT+5:30, and Review gives the kitchen clock once', async () => {
-    asDevice('Asia/Kolkata');
-    const dialog = await review();
-    expect(dialog.querySelector('[data-testid="zone-line"]')!.textContent).toBe('Times are in your time zone (GMT+5:30)');
-    expect(dialog.querySelectorAll('[data-testid="facility-clock"]').length).toBe(1);
-    expect(dialog.querySelector('[data-testid="facility-clock"]')!.textContent).toMatch(/^At Flavors: \w{3}, \w{3} \d+, \d+:\d\d [AP]M – \d+:\d\d [AP]M E[SD]T$/);
-  });
-  it('9 Dec 2026: India, the time panel also gives the kitchen clock', async () => {
-    asDevice('Asia/Kolkata');
-    await draw(<BookFlow source={source()} facility={facility()} resources={resources} tables={[]} onSent={() => undefined} userEmail="m@x" />);
-    await pickHours();
-    expect(host.querySelector('[data-testid="kitchen-time"]')!.textContent).toMatch(/^Kitchen time \d+:\d\d\s[AP]M – \d+:\d\d\s[AP]M E[SD]T$/);
-  });
-  it('same zone as the kitchen: only the zone line, no kitchen clock', async () => {
-    asDevice('America/New_York');
-    const dialog = await review();
-    expect(dialog.querySelector('[data-testid="zone-line"]')!.textContent).toMatch(/^Times are in your time zone \(GMT-[45]\)$/);
-    expect(dialog.querySelector('[data-testid="facility-clock"]')).toBeNull();
-    expect(host.querySelector('[data-testid="kitchen-time"]')).toBeNull();
+    expect(summary().textContent).toMatch(/12:00 AM – 2:00 AM E[SD]T/);
+    expect(summary().textContent).not.toMatch(/your time|GMT|Kitchen time/);
   });
 });
 
@@ -464,17 +601,14 @@ describe('Make a Reservation, simplified (8 Dec 2026)', () => {
     expect(host.querySelector('[aria-label="Recent reservations"]')).toBeNull();
     expect(btn(/How Reservations Work/)).toBeDefined();
   });
-  it('2: the time zone is stated once on step 1, as "(your time, GMT-5)" at the end of the total line', async () => {
+  it('2: the time zone is stated once on step 1, in the Requested Time heading', async () => {
     await mount();
     expect(host.querySelectorAll('[data-testid="zone-line"]').length).toBe(1);
-    expect(words(host)).not.toContain('Times are in your time zone');
-    expect(host.querySelector('.bkSum [data-testid="zone-line"]')).not.toBeNull();
+    expect(host.querySelector('.bkHours h2')!.textContent).toMatch(/^Requested Time \(E[SD]T\)$/);
   });
-  it('5, 17: the Private Event package line is on step 1 only, and "Only times when everything is free" is gone', async () => {
-    await mount(source(), 'Private Event');
+  it('5: "Only times when everything is free" is gone', async () => {
+    await mount();
     expect(words(host)).not.toContain('Only times when everything is free');
-    expect(words(host)).toContain('Event packages: 4 hours, 6 hours, 8 hours or 12 hours');
-    await answer('No additional storage required.').catch(() => undefined);
   });
   it('6: the Storage Notice is a closed disclosure with all its wording; the question and four answers stay visible', async () => {
     await mount();
@@ -496,7 +630,7 @@ describe('Make a Reservation, simplified (8 Dec 2026)', () => {
     await mount();
     await toAddOns();
     const step = host.querySelector('[data-testid="add-ons"]') as HTMLElement;
-    expect(step.querySelector('h2')!.textContent).toBe('Add Paid Add-Ons (Optional)');
+    expect(step.querySelector('h2')!.textContent).toBe('Paid Add-Ons (Optional)');
     expect(words(step)).not.toContain('Select any storage or equipment options');
     expect(words(step)).not.toContain('Monthly, Weekly or Daily');
     const bar = step.querySelector('[data-testid="step-bar"]') as HTMLElement;
@@ -516,12 +650,6 @@ describe('Make a Reservation, simplified (8 Dec 2026)', () => {
     expect(words(s3.querySelector('.mainCol')!)).not.toContain('cancelled without penalty');
     expect(Array.from(bar.querySelectorAll('button')).map(b => b.textContent)).toEqual(['Back', 'Confirm Reservation']);
     expect(bar.querySelector('p')!.compareDocumentPosition(bar.querySelector('button')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-  it('17: a Private Event summary has no package note', async () => {
-    await mount(source(), 'Private Event');
-    await answer('No additional storage required.').catch(() => undefined);
-    const nxt = btn(/^Continue to (Summary|Add-Ons)$/, cart());
-    if (!nxt.disabled) { await click(nxt); expect(words(summary())).not.toContain('Event packages'); }
   });
   it('18: the sticky summary bar style exists', () => {
     const css = (f: string): string => (require('fs') as { readFileSync(p: string, e: string): string }).readFileSync(`${require('process').cwd()}/src/webparts/avenuePortal/components/${f}`, 'utf8'); // eslint-disable-line @typescript-eslint/no-require-imports
@@ -592,7 +720,7 @@ describe('Make a Reservation fixes (9 Dec 2026)', () => {
     await answer('No additional storage required.');
     await click(next());
     const before: number = reads;
-    await click(btn(/^Confirm Reservation$/, summary()));
+    await confirm();
     expect(reads).toBeGreaterThan(before);
     await click(btn(/^New Reservation$/, document.body.querySelector('[role="dialog"]') as HTMLElement));
     expect(fields()[0]).toMatch(/^Start2:00\sAM$/);
@@ -629,12 +757,10 @@ describe('Make a Reservation fixes (9 Dec 2026)', () => {
     const real = window.setTimeout;
     const spy = jest.spyOn(window, 'setTimeout').mockImplementation(((fn: () => void, ms?: number) => real(fn, ms !== undefined && ms >= 3000 ? 0 : ms)) as never);
     try {
-      await click(btn(/^Confirm Reservation$/, summary()));
+      await confirm();
       const dialog = (): HTMLElement => document.body.querySelector('[role="dialog"]') as HTMLElement;
       for (let k = 0; k < 20; k++) { await flush(); }
-      expect(dialog().querySelector('[data-testid="no-answer"]')!.textContent).toBe('Flavors has not answered yet. The result will appear in My Reservations.');
-      expect(dialog().querySelector('.bk7Chk')!.hasAttribute('data-done')).toBe(true);
-      expect(dialog().querySelector('.bk7Chk [data-testid="wave"]')).toBeNull();
+      expect(dialog().querySelector('[data-testid="no-answer"]')!.textContent).toBe('Flavors Culinary Hub | Hyattsville has not answered yet.');
       expect(dialog().querySelector('[data-testid="sent-stack"]')!.getAttribute('data-kind')).toBe('settled');   // the layers rest, no mark (Liquid.tsx)
     } finally { spy.mockRestore(); }
   });
@@ -684,7 +810,7 @@ describe('Reservation Sent and the own-overlap line (10 Dec 2026)', () => {
     await pickHours();
     await answer('No additional storage required.');
     await click(next());
-    await click(btn(/^Confirm Reservation$/, summary()));
+    await confirm();
     expect(document.body.querySelector('[role="dialog"]')).not.toBeNull();
   };
   it('the request just sent does not warn about itself behind the Reservation Sent sheet', async () => {

@@ -114,7 +114,7 @@ describe('Home This Week and Messages: an error line, never an empty or "Availab
   });
   it('Messages: skeleton while loading; a failed read shows the error line and no "No messages yet"', async () => {
     const d = later<never[]>();
-    await draw(<SupportView source={{ listMySupportMessages: () => d.promise } as never} facilityId="f" />);
+    await draw(<SupportView source={{ listMySupportMessages: () => d.promise } as never} facilityId="f" timeZone="America/New_York" />);
     expect(busy()).toEqual(['Loading your messages']);
     await settle(() => d.reject(new Error('x')));
     expect(busy()).toEqual([]);

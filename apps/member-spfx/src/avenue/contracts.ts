@@ -87,6 +87,8 @@ export interface IBookingRequestInput {
   endUtc: string;
   /** Reservation type the member chose ("Cook Station", "Client Tasting", ...). Sent in the Title and, when it is one of RESERVATION_TYPE_CHOICES, as ReservationType (Part 2 B2). */
   reservationType?: string;
+  /** Written to the request's Message column (display only). */
+  message?: string;
 }
 
 /** Booking status as Avenue's flows record it (AvenueBookings.Status). */

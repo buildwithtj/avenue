@@ -6,8 +6,8 @@ const notice = (id: number, extra: Record<string, unknown> = {}): Record<string,
 describe('toFacility new columns', () => {
   const row = { FacilityId: 'f', Title: 'F', TimeZone: 'America/New_York' };
   it('leaves empty values undefined and defaults only minPrepTables', () => {
-    expect(toFacility(row, 'f')).toMatchObject({ minPrepTables: 2, minBookingMinutes: undefined, entryGraceMinutes: undefined, maxCompaniesInKitchen: undefined });
-    expect(toFacility({ ...row, MinBookingMinutes: '', MaxBookingMinutes: null, MinPrepTables: null }, 'f')?.minPrepTables).toBe(2);
+    expect(toFacility(row, 'f')).toMatchObject({ minPrepTables: 1, minBookingMinutes: undefined, entryGraceMinutes: undefined, maxCompaniesInKitchen: undefined });
+    expect(toFacility({ ...row, MinBookingMinutes: '', MaxBookingMinutes: null, MinPrepTables: null }, 'f')?.minPrepTables).toBe(1);
   });
   it('reads numbers (also as text) and keeps a zero grace', () => {
     expect(toFacility({ ...row, MinBookingMinutes: 60, BookingStepMinutes: '30', EntryGraceMinutes: 30, ExitGraceMinutes: 0, MinPrepTables: 3, CheckoutAlertMinutes: 20 }, 'f'))

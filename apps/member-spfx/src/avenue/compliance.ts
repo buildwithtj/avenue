@@ -27,7 +27,7 @@ export const CATEGORIES: ICategory[] = [
     ]
   },
   {
-    key: 'insurance', title: 'Insurance', blurb: 'Insurance Flavors requires',
+    key: 'insurance', title: 'Insurance', blurb: 'Insurance Flavors Culinary Hub | Hyattsville requires',
     items: [
       { type: 'Liability insurance', question: 'Do you have general liability insurance?', help: 'Certificate of insurance (COI). Flavors Culinary Hub | Hyattsville and Appetites By RJ, LLC must be listed as additional insured. Limits: $2,000,000 each occurrence, personal and advertising injury, general aggregate and products/completed operations; $300,000 fire damage; $10,000 medical payments.' },
       { type: 'Workers comp or waiver', question: 'Do you have workers\' compensation insurance, or a waiver?', help: 'The workers\' comp certificate, or the Maryland exclusion waiver.' }
@@ -38,7 +38,7 @@ export const CATEGORIES: ICategory[] = [
     items: [
       { type: 'Food safety manager', question: 'Does your food safety manager hold a certification (e.g. ServSafe)?', help: 'The certificate. One certified manager must be on site at all times.' },
       { type: 'Food manager card', question: 'Do you have a Food Manager\'s Card?', help: 'The card, with its expiry date.' },
-      { type: 'Food handler card', question: 'Does each team member hold a Food Handler or Food Manager card?', help: 'Send one card at a time. Flavors recommends every team member holds one.' }
+      { type: 'Food handler card', question: 'Does each team member hold a Food Handler or Food Manager card?', help: 'Send one card at a time. Flavors Culinary Hub | Hyattsville recommends every team member holds one.' }
     ]
   }
 ];
@@ -92,7 +92,7 @@ export type FlagState = 'open' | 'cleared' | 'info' | 'hold' | 'released';
 /** Staff echo the decision into Outcome with these prefixes (see the staff Compliance screen). Empty = still waiting. */
 export function flagState(outcome: string | undefined): { state: FlagState; text: string } {
   const o: string = (outcome || '').trim().replace(/[:\s]+$/, ''); // "Cleared:" with no note reads "Cleared"
-  if (!o) { return { state: 'open', text: 'Waiting for Flavors to review.' }; }
+  if (!o) { return { state: 'open', text: 'Waiting for Flavors Culinary Hub | Hyattsville to review.' }; }
   if (o.indexOf('Cleared') === 0) { return { state: 'cleared', text: o }; }
   if (o.indexOf('More information') === 0) { return { state: 'info', text: o }; }
   if (o.indexOf('Booking hold') === 0) { return { state: 'hold', text: o }; }
@@ -126,9 +126,9 @@ export function onboarding(membership: { status?: string; planName?: string; col
   const active: boolean = !!membership && membership.status === 'Active';
   const planned: boolean = !!membership && !!membership.planName && membership.collectionDay !== undefined;
   const steps: IOnboardingStep[] = [
-    { key: 'membership', label: 'Membership Active', done: active, detail: active ? 'Your membership is active.' : 'Flavors activates your membership once you are set up.' },
-    { key: 'plan', label: 'Plan and Payment Day', done: planned, detail: planned ? `${membership && membership.planName}, payment day: the ${ordinalDay(membership && membership.collectionDay)} of each month.` : 'Flavors sets your plan and payment day (1st to 15th).' },
-    { key: 'documents', label: 'Compliance Documents', done: required.length > 0 && missing.length === 0, detail: required.length === 0 ? 'Flavors has not set the required documents yet.' : missing.length === 0 ? 'Everything required is on file.' : `${sent} of ${required.length} sent. Each one is listed below with its status.` }
+    { key: 'membership', label: 'Membership Active', done: active, detail: active ? 'Your membership is active.' : 'Flavors Culinary Hub | Hyattsville activates your membership once you are set up.' },
+    { key: 'plan', label: 'Plan and Payment Day', done: planned, detail: planned ? `${membership && membership.planName}, monthly payment due on the ${ordinalDay(membership && membership.collectionDay)}.` : 'Flavors Culinary Hub | Hyattsville sets your plan and payment day (1st to 15th).' },
+    { key: 'documents', label: 'Compliance Documents', done: required.length > 0 && missing.length === 0, detail: required.length === 0 ? 'Flavors Culinary Hub | Hyattsville has not set the required documents yet.' : missing.length === 0 ? 'Everything required is on file.' : `${sent} of ${required.length} sent. Each one is listed below with its status.` }
   ];
   return { steps, complete: steps.every(x => x.done), missing, sent, required: required.length };
 }

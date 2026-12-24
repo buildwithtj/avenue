@@ -15,6 +15,7 @@ import { Empty, formatDate, formatMonthDay, LoadError, useLoad } from './ui';
 import { Skeleton, WaveLoader } from './Loaders';
 import OnboardingInfo from './OnboardingInfo';
 import { CUSTOM_RULE, isCustomPlan } from '../../../avenue/onboardingFees';
+import { CLIENT_NAME } from '../../../avenue/copy';
 
 export interface IMembershipViewProps {
   source: AvenueReadSource;
@@ -60,7 +61,7 @@ export default function MembershipView(props: IMembershipViewProps): React.React
 
   const { membership: m, facility, requests, plans, messages } = data.data;
   if (!m) {
-    return <Empty>Your membership details appear here once Flavors has set up your account.</Empty>;
+    return <Empty>Your membership details appear here once {CLIENT_NAME} has set up your account.</Empty>;
   }
   const plan: IPlan | undefined = memberPlan(m, plans);
   const used: number = hoursUsed(requests, facility.timeZone, new Date(), m.hoursByPeriod);
@@ -76,7 +77,7 @@ export default function MembershipView(props: IMembershipViewProps): React.React
   const pending: IMySupportMessage | undefined = messages ? openPlanChange(messages) : undefined;
   const askedDay: string | undefined = sent ? today : pending && pending.created && !isNaN(Date.parse(pending.created)) ? localDay(pending.created, facility.timeZone) : undefined;
   const waitReason: string | undefined = sent || pending
-    ? `You asked to change your plan${askedDay ? ` on ${formatMonthDay(askedDay)}` : ''}. Flavors will reply in Messages.`
+    ? `You asked to change your plan${askedDay ? ` on ${formatMonthDay(askedDay)}` : ''}. ${CLIENT_NAME} will reply in Messages.`
     : undefined;
 
   const send = (): void => {
@@ -100,7 +101,7 @@ export default function MembershipView(props: IMembershipViewProps): React.React
       {sent && (
         <div className={s.mbSent} role="status">
           <strong>Plan change request sent.</strong>
-          <span>{`You asked to move to ${sent}. Flavors confirms plan changes and when they start. Their reply appears in Messages.`}</span>
+          <span>{`You asked to move to ${sent}. ${CLIENT_NAME} confirms plan changes and when they start. Their reply appears in Messages.`}</span>
           {props.onNavigate && <button type="button" className={s.btn} onClick={() => props.onNavigate && props.onNavigate('support')}>Open Messages</button>}
         </div>
       )}
@@ -143,7 +144,7 @@ export default function MembershipView(props: IMembershipViewProps): React.React
           ) : (
             <>
               <strong className={s.mbUsed}>{`${used} h reserved this month`}</strong>
-              <span>Your membership hours appear once Flavors sets up your plan.</span>
+              <span>Your membership hours appear once {CLIENT_NAME} sets up your plan.</span>
             </>
           )}
         </div>
@@ -198,9 +199,9 @@ export default function MembershipView(props: IMembershipViewProps): React.React
               <tr><th scope="row">Additional Hours</th><td>{rateText(plan)}</td><td>{rateText(target)}</td></tr>
             </tbody>
           </table>
-          <p className={s.mbNote}>Flavors confirms plan changes and when they start.</p>
+          <p className={s.mbNote}>{CLIENT_NAME} confirms plan changes and when they start.</p>
           <label className={s.mbField}>
-            <span>Note for Flavors (optional)</span>
+            <span>Note for {CLIENT_NAME} (optional)</span>
             <textarea rows={3} maxLength={1000} value={note} onChange={e => setNote(e.target.value)} />
           </label>
           {sendError && <p className={s.mbErr} role="alert">{sendError}</p>}

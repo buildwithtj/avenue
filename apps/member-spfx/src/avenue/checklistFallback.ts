@@ -15,7 +15,7 @@ import { DOC_ITEMS } from './checklistDocItems.generated';
 export const PART2_WORDING: Record<number, string> = {
   4: 'You and all team members are wearing clean clothes and non-slip, closed-toe shoes (no open-toed shoes or Crocs).',
   74: 'Fryer Oil: cooled oil is placed in the large oil pans. Fryer is clean, empty, and unplugged.',
-  92: 'All trash bags are tied closed and removed from cans. Taken to the dumpster next to Carolina Kitchen — use keypad code (ask Flavors staff)'
+  92: 'All trash bags are tied closed and removed from cans. Taken to the dumpster next to Carolina Kitchen — use keypad code (ask Flavors Culinary Hub | Hyattsville staff)'
 };
 /** Added by the client (§6.4, "Missing, add"), last item of 3G; shown as 101A (order 1015). */
 export const LIGHTS_TEXT: string = 'LIGHTS- if you are the last person on-site, ALL lights must be turned off before departure. Please NOTE: There is one light near the back sink that is not controlled by the front light switches that you will need to ensure is switched off before departure.';

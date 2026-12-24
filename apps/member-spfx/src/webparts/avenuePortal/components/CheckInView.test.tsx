@@ -40,7 +40,7 @@ describe('CheckInView journey', () => {
     await act(async () => { (host.querySelector('#q-2-No') as HTMLButtonElement).click(); });
     await flush();
     expect(host.textContent).toContain('Check your answers');
-    expect(host.textContent).toContain('Flavors can see every answer');
+    expect(host.textContent).toContain('Flavors Culinary Hub | Hyattsville can see every answer');
     const send = (): HTMLButtonElement => Array.from(host.querySelectorAll('button')).find(b => /Send Checklist/.test(b.textContent || '')) as HTMLButtonElement;
     expect(send().disabled).toBe(false);
     await act(async () => { send().click(); });
@@ -137,7 +137,13 @@ describe('CheckInView journey', () => {
     }
   };
 
-  it('Check-In runs the client\'s order in one flow: team, Check-In Questions, Wellness faces, critical items, one reminder per step, sign; then it sends the Wellness and the Entry', async () => {
+  // Reminders are step 1 (client, 24 Dec 2026): acknowledge all four to reach the team.
+  const openTeam = async (host: HTMLElement): Promise<void> => {
+    await press(host, /^Check-In$/);
+    for (let i = 0; i < 4; i++) { await press(host, /^Acknowledge/); }
+  };
+
+  it('Check-In runs the client\'s order in one flow: reminders first, team, Check-In Questions, Wellness faces, critical items, one reminder per step, sign; then it sends the Wellness and the Entry', async () => {
     const sent: Record<string, unknown>[] = [];
     const { host, stop } = await mount([], sent);
     expect(host.textContent).toContain('Welcome to Your Compliance Checklist');
@@ -145,6 +151,10 @@ describe('CheckInView journey', () => {
     const titles: string[] = [];
     const title = (): void => { titles.push((host.querySelector('h4') as HTMLElement).textContent || ''); };
     await press(host, /^Check-In$/); title();
+    // Reminders: one per step, each with Acknowledge; reminders 1 and 2 stand in for critical items 32 and 36.
+    const reminders = ['Wash your hands before starting your shift.', 'Change gloves frequently in accordance with food safety protocols.', 'Rinse food and dishes only in the rinse sink, not in the 3-compartment sink.', 'Soap and sanitizer are located above the 3-compartment sink.'];
+    for (const r of reminders) { expect(host.textContent).toContain(r); expect(host.textContent).not.toContain(reminders.filter(x => x !== r).join('')); await press(host, /^Acknowledge$/); }
+    title();
     expect(host.textContent).toContain('Select Team Members');
     expect(host.textContent).toContain('Checked-In Team');
     expect(Array.from(host.querySelectorAll('[data-team-pick] input:checked')).map(x => x.parentElement!.textContent)).toEqual(['Ana Cook']);
@@ -162,16 +172,14 @@ describe('CheckInView journey', () => {
     // Critical items: only the document's critical Part 1 and 2 items, minus the two the Reminders cover.
     expect(host.textContent).toContain('Section 1 of 11');
     expect(host.textContent).toContain('0 of 30 answered');
+    const fsmSel = host.querySelector('#sc-fsmName') as HTMLSelectElement;
+    await act(async () => { fsmSel.value = 'None on duty'; fsmSel.dispatchEvent(new Event('change', { bubbles: true })); });
     for (let i = 0; i < 40 && !host.querySelector('[aria-label="Review"]'); i++) { await answerSection(host); await press(host, /^(Next|Review)$/); }
     expect(host.textContent).toContain('30 of 30 answered');
     await press(host, /^Continue$/); title();
-    // Reminders: one per step, each with Acknowledge; reminders 1 and 2 stand in for critical items 32 and 36.
-    const reminders = ['Wash your hands before starting your shift.', 'Change gloves frequently in accordance with food safety protocols.', 'Rinse food and dishes only in the rinse sink, not in the 3-compartment sink.', 'Soap and sanitizer are located above the 3-compartment sink.'];
-    for (const r of reminders) { expect(host.textContent).toContain(r); expect(host.textContent).not.toContain(reminders.filter(x => x !== r).join('')); await press(host, /^Acknowledge$/); }
-    title();
     expect(host.textContent).toContain('By completing this Kitchen Check-In, I acknowledge');
     await press(host, /^Complete Check-In$/);
-    expect(titles).toEqual(['Shift Check-In', 'Check-In Questions', 'Wellness Check', 'Critical Items', 'Reminders', 'Sign Here']);
+    expect(titles).toEqual(['Reminders', 'Shift Check-In', 'Check-In Questions', 'Wellness Check', 'Critical Items', 'Sign Here']);
     expect(sent).toHaveLength(2);
     expect(sent[0]).toMatchObject({ kind: 'Wellness', personName: 'Ana Cook', bookingId: 'r1', session: { 'Mental Wellness': 'Good', 'Kitchen Check-In signed by': 'Ana Cook' } });
     expect(Object.keys(sent[0].answers as object).filter(k => Number(k) <= -9001 && Number(k) >= -9005)).toHaveLength(5);   // stable new ids
@@ -209,7 +217,7 @@ describe('CheckInView journey', () => {
     const text = host.textContent || '';
     ['Member Session Information', 'Member Business Name:', 'Ana Cook', 'Date:', 'Check-In Time:', 'FSM On Duty:', 'No FSM on file.'].forEach(t => expect(text).toContain(t));
     expect(text).not.toMatch(/Products Being Prepared|FSM Cert #|Permit #/);
-    expect(host.querySelector('#sc-fsmName')).toBeNull();                              // nothing to choose and nothing typed
+    expect(Array.from((host.querySelector('#sc-fsmName') as HTMLSelectElement).options).map(o => o.textContent)).toEqual(['Choose', 'None on duty']);
     expect(host.querySelectorAll('[aria-label="Session information"] input, [aria-label="Session information"] textarea').length).toBe(0);
     stop();
   });
@@ -227,14 +235,14 @@ describe('CheckInView journey', () => {
 
   it('FSM On Duty: one FSM on file is filled in read-only with the Cert #; several are a drop-down that fills the Cert #; the permit is pre-filled', async () => {
     const one = await mountWith({ props: { fsms: [{ name: 'Rita Lee', certNo: 'FSM-77' }], permitNo: 'PG-123', rosterOn: true } });
-    expect(sessionText(one.host)).toContain('FSM On Duty:Rita Lee');
+    expect((one.host.querySelector('#sc-fsmName') as HTMLSelectElement).value).toBe('Rita Lee');
     expect(sessionText(one.host)).toContain('FSM Cert #:FSM-77');
     expect(sessionText(one.host)).toContain('Permit #:PG-123');
-    expect(one.host.querySelector('#sc-fsmName')).toBeNull();
+    expect(Array.from((one.host.querySelector('#sc-fsmName') as HTMLSelectElement).options).map(o => o.textContent)).toEqual(['Choose', 'Rita Lee', 'None on duty']);
     one.stop();
     const two = await mountWith({ props: { fsms: [{ name: 'Rita Lee', certNo: 'FSM-77' }, { name: 'Bo Kim', certNo: 'FSM-88' }] } });
     const sel = two.host.querySelector('#sc-fsmName') as HTMLSelectElement;
-    expect(Array.from(sel.options).map(o => o.textContent)).toEqual(['Choose', 'Rita Lee', 'Bo Kim']);   // only the company's FSMs, nothing invented
+    expect(Array.from(sel.options).map(o => o.textContent)).toEqual(['Choose', 'Rita Lee', 'Bo Kim', 'None on duty']);   // only the company's FSMs, nothing invented
     await act(async () => { sel.value = 'Bo Kim'; sel.dispatchEvent(new Event('change', { bubbles: true })); });
     expect(sessionText(two.host)).toContain('FSM Cert #:FSM-88');
     two.stop();
@@ -253,19 +261,19 @@ describe('CheckInView journey', () => {
     const team = [{ id: 1, teamMemberId: 't1', personName: 'Bo Kim', role: 'Member', active: true }, { id: 2, teamMemberId: 't2', personName: 'Old Hand', role: 'Member', active: false }];
     const picks = (host: HTMLElement): { name: string; on: boolean }[] => Array.from(host.querySelectorAll('[data-team-pick] input')).map(x => ({ name: x.parentElement!.textContent || '', on: (x as HTMLInputElement).checked }));
     const a = await mountWith({ props: { rosterOn: true }, src: { listMyTeam: async () => team } }, []);
-    await press(a.host, /^Check-In$/);
+    await openTeam(a.host);
     expect(picks(a.host)).toEqual([{ name: 'Ana Cook', on: false }, { name: 'Bo Kim', on: true }]);   // inactive people are not offered
     await clickEl(Array.from(a.host.querySelectorAll('[data-team-pick] input'))[0]);
     expect(picks(a.host).filter(p => p.on).map(p => p.name)).toEqual(['Ana Cook', 'Bo Kim']);
     expect(Array.from(a.host.querySelectorAll('[aria-label="Checked-In Team"] li')).map(l => l.textContent)).toEqual(['Ana CookPending', 'Bo KimPending']);
     a.stop();
     const empty = await mountWith({ props: { rosterOn: true }, src: { listMyTeam: async () => [] } }, []);
-    await press(empty.host, /^Check-In$/);
+    await openTeam(empty.host);
     expect(empty.host.textContent).toContain('No team members on file. Add them in My Team.');
     expect(picks(empty.host)).toEqual([{ name: 'Ana Cook', on: true }]);
     empty.stop();
     const bad = await mountWith({ props: { rosterOn: true }, src: { listMyTeam: async () => { throw new Error('x'); } } }, []);
-    await press(bad.host, /^Check-In$/);
+    await openTeam(bad.host);
     expect(bad.host.querySelector('[role="alert"]')!.textContent).toBe('We could not load your team.');
     expect(picks(bad.host)).toEqual([{ name: 'Ana Cook', on: true }]);
     bad.stop();
@@ -404,7 +412,7 @@ describe('In the kitchen: the liquid countdown on the Check-In sent state', () =
     expect(host.querySelector('[aria-label="Check-In or Check-Out"] [aria-pressed="true"]')!.textContent).toBe('Check-In');
     expect(c.textContent).toMatch(/(Today|Yesterday), \d/);                // the real day label, not a hard-coded "Today," (overnight: Yesterday)
     expect(c.querySelector('[class*="srOnly"]')!.textContent).toBe('2 h 10 min');
-    expect(count(c.textContent || '', 'In the kitchen')).toBe(1);
+    expect(count(c.textContent || '', 'In Progress')).toBe(1);
     expect(c.textContent).toContain('Ends in');
     expect(c.textContent).toMatch(/Check-In sent at \d+:\d\d [AP]M/);
     expect(c.textContent).toContain('Recorded');
@@ -425,7 +433,7 @@ describe('In the kitchen: the liquid countdown on the Check-In sent state', () =
     a.stop();
     const b = await run(20 * 60000, 15);
     expect(card(b.host).getAttribute('data-phase')).toBe('run');
-    expect(card(b.host).textContent).toContain('In the kitchen');
+    expect(card(b.host).textContent).toContain('In Progress');
     b.stop();
     const c = await run(20 * 60000, undefined);                            // no setting, no clean-up window
     expect(card(c.host).getAttribute('data-phase')).toBe('run');

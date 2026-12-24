@@ -45,7 +45,7 @@ describe('long wording', () => {
 
 describe('end reminder copy', () => {
   it('matches the client wording', () => {
-    expect(endReminderSubject(B, F)).toBe('Your Flavors reservation ends at 5:00 PM');
+    expect(endReminderSubject(B, F)).toBe('Your Flavors Culinary Hub | Hyattsville reservation ends at 5:00 PM');
     expect(endReminderMessage(B, F)).toBe('Your reservation ends at 5:00 PM. Please start cleaning now. You can stay until 5:30 PM for cleaning (not charged). Need more time? Extend.');
     expect(endReminderMessage(B, NONE)).toBe('Your reservation ends at 5:00 PM. Please start cleaning now. Need more time? Extend.');
   });
@@ -59,7 +59,7 @@ describe('phaseLine', () => {
   it('one line per phase', () => {
     expect(phaseLine(B, F, min(B.startUtc, -130))).toBe('Starts in 2 h 10 min');
     expect(phaseLine(B, F, min(B.startUtc, -10))).toBe('You can come in now. Reserved time starts at 3:00 PM.');
-    expect(phaseLine(B, F, min(B.startUtc, 60))).toBe('In the kitchen until 5:00 PM.');
+    expect(phaseLine(B, F, min(B.startUtc, 60))).toBe('In Progress, until 5:00 PM.');
     expect(phaseLine(B, F, min(B.endUtc, -28))).toBe('Ends in 28 min. Time to clean up.');
     expect(phaseLine(B, F, min(B.endUtc, 5))).toBe('Cleaning time. Leave by 5:30 PM.');
     expect(phaseLine(B, F, min(B.endUtc, 45))).toBe('Finished.');

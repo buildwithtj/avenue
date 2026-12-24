@@ -59,7 +59,7 @@ describe('join with PaymentsRequired OFF', () => {
     await click(/^Next$/);
     expect(host.textContent).toContain('Step 3 of 3');
     expect(host.textContent).toContain('No payment is needed right now.');
-    expect(host.textContent).toContain('Annual Admin & Technology Fee $500, by a separate link from Flavors (not in this payment)');
+    expect(host.textContent).toContain('Annual Admin & Technology Fee $500, by a separate link from Flavors Culinary Hub | Hyattsville (not in this payment)');
     expect(host.textContent).not.toMatch(/Stripe|payment day|Card, Apple/i);
     await click(/^Send My Request$/); await wait(60);
     expect(sent).toHaveLength(1);
@@ -112,7 +112,7 @@ describe('join with PaymentsRequired OFF', () => {
     const { src } = source('Refused: payment is required but Stripe billing is switched off by Flavors staff. Nothing was created.');
     await act(async () => { root.render(<JoinView source={src} today="2026-11-21" paymentsRequired={false} pollMs={5} />); });
     await fill(); await click(/^Send My Request$/); await wait(60);
-    expect(host.textContent).toContain('Joining is paused. Please contact Flavors.');
+    expect(host.textContent).toContain('Joining is paused. Please contact Flavors Culinary Hub | Hyattsville.');
     expect(btn(/^Send My Request$/).disabled).toBe(true);
   });
   it('stale switch: host says payment day is needed -> payment steps appear and settings are re-read', async () => {
@@ -170,7 +170,7 @@ describe('billing with StripeBillingOn OFF', () => {
     } as never;
     await act(async () => { root.render(<BillingView isDemo={false} source={src} userEmail="a@b.co" timeZone="UTC" stripeBillingOn={false} />); });
     await wait();
-    expect(host.textContent).toContain('Online payments are switched off. Flavors will bill you directly.');
+    expect(host.textContent).toContain('Online payments are switched off. Flavors Culinary Hub | Hyattsville will bill you directly.');
     expect(host.textContent).toContain('Charges This Month');
     expect(host.textContent).not.toMatch(/Manage payment method|Pay Invoice|Payment overdue|Test mode/);
     expect(btn(/^Pay$/)).toBeUndefined();

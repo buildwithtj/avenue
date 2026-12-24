@@ -2,6 +2,7 @@ import * as React from 'react';
 import s from './Site.module.scss';
 import type { IMyMembership } from '../../../avenue/contracts';
 import type { AvenueReadSource } from '../../../avenue/readSource';
+import { CLIENT_NAME } from '../../../avenue/copy';
 
 export interface IWelcomeViewProps {
   source: AvenueReadSource;
@@ -21,7 +22,7 @@ export function welcomeSteps(m: IMyMembership | undefined): { label: string; det
     { label: 'Payment Received', detail: has ? 'Stripe confirmed your payment.' : 'Waiting for Stripe to confirm. Bank payments can take a few days.', done: has },
     { label: 'Portal Access', detail: has ? 'You are signed in to Avenue.' : 'Opens once the payment is confirmed.', done: has },
     { label: 'Compliance Documents', detail: active ? 'Done.' : 'Upload your permits and insurance next.', done: active },
-    { label: 'Approval by Flavors', detail: active ? 'Approved. You can reserve.' : 'Flavors reviews your account and documents.', done: active }
+    { label: 'Approval by Flavors Culinary Hub | Hyattsville', detail: active ? 'Approved. You can reserve.' : 'Flavors Culinary Hub | Hyattsville reviews your account and documents.', done: active }
   ];
 }
 
@@ -52,7 +53,7 @@ export default function WelcomeView(props: IWelcomeViewProps): React.ReactElemen
     <section className={`${s.cw} ${s.jn}`} aria-label="Welcome">
       <header className={s.cwHead}>
         <div>
-          <h2>Welcome to Flavors</h2>
+          <h2>Welcome to {CLIENT_NAME}</h2>
           <p aria-live="polite">{done === steps.length ? 'You are all set.' : m ? 'Payment confirmed. A few steps to go.' : tries >= POLL_TRIES ? 'We have not heard from Stripe yet. We will e-mail you when your access is ready.' : 'Confirming your payment…'}</p>
         </div>
         <div className={s.cwBar} aria-hidden="true"><span style={{ width: `${Math.round((done / steps.length) * 100)}%` }} /></div>

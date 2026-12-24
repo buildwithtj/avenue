@@ -4,6 +4,8 @@ import type { IChecklistQuestion } from '../../../avenue/contracts';
 import { motionAllowed } from './gsapMotion';
 import rx from './Ref.module.scss';
 import { WaveLoader } from './Loaders';
+import { withClientName } from '../../../avenue/checklistText';
+import { CLIENT_NAME } from '../../../avenue/copy';
 
 export interface IChecklistStepperProps {
   questions: IChecklistQuestion[];
@@ -25,7 +27,8 @@ const TICK_MS: number = 330;
 /** Sample questions (client wording still open, Q-10) keep their marker as a small chip, not as literal text. */
 function questionText(text: string): React.ReactNode {
   const m: RegExpMatchArray | null = /^\s*Sample:\s*/i.exec(text);
-  return m ? <><span className={rx['cl-sample']}>Sample</span>{text.slice(m[0].length)}</> : text;
+  if (!m) { return withClientName(text); }
+  return <><span className={rx['cl-sample']}>Sample</span>{withClientName(text.slice(m[0].length))}</>;
 }
 
 export default function ChecklistStepper(props: IChecklistStepperProps): React.ReactElement {
@@ -123,7 +126,7 @@ export default function ChecklistStepper(props: IChecklistStepperProps): React.R
               </li>
             ))}
           </ul>
-          {questions.some(x => answers[x.id] === 'No') && <p className={rx['cl-hint']}>Flavors can see every answer, including the ones marked No.</p>}
+          {questions.some(x => answers[x.id] === 'No') && <p className={rx['cl-hint']}>{CLIENT_NAME} can see every answer, including the ones marked No.</p>}
           <div className={rx['cl-nav']}>
             <button type="button" className={rx['secondary-button']} onClick={() => go(total - 1, -1)} disabled={total === 0}>Back</button>
             <button type="button" className={rx['primary-button']} onClick={props.onSend} disabled={props.sending || !props.canSend || answered < total}>{props.sending ? <><WaveLoader />Sending…</> : 'Send Checklist'}</button>

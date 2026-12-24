@@ -1,4 +1,4 @@
-import { DEPOSIT_CENTS, eventQuote, firstEventDay, PACKAGES, toEventItem, validateEvent } from './events';
+import { DEPOSIT_CENTS, eventNotes, eventQuote, eventTotalCents, firstEventDay, PACKAGES, toEventItem, validateEvent } from './events';
 
 const ok = { facilityId: 'f', pkg: 'Opulence' as const, eventDate: '2027-02-10', guests: 40, notes: '' };
 
@@ -20,7 +20,7 @@ describe('events', () => {
     expect(validateEvent({ ...ok, guests: 0 }, '2026-11-23').length).toBe(1);
     expect(validateEvent({ ...ok, guests: 61 }, '2026-11-23').length).toBe(1);
     expect(validateEvent({ ...ok, guests: 2.5 }, '2026-11-23').length).toBe(1);
-    expect(validateEvent({ ...ok, notes: 'x'.repeat(1001) }, '2026-11-23').length).toBe(1);
+    expect(validateEvent({ ...ok, notes: 'x'.repeat(4001) }, '2026-11-23').length).toBe(1);
   });
   it('balance is due 30 days before, or now when sooner, including month ends and the boundary', () => {
     expect(eventQuote('Opulence', '2027-03-15', '2026-11-23', 10)).toMatchObject({ balanceDueYmd: '2027-02-13', balanceDueNow: false, packageCents: 120000, hours: 6 });
@@ -35,5 +35,17 @@ describe('events', () => {
   });
   it('writes the date at noon UTC so no time zone moves it a day', () => {
     expect(toEventItem(ok, 'r1')).toMatchObject({ RequestId: 'r1', Package: 'Opulence', EventDate: '2027-02-10T12:00:00Z', Guests: 40 });
+  });
+});
+
+describe('private event total and notes (client, 24 Dec 2026)', () => {
+  it('adds additional hours and the $250 cleaning to the package; the deposit and quoted items are not in it', () => {
+    expect(eventTotalCents('Simplicity', 0, [])).toBe(95000 + 25000);
+    expect(eventTotalCents('Platinum', 2, [{ id: 'chairs', quantity: 40 }])).toBe(185000 + 20000 + 25000);
+  });
+  it('writes readable lines and leaves out empty ones', () => {
+    const t = eventNotes({ pkg: 'Simplicity', extraHours: 0, start: '10:00 AM EST', decor: ' ', picks: [{ id: 'event-staff', quantity: 2 }], equipment: [], notes: '', accepted: 'Reservation Guidelines accepted: x' });
+    expect(t.split('\n')).toEqual(['Reserves the entire facility.', 'Start: 10:00 AM EST', 'Hours: 4 (Simplicity 4)', 'Paid services: Event Staff x 2',
+      'Total: Simplicity $950.00 + Event Cleaning $250.00 = $1,200.00. Refundable deposit $500.00 (separate).', 'Reservation Guidelines accepted: x']);
   });
 });

@@ -47,7 +47,7 @@ test('text is the client\'s: every question appears in the source text (minus th
   assert.deepEqual(bad, []);
 });
 test('no access code or secret in any seeded text (the client\'s keypad code is replaced)', () => {
-  assert.ok(!/3124/.test(JSON.stringify(all)));
+  assert.ok(!/access code\D{0,40}\d{3,}/i.test(JSON.stringify(all)));
   assert.equal(all.filter(r => /keypad code/.test(r.fields.Question)).length, 2);
 });
 test('rows are staged inactive by default; event and staff kinds are not ones the live portal reads', () => {

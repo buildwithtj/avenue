@@ -7,6 +7,7 @@
 
 import type { IMyDocumentSubmission, IMyFlag, IMyRequest } from './contracts';
 import { timeRange } from './calendar';
+import { CLIENT_NAME } from './copy';
 
 export type BookingPhase = 'in-progress' | 'upcoming' | 'waiting' | 'none';
 
@@ -70,7 +71,7 @@ export function actionItems(documents: IMyDocumentSubmission[], requests: IMyReq
   const have: Map<string, IMyDocumentSubmission> = newestPerType(documents);
   const neverSent: string[] = required.filter(t => !have.get(t));
   if (neverSent.length > 0) {
-    out.push({ kind: 'onboarding-docs', key: 'onboarding-docs', target: 'documents', title: `Finish setting up: ${neverSent.length} required document${neverSent.length === 1 ? '' : 's'} to send`, consequence: 'Flavors needs these on file for your membership.', howTo: `Still needed: ${neverSent.join(', ')}. Answer one question per document on the Documents page.` });
+    out.push({ kind: 'onboarding-docs', key: 'onboarding-docs', target: 'documents', title: `Finish setting up: ${neverSent.length} required document${neverSent.length === 1 ? '' : 's'} to send`, consequence: 'Flavors Culinary Hub | Hyattsville needs these on file for your membership.', howTo: `Still needed: ${neverSent.join(', ')}. Answer one question per document on the Documents page.` });
   }
   // Newest flag per document decides (same rule as compliance.hasHold; kept here so home.ts does not import compliance.ts).
   const seenFlag: Record<string, boolean> = {};
@@ -79,9 +80,9 @@ export function actionItems(documents: IMyDocumentSubmission[], requests: IMyReq
     seenFlag[f.docType] = true;
     const o: string = (f.outcome || '').trim();
     if (o.indexOf('Booking hold') === 0) {
-      out.push({ kind: 'compliance-hold', key: `flag-${f.submissionId}`, target: 'documents', title: `Reservations are paused: ${f.docType} under review`, consequence: 'You cannot request new reservations until Flavors releases the hold.', howTo: o });
+      out.push({ kind: 'compliance-hold', key: `flag-${f.submissionId}`, target: 'documents', title: `Reservations are paused: ${f.docType} under review`, consequence: 'You cannot request new reservations until Flavors Culinary Hub | Hyattsville releases the hold.', howTo: o });
     } else if (o.indexOf('More information') === 0) {
-      out.push({ kind: 'compliance-info', key: `flag-${f.submissionId}`, target: 'documents', title: `Flavors needs more about your ${f.docType}`, consequence: 'Your case stays open until you answer.', howTo: o });
+      out.push({ kind: 'compliance-info', key: `flag-${f.submissionId}`, target: 'documents', title: `${CLIENT_NAME} needs more about your ${f.docType}`, consequence: 'Your case stays open until you answer.', howTo: o });
     }
   });
   // A renewal Flavors did not accept never hides the expired document it was meant to replace (audit 8 Dec 2026; compliance.requiredRows
@@ -96,8 +97,8 @@ export function actionItems(documents: IMyDocumentSubmission[], requests: IMyReq
       out.push({
         kind: 'document-expired', key: `doc-${d.submissionId}`, target: 'documents',
         title: `Your ${d.docType} expired on ${dayLabel(d.expiryDate)}`,
-        consequence: 'You cannot make new reservations until a current one is on file. Only the Flavors owner can make an exception.',
-        howTo: 'Upload the renewed document. Flavors will then verify it.'
+        consequence: 'You cannot make new reservations until a current one is on file. Only the Flavors Culinary Hub | Hyattsville owner can make an exception.',
+        howTo: 'Upload the renewed document. Flavors Culinary Hub | Hyattsville will then verify it.'
       });
     } else if (d.expiryDate < soon) {
       out.push({
@@ -112,7 +113,7 @@ export function actionItems(documents: IMyDocumentSubmission[], requests: IMyReq
     if (r.cancelRequested && r.status !== 'Cancelled') {
       out.push({
         kind: 'cancel-pending', key: `cancel-${r.requestId}`, target: 'bookings',
-        title: 'Your cancellation is waiting for Flavors',
+        title: 'Your cancellation is waiting for Flavors Culinary Hub | Hyattsville',
         consequence: 'Cancellations under 24 hours need management approval.',
         howTo: 'Nothing to do. The result appears here.'
       });

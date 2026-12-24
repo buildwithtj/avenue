@@ -51,18 +51,17 @@ describe('Option A, Concentric (developer, 8 Dec 2026)', () => {
     expect(line(site, '.sheetBottom {')).toMatch(/border-radius: var\(--r-outer\) var\(--r-outer\) 0 0 !important;/);
     expect(site).toMatch(/^\.moreSheet \{ position: absolute;.*border-radius: var\(--r-outer\) var\(--r-outer\) 0 0;.*@include kf\.squircle; \}$/m);
   });
-  it('attention: no top edge anywhere (developer, 9 Dec 2026); the header rail and words built only from real data', () => {
+  it('attention: no top edge anywhere (developer, 9 Dec 2026); Home attention labels built only from real data and opening their page (client, 24 Dec 2026)', () => {
     expect(tokens).not.toMatch(/@mixin attn|shadow-attn-lift|inset 0 3px 0/);
     for (const f of fs.readdirSync(dir).filter((x: string) => /\.scss$/.test(x))) { expect([f, /kf\.attn|shadow-attn-lift|inset 0 3px 0/.test(read(f))]).toEqual([f, false]); }
     expect(tokens).toMatch(/&::after \{ content: ''; order: 1; flex: 1 1 24px; height: 1px;/);
     expect(site).not.toMatch(/\[data-attn/); // the data-attn attribute stays in the markup but draws nothing
-    expect(line(site, '.attWord {')).toMatch(/font-size: 13px; line-height: 20px; font-weight: 600; color: #8a5a00;/);
+    expect(line(site, '.site .homeAttn {')).toMatch(/background: #8a5a00; color: #fff;/);
     const home: string = read('HomeView.tsx');
     expect(home).toMatch(/data-attn=\{waitingN > 0 \? 'warn' : undefined\}/);
-    expect(home).toMatch(/word=\{waitingN > 0 \? `\$\{waitingN\} waiting` : undefined\}/);
-    expect(home).toMatch(/word=\{overH > 0 \? `\$\{fmtUsed\(overH\)\} h over` : undefined\}/);
-    expect(home).toMatch(/word=\{toSendN > 0 \? `\$\{toSendN\} to send` : undefined\}/); // 8 Dec 2026 sweep: the Documents verb
-    expect(home).toMatch(/\{props\.word && <span className=\{s\.attWord\}/);
+    for (const [when, to] of [['waitingN', 'bookings'], ['overH', 'membership'], ['toSendN', 'documents'], ['unreadN', 'notices']]) {
+      expect(home).toMatch(new RegExp(`attn=\\{${when} > 0 \\? \\{ word: .*go: \\(\\) => onNavigate\\('${to}'\\) \\} : undefined\\}`));
+    }
     // Developer, 9 Dec 2026: the Documents section heads show only "N of M sent"; the band holds the one "N to send".
     expect(read('DocumentsView.tsx')).not.toMatch(/className=\{s\.attWord\}/);
   });

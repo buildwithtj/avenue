@@ -9,10 +9,11 @@ import { useSize } from './motion';
 import { RefIcon } from './RefUi';
 import { Media } from './Media';
 import { formatMonthDay, useLoad, LoadError } from './ui';
-import { displayTimeZone, localDay, localTime } from '../../../avenue/calendar';
+import { addDays, localDay, localTime } from '../../../avenue/calendar';
 import { Skeleton } from './Loaders';
+import { CLIENT_NAME } from '../../../avenue/copy';
 
-export interface ISupportViewProps { source: AvenueReadSource; facilityId: string }
+export interface ISupportViewProps { source: AvenueReadSource; facilityId: string; /** The facility's zone: message days and times are Eastern (client, 24 Dec 2026). */ timeZone: string }
 
 type Picked = Blob & { name: string; size: number };
 type Screen = 'list' | 'topic' | 'subject' | 'chat';
@@ -35,13 +36,13 @@ const suggestions = (c: string): string[] => SUGGEST[supportTopic(c)] || ['Quest
 /** Thumbnails only for formats every browser draws; HEIC and PDF show as a file chip. */
 const drawable = (name: string): boolean => /\.(jpe?g|png|webp)$/i.test(name);
 const kb = (n: number): string => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
-const deviceZone = (): string => displayTimeZone({ timeZone: 'UTC' });
-const dayKey = (iso: string): string => { const d: Date = new Date(iso); return isNaN(d.getTime()) ? '' : d.toDateString(); };
-const dayLabel = (iso: string): string => {
-  const d: Date = new Date(iso); const t: Date = new Date(); const y: Date = new Date(Date.now() - 86400000);
-  return d.toDateString() === t.toDateString() ? 'Today' : d.toDateString() === y.toDateString() ? 'Yesterday' : formatMonthDay(localDay(iso, deviceZone()));
+const dayKey = (iso: string, tz: string): string => (isNaN(Date.parse(iso)) ? '' : localDay(iso, tz));
+const dayLabel = (iso: string, tz: string): string => {
+  const day: string = dayKey(iso, tz);
+  const today: string = localDay(new Date(), tz);
+  return day === today ? 'Today' : day === addDays(today, -1) ? 'Yesterday' : formatMonthDay(day);
 };
-const clock = (iso: string): string => (isNaN(Date.parse(iso)) ? '' : localTime(iso, deviceZone()));
+const clock = (iso: string, tz: string): string => (isNaN(Date.parse(iso)) ? '' : localTime(iso, tz));
 
 /** A 3D circular icon (the shared icon primitive) used for conversations and topic tiles. */
 function Ico(props: { name: string; size?: 'lg' | 'md' | 'sm'; tone?: string }): React.ReactElement {
@@ -53,7 +54,7 @@ function Ico(props: { name: string; size?: 'lg' | 'md' | 'sm'; tone?: string }):
 // The member writes intake items only; Flavors' reply is echoed onto the member's own items (AvenueSupportMessages). Unchanged logic:
 // validation (validateSupport / validateAttachments), the intake item and thread grouping live in avenue/support.ts. No reply time is promised (Q-13).
 export default function SupportView(props: ISupportViewProps): React.ReactElement {
-  const { source, facilityId } = props;
+  const { source, facilityId, timeZone } = props;
   const size = useSize();
   const phone: boolean = size === 'phone';
   const data = useLoad<IMySupportMessage[]>(() => source.listMySupportMessages(), [source]);
@@ -92,7 +93,7 @@ export default function SupportView(props: ISupportViewProps): React.ReactElemen
     setBusy(true); setError(undefined);
     setPending(p => p.concat({ key: newSubmissionId('p'), body, names: files.map(f => f.name) }));
     source.submitSupportMessage(input, newSubmissionId('msg'), current ? current.threadId : undefined, files, allowed)
-      .then(() => { toast('Message sent to Flavors.'); setBusy(false); waiting.current = true; data.reload(); })
+      .then(() => { toast('Message sent to Flavors Culinary Hub | Hyattsville.'); setBusy(false); waiting.current = true; data.reload(); })
       .catch((e: Error) => { setPending([]); setBusy(false); setError(files.length ? `${e.message} Your message was not sent with its files. Try again.` : e.message); });
     return true;
   };
@@ -100,19 +101,19 @@ export default function SupportView(props: ISupportViewProps): React.ReactElemen
   const listPane: React.ReactElement = (
     <div className={s.msgList}>
       <div className={s.msgHeadRow}>
-        <p className={s.msgCount}>{threads.length > 0 ? `${threads.length} ${threads.length === 1 ? 'conversation' : 'conversations'} with Flavors` : ''}</p>
+        <p className={s.msgCount}>{threads.length > 0 ? `${threads.length} ${threads.length === 1 ? 'conversation' : 'conversations'} with ${CLIENT_NAME}` : ''}</p>
         <button type="button" className={s.msgNew} onClick={() => { setDraft(undefined); setOpenId(undefined); go('topic', 'fwd'); }}><RefIcon name="message-square" size={18} /><span>New Message</span></button>
       </div>
       <LoadError error={data.error} what="your conversations" onRetry={data.reload} />
       {/* 10 Dec 2026: "No messages yet" only after a successful load; a failed one shows only the error line above. */}
       {!data.data ? (data.error ? null : <Skeleton label="Loading your messages" shape="rows" />) : threads.length === 0 ? (
-        <div className={s.msgEmpty} role="status"><b>No messages yet</b><p>Use New Message to write to Flavors. Replies appear here.</p></div>
+        <div className={s.msgEmpty} role="status"><b>No messages yet</b><p>Use New Message to write to {CLIENT_NAME}. Replies appear here.</p></div>
       ) : (
         <ul className={s.msgRows}>
           {threads.map((t, i) => {
             const st: ThreadStatus = threadStatus(t);
             // 9 Dec 2026: a row is the subject and one short line (day, status word); the message itself shows in the conversation.
-            const when: string = t.last.created && !isNaN(Date.parse(t.last.created)) ? dayLabel(t.last.created) : '';
+            const when: string = t.last.created && !isNaN(Date.parse(t.last.created)) ? dayLabel(t.last.created, timeZone) : '';
             return (
               <li key={t.threadId} style={{ ['--i' as string]: Math.min(i, 8) } as React.CSSProperties}>
                 <button type="button" className={`${s.msgRow} ${t.threadId === openId && screen === 'chat' ? s.msgRowOn : ''}`} data-status={st} onClick={() => { setOpenId(t.threadId); setDraft(undefined); go('chat', 'fwd'); }}>
@@ -163,7 +164,7 @@ export default function SupportView(props: ISupportViewProps): React.ReactElemen
 
   const chatTopic: string = current ? current.category : draft ? draft.category : '';
   const chat: React.ReactElement | undefined = (current || draft) ? (
-    <Chat key={current ? current.threadId : 'draft'} thread={current} draftSubject={draft ? draft.subject : undefined} topic={chatTopic} pending={pending} busy={busy} error={error} dir={dir} onBack={() => { go('list', 'back'); setOpenId(undefined); setDraft(undefined); }} onSend={send} phone={phone} />
+    <Chat key={current ? current.threadId : 'draft'} thread={current} draftSubject={draft ? draft.subject : undefined} topic={chatTopic} pending={pending} busy={busy} error={error} dir={dir} onBack={() => { go('list', 'back'); setOpenId(undefined); setDraft(undefined); }} onSend={send} phone={phone} timeZone={timeZone} />
   ) : undefined;
   const chatNode: React.ReactNode = chat && phone ? createPortal(chat, root || document.body) : chat;
 
@@ -171,7 +172,7 @@ export default function SupportView(props: ISupportViewProps): React.ReactElemen
     : <div className={s.msgHint}><b>Select a conversation</b></div>;
 
   return (
-    <section className={s.msg} aria-label="Messages with Flavors" ref={el => { host.current = el; }} data-phone={phone ? '1' : undefined}>
+    <section className={s.msg} aria-label="Messages with Flavors Culinary Hub | Hyattsville" ref={el => { host.current = el; }} data-phone={phone ? '1' : undefined}>
       {phone
         ? (screen === 'list' ? listPane : screen === 'chat' ? <>{listPane}{right}</> : right)
         : threads.length === 0 && screen === 'list' ? <div className={s.msgSolo}>{listPane}</div>
@@ -207,7 +208,8 @@ function Ticks(props: { state: 'sending' | 'sent' | 'answered' | 'failed' }): Re
 }
 
 /** One conversation as a chat: member bubbles on the right, Flavors on the left (a reply is shown once, after the first message that carries it). */
-function Chat(props: { thread?: IThread; draftSubject?: string; topic: string; pending: { key: string; body: string; names: string[] }[]; busy: boolean; error?: string; dir: 'fwd' | 'back'; phone: boolean; onBack: () => void; onSend: (body: string, files: Picked[]) => boolean }): React.ReactElement {
+function Chat(props: { timeZone: string; thread?: IThread; draftSubject?: string; topic: string; pending: { key: string; body: string; names: string[] }[]; busy: boolean; error?: string; dir: 'fwd' | 'back'; phone: boolean; onBack: () => void; onSend: (body: string, files: Picked[]) => boolean }): React.ReactElement {
+  const { timeZone } = props;
   const t: IThread | undefined = props.thread;
   const st: ThreadStatus | undefined = t ? threadStatus(t) : undefined;
   const [body, setBody] = React.useState<string>('');
@@ -262,21 +264,21 @@ function Chat(props: { thread?: IThread; draftSubject?: string; topic: string; p
           const reply: string = (m.reply || '').trim();
           const fresh: boolean = !!reply && reply !== shown;
           if (fresh) { shown = reply; }
-          const d: string = (m as IMySupportMessage & { created?: string }).created ? dayKey((m as IMySupportMessage & { created?: string }).created as string) : '';
+          const d: string = (m as IMySupportMessage & { created?: string }).created ? dayKey((m as IMySupportMessage & { created?: string }).created as string, timeZone) : '';
           const sep: boolean = !!d && d !== lastDay; if (d) { lastDay = d; }
           const state: 'sent' | 'answered' | 'failed' = m.outcome === 'Uploading' ? 'failed' : reply ? 'answered' : 'sent';
           const created: string | undefined = (m as IMySupportMessage & { created?: string }).created;
           return (
             <React.Fragment key={m.id}>
-              {sep && created && <li className={s.msgDay}><span>{dayLabel(created)}</span></li>}
+              {sep && created && <li className={s.msgDay}><span>{dayLabel(created, timeZone)}</span></li>}
               <li className={`${s.msgBubble} ${s.msgMine}`} style={{ ['--i' as string]: Math.min(n, 8) } as React.CSSProperties}>
                 <p>{memberText(m.body)}</p>
                 <Files files={m.attachments} />
-                <span className={s.msgFoot}>{created ? <time dateTime={created}>{clock(created)}</time> : null}<Ticks state={state} /></span>
-                {m.outcome === 'Uploading' && <small className={s.tkWarn}>Files did not finish uploading, so Flavors has not received this message. Send it again.</small>}
+                <span className={s.msgFoot}>{created ? <time dateTime={created}>{clock(created, timeZone)}</time> : null}<Ticks state={state} /></span>
+                {m.outcome === 'Uploading' && <small className={s.tkWarn}>Files did not finish uploading, so {CLIENT_NAME} has not received this message. Send it again.</small>}
                 {n === (t ? t.messages.length - 1 : 0) && !reply && m.outcome && m.outcome !== 'Uploading' && <small className={s.msgOutcome}>{m.outcome}</small>}
               </li>
-              {fresh && <li className={`${s.msgBubble} ${s.msgTheirs}`} style={{ ['--i' as string]: Math.min(n + 1, 8) } as React.CSSProperties}><strong>Reply from Flavors</strong><p>{reply}</p></li>}
+              {fresh && <li className={`${s.msgBubble} ${s.msgTheirs}`} style={{ ['--i' as string]: Math.min(n + 1, 8) } as React.CSSProperties}><strong>Reply from {CLIENT_NAME}</strong><p>{reply}</p></li>}
             </React.Fragment>
           );
         })}

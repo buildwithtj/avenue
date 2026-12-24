@@ -46,7 +46,7 @@ describe('Home hero (v11)', () => {
     act(() => { root.render(<BookingProgress status="Approved" />); });
     expect(host.querySelector('[aria-current="step"]')!.textContent).toBe('Approved');
     act(() => { root.render(<BookingProgress status="Approved" live />); });
-    expect(host.querySelector('[aria-current="step"]')!.textContent).toBe('In use');
+    expect(host.querySelector('[aria-current="step"]')!.textContent).toBe('In Progress');
     act(() => { root.render(<BookingProgress status="Approved" past />); });
     expect(host.querySelector('[aria-current="step"]')!.textContent).toBe('Done');
     act(() => { root.render(<BookingProgress status="Cancelled" />); });

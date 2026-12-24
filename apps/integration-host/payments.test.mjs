@@ -131,14 +131,14 @@ test('staff kinds: account link, event invoices (deposit + balance due 30 days b
   const d = mkDeps({ bridge: fakeBridge({ AvenueMembers: [{ MemberId: 'm@b.com', StripeCustomerId: 'cus_m', SubscriptionId: 'sub_m' }] }) });
   assert.match((await bridgeRequest(req({ requestId: 'a', kind: 'AccountLink', author: 's@f.com', isStaff: true }), d)).body.link, /connect\.stripe/);
   const ev = await bridgeRequest(req({ requestId: 'e1', kind: 'EventInvoice', author: 's@f.com', isStaff: 'true', payload: { memberEmail: 'm@b.com', packageName: 'Opulence', eventDate: '2027-03-01', member: true } }), d);
-  assert.match(ev.body.outcome, /deposit \$500\.00.*balance \$1200\.00 due 2027-01-30/);
+  assert.match(ev.body.outcome, /deposit \$500\.00.*balance \$1450\.00 due 2027-01-30/);
   assert.equal(d.stripe.calls.filter(c => c[0] === 'createInvoice').length, 2);
   assert.match((await bridgeRequest(req({ requestId: 'e2', kind: 'EventInvoice', author: 's@f.com', isStaff: true, payload: { memberEmail: 'm@b.com', packageName: 'Huge', eventDate: '2027-03-01' } }), d)).body.outcome, /^Refused/);
   assert.match((await bridgeRequest(req({ requestId: 'c', kind: 'CancelSubscription', author: 's@f.com', isStaff: true, payload: { memberEmail: 'm@b.com' } }), d)).body.outcome, /end on/);
   assert.match((await bridgeRequest(req({ requestId: 'p', kind: 'PaymentPortal', author: 'm@b.com' }), d)).body.link, /billing\.stripe/);
   assert.match((await bridgeRequest(req({ requestId: 'p2', kind: 'PaymentPortal', author: 'nobody@b.com' }), d)).body.outcome, /^Refused/);
-  // the staff app's EventInvoice payload (string JSON, yyyy-mm-dd, member true): every package maps to its member price; non-staff, wrong date formats and past dates are refused
-  const want = { Simplicity: '950.00', Opulence: '1200.00', Elevation: '1400.00', Platinum: '1850.00' };
+  // the staff app's EventInvoice payload (string JSON, yyyy-mm-dd, member true): every package maps to its member price plus $250 cleaning; non-staff, wrong date formats and past dates are refused
+  const want = { Simplicity: '1200.00', Opulence: '1450.00', Elevation: '1650.00', Platinum: '2100.00' };
   for (const [name, dollars] of Object.entries(want)) {
     const dd = mkDeps();
     const r = await bridgeRequest(req({ requestId: 'ev-' + name, kind: 'EventInvoice', author: 's@f.com', isStaff: true, payload: JSON.stringify({ memberEmail: 'm@b.com', packageName: name, eventDate: '2027-06-15', member: true }) }), dd);

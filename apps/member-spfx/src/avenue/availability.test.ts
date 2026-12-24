@@ -94,9 +94,10 @@ describe('validateSelection', () => {
   it('no cooking equipment is allowed', () => {
     expect(validateSelection({ ...base, mode: 'equipment', unitIds: [], prepTableCount: 2, busy: free }).ok).toBe(true);
   });
-  it('minPrepTables defaults to 2 and the facility value wins when set', () => {
-    expect(validateSelection({ ...base, mode: 'equipment', unitIds: [], prepTableCount: 1, busy: free }).problems).toEqual(['Include at least 2 prep tables.']);
-    expect(validateSelection({ ...base, facility: { ...facility, minPrepTables: 1 }, mode: 'equipment', unitIds: [], prepTableCount: 1, busy: free }).ok).toBe(true);
+  it('minPrepTables defaults to 1 and the facility value wins when set', () => {
+    expect(validateSelection({ ...base, mode: 'equipment', unitIds: [], prepTableCount: 0, busy: free }).problems).toEqual(['Include at least 1 prep table.']);
+    expect(validateSelection({ ...base, mode: 'equipment', unitIds: [], prepTableCount: 1, busy: free }).ok).toBe(true);
+    expect(validateSelection({ ...base, facility: { ...facility, minPrepTables: 2 }, mode: 'equipment', unitIds: [], prepTableCount: 1, busy: free }).problems).toEqual(['Include at least 2 prep tables.']);
   });
   it('taken equipment gives a plain message with the local time', () => {
     const r = validateSelection({ ...base, mode: 'equipment', unitIds: ['s1'], prepTableCount: 2, busy: buildBusyMap([E('b', ['s1'], A, B)]) });

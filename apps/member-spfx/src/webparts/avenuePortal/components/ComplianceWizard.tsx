@@ -9,6 +9,7 @@ import { formatDate } from './ui';
 import { WaveLoader } from './Loaders';
 import { PhotoPick } from './RefUi';
 import { useReducedMotion } from './motion';
+import { CLIENT_NAME } from '../../../avenue/copy';
 
 export interface IComplianceWizardProps {
   source: AvenueReadSource;
@@ -114,8 +115,8 @@ export default function ComplianceWizard(props: IComplianceWizardProps): React.R
               <h3>{step.item.question}</h3>
               <p className={s.cwHelp}>{step.item.help}</p>
 
-              {justSent && <p className={s.cwOk} role="status">Sent. Flavors will verify it.</p>}
-              {justFlagged && <p className={s.cwOk} role="status">Sent to Flavors. You will see their answer here and on your Documents page.</p>}
+              {justSent && <p className={s.cwOk} role="status">Sent. {CLIENT_NAME} will verify it.</p>}
+              {justFlagged && <p className={s.cwOk} role="status">Sent to {CLIENT_NAME}. You will see their answer here and on your Documents page.</p>}
               {!justFlagged && fState && fState.state !== 'released' && fState.state !== 'cleared' && (
                 <p className={`${s.cwOn} ${s.cwWarn}`} role="status">Flagged: {myFlag ? myFlag.reason : ''}. {fState.text}</p>
               )}
@@ -143,10 +144,10 @@ export default function ComplianceWizard(props: IComplianceWizardProps): React.R
                   <label className={s.cwWide}>Tell staff more (optional)
                     <textarea rows={3} maxLength={1000} value={fnote} onChange={e => setFnote(e.target.value)} />
                   </label>
-                  <p className={s.cwHelp}>Flavors reviews this. If they place a hold, new reservations pause until it is resolved.</p>
+                  <p className={s.cwHelp}>{CLIENT_NAME} reviews this. If they place a hold, new reservations pause until it is resolved.</p>
                   {err && <p className={s.cwErr} role="alert">{err}</p>}
                   <div className={s.cwActions}>
-                    <button type="button" className={s.cwYes} disabled={busy} onClick={sendFlag}>{busy ? <><WaveLoader />Sending…</> : 'Send to Flavors'}</button>
+                    <button type="button" className={s.cwYes} disabled={busy} onClick={sendFlag}>{busy ? <><WaveLoader />Sending…</> : 'Send to Flavors Culinary Hub | Hyattsville'}</button>
                     <button type="button" className={s.cwSkip} onClick={reset}>Back</button>
                   </div>
                 </div>

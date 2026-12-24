@@ -5,8 +5,8 @@
 import type { ICalendarEntry, IFacility, IResource } from './contracts';
 import { addDays, displayTimeZone, localTime, zonedToUtc } from './calendar';
 
-/** Used when the facility does not set minPrepTables (agreed 11 Nov 2026). */
-export const DEFAULT_MIN_PREP_TABLES: number = 2;
+/** Used when the facility does not set minPrepTables (client, 24 Dec 2026: one). */
+export const DEFAULT_MIN_PREP_TABLES: number = 1;
 
 /** Busy-map keys that are not equipment ids. A whole-facility booking blocks every unit and the dining room. */
 export const WHOLE_FACILITY_KEY: string = '*';
@@ -216,7 +216,7 @@ export function validateSelection(input: ISelectionInput): ISelectionResult {
       }
       picked.filter(id => cooking.some(c => c.resourceId === id)).forEach(id => taken(id, title(id), 'Choose another time or equipment.'));
       if (input.prepTableCount < minPrep) {
-        problems.push(`Include at least ${minPrep} prep tables.`);
+        problems.push(`Include at least ${minPrep} prep ${minPrep === 1 ? 'table' : 'tables'}.`);
       }
       const tables: { ids: string[]; shortBy: number } = assignPrepTables(units, busy, startUtc, endUtc, input.prepTableCount);
       if (tables.shortBy > 0) {

@@ -80,9 +80,12 @@ export function reservationAlerts(requests: IMyRequest[], checkIns: IMyCheckIn[]
       add('cleanup', 'Cleanup & Required Checkout', [
         `Your reserved production time has ended. Your complimentary ${cleanup}-minute cleanup period has begun.`,
         'Before your authorized access period expires, please:',
-        'Clean and sanitize all equipment and work surfaces used. Restore your assigned workspace for the next member. Remove all trash and dispose of it in the designated Trash Room next to Carolina Kitchen. Complete your required checkout through Avenue.',
-        'Trash Disposal Requirements: NO DUMPING is permitted inside the loading dock trash room at Flavors. Violations will result in a $250 fine assessed by the University Town Center Condominium Association. These fees will be passed to the Member for any infraction.',
-        'All trash must be disposed of in the designated Trash Room next to Carolina Kitchen. Please ask a Flavors Team Member for assistance if needed.'
+        '• Clean and sanitize all equipment and work surfaces used.',
+        '• Restore your assigned workspace for the next member.',
+        '• Remove all trash and dispose of it in the designated Trash Room next to Carolina Kitchen.',
+        '• Complete your required checkout through Avenue.',
+        'Trash Disposal Requirements: NO DUMPING is permitted inside the loading dock trash room at Flavors Culinary Hub | Hyattsville. Violations will result in a $250 fine assessed by the University Town Center Condominium Association. These fees will be passed to the Member for any infraction.',
+        'All trash must be disposed of in the designated Trash Room next to Carolina Kitchen. Please ask a Flavors Culinary Hub | Hyattsville Team Member for assistance if needed.'
       ], [{ action: 'checkout', label: 'Complete My Checkout' }]);
     }
     if (cleanup > 5 && nowMs >= exit - 5 * MIN && nowMs < exit) {

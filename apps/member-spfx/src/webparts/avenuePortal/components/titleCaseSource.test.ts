@@ -42,6 +42,9 @@ const labels = (raw: string): string[] => {
   return out.map(t => t.replace(/\s+/g, ' ').trim());
 };
 
+// The client's own wording wins over Title Case (client comment, 24 Dec 2026).
+const CLIENT_WORDS: string[] = ['Yes, Cancel this Reservation'];
+
 describe('Title Case in source: buttons, summaries and headings (client, 5 Dec 2026)', () => {
   it('no Sentence-case label on a button, summary or h1-h4 in any screen', () => {
     const bad: string[] = [];
@@ -53,7 +56,7 @@ describe('Title Case in source: buttons, summaries and headings (client, 5 Dec 2
         const close: number = e < 0 ? -1 : s.indexOf(`</${m[1]}>`, e);
         if (close < 0 || close - e > 1500) { continue; }
         for (const t of labels(s.slice(e + 1, close))) {
-          if (t.split(/\s+/).length <= 8 && !/…$/.test(t) && sentenceCase(t)) { bad.push(`${f}: ${t}`); }
+          if (t.split(/\s+/).length <= 8 && !/…$/.test(t) && sentenceCase(t) && CLIENT_WORDS.indexOf(t) < 0) { bad.push(`${f}: ${t}`); }
         }
       }
     }

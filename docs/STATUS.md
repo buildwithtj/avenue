@@ -1,5 +1,13 @@
 # Status
 
+## 24 Dec 2026: staging 1.17.84.0 deployed for the developer's inspection; live portal stays 2.44.0.0
+- Samia's member portal comments are built, and the live lists and six flows they need are changed (shared by staging and live; see CHANGELOG 24 Dec). Private Event, Edit Reservation, Cook Station and Employee Check-In were sent end to end as TDDAdmin; test rows removed. Committed to `staging` on GitHub 24 Dec (developer's word).
+- Not tested with a real send: an employee "No" answer, the lead Check-In with "None on duty", the four new alert e-mails, the calendar with a second member.
+- Known gaps: the payment server's event invoice with the $250 cleaning is built, not deployed, and does not yet add extra hours or quoted items; the portal's Storage page has no I Agree step; the failed-checklist e-mail (9e35967f) ignores the member e-mail switch.
+- Flavors must give: the trash room code (typed by staff in `AvenueFacilityPrivate`), a staff alert address (`StaffAlertEmail` and `ReplyToEmail` are empty, so staff alerts reach nobody), a mixer photo.
+- Questions for Samia: Q-A mixer and fryer counts; Q-B check-in link by e-mail or paid text; Q-C whether a private event uses monthly hours.
+- Next: developer inspects staging; then before/after pictures beside each comment; then the staff app in React (client approved, per the developer).
+
 ## 22 Dec 2026 (evening): live 2.44.0.0, staging 1.17.82.0, live staff app Version 54
 - Full flow test on the real site, in flow order; client canvas `docs/evidence/handover-22dec/Avenue-screens-canvas.html` (one row per job, member and staff screens together; replaces the PDF beside it, some of whose captions are one step off). Member TDDAdmin (live page), staff automations@ (staff staging copy). Stripe test mode. Committed 23 Dec 2026 (screenshots and canvas stay on this Mac: 55 MB, public repository).
 - Client review of the screens: https://avenue-screens-review.vercel.app (comments, no login).

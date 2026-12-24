@@ -2,7 +2,7 @@
 // the question set and pass/fail criteria are still open (Q-10). [PROPOSED] A checklist "passes" when every answer is
 // Yes; staff see every answer either way, and no automatic consequence follows from a fail (CHK-05).
 
-import type { AnyCheckInKind, IChecklistQuestion } from './contracts';
+import type { AnyCheckInKind, IChecklistQuestion, IMyCheckIn } from './contracts';
 import { isStructured, parseQuestion, structuredKind, toAnswerEntries, validateStructured } from './checklistModel';
 import { REMINDERS_KEY, SIGN_KEY, itemNumber } from './checklistDoc';
 import { checklistText } from './checklistText';
@@ -43,8 +43,65 @@ export const photoSummary = (counts: Record<string, number>): string => REQUIRED
   .filter(k => (counts[k] || 0) > 0).map(k => `${k === ISSUE_SLOT ? 'Issue' : k}: ${counts[k]}`).join(', ');
 export const PHOTOS_LABEL: string = 'Photos';
 
+// ---- Employee Check-In and management review (client 24 Dec 2026) ------------------------------------------------------------
+// All carried as Info entries in Answers (no new column). PERSON_KEY: the flow may not copy PersonName to the staff record.
+export const PERSON_KEY: string = 'Team Member';
+/** On the lead's Wellness item: the working team, "; " separated, so other devices list who still has to check in. */
+export const TEAM_KEY: string = 'Working Team';
+/** On a team member's own Employee Check-In: it never stands in for the lead's Check-In. */
+export const EMPLOYEE_KEY: string = 'Employee Check-In';
+export const NONE_ON_DUTY: string = 'None on duty';
+
 /** Wellness Check-In values that travel as Info entries (client 5 Dec, Part 2 §6.1), in this order. */
-const wellnessInfo = (): string[] => checklistText().faceNames.concat(REMINDERS_KEY, SIGN_KEY);
+const wellnessInfo = (): string[] => checklistText().faceNames.concat(REMINDERS_KEY, SIGN_KEY, PERSON_KEY, TEAM_KEY, EMPLOYEE_KEY);
+
+const live = (h: IMyCheckIn): boolean => !/^(Not recorded|Uploading)/.test((h.outcome || '').trim());
+export const infoValue = (h: IMyCheckIn, key: string): string | undefined => (h.answers || []).filter(a => a.q === key)[0]?.v;
+export const isEmployeeCheckIn = (h: IMyCheckIn): boolean => infoValue(h, EMPLOYEE_KEY) !== undefined;
+
+/** The lead's own Wellness item for a reservation: the one naming the working team, else the last that is not an Employee Check-In. */
+export function leadCheckIn(history: IMyCheckIn[], bookingId: string): IMyCheckIn | undefined {
+  const own: IMyCheckIn[] = history.filter(h => h.bookingId === bookingId && h.kind === 'Wellness' && live(h) && !isEmployeeCheckIn(h));
+  return own.filter(h => infoValue(h, TEAM_KEY) !== undefined).pop() || own.pop();
+}
+
+export interface IReviewAlert { messageId: string; subject: string; body: string }
+
+const hash = (s: string): string => { let n: number = 5381; for (let i = 0; i < s.length; i++) { n = (n * 33 + s.charCodeAt(i)) % 4294967291; } return n.toString(36); };
+
+/**
+ * What management has to review for one reservation, from the member's own sent items: per person a No, the unwell face, or an
+ * answer that differs from the lead's; and no FSM on duty. One stable message id per person and reservation (no duplicates on retry).
+ */
+export function reviewAlerts(history: IMyCheckIn[], bookingId: string, when: string): IReviewAlert[] {
+  const tx = checklistText();
+  const unwell: string = tx.faces[tx.faces.length - 1].value;
+  const lead: IMyCheckIn | undefined = leadCheckIn(history, bookingId);
+  const found: Record<string, string[]> = {};
+  history.filter(h => h.bookingId === bookingId && h.kind === 'Wellness' && live(h)).forEach(h => {
+    const who: string = h.personName || infoValue(h, PERSON_KEY) || 'Team member';
+    (h.answers || []).forEach(a => {
+      const theirs: string | undefined = lead && lead !== h ? (lead.answers || []).filter(x => x.q === a.q)[0]?.a : undefined;
+      const differs: boolean = (a.a === 'Yes' || a.a === 'No') && (theirs === 'Yes' || theirs === 'No') && a.a !== theirs;
+      const line: string | undefined = differs ? `${a.q}: ${a.a} (the lead answered ${theirs})` : a.a === 'No' ? `${a.q}: No`
+        : tx.faceNames.indexOf(a.q) >= 0 && a.v === unwell ? `${a.q}: ${a.v}` : undefined;
+      if (line) {
+        found[who] = found[who] || [];
+        if (found[who].indexOf(line) < 0) { found[who].push(line); }
+      }
+    });
+  });
+  const message = (key: string, subject: string, lines: string[]): IReviewAlert => ({
+    messageId: `msg-ci-${hash(bookingId)}-${hash(key)}`,
+    subject: `${subject}, ${when}`.slice(0, 120),
+    body: [`Reservation: ${when}`].concat(lines, 'Please review.').join('\n').slice(0, 2000)
+  });
+  const out: IReviewAlert[] = Object.keys(found).map(n => message(n, `Check-In review: ${n}`, [`Team member: ${n}`].concat(found[n])));
+  if (history.some(h => h.bookingId === bookingId && h.kind === 'Entry' && live(h) && infoValue(h, 'Food Service Manager on duty') === NONE_ON_DUTY)) {
+    out.push(message('fsm|none', 'No FSM on duty', ['Food Service Manager on duty: None on duty']));
+  }
+  return out;
+}
 
 /** N/A only exists on Pass/Fail/N/A items of the structured checklists (checklistModel). */
 export type Answer = 'Yes' | 'No' | 'N/A';
@@ -89,7 +146,7 @@ export function validateCheckIn(input: ICheckInInput, questions: IChecklistQuest
     errors.push('Choose a face for Mental, Emotional and Physical Wellness.');
   }
   if (relevant.length === 0 && !faces) {
-    errors.push('Flavors has not set up this checklist yet.');
+    errors.push('Flavors Culinary Hub | Hyattsville has not set up this checklist yet.');
   } else if (relevant.some(q => input.answers[q.id] !== 'Yes' && input.answers[q.id] !== 'No')) {
     errors.push('Answer every question.');
   }

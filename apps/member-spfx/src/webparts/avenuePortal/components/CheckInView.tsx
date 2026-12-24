@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { celebrate } from './feedback';
 import styles from './AvenuePortal.module.scss';
-import type { Answer } from '../../../avenue/checkin';
-import { checkWaitText, currentReservation, defaultBooking, NO_CHECKIN_TEXT, openingKind, progress, recordState, reservationDayLabel, sentChecklistLabel, sentFor, todaysReservations } from '../../../avenue/checklist';
+import { type Answer, infoValue, leadCheckIn, reviewAlerts, TEAM_KEY, type IReviewAlert } from '../../../avenue/checkin';
+import { checkAction, checkWaitText, currentReservation, defaultBooking, NO_CHECKIN_TEXT, openingKind, progress, recordState, reservationDayLabel, sentChecklistLabel, sentFor, todaysReservations } from '../../../avenue/checklist';
 import ChecklistStepper from './ChecklistStepper';
 import SectionChecklist from './SectionChecklist';
 import type { Photo } from './CheckInPhotos';
@@ -23,6 +23,7 @@ import { ModuleCard, ModuleRow, Segmented } from './RefUi';
 import { Empty, ErrorBar, useLoad } from './ui';
 import { Skeleton } from './Loaders';
 import { KitchenCountdown } from './Liquid';
+import { CLIENT_NAME } from '../../../avenue/copy';
 
 export interface ICheckInViewProps {
   source: AvenueReadSource;
@@ -85,6 +86,38 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
   const [teamSent, setTeamSent] = React.useState<Record<string, string[]>>({});
   const inFlight: React.MutableRefObject<boolean> = React.useRef<boolean>(false);
   const [showAllSent, setShowAllSent] = React.useState<boolean>(false);
+  const [employee, setEmployee] = React.useState<boolean>(false);
+  const [leadSent, setLeadSent] = React.useState<Record<string, boolean>>({});
+  // The reservation whose lead Check-In is on screen: a reload (a team member's own Check-In) never throws it away.
+  const leadOpen: React.MutableRefObject<string> = React.useRef<string>('');
+  const entryIds: React.MutableRefObject<Record<string, string>> = React.useRef<Record<string, string>>({});
+  const [review, setReview] = React.useState<'sent' | 'failed' | undefined>();
+  const reviewing: React.MutableRefObject<boolean> = React.useRef<boolean>(false);
+
+  // Client 24 Dec 2026: a No, an unwell face, an answer unlike the lead's or no FSM on duty reaches management as a message (the
+  // member's support message; the flow opens the case). Worked out from what was sent, so any device retries a failed one, and a
+  // message already on the list is never sent twice. "Sent" is shown only once the message is really there.
+  React.useEffect(() => {
+    const d: ICheckInData | undefined = data.data;
+    if (!d || reviewing.current || typeof source.submitSupportMessage !== 'function') { return; }
+    const due: IReviewAlert[] = todaysReservations(d.bookings, d.history, facility, Date.now()).reduce((all: IReviewAlert[], b) => {
+      const p = dateParts(b.startUtc, b.endUtc, tz);
+      return all.concat(reviewAlerts(d.history, b.requestId, `${p.weekday}, ${p.month} ${p.day}, ${p.time}`));
+    }, []);
+    if (due.length === 0) { return; }
+    reviewing.current = true;
+    const run = async (): Promise<void> => {
+      const have = await source.listMySupportMessages();
+      const todo: IReviewAlert[] = due.filter(a => !have.some(x => x.messageId === a.messageId && !/^not accepted/i.test(x.outcome || '')));
+      if (todo.length === 0) { return; }
+      const cats: string[] = await source.listSupportCategories();
+      const category: string = cats.indexOf('Reservation') >= 0 ? 'Reservation' : cats[0];
+      for (const a of todo) {
+        await source.submitSupportMessage({ facilityId: facility.facilityId, category, subject: a.subject, body: a.body }, a.messageId, undefined, [], cats);
+      }
+    };
+    run().then(() => { reviewing.current = false; setReview('sent'); }, () => { reviewing.current = false; setReview('failed'); });
+  }, [data.data]);
 
   // Pre-pick the booking and the checklist still to do, once the data arrives. The member can change both.
   React.useEffect(() => {
@@ -150,13 +183,25 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
   // 10 Dec 2026: the line shown instead of a form comes from the same rule (checkWaitText).
   const waitText: string | undefined = chosen ? checkWaitText(chosen, activeKind, history, facility, now, data.data.bookings) : undefined;
   const blocked: boolean = !!waitText;
-  // Check-In starts with the Wellness Check-In; once any team member's is sent for this reservation, the Entry checklist follows.
-  const listed = teamStatus(history, bookingId);
-  const team: { name: string; status: TeamStatus }[] = listed.concat((teamSent[bookingId] || []).filter(n => !listed.some(x => x.name === n)).map(n => ({ name: n, status: 'View Response' as TeamStatus })));
-  const teamDone: boolean = team.length > 0;
-  // Listed for this reservation (the roster) but no Wellness item after Check-In was sent: No Response.
-  const teamRows: { name: string; status: TeamStatus }[] = team.concat(teamDone && data.data ? data.data.roster.filter(n => !team.some(x => x.name === n)).map(n => ({ name: n, status: 'No Response' as TeamStatus })) : []);
+  // The team for this reservation (client 24 Dec 2026): the lead's working team (else My Team) plus everyone who sent their own.
+  // A sent person is View Response; the others are Pending, then No Response once Check-In is sent or the reservation has ended.
+  const mine: IMyCheckIn[] = history.filter(h => h.bookingId === bookingId && h.kind === 'Wellness' && recordState(h).state !== 'not-recorded');
+  const responded: string[] = mine.map(h => h.personName || 'Team member').concat(teamSent[bookingId] || []).filter((n, i, all) => all.indexOf(n) === i);
+  const leadItem: IMyCheckIn | undefined = leadCheckIn(history, bookingId);
+  const leadDone: boolean = !!leadItem || !!leadSent[bookingId];
+  const selected: string = (leadItem && infoValue(leadItem, TEAM_KEY)) || '';
+  const working: string[] = selected ? selected.split('; ') : data.data.roster;
+  const over: boolean = !!sentFor(history, bookingId, 'Entry').sent || (!!chosen && Date.parse(chosen.endUtc) <= now);
+  const teamRows: { name: string; status: TeamStatus }[] = working.concat(responded.filter(n => working.indexOf(n) < 0))
+    .map(n => ({ name: n, status: responded.indexOf(n) >= 0 ? 'View Response' : over ? 'No Response' : 'Pending' }));
+  // Employee Check-In is open for the current reservation until its Check-Out is sent: before, with or after the lead's.
+  const act = chosen ? checkAction(chosen, history, facility, now, data.data.bookings) : 'none';
+  const canEmployee: boolean = act === 'checkin' || act === 'checkout';
+  const leadFlow: boolean = activeKind === 'Entry' && !found.sent && !waitText && !!bookingId && (!leadDone || leadOpen.current === bookingId);
+  if (leadFlow) { leadOpen.current = bookingId; }
   const viewResponse = (name: string): void => { const h: IMyCheckIn | undefined = history.filter(x => x.kind === 'Wellness' && x.bookingId === bookingId && x.personName === name)[0]; setViewing({ name, rows: h && h.answers ? h.answers : undefined, failed: !h || !h.answers }); };
+  const teamBlock: React.ReactElement | null = activeKind === 'Entry' && (canEmployee || responded.length > 0)
+    ? <><CheckedInTeam rows={teamRows} onView={name => viewResponse(name)} />{viewing && <ResponsePanel {...viewing} onClose={() => setViewing(undefined)} />}</> : null;
   const refusedNow: IMyCheckIn | undefined = !found.sent && found.refused && recordState(found.refused).state === 'not-recorded' ? found.refused : undefined;
   const sentWhen = (h: IMyCheckIn): string => {
     const d: Date = new Date(h.createdUtc || Date.now());
@@ -177,6 +222,7 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
     setKind(b ? openingKind(b, data.data!.history, Date.now()) : 'Entry');
     setAnswers({});
     setError(undefined);
+    setEmployee(false);
   };
 
   // Session facts the document asks for and Avenue already knows (times are logged by Avenue when the checklist is sent).
@@ -205,8 +251,10 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
 
   // The Check-In flow sends its Entry (critical items) after the Wellness items, with the same intake, optimistic echo and validation as send().
   const sendEntry = (st: IStructuredState, photos: Record<string, Photo[]>, qs: IChecklistQuestion[]): Promise<void> => {
-    const id: string = newSubmissionId('chk');
-    return source.submitCheckIn({ facilityId: facility.facilityId, bookingId, kind: 'Entry', answers: st.answers, notes: st.notes, values: st.values, session: st.session }, qs, id, photos)
+    const again: boolean = !!entryIds.current[bookingId];
+    const id: string = entryIds.current[bookingId] || (entryIds.current[bookingId] = newSubmissionId('chk'));
+    return Promise.resolve(again ? source.listMyCheckIns().then(all => all.some(h => h.submissionId === id), () => false) : false)
+      .then(landed => (landed ? undefined : source.submitCheckIn({ facilityId: facility.facilityId, bookingId, kind: 'Entry', answers: st.answers, notes: st.notes, values: st.values, session: st.session }, qs, id, photos)))
       .then(() => { setSentId(id); setJustSent(prev => prev.concat({ submissionId: id, bookingId, kind: 'Entry', createdUtc: new Date().toISOString() })); celebrate('Checklist sent'); window.dispatchEvent(new Event('avenue-checkins-changed')); });
   };
   // Developer, 8 Dec 2026 (option C): once Check-In is sent and the reservation has started, the sent state is the liquid countdown
@@ -255,28 +303,41 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
             {activeKind === 'Entry' && !found.sent && !blocked && <span className={s.wlChip} role="status">Open until completed</span>}
           </div>
 
+          {canEmployee && !employee && (
+            <div className={s.row}><button type="button" className={s.btn} onClick={() => setEmployee(true)}>Employee Check-In</button></div>
+          )}
+          {employee && canEmployee && (
+            <WellnessCheck key={`employee-${bookingId}`} employee responded={responded} roster={teamRows.map(r => r.name).concat(data.data.roster)} rosterError={data.data.rosterError}
+              leadName={teamRows.length || data.data.roster.length ? undefined : props.userName} source={source} facilityId={facility.facilityId} timeZone={tz} bookingId={bookingId}
+              questions={withFallback(data.data.questions, 'Wellness')} entryRows={withFallback(data.data.questions, 'Entry')}
+              onCancel={() => setEmployee(false)}
+              onDone={names => { setTeamSent(prev => ({ ...prev, [bookingId]: (prev[bookingId] || []).concat(names) })); setEmployee(false); data.reload(); }} />
+          )}
+          {/* Hidden, not removed, during an Employee Check-In: the lead's unsent answers stay. */}
+          <div className={s.ciFlow} hidden={employee && canEmployee}>
           {found.sent ? (
             <div className={s.ciFlow} aria-live="polite" aria-label="Checklist already sent">
               {countdown || <p className={s.ciSent}>{activeKind === 'Entry' ? 'Check-In' : 'Check-Out'} sent {sentLine(found.sent)}{' '}
                 <b className={recordState(found.sent).state === 'recorded' ? s.ciOk : s.ciWait}>{recordState(found.sent).state === 'recorded' ? 'Recorded' : 'Sent'}</b></p>}
-              {activeKind === 'Entry' && <><CheckedInTeam rows={teamRows} onView={viewResponse} />{viewing && <ResponsePanel {...viewing} onClose={() => setViewing(undefined)} />}</>}
+              {teamBlock}
             </div>
           ) : waitText ? (
             <Empty>{waitText}</Empty>
-          ) : activeKind === 'Entry' && !teamDone && bookingId ? (
+          ) : leadFlow ? (
             <WellnessCheck key={bookingId} roster={data.data.roster} rosterOn={props.rosterOn} rosterError={data.data.rosterError} leadName={props.userName} source={source} facilityId={facility.facilityId} timeZone={tz} bookingId={bookingId}
               questions={withFallback(data.data.questions, 'Wellness')} entryRows={fullEntry}
               entry={{ facts, fromData: { permitNo: props.permitNo, fsms: props.fsms, fsmError: props.fsmError, teamOn: props.rosterOn }, send: sendEntry }}
-              onDone={names => { setTeamSent(prev => ({ ...prev, [bookingId]: names })); data.reload(); window.dispatchEvent(new Event('avenue-checkins-changed')); }} />
+              responded={responded}
+              onDone={names => { setTeamSent(prev => ({ ...prev, [bookingId]: names })); setLeadSent(prev => ({ ...prev, [bookingId]: true })); leadOpen.current = ''; data.reload(); window.dispatchEvent(new Event('avenue-checkins-changed')); }} />
           ) : questions.length === 0 ? (
-            <Empty>Flavors has not set up the {activeKind === 'Entry' ? 'Check-In' : 'Check-Out'} checklist yet.</Empty>
+            <Empty>{CLIENT_NAME} has not set up the {activeKind === 'Entry' ? 'Check-In' : 'Check-Out'} checklist yet.</Empty>
           ) : (
             <>
-              {activeKind === 'Entry' && <><CheckedInTeam rows={teamRows} onView={viewResponse} />{viewing && <ResponsePanel {...viewing} onClose={() => setViewing(undefined)} />}</>}
+              {teamBlock}
               {canExtend && chosen && (extensionWaiting(chosen.extension)
-                ? <p className={rx['module-lede']} role="status">You asked for more time. Flavors will reply in My Reservations.</p>
+                ? <p className={rx['module-lede']} role="status">You asked for more time. {CLIENT_NAME} will reply in My Reservations.</p>
                 : <div className={s.row} aria-label="Need more time?">
-                    <span className={rx['module-lede']} style={{ flex: '1 1 200px', minWidth: 0, margin: 0 }}>Need more time? Ask Flavors to extend instead of leaving.</span>
+                    <span className={rx['module-lede']} style={{ flex: '1 1 200px', minWidth: 0, margin: 0 }}>Need more time? Ask {CLIENT_NAME} to extend instead of leaving.</span>
                     <button type="button" className={s.btn} onClick={() => props.onExtend!(chosen.requestId)}>Extend</button>
                   </div>)}
               {refusedNow && <p className={rx['module-lede']} role="status">{recordState(refusedNow).text.replace(/[.\s]*$/, '')}. Please send it again.</p>}
@@ -288,6 +349,15 @@ export default function CheckInView(props: ICheckInViewProps): React.ReactElemen
             </>
           )}
 
+          </div>
+
+          {review === 'sent' && <p className={rx['module-lede']} role="status">Sent to {CLIENT_NAME} management for review.</p>}
+          {review === 'failed' && (
+            <div className={s.row} role="alert">
+              <span className={rx['module-lede']} style={{ flex: '1 1 200px', minWidth: 0, margin: 0 }}>Your answers are saved, but the message to management was not sent. Tell {CLIENT_NAME} staff.</span>
+              <button type="button" className={s.btn} onClick={() => { setReview(undefined); data.reload(); }}>Try Again</button>
+            </div>
+          )}
           <ErrorBar error={error} onDismiss={() => setError(undefined)} />
          </div>
         </ModuleCard>

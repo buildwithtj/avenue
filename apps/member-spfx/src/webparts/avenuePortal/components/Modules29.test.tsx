@@ -60,7 +60,7 @@ describe('check-in from the client document (bundled fallback)', () => {
     expect(text()).toContain('Answer 3 more items to continue.');                // a disabled Next says why
     const crit = items()[0];
     await click(crit.querySelectorAll('[role="radio"]')[1]);                      // critical item: NO
-    expect(text()).toContain('Tell Flavors staff now. If a critical item cannot be corrected, do not proceed.');   // shown at once, inline
+    expect(text()).toContain('Tell Flavors Culinary Hub | Hyattsville staff now. If a critical item cannot be corrected, do not proceed.');   // shown at once, inline
     expect(crit.querySelector('input')!.getAttribute('aria-invalid')).toBe('true');
     await click(items()[1].querySelectorAll('[role="radio"]')[0]); await click(items()[2].querySelectorAll('[role="radio"]')[0]);
     expect(btn(host, /^Next$/)!.disabled).toBe(true);                             // the critical NO still has no note
@@ -71,6 +71,13 @@ describe('check-in from the client document (bundled fallback)', () => {
     expect(text()).toContain('Section 2 of 11');
     expect(text()).toContain('1B');                                               // the finished section is one line with a check, and reopens
     expect(host.querySelector('[aria-label="Completed sections"]')!.textContent).toContain('3 answered, 1 No');
+    // The FSM on Duty answer is required (client 24 Dec): "None on duty" is an answer.
+    const fsm = host.querySelector('[data-item]') && host.querySelector('#sc-fsmName');
+    expect(fsm).toBeNull();   // the header is on section 1 only
+    await click(btn(host, /^Back$/));
+    const sel = host.querySelector('#sc-fsmName') as HTMLSelectElement;
+    await act(async () => { sel.value = 'None on duty'; sel.dispatchEvent(new Event('change', { bubbles: true })); });
+    await click(btn(host, /^Next$/));
     await walk(host);
     expect(text()).toContain('32 of 32 answered');
     expect(text()).toContain('1 item flagged, 1 critical');                       // Review lists the failure
@@ -159,7 +166,7 @@ describe('check-in from the client document (bundled fallback)', () => {
     const source = { listMyRequests: async () => [booking], listChecklistQuestions: async () => [], listMyCheckIns: async () => [{ submissionId: 'w', bookingId: 'r1', kind: 'Wellness', personName: 'Ana', outcome: 'Recorded' }], submitCheckIn: async () => undefined } as never;
     const { host, unmount } = await mount(<CheckInView source={source} facility={facility} />);
     await walk(host);                                                                 // the photos sit on the Review step
-    expect(host.textContent).toContain('Upload a picture of any issue or concern for Flavors management.');
+    expect(host.textContent).toContain('Upload a picture of any issue or concern for Flavors Culinary Hub | Hyattsville management.');
     expect(host.querySelector('#ph-issue')!.getAttribute('accept')).not.toContain('pdf');
     expect(host.querySelector('[data-storage]')).toBeNull();                          // the declaration is at Check-Out only
     expect(host.querySelector('[data-photo-item]')).toBeNull();

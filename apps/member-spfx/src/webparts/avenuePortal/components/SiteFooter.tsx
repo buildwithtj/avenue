@@ -10,6 +10,8 @@ import s from './Site.module.scss';
  * is hidden, an inactive member sees only INACTIVE_TABS (`allow`), and a group with no link left disappears. UI only; the data boundary decides.
  * Only facility values the portal already holds are shown (name and zone). No address, hours or phone exist in it, so none is shown.
  */
+/** Client, 24 Dec 2026: the full name, in the footer and the side panel. */
+export const MESSAGE_FLAVORS: string = 'Message Flavors Culinary Hub ™ | Hyattsville';
 export interface IFootLink { tab: TabKey; label: string; anchor?: string }
 export const FOOT_GROUPS: { title: string; links: IFootLink[] }[] = [
   { title: 'Help and Policies', links: [
@@ -18,7 +20,7 @@ export const FOOT_GROUPS: { title: string; links: IFootLink[] }[] = [
     { tab: 'policies', label: 'Terms and Privacy', anchor: 'policy-terms' }] },
   { title: 'Your Account', links: [
     { tab: 'membership', label: 'Membership' }, { tab: 'billing', label: 'Billing' }, { tab: 'documents', label: 'Documents' }] },
-  { title: 'At Flavors', links: [
+  { title: 'At Flavors Culinary Hub | Hyattsville', links: [
     { tab: 'events', label: 'Events' }, { tab: 'storage', label: 'Storage' }, { tab: 'notices', label: 'Notices' }] }
 ];
 
@@ -26,12 +28,15 @@ export const FOOT_GROUPS: { title: string; links: IFootLink[] }[] = [
 export const siteCity = (title: string): string | undefined => { const m: RegExpMatchArray | null = title.split(' · ')[0].match(/\s+(Hyattsville)$/i); return m ? m[1] : undefined; };
 
 /**
- * "3:42 PM EST": the kitchen's own clock in the facility's zone (20 Dec 2026 portal test: "Kitchen time EST" alone read as if every
- * time on the page were in that zone, while times follow the device). Undefined for an unknown zone.
+ * "3:42 PM EST": the kitchen's clock now, in the facility's zone (every time in the portal is in that zone, client 24 Dec 2026).
+ * Undefined for an unknown zone.
  */
 export const kitchenClock = (timeZone: string, at: Date): string | undefined => {
   try { return new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(at).replace(/\u202f/g, ' '); } catch { return undefined; }
 };
+
+/** Client, 24 Dec 2026: "Update copyright year to 2027"; later years follow the calendar. */
+export const copyrightYear = (at: Date): number => Math.max(2027, at.getFullYear());
 
 export function SiteFooter(props: { title: string; timeZone: string; isDemo: boolean; allow: (t: string) => boolean; onGo: (t: TabKey, anchor?: string) => void }): React.ReactElement {
   const city: string | undefined = siteCity(props.title);
@@ -52,7 +57,7 @@ export function SiteFooter(props: { title: string; timeZone: string; isDemo: boo
         <div className={s.avFootBrand}>
           <img className={s.avFootLogo} src={brandLogoOnDark} alt="Avenue" />
           {(city || zone) && <p data-testid="kitchen-clock">{[city, zone ? `Kitchen time ${zone}` : ''].filter(Boolean).join(', ')}</p>}
-          {contact && <button type="button" className={s.avFootLink} onClick={() => props.onGo('support')}>Message Flavors</button>}
+          {contact && <button type="button" className={s.avFootLink} onClick={() => props.onGo('support')}>{MESSAGE_FLAVORS}</button>}
         </div>
         {groups.map(g => (
           <nav key={g.title} aria-label={g.title} className={s.avFootGroup}>
@@ -63,7 +68,7 @@ export function SiteFooter(props: { title: string; timeZone: string; isDemo: boo
       </div>
       <div className={s.container}>
         <div className={s.avFootBase}>
-          <span>© {new Date().getFullYear()} B Street HQ</span>
+          <span>© {copyrightYear(now)} B Street HQ</span>
         </div>
       </div>
     </footer>

@@ -41,7 +41,7 @@ describe('SupportView', () => {
   it('shows the empty state and refuses an empty message without calling the source', async () => {
     const sent: unknown[][] = [];
     const src = { listMySupportMessages: async () => [], submitSupportMessage: async (...a: unknown[]) => { sent.push(a); } } as never;
-    await draw(<SupportView source={src} facilityId="f" />);
+    await draw(<SupportView source={src} facilityId="f" timeZone="America/New_York" />);
     expect(host.textContent).toContain('No messages yet');
     await click(btn(/New Message/));
     expect(host.textContent).toContain('What Is It About?');
@@ -55,7 +55,7 @@ describe('SupportView', () => {
   });
   it('shows the error the source returns when sending fails', async () => {
     const src = { listMySupportMessages: async () => [], submitSupportMessage: async () => { throw new Error('Avenue: requests cannot be sent from this page.'); } } as never;
-    await draw(<SupportView source={src} facilityId="f" />);
+    await draw(<SupportView source={src} facilityId="f" timeZone="America/New_York" />);
     await startChat(/^General/, 'Hello there');
     expect(host.textContent).not.toContain('coming soon');
     await set(field(/Message/), 'Some text here');
@@ -65,7 +65,7 @@ describe('SupportView', () => {
   it('sends category, subject and body; the thread id is left to the source', async () => {
     const sent: unknown[][] = [];
     const src = { listMySupportMessages: async () => [], submitSupportMessage: async (...a: unknown[]) => { sent.push(a); } } as never;
-    await draw(<SupportView source={src} facilityId="fac1" />);
+    await draw(<SupportView source={src} facilityId="fac1" timeZone="America/New_York" />);
     await startChat(/^Billing/, 'Invoice');
     await set(field(/Message/), 'Please check it');
     await click(sendBtn());
@@ -76,7 +76,7 @@ describe('SupportView', () => {
     const sent: unknown[][] = [];
     const rows = [msg(1, 'a', { subject: 'First', reply: 'We fixed it' }), msg(2, 'b', { subject: 'Second' })];
     const src = { listMySupportMessages: async () => rows, submitSupportMessage: async (...a: unknown[]) => { sent.push(a); } } as never;
-    await draw(<SupportView source={src} facilityId="f" />);
+    await draw(<SupportView source={src} facilityId="f" timeZone="America/New_York" />);
     const cards = Array.from(host.querySelectorAll('ul li button')).filter(b => /First|Second/.test(b.textContent || '')).map(b => b.textContent || '');
     expect(cards[0]).toContain('Second'); expect(cards[1]).toContain('First'); expect(cards[1]).toContain('Answered'); expect(cards[0]).toContain('Open');
     await click(row(/First/));
@@ -87,7 +87,7 @@ describe('SupportView', () => {
   it('9 Dec 2026: a list row is the subject and one line (day, status word), no body; the open conversation shows the body with commas', async () => {
     const body = 'Please change my plan.\nCurrent: Emerging-10 ($800.00/month · 10 h · $75.00 per extra hour)';
     const src = { listMySupportMessages: async () => [msg(1, 'a', { subject: 'Plan change request: Emerging-10 → Emerging-20', body, created: '2026-12-08T15:00:00Z' })], submitSupportMessage: async () => undefined } as never;
-    await draw(<SupportView source={src} facilityId="f" />);
+    await draw(<SupportView source={src} facilityId="f" timeZone="America/New_York" />);
     const r = row(/Plan change request/);
     expect(r.textContent).not.toContain('Please change my plan');
     expect((r.querySelector('[data-testid="msg-row-line"]') as HTMLElement).textContent).toMatch(/^(Today|Yesterday|Dec 8), Open$/);
@@ -96,7 +96,7 @@ describe('SupportView', () => {
     expect(host.textContent).not.toContain('·');
   });
   it('shows a load error', async () => {
-    await draw(<SupportView source={{ listMySupportMessages: async () => { throw new Error('boom'); } } as never} facilityId="f" />);
+    await draw(<SupportView source={{ listMySupportMessages: async () => { throw new Error('boom'); } } as never} facilityId="f" timeZone="America/New_York" />);
     expect(host.textContent).toContain('We could not load your conversations.');
     expect(host.textContent).not.toContain('boom');
     expect(host.querySelector('[role="alert"] button')?.textContent).toBe('Try Again');
@@ -107,7 +107,7 @@ describe('EventsView', () => {
   // Developer, 9 Dec 2026: the Event Date is the shared date strip (role=option tiles), not a native date field.
   const ahead = (n: number): string => addDays(localDay(new Date(), 'America/New_York'), n);
   const pickDay = async (ymd: string): Promise<void> => { await click(host.querySelector(`[role="option"][data-d="${ymd}"]`)!); };
-  const src = (sent: unknown[][], mine: object[] = []): never => ({ listMyEventRequests: async () => mine, submitEventRequest: async (...a: unknown[]) => { sent.push(a); } }) as never;
+  const src = (sent: unknown[][], mine: object[] = []): never => ({ listMyEventRequests: async () => mine, submitRequest: async () => undefined, submitEventRequest: async (...a: unknown[]) => { sent.push(a); } }) as never;
   it('shows the member prices and the deposit and balance rule once a package and date are chosen', async () => {
     await draw(<EventsView source={src([])} facilityId="f" timeZone="America/New_York" />);
     expect(host.textContent).toContain('$950'); expect(host.textContent).toContain('$1,850');
@@ -125,11 +125,13 @@ describe('EventsView', () => {
     expect(host.querySelector(`[role="option"][data-d="${ahead(0)}"]`)).toBeNull();                           // today and before are not offered
     expect(host.querySelector(`[role="option"][data-d="${ahead(14)}"]`)!.getAttribute('aria-disabled')).toBe('true'); // under 14 days: shown, not offered
     expect(host.textContent).toContain('The event date must be at least 14 days from today.');
-    await pickDay(ahead(60)); await set(field(/Guests/), '30'); await set(field(/Notes/), 'Birthday');
+    await pickDay(ahead(60)); await set(field(/Guests/), '30'); await set(field(/^Notes/), 'Birthday'); await set(field(/^Start Time/), '12:00');
     const [y, m, d] = ahead(60).split('-').map(Number);
     expect(host.querySelector('#evt-date-l')!.textContent).toBe(`Event Date: ${new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(Date.UTC(y, m - 1, d, 12)))}`);
-    await click(btn(/Send Request/));
-    expect(sent[0][0]).toEqual({ facilityId: 'fac1', pkg: 'Simplicity', eventDate: ahead(60), guests: 30, notes: 'Birthday' });
+    await click(btn(/^Confirm Reservation$/));
+    await click(Array.from(document.body.querySelectorAll('button')).find(b => b.textContent === 'I Agree')!);
+    expect(sent.length).toBe(1);
+    expect(sent[0][0]).toEqual({ facilityId: 'fac1', pkg: 'Simplicity', eventDate: ahead(60), guests: 30, extraHours: 0, notes: expect.stringContaining('Member notes: Birthday') });
   });
   it('audit 8 Dec 2026: the "already has" hint counts only the chosen day, not the padded neighbours', async () => {
     const e = (id: string, s: string, en: string): object => ({ bookingId: id, resourceId: '', space: 'Kitchen', equipmentIds: [], memberName: 'X', startUtc: s, endUtc: en });
@@ -142,7 +144,7 @@ describe('EventsView', () => {
   it('refuses without a package, and lists earlier requests with their status and reply', async () => {
     const sent: unknown[][] = [];
     await draw(<EventsView source={src(sent, [{ id: 1, requestId: 'e1', pkg: 'Platinum', eventDate: '2099-01-02', guests: 20, outcome: 'Received.', reply: 'Approved for that date' }])} facilityId="f" timeZone="America/New_York" />);
-    await click(btn(/Send Request/));
+    await click(btn(/^Confirm Reservation$/));
     expect(sent.length).toBe(0); expect(host.querySelector('[role="alert"]')?.textContent).toContain('Choose a package');
     expect(host.textContent).toContain('Platinum'); expect(host.textContent).toContain('Approved for that date');
   });
@@ -152,7 +154,7 @@ describe('StorageView', () => {
   const src = (sent: unknown[][], mine: object[] = []): never => ({ listMyStorageRequests: async () => mine, submitStorageRequest: async (...a: unknown[]) => { sent.push(a); } }) as never;
   const quote = (): string => host.querySelector('[aria-live="polite"]')!.textContent || '';
   it('prices every unit from the 5 Dec rates: Unit, Portion and Rental Period choose the estimate; the rates table is shown', async () => {
-    await draw(<StorageView source={src([])} facilityId="f" />);
+    await draw(<StorageView source={src([])} facilityId="f" timeZone="America/New_York" />);
     const units = Array.from(field(/^Unit/).querySelectorAll('option')).map(o => o.textContent);
     expect(units).toEqual(['Choose', 'Full Refrigerator', 'Full Freezer', 'Half Door Refrigerator', 'Half Door Freezer', 'Single Dry Storage Cage', 'Double Dry Storage Cage']);
     expect(host.textContent).toContain('bundled rate');
@@ -173,7 +175,7 @@ describe('StorageView', () => {
   });
   it('sends the request with portion and rental period, and shows earlier ones', async () => {
     const sent: unknown[][] = [];
-    await draw(<StorageView source={src(sent, [{ id: 1, requestId: 's1', item: 'Full Refrigerator', quantity: 3, outcome: 'Received.', reply: 'Shelf A' }])} facilityId="f" />);
+    await draw(<StorageView source={src(sent, [{ id: 1, requestId: 's1', item: 'Full Refrigerator', quantity: 3, outcome: 'Received.', reply: 'Shelf A' }])} facilityId="f" timeZone="America/New_York" />);
     expect(host.querySelector('[aria-label="Your Requests"], section')!.textContent).toContain('Full Refrigerator × 3'); expect(host.textContent).toContain('Shelf A');
     await set(field(/^Unit/), 'Half Door Freezer'); await set(field(/Rental Period/), 'Daily'); await set(field(/Notes/), 'Near the door'); await click(btn(/Send Request/));
     expect(sent[0][0]).toEqual({ facilityId: 'f', item: 'Half Door Freezer', portion: '1 Door', rentalPeriod: 'Daily', quantity: 1, notes: 'Near the door' });
@@ -199,7 +201,7 @@ describe('StorageView', () => {
   });
   it('refuses an incomplete choice: no unit and no rental period', async () => {
     const sent: unknown[][] = [];
-    await draw(<StorageView source={src(sent)} facilityId="f" />);
+    await draw(<StorageView source={src(sent)} facilityId="f" timeZone="America/New_York" />);
     await click(btn(/Send Request/));
     const alert = host.querySelector('[role="alert"]')?.textContent || '';
     expect(sent.length).toBe(0); expect(alert).toContain('Choose a unit.'); expect(alert).toContain('Choose a rental period.');
@@ -234,7 +236,7 @@ describe('SupportView Reservation topic (5 Dec 2026, Part 2)', () => {
   it('the old Booking and the new Reservation topic are one "Reservations" tile, and a new message is sent as Reservation', async () => {
     const sent: unknown[][] = [];
     const src = { listMySupportMessages: async () => [msg(1, 't1', { category: 'Booking', subject: 'Old question' })], listSupportCategories: async () => ['Booking', 'Reservation', 'Billing'], submitSupportMessage: async (...a: unknown[]) => { sent.push(a); } } as never;
-    await draw(<SupportView source={src} facilityId="f" />);
+    await draw(<SupportView source={src} facilityId="f" timeZone="America/New_York" />);
     expect(host.textContent).not.toContain('Booking');
     await click(btn(/New Message/));
     expect(Array.from(host.querySelectorAll('li button strong')).map(x => x.textContent).filter(x => /Reserv|Booking|Billing/.test(x || ''))).toEqual(['Reservations', 'Billing']);
@@ -246,6 +248,9 @@ describe('SupportView Reservation topic (5 Dec 2026, Part 2)', () => {
     expect((sent[0][0] as { category: string }).category).toBe('Reservation');
   });
 });
+
+// Reminders are step 1 (client, 24 Dec 2026): acknowledge all four to reach the team.
+const openTeam = async (): Promise<void> => { await click(btn(/^Check-In$/)); for (let i = 0; i < 4; i++) { await click(btn(/^Acknowledge/)); } };
 
 describe('Checked-In Team statuses (5 Dec 2026, Part 2)', () => {
   it('a sent item is View Response; a listed person with no item is No Response; unsent is Pending', async () => {
@@ -259,7 +264,7 @@ describe('Checked-In Team statuses (5 Dec 2026, Part 2)', () => {
   });
   it('before sending, the team table says Pending', async () => {
     await draw(<WellnessCheck source={{} as never} facilityId="f" timeZone="UTC" bookingId="b1" roster={['Ana']} questions={[]} onDone={() => undefined} />);
-    await click(btn(/^Check-In$/));
+    await openTeam();
     expect(host.querySelector('[aria-label="Checked-In Team"]')!.textContent).toContain('Pending');
   });
 });
@@ -269,7 +274,7 @@ describe('WellnessCheck roster', () => {
   it('offers the roster and the member, ticks the roster, and lets the lead untick one for today', async () => {
     const src = { submitCheckIn: async () => undefined } as never;
     await draw(<WellnessCheck source={src} facilityId="f" timeZone="America/New_York" bookingId="b1" roster={['Ana', 'Bo']} leadName="Lead" questions={[{ id: 1, kind: 'Wellness', text: 'Well?', order: 1 }]} onDone={() => undefined} />);
-    await click(btn(/^Check-In$/));
+    await openTeam();
     expect(picks()).toEqual([{ name: 'Lead', on: false }, { name: 'Ana', on: true }, { name: 'Bo', on: true }]);
     await click(host.querySelectorAll('[data-team-pick] input')[2]);
     expect(picks().filter(p => p.on).map(p => p.name)).toEqual(['Ana']);
@@ -278,13 +283,13 @@ describe('WellnessCheck roster', () => {
   });
   it('without a roster the member is the only choice, ticked', async () => {
     await draw(<WellnessCheck source={{} as never} facilityId="f" timeZone="UTC" bookingId="b1" leadName="Lead Cook" questions={[]} onDone={() => undefined} />);
-    await click(btn(/^Check-In$/));
+    await openTeam();
     expect(picks()).toEqual([{ name: 'Lead Cook', on: true }]);
     expect(host.textContent).not.toContain('No team members on file');      // the roster module is off: no pointer to My Team
   });
   it('Add New Employee (secondary): a typed name joins the choices, ticked; a duplicate is refused', async () => {
     await draw(<WellnessCheck source={{} as never} facilityId="f" timeZone="UTC" bookingId="b1" roster={[]} rosterOn leadName="Lead Cook" questions={[]} onDone={() => undefined} />);
-    await click(btn(/^Check-In$/));
+    await openTeam();
     expect(host.textContent).toContain('No team members on file. Add them in My Team.');
     await click(btn(/^Add New Employee$/));
     const input = host.querySelector('#wl-name') as HTMLInputElement;
@@ -297,7 +302,7 @@ describe('WellnessCheck roster', () => {
   });
   it('a failed roster read says so and still offers the member', async () => {
     await draw(<WellnessCheck source={{} as never} facilityId="f" timeZone="UTC" bookingId="b1" rosterOn rosterError leadName="Lead Cook" questions={[]} onDone={() => undefined} />);
-    await click(btn(/^Check-In$/));
+    await openTeam();
     expect(host.querySelector('[role="alert"]')!.textContent).toBe('We could not load your team.');
     expect(picks()).toEqual([{ name: 'Lead Cook', on: true }]);
   });
@@ -311,7 +316,7 @@ describe('profile drawer: new entries', () => {
     await open({ ...base, listMySupportMessages: async () => [{ id: 1, threadId: 'a', messageId: 'm1', category: 'Billing', subject: 's', body: 'b', reply: 'Hi' }] });
     const t = dlg();
     expect(t).toContain('Events'); expect(t).toContain('Storage'); expect(t).toContain('My Team'); expect(t).toContain('Messages'); expect(t).toContain('Reply received');
-    expect(t.indexOf('Your Account')).toBeLessThan(t.indexOf('Reserve the dining room'));
+    expect(t.indexOf('Your Account')).toBeLessThan(t.indexOf('Reserve the entire facility'));
     expect(t.indexOf('Help')).toBeLessThan(t.lastIndexOf('Messages'));
   });
   it('has no dot when no reply waits, and survives a source without the new methods', async () => {
@@ -326,7 +331,7 @@ describe('profile drawer: new entries', () => {
     const t = dlg();
     // Follows the real release list: an entry is shown only when its module is listed in release/release.json.
     expect(t.includes('My Team')).toBe((RELEASE_MODULES || []).indexOf('team') >= 0);
-    expect(t.includes('Reserve the dining room')).toBe((RELEASE_MODULES || []).indexOf('events') >= 0);
+    expect(t.includes('Reserve the entire facility')).toBe((RELEASE_MODULES || []).indexOf('events') >= 0);
   });
 });
 

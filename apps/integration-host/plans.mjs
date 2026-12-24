@@ -79,6 +79,8 @@ export const lookupKey = (planId, method, plans = PLANS) => `avenue-${slug(planI
 
 // Private events, dining room (sheet "Dining & Event Pricing"). $500 refundable deposit; balance due 30 days before (Q8/Q9 open).
 export const DEPOSIT_CENTS = 50000;
+/** Every private event includes a cleaning service (Samia, 24 Dec 2026). */
+export const EVENT_CLEANING_CENTS = 25000;
 export const EVENT_PACKAGES = [
   { name: 'Simplicity', hours: 4, memberCents: 95000, guestCents: 110000 },
   { name: 'Opulence', hours: 6, memberCents: 120000, guestCents: 150000 },

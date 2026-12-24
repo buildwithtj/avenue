@@ -21,6 +21,7 @@ import rx from './Ref.module.scss';
 import { EmptyState, ModuleCard, ModuleRow, PhotoPick } from './RefUi';
 import { ErrorBar, formatDate, LoadError, useLoad } from './ui';
 import { Skeleton, WaveLoader } from './Loaders';
+import { CLIENT_NAME } from '../../../avenue/copy';
 
 export interface IDocumentsViewProps {
   source: AvenueReadSource;
@@ -86,11 +87,11 @@ function DocRow(props: { row: IRequiredRow; def: IOnbDoc; open: boolean; history
 function rowDetail(r: IRequiredRow, def?: IOnbDoc): string {
   if (!r.doc) { return 'Not sent yet.'; }
   if (r.rejected) { return r.doc.outcome || 'Not accepted. Please send it again.'; }
-  if (def && def.noExpiry) { return r.state === 'waiting' ? 'Sent. Flavors will check it.' : 'Sent and on file.'; }
+  if (def && def.noExpiry) { return r.state === 'waiting' ? 'Sent. Flavors Culinary Hub | Hyattsville will check it.' : 'Sent and on file.'; }
   if (r.state === 'expired') { return `Expired ${formatDate(r.doc.expiryDate)}. You cannot reserve until a current one is on file.`; }
   const left: string = r.daysLeft === 0 ? 'today' : r.daysLeft === 1 ? 'tomorrow' : `in ${r.daysLeft} days`;
   if (r.state === 'expiring') { return `Expires ${left} (${formatDate(r.doc.expiryDate)}). ${r.warn !== undefined ? `${r.warn}-day reminder: ` : ''}send the renewal.`; }
-  return r.state === 'waiting' ? `Expires ${formatDate(r.doc.expiryDate)}. Flavors will verify it.` : `Verified. Expires ${formatDate(r.doc.expiryDate)}.`;
+  return r.state === 'waiting' ? `Expires ${formatDate(r.doc.expiryDate)}. ${CLIENT_NAME} will verify it.` : `Verified. Expires ${formatDate(r.doc.expiryDate)}.`;
 }
 
 // Permits, licences, insurance and certifications (CMP-01). Files go to the member's own submission and are copied by
@@ -192,14 +193,14 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
           <section aria-label="Getting Started"><p className={s.dcSteps} data-testid="getting-started"><b>{`${left.length} step${left.length === 1 ? '' : 's'} left:`}</b> {left.map(x => x.label).join(', ')}</p></section>
         );
       })()}
-      {!staffUpload && flags.data && hasHold(flags.data) && <div className={s.cwBanner} role="alert"><strong>New reservations are paused.</strong> Flavors is reviewing a compliance issue on your account. Follow the instructions below or contact management.</div>}
+      {!staffUpload && flags.data && hasHold(flags.data) && <div className={s.cwBanner} role="alert"><strong>New reservations are paused.</strong> {CLIENT_NAME} is reviewing a compliance issue on your account. Follow the instructions below or contact management.</div>}
       {!staffUpload && openCases.length > 0 && (
         <section aria-label="Your compliance cases" className={s.cwCases}>
           <h2 className={styles.sectionLabel}>Your Compliance Cases</h2>
           {openCases.map(f => { const st = flagState(f.outcome); return (
             <div key={f.submissionId} className={`${s.cwCase} ${st.state === 'hold' ? s.cwCaseHold : st.state === 'info' ? s.cwCaseInfo : ''}`}>
               <strong>{f.docType}: {f.reason}</strong>
-              <span>{st.state === 'open' ? 'Waiting for Flavors to review.' : st.text}</span>
+              <span>{st.state === 'open' ? 'Waiting for Flavors Culinary Hub | Hyattsville to review.' : st.text}</span>
             </div>); })}
         </section>
       )}
@@ -248,13 +249,13 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
             </section>
             {card('A', 'Section A: Required for All Members', secA, true)}
             {secB.length > 0 && card('B', `Section B: Mobile Kitchen Members Only${mobile === undefined ? ' (only for food trucks and trailers)' : ''}`, secB, mobile !== false,
-              mobile === false ? 'Your plan is not a mobile kitchen, so these are not required. Send them only if Flavors asks.' : 'For food trucks, trailers and mobile food service operators, in addition to Section A.',
+              mobile === false ? 'Your plan is not a mobile kitchen, so these are not required. Send them only if Flavors Culinary Hub | Hyattsville asks.' : 'For food trucks, trailers and mobile food service operators, in addition to Section A.',
               'License plate number: enter it in your profile or include it in your vehicle registration document.')}
           </div>
         );
       })()}
       <ModuleCard title="Send a Document">
-        <p className={styles.muted} style={{ margin: '0 0 16px' }}>Permits, licenses, insurance and certifications. Flavors checks each one.</p>
+        <p className={styles.muted} style={{ margin: '0 0 16px' }}>Permits, licenses, insurance and certifications. {CLIENT_NAME} checks each one.</p>
         {sent && <div className={rx['dc-fresh']}><MessageBar messageBarType={MessageBarType.success} onDismiss={() => setSent(false)}>Document sent. Its status appears below.</MessageBar></div>}
         <form ref={formRef} onSubmit={submit} noValidate aria-label="Send a document" style={{ maxWidth: 640 }}>
           {staffUpload && (
@@ -305,9 +306,9 @@ export default function DocumentsView(props: IDocumentsViewProps): React.ReactEl
                   <ModuleRow key={c.submission.submissionId} avatar={c.submission.docType.charAt(0)} tone={c.dateState === 'current' ? 'teal' : c.dateState === 'expiring' ? 'gold' : 'slate'}
                     title={docLabel(c.submission.docType)}
                     sub={c.review === 'uploading' ? 'Uploading…'
-                      : c.review === 'received' && c.submission.verified ? 'Verified by Flavors.'
-                      : c.review === 'received' && c.submission.fromRecord ? 'On file with Flavors. Waiting for verification.'
-                      : c.review === 'received' ? 'Uploaded. Waiting for Flavors to verify it.'
+                      : c.review === 'received' && c.submission.verified ? 'Verified by Flavors Culinary Hub | Hyattsville.'
+                      : c.review === 'received' && c.submission.fromRecord ? 'On file with Flavors Culinary Hub | Hyattsville. Waiting for verification.'
+                      : c.review === 'received' ? 'Uploaded. Waiting for Flavors Culinary Hub | Hyattsville to verify it.'
                       : c.review === 'not-accepted' ? (c.reviewNote || 'Not accepted. Please send it again.')
                       : 'Being processed.'}
                     time={`${c.dateState === 'expired' ? 'Expired' : 'Expires'} ${formatDate(c.submission.expiryDate)}`}

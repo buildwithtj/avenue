@@ -3,6 +3,7 @@
 // (client call 11 Nov 2026), so nothing here blocks a request. No duration, lead-time or hour limit is invented.
 
 import type { BookingMode } from './availability';
+import { zoneLabel } from './calendar';
 import type { IBookingRequestInput, ICalendarEntry, IMyRequest, IResource, Space } from './contracts';
 import { LAST_RESERVABLE_DAY, validateRequest, type IRequestContext } from './booking';
 import { type IStorageRate, type RentalPeriod, money, rateById, rateLabel, subtotalUsd } from './storageRates';
@@ -75,17 +76,24 @@ export interface ISentOutcome {
  * `Pending` is how an overlap is referred to Flavors; the note carries the reason.
  */
 /** [PROPOSED] wording (9 Dec 2026): shown once polling stops without the flow's answer, in place of the endless loader. */
-export const NO_ANSWER_YET: string = 'Flavors has not answered yet. The result will appear in My Reservations.';
+export const NO_ANSWER_YET: string = 'Flavors Culinary Hub | Hyattsville has not answered yet.';
+/** Reservation Sent while being checked or Pending (client comment, 24 Dec 2026), each on its own line. */
+export const SENT_LINES: string[] = [
+  'Submitted to Flavors Culinary Hub | Hyattsville Team',
+  'Status: Pending Review',
+  'Reservations may take up to 48-hours for approval from your submission date',
+  'Status Updates can be found in My Reservations'
+];
 
 export function sentOutcome(request: IMyRequest | undefined): ISentOutcome {
   if (!request || !request.status) {
-    return { state: 'checking', title: 'Request sent. Avenue is checking it.', detail: 'The status updates here.', final: false };
+    return { state: 'checking', title: 'Request sent. Avenue is checking it.', detail: '', final: false };
   }
   switch (request.status) {
     case 'Approved':
-      return { state: 'approved', title: 'Approved. Your reservation is confirmed.', detail: request.note || 'It is on the facility calendar.', final: true };
+      return { state: 'approved', title: 'Approved. Your reservation is confirmed.', detail: request.note || '', final: true };
     case 'Pending':
-      return { state: 'waiting', title: 'Sent to Flavors for a decision.', detail: request.note || 'Flavors reviews every request that needs a decision. The result appears in My Reservations.', final: true };
+      return { state: 'waiting', title: 'Sent to Flavors Culinary Hub | Hyattsville for a decision.', detail: request.note || '', final: true };
     case 'Declined':
       return { state: 'declined', title: 'This request was not accepted.', detail: request.note || 'No reason was given.', final: true };
     case 'Cancelled':
@@ -94,6 +102,20 @@ export function sentOutcome(request: IMyRequest | undefined): ISentOutcome {
     default:
       return { state: 'checking', title: 'Request sent.', detail: '', final: false };
   }
+}
+
+/** Kept with the request (and staff's copy of it) when the member presses I Agree. */
+export function acceptedLine(nowMs: number, timeZone: string): string {
+  const at: string = new Intl.DateTimeFormat('en-US', { timeZone, month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(nowMs));
+  return `Reservation Guidelines accepted: ${at} ${zoneLabel(new Date(nowMs).toISOString(), timeZone)}`;
+}
+
+/** Client Tasting (client, 24 Dec 2026): how many dining room tables and chairs; never the whole room. */
+export const MAX_TASTING_TABLES: number = 10;
+export const MAX_TASTING_CHAIRS: number = 50;
+export const tastingLine = (tables: number, chairs: number): string => `Dining room tables: ${tables}. Chairs: ${chairs}.`;
+export function tastingMessage(p: { requestId: string; when: string; tables: number; chairs: number }): { subject: string; body: string } {
+  return { subject: 'Client Tasting: tables and chairs', body: `Client Tasting reservation for ${p.when} (request ${p.requestId}). ${tastingLine(p.tables, p.chairs)}` };
 }
 
 /** What a member reserves (client, 3 Dec 2026). "Whole kitchen" is no longer offered to members: it let one member hold the whole space. */
@@ -235,8 +257,11 @@ export function memberAllowance(planHours: number, usedHours: number, thisHours:
  * This reservation is stated separately (`reservationAddsText`), so the two screens never disagree (9 Dec 2026).
  */
 export function allowanceBarText(a: IAllowance): string { return `${Math.round(a.used * 10) / 10} of ${a.allowance} h used`; }
-/** "This reservation adds 2 h". */
-export function reservationAddsText(a: IAllowance): string { return `This reservation adds ${a.thisReservation} h`; }
+/** The four figures that lead the desktop cart (client comment, 24 Dec 2026). */
+export const hoursFigures = (a: IAllowance): [string, number][] => [
+  ['Monthly Allotment', a.allowance], ['Available for This Reservation', Math.max(0, Math.round((a.allowance - a.used) * 100) / 100)],
+  ['This Reservation', a.thisReservation], ['Remaining Hours for the Month', a.remaining]
+];
 /** Share of the bar filled, 0..1. */
 export const allowanceFill = (a: IAllowance): number => (a.allowance > 0 ? Math.min(1, a.allocated / a.allowance) : 1);
 /** Kitchen Charge: $0 within the allowance; Additional Hours x the plan rate otherwise; undefined when the rate is unknown. */

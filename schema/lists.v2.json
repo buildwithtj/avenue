@@ -1387,7 +1387,7 @@
     {
       "title": "AvenueFacilityPrivate",
       "access": "private",
-      "description": "[PROPOSED 8 Dec 2026, not on the live site] Staff-only facility settings that members must not read (AvenueFacilities is catalog: members Read, and SharePoint has no column-level security). One row per facility. TrashRoomCode: single line, staff-only, filled in by Flavors staff; the value is never written in source, docs, chat or flows. Read by the Check-in submission flow as automations@ (Get_facility_private) for the Trash Room Access e-mail (8 Dec 2026 meeting, Q-P14).",
+      "description": "[Live since 24 Dec 2026; the code is still blank until Flavors staff type it] Staff-only facility settings that members must not read (AvenueFacilities is catalog: members Read, and SharePoint has no column-level security). One row per facility. TrashRoomCode: single line, staff-only, filled in by Flavors staff; the value is never written in source, docs, chat or flows. Read by the Check-in submission flow as automations@ (Get_facility_private) for the Trash Room Access e-mail (8 Dec 2026 meeting, Q-P14) and by the Reservation alerts flow for the clean-up e-mail (client, 24 Dec 2026).",
       "fields": [
         {
           "name": "FacilityId",
@@ -2176,6 +2176,43 @@
       ]
     },
     {
+      "title": "AvenueEventItems",
+      "access": "catalog",
+      "description": "Paid items and services a member can ask for with a private event (client, 24 Dec 2026). Staff add, price and hide them; an empty fee is quoted by Flavors. Live since 24 Dec 2026.",
+      "fields": [
+        {
+          "name": "FacilityId",
+          "type": "Text",
+          "indexed": true
+        },
+        {
+          "name": "ItemId",
+          "type": "Text",
+          "indexed": true
+        },
+        {
+          "name": "ItemGroup",
+          "type": "Text"
+        },
+        {
+          "name": "FeeCents",
+          "type": "Number"
+        },
+        {
+          "name": "AllowQuantity",
+          "type": "Boolean"
+        },
+        {
+          "name": "Active",
+          "type": "Boolean"
+        },
+        {
+          "name": "SortOrder",
+          "type": "Number"
+        }
+      ]
+    },
+    {
       "title": "AvenueEventRequests",
       "access": "intake",
       "itemLevel": true,
@@ -2204,6 +2241,10 @@
         {
           "name": "EventDate",
           "type": "DateTime"
+        },
+        {
+          "name": "ExtraHours",
+          "type": "Number"
         },
         {
           "name": "Guests",

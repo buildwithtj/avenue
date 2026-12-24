@@ -126,7 +126,7 @@ export const STRUCTURED: Record<'Entry' | 'Exit' | 'EventArrival' | 'EventDepart
       { key: 'attendant', label: 'Kitchen Event Attendant name', kind: 'text', required: true, max: 80 },
       { key: 'contact1', label: 'Additional contact 1, name and phone', kind: 'text', required: false, max: 120 },
       { key: 'contact2', label: 'Additional contact 2, name and phone', kind: 'text', required: false, max: 120 },
-      { key: 'alcohol', label: 'Alcohol at this event', kind: 'select', required: true, options: ['No alcohol at this event', 'Alcohol present, all three approvals on file with Flavors'] }
+      { key: 'alcohol', label: 'Alcohol at this event', kind: 'select', required: true, options: ['No alcohol at this event', 'Alcohol present, all three approvals on file with Flavors Culinary Hub | Hyattsville'] }
     ],
     foot: [SIGN]
   },

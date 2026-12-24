@@ -5,6 +5,7 @@ import { motionAllowed } from './gsapMotion';
 import s from './Site.module.scss';
 import type { IFacility } from '../../../avenue/contracts';
 import { bookingPhase, endsInText } from '../../../avenue/windows';
+import { CLIENT_NAME } from '../../../avenue/copy';
 
 // In-kitchen countdown (option C "Liquid level") and Reservation Sent (option 3 "Exploded card" with the liquid), developer 8-9 Dec 2026.
 // Reference: docs/proposals/member-ui-next/v5/in-kitchen.html. One ticker loop per liquid surface writes transforms and opacity only;
@@ -189,7 +190,7 @@ export interface IKitchenCountdownProps {
   onCheckOut: () => void;
 }
 
-/** In the kitchen (developer, 8 Dec 2026, option C): the share of the reservation left as a liquid level. */
+/** In Progress (developer, 8 Dec 2026, option C): the share of the reservation left as a liquid level. */
 export function KitchenCountdown(props: IKitchenCountdownProps): React.ReactElement {
   const card: React.RefObject<HTMLElement> = React.useRef<HTMLElement>(null);
   const still: boolean = useStill(card);
@@ -203,7 +204,7 @@ export function KitchenCountdown(props: IKitchenCountdownProps): React.ReactElem
   const phase: 'run' | 'clean' | 'last' | 'end' = rem <= 0 ? 'end' : bookingPhase(r, props.facility, now) === 'ending-soon' ? (rem <= LAST_MS ? 'last' : 'clean') : 'run';
   const left: string = endsInText(r, now);
   const figure: string = left ? left.replace(/^ends in /, '') : '0 min';
-  const word: string = phase === 'run' ? 'In the kitchen' : 'Time to clean up';
+  const word: string = phase === 'run' ? 'In Progress' : 'Time to clean up';
   // Reduced motion: the level moves once a minute with the figure.
   const level: number | (() => number) = still ? Math.ceil(Math.max(0, rem) / MIN) * MIN / total : () => Math.max(0, end - Date.now()) / total;
   return (
@@ -227,10 +228,10 @@ export function KitchenCountdown(props: IKitchenCountdownProps): React.ReactElem
         </div>
         <div className={s.lqFoot}>
           {props.extend && phase !== 'run' && phase !== 'end' && (props.extend.waiting
-            ? <p className={s.lqMq} role="status">You asked for more time. Flavors will reply in My Reservations.</p>
+            ? <p className={s.lqMq} role="status">You asked for more time. {CLIENT_NAME} will reply in My Reservations.</p>
             : <div className={s.lqMore}>
                 <span className={s.lqMq}>Need more time?</span>
-                <button type="button" className={s.btn} aria-label="Extend. Ask Flavors to extend instead of leaving." title="Ask Flavors to extend instead of leaving." onClick={props.extend.onExtend}>Extend</button>
+                <button type="button" className={s.btn} aria-label="Extend. Ask Flavors Culinary Hub | Hyattsville to extend instead of leaving." title="Ask Flavors Culinary Hub | Hyattsville to extend instead of leaving." onClick={props.extend.onExtend}>Extend</button>
               </div>)}
           <button type="button" className={`${s.btn} ${phase === 'end' ? s.btnCitrus : ''} ${s.lqCo}`} onClick={props.onCheckOut}>Check-Out</button>
         </div>

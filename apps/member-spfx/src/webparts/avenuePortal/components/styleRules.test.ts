@@ -269,8 +269,8 @@ describe('stylesheet rules', () => {
     expect(site).not.toMatch(/\.homeFacts/); // 9 Dec 2026 (developer): the facts strip is gone, each fact repeated a section
     expect(site).not.toMatch(/\.homeBlock|\.homePair|\.upList/); // Home bento (8 Dec 2026): no 32px + hairline splits, no pairs
     expect(rule('.weekTiles {')).toMatch(/repeat\(7, minmax\(0, 1fr\)\)/);
-    expect(rule(".site[data-size='phone'] .weekTiles {")).toMatch(/grid-auto-columns: 80px; overflow-x: auto;/); // 9 Dec 2026: no overlapping state words on phone
-    expect(rule(".site[data-size='phone'] .weekTile span {")).toMatch(/white-space: nowrap;/);
+    expect(rule(".site[data-size='phone'] .weekTiles {")).toMatch(/grid-auto-columns: 104px; overflow-x: auto;/); // 9 Dec 2026: no overlapping state words on phone
+    expect(rule(".site[data-size='phone'] .weekTile {")).toMatch(/padding-left: 0; padding-right: 0;/); // 24 Dec 2026: "2 Reservations" wraps at the space
     expect(rule('.site .weekTile {')).toMatch(/border: 0;[^}]*background: none;/);
     expect(rule('.weekTile b {')).toMatch(/font-size: 18px; line-height: 24px;/); // type one step down (9 Dec 2026)
     expect(rule('.weekTile small {')).toMatch(/font-size: 13px; line-height: 20px;/);
@@ -464,11 +464,12 @@ describe('Phone Home (developer, 8 Dec 2026, option B)', () => {
   const rule = (sel: string): string => (site.split('\n').filter(l => l.indexOf(sel) === 0).pop() || '');
   it('type one step down on phone Home: title 24/32, section 18/24, body 15/22, key figure 22/28 (the gaps are the bento\'s 24px since 8 Dec 2026)', () => {
     expect(read('Ref.module.scss')).toContain("[data-size='phone'] .hero .hero-copy h1 { font-size: 24px; line-height: 32px;");
-    expect(rule(".site[data-size='phone'] .h4 .homeSecHead {")).toMatch(/font-size: 18px !important; line-height: 24px !important;/);
+    expect(rule(".site[data-size='phone'] .h4 .homeSecHead {")).toMatch(/font-size: 20px !important; line-height: 28px !important;/);
     expect(rule(".site[data-size='phone'] .h4 .nextResText p,")).toMatch(/\.homeRowText b,.*\.homeEmpty \{ font-size: 15px; line-height: 22px; \}/);
     expect(rule(".site[data-size='phone'] .h4 .planName,")).toMatch(/\.planFigs dd,.*\{ font-size: 20px; line-height: 28px; \}/); // type one step down (9 Dec 2026)
-    // tablet and desktop keep 20/28
-    expect(rule('.homeSecHead {')).toMatch(/font-size: 18px; line-height: 24px;/); // type one step down (9 Dec 2026)
+    // tablet and desktop 24/32 over a 2px ink rule (client, 24 Dec 2026: the headers stand out)
+    expect(rule('.site .h4 .homeA .homeSecHead {')).toMatch(/font-size: 24px !important; line-height: 32px !important;/);
+    expect(rule('.site .h4 .homeA .secHead {')).toMatch(/border-bottom: 2px solid #14262e;/);
   });
   it('the next reservation: the time is the 22/28 key figure, Starts in a 13/20 status word, Entry opens behind a 44px (i) in the Sheet', () => {
     expect(rule(".site[data-size='phone'] .h4 .nextResText .nextResTime {")).toMatch(/font-family: var\(--av-heading-font\); font-size: 20px; line-height: 28px;/); // type one step down (9 Dec 2026)

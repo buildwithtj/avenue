@@ -60,6 +60,7 @@ def notice(text):
     return (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px;"><tr>'
             f'<td style="border-left:3px solid #8a5a00;padding:4px 0 4px 16px;font-family:{BODY_FONT};font-size:16px;line-height:24px;color:{INK};">{text}</td></tr></table>')
 
+CLIENT = 'Flavors Culinary Hub | Hyattsville'   # always the full client name (client, 24 Dec 2026)
 TRASH_ROOM = 'Remove all trash to the Trash Room next to Carolina Kitchen.'
 NO_DUMPING = 'Dumping in the loading dock trash room is not permitted. Violations carry a $250 fine, which is passed on to the member.'
 
@@ -107,23 +108,34 @@ def frame(heading, content, logo_src, preheader='', avenue_src=AVENUE_LOGO_URL):
 SAMPLE = dict(when='Wednesday, December 9, 10:00 AM – 2:00 PM (Eastern time)', where='Cook Station', view=PORTAL, extend=PORTAL, checkout=PORTAL,
               checkin=PORTAL, cleanup='30', soon='30', start='10:00 AM', left='3 hours', doc='County food permit', stage='expires in 14 days',
               new_end='3:00 PM', old_end='2:00 PM', note='The second fryer is shared from 12:00 PM.', member='Member business name', grace='15',
-              kind='Check-In', head='Message from Flavors', trashcode='[Trash Room code from the facility settings]', pre_staff='Staff-written message.',
+              kind='Check-In', head='Message from ' + CLIENT, trashcode='[Trash Room code from the facility settings]', trashline=p('Trash Room Access Code: [from the staff-only list]'), storage=PORTAL, pre_staff='Staff-written message.',
               msg=p('[Staff write the heading and this message in the staff console. The header, layout and footer stay the same.]')
               + p('Example: The kitchen will close at 4:00 PM on Friday, December 12, for equipment maintenance. Reservations that day are not affected before 4:00 PM.'))
 
 MAILS = [   # (key, mail(v) -> (heading, preheader, message))
-    ('reminder', lambda v: ('Reservation Reminder', 'Your reservation is tomorrow.',
-     p('This is a reminder that your reservation is scheduled for tomorrow. Please review the details below and plan to arrive on time.')
+    # reminder, cleanup, ending and access carry the client's own text (5 Dec 2026, repeated in the review comment of 24 Dec 2026).
+    ('reminder', lambda v: ('Upcoming Reservation Reminder', 'Your upcoming reservation is scheduled for tomorrow.',
+     p('Your upcoming reservation is scheduled for tomorrow.')
      + facts([('When', v['when']), ('Where', v['where'])])
-     + p('If you plan to bring food, ingredients or supplies before your reservation day, an active paid storage allocation is required.')
-     + button('View Reservation', v['view']))),
-    ('cleanup', lambda v: ('Time to Clean Up and Check Out', f"Your reservation has ended. Your {v['cleanup']}-minute cleanup period has begun.",
-     p(f"Your reservation has ended and your {v['cleanup']}-minute cleanup period has begun. Before your access period ends, please:")
-     + bullets(['Clean and sanitize all equipment and work surfaces you used.',
-                TRASH_ROOM,
-                'Complete your checkout in Avenue.'])
-     + notice(NO_DUMPING)
-     + button('Complete Checkout', v['checkout']))),
+     + sub('Reservation Management')
+     + p("Please review your reservation details and ensure you have reserved sufficient time to complete your production activities. Arrive on time and adhere to your scheduled reservation period to avoid interfering with another member's reservation.")
+     + button('View My Reservation', v['view'])
+     + sub('Storage Requirements')
+     + p('If you plan to deliver or bring food, ingredients, products or supplies to the facility before your scheduled reservation date, you must have an active paid storage allocation.')
+     + p('Complimentary overnight storage is limited to a single overnight period immediately following your reservation, subject to availability. It does not cover advance deliveries or extended storage.')
+     + p('Daily, weekly and monthly cold, freezer and dry storage options are available through Avenue.')
+     + button('Purchase Additional Storage', v['storage'])
+     + p('Thank you for helping us maintain an organized, equitable and professionally managed facility.'))),
+    ('cleanup', lambda v: ('Cleanup &amp; Required Checkout', f"Your reserved production time has ended. Your complimentary {v['cleanup']}-minute cleanup period has begun.",
+     p(f"Your reserved production time has ended. Your complimentary {v['cleanup']}-minute cleanup period has begun.")
+     + p('Before your authorized access period expires, please:')
+     + bullets(['Clean and sanitize all equipment and work surfaces used.', 'Restore your assigned workspace for the next member.',
+                'Remove all trash and dispose of it in the designated Trash Room next to Carolina Kitchen.', 'Complete your required checkout through Avenue.'])
+     + sub('Trash Disposal Requirements')
+     + v['trashline']
+     + notice(f'NO DUMPING is permitted inside the loading dock trash room at {CLIENT}. Violations will result in a $250 fine assessed by the University Town Center Condominium Association. These fees will be passed to the Member for any infraction.')
+     + p(f'All trash must be disposed of in the designated Trash Room next to Carolina Kitchen. Please ask a {CLIENT} Team Member for assistance if needed.')
+     + button('Complete My Checkout', v['checkout']))),
     ('approved', lambda v: ('Reservation Approved', 'Your reservation has been approved.',
      p('Your reservation has been approved. You can view, change or cancel it at any time in Avenue.')
      + facts([('When', v['when']), ('Where', v['where'])])
@@ -136,18 +148,16 @@ MAILS = [   # (key, mail(v) -> (heading, preheader, message))
      p(f"Your reservation starts in {v['left']}. Please arrive on time so your session runs as scheduled.")
      + facts([('When', v['when']), ('Where', v['where'])])
      + button('View Reservation', v['view']))),
-    ('ending', lambda v: ('Reservation Ending Soon', f"Your reservation ends in {v['soon']} minutes.",
-     p(f"Your reservation ends in {v['soon']} minutes. Please plan to finish production on time.")
-     + p('If you need more time, you can request an extension in Avenue. Extensions depend on availability.')
+    ('ending', lambda v: ('Reservation Ending Soon', f"Your reserved production time ends in {v['soon']} minutes.",
+     p(f"Your reserved production time ends in {v['soon']} minutes. Please plan to conclude production on time. If additional time is needed, request a reservation extension through Avenue.")
      + button('Request Extension', v['extend']))),
-    ('access', lambda v: ('Access Period Ending', 'Your access period ends in 5 minutes.',
-     p('Your access period ends in 5 minutes. Please make sure your workspace is clean and ready for the next member.')
-     + p('Thank you for helping us keep the facility organized.'))),
+    ('access', lambda v: ('Access Period Ending', 'Your authorized facility access period ends in 5 minutes.',
+     p('Your authorized facility access period ends in 5 minutes. Please ensure your assigned workspace is clean and ready for the next member.'))),
     ('checkin-reminder', lambda v: ('Check-In Reminder', 'Please complete your Check-In.',
      p(f"Your reservation started at {v['start']}, and we have not yet received your Check-In. Please complete it in Avenue before you begin.")
      + button('Complete Check-In', v['checkin']))),
     ('checkin-missing', lambda v: ('Check-In Not Received', 'We have not received your Check-In.',
-     p('We have not received your Check-In for today\'s reservation. Please complete it now so Flavors staff can see that you are on site.')
+     p('We have not received your Check-In for today\'s reservation. Please complete it now so ' + CLIENT + ' staff can see that you are on site.')
      + button('Complete Check-In', v['checkin']))),
     ('checkout-missing', lambda v: ('Check-Out Not Received', 'We have not received your Check-Out.',
      p('Your reservation has ended, and we have not received your Check-Out. Please complete it now so the space can be released for the next member.')
@@ -161,7 +171,7 @@ MAILS = [   # (key, mail(v) -> (heading, preheader, message))
      + v.get('decnote', '')
      + button('Make a Reservation', PORTAL))),
     ('cancelled', lambda v: ('Reservation Cancelled', 'Your reservation has been cancelled.',
-     p('Your reservation below has been cancelled. If you did not expect this, please message Flavors through Avenue.')
+     p('Your reservation below has been cancelled. If you did not expect this, please message ' + CLIENT + ' through Avenue.')
      + facts([('When', v['when']), ('Where', v['where'])])
      + v.get('decnote', ''))),
     ('extension-approved', lambda v: ('Extra Time Approved', f"Your reservation now ends at {v['new_end']}.",
@@ -170,8 +180,8 @@ MAILS = [   # (key, mail(v) -> (heading, preheader, message))
     ('extension-declined', lambda v: ('Extra Time Not Approved', 'Your extension request was not approved.',
      p(f"We are unable to approve your extension request. Your reservation still ends at {v['old_end']}, so please plan to finish on time."))),
     ('overlap', lambda v: ('Another Reservation Overlaps Yours', 'Another member has a reservation at the same time.',
-     p('Another member has a reservation that overlaps with yours. Please see the note from Flavors below.')
-     + facts([('Note from Flavors', v['note'])])
+     p('Another member has a reservation that overlaps with yours. Please see the note from ' + CLIENT + ' below.')
+     + facts([('Note from ' + CLIENT, v['note'])])
      + button('View Reservation', v['view']))),
     ('staff-new-request', lambda v: ('New Reservation Request', 'A reservation request is waiting for approval.',
      p('A new reservation request is waiting for your approval. Please review it in the staff console.')
@@ -181,8 +191,8 @@ MAILS = [   # (key, mail(v) -> (heading, preheader, message))
      p(f"A member has sent a {v['kind']} with one or more No or Fail answers. Please review it in the staff console."))),
     ('staff-checkout-overdue', lambda v: ('Check-Out Overdue', 'A Check-Out has not been received.',
      p(f"A member has not sent their Check-Out {v['grace']} minutes after their reservation ended. Please follow up in the staff console."))),
-    ('notice', lambda v: ('New Notice', 'Flavors has posted a new notice.',
-     p('Flavors has posted a new notice for members. Please sign in to Avenue to read it.')
+    ('notice', lambda v: ('New Notice', CLIENT + ' has posted a new notice.',
+     p(CLIENT + ' has posted a new notice for members. Please sign in to Avenue to read it.')
      + button('Read Notice', PORTAL))),
     ('staff-message', lambda v: (v['head'], v['pre_staff'], v['msg'] + button('Open Avenue', PORTAL))),
     ('checkin-trash', lambda v: ('Trash Room Access', 'Your Check-In has been received.',
@@ -224,18 +234,18 @@ DEC_SUBJECT = X(f"if(equals({STATUS}, 'Approved'), 'Reservation Approved', if(eq
 DEC_BODY = X(f"if(equals({STATUS}, 'Approved'), outputs('Mail_html_approved'), if(equals({STATUS}, 'Declined'), outputs('Mail_html_declined'), outputs('Mail_html_cancelled')))")
 DEC_NOTE = (f'One send for three mails (03, 12, 13). Add all three Composes (Mail_html_approved, Mail_html_declined, Mail_html_cancelled) right before the send, '
             f'inside Member_emails_on. Send Subject = {DEC_SUBJECT} ; send Body = {DEC_BODY} . The trigger condition only admits Approved, Declined and Cancelled, so the last branch is Cancelled. '
-            'Keeps the old "Note from Flavors: <OverlapNote>" line, shown only when a note exists.')
+            'Keeps the old "Note from Flavors Culinary Hub | Hyattsville: <OverlapNote>" line, shown only when a note exists.')
 OVERLAP_LOOP = '<<CHECK:overlap_loop>>'
-TRASH_CODE = "first(outputs('Get_facility_private')?['body/value'])?['TrashRoomCode']"
+TRASH_CODE = "first(coalesce(outputs('Get_facility_private')?['body/value'], json('[]')))?['TrashRoomCode']"
 _NOTE = "coalesce(triggerOutputs()?['body/OverlapNote'], ' ')"
-DEC_NOTEBLOCK = X(f"if(empty(trim({_NOTE})), ' ', concat('<p style=\"margin:0 0 16px;font-family:Manrope,Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:#14262e;\"><b>Note from Flavors:</b> ', {esc(_NOTE)}, '</p>'))")
+DEC_NOTEBLOCK = X(f"if(empty(trim({_NOTE})), ' ', concat('<p style=\"margin:0 0 16px;font-family:Manrope,Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:#14262e;\"><b>Note from Flavors Culinary Hub | Hyattsville:</b> ', {esc(_NOTE)}, '</p>'))")
 
 # (key, target flow, send action, To, BCC, Compose name, values, notes)
 FLOWS = [
     ('reminder', N1, '<<CHECK: send action of section A (loop Each_24h); name not recorded, e.g. Send_24h>>', "unchanged: @{items('Each_24h')?['MemberId']}", '',
-     'Mail_html_24h', res('Each_24h', P_OUT), 'Replaces the client\'s long "Upcoming Reservation Reminder" text (storage paragraphs) with the approved short mail; the subject becomes the heading.'),
+     'Mail_html_24h', dict(res('Each_24h', P_OUT), storage=P_OUT + '?open=storage'), 'The client\'s own text (24 Dec 2026).'),
     ('cleanup', N1, 'Send_end (section C, loop Each_end; name from the 7 Dec before-copy)', "unchanged: @items('Each_end')?['MemberId']", '',
-     'Mail_html_end', dict(res('Each_end', P_OUT), cleanup=X("outputs('Cleanup_minutes')")), 'The trash-room code is not in this mail: it goes only in 22 checkin-trash, sent when a Check-In is received (8 Dec 2026 meeting, Q-P14).'),
+     'Mail_html_end', dict(res('Each_end', P_OUT), cleanup=X("outputs('Cleanup_minutes')"), trashline=p(X("if(empty(" + TRASH_CODE + "), ' ', concat('Trash Room Access Code: ', " + esc("coalesce(" + TRASH_CODE + ", ' ')") + "))"))), 'The trash-room code is read from the staff-only list AvenueFacilityPrivate when the mail is sent; the line is left out while staff have not typed it (client, 24 Dec 2026).'),
     ('approved', DEC, 'Send_an_email_(V2) (inside Member_emails_on)', "unchanged: @{triggerOutputs()?['body/MemberId']}", '',
      'Mail_html_approved', dict(res(), decnote=DEC_NOTEBLOCK), DEC_NOTE),
     ('document', 'Avenue - Document renewal reminder (25a4d818-fb6b-4bf0-9221-3b177c128128)', 'Send_an_email_(V2) (inside Has_address, loop Apply_to_each)',

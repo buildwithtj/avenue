@@ -168,7 +168,7 @@ export function recordState(item: IMyCheckIn | undefined): { state: RecordState;
   if (!item || !o) { return { state: 'recording', text: 'Being recorded…' }; }
   // Part 2 §6.3: photos go up after the item is created (marked "Uploading", cleared when done). A mark left behind means the
   // upload failed: the flow ignores the item, so the member must send again.
-  if (o === 'Uploading') { return { state: 'not-recorded', text: 'Not recorded: the photos did not finish uploading, so Flavors has not received this checklist.' }; }
+  if (o === 'Uploading') { return { state: 'not-recorded', text: 'Not recorded: the photos did not finish uploading, so Flavors Culinary Hub | Hyattsville has not received this checklist.' }; }
   if (o.indexOf('Not recorded') === 0) { return { state: 'not-recorded', text: o }; }
   if (o.indexOf('Recorded') === 0 || o.indexOf('Already recorded') === 0) { return { state: 'recorded', text: o }; }
   return { state: 'recording', text: o };

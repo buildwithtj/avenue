@@ -102,6 +102,9 @@ Q-IDs used in older documents but not above: none. Q-00 (client emails not in th
 
 ## 2. Decision log
 
+- 2026-12-24 [DEVELOPER DECISION] Build every member portal comment from Samia's 24 Dec review, including Eastern time for everyone (supersedes the 1 Dec device time zone rule), Home heads, Private Event form, Edit Reservation and Employee Check-In. The staff app moves to React after the portal is finished and tested (client approved, per the developer).
+- 2026-12-24 [CLIENT, review comments; list and flow changes approved by the developer] One prep table is enough (`MinPrepTables` 1, supersedes the 11 Nov "at least two"). Mixer added and the fryer is permanent (counts still to confirm). Alert e-mails use the client's own texts, and the clean-up mail carries the trash room code line (supersedes "without the trash-room code until Q-P14" and the 8 Dec "check-in only" note); Flavors staff type the code. Every private event includes $250 cleaning and $100 per extra hour.
+
 No new infrastructure or business policy is approved merely by inclusion in this log. States: Confirmed client rule, Approved engineering decision, [PROPOSED] (not approved), Open question, Superseded.
 
 | Date | Decision | State | Source / approver | Affected stages |

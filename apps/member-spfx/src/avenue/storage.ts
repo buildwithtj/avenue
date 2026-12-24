@@ -3,7 +3,7 @@ import { STORAGE_UNITS, type StorageUnit } from './contracts';
 import { RENTAL_PERIODS, STORAGE_RATES, subtotalUsd, type IStorageRate, type RentalPeriod, type StoragePortion } from './storageRates';
 
 /** Client document "New Member Onboarding", 3 Dec 2026: storage is optional and can be bundled with kitchen hours. */
-export const BUNDLE_NOTE: string = 'Optional. If you need kitchen hours, a private refrigerator, dry storage and/or freezer, Flavors can provide a bundled rate.';
+export const BUNDLE_NOTE: string = 'Optional. If you need kitchen hours, a private refrigerator, dry storage and/or freezer, Flavors Culinary Hub | Hyattsville can provide a bundled rate.';
 /** Client rule, Part 2 sec. 2.6. */
 export const STORAGE_RULES: string = 'Weekly and daily storage can be requested on its own, without a reservation. A monthly add-on is permanent until you remove it, and you can remove it at any time.';
 export const STORAGE_CHARGE_NOTE: string = 'Charges appear on your monthly invoice once staff confirm your request.';

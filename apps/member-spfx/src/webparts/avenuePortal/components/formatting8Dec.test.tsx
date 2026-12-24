@@ -137,7 +137,7 @@ describe('one format each for times, dates, money and equipment', () => {
     expect(equipmentSummary(six.slice(0, 2))).toBe('Gas Stove w/Under Oven #1, Gas Stove w/Under Oven #2');
     expect(equipmentSummary(six.slice(0, 3))).toBe('Gas Stove w/Under Oven #1, Gas Stove w/Under Oven #2 +1 more');
     expect(equipmentSummary([])).toBe('');
-    for (const f of ['HomeView.tsx', 'MyBookings.tsx', 'CheckInView.tsx', 'MonthCalendar.tsx', 'ScheduleCalendar.tsx']) { expect([f, /equipmentSummary\(/.test(read(f))]).toEqual([f, true]); }
+    for (const f of ['HomeView.tsx', 'MyBookings.tsx', 'CheckInView.tsx', 'ScheduleCalendar.tsx']) { expect([f, /equipmentSummary\(/.test(read(f))]).toEqual([f, true]); }
   });
 });
 
@@ -148,9 +148,9 @@ describe('Home layout (8 Dec 2026 visual sweep)', () => {
     // 9 Dec 2026: the ink card is one article that fills the pair's height: label on top, the time in the middle, View Reservation at the foot
     expect(site).not.toMatch(/^\.upInk \{[^}]*flex-direction: column/m);   // 9 Dec 2026: no stretched, mostly empty card
     expect(site).not.toMatch(/^\.upInk \{[^}]*space-between/m);
-    // 9 Dec 2026: phone headings use the same hairline rail as desktop, not a 2px underline
-    expect(site).toMatch(/^\.site\[data-size='phone'\] \.h4 \.secHead \{[^}]*padding-bottom: 0; border-bottom: 0; flex-wrap: nowrap;/m);
-    expect(site).toMatch(/^\.site\[data-size='phone'\] \.h4 \.secHead::after \{ display: block; \}/m);
+    // 24 Dec 2026 (client): every Home header sits on a 2px ink rule instead of the hairline rail, on every width
+    expect(site).toMatch(/^\.site \.h4 \.homeA \.secHead \{[^}]*border-bottom: 2px solid #14262e;/m);
+    expect(site).toMatch(/^\.site \.h4 \.homeA \.secHead::after \{ display: none; \}/m);
     expect(site).not.toMatch(/\.span4 > \.secHead::after \{ display: none; \}/);
     const home: string = read('HomeView.tsx');
     expect(home).toMatch(/`\$\{toSendN\} to send`/);

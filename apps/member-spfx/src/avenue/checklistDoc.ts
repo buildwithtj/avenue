@@ -76,7 +76,7 @@ export const RECORD_NOTE: string = 'This record is submitted automatically to Av
 
 export const INTRO: string[] = [
   'Each item will appear as a prompted question in the Avenue app. Answer every item before proceeding.',
-  'Critical items (●) must be resolved before any food preparation begins. If a critical item cannot be corrected, notify Flavors staff immediately and do not proceed.',
+  'Critical items (●) must be resolved before any food preparation begins. If a critical item cannot be corrected, notify Flavors Culinary Hub | Hyattsville staff immediately and do not proceed.',
   'Your sign-in and sign-out times are logged automatically by Avenue. This checklist is tied to your session record.'
 ];
 
@@ -102,7 +102,7 @@ export const REMINDERS: string[] = [
 ];
 export const REMINDERS_KEY: string = 'Reminders acknowledged';
 
-export const SIGN_TEXT: string = 'By completing this Kitchen Check-In, I acknowledge that I am aware and understand all requirements, rules, and regulations for accessing and working in the Flavors shared commercial kitchen.';
+export const SIGN_TEXT: string = 'By completing this Kitchen Check-In, I acknowledge that I am aware and understand all requirements, rules, and regulations for accessing and working in Flavors Culinary Hub | Hyattsville.';
 export const SIGN_KEY: string = 'Kitchen Check-In signed by';
 
 /** Section 1B is asked in the Check-In Questions step, for each person (Part 2 §6.1), and no longer again in the Entry table. */

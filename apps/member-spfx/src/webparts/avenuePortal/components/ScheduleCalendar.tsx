@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { RefIcon } from './RefUi';
 import s from './Site.module.scss';
-import { addDays, displayTimeZone, groupByDay, localDay, RANGE_DASH, timeRange } from '../../../avenue/calendar';
+import { addDays, displayTimeZone, groupByDay, localDay, RANGE_DASH, timeRange, zoneLabel } from '../../../avenue/calendar';
 import type { ICalendarEntry, IFacility, IResource } from '../../../avenue/contracts';
 import type { AvenueReadSource } from '../../../avenue/readSource';
 import { equipmentChips, equipmentSummary } from '../../../avenue/ui-helpers';
@@ -40,7 +40,8 @@ export default function ScheduleCalendar(props: IScheduleCalendarProps): React.R
   const long = (ymd: string): string => fmt(ymd, { weekday: 'long', month: 'long', day: 'numeric' });
   const gear = (e: { space?: string; equipmentIds: string[] }): string => equipmentSummary(equipmentChips(e.space || '', e.equipmentIds, resources)) || 'Reservation';
   // Week view (client, 5 Dec): company, time and reservation type. Until the flow copies the type, the equipment stands in for it.
-  const gearList = (e: { space?: string; equipmentIds: string[] }): string => equipmentSummary(equipmentChips(e.space || '', e.equipmentIds, resources));
+  // The chosen day lists every piece of equipment (client, 24 Dec 2026).
+  const gearList = (e: { space?: string; equipmentIds: string[] }): string => equipmentChips(e.space || '', e.equipmentIds, resources).join(', ');
   const kind = (e: ICalendarEntry): string => e.reservationType || gear(e);
   const pick = (d: string): void => { setDay(d); window.setTimeout(() => { if (panelRef.current) { scrollMainTo(panelRef.current); } }, 0); };
   const days = groupByDay(cal.entries, tz, weekStart, 7);
@@ -78,8 +79,9 @@ export default function ScheduleCalendar(props: IScheduleCalendarProps): React.R
               </div>
               <div ref={panelRef} className={s.wkPanel} aria-label="Selected day">
                 <h3>{long(day)}{day === today && <em>Today</em>}</h3>
+                {sel && sel.entries.length > 0 && <p className={s.muted}>{`Times in ${zoneLabel(sel.entries[0].startUtc, tz)}`}</p>}
                 {!sel || sel.entries.length === 0 ? <p className={s.muted}>No reservations.</p> : <ul>{sel.entries.map(e => (
-                  <li key={e.bookingId}><strong>{timeRange(e.startUtc, e.endUtc, tz)}</strong><span>{calendarWho(e, ownIds)}</span><span>{kind(e)}</span>{e.reservationType && gearList(e) && <span>{gearList(e)}</span>}</li>
+                  <li key={e.bookingId}><strong>{timeRange(e.startUtc, e.endUtc, tz)}</strong><span>{calendarWho(e, ownIds)}</span>{e.reservationType && <span>{e.reservationType}</span>}<span>{gearList(e) || 'Reservation'}</span></li>
                 ))}</ul>}
                 <MakeReservation day={day} today={today} label={long(day)} onBook={onBook} />
               </div>

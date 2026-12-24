@@ -7,17 +7,30 @@ import {
   type IAddOnLine, type IAllowance, additionalHoursText, addOnsTotalUsd, allowanceBarText, allowanceFill, hoursText, kitchenChargeUsd, orderTotalUsd
 } from '../../../avenue/bookingFlow';
 import { money } from '../../../avenue/storageRates';
+import type { IResource } from '../../../avenue/contracts';
+import { EquipmentArt } from './EquipmentArt';
+
+export interface ISummaryRow { id: string; label: string; included?: boolean; unit?: IResource; hint?: string }
+/** A category of the summary and sent screens, laid out like Reservation Details: a clear heading, one row with a photo per item. */
+export function SummaryRows(props: { head: string; rows: ISummaryRow[] }): React.ReactElement {
+  return props.rows.length === 0 ? <></> : (
+    <>
+      <h3 className={rv.cat}>{props.head}</h3>
+      <ul className={s.mbdEq} aria-label={props.head}>
+        {props.rows.map(x => <li key={x.id}><span className={s.mbdEqText}><b>{x.label}</b></span><EquipmentArt unit={x.unit} hint={x.hint || x.id} size="md" /></li>)}
+      </ul>
+    </>
+  );
+}
 
 export interface IReservationSummaryProps {
   /** Reservation type, e.g. "Cook Station". */
   kindTitle: string;
-  /** Requested resources; `included` ones (prep tables, the refrigerator) come with the reservation and are tagged, not charged. */
-  resources: { id: string; label: string; included?: boolean }[];
+  /** Requested resources; `included` ones (prep tables, the refrigerator) come with the reservation and are listed last. */
+  resources: ISummaryRow[];
   dayText: string;
   timeText: string;
   hours: number;
-  /** Time zone lines (device zone, kitchen clock). */
-  zone?: React.ReactNode;
   /** Absent until the membership is read. */
   allowance?: IAllowance;
   /** "this month", "in January". */
@@ -79,7 +92,7 @@ export function OrderSummary(props: IOrderSummaryProps): React.ReactElement {
         {props.kitchenUsd !== undefined && <p className={rv.rowLine}><span>Kitchen Reservation{props.over ? ' (estimate)' : ''}</span><b>{money(props.kitchenUsd)}</b></p>}
         {addOnsCard
           ? props.addOns.map(l => <p key={l.rate.id} className={rv.rowLine}><span>{`${l.label}, ${l.period}${l.quantity > 1 ? ` x ${l.quantity}` : ''}`}</span><b>{money(l.subtotalUsd)}</b></p>)
-          : props.addOnsOffered && <p className={rv.rowLine}><span>Paid Storage Add-Ons</span><b>{money(addOnsUsd)}</b></p>}
+          : props.addOnsOffered && <p className={rv.rowLine}><span>Paid Add-Ons (Optional)</span><b>{money(addOnsUsd)}</b></p>}
       </div>
       <p className={rv.total}><span>Total</span><b data-testid="order-total">{money(orderTotalUsd(props.kitchenUsd, props.addOns))}</b></p>
       {(props.over || addOnsUsd > 0) && <p className={rv.note}>Charges appear on your monthly invoice.</p>}
@@ -102,6 +115,9 @@ export function ReservationSummary(props: IReservationSummaryProps): React.React
   const a: IAllowance | undefined = props.allowance;
   const kitchenUsd: number | undefined = a ? kitchenChargeUsd(a, props.extraHourRate) : undefined;
   const over: boolean = !!a && a.additional > 0;
+  const addOnsUsd: number = addOnsTotalUsd(props.addOns);
+  // Order (client, 24 Dec 2026): hours, the paid storage fee, Requested Equipment, Paid Add-Ons, Included.
+  const card = (head: string, rows: ISummaryRow[]): React.ReactNode => rows.length > 0 && <section className={rv.card}><SummaryRows head={head} rows={rows} /></section>;
   const figures: [string, number][] = a ? [['Total Monthly Allowance', a.allowance], ['Hours Used', a.used], ['This Reservation', a.thisReservation], ['Hours Remaining', a.remaining]] : [];
   return (
     <section aria-label="Reservation Summary" data-testid="reservation-summary" className={rv.step}>
@@ -112,14 +128,6 @@ export function ReservationSummary(props: IReservationSummaryProps): React.React
         <div className={rv.mainCol}>
           <section className={rv.card} aria-label="Kitchen Reservation" data-testid="kitchen-reservation">
             <div className={rv.cardHead}><h3>Kitchen Reservation</h3><button type="button" className={s.linkBtn} onClick={props.onEditReservation}>Edit Reservation</button></div>
-            <ReservationFacts kindTitle={props.kindTitle} dayText={props.dayText} timeText={props.timeText} hours={props.hours} />
-            {props.zone}
-            {props.resources.length > 0 && <h4 className={rv.subHead}>Reserved Resources</h4>}
-            {props.resources.length > 0 && (
-              <ul className={rv.resList} aria-label="Reserved Resources">
-                {props.resources.map(x => <li key={x.id}><span>{x.label}</span>{x.included && <em className={rv.tag}>Included</em>}</li>)}
-              </ul>
-            )}
             {a && (
               <div className={rv.allow} data-testid="allowance">
                 <h4>Member Hours Allowance</h4>
@@ -131,11 +139,14 @@ export function ReservationSummary(props: IReservationSummaryProps): React.React
             )}
             {a && !over && <p className={rv.rowLine} data-testid="kitchen-charge"><strong>Kitchen Charge</strong><b>{money(0)}</b></p>}
             {a && over && <p className={rv.rowLine} data-testid="additional-hours"><strong>Additional Hours</strong><span>{additionalHoursText(a, props.extraHourRate)}</span></p>}
+            {addOnsUsd > 0 && <p className={rv.fee} data-testid="storage-fee"><span>Paid Storage Fee</span><b>{money(addOnsUsd)}</b></p>}
+            <ReservationFacts kindTitle={props.kindTitle} dayText={props.dayText} timeText={props.timeText} hours={props.hours} />
           </section>
 
+          {card('Requested Equipment', props.resources.filter(x => !x.included))}
           {props.addOnsOffered && (
-            <section className={rv.card} aria-label="Paid Storage Add-Ons" data-testid="summary-add-ons">
-              <div className={rv.cardHead}><h3>Paid Storage Add-Ons</h3><button type="button" className={s.linkBtn} onClick={props.onEditAddOns}>Edit Add-Ons</button></div>
+            <section className={rv.card} aria-label="Paid Add-Ons (Optional)" data-testid="summary-add-ons">
+              <div className={rv.cardHead}><h3 className={rv.cat}>Paid Add-Ons <em>(Optional)</em></h3><button type="button" className={s.linkBtn} onClick={props.onEditAddOns}>Edit Add-Ons</button></div>
               {props.addOns.length === 0 ? <p className={rv.note}>No paid storage add-ons selected.</p> : (
                 <div className={rv.tableWrap}>
                   <table className={rv.addTable}>
@@ -148,6 +159,8 @@ export function ReservationSummary(props: IReservationSummaryProps): React.React
               )}
             </section>
           )}
+          {card('Included', props.resources.filter(x => x.included))}
+
           {props.children}
         </div>
 

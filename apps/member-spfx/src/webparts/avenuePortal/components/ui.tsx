@@ -10,6 +10,7 @@ import { actionItems } from '../../../avenue/home';
 import { localDay, RANGE_DASH } from '../../../avenue/calendar';
 import rr from './Ref.module.scss';
 import { ModuleCard } from './RefUi';
+import { CLIENT_NAME } from '../../../avenue/copy';
 
 /** Window event sent after the member changes a reservation (cancel, withdraw, extend), so Home reads again (9 Dec 2026). */
 export const REQUESTS_CHANGED: string = 'avenue-requests-changed';
@@ -79,7 +80,7 @@ export function ErrorBar(props: { error?: string; onDismiss?: () => void }): Rea
 export function LoadError(props: { error?: string; what: string; onRetry: () => void }): React.ReactElement {
   return props.error ? (
     <div className={rr['ref-alert']} role="alert">
-      <strong>{`We could not load ${props.what}.`}</strong><span>Check your connection and try again. If it keeps happening, tell the Flavors team.</span>
+      <strong>{`We could not load ${props.what}.`}</strong><span>Check your connection and try again. If it keeps happening, tell the {CLIENT_NAME} team.</span>
       <button type="button" className={rr['secondary-button']} onClick={props.onRetry}>Try Again</button>
     </div>
   ) : <></>;
@@ -95,7 +96,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   public static getDerivedStateFromError(): { failed: boolean } { return { failed: true }; }
   public render(): React.ReactNode {
     return this.state.failed
-      ? <MessageBar messageBarType={MessageBarType.error}>This page could not load. Refresh; if it keeps happening, tell Flavors.</MessageBar>
+      ? <MessageBar messageBarType={MessageBarType.error}>This page could not load. Refresh; if it keeps happening, tell {CLIENT_NAME}.</MessageBar>
       : this.props.children;
   }
 }
@@ -219,8 +220,8 @@ export function useAlerts(source: AvenueReadSource | undefined, tz: string | und
 export function RequestStatus(props: { outcome?: string; reply?: string }): React.ReactElement {
   return (
     <>
-      <p className={s_nm.nmOutcome}>{props.outcome ? props.outcome.split(' · ').join(', ') : 'Waiting for Flavors.'}</p>
-      {props.reply && props.reply.trim() && <blockquote className={s_nm.nmReply}><strong>Reply from Flavors</strong><span>{props.reply}</span></blockquote>}
+      <p className={s_nm.nmOutcome}>{props.outcome ? props.outcome.split(' · ').join(', ') : 'Waiting for Flavors Culinary Hub | Hyattsville.'}</p>
+      {props.reply && props.reply.trim() && <blockquote className={s_nm.nmReply}><strong>Reply from {CLIENT_NAME}</strong><span>{props.reply}</span></blockquote>}
     </>
   );
 }
