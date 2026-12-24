@@ -9,10 +9,19 @@
           "manifest": "./src/webparts/avenuePortal/AvenuePortalWebPart.manifest.json"
         }
       ]
+    },
+    "avenue-staff-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/avenueStaff/AvenueStaffWebPart.js",
+          "manifest": "./src/webparts/avenueStaff/AvenueStaffWebPart.manifest.json"
+        }
+      ]
     }
   },
   "externals": {},
   "localizedResources": {
-    "AvenuePortalWebPartStrings": "lib/webparts/avenuePortal/loc/{locale}.js"
+    "AvenuePortalWebPartStrings": "lib/webparts/avenuePortal/loc/{locale}.js",
+    "AvenueStaffWebPartStrings": "lib/webparts/avenueStaff/loc/{locale}.js"
   }
 }

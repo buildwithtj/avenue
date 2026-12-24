@@ -89,6 +89,11 @@ markers-ok apps/member-spfx/src/avenue/release.ts
 markers-ok apps/member-spfx/src/avenue/newModules.test.ts
 markers-ok apps/member-spfx/src/avenue/plans.test.ts
 markers-ok apps/member-spfx/src/avenue/profile.test.ts
+markers-ok apps/member-spfx/src/staff/records.ts
+markers-ok apps/member-spfx/src/staff/staff.test.ts
+markers-ok apps/member-spfx/src/webparts/avenueStaff/Records.tsx
+markers-ok apps/member-spfx/src/webparts/avenueStaff/Setup.tsx
+markers-ok apps/member-spfx/src/webparts/avenueStaff/staffPages.test.tsx
 markers-ok apps/member-spfx/src/webparts/avenuePortal/components/Sheet.tsx
 markers-ok apps/member-spfx/src/webparts/avenuePortal/components/ConsoleScreens.test.tsx
 markers-ok apps/staff-powerapps/gen.py

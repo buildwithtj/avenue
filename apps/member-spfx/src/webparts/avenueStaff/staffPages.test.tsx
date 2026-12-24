@@ -1,0 +1,70 @@
+// Every page of the staff portal, on a phone and on a desktop, over made-up data: it renders, says what failed, and saves what it should.
+import * as React from 'react';
+import { act } from 'react-dom/test-utils';
+import { createRoot, type Root } from 'react-dom/client';
+import StaffApp from './StaffApp';
+import { StaffStore } from '../../staff/store';
+import { type ISample, SAMPLE_FACILITY, sampleData, sampleSite } from '../../staff/sample';
+import { EDITABLE } from '../../staff/records';
+
+(globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+const OWNER: { name: string; email: string } = { name: 'Owner', email: 'hyattsville@flavorsculinaryhub.com' };
+let box: HTMLDivElement; let root: Root; let site: ISample;
+const wait = (): Promise<void> => act(async () => { for (let i: number = 0; i < 12; i++) { await Promise.resolve(); } });
+async function open(path: string, phone: boolean = false, me: { name: string; email: string } = OWNER, change?: (s: ISample) => void): Promise<void> {
+  window.matchMedia = ((q: string) => ({ matches: phone && /max-width/.test(q), media: q, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined })) as never;
+  Object.defineProperty(window, 'innerWidth', { value: phone ? 390 : 1440, configurable: true });
+  window.location.hash = `#/${path}`; site = sampleSite(sampleData()); if (change) { change(site); }
+  box = document.createElement('div'); document.body.appendChild(box); root = createRoot(box);
+  await act(async () => { root.render(<StaffApp store={new StaffStore(site, SAMPLE_FACILITY)} me={me} />); }); await wait(); await wait();
+}
+const text = (): string => box.textContent || '';
+const button = (name: string, last?: boolean): HTMLButtonElement => { const all = Array.prototype.slice.call(document.querySelectorAll('button')).filter((b: HTMLButtonElement) => b.textContent === name || b.getAttribute('aria-label') === name) as HTMLButtonElement[]; if (!all.length) { throw new Error(`No button "${name}" in: ${Array.prototype.slice.call(document.querySelectorAll('button')).map((b: HTMLElement) => b.textContent).join(' | ')}`); } return all[last ? all.length - 1 : 0]; };
+const press = async (name: string, last?: boolean): Promise<void> => { await act(async () => { button(name, last).click(); }); await wait(); };
+const type = async (el: Element | null, v: string): Promise<void> => { const e = el as HTMLInputElement; const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), 'value')!.set!; await act(async () => { set.call(e, v); e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }); };
+const field = (label: string): Element => { const l = Array.prototype.slice.call(document.querySelectorAll('label')).filter((x: HTMLLabelElement) => (x.textContent || '').indexOf(label) === 0)[0] as HTMLLabelElement; if (!l) { throw new Error(`No field ${label}`); } return document.getElementById(l.htmlFor) || l.querySelector('input')!; };
+afterEach(async () => { await act(async () => { root.unmount(); }); box.remove(); });
+
+const PAGES: string[] = ['', 'reservations', 'reservations/pending/1', 'reservations/approved/3', 'reservations/extensions', 'reservations/reserve', 'calendar', 'checkins/followup', 'checkins/sessions', 'checkins/events', 'checkins/food', 'checkins/kos',
+  'members', 'members/1', 'members/1/reservations', 'members/1/hours', 'members/1/documents', 'members/1/team', 'members/1/test', 'members/new', 'onboarding/applications', 'onboarding/applications/1', 'onboarding/applications/new', 'onboarding/documents/1',
+  'compliance/documents', 'compliance/documents/1', 'compliance/cases/1', 'compliance/cases/new', 'compliance/overrides/1', 'compliance/overrides/new', 'compliance/haccp/1', 'payments/invoices/1', 'payments/invoices/new', 'payments/expected/2', 'messages/1', 'messages/2',
+  'notices/published/1', 'notices/published/new', 'notices/drafts/1', 'notices/drafts/2', 'notices/emails/1', 'notices/emails/new', 'events/1', 'events/2', 'storage/1', 'sensors/units/1', 'sensors/excursions/1', 'sensors/log', 'sensors/settings/1',
+  'setup', 'setup/switches', 'setup/emails', 'setup/stripe', 'setup/rules', 'setup/equipment/1', 'setup/equipment/new', 'setup/tables/1', 'setup/tables/new', 'setup/plans/1', 'setup/plans/new', 'setup/documents', 'setup/topics/1', 'setup/topics/new', 'setup/staff/1', 'setup/staff/new', 'setup/questions/Entry/1', 'setup/questions/Entry/new', 'setup/records', 'more', 'nowhere'];
+describe('every page', () => {
+  [false, true].forEach(phone => PAGES.forEach(p => it(`${phone ? 'phone' : 'desktop'}: ${p || 'home'}`, async () => {
+    await open(p, phone); const t: string = text();
+    expect(t).not.toMatch(/could not open|undefined|NaN|\[object|Invalid Date|·/); expect(t.length).toBeGreaterThan(60);
+    const names = Array.prototype.slice.call(box.querySelectorAll('button, a, input, select, textarea')).filter((e: HTMLElement) => !(e.textContent || '').trim() && !e.getAttribute('aria-label') && !(e.id && box.querySelector(`label[for="${e.id}"]`)) && !e.closest('label'));
+    expect(names.map((e: HTMLElement) => e.outerHTML)).toEqual([]);
+    const ids: string[] = Array.prototype.slice.call(box.querySelectorAll('[id]')).map((e: Element) => e.id); expect(ids.filter((x, i) => ids.indexOf(x) !== i)).toEqual([]);
+  })));
+  it('the record editor opens every list, with a row and without', async () => {
+    for (const l of EDITABLE) { await open(`setup/records/${l}`); expect(text()).not.toMatch(/could not open|undefined|NaN|\[object|Invalid Date/); await act(async () => { root.unmount(); }); box.remove(); }
+    await open('setup');
+  }, 60000);
+  it('says so when a list cannot be read, and offers another try', async () => { await open('members', false, OWNER, s => { s.fail = 'AvenueMembers'; }); expect(text()).toContain('SharePoint returned 500.'); site.fail = undefined; await press('Try Again'); expect(text()).toContain('Bright Bowl Kitchen'); });
+  it('has no reports, insights or charts', async () => { await open(''); expect(text()).not.toMatch(/report|insight|chart|analytics/i); });
+});
+
+describe('what a person may do', () => {
+  const HELPER = { name: 'Helper', email: 'helper@example.com' };
+  it('hides the buttons that are switched off', async () => { await open('members/1', false, HELPER); expect(() => button('Save')).toThrow(); expect(() => button('Deactivate')).toThrow(); });
+  it('hides payments', async () => { await open('payments', false, HELPER); expect(text()).not.toContain('F-000'); });
+  it('keeps staff access for the owner', async () => { await open('setup/staff', false, HELPER); expect(text()).toContain('Only the owner'); });
+});
+
+describe('decisions', () => {
+  it('approves a request after asking', async () => { await open('reservations/pending/1'); await press('Approve'); expect(site.log).toHaveLength(0); await press('Approve', true); await wait(); expect(site.data.AvenueBookings.filter(b => b.Id === 1)[0].Status).toBe('Approved'); });
+  it('declines, with a note for the member', async () => { await open('reservations/pending/1'); await press('Decline'); await type(document.querySelector('[role=dialog] textarea, [role=dialog] input'), 'Hood is off'); await press('Decline', true); await wait(); const b = site.data.AvenueBookings.filter(x => x.Id === 1)[0]; expect(b).toMatchObject({ Status: 'Declined', OverlapNote: 'Hood is off' }); });
+  it('asks before a switch that charges or e-mails', async () => { await open('setup/switches'); await act(async () => { (field('100% discount coupon') as HTMLInputElement).click(); }); expect(site.log).toHaveLength(0); expect(document.querySelector('[role=dialog]')!.textContent).toContain('members pay $0'); await press('Turn On'); expect(site.data.AvenueFacilities[0].DiscountCouponOn).toBe(true); });
+  it('counts blank member e-mails as on', async () => { await open('setup/switches'); expect((field('Member e-mails') as HTMLInputElement).checked).toBe(true); });
+  it('does not save rules that contradict each other', async () => { await open('setup/rules'); await type(field('Shortest reservation'), '900'); expect(text()).toContain('The shortest cannot be above the longest'); expect(button('Save Rules').disabled).toBe(true); });
+  it('changes only the edited column of a record', async () => { await open('setup/records/AvenueMembers/1'); await type(field('Business Name'), 'Bright Bowl'); await press('Save Changes'); expect(site.log).toEqual([{ path: 'AvenueMembers', body: { BusinessName: 'Bright Bowl' }, method: 'update' }]); });
+  it('never offers to delete a real member', async () => { await open('setup/records/AvenueMembers/1'); expect(() => button('Delete')).toThrow(); expect(() => button('Delete Test Row')).toThrow(); });
+  it('asks twice before deleting a test row, the second time by typing its key', async () => {
+    await open('setup/records/AvenueMembers/1', false, OWNER, s => { s.data.AvenueMembers[0].MemberId = 'gaptest-one@example.com'; }); await press('Delete Test Row'); await press('Continue'); expect(button('Delete', true).disabled).toBe(true); expect(site.log).toHaveLength(0);
+    await type(document.querySelector('[role=dialog] input'), 'gaptest-one@example.com'); await press('Delete', true); expect(site.log[0].method).toBe('recycle');
+  });
+  it('adds a notice that hides after its hours', async () => { await open('notices/published/new'); await type(field('Heading'), 'Closed'); await type(field('Text'), 'We are closed.'); await press('Publish'); await press('Publish', true); const n = site.data.AvenueNotices[1]; expect(n).toMatchObject({ Title: 'Closed', Active: true }); expect(Math.round((Date.parse(n.ExpiresAt as string) - Date.now()) / 3600000)).toBe(24); });
+  it('asks before an e-mail goes out', async () => { await open('notices/emails/new'); await type(field('Heading'), 'Hi'); await type(field('Message'), 'Text'); await press('Send'); expect(site.log).toHaveLength(0); expect(document.querySelector('[role=dialog]')!.textContent).toContain('Send to 5 members?'); });
+});

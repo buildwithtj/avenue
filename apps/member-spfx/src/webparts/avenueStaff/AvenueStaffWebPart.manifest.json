@@ -1,0 +1,20 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-web-part-manifest.schema.json",
+  "id": "f0faaed0-a174-41ad-aab1-55a8fad0a4ee",
+  "alias": "AvenueStaffWebPart",
+  "componentType": "WebPart",
+  "version": "*",
+  "manifestVersion": 2,
+  "requiresCustomScript": false,
+  "supportsFullBleed": true,
+  "supportedHosts": ["SharePointWebPart", "SharePointFullPage"],
+  "supportsThemeVariants": false,
+  "preconfiguredEntries": [{
+    "groupId": "5c03119e-3074-46fd-976b-c60198311f70",
+    "group": { "default": "Advanced" },
+    "title": { "default": "Avenue staff portal" },
+    "description": { "default": "Avenue staff portal" },
+    "officeFabricIconFontName": "Page",
+    "properties": { "facilityId": "flavors-hyattsville" }
+  }]
+}
